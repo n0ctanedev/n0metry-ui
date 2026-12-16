@@ -1,106 +1,120 @@
 # N0metry Project State
 
-> Concise current-state snapshot. For the full vision and context, read N0METRY-MASTER-PLAN.md first.
+> Concise current-state snapshot. Read the complete `N0METRY-MASTER-PLAN.md` before making project changes.
 
 ## Current phase
 
-**Phase 0 — Master-plan consolidation and design foundation.**
+**Phase 1 — Core design laws and human-facing documentation.**
 
-This repository is the public design/documentation repository for N0metry. Work is still specification-first. There is no N0metry Engine, provider runtime, compiled bundle implementation, Qt library, or Quickshell integration implemented.
+This repository is the public design/documentation repository for N0metry. Work remains specification-first. There is no N0metry Engine, provider runtime, compiled bundle implementation, Qt library, or Quickshell integration implemented.
 
 ## Active workstream
 
-- PR: https://github.com/n0ctanedev/n0metry-ui/pull/2
-- Branch: brand/n0metry-identity
-- State: open and deliberately unmerged.
-- Continue on this PR unless the owner explicitly requests a new branch/PR.
-- Do not merge without owner approval.
+- **Target branch:** `main`.
+- PR #2 was merged into `main` at commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`.
+- The owner has directed the current follow-up work to be applied directly to `main`.
+- Do not create a replacement PR or branch unless the owner requests it.
+- Do not begin engine, Qt, QML, or Quickshell implementation.
 
 ## Current next task
 
-1. Complete and review N0METRY-MASTER-PLAN.md as the comprehensive handover and vision source.
-2. Review the redesigned N0metry logo and confirm its visual direction.
-3. Keep Architecture, Design Principles, and Geometry pages marked as drafts.
-4. After owner review, convert the master plan into focused, human-friendly normative documentation and finalize design laws domain by domain.
-5. Do not start Qt/Quickshell or engine implementation.
+1. Refine `src/content/docs/design-laws/principles.mdx` into a clear, human-friendly Design Principles draft.
+2. Keep the page explicitly marked as a draft until the owner reviews it.
+3. Continue Phase 1 in roadmap order: dimensions/spacing/scaling, then Geometry, Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
+4. Keep the comprehensive master plan synchronized with owner-approved changes.
+5. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
 
-## Accepted direction
+## Recent work and verification
+
+- Added `N0METRY-MASTER-PLAN.md` as the comprehensive project handover and architecture source.
+- Added the working terminology glossary and defined the normative meanings of MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY.
+- Checked the roadmap item for terminology and normative language in a separate checkpoint commit.
+- Fixed the Starlight header logo build error by adding a source asset at `src/assets/n0metry-monitor.svg` and referencing it through Starlight's source-image configuration. The public logo copy remains for static uses.
+- Converted the five display-math blocks in the Geometry draft from `\\[...\\]` syntax to Sätteri-compatible `$$...$$` syntax. The build had otherwise failed because the math delimiters were not parsed and `Edge` was evaluated as an MDX expression.
+- GitHub Actions production build passed at commit `79d1b8266734bc1fb41e1e2802283941d6f9c1ce` (run #8). The later glossary/roadmap checkpoint commits are documentation-only; their own subsequent CI status should still be checked.
+- Astro is configured with `base: /n0metry-ui` in the GitHub Pages workflow. The `basePath` integration is enabled in `n0ct.config.mjs`. The generated site uses that base during the successful build; verify actual emitted links again after the next deploy.
+
+## Accepted architecture direction
 
 ### Identity and governance
-- N0metry is governed by N0ctaneTeam.
-- Anyone may use N0metry and create compatible skins/providers.
-- N0ctaneTeam controls canonical design laws and engine-owned contracts.
-- The system is a full UI ecosystem, not merely a theme or component library.
 
-### V1 platform scope
+- N0metry is governed by N0ctaneTeam.
+- Anyone may use N0metry and create compatible applications, skins, and providers.
+- N0ctaneTeam controls canonical design laws and engine-owned contracts.
+- N0metry is a complete UI ecosystem, not merely a theme or component library.
+
+### V1 scope
+
 - Linux desktop.
 - Qt / Qt Quick and Quickshell are initial rendering targets.
 - Web is deferred.
 - Design laws remain framework-independent.
-- Specification before implementation.
+- Complete the specification before implementation.
 
 ### Visual philosophy
+
 - Functional first.
-- Minimal, familiar, readable, but recognizably Sci-Fi/futuristic.
-- Geometric, neon-capable, customizable.
-- Both light and dark modes are first-class.
-- Uniformity across N0metry-compatible applications is mandatory.
-- WCAG 2.2 AA is the baseline for applicable requirements, supplemented by desktop accessibility laws.
+- Minimal, familiar, readable, and recognizably futuristic.
+- Geometric, customizable, and capable of controlled neon effects.
+- Light and dark appearances are first-class.
+- Compatible applications share one visual system.
+- WCAG 2.2 AA is the baseline for applicable requirements, supplemented by desktop accessibility requirements.
 
 ### Providers and skins
-- Categories: Geometry, Surface, Color, Effects, Typography, Iconography, Motion.
-- No Component Style Provider.
-- Exactly one active provider per category in a resolved skin.
-- A skin is only a combination of selected providers and their configuration.
-- Users may install multiple skins, switch between them, and customize exposed provider options.
-- Every provider exposes structural data/calculations and machine-readable settings metadata.
+
+- Categories: Geometry, Surface, Color, Effects, Typography, Iconography, and Motion.
+- There is no Component Style Provider.
+- Exactly one provider is active per category in a resolved skin.
+- A skin is only a composition of selected providers and their configuration.
+- Providers expose structural data/calculations and machine-readable settings metadata.
 
 ### Lua and engine
+
 - Lua is the selected provider-language direction; runtime version is not pinned.
 - Providers may use ordinary Lua features and private calculations.
-- Engine owns the n0.* API, canonical output fields, types, units, and semantics.
-- Providers set values through engine contracts; they cannot invent canonical fields.
+- The engine owns the `n0.*` API, output fields, types, units, and semantics.
 - Lua executes in the central compiler only.
-- Compiler output is a ready-to-use data/assets bundle with no executable provider functions.
-- Active providers compile initially; source/dependency/version/relevant-config/contract changes invalidate affected outputs. Unchanged providers reuse cached results.
+- Compiled output contains resolved data/assets, not executable provider functions.
+- Compilation is incremental and dependency-aware.
 
 ### Global configuration
-- One global UI configuration only; no per-app N0metry appearance configuration.
-- Precedence: layer-defined defaults → /etc/n0metry/ → $XDG_CONFIG_HOME/n0metry/ (default ~/.config/n0metry/).
-- Configuration is modular across multiple files.
-- Manager handles validation, live updates, import/export, and schema migration.
-- No special alternate accessibility precedence.
+
+- One global N0metry UI configuration only; no per-application appearance configuration.
+- Precedence: layer defaults → `/etc/n0metry/` → `$XDG_CONFIG_HOME/n0metry/` (default `~/.config/n0metry/`).
+- Configuration is modular.
+- The central manager validates, migrates, and publishes live updates.
 
 ### Color
+
 - V1 uses a small set of user inputs and derives semantic colors internally.
-- Around 10–15 exposed input/calculation controls at most is the target; exact fields remain open.
+- Approximately 10–15 exposed input/calculation controls is the target; exact fields remain open.
 - Wallpaper color extraction and advanced dynamic color are V2.
 
-### Branding
-- Use the exact N0ctane theme palette from n0ct.config.mjs.
-- Full monitor logo for README/site.
-- Same N symbol without the monitor, on an opaque background, for favicon.
-- Ruler-and-compass concept is rejected.
-- Current geometric modular-N concept is a proposal awaiting owner review.
+## Branding status
 
-## Existing draft documentation
+- The earlier ruler/compass and interlocking-rail concepts are not approved as the final mark.
+- The owner has requested a new direction inspired by Starlight-N0ct branding: engineering-focused, yellow, and constructed with precise geometric/grid/circle details.
+- The new artwork has not yet been generated or implemented. Do not describe the current SVGs as the approved final logo.
+- Keep the monitor lockup and standalone opaque-background favicon as the required variants unless the owner changes that requirement.
 
-- src/content/docs/foundations/architecture.mdx
-- src/content/docs/foundations/terminology.mdx
-- src/content/docs/design-laws/principles.mdx
-- src/content/docs/design-laws/geometry.mdx
-- src/content/docs/design-laws/index.mdx
+## Existing human-facing drafts
 
-These are drafts, not a frozen specification.
+- `src/content/docs/foundations/architecture.mdx`
+- `src/content/docs/foundations/terminology.mdx`
+- `src/content/docs/design-laws/principles.mdx`
+- `src/content/docs/design-laws/geometry.mdx`
+- `src/content/docs/design-laws/index.mdx`
+
+They remain drafts, not a frozen specification.
 
 ## Major unresolved topics
 
-- Exact Lua runtime version, package format, imports, and sandbox.
-- Provider manifests, dependency model, n0.* APIs, output schemas, settings metadata.
-- Vector/SVG serialization, curve/smoothing mathematics, padding offset rules, geometry scaling.
-- Configuration file syntax, discovery, merge, migration, and IPC/update behavior.
-- Compiled bundle format, cache keys, atomic publication, notifications.
-- Color inputs/formulas, material model, effects quality, typography, icons, motion, component and interaction contracts.
-- Renderer capabilities/fallbacks and exact Qt/Quickshell boundaries.
+- Lua runtime version, package format, imports, and sandbox.
+- Provider manifests, dependencies, `n0.*` APIs, output schemas, and settings metadata.
+- Vector serialization, curve/smoothing mathematics, padding offsets, and geometry scaling.
+- Configuration syntax, discovery, merging, migration, and IPC.
+- Compiled bundle format, cache, atomic publication, and notifications.
+- Color formulas, material model, effect quality, typography, iconography, motion, components, and interaction contracts.
+- Renderer capabilities, fallbacks, and exact Qt/Quickshell boundaries.
 
-Do not silently decide these. The master plan contains the detailed context and intended order.
+Do not silently settle these topics. The master plan records their context and intended sequence.
