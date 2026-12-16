@@ -10,10 +10,13 @@ This repository is the public design/documentation repository for N0metry. Work 
 
 ## Active workstream
 
-- **Target branch:** `main`.
-- PR #2 was merged into `main` at commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`.
-- The owner has directed the current follow-up work to be applied directly to `main`.
-- Do not create a replacement PR or branch unless the owner requests it.
+- **Base branch:** `main` (read-only for routine agent work).
+- **Current work branch:** `docs/default-branch-pr-workflow`.
+- **Current PR:** [#3 — docs: make branch and PR workflow mandatory by default](https://github.com/n0ctanedev/n0metry-ui/pull/3).
+- PR #2 was merged into `main` at commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`; it is historical.
+- All work MUST be performed on a dedicated branch and delivered through a PR by default. Direct commits to `main` are allowed only when the owner explicitly authorizes them for that specific task.
+- When the owner says to work on an existing PR, continue on that PR's branch. Do not create a replacement PR or branch.
+- Do not merge or close PRs without explicit owner approval.
 - Do not begin engine, Qt, QML, or Quickshell implementation.
 
 ## Current next task
@@ -29,6 +32,7 @@ This repository is the public design/documentation repository for N0metry. Work 
 - Added `N0METRY-MASTER-PLAN.md` as the comprehensive project handover and architecture source.
 - Added the working terminology glossary and defined the normative meanings of MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY.
 - Reworked the Design Principles page into a human-friendly cross-cutting draft; it is ready for owner review but is not yet approved.
+- PR #3 establishes the mandatory branch-and-PR workflow. Continue all updates for this task on its existing branch.
 - Checked the roadmap item for terminology and normative language in a separate checkpoint commit.
 - Fixed the Starlight header logo build error by adding a source asset at `src/assets/n0metry-monitor.svg` and referencing it through Starlight's source-image configuration. The public logo copy remains for static uses.
 - Converted the five display-math blocks in the Geometry draft from `\\[...\\]` syntax to Sätteri-compatible `$$...$$` syntax. The build had otherwise failed because the math delimiters were not parsed and `Edge` was evaluated as an MDX expression.
@@ -93,9 +97,10 @@ This repository is the public design/documentation repository for N0metry. Work 
 
 ## Branding status
 
-- The earlier ruler/compass and interlocking-rail concepts are not approved as the final mark.
-- The owner has requested a new direction inspired by Starlight-N0ct branding: engineering-focused, yellow, and constructed with precise geometric/grid/circle details.
-- The new artwork has not yet been generated or implemented. Do not describe the current SVGs as the approved final logo.
+- The ruler/compass, interlocking-rail, mirrored, and reversed-N concepts are rejected.
+- The latest direction is a yellow-forward, minimal-tech mark inspired by Starlight-N0ct, with a clearly upright capital N and deliberate circles, grids, and precise geometric construction; it should speak to FELLOW ENGINEERS.
+- Exact yellow tokens, supporting copy/tagline treatment, and final monitor/N symbol construction remain open.
+- The latest requested artwork has not yet been generated or approved. Do not describe existing SVGs as the approved final logo.
 - Keep the monitor lockup and standalone opaque-background favicon as the required variants unless the owner changes that requirement.
 
 ## Existing human-facing drafts
