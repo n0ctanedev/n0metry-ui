@@ -22,9 +22,10 @@ This repository is the public design/documentation repository for N0metry. Work 
 ## Current next task
 
 1. **Completed:** The Design Principles baseline was approved on 2026-12-16 and recorded as D-030.
-2. **Current task:** Review the recommended canonical dimensional unit in `src/content/docs/design-laws/dimensions-and-spacing.mdx`: N0metry Unit (`nu`), defined at the nominal magnitude of a screen reference pixel. This is a proposal only; owner approval is pending.
-3. The remaining Dimensions and Spacing decisions are still open: spacing-scale construction, token vocabulary, density mapping, typography coupling, UI/text/display scale composition, sizing constraints, responsive behavior, and numeric accessibility dimensions. Approving `nu` alone does not approve or freeze the domain.
-4. After the dimensional model is reviewed and approved, review and finalize Geometry, then continue in roadmap order: Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
+2. **Completed:** The owner approved N0metry Unit (`nu`) as the canonical dimensional reference on 2026-12-16 (D-031).
+3. **Current task:** Review the expanded Dimensions and Spacing draft on PR #5. It now proposes a 4-`nu` base rhythm with 2-`nu` half-steps (D-032), role-scoped Compact / Comfortable / Spacious density factors (D-033), separate UI and text scaling controls with a deterministic composition order (D-034), and content-first constrained-layout behavior (D-035). These remain proposals, not accepted laws.
+4. Numeric accessibility target/focus dimensions still require the dedicated Accessibility review. The overall Dimensions and Spacing domain is not approved until the remaining proposals and cross-domain constraints are reviewed.
+5. After the dimensional model is reviewed and approved, review and finalize Geometry, then continue in roadmap order: Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
 5. Keep the comprehensive master plan synchronized with owner-approved changes.
 6. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
 
@@ -35,8 +36,9 @@ This repository is the public design/documentation repository for N0metry. Work 
 - The Design Principles baseline was approved on 2026-12-16; see D-030 and the approved status in the public page.
 - Drafted the Dimensions and Spacing specification in PR #4; PR #4 was merged at `bc5fcee508fc48fb2f986a3652d4d9451048d055`.
 - PR #3 established the mandatory branch-and-PR workflow and was merged at `c0bc316f1f78fc18837a3e191d461bd97a421690`.
-- PR #5 proposes the canonical N0metry Unit (`nu`) and reconciles the handover. Its branch was created from the then-current `main` head `bc5fcee508fc48fb2f986a3652d4d9451048d055`; the proposal is not yet owner-approved.
-- GitHub Actions run #23 for PR #5 (commit `ba46cb1b07180e9ad556fd894a3089ecd446623d`) completed successfully: the documentation build passed and the Pages artifact uploaded; deployment was correctly gated off for the pull-request event.
+- PR #5 records the owner's approval of `nu` (D-031) and proposes the spacing, density, scale, and constrained-layout model (D-032 through D-035). The branch was created from the then-current `main` head `bc5fcee508fc48fb2f986a3652d4d9451048d055`.
+- PR #5 also aligns the Geometry draft with the shared dimensional-resolution model and keeps the full Dimensions and Spacing domain in draft status pending owner review.
+- GitHub Actions run #25 for PR #5 (commit `be337fbe770361fe0a37f92aad9f89e19c8b9a45`) passed the documentation build and Pages artifact upload. Later dimensional-specification updates require their own final verification; production deployment remains gated off for pull-request events.
 - Checked the roadmap item for terminology and normative language in a separate checkpoint commit.
 - Fixed the Starlight header logo build error by adding a source asset at `src/assets/n0metry-monitor.svg` and referencing it through Starlight's source-image configuration. The public logo copy remains for static uses.
 - Converted the five display-math blocks in the Geometry draft from `\\[...\\]` syntax to Sätteri-compatible `$$...$$` syntax. The build had otherwise failed because the math delimiters were not parsed and `Edge` was evaluated as an MDX expression.
@@ -122,7 +124,8 @@ The Design Principles baseline is approved; the remaining design-domain pages ar
 
 - Lua runtime version, package format, imports, and sandbox.
 - Provider manifests, dependencies, `n0.*` APIs, output schemas, and settings metadata.
-- Vector serialization, curve/smoothing mathematics, padding offsets, and geometry scaling.
+- Vector serialization, curve/smoothing mathematics, padding-offset semantics, and geometry-token values.
+- Remaining owner-review decisions for spacing tokens, density factors, scale ranges/composition, responsive thresholds, and numeric accessibility dimensions.
 - Configuration syntax, discovery, merging, migration, and IPC.
 - Compiled bundle format, cache, atomic publication, and notifications.
 - Color formulas, material model, effect quality, typography, iconography, motion, components, and interaction contracts.
