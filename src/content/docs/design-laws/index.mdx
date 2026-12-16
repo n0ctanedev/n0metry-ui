@@ -1,0 +1,35 @@
+---
+title: Design Laws
+description: The framework-independent visual and behavioral rules of N0metry.
+---
+
+**Status: Specification in progress.** This section will contain the canonical design laws. The laws are framework-independent and apply to all compatible N0metry applications, regardless of the renderer.
+
+## Start here
+
+[Design Principles](/design-laws/principles/) defines the high-level rules that govern the complete system.
+
+## Specification domains
+
+| Domain | Scope | Status |
+|---|---|---|
+| Geometry | Shapes, edges, corners, cuts, slants, smoothing, and geometric scaling. | Planned |
+| Spacing and dimensions | Spacing scale, density, sizing, responsive and proportional behavior. | Planned |
+| Color | Input colors, semantic colors, derived values, light and dark appearance, contrast. | Planned |
+| Surfaces and materials | Fills, opacity, transparency, gradients, glass, and solid materials. | Planned |
+| Effects | Shadows, glow, blur, lighting, and quality controls. | Planned |
+| Typography | Font roles, hierarchy, metrics, sizing, and user customization. | Planned |
+| Iconography | Icon style, sizing, stroke/shape conventions, alignment, and icon providers. | Planned |
+| Motion | Animation, transitions, easing, timing, and reduced-motion behavior. | Planned |
+| Primitives and components | Primitive hierarchy, semantic components, composition, states, and customization boundaries. | Planned |
+| Interaction | Focus, selection, hover, activation, feedback, and input conventions. | Planned |
+| Accessibility | Contrast, keyboard behavior, scaling, assistive technology, and accessibility preferences. | Planned |
+| Performance | Rendering quality, resource limits, effect fallbacks, and performance controls. | Planned |
+
+Each domain will have its own specification. Domain documents MUST define terminology, normative requirements, constraints, exceptions, and examples. They MUST NOT introduce framework-specific implementation instructions into the canonical design laws.
+
+## Relationship to implementations
+
+The design laws describe the required visual and behavioral result. Provider contracts describe how visual providers supply data to the engine. Platform implementation documents describe how a renderer realizes the result.
+
+A Qt or Quickshell library MUST implement these laws; it MUST NOT become the authority that defines them.

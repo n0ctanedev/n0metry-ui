@@ -19,6 +19,13 @@ const config = {
         directory: "foundations"
       },
       {
+        label: "Design Laws",
+        id: "design-laws",
+        icon: "lucide:compass",
+        link: "/design-laws/",
+        directory: "design-laws"
+      },
+      {
         label: "Guides",
         id: "guides",
         icon: "lucide:book-open",

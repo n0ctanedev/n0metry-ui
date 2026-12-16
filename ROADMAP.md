@@ -17,7 +17,7 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 ## Phase 1 — Core design laws
 
 - [ ] Define N0metry terminology and normative language.
-- [ ] Define the overall visual philosophy and design principles.
+- [ ] Finalize the Design Principles draft in src/content/docs/design-laws/principles.mdx.
 - [ ] Define token, dimension, spacing, density, and scaling foundations.
 - [ ] Define the geometry specification, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
 - [ ] Define the color specification for V1, including input fields and derived semantic colors.

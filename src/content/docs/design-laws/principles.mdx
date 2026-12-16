@@ -1,0 +1,122 @@
+---
+title: Design Principles
+description: The high-level laws that apply across the complete N0metry design system.
+---
+
+**Status: Draft for review.** These principles capture the agreed direction for N0metry. They establish the constraints that detailed domain specifications must follow; they do not replace those specifications.
+
+## 1. Functional priority
+
+N0metry MUST prioritize usability, clarity, and task completion over decoration.
+
+Visual effects, geometry, color, and motion MUST support hierarchy, state, orientation, and feedback. They MUST NOT obscure content or make routine interactions harder.
+
+The visual identity should be recognizably futuristic while remaining familiar enough for everyday desktop use.
+
+## 2. System-wide coherence
+
+Compatible applications MUST feel like parts of one design ecosystem.
+
+They MUST share the same canonical visual vocabulary, geometry rules, semantic colors, typography roles, spacing behavior, interaction conventions, and accessibility expectations.
+
+Uniformity does not require identical application layouts. Applications may organize their own content and workflows, but MUST NOT independently redefine N0metry's shared visual laws.
+
+## 3. Abstraction before duplication
+
+Visual behavior MUST be built from shared tokens, geometry definitions, primitives, and semantic components.
+
+A component MUST reuse an existing abstraction when that abstraction already provides the required behavior. It MUST NOT recreate its own corners, surfaces, borders, effects, or other shared visual behavior independently.
+
+New canonical primitives and output contracts require a reviewed proposal through the repository's pull-request process.
+
+## 4. Composable appearance
+
+The appearance system MUST be modular.
+
+Skins MUST be compositions of providers rather than monolithic component libraries. A resolved skin has one active provider per provider category. Users MAY install multiple skins, switch between them, and customize supported provider settings.
+
+Changing a provider SHOULD change the appearance of every component that consumes that provider's contract without requiring individual component rewrites.
+
+## 5. Provider boundaries
+
+Each provider MUST own only its documented category responsibilities and MUST conform to engine-defined contracts.
+
+A provider MAY use private calculations and helper functions, but MUST NOT redefine canonical output fields or silently change the semantics of another provider category.
+
+The engine is responsible for validating and composing provider output.
+
+## 6. Framework-independent laws
+
+The design specification MUST remain independent of Qt, QML, Quickshell, and any future rendering framework.
+
+Platform libraries MUST implement the specification. They MUST NOT redefine the canonical design laws.
+
+A platform MAY use different internal rendering techniques when necessary, provided the required visual and behavioral result is preserved.
+
+## 7. One global configuration
+
+N0metry-compatible applications MUST consume one effective global N0metry configuration.
+
+The configuration resolution order is:
+
+1. Layer-defined defaults.
+2. System configuration under /etc/n0metry/.
+3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
+
+There is no per-application N0metry configuration scope. Applications MAY expose their own application-specific features, but MUST NOT create independent N0metry theme or appearance sources.
+
+## 8. User customization with consistency
+
+Users SHOULD be able to customize supported properties such as typography, font sizing, spacing density, colors, geometry settings, and effects.
+
+Customization MUST remain within documented provider and component contracts. Local application styling MUST NOT silently override global N0metry laws.
+
+Both light and dark appearances MUST be supported. Neither may be treated as an afterthought.
+
+## 9. Accessibility by design
+
+Accessibility MUST be considered in every domain specification and component contract.
+
+Applicable contrast and interaction requirements MUST meet WCAG 2.2 AA at minimum. Desktop-specific requirements MUST also cover keyboard operation, focus visibility, text scaling, reduced motion, and assistive technology.
+
+Accessibility preferences are part of the global configuration and MUST be respected by compatible applications.
+
+## 10. Performance-aware rendering
+
+Visual quality MUST be balanced with resource usage.
+
+Users SHOULD be able to enable or disable supported effects and configure their rendering quality. Quality controls may govern blur passes, shadow sampling, glow resolution, and other expensive operations.
+
+A renderer MUST provide a documented fallback when a requested effect is unavailable or exceeds its supported capability. A fallback MUST preserve meaning and interaction, even when its appearance is simplified.
+
+## 11. Deterministic composition
+
+Equivalent provider inputs, effective configuration, and engine contract versions MUST produce equivalent compiled results.
+
+The engine SHOULD reuse unchanged provider outputs and recompile only affected dependencies.
+
+Applications MUST consume the published compiled result rather than independently executing provider calculations.
+
+## 12. Safe extensibility
+
+Anyone MAY develop compatible skins and providers. Provider definitions MUST follow the documented language, API, and output contracts.
+
+Canonical design laws, primitives, and engine-owned contracts remain governed by N0ctaneTeam. Changes to those canonical definitions MUST go through review.
+
+## 13. Progressive capability support
+
+A provider or renderer MAY support a different set of rendering capabilities. Required capabilities and fallbacks MUST be declared and handled by the system.
+
+Missing blur, transparency, or other optional effects MUST NOT prevent an application from rendering a usable interface.
+
+## 14. Normative language
+
+Detailed specifications use these terms consistently:
+
+| Term | Meaning |
+|---|---|
+| **MUST / MUST NOT** | Absolute requirement or prohibition for conformance. |
+| **SHOULD / SHOULD NOT** | Strong recommendation; exceptions require a documented reason. |
+| **MAY** | Permitted behavior that is not required. |
+
+When a detailed domain rule conflicts with a high-level principle, the contradiction MUST be resolved in the specification. It MUST NOT be hidden through platform-specific exceptions.

@@ -25,6 +25,8 @@ The design specification is authoritative and must remain independent of Qt or a
 The public documentation is built with Astro, Starlight, and Starlight-N0ct.
 
 - [Foundations](src/content/docs/foundations/index.mdx)
+- [Design Laws](src/content/docs/design-laws/index.mdx)
+- [Design Principles](src/content/docs/design-laws/principles.mdx)
 - [Architecture and ecosystem overview](src/content/docs/foundations/architecture.mdx)
 - [Guides](src/content/docs/guides/index.mdx)
 - [Reference](src/content/docs/reference/index.mdx)

@@ -10,11 +10,12 @@ The repository has been initialized from a Starlight-N0ct starter. The current w
 
 ## Current next task
 
-Review and approve the architecture document at:
+Review and approve the architecture and Design Principles drafts:
 
 - src/content/docs/foundations/architecture.mdx
+- src/content/docs/design-laws/principles.mdx
 
-The repository also has a foundations glossary at src/content/docs/foundations/terminology.mdx. After the architecture and terminology are agreed, define the visual laws domain by domain. Geometry is the first recommended domain because its shape model and cut mathematics are central to N0metry's identity.
+The repository also has a foundations glossary at src/content/docs/foundations/terminology.mdx. After the architecture, terminology, and principles are agreed, define the visual laws domain by domain. Geometry is the first recommended domain because its shape model and cut mathematics are central to N0metry's identity.
 
 The N0metry monitor logo and standalone N favicon are maintained under public/logos/ and public/favicons/ respectively.
 

@@ -168,3 +168,9 @@ Changes to an active provider's source, declared dependencies, version, relevant
 **Status:** Accepted
 
 The full monitor logo, containing the ruler-and-compass N, is used for repository and website branding. The standalone ruler-and-compass N, without a monitor, is used as the favicon. The N0metry identity remains consistent when the documentation site's color theme changes.
+
+## D-024 — High-level design principles
+
+**Status:** Accepted direction; principles document draft for review
+
+N0metry is functional-first, system-wide coherent, abstraction-first, modular, framework-independent, globally configured, accessible by design, performance-aware, deterministic, and safely extensible. Detailed visual-domain specifications must follow these principles.
