@@ -1,75 +1,87 @@
 # Instructions for AI Agents and Automated Contributors
 
-## Project identity
+## Mandatory first read
 
-This repository defines and documents **N0metry**, a modular desktop UI design ecosystem governed by N0ctaneTeam. It is not currently the Qt library or the N0metry Engine implementation repository.
+Before doing any work in this repository, read the complete root-level N0METRY-MASTER-PLAN.md. Do not rely only on PROJECT-STATE.md, summaries, old chat messages, or previous agent reports. The master plan is the comprehensive context and handover source.
 
-## Read before working
+Then read:
+1. AGENTS.md — operational rules.
+2. PROJECT-STATE.md — current phase, current task, and immediate blockers.
+3. DECISIONS.md — durable accepted, deferred, and superseded decisions.
+4. ROADMAP.md — milestone order and next incomplete checklist item.
+5. Relevant public documentation under src/content/docs/.
 
-Before making project changes, read these files in order:
+If the project owner gives a newer explicit instruction, follow it and update the master plan and decision register as appropriate.
 
-1. PROJECT-STATE.md — current agreed facts, status, and open questions.
-2. VISION.md — purpose and long-term direction.
-3. DECISIONS.md — durable decisions and their status.
-4. ROADMAP.md — milestones and the next incomplete task.
-5. The relevant documentation under src/content/docs/.
+## Project identity and governance
 
-The documentation under src/content/docs/ is the public, human-facing source of N0metry design and architecture rules. Root-level files are for project coordination, agent instructions, planning, and decision tracking.
+N0metry is a unified, modular desktop UI design ecosystem governed by N0ctaneTeam. Anyone may use it and create compatible applications, skins, and providers. N0ctaneTeam controls the canonical design laws and engine-owned contracts.
 
-## Non-negotiable project principles
+This repository is the design/documentation repository. It is not currently the Qt library or N0metry Engine implementation repository.
 
-- The N0metry Design Specification is the authority. Platform libraries implement it; they do not redefine it.
+## Non-negotiable rules
+
+- The framework-independent N0metry Design Specification is the authority.
+- A design rule is not a Qt library. Complete and review design laws before implementation.
 - Keep design laws independent of Qt, QML, Quickshell, and other rendering technologies.
-- V1 is focused on Linux desktop. The web implementation is deferred.
-- Complete and review the design specification before starting Qt/Quickshell library implementation.
-- Do not invent or silently settle unresolved design laws. Mark assumptions and open questions clearly.
-- Preserve functional clarity, accessibility, consistency, and performance alongside the futuristic visual identity.
-- All N0metry-compatible applications consume one global UI configuration. Do not introduce per-application N0metry configuration.
-- Skins are compositions of providers. They are not independent component libraries or rendering engines.
-- There is one active provider per provider category in a resolved skin.
-- Provider calculations run in the central compiler. Application renderers consume compiled data and do not execute provider scripts.
-- Canonical output fields, types, and semantics are engine-owned contracts. Providers populate those contracts; they do not invent incompatible output schemas.
-- Reuse existing abstractions. Propose additions to canonical primitives or contracts through a pull request instead of duplicating existing behavior.
+- V1 targets Linux desktop; web is deferred.
+- Do not start Qt/Quickshell libraries or engine implementation before the V1 design specification and required contracts are approved.
+- Do not invent or silently settle unresolved requirements.
+- Preserve functional clarity, accessibility, system-wide uniformity, and performance alongside the futuristic visual identity.
+- There is one global N0metry UI configuration. Do not introduce application-scoped N0metry appearance configuration.
+- Configuration precedence is layer-defined defaults → system configuration under /etc/n0metry/ → user configuration under $XDG_CONFIG_HOME/n0metry/ (default ~/.config/n0metry/).
+- Skins are provider compositions, not monolithic renderer or component implementations.
+- Exactly one provider is active per provider category in a resolved skin.
+- Provider categories: Geometry, Surface, Color, Effects, Typography, Iconography, Motion. There is no Component Style Provider.
+- Lua provider source is executed by the central compiler only. Qt/Quickshell renderers do not execute provider Lua.
+- The engine owns canonical API namespaces, output variables, fields, types, units, and semantics. Providers set values and may perform private calculations; they do not redefine canonical output contracts.
+- Compiled bundles contain resolved data/assets, not executable Lua functions or closures.
+- Only active providers needed by the selected skin are compiled. Unchanged outputs should be reused; relevant source, dependency, version, configuration, or contract changes invalidate affected outputs.
+- Reuse existing abstractions. New canonical primitives/contracts require a PR and specification review.
 
 ## Documentation rules
 
-- Use normative language precisely: MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY.
-- Distinguish accepted decisions, proposed designs, deferred work, and unresolved questions.
-- Do not describe a proposed or planned feature as implemented.
-- Put public design and architecture documentation in src/content/docs/.
-- Keep agent instructions, planning, project status, and decision history at the repository root.
-- Keep terminology generic and reusable. Prefer terms such as corner radius, edge, surface, and spacing over names tied to a single visual skin.
-- When a decision changes, update the relevant public documentation and DECISIONS.md. Update PROJECT-STATE.md and ROADMAP.md when status or next steps change.
-- Keep pages focused. Architecture explains how the ecosystem works; domain specifications define the exact visual and behavioral laws.
+- Put human-facing architecture and design documentation under src/content/docs/.
+- Keep comprehensive project context in N0METRY-MASTER-PLAN.md.
+- Keep operational instructions here, concise project state in PROJECT-STATE.md, durable decision history in DECISIONS.md, and checklists in ROADMAP.md.
+- Use MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY precisely.
+- Distinguish agreed decisions, agreed directions, drafts, proposals, open questions, deferred work, and superseded ideas.
+- Never describe planned features as implemented.
+- Prefer generic reusable terminology. Avoid naming a universal property after one visual skin.
+- Update the master plan and DECISIONS.md when owner-approved decisions change.
+- Update PROJECT-STATE.md and ROADMAP.md when current tasks or status change.
+- Keep architecture, design laws, platform implementation guidance, and guides separate.
 
-## Layer-language and compilation rules
+## Lua/provider rules
 
-The current direction is Lua-based provider definitions. Lua is a source language for the central compiler, not a runtime extension language for Qt applications.
-
-- Providers MAY use Lua functions, tables, loops, helpers, imports, and internal calculations within the supported environment.
-- Providers MUST expose machine-readable structural output and configuration metadata.
-- Provider compile output MUST conform to engine-defined contracts and types.
-- Providers MUST NOT add arbitrary canonical output fields or redefine their meaning.
-- The compiler MUST validate provider output before publishing a compiled bundle.
-- Compiled bundles MUST contain resolved data/assets, not executable Lua functions or closures.
-- Only active providers required by the selected skin are compiled. Unchanged providers should reuse valid cached outputs.
-- A change to an active provider's source, dependencies, version, relevant configuration, or contract inputs invalidates that provider and affected downstream outputs.
-
-Exact package formats, schemas, API functions, sandbox boundaries, cache formats, and compiled bundle formats are not yet finalized. Do not fabricate them.
+- Lua is the selected layer-definition language direction; the exact runtime version and permitted libraries remain open.
+- Providers may use functions, tables, loops, helpers, imports, and internal calculations within the eventual restricted compiler environment.
+- The engine defines the canonical n0.* API and provider output contracts.
+- Providers must submit final output only through supported engine-owned contracts.
+- Provider configuration metadata must be machine-readable for Settings Application discovery.
+- Provider output must be validated before publication.
+- Provider Lua must never execute in Qt/Quickshell renderers.
+- Never fabricate final API names, constructors, schemas, bundle formats, or runtime versions from illustrative pseudocode.
 
 ## Contribution workflow
 
-- Check ROADMAP.md before choosing work. Do not skip ahead over an unresolved prerequisite.
-- Make a focused change that can be reviewed independently.
-- Use a branch and pull request for repository changes unless the project owner explicitly requests another workflow.
-- Keep project-state and decision records synchronized with substantive changes.
-- Report what changed, what was verified, what was not verified, and any remaining questions.
-- Do not claim a build passed unless it was actually run and its result was inspected.
+- Check N0METRY-MASTER-PLAN.md and ROADMAP.md before selecting work.
+- Preserve the owner's one-step-at-a-time preference when executing checklist work: complete an independently reviewable item, update the checklist/state, commit that checkpoint, then proceed.
+- Use a dedicated branch and PR unless the owner explicitly requests otherwise.
+- Keep working on the current PR/branch when the owner asks to continue there. Do not create a replacement PR unnecessarily.
+- Do not merge or close a PR without explicit owner authorization.
+- Report changes, verification, unverified checks, and remaining questions.
+- Do not claim a build passed unless it was actually run and inspected.
 
-## Documentation site
+## Documentation-site and branding rules
 
-This site uses Astro, Starlight, and Starlight-N0ct. Respect the existing content collection, frontmatter, sidebar-topic configuration, and versioning setup. Update n0ct.config.mjs when adding or reorganizing top-level documentation topics.
+The documentation site uses Astro, Starlight, and Starlight-N0ct. Its visual theme is not the N0metry product implementation.
 
-The N0metry design system is not the same thing as the visual theme used by this documentation website.
+Use the existing N0ctane theme values from n0ct.config.mjs as the N0metry brand palette unless the owner changes that decision.
 
-Project branding assets are public/logos/n0metry-monitor.svg (full monitor mark) and public/favicons/n0metry.svg (standalone N mark). Keep the monitor variant in the README, Starlight header, and documentation homepage; keep the standalone N variant as the favicon. Do not reintroduce the starter's N0ctane or Dracula logos as N0metry branding.
+- Full monitor logo: public/logos/n0metry-monitor.svg.
+- Standalone N mark with opaque background: public/favicons/n0metry.svg.
+- Site favicon: public/favicon.svg.
+- Keep the monitor logo in README, Starlight header, and documentation homepage.
+- Keep the standalone N mark as favicon.
+- The ruler-and-compass logo concept was rejected. Do not reintroduce it.

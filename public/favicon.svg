@@ -1,32 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="180" height="150" viewBox="0 0 180 150" role="img" aria-labelledby="title desc">
-  <title id="title">N0metry N mark</title>
-  <desc id="desc">A geometric letter N formed by a graduated ruler and a drafting compass.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">N0metry</title>
+  <desc id="desc">A geometric N formed from three interlocking structural rails, representing independent layers composed into one system.</desc>
   <defs>
-    <linearGradient id="stroke" x1="35" y1="124" x2="124" y2="35" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#36DDF2"/>
-      <stop offset=".58" stop-color="#879CFF"/>
-      <stop offset="1" stop-color="#C58BFF"/>
+    <linearGradient id="brand" x1="34" y1="42" x2="224" y2="217" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E5FF"/><stop offset="0.48" stop-color="#8C42FF"/><stop offset="1" stop-color="#F25CFF"/>
     </linearGradient>
-    <linearGradient id="compass" x1="122" y1="35" x2="155" y2="125" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FF83D7"/>
-      <stop offset="1" stop-color="#9B83FF"/>
+    <linearGradient id="left" x1="58" y1="55" x2="99" y2="206" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E5FF"/><stop offset="1" stop-color="#2A85FF"/>
     </linearGradient>
+    <linearGradient id="diagonal" x1="82" y1="207" x2="185" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E5FF"/><stop offset="0.55" stop-color="#8C42FF"/><stop offset="1" stop-color="#F25CFF"/>
+    </linearGradient>
+    <linearGradient id="right" x1="174" y1="48" x2="213" y2="207" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F25CFF"/><stop offset="1" stop-color="#8C42FF"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="24" y1="24" x2="231" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E5FF"/><stop offset="0.5" stop-color="#8C42FF"/><stop offset="1" stop-color="#F25CFF"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-
-  <g fill="none" stroke="url(#stroke)" stroke-width="11" stroke-linecap="square" stroke-linejoin="round">
-    <path d="M39 35V123"/>
-    <path d="M39 123L123 35"/>
-    <path d="M123 35V123" stroke-width="10"/>
+  <rect width="256" height="256" rx="54" fill="#0B0D17"/>
+  <rect x="5" y="5" width="246" height="246" rx="49" fill="#131626" stroke="url(#edge)" stroke-width="5"/>
+  <path d="M24 71V27H68M188 27H229V68M24 185V229H68M188 229H229V188" fill="none" stroke="#8C42FF" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke-linejoin="bevel">
+    <path d="M55 47H91V209H55L47 201V55Z" fill="url(#left)"/>
+    <path d="M66 60H80V196H66Z" fill="#E8FCFF" opacity="0.14"/>
+    <path d="M77 183L99 211L205 76L180 48Z" fill="#080B16" opacity="0.55" transform="translate(0 5)"/>
+    <path d="M73 179L95 207L201 72L176 44Z" fill="url(#diagonal)"/>
+    <path d="M89 182L101 198L185 80L173 64Z" fill="#F5F7FF" opacity="0.15"/>
+    <path d="M168 47H204L212 55V201L204 209H168Z" fill="url(#right)"/>
+    <path d="M181 60H195V196H181Z" fill="#FFF0FF" opacity="0.13"/>
   </g>
-
-  <g fill="none" stroke="#BDF5FF" stroke-width="2.8" stroke-linecap="round">
-    <path d="M27 49H38M31 67H38M27 85H38M31 103H38M27 120H38"/>
-    <path d="M56 105L64 113M77 83L85 91M98 61L106 69"/>
+  <g filter="url(#glow)">
+    <path d="M128 108L148 128L128 148L108 128Z" fill="#0B0D17" stroke="url(#brand)" stroke-width="4"/>
+    <path d="M128 116L140 128L128 140L116 128Z" fill="url(#brand)"/>
+    <circle cx="128" cy="128" r="4" fill="#F7F8FF"/>
   </g>
-
-  <path d="M123 35L151 121" fill="none" stroke="url(#compass)" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M147 115L151 125L154 114" fill="none" stroke="#FF9AE0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M111 27Q124 19 136 28" fill="none" stroke="#F58DDA" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="123" cy="35" r="9" fill="#101827" stroke="#FF8CDA" stroke-width="3"/>
-  <circle cx="123" cy="35" r="2.8" fill="#F1FCFF"/>
 </svg>

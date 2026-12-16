@@ -163,14 +163,32 @@ The engine owns canonical variable names, fields, types, units, and semantics. P
 
 Changes to an active provider's source, declared dependencies, version, relevant effective configuration, or contract inputs invalidate that provider's affected result and downstream outputs. Unchanged or inactive providers are not unnecessarily compiled. Content hashes are preferred to modification timestamps as the basis for cache validity.
 
-## D-023 — N0metry logo variants
+## D-023 — Initial ruler-and-compass logo concept
 
-**Status:** Accepted
+**Status:** Superseded / Rejected
 
-The full monitor logo, containing the ruler-and-compass N, is used for repository and website branding. The standalone ruler-and-compass N, without a monitor, is used as the favicon. The N0metry identity remains consistent when the documentation site's color theme changes.
+The initial concept used a ruler and compass to form the N. The owner explicitly rejected this design and requested a new, more intentional geometric N while retaining the monitor concept. The ruler-and-compass motif MUST NOT be reintroduced.
 
 ## D-024 — High-level design principles
 
 **Status:** Accepted direction; principles document draft for review
 
 N0metry is functional-first, system-wide coherent, abstraction-first, modular, framework-independent, globally configured, accessible by design, performance-aware, deterministic, and safely extensible. Detailed visual-domain specifications must follow these principles.
+
+## D-025 — N0metry brand palette
+
+**Status:** Accepted
+
+Use the exact N0ctane theme color values from n0ct.config.mjs in the Starlight-N0ct project. The dark brand gradient uses #00E5FF, #8C42FF, and #F25CFF; dark surfaces use #0B0D17 and #131626. The corresponding light palette is recorded in N0METRY-MASTER-PLAN.md. Do not invent a competing brand palette.
+
+## D-026 — Redesigned N0metry logo direction
+
+**Status:** Proposed; owner review pending
+
+Retain the monitor concept and monitor design. Replace the ruler/compass N with a geometric N built from three interlocking structural rails. A central convergence node symbolizes modular providers/layers resolving into one unified system. The full monitor mark is used in the README and site; the standalone N without the monitor is the favicon, with an opaque N0ctane-dark background. The SVGs must use the N0ctane brand palette.
+
+## D-027 — Master plan as comprehensive handover source
+
+**Status:** Accepted
+
+N0METRY-MASTER-PLAN.md is the comprehensive project-context and handover document. Future agents MUST read it before starting work. Human-friendly normative documents will be refined from this master plan after the owner reviews the consolidated vision and planning.

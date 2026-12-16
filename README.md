@@ -20,6 +20,10 @@ N0metry is in its **design-specification and architecture phase**. The architect
 
 The design specification is authoritative and must remain independent of Qt or any other rendering framework.
 
+## Project master plan
+
+The [N0metry Master Plan](N0METRY-MASTER-PLAN.md) is the comprehensive project-context and AI handover document. It records the vision, accepted decisions, architecture, design domains, open questions, and execution order.
+
 ## Documentation
 
 The public documentation is built with Astro, Starlight, and Starlight-N0ct.

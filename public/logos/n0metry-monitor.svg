@@ -1,55 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="200" viewBox="0 0 220 200" role="img" aria-labelledby="title desc">
-  <title id="title">N0metry monitor logo</title>
-  <desc id="desc">A geometric letter N drawn with a graduated ruler and drafting compass inside a futuristic monitor.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="title desc">
+  <title id="title">N0metry monitor emblem</title>
+  <desc id="desc">A precision-engineered geometric N built from three interlocking structural elements, displayed inside a faceted desktop monitor.</desc>
   <defs>
-    <linearGradient id="frame" x1="20" y1="18" x2="201" y2="151" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#72E8F7"/>
-      <stop offset=".52" stop-color="#8C83FF"/>
-      <stop offset="1" stop-color="#F276D2"/>
+    <linearGradient id="brand" x1="102" y1="74" x2="616" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E5FF"/><stop offset="0.48" stop-color="#8C42FF"/><stop offset="1" stop-color="#F25CFF"/>
     </linearGradient>
-    <linearGradient id="screen" x1="32" y1="28" x2="190" y2="143" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#14263A"/>
-      <stop offset="1" stop-color="#091321"/>
+    <linearGradient id="n-left" x1="190" y1="170" x2="258" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E5FF"/><stop offset="1" stop-color="#2A85FF"/>
     </linearGradient>
-    <linearGradient id="stroke" x1="65" y1="126" x2="147" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#45DDF2"/>
-      <stop offset=".6" stop-color="#8B9BFF"/>
-      <stop offset="1" stop-color="#C28BFF"/>
+    <linearGradient id="n-diagonal" x1="238" y1="375" x2="464" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E5FF"/><stop offset="0.55" stop-color="#8C42FF"/><stop offset="1" stop-color="#F25CFF"/>
     </linearGradient>
-    <linearGradient id="compass" x1="140" y1="49" x2="164" y2="126" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FF83D7"/>
-      <stop offset="1" stop-color="#9B83FF"/>
+    <linearGradient id="n-right" x1="456" y1="165" x2="510" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F25CFF"/><stop offset="1" stop-color="#8C42FF"/>
     </linearGradient>
+    <linearGradient id="bezel" x1="78" y1="70" x2="642" y2="438" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E5FF"/><stop offset="0.50" stop-color="#8C42FF"/><stop offset="1" stop-color="#F25CFF"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="120" y1="105" x2="610" y2="425" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#18223A"/><stop offset="1" stop-color="#0B0D17"/>
+    </linearGradient>
+    <linearGradient id="stand" x1="280" y1="444" x2="445" y2="525" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#24304B"/><stop offset="1" stop-color="#111526"/>
+    </linearGradient>
+    <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="mark-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#000000" flood-opacity="0.48"/>
+    </filter>
+    <pattern id="screen-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#8FA7D9" stroke-opacity="0.075" stroke-width="1"/>
+    </pattern>
   </defs>
-
-  <path d="M40 17H180L201 38V132L181 152H39L19 132V38L40 17Z"
-        fill="#0D1726" stroke="url(#frame)" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M43 28H176L190 42V127L176 141H43L30 128V42L43 28Z"
-        fill="url(#screen)" stroke="#40566E" stroke-width="1.4" stroke-linejoin="round"/>
-  <path d="M48 35H171L183 47" fill="none" stroke="#B9F5FF" stroke-opacity=".18" stroke-width="1.2"/>
-
-  <g fill="none" stroke="url(#stroke)" stroke-linecap="square" stroke-linejoin="round">
-    <path d="M68 54V124" stroke-width="9"/>
-    <path d="M68 124L145 53" stroke-width="9"/>
-    <path d="M145 53V124" stroke-width="8"/>
+  <path d="M112 55H585L648 118V394L594 448H126L72 394V95L112 55Z" fill="#0B0D17" stroke="url(#bezel)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M120 76H572L625 129V384L581 428H139L95 384V105L120 76Z" fill="#131626" stroke="#8C42FF" stroke-opacity="0.35" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M132 93H560L608 141V374L572 410H148L112 374V112L132 93Z" fill="url(#screen)" stroke="#526080" stroke-opacity="0.72" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M132 93H560L608 141V374L572 410H148L112 374V112L132 93Z" fill="url(#screen-grid)"/>
+  <g fill="none" stroke="#A9B9E5" stroke-opacity="0.32" stroke-width="2">
+    <path d="M151 121H188M151 121V158M568 121H531M568 121V158M151 382H188M151 382V345M568 382H531M568 382V345"/>
+    <path d="M340 113V128M332 120H348M340 375V390M332 383H348"/>
   </g>
-
-  <g fill="none" stroke="#B9F4FF" stroke-width="2" stroke-linecap="round">
-    <path d="M57 64H67M61 78H67M57 92H67M61 106H67M57 120H67"/>
+  <g fill="#8C42FF" opacity="0.58">
+    <circle cx="151" cy="121" r="3"/><circle cx="568" cy="121" r="3"/><circle cx="151" cy="382" r="3"/><circle cx="568" cy="382" r="3"/>
   </g>
-
-  <g fill="none" stroke="#D7F8FF" stroke-width="2" stroke-linecap="round" opacity=".9">
-    <path d="M82 105L89 112M101 87L108 94M120 69L127 76"/>
+  <g filter="url(#mark-shadow)" stroke-linejoin="bevel">
+    <path d="M191 164H249V385H191L179 373V176Z" fill="url(#n-left)"/>
+    <path d="M203 177H224V370H203Z" fill="#E8FCFF" opacity="0.16"/>
+    <path d="M191 164H249" stroke="#B9FAFF" stroke-width="3" opacity="0.8"/>
+    <path d="M222 345L251 384L485 196L452 156Z" fill="#101629" transform="translate(0 5)" opacity="0.8"/>
+    <path d="M218 340L247 379L481 191L448 151Z" fill="url(#n-diagonal)"/>
+    <path d="M235 340L251 361L465 188L449 169Z" fill="#F5F7FF" opacity="0.14"/>
+    <path d="M218 340L247 379" stroke="#BDFBFF" stroke-width="3" opacity="0.8"/>
+    <path d="M451 164H509L521 176V373L509 385H451Z" fill="url(#n-right)"/>
+    <path d="M476 178H497V370H476Z" fill="#FFF0FF" opacity="0.14"/>
+    <path d="M451 164H509" stroke="#FFE1FA" stroke-width="3" opacity="0.8"/>
   </g>
-
-  <path d="M145 53L164 122" fill="none" stroke="url(#compass)" stroke-width="4" stroke-linecap="round"/>
-  <path d="M160 117L164 126L166 116" fill="none" stroke="#FF9AE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M133 46Q145 38 157 47" fill="none" stroke="#F58DDA" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="145" cy="53" r="8" fill="#111D30" stroke="#FF8CDA" stroke-width="2.5"/>
-  <circle cx="145" cy="53" r="2.4" fill="#EAFBFF"/>
-
-  <circle cx="110" cy="147" r="2" fill="#69E6F4"/>
-  <path d="M96 152L91 171H129L124 152" fill="#101C2B" stroke="#526B84" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M76 172H144L155 182H65L76 172Z" fill="#101C2B" stroke="url(#frame)" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M83 177H137" stroke="#D9F8FF" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"/>
+  <g filter="url(#soft-glow)">
+    <path d="M340 250L357 267L340 284L323 267Z" fill="#0B0D17" stroke="url(#brand)" stroke-width="3"/>
+    <path d="M340 258L349 267L340 276L331 267Z" fill="url(#brand)"/>
+    <circle cx="340" cy="267" r="3" fill="#F5F7FF"/>
+  </g>
+  <path d="M327 449H353V470L368 500H312L327 470Z" fill="url(#stand)" stroke="#526080" stroke-width="2" stroke-linejoin="bevel"/>
+  <path d="M284 495H396L425 519H255L284 495Z" fill="url(#stand)" stroke="url(#bezel)" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="M291 502H389" stroke="#E6EAF8" stroke-opacity="0.3" stroke-width="2"/>
+  <path d="M342 440L348 440" stroke="#00E5FF" stroke-width="6" stroke-linecap="round" filter="url(#soft-glow)"/>
 </svg>
