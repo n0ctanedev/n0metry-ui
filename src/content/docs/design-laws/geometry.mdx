@@ -3,7 +3,7 @@ title: Geometry
 description: The vector shape, edge, corner, cut, smoothing, and spacing laws of N0metry.
 ---
 
-**Status: Draft for review.** This document records the geometry direction and constraints agreed so far. Exact curve mathematics, vector serialization, and scaling equations remain open. This draft is framework-independent and does not define Qt or QML implementation details.
+**Status: Draft for review.** This document records the geometry direction and constraints agreed so far. It now references the approved `nu` dimensional basis and the proposed dimensional-resolution handoff. Exact curve mathematics, vector serialization, geometry-token values, and path-level offset semantics remain open. This draft is framework-independent and does not define Qt or QML implementation details.
 
 ## 1. Purpose
 
@@ -141,6 +141,12 @@ $
 
 This gives the inner cut a lower bound of \(C_o/2\) and an upper bound of \(C_o\).
 
+All dimensional inputs in this relationship MUST use the canonical N0metry Unit (`nu`) defined by the Dimensions and Spacing specification. The outer cut and the effective padding MUST be resolved into the same logical dimensional state before the inner-cut formula is evaluated.
+
+The padding input `P` is the effective content inset after the approved global UI-scale and density rules have been applied. If the selected density mode changes the relevant padding token, that mapping MUST be applied before calculating `C_i`; the resulting inner cut MUST NOT receive a second density adjustment. The outer cut, corner radius, and geometric offsets follow global UI scale, but they are not density-adjustable by default unless a canonical semantic role explicitly says otherwise.
+
+The Geometry Provider MUST consume already-resolved dimensional inputs. It MUST NOT independently multiply values by UI scale, density, text scale, or display scale.
+
 The exact geometric interpretation of padding offsets—normal to an edge, along a coordinate axis, or through a provider-defined offset operation—must be standardized in the detailed Geometry contract.
 
 ## 7. Uniformity across components
@@ -165,17 +171,21 @@ Cuts should remain semi-symmetrical: corresponding corners or edges in a selecte
 
 Geometry must respond coherently to system-wide scaling and layout density.
 
-Relevant inputs include:
+Geometry consumes the canonical dimensional model from the [Dimensions and Spacing specification](/design-laws/dimensions-and-spacing/). That specification defines the approved `nu` unit and, while still under owner review, proposes how global UI scale, density, text scale, and renderer conversion compose.
 
-- Global UI scale.
-- Font sizing and text metrics.
-- Spacing/density selection, such as compact, comfortable, or spacious.
-- Component dimensions and available layout space.
-- Provider-specific geometry settings.
+The Geometry Provider receives or derives from dimension values that have already been resolved according to those shared rules. Its responsibilities are geometric construction and provider-owned vector mathematics—not a second implementation of the global dimensional system.
+
+The following rules are recommended as the cross-domain handoff:
+
+- All geometry dimensions MUST use `nu`.
+- Global UI scale applies once to geometry dimensions such as cut depth, corner radius, stroke offsets, and vector extents.
+- Density applies only to dimensions explicitly classified as density-adjustable by the Dimensions and Spacing specification. Outer cuts and corner radii are not density-adjustable by default; padding may be, according to its semantic role.
+- Text metrics affect component intrinsic sizing and available layout space. They MUST NOT be converted into an undocumented multiplier for corner power, cut depth, or smoothing.
+- Renderer/display scale is applied at the rendering boundary, not by the Geometry Provider.
 
 Geometry MUST preserve its intended proportions when scaled. Cut depth, corner radius, and inner spacing MUST remain coherent with the resulting component dimensions.
 
-The exact relationship between global scale, font scale, spacing density, cut depth, and corner radius is not yet finalized. These values must be coordinated with the Dimensions and Spacing specification rather than assigned independent arbitrary rules here.
+The exact vector construction, geometry-token assignments, and how content-fit constraints alter a shape's available bounds remain open and must be coordinated with the shared dimensional rules.
 
 ## 9. Provider and engine responsibilities
 
@@ -217,7 +227,7 @@ The following are deliberately not frozen by this draft:
 - The exact vector/SVG path representation and canonical coordinate conventions.
 - Notch profiles, direction vocabulary, and allowed combinations.
 - Padding offset semantics for the inner cut.
-- Scaling equations linking UI scale, font scale, density, radius, and cut depth.
+- Exact geometry-token values and permitted geometry-specific scale relationships beyond the shared UI-scale and density contract.
 - The complete set of named shape roles and component defaults.
 - How borders and outlines align to the generated shape.
 
