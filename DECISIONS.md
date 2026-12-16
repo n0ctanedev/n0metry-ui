@@ -171,7 +171,7 @@ The initial concept used a ruler and compass to form the N. The owner explicitly
 
 ## D-024 — High-level design principles
 
-**Status:** Accepted direction; principles document draft for review
+**Status:** Accepted
 
 N0metry is functional-first, system-wide coherent, abstraction-first, modular, framework-independent, globally configured, accessible by design, performance-aware, deterministic, and safely extensible. Detailed visual-domain specifications must follow these principles.
 
@@ -208,4 +208,24 @@ Retain two SVG variants: a full monitor lockup and a matching standalone N for t
 
 All routine repository work must happen on a dedicated working branch and be delivered through a pull request. Agents must never commit directly to `main` or another default/protected branch unless the owner explicitly authorizes direct work on that branch for the specific task. Before creating a branch, agents must fetch the latest base-branch head and use that exact commit. When the owner asks to continue an existing PR, work must continue on that PR's branch; agents must not open a replacement PR unnecessarily. Agents must not merge or close a PR without explicit owner authorization.
 
-PR #3 records this workflow in `AGENTS.md` and is the current PR for this change set.
+PR #3 recorded this workflow in `AGENTS.md` and was merged into `main` at `c0bc316f1f78fc18837a3e191d461bd97a421690` on 2026-12-16.
+
+## D-030 — Design Principles baseline approved
+
+**Status:** Accepted
+
+The owner approved the framework-independent Design Principles baseline on 2026-12-16. The principles document is an approved foundation for the detailed V1 design-law domains; it is not a draft awaiting approval.
+
+## D-031 — N0metry Unit (`nu`) as the canonical dimensional reference
+
+**Status:** Proposed; owner approval pending
+
+Recommendation: define the renderer-independent N0metry Unit (`nu`) with the nominal magnitude of one screen reference pixel. The reference pixel is a visual-angle reference, conventionally related to 1/96 inch, rather than a physical device pixel. Qt/Quickshell renderers would map `nu` to their baseline device-independent logical coordinates; a future web renderer would map it to a CSS reference pixel. Renderer adapters remain responsible for display-density conversion.
+
+The recommendation keeps fractional values available through layout and vector calculations. It deliberately does not decide the spacing increment, spacing token sequence, density multipliers, or the order of global scaling inputs. Those remain separate open decisions.
+
+Rationale references:
+- W3C, [CSS Values and Units — Absolute Lengths](https://www.w3.org/TR/css-values-4/#absolute-lengths).
+- Qt, [High DPI](https://doc.qt.io/qt-6/highdpi.html).
+
+This is an agent recommendation for owner review, not an owner-approved canonical law.
