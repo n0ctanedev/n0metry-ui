@@ -1,0 +1,65 @@
+---
+title: Core terminology
+description: Shared terms used throughout the N0metry architecture and design specification.
+---
+
+**Status: Working glossary.** These definitions establish consistent language for the current architecture. Detailed normative meanings may be refined by the relevant specifications.
+
+## Ecosystem
+
+| Term | Meaning |
+|---|---|
+| **N0metry** | The complete design ecosystem: design specification, providers, skins, engine, global configuration, settings system, and platform renderers. |
+| **Design specification** | The framework-independent source of truth defining N0metry's visual and behavioral laws. |
+| **Design law** | A normative requirement governing appearance, behavior, structure, accessibility, or performance. |
+| **Platform implementation** | A renderer or application-side implementation that consumes N0metry's defined outputs and follows its laws. |
+
+## Providers and skins
+
+| Term | Meaning |
+|---|---|
+| **Provider** | An installable implementation of one N0metry visual category. |
+| **Layer** | The provider definition and its exposed structural data, calculations, and configuration. The terms *layer* and *provider* refer to the same composable visual unit in the current architecture. |
+| **Provider category** | A canonical responsibility such as Geometry, Surface, Color, Effects, Typography, Iconography, or Motion. |
+| **Skin** | A composition selecting one provider for each provider category, together with the configuration for that composition. A skin is not a separate renderer or component library. |
+| **Active provider** | The selected provider for a category in the current skin composition. Exactly one provider is active per category. |
+| **Provider contract** | The engine-owned API, fields, types, units, validation rules, and semantics a provider must follow. |
+
+## Engine and compilation
+
+| Term | Meaning |
+|---|---|
+| **N0metry Engine** | The central system that loads, validates, resolves, composes, and compiles active providers. |
+| **Layer definition language** | Lua, used to describe a provider and perform provider-owned calculations in the compiler environment. |
+| **N0metry API** | Engine-owned namespaces and operations through which providers construct and submit values using canonical contracts. |
+| **Compile entry point** | The provider function invoked by the central compiler with the N0metry API facade and effective provider configuration. |
+| **Compilation** | Loading and executing active provider definitions, validating their outputs, resolving dependencies, and producing a composed result. |
+| **Incremental compilation** | Recompiling only providers and downstream outputs invalidated by relevant source, dependency, version, configuration, or contract changes. |
+| **Compiled bundle** | The resolved data and prepared assets published by the engine for platform renderers. It contains no executable provider functions or Lua closures. |
+
+## UI construction and rendering
+
+| Term | Meaning |
+|---|---|
+| **Primitive** | A reusable low-level visual construction or behavior used to build higher-level UI components. |
+| **Semantic component** | A recognizable UI control or structure, such as a button, input, panel, or dialog, assembled from shared abstractions. |
+| **Renderer** | A platform implementation that consumes the compiled bundle and draws the interface. |
+| **Runtime rendering** | Normal on-screen drawing, layout, interaction, animation, and supported effects performed by a renderer. It is distinct from provider compilation. |
+
+## Configuration
+
+| Term | Meaning |
+|---|---|
+| **Layer-defined defaults** | The default values declared by a provider for its exposed settings. |
+| **System configuration** | Administrator- or distribution-provided configuration under /etc/n0metry/. |
+| **User configuration** | User preferences under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/. |
+| **Effective configuration** | The resolved result after applying layer defaults, system configuration, and user configuration in that order. |
+| **Settings metadata** | Machine-readable descriptions of provider options that allow the settings application to generate controls. |
+
+The canonical configuration precedence is:
+
+1. Layer-defined defaults.
+2. System configuration.
+3. User configuration.
+
+N0metry has one global UI configuration. There is no per-application N0metry configuration.

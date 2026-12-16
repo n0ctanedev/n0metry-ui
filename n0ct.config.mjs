@@ -6,7 +6,7 @@
  */
 const config = {
   title: "N0metry — Desktop Design Ecosystem",
-  favicon: "/favicons/n0ctane.svg",
+  favicon: "/favicons/n0metry.svg",
   description: "The architecture and framework-independent design laws of N0metry.",
   sidebar: {
     topicDisplay: "list",
@@ -87,8 +87,8 @@ const config = {
   },
   starlight: {
     logo: {
-      dark: "./src/assets/n0ctane-dark.svg",
-      light: "./src/assets/n0ctane-light.svg",
+      dark: "/logos/n0metry-monitor.svg",
+      light: "/logos/n0metry-monitor.svg",
       alt: "N0metry documentation"
     }
   },
@@ -99,14 +99,14 @@ const config = {
     }
   },
   theme: {
-    defaultTheme: "n0ctane",
+    defaultTheme: "n0metry",
     themes: {
-      n0ctane: {
-        label: "N0ctane",
-        favicon: "/favicons/n0ctane.svg",
+      n0metry: {
+        label: "N0metry",
+        favicon: "/favicons/n0metry.svg",
         logo: {
-          dark: "/logos/n0ctane-dark.svg",
-          light: "/logos/n0ctane-light.svg"
+          dark: "/logos/n0metry-monitor.svg",
+          light: "/logos/n0metry-monitor.svg"
         },
         colors: {
           dark: {
@@ -137,10 +137,10 @@ const config = {
       },
       dracula: {
         label: "Dracula",
-        favicon: "/favicons/dracula.svg",
+        favicon: "/favicons/n0metry.svg",
         logo: {
-          dark: "/logos/dracula-dark.svg",
-          light: "/logos/dracula-light.svg"
+          dark: "/logos/n0metry-monitor.svg",
+          light: "/logos/n0metry-monitor.svg"
         },
         colors: {
           dark: {

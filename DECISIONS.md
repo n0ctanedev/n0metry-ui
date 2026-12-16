@@ -148,3 +148,23 @@ The N0metry engine resolves and compiles providers into ready-to-consume output.
 **Status:** Deferred
 
 The web implementation and wallpaper-driven color extraction/advanced dynamic color engine are outside V1. They may be addressed in later versions without changing the framework-independent authority of the specification.
+
+## D-021 — Provider compile output uses engine-owned API contracts
+
+**Status:** Accepted direction; exact API signatures open
+
+Provider source files use Lua and may contain helper functions, loops, tables, imports, and private calculations. The central compiler supplies an engine-owned N0metry API and effective provider configuration. A provider's compile entry point performs its internal calculations and returns values using only the engine-defined category output contracts and supported API types.
+
+The engine owns canonical variable names, fields, types, units, and semantics. Providers set values; they do not add or redefine canonical output variables. Exact namespaces, constructors, schemas, and signatures remain to be specified.
+
+## D-022 — Provider invalidation is dependency-aware
+
+**Status:** Accepted
+
+Changes to an active provider's source, declared dependencies, version, relevant effective configuration, or contract inputs invalidate that provider's affected result and downstream outputs. Unchanged or inactive providers are not unnecessarily compiled. Content hashes are preferred to modification timestamps as the basis for cache validity.
+
+## D-023 — N0metry logo variants
+
+**Status:** Accepted
+
+The full monitor logo, containing the ruler-and-compass N, is used for repository and website branding. The standalone ruler-and-compass N, without a monitor, is used as the favicon. The N0metry identity remains consistent when the documentation site's color theme changes.

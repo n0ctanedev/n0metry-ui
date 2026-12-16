@@ -71,3 +71,5 @@ Exact package formats, schemas, API functions, sandbox boundaries, cache formats
 This site uses Astro, Starlight, and Starlight-N0ct. Respect the existing content collection, frontmatter, sidebar-topic configuration, and versioning setup. Update n0ct.config.mjs when adding or reorganizing top-level documentation topics.
 
 The N0metry design system is not the same thing as the visual theme used by this documentation website.
+
+Project branding assets are public/logos/n0metry-monitor.svg (full monitor mark) and public/favicons/n0metry.svg (standalone N mark). Keep the monitor variant in the README, Starlight header, and documentation homepage; keep the standalone N variant as the favicon. Do not reintroduce the starter's N0ctane or Dracula logos as N0metry branding.

@@ -8,6 +8,8 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 - [x] Add root-level agent instructions and handover documents.
 - [x] Record current vision, decisions, project state, and milestones.
 - [x] Create the first architecture document draft.
+- [x] Add the N0metry monitor logo and standalone N favicon to the documentation site and README.
+- [x] Add a Foundations glossary entry point.
 - [ ] Review the architecture draft with the project owner.
 - [ ] Resolve architecture-level open questions.
 - [ ] Mark the architecture baseline as approved.
