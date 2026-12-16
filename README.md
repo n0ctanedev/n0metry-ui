@@ -1,28 +1,64 @@
-# Starlight-N0ct Blog + Docs template
+# N0metry
 
-A ready-to-customize Astro Starlight site with a publication area powered by Starlight Blog.
+**A unified, modular desktop UI design ecosystem.**
 
-## Development
+N0metry is an independently governed design system owned by N0ctaneTeam and intended for anyone to use, extend, and build applications with. Its goal is to make Linux desktop applications feel like one coherent ecosystem while allowing users and creators to change the visual language through installable skins and providers.
+
+N0metry is more than a theme or a widget library. Its design specification defines the visual laws; providers describe implementations of those laws; the N0metry Engine composes and compiles the selected providers; platform renderers consume the compiled result.
+
+## Project status
+
+N0metry is in its **design-specification and architecture phase**. The architecture is being documented and reviewed before implementation begins.
+
+- V1 target: Linux desktop.
+- Initial renderer targets: Qt / Qt Quick and Quickshell.
+- Layer-definition language: Lua, with an engine-defined API and output contracts.
+- Web implementation: deferred to a future version.
+- Qt libraries and runtime implementation: not started.
+
+The design specification is authoritative and must remain independent of Qt or any other rendering framework.
+
+## Documentation
+
+The public documentation is built with Astro, Starlight, and Starlight-N0ct.
+
+- [Foundations](src/content/docs/foundations/index.mdx)
+- [Architecture and ecosystem overview](src/content/docs/foundations/architecture.mdx)
+- [Guides](src/content/docs/guides/index.mdx)
+- [Reference](src/content/docs/reference/index.mdx)
+
+The published documentation site is configured separately from the project-planning files in the repository root.
+
+## Repository map
+
+| Path | Purpose |
+|---|---|
+| AGENTS.md | Instructions for AI agents and automated contributors |
+| VISION.md | Mission, long-term direction, and product goals |
+| PROJECT-STATE.md | Current agreed architecture, decisions, and unresolved work |
+| DECISIONS.md | Durable record of accepted and deferred decisions |
+| ROADMAP.md | Milestones and completion checklist |
+| src/content/docs/ | Human-facing N0metry documentation |
+| n0ct.config.mjs | Starlight-N0ct site and sidebar configuration |
+
+## Work on the documentation site
+
+Requirements: Node.js version declared in package.json and npm.
 
 ~~~sh
+npm install
 npm run dev
 ~~~
 
-## Build
+Build and preview:
 
 ~~~sh
 npm run build
 npm run preview
 ~~~
 
-## First edits
+## Governance
 
-1. Update the title, description, and favicon in n0ct.config.mjs.
-2. Replace the sample author in integrations.blog.authors.
-3. Edit or remove the sample posts in src/content/docs/blog/. Each post uses sidebar.hidden: true so it does not appear in the documentation sidebar.
-4. Update sidebar topics and docs content under src/content/docs/.
-5. Set SITE_URL and BASE_PATH in .env before deployment.
+N0ctaneTeam maintains the canonical N0metry design laws and compatibility contracts. Anyone may use N0metry and develop compatible skins or providers. Changes to canonical primitives, provider contracts, or design laws must be proposed through the repository's review process.
 
-Blog content uses Starlight's docs collection. The generated content config merges blogSchema into docsSchema, so post frontmatter can include authors, date, tags, excerpts, featured status, and cover metadata.
-
-The default Blog URL prefix and content directory are blog. During project initialization you can choose a different prefix, for example journal/releases; the installer moves the posts and updates the config and getting-started guide. Keep sidebar.hidden: true on every Blog post. The deploy workflow is in .github/workflows/deploy.yml. Read DEPLOY.md before publishing.
+The documentation describes the intended system. It must not present unimplemented architecture as shipped software.

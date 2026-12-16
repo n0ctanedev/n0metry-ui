@@ -1,33 +1,37 @@
 ---
-title: Welcome
-description: Your publication and documentation space.
+title: N0metry
+description: A unified, modular desktop UI design ecosystem.
 template: splash
 hero:
-  title: "N0metry - Desktop Design for Future"
-  tagline: A home for project notes, release updates, and the practical documentation behind them.
+  title: N0metry
+  tagline: A unified visual language for Linux desktops — modular, extensible, and designed to evolve.
   actions:
-    - text: Read the latest post
-      link: /blog/
+    - text: Explore the architecture
+      link: /foundations/architecture/
       icon: right-arrow
-    - text: Browse documentation
-      link: /guides/
+    - text: Start with the foundations
+      link: /foundations/
       variant: minimal
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
 <CardGrid>
-  <Card title="The blog" icon="pencil">
-    Publish release notes, engineering updates, tutorials, and project announcements.
+  <Card title="Design laws" icon="layers">
+    Framework-independent rules define how N0metry interfaces look, behave, and remain consistent.
   </Card>
-  <Card title="Documentation" icon="open-book">
-    Keep installation guides, reference material, and tutorials close to the publication.
+  <Card title="Providers and skins" icon="palette">
+    Composable visual providers let people create, install, and combine different appearances.
   </Card>
-  <Card title="Your voice" icon="users">
-    Configure author profiles, tags, featured posts, and reading-time information.
+  <Card title="Engine and rendering" icon="workflow">
+    A central engine resolves and compiles provider definitions into data that desktop renderers can consume.
   </Card>
 </CardGrid>
 
-## Make this publication yours
+## Start exploring
 
-Start by updating the author profile and site details in n0ct.config.mjs. Replace the sample articles in src/content/docs/blog/ with your own work, then organize documentation under guides and reference.
+N0metry is currently in its architecture and design-specification phase. The foundations explain the ecosystem before individual visual laws are defined.
+
+- Read the [Architecture and Ecosystem Overview](/foundations/architecture/).
+- Browse the [Foundations](/foundations/).
+- Check the [project repository](https://github.com/n0ctanedev/n0metry-ui).
