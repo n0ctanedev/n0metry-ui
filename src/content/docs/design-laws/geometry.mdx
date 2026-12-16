@@ -1,0 +1,224 @@
+---
+title: Geometry
+description: The vector shape, edge, corner, cut, smoothing, and spacing laws of N0metry.
+---
+
+**Status: Draft for review.** This document records the geometry direction and constraints agreed so far. Exact curve mathematics, vector serialization, and scaling equations remain open. This draft is framework-independent and does not define Qt or QML implementation details.
+
+## 1. Purpose
+
+The Geometry System defines the shape language shared by all N0metry-compatible applications.
+
+Geometry MUST be reusable and consistent. Components MUST consume geometry supplied through the Geometry Provider and shared component abstractions rather than drawing their own independent corner treatments.
+
+The system is vector-based. A provider supplies SVG-compatible shape data or an equivalent standardized vector representation to the N0metry Engine. The exact serialized vector format is not yet finalized.
+
+## 2. Shape construction model
+
+A shape is a closed, ordered sequence of edge and corner segments:
+
+\[
+\text{Edge} \rightarrow \text{Corner} \rightarrow \text{Edge} \rightarrow \text{Corner} \rightarrow \cdots
+\]
+
+A shape is not limited to a rectangle with a corner radius. Each edge and corner can have a defined treatment while remaining part of one continuous outline.
+
+The Geometry Provider supplies the structural shape data and its configurable parameters. The engine owns the canonical output fields and types; the provider supplies values through the engine-defined Geometry contract.
+
+A shape definition may include:
+
+- Vector points or path segments.
+- Edge type, direction, and geometric parameters.
+- Corner treatment and transition parameters.
+- Outer cut depth and inner spacing.
+- Shape bounds and coordinate information required for validation.
+
+The exact vector data structure is an open implementation contract.
+
+## 3. Canonical shape patterns
+
+N0metry currently defines three broad shape-pattern families.
+
+### 3.1 Four-corner treatment
+
+All four corners receive the same corner treatment. This is the general pattern for windows, panels, and large containers.
+
+### 3.2 Opposing-corner treatment
+
+One diagonally opposing pair receives the corner treatment. The two supported pairings are:
+
+- Top-left and bottom-right.
+- Top-right and bottom-left.
+
+This pattern is intended for buttons, handles, toggles, and compact controls.
+
+### 3.3 Slanted-edge treatment
+
+A pair of opposing edges is slanted. The orientation may be left/right or top/bottom. This pattern is intended for tabs, banners, and selected surface or navigation shapes.
+
+A shape may also use a notch-style edge treatment. Notches are part of the edge system, not a separate component-specific drawing technique.
+
+These patterns are selectable geometry roles. They do not require separate component implementations.
+
+## 4. Edge laws
+
+Edges are described by type and direction.
+
+| Edge type | Meaning |
+|---|---|
+| Straight | A linear edge with no directional cut or notch. |
+| Slanted | An edge or edge pair with a defined slant direction. |
+| Notched | An edge containing a geometric indentation, step, or other provider-defined notch profile. |
+
+The canonical chamfer/slant angle is **45 degrees**. This angle is fixed and is not a user-configurable arbitrary angle in the current design direction.
+
+The Geometry Provider determines how an edge is represented in vector data. It MUST preserve the declared direction and produce a valid shape outline.
+
+The exact notch vocabulary, notch dimensions, and supported combinations remain to be specified.
+
+## 5. Corner laws
+
+A corner is defined independently from its neighboring edge styling. Its configuration includes at least:
+
+| Property | Meaning |
+|---|---|
+| Power | A normalized value from 0 to 1 controlling the corner's geometric character. |
+| Radius | The scale of the corner transition. |
+| Smoothing | The amount or character of radial smoothing at transitions. |
+
+### 5.1 Corner power
+
+Corner power is normalized:
+
+\[
+0 \leq P_c \leq 1
+\]
+
+- 0 represents the straight form.
+- 1 represents the circular form.
+- Values between them represent intermediate corner forms determined by the Geometry Provider.
+
+Corner power and corner radius are independent properties. Power selects the geometric character; radius controls its scale.
+
+### 5.2 Radial smoothing
+
+A sharp point where a cut meets adjoining edges is not the intended N0metry treatment. The transition should have a smoother radial turn.
+
+The Geometry Provider owns the smoothing construction and the mathematics used to generate it. The provider may select the curve construction that best fits its geometry model, provided the resulting outline respects the canonical corner parameters and remains valid.
+
+The design law requires a smooth transition; it does not yet prescribe a particular Bezier, circular-arc, spline, or fillet equation.
+
+The exposed smoothing parameter is provider-defined within the Geometry contract. Its exact normalized range and mathematical interpretation must be finalized with the provider API.
+
+## 6. Cut depth and inner spacing
+
+The outer cut establishes the visible corner depth. Inner geometry must respect the component's padding so the cut does not consume the usable content region.
+
+Let:
+
+- \(C_o\) be the outer cut depth.
+- \(P\) be the relevant inner padding.
+- \(C_p\) be the preferred inner cut depth.
+- \(C_i\) be the resolved inner cut depth.
+
+The preferred value is:
+
+\[
+C_p = C_o - P
+\]
+
+The resolved value is clamped between half the outer cut and the full outer cut:
+
+\[
+C_i = \operatorname{clamp}\left(C_p,\frac{C_o}{2},C_o\right)
+\]
+
+Equivalently:
+
+\[
+C_i = \min\left(C_o,\max\left(\frac{C_o}{2},C_o-P\right)\right)
+\]
+
+This gives the inner cut a lower bound of \(C_o/2\) and an upper bound of \(C_o\).
+
+The exact geometric interpretation of padding offsets—normal to an edge, along a coordinate axis, or through a provider-defined offset operation—must be standardized in the detailed Geometry contract.
+
+## 7. Uniformity across components
+
+N0metry uses the same canonical geometry vocabulary and cut-construction rules across components. A component may select an appropriate approved shape pattern, but it MUST NOT invent a separate corner algorithm.
+
+| Component role | Intended geometry pattern |
+|---|---|
+| Window | Four-corner treatment |
+| Panel / container | Four-corner treatment |
+| Button | Opposing-corner treatment |
+| Handle | Opposing-corner treatment |
+| Toggle | Opposing-corner treatment |
+| Tab | Slanted-edge treatment |
+| Banner | Slanted-edge treatment |
+
+These are intended role defaults, not the complete component specification. The exact pairing or orientation for individual component roles may be selected by the approved component/geometry contract.
+
+Cuts should remain semi-symmetrical: corresponding corners or edges in a selected pattern use consistent cut depth and construction unless an explicitly defined shape requires otherwise.
+
+## 8. Scaling and density
+
+Geometry must respond coherently to system-wide scaling and layout density.
+
+Relevant inputs include:
+
+- Global UI scale.
+- Font sizing and text metrics.
+- Spacing/density selection, such as compact, comfortable, or spacious.
+- Component dimensions and available layout space.
+- Provider-specific geometry settings.
+
+Geometry MUST preserve its intended proportions when scaled. Cut depth, corner radius, and inner spacing MUST remain coherent with the resulting component dimensions.
+
+The exact relationship between global scale, font scale, spacing density, cut depth, and corner radius is not yet finalized. These values must be coordinated with the Dimensions and Spacing specification rather than assigned independent arbitrary rules here.
+
+## 9. Provider and engine responsibilities
+
+The Geometry Provider is responsible for generating the requested vector geometry and its smoothing construction.
+
+The provider may perform internal calculations in Lua. Its compile entry point MUST submit values through the engine-defined Geometry API and output contract.
+
+The N0metry Engine is responsible for:
+
+- Supplying the canonical Geometry API and configuration.
+- Validating field names, data types, and permitted ranges.
+- Validating the resulting shape data against the Geometry contract.
+- Composing the Geometry Provider output with other active providers.
+- Publishing ready-to-render geometry data in the compiled bundle.
+
+Qt and Quickshell renderers consume the prepared geometry. They MUST NOT execute the provider's Lua calculations or independently reconstruct provider geometry.
+
+## 10. Draft conformance requirements
+
+A conforming geometry result:
+
+- MUST use the engine-defined Geometry output contract.
+- MUST describe a valid, closed shape wherever a filled surface is required.
+- MUST preserve the declared edge order and corner pairing.
+- MUST use the fixed 45-degree angle for canonical chamfer/slant treatments.
+- MUST respect the cut-depth bounds defined in Section 6.
+- MUST provide smooth radial transitions according to its declared corner parameters.
+- MUST avoid self-intersecting or invalid vector outlines.
+- MUST preserve proportions under supported scaling.
+- MUST NOT rely on component-specific hardcoded corner drawing.
+
+## 11. Open geometry questions
+
+The following are deliberately not frozen by this draft:
+
+- Exact corner-power interpolation and its geometric mapping.
+- The mathematical definition and accepted range of smoothing.
+- Required continuity at edge-to-corner and corner-to-edge joins.
+- The exact vector/SVG path representation and canonical coordinate conventions.
+- Notch profiles, direction vocabulary, and allowed combinations.
+- Padding offset semantics for the inner cut.
+- Scaling equations linking UI scale, font scale, density, radius, and cut depth.
+- The complete set of named shape roles and component defaults.
+- How borders and outlines align to the generated shape.
+
+These items must be resolved before the Geometry specification is marked complete.
