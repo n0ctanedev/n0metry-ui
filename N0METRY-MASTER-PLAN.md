@@ -12,7 +12,7 @@
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
 **Current working branch:** `docs/base-dimension-unit-recommendation`.  
-**Current documentation PR:** [PR #5 — docs: recommend a canonical N0metry dimension unit](https://github.com/n0ctanedev/n0metry-ui/pull/5) (open and deliberately unmerged pending owner review).
+**Current documentation PR:** [PR #5 — docs: expand dimensions, spacing and scaling foundations](https://github.com/n0ctanedev/n0metry-ui/pull/5) (open and deliberately unmerged pending owner review).
 
 ---
 
