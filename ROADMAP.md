@@ -23,7 +23,7 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 - [x] Define N0metry terminology and normative language.
 - [x] Prepare the Design Principles draft in src/content/docs/design-laws/principles.mdx for owner review.
 - [x] Review and approve the Design Principles baseline with the project owner (2026-12-16).
-- [ ] Draft the dimensions, spacing, density, and scaling foundations.
+- [x] Draft the dimensions, spacing, density, and scaling foundations in `src/content/docs/design-laws/dimensions-and-spacing.mdx`.
 - [ ] Review and approve the dimensions and spacing specification.
 - [ ] Review and finalize the Geometry draft at src/content/docs/design-laws/geometry.mdx, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
 - [ ] Define the color specification for V1, including input fields and derived semantic colors.

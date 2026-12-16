@@ -209,10 +209,3 @@ Retain two SVG variants: a full monitor lockup and a matching standalone N for t
 All routine repository work must happen on a dedicated working branch and be delivered through a pull request. Agents must never commit directly to `main` or another default/protected branch unless the owner explicitly authorizes direct work on that branch for the specific task. Before creating a branch, agents must fetch the latest base-branch head and use that exact commit. When the owner asks to continue an existing PR, work must continue on that PR's branch; agents must not open a replacement PR unnecessarily. Agents must not merge or close a PR without explicit owner authorization.
 
 PR #3 records this workflow in `AGENTS.md` and is the current PR for this change set.
-
-
-## D-030 — Design Principles baseline approved
-
-**Status:** Accepted
-
-On 2026-12-16, the owner directed the project to proceed beyond the Design Principles review gate. The principles in `src/content/docs/design-laws/principles.mdx` are therefore accepted as the high-level baseline for the V1 design-domain specifications. Detailed domains must remain consistent with this baseline. This approval does not freeze the complete V1 specification or prevent later cross-domain consistency corrections; changes to the accepted principles themselves require explicit owner direction.

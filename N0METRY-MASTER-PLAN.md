@@ -1811,7 +1811,8 @@ The owner's standing instruction is:
 Current human-facing drafts include:
 - src/content/docs/foundations/architecture.mdx.
 - src/content/docs/foundations/terminology.mdx.
-- src/content/docs/design-laws/principles.mdx.
+- src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
+- src/content/docs/design-laws/dimensions-and-spacing.mdx (draft for owner review).
 - src/content/docs/design-laws/geometry.mdx.
 - src/content/docs/design-laws/index.mdx.
 
@@ -1857,7 +1858,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline was approved on 2026-12-16 (D-030). Continue with the Dimensions, Spacing, Density, and Scaling specification; stop and ask the owner whenever a rule requires an unapproved design decision.
+7. The Design Principles baseline was approved on 2026-12-16 (D-030). The Dimensions and Spacing draft now exists at `src/content/docs/design-laws/dimensions-and-spacing.mdx`; obtain owner review before finalizing it, then review and finalize Geometry.
 8. Do not implement engine, Qt, QML, or Quickshell libraries until the V1 design specification and required contracts are approved.
 
 ---
