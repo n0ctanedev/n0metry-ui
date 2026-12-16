@@ -11,9 +11,9 @@ This repository is the public design/documentation repository for N0metry. Work 
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `docs/dimensions-spacing-foundation`.
-- **Current PR:** [#4 — docs: add dimensions and spacing foundation draft](https://github.com/n0ctanedev/n0metry-ui/pull/4) (open, unmerged).
-- PR #2 was merged at `345eaea1df5f17b25ec9cab0eebfe623b057cdad`; PR #3 was merged into `main` at `c0bc316f1f78fc18837a3e191d461bd97a421690`. Both are historical.
+- **Current work branch:** `docs/base-dimension-unit-recommendation`.
+- **Current PR:** [#5 — docs: recommend a canonical N0metry dimension unit](https://github.com/n0ctanedev/n0metry-ui/pull/5) (open, unmerged; owner review pending).
+- PR #2 was merged at `345eaea1df5f17b25ec9cab0eebfe623b057cdad`; PR #3 was merged into `main` at `c0bc316f1f78fc18837a3e191d461bd97a421690`; PR #4 was merged into `main` at `bc5fcee508fc48fb2f986a3652d4d9451048d055`. All three are historical.
 - All work MUST be performed on a dedicated branch and delivered through a PR by default. Direct commits to `main` are allowed only when the owner explicitly authorizes them for that specific task.
 - When the owner says to work on an existing PR, continue on that PR's branch. Do not create a replacement PR or branch.
 - Do not merge or close PRs without explicit owner approval.
@@ -22,8 +22,9 @@ This repository is the public design/documentation repository for N0metry. Work 
 ## Current next task
 
 1. **Completed:** The Design Principles baseline was approved on 2026-12-16 and recorded as D-030.
-2. **Current task:** Review the draft at `src/content/docs/design-laws/dimensions-and-spacing.mdx`. The base unit, scale construction, density mapping, scale composition, sizing constraints, and numeric accessibility dimensions remain open for owner review.
-3. After approval, review and finalize Geometry, then continue in roadmap order: Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
+2. **Current task:** Review the recommended canonical dimensional unit in `src/content/docs/design-laws/dimensions-and-spacing.mdx`: N0metry Unit (`nu`), defined at the nominal magnitude of a screen reference pixel. This is a proposal only; owner approval is pending.
+3. The remaining Dimensions and Spacing decisions are still open: spacing-scale construction, token vocabulary, density mapping, typography coupling, UI/text/display scale composition, sizing constraints, responsive behavior, and numeric accessibility dimensions. Approving `nu` alone does not approve or freeze the domain.
+4. After the dimensional model is reviewed and approved, review and finalize Geometry, then continue in roadmap order: Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
 4. Keep the comprehensive master plan synchronized with owner-approved changes.
 5. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
 
@@ -32,8 +33,9 @@ This repository is the public design/documentation repository for N0metry. Work 
 - Added `N0METRY-MASTER-PLAN.md` as the comprehensive project handover and architecture source.
 - Added the working terminology glossary and defined the normative meanings of MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY.
 - The Design Principles baseline was approved on 2026-12-16; see D-030 and the approved status in the public page.
-- Drafted the Dimensions and Spacing specification. Its numeric model and scale relationships remain open; owner review is the current gate.
-- PR #3 established the mandatory branch-and-PR workflow and was merged at `c0bc316f1f78fc18837a3e191d461bd97a421690`. This work started from that exact `main` head on `docs/dimensions-spacing-foundation`.
+- Drafted the Dimensions and Spacing specification in PR #4; PR #4 was merged at `bc5fcee508fc48fb2f986a3652d4d9451048d055`.
+- PR #3 established the mandatory branch-and-PR workflow and was merged at `c0bc316f1f78fc18837a3e191d461bd97a421690`.
+- PR #5 proposes the canonical N0metry Unit (`nu`) and reconciles the handover. Its branch was created from the then-current `main` head `bc5fcee508fc48fb2f986a3652d4d9451048d055`; the proposal is not yet owner-approved.
 - Checked the roadmap item for terminology and normative language in a separate checkpoint commit.
 - Fixed the Starlight header logo build error by adding a source asset at `src/assets/n0metry-monitor.svg` and referencing it through Starlight's source-image configuration. The public logo copy remains for static uses.
 - Converted the five display-math blocks in the Geometry draft from `\\[...\\]` syntax to Sätteri-compatible `$$...$$` syntax. The build had otherwise failed because the math delimiters were not parsed and `Edge` was evaluated as an MDX expression.
