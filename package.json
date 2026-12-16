@@ -1,0 +1,44 @@
+{
+  "name": "my-n0ctane-docs",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "astro dev --host",
+    "build": "astro build",
+    "preview": "astro preview --host"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "allowScripts": {
+    "esbuild": true
+  },
+  "overrides": {
+    "esbuild": "^0.28.2",
+    "katex": "^0.19.1"
+  },
+  "resolutions": {
+    "katex": "^0.19.1"
+  },
+  "dependencies": {
+    "astro": "^7.4.12",
+    "@astrojs/starlight": "^0.43.1",
+    "@n0ctanedev/starlight-n0ct": "^2.0.3",
+    "@iconify-json/lucide": "^1.2.155",
+    "starlight-blog": "^0.30.2",
+    "starlight-sidebar-topics": "^0.9.0",
+    "starlight-versions": "^0.10.2",
+    "starlight-quiz": "^1.0.3",
+    "starlight-codeblocks": "^1.5.0",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "astro-mermaid": "^2.2.0",
+    "mermaid": "^12.2.0",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.6"
+  }
+}
