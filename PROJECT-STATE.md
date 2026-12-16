@@ -26,8 +26,8 @@ This repository is the public design/documentation repository for N0metry. Work 
 3. **Current task:** Review the expanded Dimensions and Spacing draft on PR #5. It now proposes a 4-`nu` base rhythm with 2-`nu` half-steps (D-032), role-scoped Compact / Comfortable / Spacious density factors (D-033), separate UI and text scaling controls with a deterministic composition order (D-034), and content-first constrained-layout behavior (D-035). These remain proposals, not accepted laws.
 4. Numeric accessibility target/focus dimensions still require the dedicated Accessibility review. The overall Dimensions and Spacing domain is not approved until the remaining proposals and cross-domain constraints are reviewed.
 5. After the dimensional model is reviewed and approved, review and finalize Geometry, then continue in roadmap order: Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
-5. Keep the comprehensive master plan synchronized with owner-approved changes.
-6. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
+6. Keep the comprehensive master plan synchronized with owner-approved changes.
+7. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
 
 ## Recent work and verification
 
@@ -38,6 +38,7 @@ This repository is the public design/documentation repository for N0metry. Work 
 - PR #3 established the mandatory branch-and-PR workflow and was merged at `c0bc316f1f78fc18837a3e191d461bd97a421690`.
 - PR #5 records the owner's approval of `nu` (D-031) and proposes the spacing, density, scale, and constrained-layout model (D-032 through D-035). The branch was created from the then-current `main` head `bc5fcee508fc48fb2f986a3652d4d9451048d055`.
 - PR #5 also aligns the Geometry draft with the shared dimensional-resolution model and keeps the full Dimensions and Spacing domain in draft status pending owner review.
+- Extended the Core terminology glossary with the approved `nu` unit and shared terms for spacing tokens, density, UI/text/display scale, intrinsic/preferred sizing, and constrained layouts; linked the Dimensions and Spacing page to that glossary.
 - GitHub Actions run #31 for PR #5 (commit `b79e064c8c3ee65d0ab8b0c12f7ecd7f3d9331e5`) passed the documentation build and Pages artifact upload after the expanded dimensional/geometry updates; the deploy job was skipped as intended for a pull-request event.
 - Checked the roadmap item for terminology and normative language in a separate checkpoint commit.
 - Fixed the Starlight header logo build error by adding a source asset at `src/assets/n0metry-monitor.svg` and referencing it through Starlight's source-image configuration. The public logo copy remains for static uses.
