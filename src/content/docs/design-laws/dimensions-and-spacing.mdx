@@ -3,7 +3,7 @@ title: Dimensions and Spacing
 description: The shared dimensional, spacing, density, and scaling foundations for N0metry interfaces.
 ---
 
-**Status: Draft for owner review.** This document establishes the dimensional system that geometry, components, typography, and layouts will consume. The overall direction is agreed, but the base unit, scale construction, density multipliers, and interaction among scaling controls remain open. This is a framework-independent design specification; it does not prescribe Qt, QML, CSS, or physical-pixel implementation details.
+**Status: Expanded draft for owner review.** The owner approved the canonical N0metry Unit (`nu`) on 2026-12-16 (D-031). This revision adds a proposed spacing grid, token families, density mapping, scaling ranges and composition, constrained-layout behavior, and precision guidance. Those proposals remain review items; approval of `nu` does not approve the complete domain. This is a framework-independent design specification; it does not prescribe Qt, QML, CSS, or physical-pixel implementation details.
 
 ## 1. Purpose and scope
 
@@ -63,13 +63,11 @@ Canonical design laws MUST be expressed using a shared, renderer-independent dim
 
 The specification MUST define one canonical reference unit and the rules for converting it into each renderer's native measurement system before the dimensional contract is frozen. A design law MUST NOT depend on Qt device-independent pixels, QML units, browser CSS pixels, or another renderer-specific unit as its source of authority.
 
-The canonical unit remains subject to owner approval. This draft recommends the N0metry Unit (`nu`) defined below; it is not a frozen law until approved.
+The project owner approved the N0metry Unit (`nu`) as the canonical renderer-independent dimensional reference on 2026-12-16 (D-031).
 
-### 4.2 Recommended canonical unit: N0metry Unit (`nu`)
+### 4.2 Canonical unit: N0metry Unit (`nu`)
 
-**Recommendation for owner review — not yet a frozen law.**
-
-Use `nu` as the named, renderer-independent logical length unit for N0metry.
+One `nu` is the nominal magnitude of one screen reference pixel. A reference pixel is a visual-angle reference for screen layout, conventionally related to 1/96 inch at the reference viewing conditions; it is not a physical device pixel and does not guarantee a fixed physical size on every display. The [W3C CSS Values and Units specification](https://www.w3.org/TR/css-values-4/#absolute-lengths) defines the reference-pixel model and the nominal CSS pixel relationship. N0metry adopts that reference magnitude without making CSS or a browser renderer the authority for its design laws.
 
 **Definition:** one `nu` has the nominal magnitude of one screen reference pixel: the visual-angle unit conventionally defined for screen layout at 96 reference pixels per inch and an arm's-length viewing distance. This is a reference magnitude, not a promise that one `nu` measures exactly 1/96 of a physical inch on every display. The [W3C CSS Values and Units specification](https://www.w3.org/TR/css-values-4/#absolute-lengths) defines the reference pixel by visual angle and relates the CSS `px` unit to 1/96 inch. N0metry would adopt that reference magnitude without making CSS or a browser renderer the authority for its design laws.
 
@@ -85,24 +83,30 @@ N0metry dimensions MAY be fractional `nu` values. Implementations SHOULD preserv
 
 The `nu` reference magnitude MUST remain separate from display scale, global UI scale, density, and text scale. Those are independent inputs whose composition is defined by the scaling model; they MUST NOT be silently baked into the unit definition or applied twice.
 
-This recommendation chooses only the **measurement unit**. It does not choose the spacing increment, token sequence, grid, or numerical values. For example, it does not prescribe a 4-`nu` or 8-`nu` spacing system.
+This accepted decision chooses only the **measurement unit**. It does not, by itself, approve a spacing increment, token sequence, density mapping, or numerical control dimensions. The following sections record separate recommendations for those decisions; they remain subject to owner review.
 
 ### 4.3 Reusable dimension tokens
 
 Repeated dimensional values SHOULD be represented by shared tokens rather than scattered literal values.
 
-The eventual token vocabulary is expected to distinguish roles such as:
+The canonical token vocabulary SHOULD be organized by dimensional responsibility. The following groups are recommended:
 
-- Spacing and inset values.
-- Component and control dimensions.
-- Surface and outline thicknesses.
-- Corner and geometry measurements.
-- Icon and indicator dimensions.
-- Minimum, preferred, and maximum sizing constraints.
+| Token family | Responsibility | Examples of values represented |
+|---|---|---|
+| Spacing | Distances between or inside elements | Gaps, padding, insets, separation |
+| Component size | Preferred and intrinsic control dimensions | Control height, icon-button size, row height |
+| Layout constraints | Bounds and preferred extents | Minimum/maximum panel width, dialog width, content measure |
+| Geometry | Shape measurements | Cut depth, corner radius, notch size, edge offset |
+| Stroke | Thin visual dimensions | Border, divider, outline, focus-ring thickness |
+| Iconography | Icon geometry | Icon box size, optical offset, stroke width |
+| Interaction | Usable interaction dimensions | Target bounds, target separation, focus indicator extents |
+| Effects | Spatial effect parameters | Shadow offset/spread, glow spread, blur radius |
 
-This is a category proposal, not a finalized token-name list or token schema. Token identifiers, grouping, inheritance, and provider ownership remain open.
+These are semantic groups, not a finalized token-name schema. Exact identifiers, grouping syntax, inheritance, and ownership remain open for the provider/engine contract stage.
 
-A token MUST have one documented meaning and one canonical dimensional basis. Two tokens MUST NOT use the same name for different meanings in different applications or providers.
+A token MUST have one documented meaning and one canonical dimensional basis. Two tokens MUST NOT use the same name for different meanings in different applications or providers. Components SHOULD consume semantic role tokens rather than select arbitrary numeric values directly. A provider MUST NOT introduce a competing global token set for an already-defined role.
+
+Not every dimension must be a spacing token. Geometry radii, stroke widths, icon dimensions, and effect measurements share the `nu` basis but MAY use domain-specific token families and constraints.
 
 ### 4.4 Explicit exceptions
 
@@ -128,21 +132,36 @@ The final specification may refine or combine these roles where their behavior i
 
 ### 5.2 Spacing scale
 
-Repeated spacing values SHOULD come from a coherent shared scale.
+Repeated spacing values SHOULD come from one coherent shared scale.
 
-The final scale may be based on a fixed base increment, a modular progression, a token sequence, or another documented function. This draft does not select among those models.
+**Recommended model for owner review:** use a 4-`nu` primary rhythm with a 2-`nu` half-step. The proposed base spacing values are:
 
-The scale definition remains open in these areas:
+| Token suggestion | Value |
+|---|---:|
+| `space-0` | 0 `nu` |
+| `space-2` | 2 `nu` |
+| `space-4` | 4 `nu` |
+| `space-6` | 6 `nu` |
+| `space-8` | 8 `nu` |
+| `space-12` | 12 `nu` |
+| `space-16` | 16 `nu` |
+| `space-20` | 20 `nu` |
+| `space-24` | 24 `nu` |
+| `space-32` | 32 `nu` |
+| `space-40` | 40 `nu` |
+| `space-48` | 48 `nu` |
+| `space-64` | 64 `nu` |
+| `space-80` | 80 `nu` |
+| `space-96` | 96 `nu` |
+| `space-128` | 128 `nu` |
 
-- Base increment and reference unit.
-- Number and distribution of scale steps.
-- Whether steps use a fixed increment or a ratio.
-- Token naming and semantic aliases.
-- Rounding and sub-unit behavior.
-- Permitted values between standard steps.
-- Whether geometry-specific measurements share the complete spacing scale or use related dimension tokens.
+The numeric suffix is illustrative and communicates the nominal value in `nu`; it is not a finalized engine API or provider setting identifier. A semantic alias such as a control inset or panel gap SHOULD resolve to one of these base values rather than repeat a literal number throughout components.
 
-A provider or component MUST NOT independently invent a competing global spacing scale.
+The 4-`nu` rhythm is intended for common structural spacing. The 2-`nu` half-step provides finer composition where the full increment is too coarse. A 1-`nu` or fractional-`nu` correction MAY be used for optical alignment or a measured geometric requirement, but SHOULD NOT become a second general-purpose spacing grid.
+
+This proposal deliberately uses a fixed increment with a limited half-step instead of a geometric progression. It provides predictable proportional relationships, easy mental arithmetic, and sufficient range for desktop UI layouts while retaining fine adjustments where needed.
+
+The base spacing table, token suffix convention, and semantic role-to-token assignments remain proposed until owner review. A provider or component MUST NOT independently invent a competing global spacing scale.
 
 ### 5.3 Relationship to geometry
 
@@ -180,18 +199,33 @@ Density MUST be a global N0metry preference. Compatible applications MUST NOT si
 
 A density mode is a centrally defined mapping to dimensional values or scale factors. It is not a separate skin, a component-style provider, or an independent renderer configuration.
 
-The final mapping must define which dimensional roles density affects. Candidate roles include inter-element gaps, container padding, control dimensions, and layout spacing.
+**Recommended mapping for owner review:**
 
-The following details remain open:
+| Mode | Proposed multiplier | Intended feel |
+|---|---:|---|
+| Compact | 0.875 | Tighter gaps, insets, and preferred control extents |
+| Comfortable | 1.000 | Baseline spacing and preferred control extents |
+| Spacious | 1.125 | More breathing room around content and controls |
 
-- Whether density uses absolute token remapping, a multiplier, or a hybrid model.
-- The compact, comfortable, and spacious values.
-- Whether density affects all dimensions or only selected semantic roles.
-- Whether density affects typography, or whether text size remains controlled separately.
-- How density interacts with fixed minimum target dimensions and content-driven sizing.
-- Whether a component may declare a documented density-resistant minimum or invariant dimension.
+Comfortable is the proposed default. The factors are applied only to dimensions explicitly classified as density-adjustable; density is not a blanket multiplier for every value in the system.
 
-Density MUST NOT silently reduce text legibility, hide content, or invalidate minimum interaction requirements. A density choice may reorganize or constrain layouts, but must preserve the content and interaction needed to use the interface.
+**Density-adjustable roles SHOULD include:**
+
+- Inter-element gaps and layout spacing.
+- Container padding and content insets.
+- List, menu, and table row spacing.
+- Preferred dimensions of controls and repeated content rows, where a smaller or larger preferred size remains usable.
+
+**Density MUST NOT directly scale:**
+
+- Font size, line height, or other typography metrics.
+- Minimum accessible interaction-target dimensions or required target separation.
+- Focus-indicator minimum dimensions or visibility.
+- Stroke widths, corner radii, cut depths, icon glyph proportions, or effect quality merely because the user changed density.
+
+Those excluded dimensions continue to use their own semantic rules and global UI scaling. A component's preferred size may change with density, but its hard minimums MUST still be honored.
+
+Density MUST NOT silently reduce text legibility, hide content, or invalidate minimum interaction requirements. A density choice may reorganize or constrain layouts, but must preserve the content and interaction needed to use the interface. The proposed multiplier values and the exact set of density-adjustable roles remain open for owner review.
 
 ### 6.3 Consistency
 
@@ -214,7 +248,17 @@ The specification SHOULD distinguish:
 - **Maximum-constrained:** a dimension that MUST NOT exceed a documented upper bound.
 - **Flexible:** a dimension that can expand or contract according to available layout space and a defined allocation rule.
 
-The precise sizing vocabulary and allocation rules remain to be approved.
+The following resolution model is recommended for owner review:
+
+1. Determine content-driven intrinsic requirements using the resolved typography metrics.
+2. Apply the component's preferred dimensions and the current density mapping to density-adjustable roles.
+3. Apply the component's declared minimum and maximum constraints.
+4. Compare the resolved requirement with the space offered by the parent layout.
+5. Allocate remaining flexible space according to the layout's explicit allocation rule.
+
+A component MUST NOT satisfy a preferred size by violating an accessibility minimum. A parent layout MUST NOT force a child below a hard minimum merely to avoid overflow. When constraints conflict, the accessibility minimum and required content take precedence over a preferred size or decorative maximum.
+
+The vocabulary and exact allocation mathematics remain subject to owner review.
 
 ### 7.2 Minimum and maximum constraints
 
@@ -238,7 +282,17 @@ Layouts SHOULD adapt to available space and content instead of assuming one desk
 
 The final system MUST define how flexible dimensions behave when space is constrained, including whether content wraps, scrolls, collapses, clips, or changes composition. A layout MUST NOT silently reduce critical text or interaction dimensions merely to fit.
 
-No breakpoint values, window classes, or responsive thresholds are selected here. Those require a shared layout model and owner review.
+**Recommended constrained-layout priority for owner review:**
+
+1. Reflow or wrap content while preserving reading and interaction order.
+2. Recompose the layout into an explicitly designed alternative arrangement when the available width or height no longer supports the current composition.
+3. Allow the relevant content region to scroll when its content cannot fit without loss.
+4. Collapse only secondary, non-essential content through an explicit, discoverable control that preserves access to it.
+5. Never silently clip essential content, remove a required action, or shrink text and interaction targets below their applicable minima just to fit.
+
+Responsive transitions SHOULD be driven by the space required by the actual content and component constraints, not by a universal list of device categories. A composition MAY define its own content-fit thresholds, but those thresholds MUST be expressed in `nu` and MUST preserve the shared sizing and accessibility rules. The specification does not require a globally fixed set of named breakpoints.
+
+The detailed layout transition contract and any numeric content-fit thresholds remain subject to owner review.
 
 ## 8. Scaling model
 
@@ -256,7 +310,14 @@ The project direction includes a system-wide UI scale preference.
 
 A global UI scale MUST apply consistently across compatible N0metry applications. It MUST NOT become an application-specific appearance override.
 
-Its exact range, default, anchor point, and interaction with dimensions and density remain open. This draft does not assume that the scale is a simple multiplier or that it affects every dimensional role identically.
+**Recommended global UI scale for owner review:**
+
+- Default: 100%.
+- Candidate range: 75%–200%.
+- Candidate increment: 5 percentage points.
+- The control applies globally to compatible N0metry applications.
+
+The recommended model is a single multiplier applied to N0metry-authored dimensional values and baseline typography metrics. It is not a density mode and MUST NOT be independently re-applied by individual providers or renderers. The proposed range and increment are not frozen until owner approval.
 
 ### 8.3 Text scale
 
@@ -264,7 +325,16 @@ Text sizing is related to the dimensional system but has additional typography a
 
 Text scale MUST remain capable of increasing text size without causing clipping, overlap, inaccessible controls, or loss of content. Layouts and components MUST accommodate the resulting text metrics.
 
-The final specification must clarify how ordinary font-size customization, accessibility text enlargement, and global UI scale interact. It MUST NOT assume they are the same control.
+Ordinary font-family and role-size customization remains a typography preference. Text scale is a separate global multiplier for enlarging all relevant text metrics after the base type role and global UI scale have been resolved.
+
+**Recommended text-scale control for owner review:**
+
+- Default: 100%.
+- Candidate range: 100%–200%.
+- Candidate increment: 5 percentage points.
+- Text scale enlarges text metrics; it does not shrink text below the user's selected base typography size.
+
+The proposed range is intended to provide a predictable text-enlargement control while preserving independent font selection and ordinary role sizing. The final range, default, and interaction with platform accessibility settings remain subject to owner review.
 
 ### 8.4 Composition and double-scaling prevention
 
@@ -272,7 +342,37 @@ The specification MUST define a single, deterministic order for applying display
 
 A given preference MUST be applied once to each dimensional role for which it is defined. Providers and renderers MUST NOT independently reapply a scale already incorporated into resolved dimensions.
 
-The exact order and mathematics are open and require owner review.
+**Recommended deterministic composition for owner review:**
+
+For a non-text dimension:
+
+$
+D_{resolved}=D_{token}\times S_{ui}\times M_{density}(role)
+$
+
+where $M_{density}(role)$ is the selected density multiplier for a density-adjustable role, and equals $1$ for roles unaffected by density.
+
+For a text metric:
+
+$
+T_{resolved}=T_{role}\times S_{ui}\times S_{text}
+$
+
+The layout then measures and allocates space using the resolved text metrics. Component and accessibility constraints are applied to the resulting preferred/intrinsic dimensions. Display conversion occurs only at the renderer boundary.
+
+The intended sequence is:
+
+1. Read the canonical token or semantic role value in `nu`.
+2. Apply global UI scale once.
+3. Apply the selected density mapping only to roles marked density-adjustable; text metrics use the separate text-scale path instead.
+4. Resolve content-dependent intrinsic and preferred dimensions from the resulting metrics.
+5. Apply component and accessibility minimum/maximum constraints.
+6. Resolve the layout against available logical space, using the constrained-layout rules.
+7. Convert logical dimensions to the target renderer/display coordinate system exactly once.
+
+Display scale is an environmental renderer input, not a N0metry user preference and not another design-token multiplier. A renderer MUST NOT apply a second UI-scale or density multiplication after receiving resolved N0metry dimensions.
+
+The multiplication model, order, and handling of platform-provided text/display scaling remain subject to owner review.
 
 ## 9. Accessibility requirements
 
@@ -293,6 +393,14 @@ The specification MUST address:
 Accessibility constraints MUST take precedence over decorative compactness. This is a design requirement, not a special configuration-precedence rule.
 
 Numeric target sizes and spacing thresholds are intentionally not stated in this draft; they require explicit reference to the applicable desktop and accessibility requirements during the dedicated Accessibility domain review.
+
+### 9.1 Fractional precision and rounding
+
+N0metry dimensions MAY be fractional `nu` values. Layout and vector calculations SHOULD preserve their fractional results rather than rounding every intermediate value to an integer.
+
+Rounding SHOULD be delayed until a renderer or rasterization operation requires device-pixel alignment. A renderer MAY apply documented pixel snapping to strokes or edges where it improves visual crispness, but it MUST NOT mutate the canonical token value or feed a snapped value back into shared layout calculations.
+
+The precision representation, maximum tolerated error, and any standard snapping rules remain implementation-contract decisions. No fixed-point precision, floating-point format, or rasterization algorithm is selected by this design draft.
 
 ## 10. Cross-domain dependencies
 
@@ -330,24 +438,24 @@ The following questions must be resolved before this domain can be approved and 
 
 | Topic | Decision still required |
 |---|---|
-| Base unit | Approve the recommended N0metry Unit (`nu`) or select an alternative renderer-independent reference magnitude. |
-| Scale construction | Fixed increment, modular ratio, named token steps, or another model? |
-| Token vocabulary | Which semantic tokens and groups are canonical, and how are they named? |
-| Density mapping | Absolute remapping, scale factors, or hybrid behavior? |
-| Density coverage | Which roles change across Compact, Comfortable, and Spacious? |
-| Typography coupling | Does density affect font size, or remain separate from text scale? |
-| UI scale | What range, default, anchor, and dimensional coverage should global UI scale have? |
-| Scale order | How do display conversion, UI scale, density, text scale, and constraints compose without double scaling? |
-| Sizing constraints | Which component roles need fixed, intrinsic, preferred, minimum, or maximum dimensions? |
-| Responsive layout | Which shared layout behaviors and thresholds are required for V1? |
-| Accessibility dimensions | What minimum target, separation, and focus dimensions apply to desktop controls? |
-| Precision | How are fractional dimensions rounded or preserved across renderers? |
+| Base unit | **Resolved:** N0metry Unit (`nu`) approved by the owner (D-031). |
+| Spacing scale | Review the proposed 4-`nu` primary rhythm, 2-`nu` half-step, and listed token values (D-032). |
+| Token vocabulary | Review the proposed semantic token families and eventual identifier scheme. |
+| Density mapping | Review the proposed Compact 0.875, Comfortable 1.000, and Spacious 1.125 mapping (D-033). |
+| Density coverage | Review which spacing and preferred-size roles are density-adjustable, and which remain invariant. |
+| Typography coupling | Review the separation between density and text scale, including the proposed 100%–200% text-scale range (D-034). |
+| UI scale | Review the proposed 75%–200% global UI-scale range, 100% default, and 5-point increment (D-034). |
+| Scale order | Review the proposed one-pass UI scale → role-based density/text scale → constraints → renderer conversion model (D-034). |
+| Sizing constraints | Review the sizing-resolution order and the precedence of accessibility minima over preferred dimensions. |
+| Responsive layout | Review the content-fit transitions, explicit collapse behavior, and overflow policy (D-035). |
+| Accessibility dimensions | Define target, separation, and focus dimensions in coordination with the dedicated Accessibility domain. |
+| Precision | Review fractional-`nu` preservation and renderer-boundary rounding guidance. |
 
 These are deliberate open questions, not omissions to be filled by an implementation choice. Ask the project owner before turning any of them into canonical values or formulas.
 
 ## 13. Approval boundary
 
-This document is a draft. Its dimensional vocabulary and proposed conformance requirements require owner review.
+This document is an expanded draft. The canonical unit is approved, while the proposed scale, density, token assignments, scaling ranges, and layout rules require owner review.
 
 The design domain may be marked approved only after the owner resolves or explicitly defers the open decisions, the numeric and behavioral rules are internally consistent, and the specification has been checked against Geometry, Typography, Components, and Accessibility.
 
