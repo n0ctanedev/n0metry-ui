@@ -25,8 +25,8 @@ This repository is the public design/documentation repository for N0metry. Work 
 2. **Current task:** Review the recommended canonical dimensional unit in `src/content/docs/design-laws/dimensions-and-spacing.mdx`: N0metry Unit (`nu`), defined at the nominal magnitude of a screen reference pixel. This is a proposal only; owner approval is pending.
 3. The remaining Dimensions and Spacing decisions are still open: spacing-scale construction, token vocabulary, density mapping, typography coupling, UI/text/display scale composition, sizing constraints, responsive behavior, and numeric accessibility dimensions. Approving `nu` alone does not approve or freeze the domain.
 4. After the dimensional model is reviewed and approved, review and finalize Geometry, then continue in roadmap order: Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
-4. Keep the comprehensive master plan synchronized with owner-approved changes.
-5. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
+5. Keep the comprehensive master plan synchronized with owner-approved changes.
+6. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
 
 ## Recent work and verification
 
