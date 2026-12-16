@@ -1,0 +1,1884 @@
+# N0metry — Master Plan, Vision, Architecture Context & AI Handover
+
+> **Purpose:** This is the comprehensive project-context file for N0metry. It preserves the vision, rationale, accepted decisions, technical direction, design requirements, deferred ideas, open questions, documentation plan, and execution order discussed with the project owner. It is written so a future human or AI agent can continue the work without reconstructing the conversation.
+>
+> **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
+>
+> **Last consolidated:** 2026-12-16  
+> **Project:** N0metry  
+> **Owner / canonical governance:** N0ctaneTeam  
+> **Repository:** https://github.com/n0ctanedev/n0metry-ui  
+> **Current documentation PR:** PR #2 — open and deliberately unmerged.
+
+---
+
+# 0. How to use this file
+
+## 0.1 Why this file exists
+
+N0metry has a broad vision and several connected architectural ideas. A future contributor must understand more than a list of TODOs. They need to know:
+
+- What the project is trying to become.
+- Which decisions came directly from the owner.
+- Why the system is being designed in a particular way.
+- How design laws relate to layers, skins, the engine, configuration, and renderers.
+- Which technologies are current choices and which are only future possibilities.
+- Which parts of the specification are already drafted.
+- What remains unresolved.
+- What must happen next, and in which order.
+- What must not be implemented prematurely.
+
+This document deliberately keeps substantial context and rationale. Do not shorten it merely to make it look cleaner. Later, the detailed material will be transformed into smaller, focused, human-friendly documentation pages.
+
+## 0.2 Document hierarchy
+
+The repository uses several files with different responsibilities:
+
+| File / location | Responsibility |
+|---|---|
+| N0METRY-MASTER-PLAN.md | Full project context, vision, rationale, decisions, detailed plan, open questions, sequencing, and handover. |
+| AGENTS.md | Operational rules for AI agents and contributors. It MUST direct agents to this master plan first. |
+| PROJECT-STATE.md | Concise snapshot of the current phase, current task, and immediate blockers/open questions. |
+| DECISIONS.md | Durable decision register, including accepted, provisional, deferred, and superseded decisions. |
+| ROADMAP.md | Ordered execution milestones and checklists. |
+| VISION.md | Short public mission and long-term direction. |
+| README.md | Public repository introduction and links to documentation. |
+| src/content/docs/ | Human-facing architecture, design laws, guides, and stable references. |
+
+The master plan is the main handover source. The public design specifications under src/content/docs/ will become the normative source for conformance after each domain is reviewed and approved.
+
+When two files conflict:
+1. Identify the exact conflict.
+2. Check the latest owner-approved decision and this master plan.
+3. Check whether one statement is explicitly marked superseded or deferred.
+4. Do not silently choose an interpretation when owner intent is unclear.
+5. Record the resolution in DECISIONS.md and update affected files.
+
+## 0.3 Decision-status vocabulary
+
+Use these labels:
+
+- **Agreed:** explicitly accepted by the project owner.
+- **Agreed direction:** the direction is accepted, but a precise formula, schema, version, or implementation detail is still open.
+- **Draft:** documentation exists but needs owner review.
+- **Proposed:** suggested by an agent and not yet accepted.
+- **Open:** no final decision exists.
+- **Deferred:** intentionally postponed to a later phase/version.
+- **Superseded:** an earlier proposal or decision has been replaced.
+
+Do not convert an agent recommendation into an accepted owner decision merely because it is present in a previous draft.
+
+## 0.4 Normative language
+
+The final design specifications should use:
+
+- **MUST / MUST NOT:** mandatory conformance requirement or prohibition.
+- **SHOULD / SHOULD NOT:** strong recommendation; an exception requires a documented reason.
+- **MAY:** permitted but optional behavior.
+
+Use normative language consistently. Do not use MUST for an unresolved idea.
+
+---
+
+# Part I — Vision, purpose, identity, and scope
+
+## 1. What N0metry is
+
+N0metry is a unified, modular desktop UI design ecosystem. It is intended to give Linux desktop applications one consistent visual language and shared design foundation, while allowing users and community creators to transform the overall appearance through installable skins and independently developed visual providers.
+
+The ambition is comparable in ecosystem scope to Android's system-wide UI consistency and theming model, adapted for desktop applications and given a distinct futuristic / Sci-Fi identity.
+
+N0metry is not merely:
+
+- A Qt stylesheet.
+- A QML component collection.
+- A Quickshell theme.
+- A Tailwind preset.
+- A set of SVG assets.
+- A single fixed visual theme.
+- A collection of widgets that each implement their own independent styling.
+
+N0metry is intended to include:
+
+1. A framework-independent design specification.
+2. Canonical design laws and shared terminology.
+3. Modular visual providers (also called layers).
+4. Installable skins composed from providers.
+5. A central engine that validates, calculates, combines, and compiles providers.
+6. One global N0metry UI configuration and a central configuration-management system.
+7. A settings application that discovers active provider options from metadata.
+8. Reusable visual primitives and semantic components.
+9. Platform renderers, initially Qt / Qt Quick and Quickshell.
+10. A community extension ecosystem governed by stable contracts.
+
+The design system's laws must be independent from the technology used to render them.
+
+## 2. Ownership, governance, and openness
+
+- Project name: **N0metry**.
+- N0ctaneTeam owns and governs the canonical design laws, official specifications, and engine-owned contracts.
+- Anyone should be able to use N0metry and develop compatible applications, skins, providers, effects, icon packs, and other extensions.
+- Community creators should be able to publish independently developed visual layers.
+- N0ctaneTeam decides what enters the canonical design laws and engine contracts.
+- New canonical primitives, canonical output variables, output semantics, and design laws must be proposed through pull requests and reviewed.
+- A community layer may implement a new visual treatment using existing contracts without needing to change the core specification.
+- A request that actually changes the shared vocabulary or canonical contract requires a core specification change.
+- The system must be extensible without allowing applications and providers to fragment the shared visual language.
+
+The goal is openness of use and extension, with centralized governance of the canonical rules.
+
+## 3. Design philosophy and visual identity
+
+### 3.1 Functional first
+
+Functionality, clarity, readability, predictable interaction, and accessibility take priority over decoration.
+
+Visual effects, geometry, typography, and motion must help users understand hierarchy, state, orientation, and feedback. They must not obscure information or make ordinary desktop interaction difficult.
+
+The interface should be futuristic enough to have a recognizable identity, but familiar enough that people can use it naturally.
+
+### 3.2 Desired visual character
+
+The intended look is:
+
+- Sci-Fi / futuristic.
+- Geometric and engineered.
+- Minimal, but capable of complex, information-dense layouts.
+- Neon-capable, with controlled accent lighting.
+- Familiar, legible, and practical.
+- Strongly consistent across unrelated applications.
+- Highly customizable rather than locked to one visual style.
+
+The desired atmosphere was described as dark, minimal yet complex: strong structure and visual identity without unnecessary ornament.
+
+The exact visual reference image is inspiration, not a final specification. Design laws must be written in measurable, reusable terms.
+
+### 3.3 Modular appearance
+
+Appearance must not be hardwired into all components.
+
+The same semantic component should be able to adopt different geometry, surface, color, and effect treatments by changing the active providers and their configuration.
+
+Potential visual directions include:
+
+- Faceted / chamfered geometry.
+- Glass / translucent surfaces.
+- Solid surfaces.
+- Rectangular geometry.
+- Rounded geometry.
+- Neon or restrained effects.
+- Alternate color palettes.
+- Alternate motion and iconography.
+
+These are examples, not a finalized list of official provider packages or skin names.
+
+A user or creator should be able to replace one layer without rewriting components or replacing unrelated layers.
+
+### 3.4 Light and dark
+
+Both light and dark appearances are first-class. Neither is an afterthought.
+
+The Color Provider must produce coherent semantic values for both modes. Material, effects, and typography must remain legible in either mode.
+
+### 3.5 User customization
+
+Users should be able to adjust global properties exposed by the active providers, including:
+
+- Selected skin.
+- Selected provider for each category.
+- Provider-specific geometry settings.
+- Surface and material settings.
+- Color inputs and calculation controls.
+- Effect availability and quality.
+- Font family and font sizing.
+- Spacing / density.
+- Global UI scaling.
+- Accessibility settings.
+- Motion preferences.
+
+Customization must stay within canonical contracts so all compatible applications continue to look and behave as one ecosystem.
+
+---
+
+# Part II — Scope and platform strategy
+
+## 4. V1 scope
+
+V1 targets a **Linux desktop ecosystem**.
+
+Initial rendering targets:
+
+1. **Qt / Qt Quick** for reusable primitives and independent desktop applications.
+2. **Quickshell** for desktop-shell integration using QML / Qt Quick.
+
+The same framework-independent design laws should govern both.
+
+The project owner wants to build independent desktop apps using N0metry and also consume the same system from Quickshell QML.
+
+The exact division between Qt Quick-only components, Qt Widgets support, and any adapters is not yet settled. Do not assume Qt Widgets is a mandatory V1 target without a later decision.
+
+## 5. Deferred web implementation
+
+The web library is explicitly deferred from V1.
+
+A later implementation may use Astro, React, Tailwind, and the same design laws / compatible compiled data. This must not constrain the current desktop design specification.
+
+The design specification must remain framework-independent so a web renderer can be added later without changing the underlying design language.
+
+## 6. Specification before implementation
+
+This order is mandatory:
+
+1. Establish the full design philosophy and architecture.
+2. Define all design-law domains.
+3. Resolve cross-domain dependencies and contradictions.
+4. Review and approve the V1 design specification.
+5. Define provider contracts and engine architecture.
+6. Map laws and contracts to Qt / Qt Quick / Quickshell.
+7. Only then begin the platform libraries and engine implementation.
+
+**A design rule is not a Qt library.** The rule is the source of truth; code must be written according to that rule.
+
+Do not begin building Qt/QML primitives just because a draft geometry or component page exists.
+
+---
+
+# Part III — Design laws: all expected domains
+
+## 7. The full design specification
+
+The public design specification should eventually cover:
+
+1. Core philosophy and normative language.
+2. Terminology.
+3. Visual foundation and design tokens.
+4. Geometry.
+5. Dimensions, spacing, density, and scaling.
+6. Color.
+7. Surfaces and materials.
+8. Effects and rendering quality.
+9. Typography.
+10. Iconography.
+11. Motion and animation.
+12. Primitives and semantic components.
+13. Interaction states and behavior.
+14. Accessibility.
+15. Performance and rendering constraints.
+16. Provider and skin conformance requirements.
+
+These domains are separate but related. Their rules must agree:
+
+- Geometry depends on dimensions and spacing.
+- Surfaces depend on geometry and color.
+- Effects depend on materials, shape boundaries, and rendering capabilities.
+- Components combine geometry, surface, effects, typography, and interaction.
+- Accessibility constrains color, typography, sizing, focus, motion, and interaction.
+- Performance limits the quality and cost of effects.
+
+The system should not have unrelated one-off values in each domain where a shared token or formula is appropriate.
+
+## 8. Geometry system
+
+Geometry is a signature part of N0metry and needs a complete, framework-independent definition.
+
+### 8.1 Vector-based shape construction
+
+The geometry representation should be similar to SVG paths or an equivalent standardized vector shape format.
+
+A shape is a closed, ordered sequence of edges and corners. It is not limited to a rectangle with a conventional border radius.
+
+Conceptually:
+
+Edge → Corner → Edge → Corner → Edge → Corner → ...
+
+The Geometry Provider supplies vectors, path/shape data, edge definitions, corner definitions, and spacing-aware inner geometry through the engine's Geometry contract.
+
+Open details:
+- SVG path subset or equivalent vector grammar.
+- Canonical coordinate system and coordinate normalization.
+- Fill-rule and closed-path requirements.
+- Curve/path validation.
+- Scaling and viewBox conventions.
+- Serialization into provider output and compiled bundle.
+
+### 8.2 Primary shape-pattern families
+
+Three shape-pattern families have been discussed.
+
+**A. Four-corner treatment**
+
+All four corners receive the same corner/cut treatment. Intended examples: windows, panels, and large containers.
+
+**B. Opposing-corner treatment**
+
+A diagonally opposing pair is treated. Supported pairings:
+
+- Top-left and bottom-right.
+- Top-right and bottom-left.
+
+Intended examples: buttons, handles, and toggles.
+
+**C. Slanted-edge treatment**
+
+Opposing edges are slanted in a left/right or top/bottom orientation. Intended examples: tabs, banners, and selected navigation/panel shapes.
+
+The edge system must support more than parallel diagonal slants. It should also support Sci-Fi notch-style edges and other standardized edge constructions.
+
+These are shape-pattern roles, not separate component renderers.
+
+### 8.3 Fixed chamfer angle
+
+The canonical chamfer/slant angle is **45 degrees**.
+
+The owner explicitly selected a fixed 45-degree angle instead of arbitrary configurable angles. Do not silently turn it into an unrestricted angle property.
+
+### 8.4 Symmetry and uniformity
+
+The cuts should be semi-symmetrical:
+
+- Corresponding cuts use equal size/depth.
+- Paired corners use the same construction.
+- The selected pattern determines which corners or edges are active.
+- Components share the same geometry laws and do not invent separate corner algorithms.
+
+Role-specific geometry variations are expected, but they must be standardized rather than improvised by each component.
+
+### 8.5 Corner configuration
+
+The Geometry Provider should expose at least:
+
+- **Power:** normalized from 0 to 1. Zero represents the straight form; one represents the circular form. Intermediate values are mapped by the Geometry Provider.
+- **Corner radius:** controls the scale of the transition.
+- **Smoothing:** controls the radial transition/blend at junctions.
+
+Power and radius are independent:
+- Power selects the geometric character.
+- Radius controls the scale.
+- Smoothing controls how the transition blends into adjoining segments.
+
+The owner wants a smooth radial turn, not a sharp point where a cut joins neighboring straight edges.
+
+The Geometry Provider determines the smoothing mathematics. The core law requires the result to be smooth and valid but should not prematurely force one curve algorithm if the provider owns that construction.
+
+Open details:
+- Exact mapping of power to geometry.
+- Smoothing range and mathematical meaning.
+- Bezier/circular-arc/spline/fillet choice, or provider-defined alternative.
+- Continuity requirements at all segment junctions.
+- Behavior at small and large scales.
+
+### 8.6 Padding-aware inner cut formula
+
+The inner cut must account for component padding.
+
+Let:
+- Outer cut = \(C_o\).
+- Inner padding/inset = \(P\).
+- Preferred inner cut = \(C_p\).
+- Resolved inner cut = \(C_i\).
+
+Preferred value:
+
+\[
+C_p = C_o - P
+\]
+
+Resolved value, bounded between half the outer cut and the full outer cut:
+
+\[
+C_i = \operatorname{clamp}\left(C_o-P,\frac{C_o}{2},C_o\right)
+\]
+
+Equivalent expanded form:
+
+\[
+C_i = \min\left(C_o,\max\left(\frac{C_o}{2},C_o-P\right)\right)
+\]
+
+Therefore:
+- Minimum inner cut = \(C_o/2\).
+- Maximum inner cut = \(C_o\).
+- Preferred inner cut = \(C_o-P\).
+
+This formula was explicitly supplied and confirmed by the owner.
+
+Open detail: how padding is applied for arbitrary edge direction and non-rectangular shapes (edge-normal offset, axis-aligned offset, or a standardized vector offset operation).
+
+### 8.7 Geometry scaling
+
+Geometry must respond proportionally to system-wide layout and scale preferences.
+
+Inputs discussed:
+- Global UI scale.
+- Font sizing and text metrics.
+- Spacing/density mode (compact, comfortable, spacious).
+- Component dimensions and available layout space.
+- Provider-specific geometry options.
+
+Cut depth, corner radius, padding, and component dimensions must remain coherent when scaled.
+
+The exact scaling formulas are open. They must be coordinated with the Dimensions and Spacing domain, not independently invented by each provider.
+
+### 8.8 Tentative component roles
+
+These mappings were discussed as defaults, not immutable implementation requirements:
+
+| Component role | Intended shape pattern |
+|---|---|
+| Window | Four-corner treatment |
+| Panel / container | Four-corner treatment |
+| Button | Opposing-corner treatment |
+| Handle | Opposing-corner treatment |
+| Toggle | Opposing-corner treatment |
+| Tab | Slanted-edge treatment |
+| Banner | Slanted / notched treatment |
+
+Exact pairing and orientation for each semantic component remain to be decided in the component/geometry contracts.
+
+## 9. Dimensions, spacing, density, and scaling
+
+The layout system should be proportional and responsive, not composed of unrelated hard-coded pixel values.
+
+Users should be able to choose density modes. Examples discussed:
+- Compact.
+- Comfortable.
+- Spacious.
+
+Font size, component dimensions, padding, geometry, and overall display scale need a coherent relationship.
+
+Geometry scaling should consider font size, spacing configuration, and a system-wide scale property.
+
+Open topics:
+- Base dimension unit.
+- Spacing scale or proportional function.
+- Density multipliers and their semantics.
+- Minimum/maximum dimensions.
+- Component sizing rules.
+- Responsive and constrained layout behavior.
+- Relationship among display scaling, UI scale, font scaling, and density.
+- Accessibility text scaling and minimum target sizes.
+
+## 10. Color system
+
+### 10.1 V1 color direction
+
+The system should expose a small number of configurable input colors and calculation controls; all other colors should be derived internally.
+
+Examples of possible base colors:
+- Primary.
+- Accent.
+- Possibly a small number of supporting base roles.
+
+Examples of derived/calculation properties:
+- Contrast.
+- Saturation.
+- Vibrance.
+- Fading.
+- Related color transformation parameters.
+
+The target is approximately **10–15 user-facing color inputs/calculation controls at most**. This is a design target, not a finalized field list.
+
+Both light and dark palettes are mandatory.
+
+Open topics:
+- Exact input color roles.
+- Semantic color roles.
+- Calculation graph / formulas.
+- Contrast correction and readable foreground selection.
+- Gamut and color-space handling.
+- Disabled/hover/focus/selected states.
+- Light/dark derivation rules.
+- Color interpolation and alpha behavior.
+
+Do not expose every derived semantic color as a user input unless a clear design requirement emerges.
+
+### 10.2 V2 dynamic color engine
+
+A more advanced color engine inspired by wallpaper extraction tools such as Matugen is a V2 goal.
+
+Wallpaper-color extraction and advanced dynamic wallpaper palette generation are explicitly deferred. Do not implement them in V1 or allow them to block the first color provider.
+
+### 10.3 Existing N0ctane brand palette
+
+The documentation project's N0ctane theme is the approved current source for N0metry brand colors. Use the actual values from the N0ctane theme in n0ct.config.mjs; do not invent a competing identity palette.
+
+**Dark palette:**
+
+| Token | Value |
+|---|---|
+| Primary | #F25CFF |
+| Secondary | #8C42FF |
+| Accent | #00E5FF |
+| Surface | #131626 |
+| Text | #E6EAF8 |
+| Highlight | #2A85FF |
+| Highlight text | #080A15 |
+| Background | #0B0D17 |
+
+**Light palette:**
+
+| Token | Value |
+|---|---|
+| Primary | #B72DBF |
+| Secondary | #7540CE |
+| Accent | #00AFC2 |
+| Surface | #FFFFFF |
+| Text | #211D32 |
+| Highlight | #286DCE |
+| Highlight text | #FFFFFF |
+| Background | #F6F5FB |
+
+These colors are the current N0metry brand palette because the owner explicitly requested using the N0ctane theme values from Starlight-N0ct. They are not necessarily the final default color-provider configuration or the only colors users may select.
+
+## 11. Surfaces and materials
+
+The Surface Provider defines how surfaces are constructed and how vector shapes receive their fill/material.
+
+Possible material directions:
+- Solid.
+- Transparent.
+- Translucent.
+- Glass / frosted.
+- Gradient-based.
+- Future provider-defined material forms.
+
+The goal is to change the visual primitives/providers and have the whole UI inherit the material style, rather than rewriting component code.
+
+The Surface Provider consumes prepared geometry and color semantics. It must not independently redraw the semantic component's shape.
+
+The material system must account for renderer capabilities. If background blur or transparency is unavailable, there must be a defined fallback that preserves legibility and meaning.
+
+Open topics:
+- Exact surface data model.
+- SVG fill semantics and vector binding.
+- Gradient grammar and stop representation.
+- Opacity and alpha behavior.
+- Material composition.
+- Blend modes.
+- Background sampling / blur input.
+- Fallbacks for unavailable transparency and blur.
+
+## 12. Effects and rendering quality
+
+The Effects Provider covers:
+- Shadows.
+- Glow / neon.
+- Blur.
+- Lighting.
+- Other visual effect definitions.
+
+Default treatment should be moderate. Glow is an option, not an obligation for every element.
+
+Effects must strengthen hierarchy and state without obscuring information.
+
+### 12.1 Performance controls are not visual presets
+
+The owner rejected a required set of named Lightweight / Balanced / Visual performance presets.
+
+Instead:
+- Users can enable or disable supported effects individually.
+- Performance settings directly limit effect quality and resource consumption.
+- For example, blur quality may control the number of passes or samples.
+- Shadow, glow, and other effects may expose appropriate quality controls.
+- The renderer must respect requested and supported limits.
+
+Open topics:
+- Default quality values.
+- Per-effect quality schemas.
+- Global resource budgets.
+- Capability declarations.
+- Dynamic quality adaptation, if any.
+- Fallbacks and reduced-quality output.
+- How quality preferences are represented in compiled output and runtime settings.
+
+## 13. Typography
+
+Intended direction:
+- Geometric / futuristic display typography.
+- Readable everyday body typography.
+- Monospace/technical typography where appropriate, especially for technical data.
+- Users can change fonts to their own preference.
+
+No exact font family has been selected. Do not treat a sample font as canonical N0metry typography.
+
+Typography must participate in the responsive sizing system and accessibility rules.
+
+Open topics:
+- Semantic type roles.
+- Font size scale.
+- Weight and line-height rules.
+- Letter spacing.
+- Text scaling.
+- Monospace role.
+- Fallback fonts.
+- Font availability and missing-font behavior.
+- User override semantics.
+
+## 14. Iconography
+
+The initial direction is to use an existing icon pack rather than invent a complete proprietary icon set immediately.
+
+A suitable futuristic/geometric icon style should be chosen later.
+
+The eventual Iconography Provider and its laws should specify:
+- Supported icon asset formats and providers.
+- Size, stroke/weight, and alignment.
+- Outlined versus filled usage.
+- Pixel alignment and scaling.
+- Consistency with N0metry geometry.
+- Missing-icon fallback.
+- Accessibility labels and non-visual meaning.
+
+Do not invent a full custom icon pack now.
+
+## 15. Motion and animation
+
+Motion is a first-class provider category.
+
+The Motion Provider is expected to define:
+- Transitions.
+- Animation behavior.
+- Timing and duration.
+- Easing.
+- Interaction feedback.
+- Related animation parameters.
+
+Reduced-motion behavior is mandatory. Motion must support accessibility and must not carry essential information that is unavailable without animation.
+
+Open topics:
+- Motion vocabulary.
+- Standard duration ranges.
+- Easing definitions.
+- Event/state mappings.
+- Interruptibility and cancellation.
+- Reduced-motion substitutions.
+- Performance constraints.
+
+## 16. Primitives, components, and compositions
+
+The desired abstraction chain is:
+
+Geometry → Shape → Surface → Primitive → Semantic Component → Composition
+
+The names and precise boundaries can be refined, but deep reuse is mandatory.
+
+- Geometry defines vector shape data and geometry mathematics.
+- Shape construction turns provider geometry into reusable shape results.
+- Surface defines fills/material behavior applied to shapes.
+- Primitives combine low-level visual and behavioral building blocks.
+- Semantic components represent recognizable controls and structures (button, input, card, panel, dialog, etc.).
+- Compositions arrange components into application layouts.
+
+There is **no Component Style Provider** category. Component construction belongs to the core abstraction/component system.
+
+### 16.1 Change the base, change the system
+
+Changing a foundational provider or primitive should change every dependent component's appearance.
+
+For example, changing geometry should not require rewriting every button, card, window, and input. Replacing a surface provider should not require components to implement a new fill independently.
+
+### 16.2 Customization boundaries
+
+Applications may select approved geometry/component variants and configure supported properties. They must not inject arbitrary rendering logic into core components or silently violate global design laws.
+
+The precise local override policy still needs final specification, but consistency is preferred over unrestricted one-off styling.
+
+## 17. Interaction and component states
+
+The component and interaction laws must cover at least:
+- Resting.
+- Hover.
+- Focus.
+- Pressed / active.
+- Selected.
+- Disabled.
+- Loading / busy where relevant.
+- Validation / error.
+- Expanded / collapsed.
+- Dragging / resizing where relevant.
+
+The state vocabulary and transitions should be consistent across components and renderers.
+
+The exact component inventory is not frozen. The initial candidate inventory includes:
+
+| Category | Candidate components |
+|---|---|
+| Basic | Button, label, icon, divider |
+| Input | Text field, checkbox, radio, slider, select |
+| Containers | Card, panel, dialog, drawer |
+| Navigation | Sidebar, navbar, tabs, breadcrumb |
+| Feedback | Tooltip, toast, progress, badge |
+| Advanced | Command palette, context menu, dropdown |
+
+This is a proposed first component inventory, not a final requirement list.
+
+---
+
+# Part IV — Accessibility, performance, and uniformity
+
+## 18. Accessibility
+
+Accessibility is mandatory, not a theme option.
+
+The owner agreed to use **WCAG 2.2 AA** as the baseline for applicable contrast and interaction requirements, supplemented by desktop-specific rules.
+
+Expected topics:
+- Text and non-text contrast.
+- Focus visibility.
+- Keyboard navigation and activation.
+- Accessible names and descriptions.
+- Screen reader semantics.
+- Text scaling and font overrides.
+- Reduced motion.
+- Minimum interaction target dimensions.
+- Non-color state indications.
+- Disabled state clarity.
+- High-contrast and user-selected accessibility preferences.
+- Behavior when transparency, blur, or motion is reduced/disabled.
+
+Accessibility must be considered in every domain, not isolated in one final chapter.
+
+The earlier temporary idea of special precedence exceptions for accessibility settings was rejected by the owner. The agreed configuration resolution remains a single chain: layer defaults → system → user. Do not introduce an alternate per-category precedence hierarchy without asking.
+
+## 19. Performance
+
+N0metry should balance appearance and performance.
+
+Users should be able to:
+- Enable/disable supported effects.
+- Select quality/restriction levels where supported.
+- Control expensive effect settings, such as blur passes.
+- Use a renderer fallback when a capability is missing.
+
+Do not introduce named global performance presets as the main model; the owner wants direct controls over effect/rendering restrictions.
+
+Open topics:
+- Baseline performance requirements.
+- Per-effect quality controls.
+- Maximum effect budgets.
+- Capability declarations.
+- Runtime monitoring and optional adaptive behavior.
+- How the engine compiles quality settings versus which settings can update at runtime.
+
+## 20. Uniformity is a system-level requirement
+
+All N0metry-compatible applications should share:
+- Geometry vocabulary and calculations.
+- Component construction rules.
+- Typography roles.
+- Semantic colors.
+- Surface semantics.
+- Interaction conventions.
+- Motion behavior.
+- Accessibility expectations.
+- Global user preferences.
+
+Applications may look different because their layouts and content differ. They must not look like unrelated design systems.
+
+---
+
+# Part V — Providers, skins, and layer definition
+
+## 21. Provider categories
+
+Current agreed categories:
+
+| Category | Responsibility |
+|---|---|
+| Geometry | Shapes, vectors, edges, corners, cuts, smoothing, spacing-aware geometry. |
+| Surface | Surface/material construction, SVG fill behavior, opacity, gradients. |
+| Color | Small set of color inputs, calculation of derived semantic colors, light/dark. |
+| Effects | Blur, shadow, glow, lighting, effect-quality definitions. |
+| Typography | Font roles, text styles, hierarchy, sizing. |
+| Iconography | Icon source, style, rendering conventions, alignment. |
+| Motion | Animation, transitions, durations, easing, motion behavior. |
+
+There is no Component Style Provider.
+
+The component system is core architecture and consumes the relevant providers through shared primitives.
+
+## 22. What a layer/provider is
+
+A layer (also called a provider) is a small, installable definition for one visual responsibility/category.
+
+A layer is not just a passive configuration file. It is a text-based source definition that can contain data, functions, and calculations.
+
+Every layer exposes two major things:
+
+### 22.1 Structural definition / calculations
+
+This describes what the layer contributes to the visual system.
+
+Examples:
+- Geometry: SVG-compatible vectors, ordered edges, corner data, shape definitions, inner geometry.
+- Color: small input colors and calculation of all derived semantic colors.
+- Surface: descriptions of fills, opacity, gradient/material parameters, and relationships to prepared shapes.
+- Effects: effect definitions and quality parameters.
+- Typography: font roles and text style data.
+- Iconography: icon references and rendering metadata.
+- Motion: timing, easing, transition definitions.
+
+### 22.2 Configuration metadata
+
+This exposes what a user can customize.
+
+Examples:
+- Number / float.
+- Integer.
+- Boolean.
+- Enum / selection.
+- Dimension.
+- Color.
+- Structured value where explicitly supported.
+
+Metadata should include enough information for the Settings Application to discover available settings and automatically create controls.
+
+The Settings Application should not need a hand-written settings page for every provider. The provider describes its options; the settings application renders appropriate controls from that schema.
+
+Exact schema fields and control types remain open.
+
+## 23. Layer definition language: Lua
+
+Lua is the selected direction for layer/provider source definitions.
+
+Why it fits the desired model:
+- Small, relatively simple language.
+- Tables/maps and functions are natural.
+- Can express calculations and reusable helpers.
+- Can be embedded into a central C/C++ engine.
+- Can be restricted to a controlled execution environment.
+- Avoids tying the provider language to Qt/QML.
+- Does not require application renderers to execute provider code.
+
+The exact Lua runtime version is **not finalized**. Lua 5.5 was discussed as a candidate, but must be validated against the engine's embedding and packaging needs before it becomes a compatibility contract.
+
+The project owner approved:
+- Normal Lua functions.
+- Tables and objects.
+- Loops.
+- Local helper functions.
+- Imports/dependencies within the supported provider package model.
+- Internal calculations and custom helper logic.
+
+The provider language is intentionally flexible. The engine API and output contract provide uniformity.
+
+## 24. The engine owns the vocabulary; layers set the values
+
+This is one of the most important architecture rules.
+
+The owner explicitly wants:
+- The engine defines canonical variables, types, output fields, semantics, and supported operations.
+- Layers set the values for those engine-defined variables.
+- These values can be colors, SVG/vector arrays, integers, dimensions, or other defined data types.
+- Layers may use internal Lua calculations to derive those values.
+- The provider's compile function submits its final values through the standardized N0metry API.
+- A layer must not invent a new canonical field or redefine the meaning of an engine field.
+
+The desired pattern is a compile entry point receiving the N0metry API and configuration, performing provider-owned calculations, and returning values through engine-defined operations/typed output structures.
+
+Conceptual pseudocode:
+
+~~~lua
+local function calculate_internal_value(config)
+    -- Arbitrary private calculations are allowed here.
+    return config.base_value * config.scale
+end
+
+function compile(n0, config)
+    local result = calculate_internal_value(config)
+
+    -- Illustrative only. Exact API namespaces and signatures are open.
+    return n0.geometry.output({
+        -- Only fields defined by the Geometry contract.
+        shapes = n0.geometry.vector_array(config.vectors),
+        corner_power = config.corner_power,
+        corner_radius = config.corner_radius
+    })
+end
+~~~
+
+Do not copy this pseudocode into an implementation as if it were the final API.
+
+The exact API namespaces, constructors, fields, schemas, and signatures have not been designed yet.
+
+### 24.1 Private Lua calculations versus canonical output
+
+The layer may implement calculations in its own Lua code. Those helper functions and internal variables are private to the provider.
+
+The final output MUST conform to the engine-defined provider contract. The engine validates output types, values, ranges, and canonical fields.
+
+In other words:
+- Provider implementation may be flexible.
+- Provider output must be standardized.
+- Engine vocabulary is authoritative.
+- Components and renderers consume the standardized results, not provider-specific internals.
+
+## 25. Provider package and metadata
+
+Not yet defined:
+- Directory/package layout.
+- Manifest filename and syntax.
+- Provider ID/name/version format.
+- Category declaration.
+- Dependency declarations.
+- Source entry point naming.
+- Settings metadata schema.
+- Resource declarations.
+- Compatibility metadata.
+- Asset packaging.
+- Trust/signature policy.
+
+Do not assume one Lua file per provider if the provider may need multiple source files, assets, or dependencies. The provider itself should remain easy to package, inspect, install, and update.
+
+## 26. Skins
+
+A skin is **only a combination of selected layers/providers and their configuration**.
+
+A skin is not:
+- A separate renderer.
+- A component library.
+- An independent copy of every component.
+- A monolithic style implementation that bypasses providers.
+
+Users may install multiple skins and switch between them.
+
+A skin selects one provider for each provider category. Exactly one provider per category is active in the resolved composition.
+
+Users can also customize supported options of the selected providers.
+
+Theme/skin packages may bundle provider selections and defaults, but the skin remains a composition manifest, not a separate rendering system.
+
+Open:
+- Skin manifest schema.
+- Missing-category behavior.
+- Default provider selection.
+- Provider compatibility checking.
+- Installation/upgrade/removal.
+- Skin-specific default configuration.
+- Whether a skin can pin provider versions or ranges.
+
+---
+
+# Part VI — Engine, compilation, and rendering
+
+## 27. N0metry Engine responsibilities
+
+The N0metry Engine is a central composition and compilation system.
+
+It is responsible for:
+- Loading the selected skin.
+- Identifying active providers.
+- Loading provider source and package dependencies.
+- Supplying the engine-owned N0metry API and effective configuration to providers.
+- Executing provider compile functions.
+- Resolving provider dependencies.
+- Validating provider metadata and outputs.
+- Combining outputs into one effective visual system.
+- Caching unchanged outputs.
+- Invalidating only affected results after updates.
+- Generating a ready-to-use compiled bundle.
+- Publishing the output atomically.
+- Notifying renderers/settings consumers of changes.
+- Managing compatibility and schema migrations where applicable.
+
+The engine must centralize as much of the ecosystem as practical. Compatible applications should not each implement their own provider interpreter or configuration resolver.
+
+## 28. Compilation versus rendering
+
+The owner strongly emphasized that Qt should not compile layers at runtime.
+
+The intended pipeline:
+
+1. Provider source files and package dependencies are loaded by the central engine.
+2. The engine resolves the selected skin and effective global configuration.
+3. The engine executes the active providers' Lua compile functions.
+4. Each provider calculates its data and submits values through engine-owned contracts.
+5. The engine validates and composes outputs.
+6. The engine creates a compiled N0metry bundle containing ready-to-consume data and prepared assets.
+7. Qt / Qt Quick / Quickshell consume the compiled bundle and render the interface.
+
+Qt must not:
+- Interpret individual provider definitions.
+- Execute provider Lua.
+- Recalculate provider-owned geometry.
+- Recalculate the color graph.
+- Independently compose all providers.
+- Recreate provider-specific shape logic.
+
+Qt still performs normal rendering:
+- Draw prepared shapes/assets.
+- Lay out content.
+- Render text and icons.
+- Handle input and interaction.
+- Run supported runtime animations.
+- Render effects through the available backend, using resolved parameters/assets.
+
+The distinction is that **provider interpretation and composition happen in the central engine; on-screen drawing remains a renderer responsibility.**
+
+## 29. Initial and incremental compilation
+
+Initial composition compiles every active provider needed by the selected skin.
+
+An installed provider that is not selected/active does not need to compile.
+
+The owner explicitly approved this update behavior:
+- If a provider's source file changes, run its compile.
+- If a dependency changes, invalidate the affected result.
+- If its version is bumped, re-evaluate/recompile it.
+- If relevant configuration changes, recompile affected output.
+- Unchanged providers do not need to compile again.
+
+Dependency-aware compilation is required.
+
+### 29.1 Invalidation inputs
+
+At minimum, provider output validity must account for:
+- Provider source content.
+- Provider version.
+- Declared dependency versions and content.
+- Relevant effective configuration.
+- Engine API / contract version.
+- Other declared compile inputs.
+
+Content hashes are the intended basis for reliable cache validity. Modification timestamps alone are insufficient.
+
+### 29.2 Incremental behavior
+
+A change should invalidate the provider output and its affected downstream dependants, not every provider in the ecosystem.
+
+Unchanged outputs are reused. Installed but inactive providers are not compiled.
+
+The exact dependency graph, build scheduling, cache key design, and invalidation semantics remain open.
+
+## 30. Compiled bundle
+
+The engine should produce a native N0metry bundle that is immediately usable by renderers.
+
+It contains resolved outputs, for example:
+- Prepared vector/shape data.
+- Resolved semantic colors.
+- Material/surface parameters.
+- Effect parameters and prepared assets.
+- Typography styles and references.
+- Icon assets/references.
+- Motion definitions/parameters.
+- Semantic component/primitive data where appropriate.
+- Settings metadata for the active provider options.
+- Version/compatibility information.
+
+The bundle MUST NOT contain executable Lua functions, closures, or provider source that the renderer has to run.
+
+The exact bundle format, file organization, data encoding, versioning, and atomic publication rules remain open.
+
+A possible conceptual organization is:
+
+~~~text
+compiled/
+  manifest
+  geometry/
+  colors/
+  surfaces/
+  effects/
+  typography/
+  iconography/
+  motion/
+  components/
+  settings/
+~~~
+
+This is a concept, not a finalized directory layout or format.
+
+## 31. Renderer capability and fallback model
+
+Providers may require different rendering capabilities.
+
+A provider/compiled result should be able to declare capabilities or resource requirements. Examples:
+- Background blur support.
+- Transparency.
+- Effect quality levels.
+- Required sampling or compositing behavior.
+- Vector features.
+- Animation support.
+
+The engine/renderer boundary must determine how unsupported or too-expensive features degrade gracefully.
+
+The design specification defines the intended visual meaning/result. The platform implementation decides how to achieve it while preserving the specification.
+
+Fallbacks must preserve readability, interaction, and meaning even if the appearance is simplified.
+
+Exact capability declaration and fallback contracts are open.
+
+## 32. Security and trust
+
+Community provider files contain executable Lua and must be treated as untrusted input.
+
+The engine design must include:
+- Restricted execution environment.
+- Execution time / instruction limits.
+- Memory/resource limits.
+- No unrestricted filesystem access.
+- No unrestricted network access.
+- No unrestricted operating-system access.
+- No arbitrary access to Qt or renderer objects.
+- Validated package/import behavior.
+- Strict validation of returned data.
+- Clear errors and failed-build rollback behavior.
+
+A restricted scripting environment alone should not be assumed to be a complete security boundary. A separate restricted compiler process/worker should be evaluated.
+
+The exact isolation boundary is open and belongs in engine architecture, not the visual design laws.
+
+---
+
+# Part VII — Global configuration and settings system
+
+## 33. One global UI configuration only
+
+There is one global N0metry UI configuration shared by all compatible applications.
+
+The earlier discussion briefly considered app-specific settings, but the owner explicitly corrected that direction. **Do not add per-application N0metry configuration.**
+
+A compatible application may have its own unrelated application preferences, but it must not have a separate N0metry theme/appearance configuration scope.
+
+The N0metry configuration is global, centralized, and consumed by all compatible applications.
+
+## 34. Configuration precedence
+
+The exact agreed precedence:
+
+1. Layer-defined defaults.
+2. System-wide configuration under /etc/n0metry/.
+3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
+
+The later source overrides earlier values for the same setting.
+
+The owner described the configuration as having two actual configuration locations (system and user) plus defaults supplied by the selected layers.
+
+Do not introduce a special precedence exception for accessibility categories. The owner explicitly rejected the previous proposed exception; use one consistent resolution flow.
+
+## 35. Modular configuration files
+
+The configuration should be split into multiple files/modules, in the style of systems such as GTK or Hyprland.
+
+The exact syntax has not been chosen.
+
+Conceptual system/user structure:
+
+~~~text
+/etc/n0metry/
+  config.conf
+  skin.conf
+  geometry.conf
+  surfaces.conf
+  colors.conf
+  effects.conf
+  typography.conf
+  iconography.conf
+  motion.conf
+  accessibility.conf
+  performance.conf
+
+~/.config/n0metry/
+  config.conf
+  skin.conf
+  geometry.conf
+  surfaces.conf
+  colors.conf
+  effects.conf
+  typography.conf
+  iconography.conf
+  motion.conf
+  accessibility.conf
+  performance.conf
+~~~
+
+This is an example only. The owner has approved modular files, not this exact list or names.
+
+The system should support partial overrides, sensible defaults, validation, and clear diagnostics for invalid values.
+
+## 36. Central configuration manager
+
+The central manager should:
+- Load layer-defined defaults.
+- Load system configuration.
+- Load user configuration.
+- Resolve the effective global configuration.
+- Validate values against active provider metadata and canonical contracts.
+- Handle schema versions.
+- Migrate configuration between versions.
+- Watch for relevant changes.
+- Publish live updates.
+- Trigger compilation when changed values affect compiled provider outputs.
+- Allow compatible applications/renderers to receive the latest resolved state.
+- Support export/import of the user's complete configuration.
+
+The exact process boundary and IPC method remain open.
+
+## 37. Live updates
+
+Changing a global setting should update compatible running applications without requiring a restart, where the setting is designed to be live-updatable.
+
+Expected flow:
+- User changes a setting in the Settings Application.
+- The configuration manager validates and writes it to the user's configuration.
+- Relevant provider outputs are invalidated and recompiled if necessary.
+- A new compiled bundle is published.
+- Running applications receive a change notification or detect the new generation.
+- Renderers switch to the updated result safely.
+
+The update mechanism, transaction boundary, and behavior on compilation failure must be specified.
+
+## 38. Settings Application and provider metadata
+
+The Settings Application should dynamically discover settings exposed by the active providers.
+
+Every layer exposes machine-readable configuration metadata. The manager/settings app can read it and generate appropriate controls.
+
+This means:
+- Provider developers define the supported settings and their schema.
+- The Settings Application presents those options consistently.
+- New providers can expose new supported options without requiring a hand-coded settings page.
+- The engine validates values against the provider's schema.
+- The compiled output/metadata remains inspectable.
+
+The exact metadata schema and supported controls remain open.
+
+## 39. Configuration portability and migration
+
+The owner approved:
+- Import/export of the full configuration.
+- Versioned configuration schemas.
+- Automatic migrations handled by the manager.
+- Compatibility discipline so upgrades do not casually break user configuration.
+
+Migration must be tested, documented, and recoverable. The exact representation and rollback policy remain open.
+
+---
+
+# Part VIII — Branding and visual identity assets
+
+## 40. Brand identity
+
+The project is named N0metry. Branding should look engineered, intentional, geometrically meaningful, and aligned with the existing N0ctane visual identity.
+
+The branding is separate from the design system's theme/provider implementation. The documentation site may use a Starlight theme, but its branding should clearly identify N0metry.
+
+## 41. Approved brand palette source
+
+The owner explicitly directed the project to use the brand colors from the N0ctane theme in n0ct.config.mjs in the Starlight-N0ct project.
+
+Use the exact N0ctane palette values documented in Section 10.3. Do not create a competing color palette for the logo.
+
+The dark theme supplies the logo's primary brand gradient:
+- Cyan: #00E5FF.
+- Violet: #8C42FF.
+- Pink: #F25CFF.
+
+Use the N0ctane dark surfaces for dark brand backgrounds:
+- Background: #0B0D17.
+- Surface: #131626.
+
+The light theme values are also recorded in Section 10.3.
+
+## 42. Logo variants and current direction
+
+Two SVG variants are required:
+
+### 42.1 Full monitor logo
+
+- Retain the monitor concept and monitor silhouette/design direction.
+- Create a substantially better, intentional, detailed SVG mark for the letter N.
+- Use the N0ctane theme brand colors.
+- Place the full monitor logo in the repository README and documentation homepage/header.
+- The current design proposal uses three interlocking geometric structural rails to form a clear N.
+- A central geometric convergence node symbolizes independent modules/layers composing into one coherent system.
+- The N design should feel engineered and meaningful, not like a literal school drawing of tools.
+- The user's earlier ruler-and-compass idea was explicitly rejected. Do not reintroduce rulers or compasses.
+
+### 42.2 Standalone favicon
+
+- Use the same N symbol, without the monitor.
+- The favicon MUST have an opaque background; it must not be a transparent floating mark.
+- Use a background based on the N0ctane dark background/surface palette.
+- Maintain the same symbol proportions, color logic, and visual identity as the full monitor logo.
+
+### 42.3 Current review status
+
+A new geometric N concept has been prepared in SVG using the exact N0ctane theme palette. It is a proposal for the owner to review, not yet an approved final brand mark.
+
+The prior ruler-and-compass logo draft is superseded and should not be treated as the current design direction.
+
+### 42.4 Asset paths
+
+The expected public assets are:
+
+- public/logos/n0metry-monitor.svg — full monitor lockup.
+- public/favicons/n0metry.svg — standalone N with opaque background.
+- public/favicon.svg — site-level favicon copy/entry using the standalone N.
+
+Use the monitor logo in:
+- README.md.
+- Starlight header/logo configuration.
+- Documentation homepage.
+
+Use the standalone N in:
+- Site favicon configuration.
+- public/favicon.svg.
+
+The exact logo should remain SVG and should render cleanly at both large and small sizes.
+
+---
+
+# Part IX — Repository and documentation plan
+
+## 43. Repository purpose
+
+Repository: n0ctanedev/n0metry-ui.
+
+It began as a boilerplate Starlight-N0ct project. It is being transformed into the public documentation and design-specification repository for N0metry.
+
+The site is built with Astro, Starlight, and Starlight-N0ct.
+
+The visual theme used by the documentation site is not itself the N0metry design system. Do not confuse documentation-site theming with the product's design laws or provider architecture.
+
+## 44. Content separation
+
+Root files are for project coordination and handover:
+- Master plan.
+- Agent instructions.
+- Current state.
+- Decision register.
+- Roadmap.
+- Vision and repository overview.
+
+Everything intended as human-facing N0metry architecture or design documentation belongs under src/content/docs/.
+
+Do not place private agent handover chatter or planning checklists into public domain-law pages.
+
+## 45. Intended documentation structure
+
+The existing structure is a starting point and can be refined, but the conceptual separation should remain:
+
+~~~text
+src/content/docs/
+  index.mdx
+  getting-started.mdx
+
+  foundations/
+    index.mdx
+    architecture.mdx
+    terminology.mdx
+
+  design-laws/
+    index.mdx
+    principles.mdx
+    geometry.mdx
+    dimensions-and-spacing.mdx
+    color.mdx
+    surfaces-and-materials.mdx
+    effects.mdx
+    typography.mdx
+    iconography.mdx
+    motion.mdx
+    primitives-and-components.mdx
+    interaction.mdx
+    accessibility.mdx
+    performance.mdx
+
+  guides/
+    index.mdx
+    ...
+
+  reference/
+    index.mdx
+    providers/
+    configuration/
+    engine/
+    compiled-bundle/
+~~~
+
+This is a planned documentation organization, not a requirement to create every empty page immediately.
+
+## 46. Current public documentation drafts
+
+Existing pages include:
+- Foundations index.
+- Architecture & Ecosystem Overview.
+- Core Terminology glossary.
+- Design Laws index.
+- Design Principles draft.
+- Geometry draft.
+- Guides and Reference landing pages.
+
+These pages are drafts. They must be reviewed against the master plan and owner decisions.
+
+The Geometry draft preserves the already-discussed shape families, 45-degree cuts, corner power/radius/smoothing, padding-aware inner-cut formula, scaling considerations, and open geometry questions.
+
+## 47. Root-level handover files
+
+Expected root files:
+- N0METRY-MASTER-PLAN.md — this comprehensive plan.
+- AGENTS.md — concise but strict agent workflow.
+- PROJECT-STATE.md — current status and immediate next task.
+- DECISIONS.md — durable decision history.
+- ROADMAP.md — ordered checklists.
+- VISION.md — public/short mission.
+- README.md — repository introduction.
+
+When a decision changes, update the master plan and decision register. Update PROJECT-STATE.md and ROADMAP.md when the current task or milestone status changes.
+
+---
+
+# Part X — Current architecture model
+
+## 48. Full logical architecture
+
+The logical architecture is:
+
+Design Specification
+→ Provider Categories / Layer Contracts
+→ Selected Skin (provider composition)
+→ Global Configuration Resolution
+→ N0metry Engine (provider load, validation, calculations, composition, compilation)
+→ Compiled N0metry Bundle
+→ Platform Renderers (Qt / Qt Quick / Quickshell)
+
+The settings system reads provider metadata and global configuration and communicates with the central configuration/engine services.
+
+These are logical responsibilities, not finalized process boundaries or binaries.
+
+## 49. The specification is authoritative
+
+The design specification:
+- Defines what the UI looks and behaves like.
+- Defines the canonical visual vocabulary.
+- Defines component and interaction rules.
+- Defines accessibility and performance expectations.
+- Remains independent of Qt/QML.
+- Is maintained under the public documentation.
+
+The libraries are implementations of the specification. They do not redefine it.
+
+## 50. Providers are modular; skins are compositions
+
+A skin selects one provider per category and carries the composition's configuration.
+
+Providers can be developed separately and installed. A provider should implement a category contract without modifying unrelated providers.
+
+The engine validates provider compatibility and resolves the final combination.
+
+## 51. Engine composition happens once per generation
+
+The engine combines the selected provider outputs into one effective result and compiles that result into data/assets.
+
+The intent is not to have every application load every layer and compile them itself. All compatible applications consume the same resolved global system and compiled generation.
+
+The exact runtime service, compiled bundle location, IPC, and publication protocol remain open.
+
+## 52. Renderers consume; they do not interpret providers
+
+Qt/Quickshell renderers load the prepared results and render UI.
+
+They do not:
+- Interpret Lua provider files.
+- Run provider compile functions.
+- Recalculate provider outputs.
+- Maintain a separate provider system.
+- Define a separate N0metry visual configuration.
+
+---
+
+# Part XI — Non-negotiable architectural principles
+
+## 53. Design Authority Principle
+
+The N0metry Design Specification is the source of truth. Platform libraries implement it and MUST NOT redefine canonical design laws.
+
+## 54. Separation Principle
+
+The design specification MUST remain independent of a particular rendering framework or implementation language.
+
+## 55. Abstraction Principle
+
+Every visual element MUST derive its appearance from canonical tokens, geometry definitions, providers, primitives, and semantic components. Components MUST reuse existing abstractions rather than reimplementing shared visual behavior.
+
+## 56. Global Consistency Principle
+
+All compatible applications MUST consume the same effective global N0metry UI configuration and compiled visual system. There is no per-application N0metry appearance configuration.
+
+## 57. Provider Independence Principle
+
+Providers MUST implement documented category contracts. They MUST NOT require modifications to unrelated providers or individual semantic components to achieve their intended appearance.
+
+## 58. Declarative Output / Engine-Owned Contract Principle
+
+The engine defines canonical output variables, fields, types, units, and meanings. Providers supply values and MAY use private calculations, but MUST submit final output through the engine-defined API/contracts.
+
+## 59. Precompilation Principle
+
+Provider calculations and composition MUST occur in the central engine. Platform renderers MUST NOT execute provider Lua or independently compile providers.
+
+## 60. Determinism Principle
+
+Equivalent provider inputs, effective configuration, dependencies, and contract versions SHOULD produce equivalent compiled results.
+
+## 61. Incremental Compilation Principle
+
+Changes to an active provider's source, dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged providers SHOULD reuse valid cached outputs. Inactive providers SHOULD NOT be compiled.
+
+## 62. Safe Extensibility Principle
+
+Community providers contain executable code and MUST be validated and restricted. New canonical design laws and engine contracts require review through the repository's pull-request process.
+
+## 63. Accessibility Principle
+
+Accessibility is mandatory throughout every visual and behavioral domain. Applicable requirements use WCAG 2.2 AA as a baseline plus desktop-specific rules.
+
+## 64. Performance-Aware Rendering Principle
+
+Renderers MUST respect supported quality/resource constraints and provide documented fallbacks for unsupported effects. Performance controls govern rendering restrictions and effect quality, not named global visual presets.
+
+---
+
+# Part XII — Open decisions and research required
+
+The following items are intentionally not finalized. Agents must not silently invent them.
+
+## 65. Architecture and engine
+
+- Exact provider package/directory layout.
+- Provider manifest syntax and fields.
+- Provider ID and version rules.
+- Dependency declarations.
+- Provider compatibility constraints.
+- Exact Lua runtime/version pin.
+- Supported Lua standard library.
+- Import/package semantics.
+- Compiler process isolation.
+- Execution/memory limits.
+- Error handling and rollback.
+- Compiler lifecycle and concurrency.
+- Dependency graph format.
+- Cache key and content-hash design.
+- Compiled bundle format and versioning.
+- Atomic publication.
+- Renderer notification mechanism.
+- Runtime service/process boundary.
+
+## 66. Provider API contracts
+
+- Exact n0.* namespaces.
+- API constructors and helper methods.
+- Canonical category output fields.
+- Data types and units.
+- Typed vectors/arrays.
+- Color representation and color-space semantics.
+- Dimension representation.
+- Validation errors.
+- Output extension/versioning policy.
+- Configuration metadata schema.
+- Settings control types.
+- Capability declaration format.
+
+## 67. Configuration
+
+- Exact configuration syntax.
+- File discovery and include/import rules.
+- Merge behavior across multiple files.
+- Conflict behavior.
+- Deletion/reset semantics.
+- Schema version location.
+- Migration format and recovery.
+- Live update protocol.
+- Which settings trigger recompilation and which can update renderer state directly.
+- Export/import format.
+- Safe application when a user config is invalid.
+
+The agreed precedence remains fixed unless the owner changes it:
+1. Layer defaults.
+2. System configuration.
+3. User configuration.
+
+## 68. Geometry
+
+- Exact path/vector format.
+- Coordinate conventions.
+- Corner-power mapping.
+- Smoothing mathematics and range.
+- Continuity requirements.
+- Notch vocabulary and allowed forms.
+- Padding-offset interpretation for arbitrary vectors.
+- Geometry scaling equations.
+- Borders/outline alignment.
+- Complete shape-role catalogue.
+- Small-size/minimum-feature handling.
+- Self-intersection validation.
+
+## 69. Other design domains
+
+- Spacing/density scale and responsive behavior.
+- Exact V1 color inputs and calculations.
+- Semantic color roles.
+- Contrast correction.
+- Surface fill/material model.
+- Gradient grammar.
+- Blur/transparency fallback.
+- Effect-quality definitions and budgets.
+- Typography roles and defaults.
+- Icon provider choice and rules.
+- Motion vocabulary and timings.
+- Complete component inventory.
+- Component states and interaction contracts.
+- Desktop accessibility behavior.
+- Performance requirements.
+
+---
+
+# Part XIII — Execution plan and sequencing
+
+## 70. Phase 0 — Context and documentation foundation
+
+Goals:
+- Establish repository identity.
+- Preserve the project's vision and architecture context.
+- Create handover instructions for future agents.
+- Establish a master plan.
+- Separate root planning files from public documentation.
+- Establish the N0metry logo and palette.
+
+Tasks:
+- [x] Create the N0metry documentation repository from Starlight-N0ct boilerplate.
+- [x] Establish README, AGENTS, VISION, PROJECT-STATE, DECISIONS, and ROADMAP.
+- [x] Create Foundations documentation topic.
+- [x] Create initial Architecture & Ecosystem Overview draft.
+- [x] Create initial terminology glossary.
+- [x] Create Design Laws topic and index.
+- [x] Create Design Principles draft.
+- [x] Create Geometry draft.
+- [ ] Add and review the comprehensive master plan.
+- [ ] Finalize the replacement logo design with owner approval.
+- [ ] Ensure all documentation and handover files agree with the master plan.
+- [ ] Review the PR #2 change set and production build.
+- [ ] Obtain owner approval for the documentation foundation.
+
+## 71. Phase 1 — Architecture and vocabulary freeze
+
+Goals:
+- Fully agree on the overall ecosystem architecture.
+- Define stable terms and boundaries.
+- Separate specification concerns from implementation concerns.
+
+Tasks:
+- Review the master plan.
+- Review the architecture document.
+- Review provider categories and skin semantics.
+- Confirm the layer-language/engine contract boundary.
+- Resolve global config behavior.
+- Resolve engine/renderer responsibility.
+- Approve terminology.
+- Update decision register and state.
+- Mark architecture baseline approved.
+
+Do not proceed to implementation.
+
+## 72. Phase 2 — Complete V1 design laws
+
+Recommended order:
+
+1. Design Principles.
+2. Dimensions, Spacing, Density, and Scaling.
+3. Geometry.
+4. Color.
+5. Surfaces and Materials.
+6. Effects.
+7. Typography.
+8. Iconography.
+9. Motion.
+10. Primitives and Components.
+11. Interaction.
+12. Accessibility.
+13. Performance.
+14. Cross-domain consistency review.
+
+Geometry and Dimensions should be coordinated because geometry uses padding, component dimensions, font metrics, and scale.
+
+Color should precede final surface/effect definitions because surfaces and effects consume semantic colors.
+
+Components should be finalized after the primitive, geometry, surface, typography, motion, and interaction rules are stable.
+
+Accessibility and performance must be considered during all domains, then given dedicated conformance documents.
+
+Each domain is drafted, reviewed, corrected, and only then marked complete. Do not create empty pages and tick them merely because the filenames exist.
+
+## 73. Phase 3 — Provider and skin specification
+
+Define:
+- Provider package/manifest format.
+- Provider metadata.
+- Lua runtime contract.
+- Provider settings schema.
+- Engine-owned n0.* API.
+- Category-specific output contracts.
+- Dependencies and compatibility.
+- Skin manifest/composition.
+- Provider install/update/remove lifecycle.
+- Security and trust rules.
+
+Provider specifications should be based on the approved design laws, not invented separately.
+
+## 74. Phase 4 — Engine architecture specification
+
+Define:
+- Configuration syntax and merge rules.
+- Configuration manager responsibilities.
+- Versioned schema and migration.
+- Compiler lifecycle.
+- Dependency graph and invalidation.
+- Deterministic content hashes.
+- Cache behavior.
+- Compiled bundle format.
+- Atomic publication and renderer updates.
+- Provider sandbox and resource limits.
+- Capability declarations and fallbacks.
+- Settings metadata discovery.
+- Import/export.
+
+Review and approve this architecture before implementation.
+
+## 75. Phase 5 — Qt / Quickshell implementation planning
+
+Only after the design laws and required contracts are approved:
+- Map laws to Qt Quick rendering responsibilities.
+- Define common primitives.
+- Define semantic components and API boundaries.
+- Define how independent Qt applications consume the bundle.
+- Define Quickshell integration.
+- Define configuration and engine IPC/interfaces.
+- Define test and conformance suites.
+- Define performance and accessibility validation.
+- Define release/versioning strategy.
+
+The desktop renderer must consume the engine's compiled output rather than reimplement the provider system.
+
+## 76. Phase 6 — V1 implementation
+
+Implementation sequence should be determined by the approved engine architecture, but expected work includes:
+- Central engine/compiler.
+- Configuration manager and migrations.
+- Provider loading/validation/execution.
+- Provider package handling.
+- Skin composition.
+- Compiled bundle generation and caching.
+- Qt / Qt Quick renderer and primitives.
+- Settings application.
+- Quickshell integration.
+- Reference providers and initial skin.
+- Conformance tests across independent applications.
+
+This phase must not start before the V1 design specification and required contracts are approved.
+
+## 77. Phase 7 — Future expansion
+
+Deferred/future:
+- Web renderer/library based on the same specification.
+- Advanced wallpaper-based color engine (V2).
+- Community provider discovery/distribution expansion.
+- Additional rendering backends if justified.
+
+---
+
+# Part XIV — Current repository and handover state
+
+## 78. Repository status
+
+- Repository: n0ctanedev/n0metry-ui.
+- Documentation framework: Astro + Starlight + Starlight-N0ct.
+- The repository was created from a Starlight-N0ct boilerplate.
+- Blog/publication sample content was removed.
+- The site has Foundations, Design Laws, Guides, and Reference sections.
+- The default documentation theme identity was changed to N0metry; the existing brand palette was retained from the N0ctane theme.
+- V1 documentation is still a collection of drafts; it is not a finished specification.
+
+## 79. PR #2 status
+
+PR #2 is the active workstream and must remain open/unmerged until the owner reviews it.
+
+PR:
+https://github.com/n0ctanedev/n0metry-ui/pull/2
+
+Working branch:
+brand/n0metry-identity
+
+The branch currently contains repository branding and documentation changes. All new work described in this master-plan task should continue on this same branch unless the owner explicitly requests a new PR/branch.
+
+Do not merge PR #2 without explicit owner approval.
+
+## 80. Existing document drafts
+
+Current human-facing drafts include:
+- src/content/docs/foundations/architecture.mdx.
+- src/content/docs/foundations/terminology.mdx.
+- src/content/docs/design-laws/principles.mdx.
+- src/content/docs/design-laws/geometry.mdx.
+- src/content/docs/design-laws/index.mdx.
+
+These should eventually be edited into clean, human-friendly, precise documents. For the current phase, preserve the detailed source context in this master plan first.
+
+## 81. Logo state
+
+The first ruler-and-compass logo concept was explicitly rejected by the owner.
+
+The new direction:
+- Retain monitor concept and monitor design.
+- Redesign the N symbol completely.
+- Use the brand palette from the N0ctane theme in n0ct.config.mjs.
+- Favicon has an opaque background.
+- Use the same N mark, but without the monitor, for the favicon.
+
+A new geometric N concept has been prepared:
+- Three interlocking structural rails form an N.
+- The rails represent modular elements.
+- A central convergence node represents the layers resolving into one coherent design system.
+- The monitor contains the full symbol.
+- The favicon uses the standalone symbol on an opaque N0ctane-dark background.
+
+This new logo is a proposal awaiting owner approval. Do not refer to the rejected ruler/compass concept as the current logo.
+
+## 82. Build and verification discipline
+
+Do not claim the documentation build succeeds unless it has been run and verified.
+
+The current environment has not completed an Astro production build. Before merge, run the repository's normal install/build process in an environment with dependencies available. Inspect any errors and fix them on the same PR.
+
+Visual SVG assets should be checked at both large size and favicon size. Check:
+- Legibility at small sizes.
+- Opaque favicon background.
+- N0ctane theme colors.
+- Correct monitor/no-monitor variants.
+- No broken asset references.
+- Correct documentation base-path behavior.
+
+## 83. Immediate next actions for the next agent
+
+1. Read this entire file.
+2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
+3. Fetch PR #2 and confirm it is still open and unmerged.
+4. Confirm the current branch head before modifying files.
+5. Review the new logo proposal against the owner's feedback and N0ctane palette.
+6. Add/update N0METRY-MASTER-PLAN.md on the existing PR #2 branch.
+7. Update AGENTS.md so this file is the first mandatory project-context read.
+8. Update PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md to reflect the master-plan task and supersede the rejected logo concept.
+9. Verify the branch diff and all asset paths.
+10. Continue with owner review of the master plan and logo.
+11. Do not expand into every human-friendly domain document until the owner approves the consolidated plan.
+12. Do not implement engine, Qt, QML, or Quickshell libraries in this phase.
+
+---
+
+# Part XV — The project in one paragraph
+
+N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. Installable Lua-based providers define structural data, settings, and provider-owned calculations while submitting only engine-defined values through canonical n0.* contracts. Skins are compositions of one provider per category. A central engine resolves the single global configuration (layer defaults → /etc/n0metry → user XDG config), compiles active providers incrementally, and publishes one ready-to-use visual bundle. Qt / Qt Quick and Quickshell renderers consume that bundle without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
+
+---
+
+**End of current master plan.** This document should evolve as the owner makes decisions. Preserve the full history of intent, mark superseded ideas, and never silently convert open questions into canonical rules.

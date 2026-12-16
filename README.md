@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logos/n0metry-monitor.svg" alt="N0metry monitor logo" width="190"></p>
+
 # N0metry
 
 **A unified, modular desktop UI design ecosystem.**
@@ -18,11 +20,17 @@ N0metry is in its **design-specification and architecture phase**. The architect
 
 The design specification is authoritative and must remain independent of Qt or any other rendering framework.
 
+## Project master plan
+
+The [N0metry Master Plan](N0METRY-MASTER-PLAN.md) is the comprehensive project-context and AI handover document. It records the vision, accepted decisions, architecture, design domains, open questions, and execution order.
+
 ## Documentation
 
 The public documentation is built with Astro, Starlight, and Starlight-N0ct.
 
 - [Foundations](src/content/docs/foundations/index.mdx)
+- [Design Laws](src/content/docs/design-laws/index.mdx)
+- [Design Principles](src/content/docs/design-laws/principles.mdx)
 - [Architecture and ecosystem overview](src/content/docs/foundations/architecture.mdx)
 - [Guides](src/content/docs/guides/index.mdx)
 - [Reference](src/content/docs/reference/index.mdx)

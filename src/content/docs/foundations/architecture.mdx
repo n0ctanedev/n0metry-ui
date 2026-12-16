@@ -122,51 +122,74 @@ The settings application SHOULD generate controls from provider metadata rather 
 
 ## 6. Layer-definition language
 
-Lua is the selected direction for provider source files.
+Lua is the selected direction for provider source files. A layer is a small executable definition, not a passive configuration document.
 
-Provider files are executable descriptions, not passive configuration documents. A provider MAY use ordinary supported Lua features such as functions, tables, loops, local helpers, imports, and internal calculations.
+A provider MAY use ordinary supported Lua features such as functions, tables, loops, local helpers, imports, and internal calculations. Provider code is responsible for deriving the values required by its category. For example, a Geometry provider can calculate vector points and construct path data; a Color provider can derive semantic colors from a small set of input colors.
 
 Lua executes in the central N0metry compilation environment only. Qt and Quickshell renderers MUST NOT load or execute provider Lua.
 
 The exact Lua runtime version, permitted standard library, package/import rules, and execution limits remain to be pinned during engine design.
 
-### 6.1 Engine-owned contracts
+### 6.1 Engine-owned API and output contracts
 
-The engine defines the canonical:
+The engine owns the complete vocabulary understood by N0metry. This includes:
 
-- API namespaces and supported operations.
-- Output variables and field names.
-- Data types and units.
-- Validation rules.
-- Category-specific output contracts.
-- Semantics of every canonical field.
+- Namespaces and operations exposed through the N0metry API.
+- Canonical output variables and field names.
+- Data types, units, and value constraints.
+- Category-specific input and output contracts.
+- Validation rules and the meaning of every canonical field.
 
-A provider supplies values for these engine-defined fields. It MUST NOT redefine their meaning or add arbitrary fields to canonical output.
+Providers supply values for engine-defined variables. They MUST NOT redefine canonical semantics, invent incompatible output fields, or bypass the category contract.
 
-### 6.2 Provider calculations
+The N0metry API is exposed through engine-owned namespaces such as n0.geometry and n0.color. It provides the standard operations and typed output constructors through which providers submit values. Exact operations and signatures will be specified in the provider API reference.
 
-A provider may perform its own internal calculations before returning data. For example, a geometry provider may calculate vector points and construct an SVG-compatible path, while a color provider may calculate derived colors from a small set of inputs.
+### 6.2 Provider-owned calculations
 
-A provider compilation function receives the supported N0metry API and its effective configuration. It returns structured output that conforms to the relevant engine-owned contract.
+Providers MAY define private helper functions and perform their own internal calculations within the supported Lua environment. These helpers are implementation details of the provider and are not part of the shared engine vocabulary.
+
+The provider's compilation entry point receives the N0metry API facade and its effective configuration. It returns only values expressed through the engine-defined output contract and supported API types.
 
 Conceptually:
 
 ~~~lua
-function compile(n0, config)
-    -- Provider-owned calculations and helpers run here.
+local function calculate_cut(config)
+    -- Provider-owned calculation.
+    return math.max(config.minimum, config.outer_cut - config.padding)
+end
 
-    return {
-        -- Only engine-defined contract fields are returned.
-        geometry = {
-            -- Provider supplies values for canonical fields.
-        }
-    }
+function compile(n0, config)
+    local cut = calculate_cut(config)
+    local vectors = build_provider_vectors(cut)
+
+    -- Illustrative only: the namespace, constructor, fields, and
+    -- signatures below are not the finalized N0metry API.
+    return n0.geometry.output({
+        shapes = n0.geometry.vectors(vectors),
+        corner_power = config.corner_power,
+        corner_radius = config.corner_radius,
+        smoothing = config.smoothing
+    })
 end
 ~~~
 
-This is illustrative pseudocode, not the finalized Lua API or geometry schema.
+The example demonstrates the boundary: provider-owned calculations create values; the engine-owned API defines how those values are submitted and interpreted. Ordinary Lua tables MAY be used as temporary internal values, but final output MUST conform to the canonical contract.
 
-The compiler validates returned values before accepting them.
+The compiler validates returned data and rejects unknown fields, invalid types, out-of-range values, and incompatible structures before accepting a provider result.
+
+### 6.3 Provider configuration metadata
+
+Provider configuration metadata is separate from its structural calculations. It declares the options users can customize and the information required for the settings application to generate controls.
+
+A setting schema may describe its identifier, data type, default value, range or allowed values, unit, label, description, and grouping. The exact metadata schema and supported control types remain to be specified.
+
+### 6.4 Compilation invalidation
+
+The initial selected skin compiles each active provider required by the composition. Installed but inactive providers are not compiled.
+
+An update to an active provider's source, declared dependencies, version, relevant effective configuration, or contract inputs MUST invalidate its affected outputs. The compiler then recompiles that provider and any downstream outputs affected by the change.
+
+Unchanged and unaffected provider results SHOULD be reused from cache. Content hashes are the intended basis for reliable invalidation; file modification timestamps alone are insufficient.
 
 ## 7. Skins and customization
 

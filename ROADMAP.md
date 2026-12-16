@@ -8,6 +8,11 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 - [x] Add root-level agent instructions and handover documents.
 - [x] Record current vision, decisions, project state, and milestones.
 - [x] Create the first architecture document draft.
+- [x] Create first drafts of the Design Principles and Geometry laws.
+- [x] Add the Foundations terminology glossary.
+- [ ] Create and review N0METRY-MASTER-PLAN.md as the comprehensive vision and AI handover source.
+- [ ] Finalize and approve the redesigned N0metry monitor logo and opaque standalone N favicon using the N0ctane theme palette.
+- [x] Add a Foundations glossary entry point.
 - [ ] Review the architecture draft with the project owner.
 - [ ] Resolve architecture-level open questions.
 - [ ] Mark the architecture baseline as approved.
@@ -15,9 +20,9 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 ## Phase 1 — Core design laws
 
 - [ ] Define N0metry terminology and normative language.
-- [ ] Define the overall visual philosophy and design principles.
+- [ ] Finalize the Design Principles draft in src/content/docs/design-laws/principles.mdx.
 - [ ] Define token, dimension, spacing, density, and scaling foundations.
-- [ ] Define the geometry specification, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
+- [ ] Review and finalize the Geometry draft at src/content/docs/design-laws/geometry.mdx, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
 - [ ] Define the color specification for V1, including input fields and derived semantic colors.
 - [ ] Define surfaces, materials, transparency, gradients, and fills.
 - [ ] Define effects, shadows, glow, blur, and rendering-quality controls.

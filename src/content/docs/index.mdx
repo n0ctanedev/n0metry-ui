@@ -16,14 +16,18 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
+<p align="center">
+  <img src={import.meta.env.BASE_URL + "logos/n0metry-monitor.svg"} alt="N0metry logo: a ruler-and-compass N inside a monitor" width="190" />
+</p>
+
 <CardGrid>
   <Card title="Design laws" icon="open-book">
-    Framework-independent rules define how N0metry interfaces look, behave, and remain consistent.
+    Framework-independent rules define how N0metry interfaces look, behave, and remain consistent. [Explore the design laws](/design-laws/).
   </Card>
-  <Card title="Providers and skins" icon="pencil">
+  <Card title="Providers and skins" icon="palette">
     Composable visual providers let people create, install, and combine different appearances.
   </Card>
-  <Card title="Engine and rendering" icon="users">
+  <Card title="Engine and rendering" icon="workflow">
     A central engine resolves and compiles provider definitions into data that desktop renderers can consume.
   </Card>
 </CardGrid>
@@ -34,30 +38,5 @@ N0metry is currently in its architecture and design-specification phase. The fou
 
 - Read the [Architecture and Ecosystem Overview](/foundations/architecture/).
 - Browse the [Foundations](/foundations/).
+- Read the [Design Laws](/design-laws/) and the current [design principles](/design-laws/principles/).
 - Check the [project repository](https://github.com/n0ctanedev/n0metry-ui).
-
-N0metry is a design-system and desktop UI ecosystem project. This site documents its architecture, design laws, provider contracts, and future implementation standards.
-
-## Where to begin
-
-1. Read [N0metry's vision](/foundations/).
-2. Read the [Architecture and Ecosystem Overview](/foundations/architecture/).
-3. Use the Guides section for practical workflows as they become available.
-4. Use the Reference section for stable schemas, contracts, and normative requirements as they are defined.
-
-## Project stage
-
-N0metry is currently defining its architecture and V1 design specification. The documentation may describe proposed or planned behavior that has not been implemented yet. Each document should distinguish accepted rules from proposals and unresolved questions.
-
-## Run the documentation site
-
-~~~sh
-npm install
-npm run dev
-~~~
-
-Build the site before submitting documentation changes:
-
-~~~sh
-npm run build
-~~~
