@@ -265,3 +265,46 @@ The proposed composition applies global UI scale once, then role-scoped density 
 Recommend the following response to insufficient layout space: reflow/wrap content; use an explicitly designed alternate composition; scroll the relevant region; and collapse only secondary non-essential content through a discoverable control. Essential content and actions must not be silently clipped, removed, or reduced below applicable text/interaction minima merely to fit.
 
 Responsive transitions should follow content-fit and component constraints rather than a universal set of device breakpoints. Exact algorithms and thresholds remain open.
+
+
+## D-036 — Typed design-token architecture
+
+**Status:** Proposed; owner review pending
+
+Recommend one specification-owned, typed token vocabulary across all N0metry-compatible applications. The proposed model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values. Token contracts own stable identifiers, meanings, types, units, constraints, provenance, and derivation/deprecation rules. Providers supply values only through their category contracts; they do not mint or redefine canonical meanings. Alias and derived-token references must be acyclic. Exact identifier grammar, catalogue, serialization, and metadata remain open.
+
+## D-037 — Token naming and resolution model
+
+**Status:** Proposed; owner review pending
+
+Recommend stable, semantic, domain-namespaced token identifiers, with explicit types and units. A conceptual identifier form is n0.<domain>.<family>.<role>[.<state>]; numeric scale entries may retain concise forms such as space-16. The proposed resolution chain is layer defaults → system configuration → user configuration, followed by typed validation, alias/derived-value resolution, domain-owned transforms, cross-token/accessibility validation, and publication of one immutable resolved generation. The exact spelling, serialization, and provenance fields remain open.
+
+## D-038 — Provider package and Lua source boundary
+
+**Status:** Proposed; owner review pending
+
+Recommend treating a provider as an inspectable package that may contain a manifest, multiple Lua source modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; provider source is build-time description executed only within the central compilation boundary. Provider output is typed, declarative, category-scoped data; renderers never execute Lua. Exact package anatomy and schemas remain open.
+
+## D-039 — Explicit acyclic provider dependencies
+
+**Status:** Proposed; owner review pending
+
+Recommend that every cross-category dependency be declared, versioned, and consumed only through the upstream provider's published engine-owned output contract. Providers must not import another provider's private source or hidden state. The composition graph must be acyclic. An initial dependency hypothesis is Tokens → provider categories; Geometry + Color → Surface; Geometry + Color + Surface → Effects. The final graph requires review and real-use-case validation.
+
+## D-040 — V1 semantic color derivation model
+
+**Status:** Proposed; owner review pending
+
+Recommend a small source-input surface and a derived semantic palette for both light and dark modes. Candidate inputs include primary, secondary, accent, neutral, and optional status seeds, plus a limited set of contrast/chroma/neutral controls. The semantic role families include background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately 10–15 user-facing color inputs/calculation controls at most. Exact seeds, roles, formulas, and defaults remain open. Wallpaper-driven palette extraction remains V2.
+
+## D-041 — Perceptual color processing and contrast validation
+
+**Status:** Proposed; owner review pending
+
+Recommend evaluating a perceptually oriented model such as OKLab/OKLCH for palette derivation, with an explicit minimum interoperability gamut and deliberate output gamut mapping. Applicable WCAG 2.2 AA text and non-text contrast requirements must be validated for semantic pairings and relevant states, including the final composed result where transparency applies. Color must not be the sole means of conveying essential state. Exact color-space, interpolation, contrast-correction, alpha, and gamut algorithms remain open. References: W3C CSS Color Module Level 4 and WCAG 2.2.
+
+## D-042 — Atomic resolved-generation publication
+
+**Status:** Proposed; owner review pending
+
+Recommend that provider or configuration failure never publish a partially validated visual generation. A new generation should become visible only after all required active-provider outputs and cross-domain constraints pass validation. The previous known-good generation should remain usable when composition fails. Exact rollback, notification, and recovery mechanics are deferred to Engine design.
