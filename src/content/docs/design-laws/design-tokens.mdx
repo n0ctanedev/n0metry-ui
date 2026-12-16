@@ -1,0 +1,213 @@
+---
+title: Design Token System
+description: The shared vocabulary, typing, ownership, and resolution rules for N0metry design values.
+---
+
+**Status: Base-architecture draft for owner review.** This document proposes the system-wide token model. It does not freeze a serialized schema, exact token catalogue, or engine API. The canonical names and contracts belong to the N0metry specification; providers supply values but do not redefine their meaning.
+
+## 1. Purpose
+
+A design token is a named, typed, reusable value with one documented meaning. Tokens make dimensions, colors, typography, geometry parameters, effects, and motion consistent across unrelated applications.
+
+N0metry MUST have one authoritative token vocabulary. Components and platform renderers MUST consume the same semantic values rather than maintaining parallel collections of local constants.
+
+The token system is a specification-level contract. It is not a CSS-variable system, a QML singleton, a Lua table, or a particular storage format.
+
+## 2. Authority and ownership
+
+The specification owns:
+
+- Token domains, canonical meanings, and stable identifiers.
+- Value types, units, constraints, and semantic roles.
+- Which provider category owns each output family.
+- Which values are user-configurable and which are derived.
+- Alias, dependency, and deprecation rules.
+
+The engine implements these contracts later. The active providers supply values through their category contracts. A provider MUST NOT create a competing global vocabulary or redefine the meaning of an existing token.
+
+A token's meaning MUST NOT change merely because a skin or provider changes. A provider may change the visual value assigned to a token while preserving its type and meaning.
+
+## 3. Token model
+
+The proposed model separates authoring values from semantic intent and resolved output.
+
+| Class | Responsibility | Example |
+|---|---|---|
+| Foundation token | A low-level value or scale entry from which reusable roles are derived. | A spacing-scale entry such as 16 nu; a color seed. |
+| Semantic token | Names a system-wide visual meaning without tying it to one component. | Primary text, canvas surface, subtle border, focus indicator. |
+| Role token | Maps a semantic value into a documented shared component role. | Button label foreground or dialog container surface. |
+| Resolved value | The final typed value produced after configuration and provider calculations. | The current resolved foreground color for primary text. |
+
+Foundation, semantic, and role tokens are specification concepts. A resolved value is the output of a composition generation, not an extra authoring layer.
+
+A role token MUST be introduced only when a genuine component-role distinction is needed. It MUST NOT become permission for every component to invent a private design system.
+
+### 3.1 Token families
+
+The initial token-domain families are:
+
+| Family | Typical value types | Owns |
+|---|---|---|
+| Dimensions | Dimension, ratio, scalar | Spacing, sizes, insets, constraints, alignment. |
+| Geometry | Dimension, normalized scalar, vector/shape reference | Cut depth, radius, smoothing and geometry parameters. |
+| Color | Color, color-space reference, alpha | Source colors and semantic color roles. |
+| Surface | Color reference, opacity, gradient/material reference | Surface relationships and material parameters. |
+| Effects | Dimension, scalar, capability/quality value | Shadow, glow, blur and lighting parameters. |
+| Typography | Font reference, dimension, weight, line metric | Text roles and font metrics. |
+| Iconography | Asset reference, dimension, scalar | Icon source, size and presentation metadata. |
+| Motion | Duration, easing reference, scalar | Transition and animation roles. |
+| Interaction | Dimension, duration, semantic state reference | Focus, target, feedback and state-related measurements. |
+
+A token family identifies its domain; it does not add a new provider category. The existing seven provider categories remain authoritative. Component construction remains core architecture, not a provider.
+
+## 4. Types and units
+
+Every token MUST have an explicit value type. A consumer MUST NOT have to guess whether a number means pixels, a normalized factor, degrees, milliseconds, or an arbitrary score.
+
+The initial type vocabulary should include:
+
+- **Dimension:** a length expressed in the canonical N0metry Unit (nu), unless a domain contract explicitly defines another unit.
+- **Scalar:** a numeric value with a documented range and meaning.
+- **Ratio:** a dimensionless proportional value.
+- **Color:** a value with an explicit color-space and alpha interpretation.
+- **Boolean:** true or false.
+- **Enum:** one value from a finite, versioned set.
+- **Duration:** a time quantity with a declared unit.
+- **Reference:** a validated reference to a font, icon, asset, easing definition, or other canonical object.
+
+Raw untyped strings, arbitrary tables, and unitless numbers MUST NOT cross provider boundaries as canonical output. Private Lua calculations may use ordinary internal values, but the provider MUST convert them into the engine-defined types at its output boundary.
+
+The exact serialized representations and numeric precision belong to the later provider/API contract.
+
+## 5. Identifier and vocabulary rules
+
+A token identifier should be stable, semantic, lowercase, and namespaced by its domain. It should describe what a value means, not its current hexadecimal value, numerical size, or the provider that happens to supply it.
+
+The proposed conceptual grammar is:
+
+~~~text
+n0.<domain>.<family>.<role>[.<state>]
+~~~
+
+Illustrative identifiers:
+
+~~~text
+n0.dimension.space.16
+n0.dimension.inset.control
+n0.color.text.primary
+n0.color.surface.canvas
+n0.color.action.primary.hover
+n0.geometry.corner.radius.control
+n0.typography.body.size
+n0.motion.interaction.duration
+~~~
+
+The exact spelling and serialization are not frozen. Numeric scale entries may use compact names such as space-16, as already proposed in D-032. Semantic aliases should use role names and resolve to a typed foundation token or derived value.
+
+Rules:
+
+1. One identifier MUST have one meaning and one declared type.
+2. Identifiers MUST NOT encode a provider name unless the value is genuinely provider-private and not part of the canonical vocabulary.
+3. A semantic identifier MUST NOT change meaning when its numeric value changes.
+4. Renaming or removing a published identifier requires a deprecation and compatibility path.
+5. State-specific values MUST be represented consistently, not as arbitrary ad-hoc suffixes chosen by each component.
+6. Equivalent concepts MUST NOT be published under several competing names.
+
+## 6. Aliases, derivation, and dependency rules
+
+Aliases provide a semantic name for an existing token or derived value. They do not duplicate the source value.
+
+Derived tokens are calculated from declared inputs using documented domain rules. A derivation MUST identify its dependencies and return the declared output type.
+
+The token-reference graph MUST be acyclic. A circular alias or derived-token dependency is invalid and MUST be reported; the system MUST NOT guess a resolution order.
+
+A provider may use private helper values internally. Those values do not become shared tokens unless the specification deliberately promotes them into the canonical vocabulary through review.
+
+## 7. Resolution model
+
+The following is the proposed specification-level order. It describes value ownership, not the internal implementation of the future engine.
+
+1. Read the specification-defined token catalogue and category contracts.
+2. Resolve provider/layer defaults.
+3. Apply system configuration from /etc/n0metry/.
+4. Apply user configuration from $XDG_CONFIG_HOME/n0metry/ (default ~/.config/n0metry/).
+5. Validate values against their declared types, units, ranges, and provider metadata.
+6. Resolve aliases and derived values in dependency order.
+7. Apply domain-owned transforms exactly once. Dimensional transforms are governed only by Dimensions and Spacing; color derivation is governed only by Color.
+8. Validate cross-token constraints and accessibility requirements.
+9. Publish one immutable resolved generation for all compatible applications.
+
+The existing global configuration precedence remains layer defaults → system → user. There is no per-application N0metry token override layer. Applications may not silently fork shared token values.
+
+An invalid override MUST produce an actionable diagnostic. The eventual engine contract should prevent partially resolved generations from replacing a valid generation; the failure and rollback behavior is tracked in the architecture risk register.
+
+## 8. Transform ownership
+
+A token MUST be transformed only by the domain that owns that transformation.
+
+Examples:
+
+- The Dimensions and Spacing domain owns global UI scale, density eligibility, text scale, and renderer-boundary dimensional conversion.
+- The Color domain owns palette derivation, contrast correction, and color-space/gamut handling.
+- Geometry owns shape construction, not a second dimensional multiplier.
+- Surface owns material composition, not a second color-palette derivation.
+- Effects own effect parameters and quality, not independent copies of color or geometry semantics.
+
+A renderer MUST consume resolved values and MUST NOT reapply provider calculations or global transforms that have already been resolved.
+
+This ownership rule prevents double scaling, color drift, and provider-specific reinterpretations.
+
+## 9. Configuration and customization
+
+The canonical token catalogue is not an unrestricted user-editable key/value bag.
+
+Only documented settings may be exposed for user customization. Provider metadata describes valid options and constraints; the global configuration manager validates them. A setting may influence several derived tokens, but it remains one global setting and follows the existing configuration precedence.
+
+A provider MUST NOT expose a user control that permits an invalid token type, bypasses accessibility constraints, or alters the meaning of a canonical token.
+
+User customization SHOULD prefer changing a small number of source inputs or named global preferences over exposing hundreds of low-level derived values.
+
+## 10. Provider and renderer boundary
+
+The token specification defines the names and semantics. Provider contracts define which category supplies each token family. The engine later resolves provider outputs into a typed generation. Renderers consume that generation.
+
+A token is not necessarily a complete provider output. For example, Geometry may publish vector/shape structures that are not scalar design tokens, while Color publishes semantic color values that are token-addressable. Both remain subject to their category contracts.
+
+No renderer-specific token catalogue is permitted. A platform may adapt representation, but it MUST preserve the canonical value and meaning.
+
+## 11. Conformance laws proposed for review
+
+A conforming N0metry implementation:
+
+- MUST use the canonical, typed token vocabulary.
+- MUST preserve token meaning across providers, skins, and applications.
+- MUST declare units and value constraints.
+- MUST resolve aliases and derived values deterministically.
+- MUST reject unknown, invalid, or cyclic token references.
+- MUST apply each domain-owned transform exactly once.
+- MUST preserve global configuration scope and precedence.
+- MUST NOT allow components or renderers to create competing token registries.
+- SHOULD provide diagnostics that identify a token, its source, and the dependency that caused a failure.
+
+## 12. Open decisions
+
+The following remain open and are not frozen by this draft:
+
+- Final token identifier grammar and exact domain namespaces.
+- Complete token inventory and the boundary between foundation, semantic, and role tokens.
+- Exact type serialization and numeric precision.
+- Whether any additional value types are needed for gradients, paths, or structured typography.
+- Token deprecation and compatibility policy.
+- Provenance/diagnostic metadata retained in the compiled generation.
+- The final mapping from provider outputs to token values.
+- Exact rules for user overrides of provider-exposed settings.
+- Exact spacing values and density/scaling proposals tracked by D-032 through D-035.
+
+The architecture model is proposed in D-036 and D-037. This document is a design draft, not an engine API or implementation.
+
+## References
+
+- [N0metry Core Terminology](/foundations/terminology/)
+- [Dimensions and Spacing](/design-laws/dimensions-and-spacing/)
+- [Color System](/design-laws/color/)
+- [N0metry Design Principles](/design-laws/principles/)
