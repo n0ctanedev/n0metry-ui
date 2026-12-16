@@ -1,0 +1,316 @@
+---
+title: Architecture and Ecosystem Overview
+description: The framework-independent architecture, provider model, global configuration, and compilation lifecycle of N0metry.
+---
+
+**Status: Architecture draft for review.** This document records the currently agreed architecture. Items explicitly marked as open or not yet specified must not be treated as finalized implementation contracts.
+
+## 1. Purpose and scope
+
+N0metry is a unified, modular UI design ecosystem for Linux desktops. It is governed by N0ctaneTeam and intended to be used and extended by anyone.
+
+N0metry is not merely a theme, stylesheet, or widget library. It consists of:
+
+- A framework-independent design specification.
+- A system of visual providers and installable skins.
+- A central engine that resolves, validates, composes, and compiles providers.
+- A global configuration and settings-management system.
+- Platform renderers and reusable components.
+
+The V1 target is desktop. The initial platform targets are Qt / Qt Quick, independent Qt applications, and Quickshell. A web implementation is deferred.
+
+The design specification is the authority. Platform implementations MUST implement the specification and MUST NOT redefine its canonical visual laws.
+
+## 2. Architectural principles
+
+### 2.1 Specification before implementation
+
+The design laws define what an N0metry interface is. Engine and platform libraries implement those laws.
+
+The specification MUST remain independent of Qt, QML, Quickshell, and any particular rendering technology.
+
+### 2.2 Functional-first visual identity
+
+N0metry aims for a minimal, familiar, readable, and recognizably futuristic Sci-Fi identity. Visual effects and geometry MUST support information hierarchy and interaction rather than compete with them.
+
+Uniformity across compatible applications is a core objective. Applications may have different layouts and functionality, but they MUST use the same effective global visual system.
+
+### 2.3 Abstraction and reuse
+
+Visual behavior MUST be implemented through canonical tokens, geometry definitions, providers, primitives, and semantic components. Components MUST NOT independently reimplement behavior that already exists in a shared abstraction.
+
+New canonical primitives or contracts require review through a pull request.
+
+### 2.4 Declarative provider outputs
+
+Providers describe visual structure and supply values for engine-defined contracts. They do not define independent renderer behavior or invent incompatible output schemas.
+
+## 3. Ecosystem architecture
+
+~~~mermaid
+flowchart TD
+    SPEC["N0metry Design Specification"]
+    SKIN["Selected Skin"]
+    PROVIDERS["Active Providers"]
+    CONFIG["Global Configuration"]
+    ENGINE["N0metry Engine"]
+    BUNDLE["Compiled N0metry Bundle"]
+    SETTINGS["Settings Application"]
+    QT["Qt / Qt Quick Applications"]
+    QS["Quickshell"]
+
+    SPEC --> ENGINE
+    SKIN --> PROVIDERS
+    PROVIDERS --> ENGINE
+    CONFIG --> ENGINE
+    PROVIDERS --> SETTINGS
+    SETTINGS --> CONFIG
+    ENGINE --> BUNDLE
+    BUNDLE --> QT
+    BUNDLE --> QS
+~~~
+
+The major responsibilities are:
+
+| Part | Responsibility |
+|---|---|
+| Design specification | Defines canonical visual and behavioral laws. |
+| Provider | Supplies the structural definition, calculations, and configuration metadata for one visual category. |
+| Skin | Selects and configures a combination of providers. |
+| N0metry Engine | Loads, validates, resolves, composes, and compiles active providers. |
+| Configuration manager | Resolves global preferences, validates changes, migrates schemas, and publishes updates. |
+| Settings application | Presents available global settings, including options exposed by active providers. |
+| Platform renderer | Consumes compiled output and draws the interface using its platform technology. |
+
+These are logical responsibilities. Their process boundaries, implementation languages, and deployment layout are not yet finalized.
+
+## 4. Provider categories
+
+The current provider categories are:
+
+| Category | Responsibility |
+|---|---|
+| Geometry | Vector shapes, edges, corners, cuts, transitions, and spacing-aware geometry. |
+| Surface | Surface construction, fills, opacity, materials, and gradients. |
+| Color | Input colors, transformations, semantic colors, and light/dark palettes. |
+| Effects | Blur, shadows, glow, lighting, and related visual effects. |
+| Typography | Font selection, text styles, hierarchy, and text scaling. |
+| Iconography | Icon assets, style conventions, sizing, and alignment. |
+| Motion | Animation, transitions, easing, and motion behavior. |
+
+There is no Component Style Provider category. Component construction belongs to N0metry's shared component and primitive architecture.
+
+A resolved skin has exactly one active provider per category. The provider categories and their canonical contracts are governed by the N0metry specification.
+
+## 5. Layers and providers
+
+A layer/provider is a small, installable definition of one visual category. The selected providers are composed by the engine.
+
+Every provider exposes two logical parts.
+
+### 5.1 Structural definition
+
+The structural definition describes the provider's output and calculations. Depending on its category, it can include vector shape data, edge and corner definitions, color calculations, surface parameters, effect parameters, typography definitions, icon references, or motion definitions.
+
+### 5.2 Configuration metadata
+
+The configuration definition describes the options users can customize. It MUST be machine-readable and include enough information for the N0metry settings application to discover a setting and create an appropriate control.
+
+Metadata may describe a setting's type, default value, allowed range or values, unit, display label, description, and grouping. The exact schema is to be defined in the provider-contract specification.
+
+The settings application SHOULD generate controls from provider metadata rather than requiring each provider author to implement a custom settings page.
+
+## 6. Layer-definition language
+
+Lua is the selected direction for provider source files.
+
+Provider files are executable descriptions, not passive configuration documents. A provider MAY use ordinary supported Lua features such as functions, tables, loops, local helpers, imports, and internal calculations.
+
+Lua executes in the central N0metry compilation environment only. Qt and Quickshell renderers MUST NOT load or execute provider Lua.
+
+The exact Lua runtime version, permitted standard library, package/import rules, and execution limits remain to be pinned during engine design.
+
+### 6.1 Engine-owned contracts
+
+The engine defines the canonical:
+
+- API namespaces and supported operations.
+- Output variables and field names.
+- Data types and units.
+- Validation rules.
+- Category-specific output contracts.
+- Semantics of every canonical field.
+
+A provider supplies values for these engine-defined fields. It MUST NOT redefine their meaning or add arbitrary fields to canonical output.
+
+### 6.2 Provider calculations
+
+A provider may perform its own internal calculations before returning data. For example, a geometry provider may calculate vector points and construct an SVG-compatible path, while a color provider may calculate derived colors from a small set of inputs.
+
+A provider compilation function receives the supported N0metry API and its effective configuration. It returns structured output that conforms to the relevant engine-owned contract.
+
+Conceptually:
+
+~~~lua
+function compile(n0, config)
+    -- Provider-owned calculations and helpers run here.
+
+    return {
+        -- Only engine-defined contract fields are returned.
+        geometry = {
+            -- Provider supplies values for canonical fields.
+        }
+    }
+end
+~~~
+
+This is illustrative pseudocode, not the finalized Lua API or geometry schema.
+
+The compiler validates returned values before accepting them.
+
+## 7. Skins and customization
+
+A skin is a combination of selected providers and their configurations. A skin does not contain a separate component implementation or renderer.
+
+Users may install multiple skins and switch between them. A selected skin identifies the provider used for each category and the configuration associated with that composition.
+
+Users may also customize supported provider settings without replacing the complete skin.
+
+The skin manifest, package layout, dependency declarations, provider discovery, installation, upgrade, removal, and trust rules are not yet specified.
+
+Community creators may publish compatible skins and providers. Changes to canonical primitives, output contracts, or design laws require review by N0ctaneTeam through the repository's pull-request process.
+
+## 8. Composition and compilation
+
+The N0metry Engine turns the selected skin, active providers, and effective global configuration into one resolved output.
+
+### 8.1 Initial compilation
+
+On initial composition, the engine loads and validates every active provider required by the selected skin, resolves dependencies and configuration, executes the provider compilation functions, validates their outputs, and composes the final result.
+
+Installed but inactive providers are not compiled.
+
+### 8.2 Incremental compilation
+
+The engine MUST avoid recompiling unchanged providers.
+
+A change to an active provider's source files, declared dependencies, version, relevant configuration, or contract inputs invalidates that provider's output and any affected downstream outputs.
+
+Unaffected providers reuse valid compiled results. Content hashes are the intended basis for reliable cache invalidation; modification timestamps alone are insufficient.
+
+The exact dependency graph, cache key, scheduling, and invalidation rules remain to be specified.
+
+### 8.3 Compiled output
+
+The engine produces a N0metry-native compiled bundle containing resolved data and any required prepared assets.
+
+The bundle is intended to be readily consumable by platform renderers. It MUST NOT contain executable Lua functions, closures, or provider scripts.
+
+The exact bundle format, file layout, versioning, atomic publication, and compatibility policy remain open.
+
+### 8.4 Compilation is not rendering
+
+Compilation and rendering are separate responsibilities.
+
+The engine performs provider execution, calculations, validation, dependency resolution, and visual composition before publishing the bundle.
+
+A renderer still performs normal on-screen drawing and may perform runtime work such as animation and supported effects. It MUST NOT interpret provider definitions, execute provider scripts, or independently reimplement provider calculations.
+
+## 9. Global configuration
+
+N0metry has one global UI configuration for compatible applications. There is no per-application N0metry configuration.
+
+The configuration is modular and may be split across multiple files.
+
+### 9.1 Resolution order
+
+The configuration precedence is:
+
+1. Layer-defined defaults.
+2. System-wide configuration under /etc/n0metry/.
+3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
+
+Later sources override earlier values for the same setting.
+
+### 9.2 Configuration manager
+
+The central configuration manager is responsible for resolving the effective configuration, validating user and system values, handling configuration schema migrations, and publishing live updates.
+
+The manager MUST support versioned configuration schemas and migration so that upgrades do not unnecessarily break existing user configurations.
+
+The settings application is the normal user-facing interface for changing global N0metry preferences. Compatible applications consume the effective configuration and respond to updates.
+
+The exact file syntax, file discovery rules, conflict behavior, and migration format remain to be specified.
+
+## 10. Settings and customization
+
+Provider configuration metadata allows the settings application to discover options from the active providers.
+
+The settings application should support global controls for the selected skin, provider options, typography, spacing/density, accessibility, and supported effects.
+
+Users should be able to change relevant settings live. A global change MUST propagate to every compatible running application through the shared configuration and compiled-output update mechanisms.
+
+There is no application-specific settings scope.
+
+## 11. Rendering and platform boundaries
+
+The design specification and provider contracts are framework-independent.
+
+V1's initial rendering targets are:
+
+- Qt / Qt Quick for reusable primitives and independent desktop applications.
+- Quickshell for desktop-shell integration.
+
+The engine produces renderer-consumable output. Platform renderers translate that output into their own drawing and interaction mechanisms while preserving the canonical design laws.
+
+Providers should declare rendering capabilities and requirements where needed. The engine and renderer architecture must define fallback behavior when an effect or capability is unavailable or too expensive.
+
+The exact capability declaration and fallback contracts are open.
+
+A web implementation is deferred and MUST NOT be used to constrain or redefine the V1 desktop architecture.
+
+## 12. Accessibility and performance
+
+Accessibility is a mandatory part of N0metry. WCAG 2.2 AA is the baseline for applicable contrast and interaction requirements, supplemented by desktop-specific requirements.
+
+Performance controls govern rendering quality and resource restrictions. Examples include blur passes, shadow quality, glow resolution, and effect limits. Users may enable or disable supported effects individually. Named performance presets are not the primary configuration model.
+
+Providers and renderers must declare and respect relevant capability and quality constraints. Exact budgets and fallback behavior will be defined in the relevant specifications.
+
+## 13. Security and trust
+
+Community providers contain executable Lua source. The engine must treat third-party provider code as untrusted input.
+
+The implementation must define a restricted execution environment, resource limits, validation, and a safe package/import model. Provider code must not receive unrestricted filesystem, network, operating-system, or renderer access.
+
+Whether provider compilation runs in a separate restricted process or another isolation boundary is an engine-design decision that remains open.
+
+## 14. Deferred scope
+
+The following are intentionally outside the initial V1 scope:
+
+- Web rendering library.
+- Wallpaper-based color extraction.
+- Advanced dynamic wallpaper color generation.
+- Qt / Quickshell implementation before the design specification is approved.
+
+The color system in V1 is intended to expose a small set of configurable input colors and derive the remaining semantic colors internally. The exact input fields and calculations belong to the color specification.
+
+## 15. Architecture questions still open
+
+The following must be specified before implementation contracts are frozen:
+
+- Provider package and manifest format.
+- Exact Lua runtime version and allowed libraries.
+- Provider API namespaces and canonical output schemas.
+- Dependency declarations and dependency graph semantics.
+- SVG/vector input and output representation.
+- Compiled bundle format and compatibility policy.
+- Cache keys, invalidation, and atomic publication.
+- Configuration file syntax, discovery, and merge behavior.
+- Settings metadata schema and validation.
+- Provider isolation and resource limits.
+- Renderer capability declarations and fallback behavior.
+- Live update and renderer notification protocol.
+
+These questions are tracked in the repository root's PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.

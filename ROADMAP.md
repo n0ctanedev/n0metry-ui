@@ -1,0 +1,83 @@
+# N0metry Roadmap
+
+This roadmap tracks the order of work. A milestone is complete only when its deliverables are reviewed and the relevant documentation is updated.
+
+## Phase 0 — Repository and documentation foundation
+
+- [x] Establish repository identity and documentation structure.
+- [x] Add root-level agent instructions and handover documents.
+- [x] Record current vision, decisions, project state, and milestones.
+- [x] Create the first architecture document draft.
+- [ ] Review the architecture draft with the project owner.
+- [ ] Resolve architecture-level open questions.
+- [ ] Mark the architecture baseline as approved.
+
+## Phase 1 — Core design laws
+
+- [ ] Define N0metry terminology and normative language.
+- [ ] Define the overall visual philosophy and design principles.
+- [ ] Define token, dimension, spacing, density, and scaling foundations.
+- [ ] Define the geometry specification, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
+- [ ] Define the color specification for V1, including input fields and derived semantic colors.
+- [ ] Define surfaces, materials, transparency, gradients, and fills.
+- [ ] Define effects, shadows, glow, blur, and rendering-quality controls.
+- [ ] Define typography and text hierarchy.
+- [ ] Define iconography rules and icon-provider requirements.
+- [ ] Define motion, animation, transitions, and reduced-motion behavior.
+- [ ] Define primitive, component, state, and composition laws.
+- [ ] Define accessibility requirements, including desktop-specific behavior.
+- [ ] Define performance and rendering constraints.
+- [ ] Review cross-domain consistency and remove contradictions.
+- [ ] Approve and freeze the V1 design specification.
+
+## Phase 2 — Provider and skin contracts
+
+- [ ] Define provider categories and package/manifest structure.
+- [ ] Define the Lua layer contract and supported runtime environment.
+- [ ] Define provider metadata and settings-schema format.
+- [ ] Define engine-owned API namespaces, data types, and output contracts.
+- [ ] Define provider dependency declarations and compatibility rules.
+- [ ] Define skin composition and provider selection rules.
+- [ ] Define provider installation, discovery, upgrade, removal, and trust model.
+
+## Phase 3 — Engine architecture
+
+- [ ] Define configuration file syntax and merge behavior.
+- [ ] Define configuration validation, migration, and live-reload semantics.
+- [ ] Define compiler lifecycle and incremental invalidation.
+- [ ] Define dependency graph resolution and deterministic compilation.
+- [ ] Define cache keys, cache layout, and invalidation.
+- [ ] Define compiled bundle structure and compatibility/version metadata.
+- [ ] Define atomic output publication and renderer notifications.
+- [ ] Define provider sandboxing and resource limits.
+- [ ] Define capability declarations and graceful fallback behavior.
+- [ ] Review and approve the engine architecture.
+
+## Phase 4 — Desktop implementation planning
+
+- [ ] Map every design law to Qt / Qt Quick rendering responsibilities.
+- [ ] Define the reusable primitive and semantic component architecture.
+- [ ] Define the Quickshell integration boundary.
+- [ ] Define independent Qt application integration.
+- [ ] Define the central settings/configuration manager interface.
+- [ ] Define build, test, compatibility, and release requirements.
+
+## Phase 5 — V1 implementation
+
+Implementation starts only after the V1 design specification and required engine contracts are approved.
+
+- [ ] Implement the core engine and compiler.
+- [ ] Implement configuration resolution and schema migration.
+- [ ] Implement provider loading, validation, and compilation.
+- [ ] Implement compiled bundle generation and caching.
+- [ ] Implement the Qt / Qt Quick renderer and primitives.
+- [ ] Implement the global settings application.
+- [ ] Integrate Quickshell.
+- [ ] Build reference providers and the initial skin.
+- [ ] Validate uniformity across independent applications.
+
+## Phase 6 — Future expansion
+
+- [ ] Evaluate a web renderer using the same design laws and compatible compiled data.
+- [ ] Design wallpaper extraction and advanced dynamic color generation (V2).
+- [ ] Expand community provider distribution and discovery.

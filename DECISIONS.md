@@ -1,0 +1,150 @@
+# N0metry Decision Record
+
+This file records durable project decisions. It is not a substitute for the detailed rules in the public specification.
+
+Status terms:
+
+- **Accepted** — agreed direction; document and implement accordingly.
+- **Deferred** — intentionally postponed.
+- **Open** — not yet decided.
+- **Provisional** — current working choice that still requires validation before it becomes a compatibility guarantee.
+
+## D-001 — Project identity and governance
+
+**Status:** Accepted
+
+The project is named N0metry. N0ctaneTeam governs the canonical design laws and engine contracts. Anyone may use N0metry and develop compatible skins and providers.
+
+## D-002 — N0metry is an ecosystem
+
+**Status:** Accepted
+
+N0metry includes a design specification, provider ecosystem, skin composition, central engine, global configuration/settings system, and platform renderers. It is not merely a theme or widget library.
+
+## D-003 — Specification before implementation
+
+**Status:** Accepted
+
+The design specification is authoritative and framework-independent. Platform libraries implement the specification and must not redefine its canonical laws. Complete and review the V1 specification before Qt/Quickshell library implementation begins.
+
+## D-004 — V1 platform scope
+
+**Status:** Accepted
+
+V1 focuses on Linux desktop, with Qt / Qt Quick and Quickshell as initial targets. Web support is deferred.
+
+## D-005 — Provider categories
+
+**Status:** Accepted
+
+The provider categories are Geometry, Surface, Color, Effects, Typography, Iconography, and Motion. There is no Component Style Provider. One provider per category is active in a resolved skin.
+
+## D-006 — Skins are layer compositions
+
+**Status:** Accepted
+
+A skin is a combination of selected providers/layers and their configurations. It is not a separate rendering engine or component library. Users may install multiple skins and switch between them.
+
+## D-007 — Provider source language
+
+**Status:** Accepted direction; version pin open
+
+Lua is the layer-definition language direction. Layer files are executable descriptions that may contain functions, tables, loops, helpers, imports, and internal calculations. The exact runtime version and permitted standard library must be pinned during engine design.
+
+## D-008 — Engine-owned contracts
+
+**Status:** Accepted
+
+The engine defines canonical output fields, types, APIs, and semantics. Providers supply values conforming to those contracts. Providers may perform internal calculations but must not redefine canonical output fields or add incompatible arbitrary fields.
+
+## D-009 — Provider compilation
+
+**Status:** Accepted
+
+The central compiler executes provider compilation functions. Provider code is not executed by Qt or Quickshell applications. The compile function receives the supported engine API and effective provider configuration and returns validated structured output.
+
+Compiled output contains resolved data and assets, not executable functions or closures.
+
+## D-010 — Incremental compilation
+
+**Status:** Accepted
+
+The initial composition compiles every active provider required by the selected skin. Changes to active provider source, declared dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged and inactive providers are not unnecessarily compiled.
+
+Dependency-aware invalidation and content hashing are the intended design direction.
+
+## D-011 — Global configuration precedence
+
+**Status:** Accepted
+
+Configuration resolution is:
+
+1. Provider/layer-defined defaults.
+2. System-wide configuration under /etc/n0metry/.
+3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
+
+The configuration system supports modular files. No application-specific N0metry configuration exists.
+
+## D-012 — Settings and live updates
+
+**Status:** Accepted
+
+Providers expose machine-readable configuration metadata. The N0metry settings application discovers those options and generates suitable controls. The central configuration manager validates changes, handles schema migration, and publishes live updates to compatible applications.
+
+## D-013 — Geometry direction
+
+**Status:** Accepted direction; exact geometry laws pending
+
+Geometry is vector-based and expressed as ordered edge and corner definitions. Supported treatments include four-corner cuts, opposing-corner pairs, and slanted or notched edges. The signature cut angle is 45 degrees.
+
+Corner configuration includes power (0 = straight; 1 = circular), radius, and smoothing. The geometry provider determines the smoothing construction.
+
+The proposed inner-cut rule is:
+
+~~~text
+innerCut = clamp(outerCut - padding, outerCut / 2, outerCut)
+~~~
+
+Detailed vector syntax, curve mathematics, scaling, and edge/notch contracts remain to be specified.
+
+## D-014 — Visual direction
+
+**Status:** Accepted
+
+Functional-first, minimal but recognizably Sci-Fi, familiar, readable, and customizable. Both light and dark appearances are first-class. Geometry and appearance must remain uniform across compatible applications.
+
+## D-015 — Color engine scope
+
+**Status:** Accepted direction; detailed laws pending
+
+V1 exposes a small set of configurable input colors and derives the remaining semantic colors internally. The target is approximately 10–15 input/calculation controls at most; the exact fields are not selected. Wallpaper extraction and the advanced dynamic color engine are V2 work.
+
+## D-016 — Accessibility
+
+**Status:** Accepted
+
+Accessibility is mandatory. WCAG 2.2 AA is the baseline for applicable contrast and interaction requirements, supplemented by desktop-specific accessibility requirements.
+
+## D-017 — Performance controls
+
+**Status:** Accepted
+
+Performance settings control rendering restrictions and quality (for example blur passes/quality, shadow quality, glow resolution, and effect limits). N0metry will not define named Lightweight/Balanced/Visual performance presets as the primary model. Users can enable or disable supported effects individually.
+
+## D-018 — Extensibility and canonical changes
+
+**Status:** Accepted
+
+Community creators may develop compatible skins and providers using existing contracts. New canonical primitives, output fields, or design laws must be proposed and reviewed through a pull request. Prefer extending existing abstractions over duplicating them.
+
+## D-019 — Renderer separation
+
+**Status:** Accepted
+
+The N0metry engine resolves and compiles providers into ready-to-consume output. Platform renderers consume that output and perform normal rendering. They do not interpret provider source or execute provider calculations.
+
+## D-020 — Deferred work
+
+**Status:** Deferred
+
+The web implementation and wallpaper-driven color extraction/advanced dynamic color engine are outside V1. They may be addressed in later versions without changing the framework-independent authority of the specification.
