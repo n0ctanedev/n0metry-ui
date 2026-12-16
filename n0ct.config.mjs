@@ -94,8 +94,7 @@ const config = {
   },
   starlight: {
     logo: {
-      dark: "/logos/n0metry-monitor.svg",
-      light: "/logos/n0metry-monitor.svg",
+      src: "./src/assets/n0metry-monitor.svg",
       alt: "N0metry documentation"
     }
   },
