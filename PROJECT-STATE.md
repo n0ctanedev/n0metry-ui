@@ -11,9 +11,9 @@ This repository is the public design/documentation repository for N0metry. Work 
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `docs/default-branch-pr-workflow`.
-- **Current PR:** [#3 — docs: make branch and PR workflow mandatory by default](https://github.com/n0ctanedev/n0metry-ui/pull/3).
-- PR #2 was merged into `main` at commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`; it is historical.
+- **Current work branch:** `docs/dimensions-spacing-foundation`.
+- **Current PR:** To be opened from this branch; no new PR exists yet.
+- PR #2 was merged at `345eaea1df5f17b25ec9cab0eebfe623b057cdad`; PR #3 was merged into `main` at `c0bc316f1f78fc18837a3e191d461bd97a421690`. Both are historical.
 - All work MUST be performed on a dedicated branch and delivered through a PR by default. Direct commits to `main` are allowed only when the owner explicitly authorizes them for that specific task.
 - When the owner says to work on an existing PR, continue on that PR's branch. Do not create a replacement PR or branch.
 - Do not merge or close PRs without explicit owner approval.
@@ -21,9 +21,9 @@ This repository is the public design/documentation repository for N0metry. Work 
 
 ## Current next task
 
-1. Review and approve the prepared draft at `src/content/docs/design-laws/principles.mdx`.
-2. After approval, define the design-token, dimensions, spacing, density, and scaling foundations.
-3. Continue in roadmap order: Geometry, Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
+1. **Completed:** The Design Principles baseline was approved on 2026-12-16 and recorded as D-030.
+2. **Current task:** Draft the dimensions, spacing, density, and scaling foundations in `src/content/docs/design-laws/dimensions-and-spacing.mdx`, preserving unresolved numeric and behavioral choices as open questions.
+3. After owner review, continue in roadmap order: Geometry, Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
 4. Keep the comprehensive master plan synchronized with owner-approved changes.
 5. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
 
@@ -31,8 +31,8 @@ This repository is the public design/documentation repository for N0metry. Work 
 
 - Added `N0METRY-MASTER-PLAN.md` as the comprehensive project handover and architecture source.
 - Added the working terminology glossary and defined the normative meanings of MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY.
-- Reworked the Design Principles page into a human-friendly cross-cutting draft; it is ready for owner review but is not yet approved.
-- PR #3 establishes the mandatory branch-and-PR workflow. Continue all updates for this task on its existing branch.
+- The Design Principles baseline was approved on 2026-12-16; see D-030 and the approved status in the public page.
+- PR #3 established the mandatory branch-and-PR workflow and was merged at `c0bc316f1f78fc18837a3e191d461bd97a421690`. The dimensions-and-spacing work starts from that exact `main` head on a new branch.
 - Checked the roadmap item for terminology and normative language in a separate checkpoint commit.
 - Fixed the Starlight header logo build error by adding a source asset at `src/assets/n0metry-monitor.svg` and referencing it through Starlight's source-image configuration. The public logo copy remains for static uses.
 - Converted the five display-math blocks in the Geometry draft from `\\[...\\]` syntax to Sätteri-compatible `$$...$$` syntax. The build had otherwise failed because the math delimiters were not parsed and `Edge` was evaluated as an MDX expression.
