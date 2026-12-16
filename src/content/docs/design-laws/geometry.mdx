@@ -17,9 +17,9 @@ The system is vector-based. A provider supplies SVG-compatible shape data or an 
 
 A shape is a closed, ordered sequence of edge and corner segments:
 
-\[
+$
 \text{Edge} \rightarrow \text{Corner} \rightarrow \text{Edge} \rightarrow \text{Corner} \rightarrow \cdots
-\]
+$
 
 A shape is not limited to a rectangle with a corner radius. Each edge and corner can have a defined treatment while remaining part of one continuous outline.
 
@@ -90,9 +90,9 @@ A corner is defined independently from its neighboring edge styling. Its configu
 
 Corner power is normalized:
 
-\[
+$
 0 \leq P_c \leq 1
-\]
+$
 
 - 0 represents the straight form.
 - 1 represents the circular form.
@@ -123,21 +123,21 @@ Let:
 
 The preferred value is:
 
-\[
+$
 C_p = C_o - P
-\]
+$
 
 The resolved value is clamped between half the outer cut and the full outer cut:
 
-\[
+$
 C_i = \operatorname{clamp}\left(C_p,\frac{C_o}{2},C_o\right)
-\]
+$
 
 Equivalently:
 
-\[
+$
 C_i = \min\left(C_o,\max\left(\frac{C_o}{2},C_o-P\right)\right)
-\]
+$
 
 This gives the inner cut a lower bound of \(C_o/2\) and an upper bound of \(C_o\).
 
