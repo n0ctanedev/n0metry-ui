@@ -36,6 +36,7 @@ This repository is the public design/documentation repository for N0metry. Work 
 - Drafted the Dimensions and Spacing specification in PR #4; PR #4 was merged at `bc5fcee508fc48fb2f986a3652d4d9451048d055`.
 - PR #3 established the mandatory branch-and-PR workflow and was merged at `c0bc316f1f78fc18837a3e191d461bd97a421690`.
 - PR #5 proposes the canonical N0metry Unit (`nu`) and reconciles the handover. Its branch was created from the then-current `main` head `bc5fcee508fc48fb2f986a3652d4d9451048d055`; the proposal is not yet owner-approved.
+- GitHub Actions run #23 for PR #5 (commit `ba46cb1b07180e9ad556fd894a3089ecd446623d`) completed successfully: the documentation build passed and the Pages artifact uploaded; deployment was correctly gated off for the pull-request event.
 - Checked the roadmap item for terminology and normative language in a separate checkpoint commit.
 - Fixed the Starlight header logo build error by adding a source asset at `src/assets/n0metry-monitor.svg` and referencing it through Starlight's source-image configuration. The public logo copy remains for static uses.
 - Converted the five display-math blocks in the Geometry draft from `\\[...\\]` syntax to Sätteri-compatible `$$...$$` syntax. The build had otherwise failed because the math delimiters were not parsed and `Edge` was evaluated as an MDX expression.
