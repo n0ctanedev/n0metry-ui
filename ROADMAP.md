@@ -24,9 +24,17 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 - [x] Prepare the Design Principles draft in src/content/docs/design-laws/principles.mdx for owner review.
 - [x] Review and approve the Design Principles baseline with the project owner (2026-12-16).
 - [x] Draft the dimensions, spacing, density, and scaling foundations in `src/content/docs/design-laws/dimensions-and-spacing.mdx`.
-- [x] Prepare a renderer-independent canonical-unit recommendation (`nu`) with Qt and W3C reference rationale for owner review (PR #5).
-- [ ] Approve or revise the proposed N0metry Unit (`nu`) base dimensional unit.
-- [ ] Review and approve the complete dimensions and spacing specification; approval of the unit alone does not complete this item.
+- [x] Approve the renderer-independent N0metry Unit (`nu`) as the canonical dimensional reference (D-031, 2026-12-16).
+- [x] Prepare the proposed 4-`nu` spacing rhythm, 2-`nu` half-step, and dimensional token families (D-032).
+- [x] Prepare the proposed role-scoped Compact / Comfortable / Spacious density mapping (D-033).
+- [x] Prepare separate global UI-scale and text-scale controls plus a deterministic one-pass composition model (D-034).
+- [x] Prepare content-first constrained-layout behavior and the Geometry dimensional handoff (D-035).
+- [ ] Review and approve or revise the proposed spacing scale and token vocabulary.
+- [ ] Review and approve or revise the proposed density values and role coverage.
+- [ ] Review and approve or revise the global UI-scale/text-scale ranges and composition order.
+- [ ] Review and approve or revise the sizing, responsive-layout, and overflow behavior.
+- [ ] Define numeric accessibility target/focus dimensions in coordination with the Accessibility domain.
+- [ ] Review and approve the complete Dimensions and Spacing specification; approval of `nu` alone does not complete this item.
 - [ ] Review and finalize the Geometry draft at src/content/docs/design-laws/geometry.mdx, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
 - [ ] Define the color specification for V1, including input fields and derived semantic colors.
 - [ ] Define surfaces, materials, transparency, gradients, and fills.
@@ -100,4 +108,4 @@ Implementation starts only after the V1 design specification and required engine
 - When continuing an existing PR, keep working on that PR's branch.
 - PR #3 records this contribution rule in `AGENTS.md` and was merged into `main` at `c0bc316f1f78fc18837a3e191d461bd97a421690`.
 - PR #4's Dimensions and Spacing draft was merged into `main` at `bc5fcee508fc48fb2f986a3652d4d9451048d055`.
-- PR #5 (`docs/base-dimension-unit-recommendation`) carries the proposed `nu` base unit and handover reconciliation; it remains open and unmerged pending owner review.
+- PR #5 (`docs/base-dimension-unit-recommendation`) carries the approved `nu` unit, the proposed spacing/density/scaling/layout model, the Geometry handoff, and synchronized handover state; it remains open and unmerged pending owner review of the remaining dimensional proposals.
