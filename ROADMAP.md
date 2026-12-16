@@ -24,7 +24,9 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 - [x] Prepare the Design Principles draft in src/content/docs/design-laws/principles.mdx for owner review.
 - [x] Review and approve the Design Principles baseline with the project owner (2026-12-16).
 - [x] Draft the dimensions, spacing, density, and scaling foundations in `src/content/docs/design-laws/dimensions-and-spacing.mdx`.
-- [ ] Review and approve the dimensions and spacing specification.
+- [x] Prepare a renderer-independent canonical-unit recommendation (`nu`) with Qt and W3C reference rationale for owner review (PR #5).
+- [ ] Approve or revise the proposed N0metry Unit (`nu`) base dimensional unit.
+- [ ] Review and approve the complete dimensions and spacing specification; approval of the unit alone does not complete this item.
 - [ ] Review and finalize the Geometry draft at src/content/docs/design-laws/geometry.mdx, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
 - [ ] Define the color specification for V1, including input fields and derived semantic colors.
 - [ ] Define surfaces, materials, transparency, gradients, and fills.
@@ -96,4 +98,6 @@ Implementation starts only after the V1 design specification and required engine
 - All repository work is performed on a dedicated branch and delivered through a PR by default.
 - Direct changes to `main` require explicit owner authorization for that task.
 - When continuing an existing PR, keep working on that PR's branch.
-- PR #3 records this contribution rule in `AGENTS.md`.
+- PR #3 records this contribution rule in `AGENTS.md` and was merged into `main` at `c0bc316f1f78fc18837a3e191d461bd97a421690`.
+- PR #4's Dimensions and Spacing draft was merged into `main` at `bc5fcee508fc48fb2f986a3652d4d9451048d055`.
+- PR #5 (`docs/base-dimension-unit-recommendation`) carries the proposed `nu` base unit and handover reconciliation; it remains open and unmerged pending owner review.
