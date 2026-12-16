@@ -1645,10 +1645,11 @@ Tasks:
 - [x] Create Design Laws topic and index.
 - [x] Create Design Principles draft.
 - [x] Create Geometry draft.
-- [ ] Add and review the comprehensive master plan.
-- [ ] Finalize the replacement logo design with owner approval.
-- [ ] Ensure all documentation and handover files agree with the master plan.
-- [ ] Review the PR #2 change set and production build.
+- [x] Add the comprehensive N0METRY-MASTER-PLAN.md handover document.
+- [ ] Review the master plan with the owner and reconcile any corrections.
+- [ ] Finalize the yellow-forward, minimal-tech upright-N logo with owner approval; exact yellow values and supporting copy remain open.
+- [x] Reconcile the root handover files with the current PR and branch state in the active documentation PR.
+- [x] Review the merged PR #2 change set and confirm a successful production build after correcting the Starlight logo and MDX math issues.
 - [ ] Obtain owner approval for the documentation foundation.
 
 ## 71. Phase 1 — Architecture and vocabulary freeze
@@ -1835,12 +1836,15 @@ The exact yellow palette values, background treatment, whether “FELLOW ENGINEE
 
 Do not claim the documentation build succeeds unless it has been run and verified.
 
-The current environment has not completed an Astro production build. Before merge, run the repository's normal install/build process in an environment with dependencies available. Inspect any errors and fix them on the same PR.
+A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. The last explicitly recorded successful build was commit `79d1b8266734bc1fb41e1e2802283941d6f9c1ce`; check the latest PR workflow status before merge rather than assuming older CI results still apply.
+
+For every later documentation change, inspect the relevant GitHub Actions run and fix any new errors on the active PR branch.
 
 Visual SVG assets should be checked at both large size and favicon size. Check:
 - Legibility at small sizes.
 - Opaque favicon background.
-- N0ctane theme colors.
+- Correct upright N letterform.
+- Exact approved logo colors (do not invent yellow values before owner approval).
 - Correct monitor/no-monitor variants.
 - No broken asset references.
 - Correct documentation base-path behavior.
