@@ -9,8 +9,9 @@
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
-**Current documentation / workflow PR:** PR #3 — open and deliberately unmerged; branch `docs/default-branch-pr-workflow`.  
-**Current working branch:** `docs/default-branch-pr-workflow`.
+**Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
+**Current working branch:** `docs/dimensions-spacing-foundation`.  
+**Current documentation PR:** [PR #4 — docs: add dimensions and spacing foundation draft](https://github.com/n0ctanedev/n0metry-ui/pull/4) (open and deliberately unmerged).
 
 ---
 
@@ -1676,7 +1677,7 @@ Do not proceed to implementation.
 
 Recommended order:
 
-1. Design Principles.
+1. Design Principles (approved 2026-12-16; see D-030).
 2. Dimensions, Spacing, Density, and Scaling.
 3. Geometry.
 4. Color.
@@ -1794,7 +1795,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: make branch and PR workflow mandatory by default`) is open and unmerged. It targets `main` from `docs/default-branch-pr-workflow` and records the owner's standing contribution workflow rule.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. The current follow-up work is on `docs/dimensions-spacing-foundation`, created from that exact latest `main` head and tracked in PR #4, which is open and deliberately unmerged.
 
 The owner's standing instruction is:
 
@@ -1811,7 +1812,8 @@ The owner's standing instruction is:
 Current human-facing drafts include:
 - src/content/docs/foundations/architecture.mdx.
 - src/content/docs/foundations/terminology.mdx.
-- src/content/docs/design-laws/principles.mdx.
+- src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
+- src/content/docs/design-laws/dimensions-and-spacing.mdx (draft for owner review).
 - src/content/docs/design-laws/geometry.mdx.
 - src/content/docs/design-laws/index.mdx.
 
@@ -1857,7 +1859,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. Continue design-law documentation in roadmap order, but stop and ask the owner whenever a rule requires an unapproved design decision.
+7. The Design Principles baseline was approved on 2026-12-16 (D-030). The Dimensions and Spacing draft now exists at `src/content/docs/design-laws/dimensions-and-spacing.mdx`; obtain owner review before finalizing it, then review and finalize Geometry.
 8. Do not implement engine, Qt, QML, or Quickshell libraries until the V1 design specification and required contracts are approved.
 
 ---

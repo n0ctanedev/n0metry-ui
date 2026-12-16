@@ -1,0 +1,332 @@
+---
+title: Dimensions and Spacing
+description: The shared dimensional, spacing, density, and scaling foundations for N0metry interfaces.
+---
+
+**Status: Draft for owner review.** This document establishes the dimensional system that geometry, components, typography, and layouts will consume. The overall direction is agreed, but the base unit, scale construction, density multipliers, and interaction among scaling controls remain open. This is a framework-independent design specification; it does not prescribe Qt, QML, CSS, or physical-pixel implementation details.
+
+## 1. Purpose and scope
+
+The Dimensions and Spacing system defines the shared rules for size, distance, padding, gaps, constraints, density, and global scale across N0metry-compatible applications.
+
+Its purpose is to prevent each application, component, or provider from inventing unrelated measurements. A shared dimensional vocabulary allows geometry, typography, surfaces, primitives, and semantic components to remain visually coherent when users change density or global scale.
+
+This domain covers:
+
+- The dimensional reference model and reusable dimension tokens.
+- Spacing roles and the spacing scale.
+- Component and container sizing.
+- Density modes and their effects.
+- Global UI scaling and its relationship to display and text scaling.
+- Responsive and constrained sizing behavior.
+- Dependencies on geometry, typography, and accessibility.
+
+It does not define the final component inventory, platform layout APIs, or renderer-specific pixel conversion.
+
+## 2. Design goals
+
+The system SHOULD satisfy these goals:
+
+1. **Consistency:** equivalent roles use equivalent dimensional values across compatible applications.
+2. **Proportionality:** related measurements scale coherently instead of relying on unrelated hard-coded values.
+3. **Adaptability:** layouts and components respond to available space and content constraints.
+4. **Customizability:** users can change global density and supported scale preferences without creating application-specific N0metry themes.
+5. **Legibility:** scaling and density changes must not make text, controls, focus indicators, or interaction targets unusable.
+6. **Composability:** geometry, typography, surfaces, primitives, and components consume the same dimensional foundations.
+7. **Renderer independence:** canonical rules describe dimensional relationships and outcomes, not a particular platform's unit system.
+
+These goals are proposed as the domain's acceptance criteria. Exact numeric values and formulas remain subject to owner review.
+
+## 3. Dimensional vocabulary
+
+The specification SHOULD distinguish the following concepts instead of using one ambiguous value called “size”:
+
+| Concept | Meaning |
+|---|---|
+| **Dimension** | A measurable length, such as width, height, thickness, radius, or offset. |
+| **Spacing** | A distance between or inside visual elements, including gaps, padding, and insets. |
+| **Constraint** | A lower or upper bound applied to a dimension or layout result. |
+| **Preferred size** | The size a component requests when its content and available space permit it. |
+| **Intrinsic size** | The size required by a component's own content and internal construction before external constraints are applied. |
+| **Density** | A global preference describing how compact or spacious the interface's layout measurements should feel. |
+| **UI scale** | A global scale preference affecting the dimensional presentation of the N0metry interface. |
+| **Text scale** | A text-specific scaling preference, including accessibility-driven text enlargement. |
+| **Display scale** | The scale associated with the output environment or display. It is distinct from a user-selected N0metry density preference. |
+
+The final specification must define the relationship and composition of these concepts. Similar-sounding values MUST NOT be multiplied or applied twice because their responsibilities are unclear.
+
+## 4. Dimensional reference model
+
+### 4.1 Shared logical dimensions
+
+Canonical design laws MUST be expressed using a shared, renderer-independent dimensional model.
+
+The specification MUST define one canonical reference unit and the rules for converting it into each renderer's native measurement system before the dimensional contract is frozen. A design law MUST NOT depend on Qt device-independent pixels, QML units, browser CSS pixels, or another renderer-specific unit as its source of authority.
+
+The base unit and conversion rules are **open**. No particular unit is selected by this draft.
+
+### 4.2 Reusable dimension tokens
+
+Repeated dimensional values SHOULD be represented by shared tokens rather than scattered literal values.
+
+The eventual token vocabulary is expected to distinguish roles such as:
+
+- Spacing and inset values.
+- Component and control dimensions.
+- Surface and outline thicknesses.
+- Corner and geometry measurements.
+- Icon and indicator dimensions.
+- Minimum, preferred, and maximum sizing constraints.
+
+This is a category proposal, not a finalized token-name list or token schema. Token identifiers, grouping, inheritance, and provider ownership remain open.
+
+A token MUST have one documented meaning and one canonical dimensional basis. Two tokens MUST NOT use the same name for different meanings in different applications or providers.
+
+### 4.3 Explicit exceptions
+
+A component MAY require a content-derived or role-specific dimension that cannot be represented by a shared token. Such a value SHOULD be derived from a documented rule or exposed as a constrained semantic parameter.
+
+One-off values MUST NOT become an alternate dimensional system or bypass global scaling, density, or accessibility requirements.
+
+## 5. Spacing system
+
+### 5.1 Spacing roles
+
+The system SHOULD distinguish spacing by purpose. The following roles form the initial vocabulary:
+
+| Role | Meaning |
+|---|---|
+| **Gap** | Space between sibling elements. |
+| **Padding** | Space between a container's boundary and its content. |
+| **Inset** | An inward offset from a reference boundary. |
+| **Margin / separation** | Space separating a component or composition from neighboring content. |
+| **Alignment offset** | A deliberate displacement used to align visual features or compensate for differing metrics. |
+
+The final specification may refine or combine these roles where their behavior is genuinely identical. It MUST define the semantics clearly enough that components do not use the same spacing value inconsistently.
+
+### 5.2 Spacing scale
+
+Repeated spacing values SHOULD come from a coherent shared scale.
+
+The final scale may be based on a fixed base increment, a modular progression, a token sequence, or another documented function. This draft does not select among those models.
+
+The scale definition remains open in these areas:
+
+- Base increment and reference unit.
+- Number and distribution of scale steps.
+- Whether steps use a fixed increment or a ratio.
+- Token naming and semantic aliases.
+- Rounding and sub-unit behavior.
+- Permitted values between standard steps.
+- Whether geometry-specific measurements share the complete spacing scale or use related dimension tokens.
+
+A provider or component MUST NOT independently invent a competing global spacing scale.
+
+### 5.3 Relationship to geometry
+
+Geometry consumes dimensions and spacing; it does not define an independent global spacing system.
+
+Padding, inner insets, cut depths, corner radii, outline thicknesses, and related measurements MUST use the same canonical dimensional basis. A geometry provider MAY define how those values are converted into vector operations, but it MUST preserve their declared dimensional meaning.
+
+The padding-aware inner-cut relationship already recorded in the Geometry draft remains:
+
+$$
+C_p = C_o - P
+$$
+
+$$
+C_i = \operatorname{clamp}\left(C_p,\frac{C_o}{2},C_o\right)
+$$
+
+where $C_o$ is the outer cut, $P$ is the relevant inset/padding, and $C_i$ is the resolved inner cut. The Dimensions and Spacing system supplies the consistent measurement basis for these inputs; this document does not alter the geometry formula.
+
+## 6. Density
+
+### 6.1 Density modes
+
+Users SHOULD be able to choose a global interface density. The currently discussed modes are:
+
+- **Compact**
+- **Comfortable**
+- **Spacious**
+
+These labels are the agreed direction for density choices, but the final mode set and each mode's exact values are not yet frozen.
+
+Density MUST be a global N0metry preference. Compatible applications MUST NOT silently substitute their own application-specific density scale.
+
+### 6.2 Density behavior
+
+A density mode is a centrally defined mapping to dimensional values or scale factors. It is not a separate skin, a component-style provider, or an independent renderer configuration.
+
+The final mapping must define which dimensional roles density affects. Candidate roles include inter-element gaps, container padding, control dimensions, and layout spacing.
+
+The following details remain open:
+
+- Whether density uses absolute token remapping, a multiplier, or a hybrid model.
+- The compact, comfortable, and spacious values.
+- Whether density affects all dimensions or only selected semantic roles.
+- Whether density affects typography, or whether text size remains controlled separately.
+- How density interacts with fixed minimum target dimensions and content-driven sizing.
+- Whether a component may declare a documented density-resistant minimum or invariant dimension.
+
+Density MUST NOT silently reduce text legibility, hide content, or invalidate minimum interaction requirements. A density choice may reorganize or constrain layouts, but must preserve the content and interaction needed to use the interface.
+
+### 6.3 Consistency
+
+Every provider and component MUST consume the same effective density mapping for a given semantic dimensional role.
+
+A provider MAY adapt its own output to the resulting dimensions, but it MUST NOT reinterpret the meaning of the global density mode or apply an undocumented second density multiplier.
+
+## 7. Sizing and layout constraints
+
+### 7.1 Sizing behavior
+
+Components and containers SHOULD be described using explicit sizing behavior rather than a single unexplained fixed size.
+
+The specification SHOULD distinguish:
+
+- **Fixed:** a defined dimension that does not expand to fill available space.
+- **Intrinsic:** a dimension derived from content and internal requirements.
+- **Preferred:** a requested dimension used when constraints allow it.
+- **Minimum-constrained:** a dimension that MUST NOT become smaller than a documented lower bound.
+- **Maximum-constrained:** a dimension that MUST NOT exceed a documented upper bound.
+- **Flexible:** a dimension that can expand or contract according to available layout space and a defined allocation rule.
+
+The precise sizing vocabulary and allocation rules remain to be approved.
+
+### 7.2 Minimum and maximum constraints
+
+A component SHOULD expose or inherit minimum and maximum constraints where unrestricted resizing could cause clipping, unusable controls, or broken geometry.
+
+Constraints MUST be expressed in the canonical dimensional model. They MUST be evaluated consistently after the applicable global scaling and density behavior is resolved.
+
+The specification still needs to define:
+
+- Which component roles require minimum constraints.
+- Whether minimums are token-based, content-based, or both.
+- How conflicting parent and child constraints resolve.
+- What happens when the available space is smaller than a component's minimum.
+- Whether maximum dimensions are global, role-specific, or content-derived.
+
+This draft does not assign numeric minimum or maximum values.
+
+### 7.3 Responsive and constrained layouts
+
+Layouts SHOULD adapt to available space and content instead of assuming one desktop size or aspect ratio.
+
+The final system MUST define how flexible dimensions behave when space is constrained, including whether content wraps, scrolls, collapses, clips, or changes composition. A layout MUST NOT silently reduce critical text or interaction dimensions merely to fit.
+
+No breakpoint values, window classes, or responsive thresholds are selected here. Those require a shared layout model and owner review.
+
+## 8. Scaling model
+
+Scaling has several distinct sources. The final specification MUST define their responsibilities and composition before it assigns formulas.
+
+### 8.1 Display scale
+
+Display scale represents the output environment's scale conversion. It is an environmental input to the renderer and MUST NOT be confused with the user's choice of compact or spacious density.
+
+The canonical specification will define outcomes in its shared dimensional model. Renderers are responsible for converting those outcomes into native coordinates without changing the design meaning.
+
+### 8.2 Global UI scale
+
+The project direction includes a system-wide UI scale preference.
+
+A global UI scale MUST apply consistently across compatible N0metry applications. It MUST NOT become an application-specific appearance override.
+
+Its exact range, default, anchor point, and interaction with dimensions and density remain open. This draft does not assume that the scale is a simple multiplier or that it affects every dimensional role identically.
+
+### 8.3 Text scale
+
+Text sizing is related to the dimensional system but has additional typography and accessibility requirements.
+
+Text scale MUST remain capable of increasing text size without causing clipping, overlap, inaccessible controls, or loss of content. Layouts and components MUST accommodate the resulting text metrics.
+
+The final specification must clarify how ordinary font-size customization, accessibility text enlargement, and global UI scale interact. It MUST NOT assume they are the same control.
+
+### 8.4 Composition and double-scaling prevention
+
+The specification MUST define a single, deterministic order for applying display conversion, global UI scale, density mapping, text scale, and component constraints.
+
+A given preference MUST be applied once to each dimensional role for which it is defined. Providers and renderers MUST NOT independently reapply a scale already incorporated into resolved dimensions.
+
+The exact order and mathematics are open and require owner review.
+
+## 9. Accessibility requirements
+
+Dimensions and spacing MUST support accessible interaction and readable content.
+
+The eventual numeric constraints must be reviewed against the project's accessibility baseline: WCAG 2.2 AA for applicable requirements, supplemented by relevant desktop accessibility behavior.
+
+The specification MUST address:
+
+- Minimum usable interaction target dimensions and target separation.
+- Keyboard focus indicator dimensions and visibility.
+- Text enlargement and user-selected font sizing.
+- Layout reflow or adaptation at increased text sizes.
+- Adequate spacing so adjacent controls are distinguishable and independently operable.
+- Preservation of content and function under compact density and constrained layouts.
+- Behavior when user scale preferences make the available viewport insufficient.
+
+Accessibility constraints MUST take precedence over decorative compactness. This is a design requirement, not a special configuration-precedence rule.
+
+Numeric target sizes and spacing thresholds are intentionally not stated in this draft; they require explicit reference to the applicable desktop and accessibility requirements during the dedicated Accessibility domain review.
+
+## 10. Cross-domain dependencies
+
+This domain provides shared measurements consumed by other specifications:
+
+| Domain | Dependency |
+|---|---|
+| **Geometry** | Cut depth, corner radius, padding, insets, stroke/outline thickness, and vector scale use the canonical dimensional basis. |
+| **Typography** | Font size, line height, text metrics, and text enlargement must cooperate with layout constraints. |
+| **Surfaces** | Borders, outlines, separators, and surface insets use shared dimension roles. |
+| **Effects** | Effect spread, offsets, blur radii, and similar spatial parameters must have documented dimensional semantics. |
+| **Iconography** | Icon size, stroke weight, and alignment must use shared sizing and alignment rules. |
+| **Components** | Component padding, gaps, preferred sizes, minimums, and target dimensions consume the shared scale. |
+| **Accessibility** | Target sizes, focus indicators, and text scaling constrain allowed dimensional outcomes. |
+| **Performance** | Excessive geometric detail or oversized effects may need documented limits at small scales and constrained sizes. |
+
+No domain SHOULD introduce an unrelated unit system or independently reinterpret global scale.
+
+## 11. Draft conformance requirements
+
+The following requirements are proposed for owner review:
+
+1. All canonical dimensions MUST use one documented renderer-independent reference model.
+2. Shared dimensional and spacing roles SHOULD use reusable tokens with stable semantics.
+3. Compatible applications MUST use the same effective global density and UI scale preferences.
+4. Density and scale behavior MUST be centrally defined; components and providers MUST NOT apply undocumented local multipliers.
+5. All sizing constraints MUST use the canonical dimensional model and have deterministic resolution behavior.
+6. Layout behavior MUST be defined for constrained space and increased text size; critical content and interaction MUST remain usable.
+7. Accessibility-related minimum dimensions MUST NOT be weakened to satisfy a decorative density or geometry preference.
+8. Exact units, scale formulas, numeric tokens, density values, and breakpoints MUST NOT be treated as canonical until explicitly approved.
+
+## 12. Open decisions
+
+The following questions must be resolved before this domain can be approved and frozen:
+
+| Topic | Decision still required |
+|---|---|
+| Base unit | Which renderer-independent reference unit should define canonical dimensions? |
+| Scale construction | Fixed increment, modular ratio, named token steps, or another model? |
+| Token vocabulary | Which semantic tokens and groups are canonical, and how are they named? |
+| Density mapping | Absolute remapping, scale factors, or hybrid behavior? |
+| Density coverage | Which roles change across Compact, Comfortable, and Spacious? |
+| Typography coupling | Does density affect font size, or remain separate from text scale? |
+| UI scale | What range, default, anchor, and dimensional coverage should global UI scale have? |
+| Scale order | How do display conversion, UI scale, density, text scale, and constraints compose without double scaling? |
+| Sizing constraints | Which component roles need fixed, intrinsic, preferred, minimum, or maximum dimensions? |
+| Responsive layout | Which shared layout behaviors and thresholds are required for V1? |
+| Accessibility dimensions | What minimum target, separation, and focus dimensions apply to desktop controls? |
+| Precision | How are fractional dimensions rounded or preserved across renderers? |
+
+These are deliberate open questions, not omissions to be filled by an implementation choice. Ask the project owner before turning any of them into canonical values or formulas.
+
+## 13. Approval boundary
+
+This document is a draft. Its dimensional vocabulary and proposed conformance requirements require owner review.
+
+The design domain may be marked approved only after the owner resolves or explicitly defers the open decisions, the numeric and behavioral rules are internally consistent, and the specification has been checked against Geometry, Typography, Components, and Accessibility.
+
+After approval, the Geometry draft can be reviewed and finalized using the accepted dimensional foundation.
