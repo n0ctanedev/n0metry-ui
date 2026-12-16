@@ -10,8 +10,9 @@
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
-**Current working branch:** `docs/dimensions-spacing-foundation`.  
-**Current documentation PR:** [PR #4 — docs: add dimensions and spacing foundation draft](https://github.com/n0ctanedev/n0metry-ui/pull/4) (open and deliberately unmerged).
+**Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
+**Current working branch:** `docs/base-dimension-unit-recommendation`.  
+**Current documentation PR:** [PR #5 — docs: recommend a canonical N0metry dimension unit](https://github.com/n0ctanedev/n0metry-ui/pull/5) (open and deliberately unmerged pending owner review).
 
 ---
 
@@ -1795,7 +1796,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. The current follow-up work is on `docs/dimensions-spacing-foundation`, created from that exact latest `main` head and tracked in PR #4, which is open and deliberately unmerged.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. The current follow-up work is on `docs/base-dimension-unit-recommendation`, created from that exact latest `main` head and tracked in PR #5, which is open and deliberately unmerged pending owner review. PR #5 recommends the renderer-independent N0metry Unit (`nu`) as the canonical dimensional reference; the recommendation and the wider Dimensions and Spacing specification remain subject to owner review.
 
 The owner's standing instruction is:
 
@@ -1859,7 +1860,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline was approved on 2026-12-16 (D-030). The Dimensions and Spacing draft now exists at `src/content/docs/design-laws/dimensions-and-spacing.mdx`; obtain owner review before finalizing it, then review and finalize Geometry.
+7. The Design Principles baseline was approved on 2026-12-16 (D-030). The Dimensions and Spacing draft exists at `src/content/docs/design-laws/dimensions-and-spacing.mdx`. PR #5 proposes `nu` as the canonical dimensional reference unit; obtain owner approval or revision before treating it as a law. Approval of the unit alone does not approve the full Dimensions and Spacing domain: spacing-scale construction, density mapping, scaling composition, sizing constraints, responsive behavior, and accessibility dimensions remain open. Once the dimensional model is reviewed and approved, review and finalize Geometry.
 8. Do not implement engine, Qt, QML, or Quickshell libraries until the V1 design specification and required contracts are approved.
 
 ---
