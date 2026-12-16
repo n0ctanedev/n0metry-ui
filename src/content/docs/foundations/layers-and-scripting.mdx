@@ -1,0 +1,246 @@
+---
+title: Layers, Providers and Scripting
+description: The package, ownership, Lua scripting, dependency, and output rules for N0metry visual providers.
+---
+
+**Status: Base-architecture draft for owner review.** This document expands the accepted provider categories, Lua direction, engine-owned output contracts, and renderer separation. Package layout, manifest schema, exact Lua runtime, API signatures, and isolation mechanics remain open. This is not an Engine design or implementation guide.
+
+## 1. Purpose
+
+N0metry uses installable, replaceable visual providers so that a skin can change a visual domain without replacing semantic components or rewriting applications.
+
+The terms **provider** and **layer** currently describe the same composable visual unit. This document uses *provider* for formal architecture and *layer* when discussing the visual composition model.
+
+A provider is responsible for one canonical category. A resolved skin MUST select exactly one active provider for each category:
+
+1. Geometry
+2. Surface
+3. Color
+4. Effects
+5. Typography
+6. Iconography
+7. Motion
+
+There is no Component Style Provider. Components and primitives are part of N0metry's shared core architecture.
+
+## 2. Responsibility boundary
+
+A provider may define:
+
+- Structural data for its category.
+- Calculations required to produce that category's output.
+- Provider-specific, user-configurable settings.
+- Machine-readable metadata for those settings.
+- Declared resources, dependencies, and capability requirements.
+
+A provider MUST NOT:
+
+- Redefine canonical design laws, token meanings, data types, or engine-owned output fields.
+- Produce unrelated categories as a way to bypass the one-provider-per-category model.
+- Replace or script core semantic components.
+- Add application-specific N0metry appearance configuration.
+- Require another provider to import its private implementation details.
+- Depend on a renderer executing provider code.
+- Use arbitrary undeclared fields as a hidden extension API.
+
+The provider supplies values. The N0metry specification and engine-owned contracts define what those values mean.
+
+## 3. Conceptual provider package
+
+A provider may need more than one source file. Its package should therefore be treated as a small, inspectable unit rather than an assumed single Lua script.
+
+The following is a conceptual anatomy only. The filenames, manifest syntax, folder names, and metadata schema are not selected:
+
+~~~text
+provider-package/
+  provider manifest
+  source/
+    entry module
+    helper modules
+  settings metadata
+  assets/
+  dependency declarations
+  capability declarations
+  validation fixtures
+~~~
+
+The manifest should identify at least the provider identity, category, version, compatibility range, entry point, and declared dependencies. Settings metadata and assets should be independently inspectable where practical.
+
+Exact package format, provider ID grammar, versioning rules, asset rules, and signature/trust model remain part of the later provider-contract and Engine design.
+
+## 4. Provider source and scripting model
+
+Lua is the selected provider-definition language direction. Provider source is executable build-time description, not a passive theme file and not renderer-side application code.
+
+The provider language may use normal supported Lua constructs:
+
+- Functions and local helper functions.
+- Tables and structured intermediate values.
+- Loops and conditional logic.
+- Reusable modules/imports declared by the provider package.
+- Internal mathematical and data transformations.
+- Provider-owned constants and intermediate data.
+
+This flexibility applies inside the provider's implementation. It does not extend the canonical output vocabulary.
+
+### 4.1 Compile boundary
+
+The conceptual lifecycle is:
+
+1. The central compilation environment loads an active provider.
+2. The environment supplies the engine-owned N0metry API and validated effective provider settings.
+3. The provider performs its private calculations.
+4. The provider submits one category-conforming result through the supported API.
+5. The result is validated against the canonical category contract.
+6. Only validated declarative data and required assets are eligible for the resolved output.
+
+Illustrative pseudocode only; the exact function name, signature, namespace, constructors, and fields are not finalized:
+
+~~~lua
+local function build_private_geometry(settings)
+    -- Private helper calculations are allowed.
+    return make_vectors(settings.cut_depth, settings.corner_radius)
+end
+
+function compile(n0, settings)
+    local vectors = build_private_geometry(settings)
+
+    -- This illustrates the boundary, not a frozen public API.
+    return n0.geometry.output({
+        shapes = vectors
+    })
+end
+~~~
+
+The function may use private helpers, but its published result MUST use engine-owned fields, types, units, and meanings. The renderer never receives or executes this Lua function.
+
+### 4.2 No executable provider behavior in renderers
+
+Provider Lua MUST execute only within the central compilation boundary. Qt, Qt Quick, Quickshell, and any future renderer MUST NOT load provider source, execute provider functions, interpret provider modules, or independently recalculate provider outputs.
+
+The compiled result contains data and prepared assets, not provider source, closures, or callable Lua functions.
+
+Renderers remain responsible for normal on-screen drawing, layout, user input, interaction, and approved runtime animation/effect work.
+
+## 5. Settings metadata
+
+Provider settings MUST be machine-readable so the global Settings Application can discover and present them consistently.
+
+Metadata should describe, at minimum, the stable setting identifier, type, default, permitted range or values, unit where applicable, display label, description, and grouping. Visibility, advanced/help text, and conditional availability may be considered if required by real use cases.
+
+The settings schema MUST be separate from arbitrary executable UI code. A provider MUST NOT ship a custom settings interface that bypasses global validation or creates an application-scoped configuration.
+
+The settings metadata is part of the provider's compatibility contract. Changes to identifiers, types, or meanings require migration/deprecation rules rather than silent replacement.
+
+Whether metadata must be static and inspectable before provider execution is a proposed security and usability rule; the exact schema remains open.
+
+## 6. Dependency and composition model
+
+A provider may depend on the published output of another category when its result genuinely requires it. Such dependencies MUST be explicit and declared. A provider MUST NOT reach into another provider's private Lua modules, settings, or hidden intermediate state.
+
+Dependencies should form a directed acyclic graph. Circular category dependencies are invalid because they make output order, caching, and failure behavior ambiguous.
+
+Proposed high-level dependency direction:
+
+~~~mermaid
+flowchart TD
+    TOKENS["Canonical token contracts"]
+    GEOM["Geometry provider"]
+    COLOR["Color provider"]
+    TYPE["Typography provider"]
+    ICON["Iconography provider"]
+    MOTION["Motion provider"]
+    SURFACE["Surface provider"]
+    EFFECTS["Effects provider"]
+    TOKENS --> GEOM
+    TOKENS --> COLOR
+    TOKENS --> TYPE
+    TOKENS --> ICON
+    TOKENS --> MOTION
+    GEOM --> SURFACE
+    COLOR --> SURFACE
+    GEOM --> EFFECTS
+    COLOR --> EFFECTS
+    SURFACE --> EFFECTS
+~~~
+
+This is an initial dependency hypothesis, not a frozen mandatory ordering. The final graph must be checked against real use cases. In particular, no cycle may be introduced by a convenience dependency.
+
+All cross-provider consumption occurs through versioned, engine-owned published outputs. The system MUST be able to determine which downstream outputs depend on a changed input.
+
+## 7. Provider output laws
+
+Every provider output:
+
+- MUST belong to its declared category.
+- MUST use the category's engine-owned output contract.
+- MUST declare and satisfy its required dependencies.
+- MUST use canonical units and typed values.
+- MUST contain only permitted data and asset references.
+- MUST be valid independently of the renderer that consumes it.
+- MUST be suitable for deterministic validation and composition.
+- MUST NOT contain executable functions, closures, or renderer-specific instructions.
+
+Unknown fields, invalid types, missing required values, invalid references, and out-of-range values MUST be rejected by the future validation contract. The validator must not silently reinterpret unknown values.
+
+## 8. Determinism, trust, and failure
+
+Provider output SHOULD be deterministic for the same source, declared dependencies, effective settings, and contract versions.
+
+The scripting environment SHOULD prohibit hidden nondeterministic inputs such as ambient clock access, uncontrolled randomness, undeclared environment variables, or network responses. A provider that needs external data must declare a stable input/resource contract rather than fetch it during compilation.
+
+Third-party provider source MUST be treated as untrusted. The eventual Engine architecture must define:
+
+- A restricted Lua environment and approved libraries.
+- No unrestricted filesystem, network, process, operating-system, or renderer access.
+- Execution, memory, and output-size limits.
+- Explicit package/import resolution.
+- Validation before publication.
+- Clear provider-specific diagnostics.
+- Failure isolation so an invalid provider cannot corrupt a valid resolved generation.
+
+A Lua sandbox alone MUST NOT be assumed to provide complete security isolation. A restricted worker/process boundary should be evaluated during Engine design. Its exact implementation is intentionally not chosen here.
+
+The architecture should preserve the last known-good generation when a new composition fails validation or compilation. This is a proposed publication law; exact rollback and notification behavior belong to the Engine contract.
+
+## 9. Skin composition
+
+A skin is a composition of one selected provider per category plus the composition's declared defaults and configuration. It is not a renderer, component library, or arbitrary script bundle.
+
+A skin MUST NOT bypass provider contracts or introduce another hidden configuration-precedence layer. Provider-specific settings remain part of the single global N0metry configuration and follow the established layer-default → system → user precedence.
+
+Provider compatibility must be checked before a skin is considered valid. Missing or incompatible providers require an explicit documented fallback or a composition error; silent substitution is not acceptable.
+
+## 10. Conformance rules proposed for review
+
+- A resolved skin MUST contain exactly one active provider per canonical category.
+- A provider MUST implement one category contract and MUST NOT redefine another category's responsibility.
+- Lua MUST run only within the central compilation boundary.
+- Provider source MUST publish declarative, typed, validated output.
+- All dependencies MUST be explicit, versioned, and acyclic.
+- Settings metadata MUST be machine-readable and subject to canonical validation.
+- Renderers MUST consume compiled results and MUST NOT execute provider source.
+- Provider failure MUST NOT partially publish a mixed or invalid visual generation.
+
+## 11. Open decisions before Engine design
+
+- Provider package layout and manifest format.
+- Provider identity and semantic versioning.
+- Dependency and compatibility declaration syntax.
+- Exact Lua runtime version and standard-library subset.
+- Static metadata format and supported setting controls.
+- Exact N0metry API namespaces, signatures, and category output schemas.
+- Process isolation, instruction/time/memory limits, and filesystem/network policy.
+- Asset types, references, packaging, and validation.
+- Provider trust, signing, installation, and update model.
+- Output provenance, diagnostics, rollback, and last-known-good semantics.
+- Dependency graph compatibility across versions.
+
+These questions are intentionally left open for the later provider-contract and Engine phases. This page defines the architecture boundary, not the implementation.
+
+## References
+
+- [Core terminology](/foundations/terminology/)
+- [Design Token System](/design-laws/design-tokens/)
+- [Architecture and Ecosystem Overview](/foundations/architecture/)
+- [N0metry Design Principles](/design-laws/principles/)

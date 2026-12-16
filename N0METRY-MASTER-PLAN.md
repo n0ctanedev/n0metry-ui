@@ -10,8 +10,9 @@
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
-**Current working branch:** `docs/dimensions-spacing-foundation`.  
-**Current documentation PR:** [PR #4 — docs: add dimensions and spacing foundation draft](https://github.com/n0ctanedev/n0metry-ui/pull/4) (open and deliberately unmerged).
+**Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
+**Current working branch:** `docs/base-dimension-unit-recommendation`.  
+**Current documentation PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (open and deliberately unmerged pending owner review).
 
 ---
 
@@ -440,26 +441,34 @@ Exact pairing and orientation for each semantic component remain to be decided i
 
 ## 9. Dimensions, spacing, density, and scaling
 
-The layout system should be proportional and responsive, not composed of unrelated hard-coded pixel values.
+The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Renderer adapters perform display conversion once.
 
-Users should be able to choose density modes. Examples discussed:
-- Compact.
-- Comfortable.
-- Spacious.
+PR #5 expands the Dimensions and Spacing specification with the following agent proposals, none of which should be treated as accepted until owner review:
 
-Font size, component dimensions, padding, geometry, and overall display scale need a coherent relationship.
+- **D-032 — Spacing:** a 4-`nu` primary rhythm, a 2-`nu` half-step, and shared values from 0 through 128 `nu`; 1-`nu`/fractional corrections are reserved for optical or measured exceptions rather than a competing spacing grid.
+- **D-033 — Density:** Compact = 0.875, Comfortable = 1.000, Spacious = 1.125; density applies only to declared spacing/preferred-size roles, not typography or hard accessibility minima.
+- **D-034 — Scale composition:** a global UI-scale candidate range of 75%–200% (100% default, 5-point steps) and a separate text-scale candidate range of 100%–200% (100% default, 5-point steps). UI scale applies once to N0metry dimensions and baseline typography; density affects only eligible non-text roles; text scale affects text metrics; constraints resolve before renderer/display conversion.
+- **D-035 — Responsive behavior:** content-first reflow, explicit alternate compositions, local scrolling, and discoverable collapse of secondary content; essential content and actions are not silently clipped or removed.
 
-Geometry scaling should consider font size, spacing configuration, and a system-wide scale property.
+The detailed system must keep the following concepts distinct:
+- Canonical logical dimensions in `nu`.
+- Global N0metry UI scale.
+- Role-scoped density mapping.
+- Text-scale/accessibility enlargement.
+- Content/intrinsic sizing and minimum/maximum constraints.
+- Renderer/display conversion.
 
-Open topics:
-- Base dimension unit.
-- Spacing scale or proportional function.
-- Density multipliers and their semantics.
-- Minimum/maximum dimensions.
-- Component sizing rules.
-- Responsive and constrained layout behavior.
-- Relationship among display scaling, UI scale, font scaling, and density.
-- Accessibility text scaling and minimum target sizes.
+Geometry uses resolved dimensional inputs from this shared model. It does not independently reapply UI scale, density, text scale, or display scale.
+
+Remaining review topics:
+- Final spacing token vocabulary and semantic role mapping.
+- Owner review of the proposed scale values and 4/2-`nu` rhythm.
+- Density factors and exact density-adjustable roles.
+- Global UI-scale and text-scale ranges, default values, and platform interactions.
+- Component minimum/maximum constraints and their conflict resolution.
+- Responsive transitions and content-fit thresholds.
+- Numeric accessibility target, separation, and focus dimensions.
+- Fractional precision, tolerance, and rasterization alignment rules.
 
 ## 10. Color system
 
@@ -779,6 +788,71 @@ All N0metry-compatible applications should share:
 Applications may look different because their layouts and content differ. They must not look like unrelated design systems.
 
 ---
+
+## 20.1 Base architecture authority model
+
+The base architecture MUST separate specification authority from provider values and platform rendering.
+
+The specification owns principles, vocabulary, token meanings, types, units, category boundaries, and conformance requirements. The token system defines the stable names and semantic roles shared by every compatible application. Providers supply values through their category contracts. The future Engine implements resolution and validation. Core components consume shared tokens and provider outputs. Renderers adapt resolved data to platform drawing without changing its meaning.
+
+The authority chain is:
+
+Design Principles and Vocabulary → Domain Laws and Typed Token Contracts → Provider Category Contracts → Core Primitives and Semantic Components → Platform Renderers.
+
+The composition chain is:
+
+Specification + Provider Packages + Skin Selection + Global Configuration → Central Composition/Compilation → Validated Resolved Generation → Compatible Applications.
+
+These are logical contracts, not a prescribed process layout or executable architecture.
+
+## 20.2 Design-token architecture
+
+A design token is a named, typed, reusable value with one documented meaning. The proposed model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values.
+
+Token identifiers, types, units, semantic meanings, ownership, and derivation rules belong to the specification. Providers populate only their engine-defined category outputs. Components consume semantic or role tokens and MUST NOT use provider-private internals as shared design values.
+
+Every token has one type and explicit unit/interpretation. Aliases and derived-token references must be acyclic. Domain transforms have one owner and one point of application: Dimensions owns dimensional scaling; Color owns color derivation and contrast; Geometry owns shape construction; Surface owns materials; Effects owns effect parameters. Renderers do not reapply provider or global transformations.
+
+The proposed conceptual namespace is documented in the Design Token System page; it is not a frozen API or serialization. See [Design Token System](/design-laws/design-tokens/).
+
+## 20.3 Shared vocabulary
+
+Use Provider as the formal term for an installable implementation of one visual category. Layer remains a documented synonym for the same composable unit. A Provider Category is the responsibility slot; a Provider Package contains its source, settings metadata, assets, and declarations; Provider Output is the validated declarative result; a Skin selects one Provider per category; and a Resolved Generation is one coherent validated snapshot.
+
+A Design Token is distinct from a provider output: some provider outputs are token-addressable values, while others are structured vector shapes, assets, or motion data. Semantic tokens describe intent, not the raw color or dimension currently assigned to that intent.
+
+The full working glossary and proposed additions are in [Core terminology](/foundations/terminology/).
+
+## 20.4 Layer and scripting architecture
+
+Lua is the selected provider-definition language direction. Provider code may use functions, tables, loops, helper modules, and internal calculations within a restricted central compilation boundary. It submits only category-scoped values through engine-owned typed contracts. Renderers MUST NOT execute Lua, import provider modules, or recalculate provider outputs. Compiled results contain resolved data and prepared assets, not executable functions or closures.
+
+Cross-provider dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. One provider is active per canonical category in a resolved skin; there is no Component Style Provider. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
+
+The exact package/manifest format, Lua runtime, library subset, API signatures, dependency syntax, sandbox, and resource limits remain open for their later provider-contract and Engine phases. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/).
+
+## 20.5 V1 color architecture
+
+V1 uses a small set of source-color inputs and a limited set of calculation controls to derive semantic colors. The owner-established target remains approximately 10–15 user-facing inputs/calculation controls at most. Candidate semantic role families cover background, surface, text, icon, border, action, focus, selection, status, and overlay.
+
+Light and dark are first-class palettes generated from the same semantic vocabulary but with independently tuned relationships. Components consume semantic color roles, not raw provider hex values. The Color System must validate applicable contrast pairings and meaningful non-text contrast, account for transparency after compositing, define output color-space/gamut behavior, and use non-color cues for essential state. Wallpaper extraction and advanced dynamic palette generation remain V2.
+
+The use of OKLab/OKLCH for perceptual palette operations is a proposal for review, not a selected implementation algorithm. See [Color System](/design-laws/color/) and its W3C/WCAG references.
+
+## 20.6 Architecture gaps and risks
+
+The first cross-domain review identified the following high-priority gaps:
+
+- No previously defined typed token registry, creating value drift and duplicate meanings.
+- No formal provider dependency graph, allowing hidden dependencies or cycles.
+- Unspecified Lua runtime restrictions and isolation for untrusted provider source.
+- Unclear ownership of dimensional/color transformations, creating double-application risk.
+- Incomplete semantic color pairings and alpha-aware contrast validation.
+- No finalized token/provider/API versioning and deprecation policy.
+- No agreed atomic publication or last-known-good failure behavior.
+- Unmodeled renderer capability differences and fallback semantics.
+
+These are design risks, not claims of current implementation defects. See [Architecture Risks and Design Gaps](/foundations/architecture-risks/).
 
 # Part V — Providers, skins, and layer definition
 
@@ -1653,34 +1727,34 @@ Tasks:
 - [x] Review the merged PR #2 change set and confirm a successful production build after correcting the Starlight logo and MDX math issues.
 - [ ] Obtain owner approval for the documentation foundation.
 
-## 71. Phase 1 — Architecture and vocabulary freeze
+## 71. Phase 1 — Base architecture specification
 
 Goals:
-- Fully agree on the overall ecosystem architecture.
-- Define stable terms and boundaries.
-- Separate specification concerns from implementation concerns.
+- Establish the canonical vocabulary and type-safe design-token model.
+- Define provider/layer ownership, source packages, Lua scripting boundaries, dependencies, and output laws.
+- Define the V1 color input and semantic derivation architecture.
+- Identify and resolve cross-domain flaws before the Engine is designed.
 
 Tasks:
-- Review the master plan.
-- Review the architecture document.
-- Review provider categories and skin semantics.
-- Confirm the layer-language/engine contract boundary.
-- Resolve global config behavior.
-- Resolve engine/renderer responsibility.
-- Approve terminology.
-- Update decision register and state.
-- Mark architecture baseline approved.
+- Review the Architecture and Ecosystem Overview.
+- Approve the shared terminology and provider/layer meanings.
+- Approve token classes, identifier grammar, type system, ownership, aliasing, and resolution.
+- Approve the provider package and Lua scripting boundary.
+- Approve declared provider dependencies and category ownership.
+- Approve V1 source-color controls, semantic roles, light/dark derivation, contrast, compositing, and gamut rules.
+- Review the architecture risk register and close or defer Critical/High risks.
+- Update DECISIONS.md, PROJECT-STATE.md, ROADMAP.md, and the public specifications.
 
-Do not proceed to implementation.
+Do not begin Engine or platform implementation.
 
 ## 72. Phase 2 — Complete V1 design laws
 
 Recommended order:
 
 1. Design Principles (approved 2026-12-16; see D-030).
-2. Dimensions, Spacing, Density, and Scaling.
+2. Dimensions, Spacing, Density, and Scaling, reconciled with the typed token model.
 3. Geometry.
-4. Color.
+4. Expand the Color architecture draft into a complete normative V1 Color law.
 5. Surfaces and Materials.
 6. Effects.
 7. Typography.
@@ -1691,6 +1765,8 @@ Recommended order:
 12. Accessibility.
 13. Performance.
 14. Cross-domain consistency review.
+
+The base architecture phase establishes the vocabulary, token model, provider/layer boundary, and color architecture before these detailed laws are frozen.
 
 Geometry and Dimensions should be coordinated because geometry uses padding, component dimensions, font metrics, and scale.
 
@@ -1795,7 +1871,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. The current follow-up work is on `docs/dimensions-spacing-foundation`, created from that exact latest `main` head and tracked in PR #4, which is open and deliberately unmerged.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. The current follow-up work is on `docs/base-dimension-unit-recommendation`, created from that exact latest `main` head and tracked in PR #5, which is open and deliberately unmerged pending owner review. PR #5 records owner approval of nu (D-031), preserves proposals D-032 through D-035, and adds proposed base-architecture decisions D-036 through D-042 for the typed token model, provider/layer and Lua boundary, dependency graph, V1 color system, and atomic resolved-generation publication. These proposals are not owner-approved. The Dimensions and Spacing and new base-architecture drafts remain subject to owner review.
 
 The owner's standing instruction is:
 
@@ -1811,7 +1887,11 @@ The owner's standing instruction is:
 
 Current human-facing drafts include:
 - src/content/docs/foundations/architecture.mdx.
+- src/content/docs/foundations/architecture-risks.mdx.
+- src/content/docs/foundations/layers-and-scripting.mdx.
 - src/content/docs/foundations/terminology.mdx.
+- src/content/docs/design-laws/design-tokens.mdx.
+- src/content/docs/design-laws/color.mdx.
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
 - src/content/docs/design-laws/dimensions-and-spacing.mdx (draft for owner review).
 - src/content/docs/design-laws/geometry.mdx.
@@ -1840,6 +1920,8 @@ Do not claim the documentation build succeeds unless it has been run and verifie
 
 A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. The last explicitly recorded successful build was commit `79d1b8266734bc1fb41e1e2802283941d6f9c1ce`; check the latest PR workflow status before merge rather than assuming older CI results still apply.
 
+The expanded site-content build passed in GitHub Actions run #37 on the previous PR head (PR #5), including the dimensional glossary and Geometry handoff. The site build and Pages artifact upload succeeded. The deploy job was gated off as expected for a pull_request event; no production deployment occurred. The latest base-architecture documentation changes require a fresh PR build.
+
 For every later documentation change, inspect the relevant GitHub Actions run and fix any new errors on the active PR branch.
 
 Visual SVG assets should be checked at both large size and favicon size. Check:
@@ -1859,8 +1941,8 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline was approved on 2026-12-16 (D-030). The Dimensions and Spacing draft now exists at `src/content/docs/design-laws/dimensions-and-spacing.mdx`; obtain owner review before finalizing it, then review and finalize Geometry.
-8. Do not implement engine, Qt, QML, or Quickshell libraries until the V1 design specification and required contracts are approved.
+7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). PR #5 retains proposed dimensional decisions D-032 through D-035 and adds proposed base-architecture decisions D-036 through D-042. Obtain owner review of the token taxonomy/vocabulary, provider and Lua boundary, dependency model, color derivation, and architecture risks. Then reconcile dimensional and geometry laws against the approved token contracts.
+8. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 ---
 

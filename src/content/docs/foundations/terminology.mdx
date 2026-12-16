@@ -3,7 +3,7 @@ title: Core terminology
 description: Shared terms used throughout the N0metry architecture and design specification.
 ---
 
-**Status: Working glossary.** These definitions establish consistent language for the current architecture. Detailed normative meanings may be refined by the relevant specifications.
+**Status: Expanded working glossary.** These definitions establish consistent language for the current architecture. Detailed normative meanings may be refined by the relevant specifications.
 
 ## Ecosystem
 
@@ -14,13 +14,35 @@ description: Shared terms used throughout the N0metry architecture and design sp
 | **Design law** | A normative requirement governing appearance, behavior, structure, accessibility, or performance. |
 | **Platform implementation** | A renderer or application-side implementation that consumes N0metry's defined outputs and follows its laws. |
 
+## Tokens and shared vocabulary
+
+| Term | Meaning |
+|---|---|
+| **Design token** | A named, typed, reusable value with one documented design meaning. |
+| **Token contract** | The specification-owned identifier, type, unit, role, constraints, ownership, and derivation rules for a token. |
+| **Foundation token** | A low-level value or scale entry used to derive shared semantic roles. |
+| **Semantic token** | A value named for shared intent, such as primary text, canvas surface, or focus indicator. |
+| **Role token** | A semantic value mapped to a documented component role without creating a private component theme. |
+| **Token alias** | A stable name that resolves to another token or derived value without duplicating its meaning. |
+| **Resolved value** | A typed value produced after defaults, global configuration, aliases, and domain-owned derivations are resolved. |
+| **Token registry** | The specification-defined catalogue of canonical token identifiers, types, meanings, and constraints. It is not a framework-specific runtime object. |
+| **Semantic role** | A stable meaning consumed by components regardless of the selected provider or light/dark mode. |
+| **Resolved generation** | One validated snapshot of active provider outputs and effective global configuration. |
+
+The proposed token model and identifier grammar are documented in [Design Token System](/design-laws/design-tokens/). The exact schema remains under review.
+
 ## Providers and skins
 
 | Term | Meaning |
 |---|---|
 | **Provider** | An installable implementation of one N0metry visual category. |
-| **Layer** | The provider definition and its exposed structural data, calculations, and configuration. The terms *layer* and *provider* refer to the same composable visual unit in the current architecture. |
+| **Layer** | The provider definition and its exposed structural data, calculations, and configuration. The terms provider and layer refer to the same composable visual unit in the current architecture. |
 | **Provider category** | A canonical responsibility such as Geometry, Surface, Color, Effects, Typography, Iconography, or Motion. |
+| **Provider package** | An inspectable installable unit containing provider identity, source, settings metadata, resources, and dependency declarations. Its exact file layout is not yet fixed. |
+| **Provider output** | The validated declarative data published through one category's engine-owned contract. |
+| **Provider dependency** | A declared dependency on another provider's published, versioned output; it is not access to that provider's private source. |
+| **Dependency graph** | The directed graph of declared token and provider dependencies. The proposed contract requires it to be acyclic. |
+| **Provider capability** | A declared rendering or resource feature required or optionally used by a provider's output. |
 | **Skin** | A composition selecting one provider for each provider category, together with the configuration for that composition. A skin is not a separate renderer or component library. |
 | **Active provider** | The selected provider for a category in the current skin composition. Exactly one provider is active per category. |
 | **Provider contract** | The engine-owned API, fields, types, units, validation rules, and semantics a provider must follow. |
@@ -63,6 +85,38 @@ The canonical configuration precedence is:
 3. User configuration.
 
 N0metry has one global UI configuration. There is no per-application N0metry configuration.
+
+## Color system
+
+| Term | Meaning |
+|---|---|
+| **Source color** | A user-adjustable seed or color input from which the Color Provider derives a palette. |
+| **Derived palette** | The generated set of tonal/chromatic values calculated from source inputs. |
+| **Semantic color token** | A typed color value with a stable meaning, such as text.primary, surface.canvas, action.primary, or focus.ring. |
+| **Color pairing** | A declared foreground/background relationship used for readability and contrast validation. |
+| **Gamut mapping** | The controlled conversion of a color into a target output gamut while minimizing undesirable visual change. |
+
+The [Color System](/design-laws/color/) defines source inputs, semantic roles, light/dark derivation, compositing, contrast, and output gamut rules.
+
+## Dimensional system
+
+| Term | Meaning |
+|---|---|
+| **N0metry Unit (nu)** | The canonical renderer-independent logical length unit. One nu has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. |
+| **Reference pixel** | A visual-angle reference used to define nominal screen-layout size. It is distinct from the physical pixels of a particular display. |
+| **Dimension token** | A named, reusable value expressed in nu and assigned one documented semantic role, such as a control height or corner radius. |
+| **Spacing token** | A dimension token used for a gap, padding, inset, or separation. |
+| **Spacing scale** | The shared set of standard spacing values from which semantic spacing roles resolve. Its proposed 4-nu rhythm and 2-nu half-step remain subject to owner review. |
+| **Density** | A global preference that adjusts only the dimensional roles explicitly designated as density-adjustable. It is distinct from global UI scale and text scale. |
+| **Global UI scale** | A global multiplier for N0metry-authored dimensions and baseline typography metrics across compatible applications. |
+| **Text scale** | A separate global multiplier for text metrics, including accessibility-driven enlargement. It does not replace font-family or typography-role customization. |
+| **Display scale** | The renderer/platform conversion from logical dimensions to the output device's coordinate system. It is environmental and MUST NOT be confused with N0metry density or UI scale. |
+| **Intrinsic size** | The size required by a component's content and internal construction after its effective text and dimension metrics are resolved. |
+| **Preferred size** | The size a component requests when available space and constraints permit it. |
+| **Constrained layout** | A layout resolved against available space and component minima/maxima, adapting content without silently losing essential content or interaction. |
+| **Density-adjustable role** | A semantic dimensional role that is explicitly included in the shared density mapping. Components and providers MUST NOT independently decide that an unlisted role is density-adjustable. |
+
+These terms describe the shared dimensional model. The canonical nu unit is approved; the spacing, density, and scaling values referenced above remain proposals until the owner approves them in the Dimensions and Spacing specification.
 
 ## Normative language
 

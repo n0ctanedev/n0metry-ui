@@ -1,0 +1,205 @@
+---
+title: Color System
+description: The V1 color inputs, semantic roles, derivation, contrast, and light/dark laws of N0metry.
+---
+
+**Status: V1 color architecture draft for owner review.** This document defines a proposed model for a small configurable input surface and internally derived semantic colors. Exact input fields, formulas, tone maps, role inventory, and algorithm versions are not frozen.
+
+## 1. Purpose
+
+The Color System provides one coherent semantic color vocabulary for every N0metry-compatible application.
+
+The Color Provider derives color values from a small set of source inputs and calculation controls. Components consume semantic roles; they MUST NOT choose unrelated raw colors for each state or application.
+
+The system MUST support light and dark appearance as first-class modes. Neither mode may be a simple inversion or a reduced version of the other.
+
+## 2. Core separation
+
+The Color System distinguishes four concepts:
+
+1. **Brand identity colors:** colors associated with N0metry/N0ctane branding. These identify the project and are not automatically every skin's UI palette.
+2. **Source inputs:** the small set of user-adjustable seed colors and global color controls.
+3. **Derived palette values:** tonal or chromatic values generated internally from the source inputs.
+4. **Semantic color tokens:** the stable roles consumed by components, surfaces, and effects.
+
+A skin may change the Color Provider and its supported settings. It MUST preserve the canonical semantic role meanings.
+
+The currently approved N0ctane documentation palette remains the brand source recorded in the master plan. It MUST NOT be mistaken for the only allowed V1 skin palette or silently replaced by a new brand palette.
+
+## 3. V1 input surface
+
+The owner-established target is approximately 10–15 user-facing color inputs and calculation controls at most. This is a design ceiling, not an approved field list.
+
+A compact candidate set is:
+
+| Candidate input | Purpose | Status |
+|---|---|---|
+| Primary seed | Main brand/action hue for the selected palette. | Proposed |
+| Secondary seed | Supporting hue for secondary emphasis. | Proposed |
+| Accent seed | High-attention accent and selected emphasis. | Proposed |
+| Neutral seed | Hue bias for neutral surfaces and text ramps. | Proposed |
+| Success seed | Optional status-color source. | Proposed |
+| Warning seed | Optional status-color source. | Proposed |
+| Danger seed | Optional status-color source. | Proposed |
+| Contrast preference | Requests a contrast strength at or above required baselines. | Proposed |
+| Accent intensity | Controls how strongly seed chroma appears in eligible roles. | Proposed |
+| Neutral warmth/tint | Controls the bias of neutral surfaces without changing their semantic roles. | Proposed |
+| Surface tint strength | Controls how much the selected brand hue influences eligible surfaces. | Proposed |
+
+Some status seeds may be derived from defaults rather than exposed as editable inputs. The exact number of editable fields should be kept small and validated with actual Settings Application use cases.
+
+A contrast preference MUST NOT permit a user to lower output below applicable accessibility requirements. Color controls are preferences, not an accessibility bypass.
+
+## 4. Semantic color vocabulary
+
+The following role families are proposed. Their final identifiers belong to the canonical token vocabulary.
+
+| Role family | Examples of intended meaning |
+|---|---|
+| Background | Desktop/window canvas and the deepest app background. |
+| Surface | Base, raised, overlay, sunken, and selected surfaces. |
+| Text | Primary, secondary, subdued, inverse, and disabled text. |
+| Icon | Primary, secondary, subdued, and inverse icon foregrounds. |
+| Border | Strong, subtle, separator, and selected outlines. |
+| Action | Primary, secondary, accent, and destructive actions. |
+| Focus | Keyboard focus indicator and focus-visible outline. |
+| Selection | Selected item background and selected content foreground. |
+| Status | Success, warning, danger, and informational states. |
+| Overlay | Scrim, modal dimming, and controlled translucent layers. |
+
+The distinction between roles is semantic, not merely a difference in hex values. For example, text.primary means the principal readable text on its declared surface pairing; it is not a synonym for the primary brand seed.
+
+A semantic role MUST have a documented intended foreground/background pairing where contrast is relevant.
+
+## 5. Candidate color calculation model
+
+A deterministic V1 pipeline should follow this sequence:
+
+1. Validate the source colors and user controls.
+2. Convert inputs to the canonical internal color representation.
+3. Derive tonal/chromatic ramps for both light and dark modes.
+4. Map derived values to the semantic role catalogue.
+5. Derive interaction states (rest, hover, pressed, selected, focus, disabled) from the same semantic role system.
+6. Evaluate required foreground/background contrast and meaningful non-text contrast.
+7. Correct derived values where necessary without silently changing the user's seed inputs.
+8. Map final values to the target renderer's supported color gamut.
+9. Publish a versioned, typed semantic palette for all compatible applications.
+
+Equivalent inputs and algorithm versions SHOULD produce equivalent semantic palette output. The Color Provider MUST NOT use undeclared time, randomness, wallpaper state, or renderer-local settings as hidden derivation inputs.
+
+### 5.1 Internal color space
+
+The V1 design SHOULD evaluate a perceptually oriented internal model such as OKLCH/OKLab for tonal and chroma operations. A model that exposes lightness, chroma, and hue separately is easier to reason about than independent RGB-channel arithmetic for palette generation.
+
+The exact internal space, conversion matrices, interpolation rules, rounding tolerance, and algorithm version remain open. The W3C CSS Color Module Level 4 documents OKLab/OKLCH and color conversion/gamut-mapping considerations; it is a useful standards reference, not a requirement to adopt CSS as N0metry's implementation.
+
+V1 interoperability MUST define a minimum common color representation and output gamut. sRGB support is the minimum compatibility baseline proposed for V1. Wider-gamut input/output may be supported when a renderer advertises it, but MUST have a documented fallback.
+
+Out-of-gamut colors MUST be mapped deliberately. Blind per-channel clipping can shift hue or change visual relationships. A hue-preserving chroma-reduction strategy is a candidate, but the exact algorithm must be benchmarked and specified before it becomes a compatibility contract.
+
+## 6. Light and dark modes
+
+Both modes MUST be generated from the same semantic role catalogue.
+
+Light and dark modes SHOULD have independently tuned lightness distributions and surface relationships. A dark palette is not simply a mathematical inversion of a light palette.
+
+The mode selection changes the resolved palette generation, not the meaning of semantic roles. Component code MUST continue to request the same semantic role in either mode.
+
+The following must remain coherent in both modes:
+
+- Text/surface pairings.
+- Action foreground/background pairings.
+- Selected and focused states.
+- Borders and separators.
+- Status indicators.
+- Overlay and dialog surfaces.
+
+A future forced/high-contrast mode may use a dedicated derived palette, but the exact desktop mode contract remains open.
+
+## 7. State and compositing rules
+
+Color is one part of a state, not the only signal. A selected, focused, disabled, invalid, or destructive state MUST also have a suitable non-color cue when that state is important to understanding or operation. The cue may be shape, icon, text, pattern, or interaction feedback as appropriate.
+
+State colors MUST derive from the same semantic vocabulary. Components MUST NOT invent unrelated hover/focus colors.
+
+Transparency is a compositing instruction, not a guaranteed final visible color. Contrast MUST be assessed against the final effective background after the defined layers are composited. A provider MUST NOT claim a contrast guarantee for an indeterminate background that it cannot know.
+
+Surface and Effects providers may consume semantic colors and alpha values, but MUST NOT redefine the Color Provider's semantic role meanings.
+
+## 8. Accessibility and contrast
+
+Applicable WCAG 2.2 AA requirements are a minimum baseline, supplemented by desktop-specific accessibility requirements.
+
+For applicable text contrast:
+- Normal text requires at least 4.5:1.
+- Large text requires at least 3:1.
+
+For applicable non-text contrast, meaningful UI component boundaries/states and graphical information require at least 3:1 against adjacent colors.
+
+These are conformance requirements where the corresponding WCAG success criteria apply, not a guarantee that every possible color pair or decorative visual needs the same ratio. See WCAG 2.2 Success Criteria 1.4.3 and 1.4.11.
+
+The Color Provider MUST supply readable foreground choices for its declared semantic pairings. Contrast validation MUST cover both light and dark modes and applicable interaction states.
+
+The system MUST NOT rely on hue alone to distinguish status or interaction state. Contrast checking is necessary but does not replace review for color-vision deficiencies, low vision, thin strokes, or real display behavior.
+
+## 9. V1 boundaries
+
+V1 includes:
+
+- Small source-color and calculation-control surface.
+- Semantic role generation for light and dark modes.
+- Consistent state derivation.
+- Contrast validation and correction.
+- Explicit output color-space and gamut behavior.
+- Shared semantic token consumption by every compatible application.
+
+V1 excludes wallpaper extraction and advanced wallpaper-driven dynamic color generation. Those remain V2 goals and MUST NOT block a coherent seed-based V1 palette.
+
+## 10. Known risks and design flaws
+
+| Risk | Why it matters | Required response |
+|---|---|---|
+| Raw colors in components | Causes cross-application drift and makes skin replacement inconsistent. | Components consume semantic color tokens only. |
+| Too many editable colors | Creates a difficult settings surface and makes combinations unpredictable. | Keep the source/control surface within the owner's 10–15 target. |
+| One palette reused unchanged for light and dark | Produces weak hierarchy or unreadable pairs. | Derive and validate both modes independently. |
+| Contrast checked before alpha compositing | The final visible result may fail even when source colors pass. | Validate final effective pairings after composition. |
+| Gamut clipping | Can shift hue and alter intended color relationships. | Specify and test an explicit gamut-mapping strategy. |
+| Color-only state communication | Excludes users who cannot distinguish the chosen colors. | Pair color with other visual/semantic cues. |
+| Unversioned derivation formulas | Can change every semantic output without a clear compatibility boundary. | Version the color contract/algorithm and include it in invalidation inputs. |
+
+## 11. Conformance rules proposed for review
+
+A conforming Color Provider and consumer:
+
+- MUST publish the canonical semantic role set using typed color values.
+- MUST support both light and dark modes.
+- MUST derive interaction states from shared semantic roles.
+- MUST validate applicable contrast pairings and meaningful non-text contrast.
+- MUST declare color-space and alpha semantics.
+- MUST use documented gamut mapping for unsupported output colors.
+- MUST NOT expose unbounded raw-color override points to every component.
+- MUST NOT rely on color alone for essential state.
+- MUST NOT perform wallpaper extraction in the V1 baseline.
+- SHOULD produce deterministic output for the same source inputs, settings, dependencies, and contract version.
+
+## 12. Open decisions
+
+- Final editable source-color list and whether status seeds are user-editable.
+- Exact contrast, saturation/chroma, warmth, and surface-tint controls.
+- Exact semantic role inventory, identifiers, and required pairings.
+- Canonical internal color space and version.
+- Tonal ramp generation and light/dark formulas.
+- Contrast correction algorithm and behavior when a seed cannot satisfy a pairing.
+- Gamut-mapping algorithm and wider-gamut capability policy.
+- Alpha/compositing model and the relationship with the Surface Provider.
+- High-contrast/forced-colors mode behavior.
+- Default palette values for the first official skin.
+
+## References
+
+- [W3C CSS Color Module Level 4](https://www.w3.org/TR/css-color-4/) — color spaces, OKLab/OKLCH, conversion and gamut-mapping background.
+- [W3C Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) — applicable contrast and use-of-color requirements.
+- [WCAG 2.2: Contrast (Minimum), SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+- [WCAG 2.2: Non-text Contrast, SC 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast).
+- [Design Token System](/design-laws/design-tokens/)
+- [Core Terminology](/foundations/terminology/)

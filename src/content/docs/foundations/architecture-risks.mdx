@@ -1,0 +1,79 @@
+---
+title: Architecture Risks and Design Gaps
+description: Cross-domain flaws, contradictions, and unresolved risks to close before the N0metry Engine is designed.
+---
+
+**Status: Living design-risk register.** These are architecture gaps and failure modes identified during specification review, not claims that an implementation is currently broken. A risk is closed only when the governing law or contract is defined and reviewed.
+
+## 1. Priority risks
+
+| Priority | Gap / risk | Failure mode | Required design response |
+|---|---|---|---|
+| Critical | No authoritative typed token registry was previously defined. | Components, providers, and renderers can create duplicate or incompatible meanings for the same value. | Define one canonical token vocabulary, types, ownership, aliases, and resolution rules. |
+| Critical | Provider dependencies are not yet formalized. | Hidden cross-provider access or cycles make composition order and invalidation ambiguous. | Require explicit versioned dependencies and an acyclic graph. |
+| Critical | Executable Lua is supplied by extensible providers. | Untrusted source could access host resources or exhaust the compiler. | Define a restricted execution model, quotas, validation, and evaluate process isolation. |
+| High | Token transform ownership is unclear across domains. | UI scale, density, text scale, color derivation, or display conversion may be applied twice. | Give each transform one authoritative domain and one point of application. |
+| High | Color inputs, semantic roles, and contrast pairings are incomplete. | A visually attractive seed palette may produce unreadable states or drift between light and dark modes. | Define semantic roles, foreground/background pairings, compositing, contrast validation, and independent light/dark derivation. |
+| High | Color alpha and surface composition are not fully specified. | Colors may pass contrast checks before blending but fail after transparency is applied. | Validate final effective pairings after the declared compositing process. |
+| High | Provider/API/schema versioning is open. | A skin or setting may silently break after a provider or token contract changes. | Define contract versions, compatibility ranges, deprecation, and migrations before implementation. |
+| High | Failure and publication semantics are not defined. | A failed provider update may leave applications with a partial or mixed generation. | Require validation before publication and specify last-known-good/rollback behavior. |
+| Medium | The word layer is used as a synonym for provider. | Contributors may assume a layer is either a package, a category, a theme, or a runtime overlay. | Use provider as the formal contract term; keep layer as a documented synonym only. |
+| Medium | Brand colors and product semantic colors can be conflated. | The project logo palette may become incorrectly hardwired into every skin or UI role. | Keep brand identity inputs distinct from the selected Color Provider's semantic palette. |
+| Medium | Renderer capabilities are not yet modeled. | Unsupported blur, transparency, vector features, or animation may produce inconsistent applications. | Define capability declarations and fallbacks that preserve meaning and accessibility. |
+| Medium | Component-level overrides are not bounded. | Applications may fork the global appearance system while claiming compatibility. | Define core component extension points and forbid private N0metry appearance scopes. |
+
+## 2. Cross-domain ownership matrix
+
+| Concern | Canonical owner | Must not be reimplemented by |
+|---|---|---|
+| Token names, meanings, and types | Design specification | Providers, components, renderers |
+| Token values for one provider category | That category's active provider | Other categories or applications |
+| Global setting precedence | Configuration specification | Individual applications |
+| UI/density/text dimensional transforms | Dimensions and Spacing | Geometry provider or renderer |
+| Semantic color derivation and contrast pairings | Color System / Color Provider | Components, Surface Provider |
+| Shape construction and vector output | Geometry | Individual controls or renderer adapters |
+| Material/fill composition | Surface | Components or Color Provider |
+| Effects and quality parameters | Effects | Components or application-specific theme code |
+| Shared control behavior and composition | Core components/interaction laws | A Component Style Provider (which does not exist) |
+| Platform drawing and device conversion | Renderer | Provider scripts |
+
+This matrix is proposed as the architecture ownership baseline. It must be reconciled with every later domain contract.
+
+## 3. Mandatory cross-domain checks
+
+Before the architecture can be frozen, verify:
+
+1. Every token has one owner, one type, and one meaning.
+2. Every alias/derived token has an acyclic dependency chain.
+3. Every provider output is category-scoped and versioned.
+4. Every cross-provider dependency is declared and traverses a published contract.
+5. Each dimensional or color transform is applied exactly once.
+6. Every semantic foreground role identifies its applicable background pairing.
+7. Contrast is evaluated after relevant surface compositing.
+8. Every state that relies on color also has a non-color cue when needed.
+9. Invalid provider output cannot become a partially published visual generation.
+10. A renderer without an optional capability can preserve readability, meaning, and interaction through a documented fallback.
+
+## 4. Architecture gates
+
+| Gate | Required evidence before passing |
+|---|---|
+| Vocabulary freeze | Provider, layer, token, skin, semantic component, generation, and renderer terms have one meaning. |
+| Token-system freeze | Types, identifiers, ownership, resolution, aliasing, transforms, and deprecation rules are reviewed. |
+| Provider/layer freeze | Package anatomy, script boundary, dependencies, output rules, metadata, and trust requirements are reviewed. |
+| Color-system freeze | Seeds, semantic role catalogue, light/dark generation, color spaces, compositing, contrast, and gamut behavior are reviewed. |
+| Engine-design readiness | The prior gates and remaining V1 design laws are approved; the engine can be designed against stable inputs rather than unresolved assumptions. |
+
+## 5. Known open decisions
+
+The risk register does not silently decide:
+
+- Token identifier grammar and complete token inventory.
+- Exact density and scaling numbers in D-032 through D-035.
+- Provider package/manifest schema and runtime version.
+- Lua standard-library subset and isolation mechanics.
+- Final dependency edges and provider compatibility rules.
+- Color seed list, exact control count, algorithms, and high-contrast mode.
+- Exact bundle, compiler, cache, rollback, and renderer update mechanisms.
+
+See the [Design Token System](/design-laws/design-tokens/), [Layers, Providers and Scripting](/foundations/layers-and-scripting/), and [Color System](/design-laws/color/) drafts for their respective details.

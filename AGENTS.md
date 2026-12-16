@@ -66,7 +66,8 @@ This repository is the design/documentation repository. It is not currently the 
 ## Contribution workflow
 
 - Check N0METRY-MASTER-PLAN.md and ROADMAP.md before selecting work.
-- Preserve the owner's one-step-at-a-time preference when executing checklist work: complete an independently reviewable item, update the checklist/state, commit that checkpoint, then proceed.
+- Prefer coherent, substantial batches of related work when the owner asks to sprint or complete a broader architecture/documentation scope. Update the relevant checklists and state as part of that batch; do not artificially split the requested work into one-item checkpoints.
+- Use one-item-at-a-time execution only when the owner explicitly requests that workflow for the current task.
 - **Never commit directly to `main` or another default/protected branch by default.** Every task MUST start or continue on a dedicated working branch and be delivered through a pull request.
 - Direct changes to `main` are permitted only when the project owner explicitly instructs the agent to work directly on `main` for that specific task. A general request to fix, implement, or continue work is NOT permission to bypass the branch-and-PR workflow.
 - Before creating a branch, fetch the latest base-branch head and branch from that exact commit. Never assume a previous head is current.

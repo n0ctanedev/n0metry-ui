@@ -1,99 +1,109 @@
 # N0metry Roadmap
 
-This roadmap tracks the order of work. A milestone is complete only when its deliverables are reviewed and the relevant documentation is updated.
+This roadmap tracks the order of work. A milestone is complete only when its deliverables are reviewed, internally consistent, and the relevant documentation is updated. A drafted page is not an approved law.
 
 ## Phase 0 — Repository and documentation foundation
 
 - [x] Establish repository identity and documentation structure.
 - [x] Add root-level agent instructions and handover documents.
-- [x] Record current vision, decisions, project state, and milestones.
-- [x] Create the first architecture document draft.
-- [x] Create first drafts of the Design Principles and Geometry laws.
-- [x] Add the Foundations terminology glossary.
-- [x] Create N0METRY-MASTER-PLAN.md as the comprehensive vision and AI handover source.
-- [ ] Review the master plan with the project owner and reconcile any corrections.
-- [ ] Finalize and approve the yellow-forward, minimal-tech N0metry monitor logo and matching opaque standalone N favicon. Preserve the N0ctane site theme separately; exact logo yellow and supporting copy remain open.
-- [x] Add a Foundations glossary entry point.
-- [ ] Review the architecture draft with the project owner.
-- [ ] Resolve architecture-level open questions.
-- [ ] Mark the architecture baseline as approved.
+- [x] Record the vision, decisions, project state, and milestones.
+- [x] Create the first architecture document and terminology glossary.
+- [x] Establish the Design Principles baseline (owner-approved 2026-12-16).
+- [ ] Review and approve the complete project master plan.
+- [ ] Finalize the yellow-forward, minimal-tech N0metry monitor logo and matching opaque standalone N favicon.
 
-## Phase 1 — Core design laws
+## Phase 1 — Base architecture specification
 
-- [x] Define N0metry terminology and normative language.
-- [x] Prepare the Design Principles draft in src/content/docs/design-laws/principles.mdx for owner review.
-- [x] Review and approve the Design Principles baseline with the project owner (2026-12-16).
-- [x] Draft the dimensions, spacing, density, and scaling foundations in `src/content/docs/design-laws/dimensions-and-spacing.mdx`.
-- [ ] Review and approve the dimensions and spacing specification.
-- [ ] Review and finalize the Geometry draft at src/content/docs/design-laws/geometry.mdx, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
-- [ ] Define the color specification for V1, including input fields and derived semantic colors.
-- [ ] Define surfaces, materials, transparency, gradients, and fills.
-- [ ] Define effects, shadows, glow, blur, and rendering-quality controls.
-- [ ] Define typography and text hierarchy.
+The token system, vocabulary, provider/layer scripting model, and color architecture are designed together before Engine architecture begins.
+
+- [x] Expand the architecture overview with design-authority, token, provider, component, and renderer boundaries.
+- [x] Draft the shared typed Design Token System.
+- [x] Expand the core vocabulary and terminology.
+- [x] Draft the provider/layer package anatomy and Lua scripting boundary.
+- [x] Draft provider ownership, output validation, and declared dependency rules.
+- [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
+- [x] Record cross-domain architecture flaws and failure risks.
+- [ ] Review and approve the shared vocabulary and token taxonomy.
+- [ ] Approve token identifier grammar, types, aliases, ownership, and resolution rules.
+- [ ] Review and approve provider/layer package, script, metadata, dependency, and security contracts.
+- [ ] Review and approve the V1 color inputs, semantic roles, color space, contrast, alpha, and gamut behavior.
+- [ ] Reconcile D-032 through D-035 with the token model and the other design laws.
+- [ ] Resolve or explicitly defer every Critical/High architecture risk.
+- [ ] Mark the base architecture specification ready for Engine design.
+
+## Phase 2 — Complete V1 visual and behavioral laws
+
+- [x] Approve the renderer-independent N0metry Unit (nu) as the canonical dimensional reference (D-031).
+- [x] Prepare the proposed 4-nu spacing rhythm and 2-nu half-step (D-032).
+- [x] Prepare proposed Compact / Comfortable / Spacious density factors and role coverage (D-033).
+- [x] Prepare separate global UI-scale and text-scale controls with a one-pass composition model (D-034).
+- [x] Prepare content-first constrained-layout behavior and the Geometry dimensional handoff (D-035).
+- [ ] Review and approve/revise spacing tokens, density, scaling ranges, sizing constraints, and responsive behavior.
+- [ ] Define numeric accessibility target/focus dimensions in the Accessibility domain.
+- [ ] Review and finalize Dimensions and Spacing.
+- [ ] Review and finalize Geometry, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
+- [ ] Expand the Color System from architecture draft into a complete V1 normative law.
+- [ ] Define surfaces, materials, transparency, gradients, compositing, and fills.
+- [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
+- [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
 - [ ] Define iconography rules and icon-provider requirements.
 - [ ] Define motion, animation, transitions, and reduced-motion behavior.
-- [ ] Define primitive, component, state, and composition laws.
+- [ ] Define primitives, semantic components, states, and composition laws.
+- [ ] Define interaction and input conventions.
 - [ ] Define accessibility requirements, including desktop-specific behavior.
-- [ ] Define performance and rendering constraints.
-- [ ] Review cross-domain consistency and remove contradictions.
-- [ ] Approve and freeze the V1 design specification.
+- [ ] Define performance, capabilities, resource limits, and fallbacks.
+- [ ] Run a cross-domain contradiction and conformance review.
+- [ ] Approve and freeze the complete V1 design specification.
 
-## Phase 2 — Provider and skin contracts
+## Phase 3 — Provider and skin contracts
 
-- [ ] Define provider categories and package/manifest structure.
-- [ ] Define the Lua layer contract and supported runtime environment.
-- [ ] Define provider metadata and settings-schema format.
-- [ ] Define engine-owned API namespaces, data types, and output contracts.
-- [ ] Define provider dependency declarations and compatibility rules.
-- [ ] Define skin composition and provider selection rules.
-- [ ] Define provider installation, discovery, upgrade, removal, and trust model.
+- [ ] Finalize provider categories and package/manifest structure.
+- [ ] Define provider identity, versioning, compatibility, and dependency declarations.
+- [ ] Pin the Lua runtime version and supported standard-library subset.
+- [ ] Define provider settings metadata and supported control types.
+- [ ] Define engine-owned N0metry API namespaces and typed category output contracts.
+- [ ] Define provider validation, capability declarations, and asset handling.
+- [ ] Define skin composition, provider selection, compatibility, and lifecycle.
+- [ ] Define trust, sandbox, isolation, and resource-limit requirements.
 
-## Phase 3 — Engine architecture
+## Phase 4 — Engine architecture specification
 
-- [ ] Define configuration file syntax and merge behavior.
-- [ ] Define configuration validation, migration, and live-reload semantics.
-- [ ] Define compiler lifecycle and incremental invalidation.
-- [ ] Define dependency graph resolution and deterministic compilation.
-- [ ] Define cache keys, cache layout, and invalidation.
-- [ ] Define compiled bundle structure and compatibility/version metadata.
-- [ ] Define atomic output publication and renderer notifications.
-- [ ] Define provider sandboxing and resource limits.
-- [ ] Define capability declarations and graceful fallback behavior.
-- [ ] Review and approve the engine architecture.
+This phase begins only after the base architecture, V1 design laws, and provider contracts are approved.
 
-## Phase 4 — Desktop implementation planning
-
-- [ ] Map every design law to Qt / Qt Quick rendering responsibilities.
-- [ ] Define the reusable primitive and semantic component architecture.
-- [ ] Define the Quickshell integration boundary.
-- [ ] Define independent Qt application integration.
-- [ ] Define the central settings/configuration manager interface.
-- [ ] Define build, test, compatibility, and release requirements.
+- [ ] Define configuration syntax, discovery, merging, and migration.
+- [ ] Define compiler lifecycle, process boundary, scheduling, and dependency graph behavior.
+- [ ] Define deterministic cache keys and incremental invalidation.
+- [ ] Define compiled bundle structure, format, and compatibility/version policy.
+- [ ] Define validation failure, last-known-good, atomic publication, and rollback behavior.
+- [ ] Define renderer capability negotiation and fallback contracts.
+- [ ] Define live update, notifications, and application consumption.
+- [ ] Define Settings Application and central configuration-manager interfaces.
+- [ ] Define build, test, conformance, compatibility, and release requirements.
 
 ## Phase 5 — V1 implementation
 
-Implementation starts only after the V1 design specification and required engine contracts are approved.
+Implementation starts only after the V1 design specification and required Engine/provider contracts are approved.
 
-- [ ] Implement the core engine and compiler.
+- [ ] Implement the central Engine and compiler.
 - [ ] Implement configuration resolution and schema migration.
 - [ ] Implement provider loading, validation, and compilation.
-- [ ] Implement compiled bundle generation and caching.
+- [ ] Implement compiled bundle generation, caching, and atomic publication.
 - [ ] Implement the Qt / Qt Quick renderer and primitives.
-- [ ] Implement the global settings application.
+- [ ] Implement the global Settings Application.
 - [ ] Integrate Quickshell.
 - [ ] Build reference providers and the initial skin.
 - [ ] Validate uniformity across independent applications.
 
 ## Phase 6 — Future expansion
 
-- [ ] Evaluate a web renderer using the same design laws and compatible compiled data.
+- [ ] Evaluate a web renderer using the same design laws and compatible resolved data.
 - [ ] Design wallpaper extraction and advanced dynamic color generation (V2).
 - [ ] Expand community provider distribution and discovery.
 
-
 ## Workflow guardrails
 
-- All repository work is performed on a dedicated branch and delivered through a PR by default.
-- Direct changes to `main` require explicit owner authorization for that task.
+- All repository work MUST be performed on a dedicated branch and delivered through a PR by default.
+- Direct changes to main require explicit owner authorization for that task.
 - When continuing an existing PR, keep working on that PR's branch.
-- PR #3 records this contribution rule in `AGENTS.md`.
+- Do not merge or close a PR without explicit owner authorization.
+- PR #5 (docs/base-dimension-unit-recommendation) remains the active, open, unmerged documentation workstream.
