@@ -67,7 +67,9 @@ This repository is the design/documentation repository. It is not currently the 
 
 - Check N0METRY-MASTER-PLAN.md and ROADMAP.md before selecting work.
 - Preserve the owner's one-step-at-a-time preference when executing checklist work: complete an independently reviewable item, update the checklist/state, commit that checkpoint, then proceed.
-- Use a dedicated branch and PR unless the owner explicitly requests otherwise.
+- **Never commit directly to `main` or another default/protected branch by default.** Every task MUST start or continue on a dedicated working branch and be delivered through a pull request.
+- Direct changes to `main` are permitted only when the project owner explicitly instructs the agent to work directly on `main` for that specific task. A general request to fix, implement, or continue work is NOT permission to bypass the branch-and-PR workflow.
+- Before creating a branch, fetch the latest base-branch head and branch from that exact commit. Never assume a previous head is current.
 - Keep working on the current PR/branch when the owner asks to continue there. Do not create a replacement PR unnecessarily.
 - Do not merge or close a PR without explicit owner authorization.
 - Report changes, verification, unverified checks, and remaining questions.
