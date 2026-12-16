@@ -1267,20 +1267,9 @@ The branding is separate from the design system's theme/provider implementation.
 
 ## 41. Approved brand palette source
 
-The owner explicitly directed the project to use the brand colors from the N0ctane theme in n0ct.config.mjs in the Starlight-N0ct project.
+The documentation site's N0ctane theme palette remains the source for the site's overall theme identity and brand accents. A later, more specific owner instruction changed the **logo artwork** to a yellow-forward engineering identity. The general site palette and the logo's requested yellow direction are separate decisions.
 
-Use the exact N0ctane palette values documented in Section 10.3. Do not create a competing color palette for the logo.
-
-The dark theme supplies the logo's primary brand gradient:
-- Cyan: #00E5FF.
-- Violet: #8C42FF.
-- Pink: #F25CFF.
-
-Use the N0ctane dark surfaces for dark brand backgrounds:
-- Background: #0B0D17.
-- Surface: #131626.
-
-The light theme values are also recorded in Section 10.3.
+Do not invent exact yellow hex values. The owner has not supplied or approved those values. Whether the logo background should retain the current N0ctane dark background/surface values also remains open. The complete N0ctane palette is recorded in Section 10.3 for site-theme reference; it must not be treated as an instruction to use the cyan/violet/pink gradient in the new logo.
 
 ## 42. Logo variants and current direction
 
@@ -1288,27 +1277,26 @@ Two SVG variants are required:
 
 ### 42.1 Full monitor logo
 
-- Retain the monitor concept and monitor silhouette/design direction.
-- Create a substantially better, intentional, detailed SVG mark for the letter N.
-- Use the N0ctane theme brand colors.
+- Retain the established monitor concept and monitor silhouette/design.
+- The internal mark MUST be a clearly upright, conventional capital **N**: two vertical stems connected by a diagonal descending from upper-left to lower-right.
+- The N MUST NOT be mirrored, reversed, M-like, ribbon-like, or so abstract that it stops reading as a conventional N.
+- The construction should be minimal-tech, precise, and engineering-oriented, inspired by the visual language of the Starlight-N0ct favicon/logo.
+- Geometric construction details may include circles, grids, alignment guides, construction rings, and carefully controlled intersections.
+- The direction is yellow-forward and intended to speak to **FELLOW ENGINEERS**.
 - Place the full monitor logo in the repository README and documentation homepage/header.
-- The current design proposal uses three interlocking geometric structural rails to form a clear N.
-- A central geometric convergence node symbolizes independent modules/layers composing into one coherent system.
-- The N design should feel engineered and meaningful, not like a literal school drawing of tools.
-- The user's earlier ruler-and-compass idea was explicitly rejected. Do not reintroduce rulers or compasses.
 
 ### 42.2 Standalone favicon
 
-- Use the same N symbol, without the monitor.
+- Use the same upright N symbol without the monitor.
 - The favicon MUST have an opaque background; it must not be a transparent floating mark.
-- Use a background based on the N0ctane dark background/surface palette.
-- Maintain the same symbol proportions, color logic, and visual identity as the full monitor logo.
+- The background treatment and its exact color remain open for owner confirmation.
+- Maintain the same symbol proportions and geometric construction as the full monitor logo.
 
 ### 42.3 Current review status
 
-A new geometric N concept has been prepared in SVG using the exact N0ctane theme palette. It is a proposal for the owner to review, not yet an approved final brand mark.
+The earlier ruler-and-compass concept and the later interlocking-rail/mirrored-N concepts are rejected and superseded. They MUST NOT be reused as the current design direction.
 
-The prior ruler-and-compass logo draft is superseded and should not be treated as the current design direction.
+The latest yellow minimal-tech direction has not yet been generated, approved, or implemented. Exact yellow token(s), background treatment, level of construction geometry, and the role of the words **FELLOW ENGINEERS** (tagline, descriptor, or audience statement) remain open. Ask the owner rather than assuming these choices.
 
 ### 42.4 Asset paths
 
