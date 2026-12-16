@@ -8,7 +8,9 @@
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
-> **Current documentation PR:** PR #2 — open and deliberately unmerged.
+> **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
+**Current documentation / workflow PR:** PR #3 — open and deliberately unmerged; branch `docs/default-branch-pr-workflow`.  
+**Current working branch:** `docs/default-branch-pr-workflow`.
 
 ---
 
@@ -1799,19 +1801,21 @@ Deferred/future:
 - The default documentation theme identity was changed to N0metry; the existing brand palette was retained from the N0ctane theme.
 - V1 documentation is still a collection of drafts; it is not a finished specification.
 
-## 79. PR #2 status
+## 79. Pull-request and branch workflow
 
-PR #2 is the active workstream and must remain open/unmerged until the owner reviews it.
+PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR:
-https://github.com/n0ctanedev/n0metry-ui/pull/2
+PR #3 (`docs: make branch and PR workflow mandatory by default`) is open and unmerged. It targets `main` from `docs/default-branch-pr-workflow` and records the owner's standing contribution workflow rule.
 
-Working branch:
-brand/n0metry-identity
+The owner's standing instruction is:
 
-The branch currently contains repository branding and documentation changes. All new work described in this master-plan task should continue on this same branch unless the owner explicitly requests a new PR/branch.
-
-Do not merge PR #2 without explicit owner approval.
+- All future work MUST be performed on a dedicated working branch and submitted through a pull request.
+- Agents MUST NOT commit directly to `main` or another default/protected branch by default.
+- Direct work on `main` is permitted only when the owner explicitly requests it for that specific task.
+- A general request to continue, fix, or implement something is not permission to bypass the branch-and-PR workflow.
+- Before creating a branch, agents MUST fetch the latest base-branch head and branch from that exact commit.
+- When the owner says to continue working on an existing PR, continue on that PR's branch rather than opening a replacement.
+- Agents MUST NOT merge or close a PR without explicit owner authorization.
 
 ## 80. Existing document drafts
 
@@ -1826,23 +1830,18 @@ These should eventually be edited into clean, human-friendly, precise documents.
 
 ## 81. Logo state
 
-The first ruler-and-compass logo concept was explicitly rejected by the owner.
+Several concepts have been explicitly rejected. The ruler-and-compass concept and the later mirrored/interlocking-rail concepts are not approved and MUST NOT be reused as the final mark.
 
-The new direction:
-- Retain monitor concept and monitor design.
-- Redesign the N symbol completely.
-- Use the brand palette from the N0ctane theme in n0ct.config.mjs.
-- Favicon has an opaque background.
-- Use the same N mark, but without the monitor, for the favicon.
+The latest owner direction is a new identity inspired by the Starlight-N0ct favicon/logo, with an engineering-focused, minimal-tech construction:
 
-A new geometric N concept has been prepared:
-- Three interlocking structural rails form an N.
-- The rails represent modular elements.
-- A central convergence node represents the layers resolving into one coherent design system.
-- The monitor contains the full symbol.
-- The favicon uses the standalone symbol on an opaque N0ctane-dark background.
+- The letterform MUST be a clear, upright, conventional capital **N**: two vertical stems joined by a diagonal descending from upper-left to lower-right.
+- Mirrored/reversed N forms, M-like forms, abstract ribbons, or marks that do not read clearly as an upright N are rejected.
+- Use deliberate geometric construction details such as circles, grids, alignment guides, and mathematically clean intersections.
+- The direction is yellow-forward and intended to speak to **FELLOW ENGINEERS**.
+- Keep the full monitor logo and a matching standalone N/favicon without the monitor.
+- The favicon MUST have an opaque background.
 
-This new logo is a proposal awaiting owner approval. Do not refer to the rejected ruler/compass concept as the current logo.
+The exact yellow palette values, background treatment, whether “FELLOW ENGINEERS” is a tagline or supporting descriptor, and final geometric construction remain open. The owner has not approved a final logo artwork. Do not silently pick these details or claim an existing SVG is the approved final mark.
 
 ## 82. Build and verification discipline
 
@@ -1862,16 +1861,12 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 1. Read this entire file.
 2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
-3. Fetch PR #2 and confirm it is still open and unmerged.
-4. Confirm the current branch head before modifying files.
-5. Review the new logo proposal against the owner's feedback and N0ctane palette.
-6. Add/update N0METRY-MASTER-PLAN.md on the existing PR #2 branch.
-7. Update AGENTS.md so this file is the first mandatory project-context read.
-8. Update PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md to reflect the master-plan task and supersede the rejected logo concept.
-9. Verify the branch diff and all asset paths.
-10. Continue with owner review of the master plan and logo.
-11. Do not expand into every human-friendly domain document until the owner approves the consolidated plan.
-12. Do not implement engine, Qt, QML, or Quickshell libraries in this phase.
+3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
+4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
+5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
+6. Keep the master plan, decisions, project state, and roadmap synchronized.
+7. Continue design-law documentation in roadmap order, but stop and ask the owner whenever a rule requires an unapproved design decision.
+8. Do not implement engine, Qt, QML, or Quickshell libraries until the V1 design specification and required contracts are approved.
 
 ---
 
