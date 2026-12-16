@@ -103,7 +103,7 @@ N0metry MUST balance visual quality with resource use and renderer capabilities.
 
 Users SHOULD be able to enable or disable supported effects individually and adjust their rendering quality. Quality controls SHOULD directly govern cost and fidelity—for example, blur passes, shadow sampling, glow resolution, and other expensive operations. Named global performance presets MUST NOT be the primary performance-control model.
 
-Providers and renderers MUST declare or determine the capabilities required for optional effects. When a capability is unavailable or exceeds a renderer's limits, the renderer MUST use a documented fallback. A fallback MUST preserve readability, meaning, and interaction even when the appearance is simplified.
+The system MUST account for differences in provider and renderer capabilities. The eventual contracts SHOULD describe required capabilities and available fallbacks. When a capability is unavailable or exceeds a renderer's limits, the renderer MUST use a documented fallback. A fallback MUST preserve readability, meaning, and interaction even when the appearance is simplified.
 
 ## 11. Equivalent inputs produce equivalent results
 
