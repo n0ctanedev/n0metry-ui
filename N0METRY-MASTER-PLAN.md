@@ -8,7 +8,9 @@
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
-> **Current documentation PR:** PR #2 — open and deliberately unmerged.
+> **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
+**Current documentation / workflow PR:** PR #3 — open and deliberately unmerged; branch `docs/default-branch-pr-workflow`.  
+**Current working branch:** `docs/default-branch-pr-workflow`.
 
 ---
 
@@ -1265,20 +1267,9 @@ The branding is separate from the design system's theme/provider implementation.
 
 ## 41. Approved brand palette source
 
-The owner explicitly directed the project to use the brand colors from the N0ctane theme in n0ct.config.mjs in the Starlight-N0ct project.
+The documentation site's N0ctane theme palette remains the source for the site's overall theme identity and brand accents. A later, more specific owner instruction changed the **logo artwork** to a yellow-forward engineering identity. The general site palette and the logo's requested yellow direction are separate decisions.
 
-Use the exact N0ctane palette values documented in Section 10.3. Do not create a competing color palette for the logo.
-
-The dark theme supplies the logo's primary brand gradient:
-- Cyan: #00E5FF.
-- Violet: #8C42FF.
-- Pink: #F25CFF.
-
-Use the N0ctane dark surfaces for dark brand backgrounds:
-- Background: #0B0D17.
-- Surface: #131626.
-
-The light theme values are also recorded in Section 10.3.
+Do not invent exact yellow hex values. The owner has not supplied or approved those values. Whether the logo background should retain the current N0ctane dark background/surface values also remains open. The complete N0ctane palette is recorded in Section 10.3 for site-theme reference; it must not be treated as an instruction to use the cyan/violet/pink gradient in the new logo.
 
 ## 42. Logo variants and current direction
 
@@ -1286,27 +1277,26 @@ Two SVG variants are required:
 
 ### 42.1 Full monitor logo
 
-- Retain the monitor concept and monitor silhouette/design direction.
-- Create a substantially better, intentional, detailed SVG mark for the letter N.
-- Use the N0ctane theme brand colors.
+- Retain the established monitor concept and monitor silhouette/design.
+- The internal mark MUST be a clearly upright, conventional capital **N**: two vertical stems connected by a diagonal descending from upper-left to lower-right.
+- The N MUST NOT be mirrored, reversed, M-like, ribbon-like, or so abstract that it stops reading as a conventional N.
+- The construction should be minimal-tech, precise, and engineering-oriented, inspired by the visual language of the Starlight-N0ct favicon/logo.
+- Geometric construction details may include circles, grids, alignment guides, construction rings, and carefully controlled intersections.
+- The direction is yellow-forward and intended to speak to **FELLOW ENGINEERS**.
 - Place the full monitor logo in the repository README and documentation homepage/header.
-- The current design proposal uses three interlocking geometric structural rails to form a clear N.
-- A central geometric convergence node symbolizes independent modules/layers composing into one coherent system.
-- The N design should feel engineered and meaningful, not like a literal school drawing of tools.
-- The user's earlier ruler-and-compass idea was explicitly rejected. Do not reintroduce rulers or compasses.
 
 ### 42.2 Standalone favicon
 
-- Use the same N symbol, without the monitor.
+- Use the same upright N symbol without the monitor.
 - The favicon MUST have an opaque background; it must not be a transparent floating mark.
-- Use a background based on the N0ctane dark background/surface palette.
-- Maintain the same symbol proportions, color logic, and visual identity as the full monitor logo.
+- The background treatment and its exact color remain open for owner confirmation.
+- Maintain the same symbol proportions and geometric construction as the full monitor logo.
 
 ### 42.3 Current review status
 
-A new geometric N concept has been prepared in SVG using the exact N0ctane theme palette. It is a proposal for the owner to review, not yet an approved final brand mark.
+The earlier ruler-and-compass concept and the later interlocking-rail/mirrored-N concepts are rejected and superseded. They MUST NOT be reused as the current design direction.
 
-The prior ruler-and-compass logo draft is superseded and should not be treated as the current design direction.
+The latest yellow minimal-tech direction has not yet been generated, approved, or implemented. Exact yellow token(s), background treatment, level of construction geometry, and the role of the words **FELLOW ENGINEERS** (tagline, descriptor, or audience statement) remain open. Ask the owner rather than assuming these choices.
 
 ### 42.4 Asset paths
 
@@ -1655,10 +1645,11 @@ Tasks:
 - [x] Create Design Laws topic and index.
 - [x] Create Design Principles draft.
 - [x] Create Geometry draft.
-- [ ] Add and review the comprehensive master plan.
-- [ ] Finalize the replacement logo design with owner approval.
-- [ ] Ensure all documentation and handover files agree with the master plan.
-- [ ] Review the PR #2 change set and production build.
+- [x] Add the comprehensive N0METRY-MASTER-PLAN.md handover document.
+- [ ] Review the master plan with the owner and reconcile any corrections.
+- [ ] Finalize the yellow-forward, minimal-tech upright-N logo with owner approval; exact yellow values and supporting copy remain open.
+- [x] Reconcile the root handover files with the current PR and branch state in the active documentation PR.
+- [x] Review the merged PR #2 change set and confirm a successful production build after correcting the Starlight logo and MDX math issues.
 - [ ] Obtain owner approval for the documentation foundation.
 
 ## 71. Phase 1 — Architecture and vocabulary freeze
@@ -1799,19 +1790,21 @@ Deferred/future:
 - The default documentation theme identity was changed to N0metry; the existing brand palette was retained from the N0ctane theme.
 - V1 documentation is still a collection of drafts; it is not a finished specification.
 
-## 79. PR #2 status
+## 79. Pull-request and branch workflow
 
-PR #2 is the active workstream and must remain open/unmerged until the owner reviews it.
+PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR:
-https://github.com/n0ctanedev/n0metry-ui/pull/2
+PR #3 (`docs: make branch and PR workflow mandatory by default`) is open and unmerged. It targets `main` from `docs/default-branch-pr-workflow` and records the owner's standing contribution workflow rule.
 
-Working branch:
-brand/n0metry-identity
+The owner's standing instruction is:
 
-The branch currently contains repository branding and documentation changes. All new work described in this master-plan task should continue on this same branch unless the owner explicitly requests a new PR/branch.
-
-Do not merge PR #2 without explicit owner approval.
+- All future work MUST be performed on a dedicated working branch and submitted through a pull request.
+- Agents MUST NOT commit directly to `main` or another default/protected branch by default.
+- Direct work on `main` is permitted only when the owner explicitly requests it for that specific task.
+- A general request to continue, fix, or implement something is not permission to bypass the branch-and-PR workflow.
+- Before creating a branch, agents MUST fetch the latest base-branch head and branch from that exact commit.
+- When the owner says to continue working on an existing PR, continue on that PR's branch rather than opening a replacement.
+- Agents MUST NOT merge or close a PR without explicit owner authorization.
 
 ## 80. Existing document drafts
 
@@ -1826,34 +1819,32 @@ These should eventually be edited into clean, human-friendly, precise documents.
 
 ## 81. Logo state
 
-The first ruler-and-compass logo concept was explicitly rejected by the owner.
+Several concepts have been explicitly rejected. The ruler-and-compass concept and the later mirrored/interlocking-rail concepts are not approved and MUST NOT be reused as the final mark.
 
-The new direction:
-- Retain monitor concept and monitor design.
-- Redesign the N symbol completely.
-- Use the brand palette from the N0ctane theme in n0ct.config.mjs.
-- Favicon has an opaque background.
-- Use the same N mark, but without the monitor, for the favicon.
+The latest owner direction is a new identity inspired by the Starlight-N0ct favicon/logo, with an engineering-focused, minimal-tech construction:
 
-A new geometric N concept has been prepared:
-- Three interlocking structural rails form an N.
-- The rails represent modular elements.
-- A central convergence node represents the layers resolving into one coherent design system.
-- The monitor contains the full symbol.
-- The favicon uses the standalone symbol on an opaque N0ctane-dark background.
+- The letterform MUST be a clear, upright, conventional capital **N**: two vertical stems joined by a diagonal descending from upper-left to lower-right.
+- Mirrored/reversed N forms, M-like forms, abstract ribbons, or marks that do not read clearly as an upright N are rejected.
+- Use deliberate geometric construction details such as circles, grids, alignment guides, and mathematically clean intersections.
+- The direction is yellow-forward and intended to speak to **FELLOW ENGINEERS**.
+- Keep the full monitor logo and a matching standalone N/favicon without the monitor.
+- The favicon MUST have an opaque background.
 
-This new logo is a proposal awaiting owner approval. Do not refer to the rejected ruler/compass concept as the current logo.
+The exact yellow palette values, background treatment, whether “FELLOW ENGINEERS” is a tagline or supporting descriptor, and final geometric construction remain open. The owner has not approved a final logo artwork. Do not silently pick these details or claim an existing SVG is the approved final mark.
 
 ## 82. Build and verification discipline
 
 Do not claim the documentation build succeeds unless it has been run and verified.
 
-The current environment has not completed an Astro production build. Before merge, run the repository's normal install/build process in an environment with dependencies available. Inspect any errors and fix them on the same PR.
+A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. The last explicitly recorded successful build was commit `79d1b8266734bc1fb41e1e2802283941d6f9c1ce`; check the latest PR workflow status before merge rather than assuming older CI results still apply.
+
+For every later documentation change, inspect the relevant GitHub Actions run and fix any new errors on the active PR branch.
 
 Visual SVG assets should be checked at both large size and favicon size. Check:
 - Legibility at small sizes.
 - Opaque favicon background.
-- N0ctane theme colors.
+- Correct upright N letterform.
+- Exact approved logo colors (do not invent yellow values before owner approval).
 - Correct monitor/no-monitor variants.
 - No broken asset references.
 - Correct documentation base-path behavior.
@@ -1862,16 +1853,12 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 1. Read this entire file.
 2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
-3. Fetch PR #2 and confirm it is still open and unmerged.
-4. Confirm the current branch head before modifying files.
-5. Review the new logo proposal against the owner's feedback and N0ctane palette.
-6. Add/update N0METRY-MASTER-PLAN.md on the existing PR #2 branch.
-7. Update AGENTS.md so this file is the first mandatory project-context read.
-8. Update PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md to reflect the master-plan task and supersede the rejected logo concept.
-9. Verify the branch diff and all asset paths.
-10. Continue with owner review of the master plan and logo.
-11. Do not expand into every human-friendly domain document until the owner approves the consolidated plan.
-12. Do not implement engine, Qt, QML, or Quickshell libraries in this phase.
+3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
+4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
+5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
+6. Keep the master plan, decisions, project state, and roadmap synchronized.
+7. Continue design-law documentation in roadmap order, but stop and ask the owner whenever a rule requires an unapproved design decision.
+8. Do not implement engine, Qt, QML, or Quickshell libraries until the V1 design specification and required contracts are approved.
 
 ---
 

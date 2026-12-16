@@ -181,14 +181,31 @@ N0metry is functional-first, system-wide coherent, abstraction-first, modular, f
 
 Use the exact N0ctane theme color values from n0ct.config.mjs in the Starlight-N0ct project. The dark brand gradient uses #00E5FF, #8C42FF, and #F25CFF; dark surfaces use #0B0D17 and #131626. The corresponding light palette is recorded in N0METRY-MASTER-PLAN.md. Do not invent a competing brand palette.
 
-## D-026 — Redesigned N0metry logo direction
+## D-026 — Interlocking-rail logo proposal
 
-**Status:** Proposed; owner review pending
+**Status:** Superseded / Rejected
 
-Retain the monitor concept and monitor design. Replace the ruler/compass N with a geometric N built from three interlocking structural rails. A central convergence node symbolizes modular providers/layers resolving into one unified system. The full monitor mark is used in the README and site; the standalone N without the monitor is the favicon, with an opaque N0ctane-dark background. The SVGs must use the N0ctane brand palette.
+The proposal using three interlocking rails and a central convergence node was not approved. It must not be treated as the current logo direction.
 
 ## D-027 — Master plan as comprehensive handover source
 
 **Status:** Accepted
 
 N0METRY-MASTER-PLAN.md is the comprehensive project-context and handover document. Future agents MUST read it before starting work. Human-friendly normative documents will be refined from this master plan after the owner reviews the consolidated vision and planning.
+
+
+## D-028 — Yellow minimal-tech engineering logo direction
+
+**Status:** Agreed direction; exact artwork and palette open
+
+The owner requests a logo inspired by the Starlight-N0ct favicon/logo, with a minimal-tech, engineering-oriented construction. The letterform must read as a conventional upright capital N: two vertical stems connected by a diagonal descending from upper-left to lower-right. Mirrored, reversed, M-like, ribbon-like, or ambiguous N forms are rejected. Geometric construction may use circles, grids, alignment guides, and precise intersections. The direction is yellow-forward and intended to speak to **FELLOW ENGINEERS**.
+
+Retain two SVG variants: a full monitor lockup and a matching standalone N for the favicon. The favicon must have an opaque background. Exact yellow token(s), background treatment, final construction details, and whether “FELLOW ENGINEERS” is a tagline or supporting descriptor remain open for owner input. Existing rejected marks must not be presented as approved.
+
+## D-029 — Branch-and-PR workflow is mandatory by default
+
+**Status:** Accepted
+
+All routine repository work must happen on a dedicated working branch and be delivered through a pull request. Agents must never commit directly to `main` or another default/protected branch unless the owner explicitly authorizes direct work on that branch for the specific task. Before creating a branch, agents must fetch the latest base-branch head and use that exact commit. When the owner asks to continue an existing PR, work must continue on that PR's branch; agents must not open a replacement PR unnecessarily. Agents must not merge or close a PR without explicit owner authorization.
+
+PR #3 records this workflow in `AGENTS.md` and is the current PR for this change set.

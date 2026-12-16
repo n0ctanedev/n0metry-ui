@@ -10,8 +10,9 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 - [x] Create the first architecture document draft.
 - [x] Create first drafts of the Design Principles and Geometry laws.
 - [x] Add the Foundations terminology glossary.
-- [ ] Create and review N0METRY-MASTER-PLAN.md as the comprehensive vision and AI handover source.
-- [ ] Finalize and approve the redesigned N0metry monitor logo and opaque standalone N favicon using the N0ctane theme palette.
+- [x] Create N0METRY-MASTER-PLAN.md as the comprehensive vision and AI handover source.
+- [ ] Review the master plan with the project owner and reconcile any corrections.
+- [ ] Finalize and approve the yellow-forward, minimal-tech N0metry monitor logo and matching opaque standalone N favicon. Preserve the N0ctane site theme separately; exact logo yellow and supporting copy remain open.
 - [x] Add a Foundations glossary entry point.
 - [ ] Review the architecture draft with the project owner.
 - [ ] Resolve architecture-level open questions.
@@ -87,3 +88,11 @@ Implementation starts only after the V1 design specification and required engine
 - [ ] Evaluate a web renderer using the same design laws and compatible compiled data.
 - [ ] Design wallpaper extraction and advanced dynamic color generation (V2).
 - [ ] Expand community provider distribution and discovery.
+
+
+## Workflow guardrails
+
+- All repository work is performed on a dedicated branch and delivered through a PR by default.
+- Direct changes to `main` require explicit owner authorization for that task.
+- When continuing an existing PR, keep working on that PR's branch.
+- PR #3 records this contribution rule in `AGENTS.md`.
