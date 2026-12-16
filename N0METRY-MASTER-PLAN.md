@@ -10,7 +10,8 @@
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
-**Current working branch:** `docs/dimensions-spacing-foundation` (follow-up PR creation pending).
+**Current working branch:** `docs/dimensions-spacing-foundation`.  
+**Current documentation PR:** [PR #4 — docs: add dimensions and spacing foundation draft](https://github.com/n0ctanedev/n0metry-ui/pull/4) (open and deliberately unmerged).
 
 ---
 
@@ -1794,7 +1795,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. The current follow-up work is on `docs/dimensions-spacing-foundation`, created from that exact latest `main` head; its PR has not yet been opened.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. The current follow-up work is on `docs/dimensions-spacing-foundation`, created from that exact latest `main` head and tracked in PR #4, which is open and deliberately unmerged.
 
 The owner's standing instruction is:
 

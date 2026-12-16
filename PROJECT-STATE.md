@@ -12,7 +12,7 @@ This repository is the public design/documentation repository for N0metry. Work 
 
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `docs/dimensions-spacing-foundation`.
-- **Current PR:** To be opened from this branch; no new PR exists yet.
+- **Current PR:** [#4 — docs: add dimensions and spacing foundation draft](https://github.com/n0ctanedev/n0metry-ui/pull/4) (open, unmerged).
 - PR #2 was merged at `345eaea1df5f17b25ec9cab0eebfe623b057cdad`; PR #3 was merged into `main` at `c0bc316f1f78fc18837a3e191d461bd97a421690`. Both are historical.
 - All work MUST be performed on a dedicated branch and delivered through a PR by default. Direct commits to `main` are allowed only when the owner explicitly authorizes them for that specific task.
 - When the owner says to work on an existing PR, continue on that PR's branch. Do not create a replacement PR or branch.
