@@ -18,9 +18,9 @@ This repository is the public design/documentation repository for N0metry. Work 
 
 ## Current next task
 
-1. Refine `src/content/docs/design-laws/principles.mdx` into a clear, human-friendly Design Principles draft.
-2. Keep the page explicitly marked as a draft until the owner reviews it.
-3. Continue Phase 1 in roadmap order: dimensions/spacing/scaling, then Geometry, Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
+1. Review and approve the prepared draft at `src/content/docs/design-laws/principles.mdx`.
+2. After approval, define the design-token, dimensions, spacing, density, and scaling foundations.
+3. Continue in roadmap order: Geometry, Color, Surfaces, Effects, Typography, Iconography, Motion, Components, Interaction, Accessibility, and Performance.
 4. Keep the comprehensive master plan synchronized with owner-approved changes.
 5. Continue treating branding as a parallel task; it does not block the design-law documentation sequence.
 
@@ -28,6 +28,7 @@ This repository is the public design/documentation repository for N0metry. Work 
 
 - Added `N0METRY-MASTER-PLAN.md` as the comprehensive project handover and architecture source.
 - Added the working terminology glossary and defined the normative meanings of MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY.
+- Reworked the Design Principles page into a human-friendly cross-cutting draft; it is ready for owner review but is not yet approved.
 - Checked the roadmap item for terminology and normative language in a separate checkpoint commit.
 - Fixed the Starlight header logo build error by adding a source asset at `src/assets/n0metry-monitor.svg` and referencing it through Starlight's source-image configuration. The public logo copy remains for static uses.
 - Converted the five display-math blocks in the Geometry draft from `\\[...\\]` syntax to Sätteri-compatible `$$...$$` syntax. The build had otherwise failed because the math delimiters were not parsed and `Edge` was evaluated as an MDX expression.
