@@ -1849,7 +1849,7 @@ Do not claim the documentation build succeeds unless it has been run and verifie
 
 A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. The last explicitly recorded successful build was commit `79d1b8266734bc1fb41e1e2802283941d6f9c1ce`; check the latest PR workflow status before merge rather than assuming older CI results still apply.
 
-The latest PR documentation build also passed in GitHub Actions run #23 on commit `ba46cb1b07180e9ad556fd894a3089ecd446623d` (PR #5). The site build and Pages artifact upload succeeded. The deploy job was gated off as expected for a `pull_request` event; no production deployment occurred.
+The latest expanded PR documentation build passed in GitHub Actions run #31 on commit `b79e064c8c3ee65d0ab8b0c12f7ecd7f3d9331e5` (PR #5). The site build and Pages artifact upload succeeded. The deploy job was gated off as expected for a `pull_request` event; no production deployment occurred.
 
 For every later documentation change, inspect the relevant GitHub Actions run and fix any new errors on the active PR branch.
 
