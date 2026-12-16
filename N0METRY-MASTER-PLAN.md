@@ -441,26 +441,34 @@ Exact pairing and orientation for each semantic component remain to be decided i
 
 ## 9. Dimensions, spacing, density, and scaling
 
-The layout system should be proportional and responsive, not composed of unrelated hard-coded pixel values.
+The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Renderer adapters perform display conversion once.
 
-Users should be able to choose density modes. Examples discussed:
-- Compact.
-- Comfortable.
-- Spacious.
+PR #5 expands the Dimensions and Spacing specification with the following agent proposals, none of which should be treated as accepted until owner review:
 
-Font size, component dimensions, padding, geometry, and overall display scale need a coherent relationship.
+- **D-032 — Spacing:** a 4-`nu` primary rhythm, a 2-`nu` half-step, and shared values from 0 through 128 `nu`; 1-`nu`/fractional corrections are reserved for optical or measured exceptions rather than a competing spacing grid.
+- **D-033 — Density:** Compact = 0.875, Comfortable = 1.000, Spacious = 1.125; density applies only to declared spacing/preferred-size roles, not typography or hard accessibility minima.
+- **D-034 — Scale composition:** a global UI-scale candidate range of 75%–200% (100% default, 5-point steps) and a separate text-scale candidate range of 100%–200% (100% default, 5-point steps). UI scale applies once to N0metry dimensions and baseline typography; density affects only eligible non-text roles; text scale affects text metrics; constraints resolve before renderer/display conversion.
+- **D-035 — Responsive behavior:** content-first reflow, explicit alternate compositions, local scrolling, and discoverable collapse of secondary content; essential content and actions are not silently clipped or removed.
 
-Geometry scaling should consider font size, spacing configuration, and a system-wide scale property.
+The detailed system must keep the following concepts distinct:
+- Canonical logical dimensions in `nu`.
+- Global N0metry UI scale.
+- Role-scoped density mapping.
+- Text-scale/accessibility enlargement.
+- Content/intrinsic sizing and minimum/maximum constraints.
+- Renderer/display conversion.
 
-Open topics:
-- Base dimension unit.
-- Spacing scale or proportional function.
-- Density multipliers and their semantics.
-- Minimum/maximum dimensions.
-- Component sizing rules.
-- Responsive and constrained layout behavior.
-- Relationship among display scaling, UI scale, font scaling, and density.
-- Accessibility text scaling and minimum target sizes.
+Geometry uses resolved dimensional inputs from this shared model. It does not independently reapply UI scale, density, text scale, or display scale.
+
+Remaining review topics:
+- Final spacing token vocabulary and semantic role mapping.
+- Owner review of the proposed scale values and 4/2-`nu` rhythm.
+- Density factors and exact density-adjustable roles.
+- Global UI-scale and text-scale ranges, default values, and platform interactions.
+- Component minimum/maximum constraints and their conflict resolution.
+- Responsive transitions and content-fit thresholds.
+- Numeric accessibility target, separation, and focus dimensions.
+- Fractional precision, tolerance, and rasterization alignment rules.
 
 ## 10. Color system
 
@@ -1796,7 +1804,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. The current follow-up work is on `docs/base-dimension-unit-recommendation`, created from that exact latest `main` head and tracked in PR #5, which is open and deliberately unmerged pending owner review. PR #5 recommends the renderer-independent N0metry Unit (`nu`) as the canonical dimensional reference; the recommendation and the wider Dimensions and Spacing specification remain subject to owner review.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. The current follow-up work is on `docs/base-dimension-unit-recommendation`, created from that exact latest `main` head and tracked in PR #5, which is open and deliberately unmerged pending owner review. PR #5 records owner approval of `nu` as the canonical dimensional reference (D-031) and carries agent proposals D-032 through D-035 for spacing, density, scale composition, and constrained layouts. The wider Dimensions and Spacing specification remains subject to owner review.
 
 The owner's standing instruction is:
 
@@ -1862,7 +1870,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline was approved on 2026-12-16 (D-030). The Dimensions and Spacing draft exists at `src/content/docs/design-laws/dimensions-and-spacing.mdx`. PR #5 proposes `nu` as the canonical dimensional reference unit; obtain owner approval or revision before treating it as a law. Approval of the unit alone does not approve the full Dimensions and Spacing domain: spacing-scale construction, density mapping, scaling composition, sizing constraints, responsive behavior, and accessibility dimensions remain open. Once the dimensional model is reviewed and approved, review and finalize Geometry.
+7. The Design Principles baseline was approved on 2026-12-16 (D-030), and the owner approved `nu` as the canonical dimensional reference on 2026-12-16 (D-031). PR #5 adds proposed 4/2-`nu` spacing, density factors, UI/text-scale ranges and composition, plus constrained-layout rules (D-032 through D-035). Obtain owner review of those proposals and the remaining token, sizing, precision, and accessibility details before approving the Dimensions and Spacing domain. Then review and finalize Geometry.
 8. Do not implement engine, Qt, QML, or Quickshell libraries until the V1 design specification and required contracts are approved.
 
 ---
