@@ -14,7 +14,7 @@
 **Current working branch:** `docs/geometry-offset-path-contracts`.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
-**Current follow-up:** Geometry offset/path contracts on `docs/geometry-offset-path-contracts`, prepared for PR #7.
+**Current follow-up:** Geometry offset/path contracts on `docs/geometry-offset-path-contracts`, tracked in [PR #7](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged).
 
 ---
 
