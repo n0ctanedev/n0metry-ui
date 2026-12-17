@@ -346,10 +346,10 @@ labs.forEach((root) => {
     const selection = oklchToHex(dark ? 0.31 : 0.88, Math.max(0.025, neutralC * 2.1), hueA);
     const selectionForeground = ensureContrast(textPrimary, selection, 4.5);
     const statuses = {
-      success: oklchToHex(dark ? 0.76 : 0.57, 0.15, 148),
-      warning: oklchToHex(dark ? 0.83 : 0.66, 0.15, 82),
-      danger: oklchToHex(dark ? 0.72 : 0.58, 0.17, 25),
-      info: oklchToHex(dark ? 0.75 : 0.58, 0.14, 245)
+      success: ensureContrast(oklchToHex(dark ? 0.76 : 0.57, 0.15, 148), base, 3),
+      warning: ensureContrast(oklchToHex(dark ? 0.83 : 0.66, 0.15, 82), base, 3),
+      danger: ensureContrast(oklchToHex(dark ? 0.72 : 0.58, 0.17, 25), base, 3),
+      info: ensureContrast(oklchToHex(dark ? 0.75 : 0.58, 0.14, 245), base, 3)
     };
     const tokens = [];
     const add = (id, group, value, against, minimum, formula) => {
@@ -376,7 +376,7 @@ labs.forEach((root) => {
     add('n0.color.focus.ring', 'Focus', focus, background, 3, 'The Seed A hue is retained while OKLCH lightness is adjusted for a 3:1 preview target.');
     add('n0.color.selection.background', 'Selection', selection, '', null, 'A low-area tint is derived from Seed A hue and the chroma-strength control.');
     add('n0.color.selection.foreground', 'Selection', selectionForeground, selection, 4.5, 'Selection foreground is corrected against the resolved selection background.');
-    Object.keys(statuses).forEach((name) => add('n0.color.status.' + name, 'Status', statuses[name], '', null, 'A fixed semantic status hue with appearance-specific OKLCH tone; this prototype does not derive status hue from the accent seed.'));
+    Object.keys(statuses).forEach((name) => add('n0.color.status.' + name, 'Status', statuses[name], base, 3, 'A fixed semantic status hue with appearance-specific OKLCH tone and a 3:1 preview boundary target. This prototype preserves status hue semantics rather than deriving success/danger meaning from the accent seed.'));
     if (state.mode === 'prism') {
       const midHue = mixHue(hueA, hueB);
       const gradientStart = oklchToHex(dark ? 0.48 : 0.76, clamp(lchA[1] * state.chroma / 100 * 0.52, 0.015, 0.1), hueA);
