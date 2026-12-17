@@ -3,7 +3,7 @@ title: Layers, Providers and Scripting
 description: The package, ownership, Lua scripting, dependency, and output rules for N0metry visual providers.
 ---
 
-**Status: Base-architecture draft for owner review.** This document expands the accepted provider categories, Lua direction, engine-owned output contracts, and renderer separation. Package layout, manifest schema, exact Lua runtime, API signatures, and isolation mechanics remain open. This is not an Engine design or implementation guide.
+**Status: Owner-approved provider architecture direction (D-038, D-039, D-042, 2026-12-17).** The package anatomy, central-only Lua execution boundary, machine-readable settings, explicit acyclic dependencies, restricted execution requirements, and atomic last-known-good publication behavior are approved. Exact package/manifest schemas, Lua runtime/version, API signatures, and process-isolation implementation remain open. This is not an Engine implementation guide.
 
 ## 1. Purpose
 
@@ -99,7 +99,7 @@ Illustrative pseudocode only; the exact function name, signature, namespace, con
 ~~~lua
 local function build_private_geometry(settings)
     -- Private helper calculations are allowed.
-    return make_vectors(settings.cut_depth, settings.corner_radius)
+    return make_vectors(settings.corner_radius, settings.corner_power)
 end
 
 function compile(n0, settings)
@@ -132,7 +132,7 @@ The settings schema MUST be separate from arbitrary executable UI code. A provid
 
 The settings metadata is part of the provider's compatibility contract. Changes to identifiers, types, or meanings require migration/deprecation rules rather than silent replacement.
 
-Whether metadata must be static and inspectable before provider execution is a proposed security and usability rule; the exact schema remains open.
+Settings metadata MUST be machine-readable and declarative. Whether metadata must be statically inspectable before provider execution, and the exact schema, remain open.
 
 ## 6. Dependency and composition model
 
@@ -140,7 +140,7 @@ A provider may depend on the published output of another category when its resul
 
 Dependencies should form a directed acyclic graph. Circular category dependencies are invalid because they make output order, caching, and failure behavior ambiguous.
 
-Proposed high-level dependency direction:
+Owner-approved initial dependency direction (D-039):
 
 ~~~mermaid
 flowchart TD
@@ -164,7 +164,7 @@ flowchart TD
     SURFACE --> EFFECTS
 ~~~
 
-This is an initial dependency hypothesis, not a frozen mandatory ordering. The final graph must be checked against real use cases. In particular, no cycle may be introduced by a convenience dependency.
+The initial dependency direction is owner-approved: Geometry and Color feed Surface; Geometry, Color, and Surface feed Effects; all other cross-category dependencies must be explicitly declared and versioned. The complete graph may be extended only through review and MUST remain acyclic.
 
 All cross-provider consumption occurs through versioned, engine-owned published outputs. The system MUST be able to determine which downstream outputs depend on a changed input.
 
@@ -199,9 +199,9 @@ Third-party provider source MUST be treated as untrusted. The eventual Engine ar
 - Clear provider-specific diagnostics.
 - Failure isolation so an invalid provider cannot corrupt a valid resolved generation.
 
-A Lua sandbox alone MUST NOT be assumed to provide complete security isolation. A restricted worker/process boundary should be evaluated during Engine design. Its exact implementation is intentionally not chosen here.
+A Lua sandbox alone MUST NOT be assumed to provide complete security isolation. A restricted worker/process boundary MUST be evaluated during Engine design. Its exact implementation is intentionally not chosen here.
 
-The architecture should preserve the last known-good generation when a new composition fails validation or compilation. This is a proposed publication law; exact rollback and notification behavior belong to the Engine contract.
+The architecture MUST preserve the last known-good generation when a new composition fails validation or compilation. A new generation becomes visible only after all required active-provider outputs and cross-domain constraints pass validation. Exact rollback, notification, and recovery mechanics belong to the Engine contract.
 
 ## 9. Skin composition
 
@@ -211,7 +211,7 @@ A skin MUST NOT bypass provider contracts or introduce another hidden configurat
 
 Provider compatibility must be checked before a skin is considered valid. Missing or incompatible providers require an explicit documented fallback or a composition error; silent substitution is not acceptable.
 
-## 10. Conformance rules proposed for review
+## 10. Approved conformance direction
 
 - A resolved skin MUST contain exactly one active provider per canonical category.
 - A provider MUST implement one category contract and MUST NOT redefine another category's responsibility.
@@ -221,6 +221,7 @@ Provider compatibility must be checked before a skin is considered valid. Missin
 - Settings metadata MUST be machine-readable and subject to canonical validation.
 - Renderers MUST consume compiled results and MUST NOT execute provider source.
 - Provider failure MUST NOT partially publish a mixed or invalid visual generation.
+- A failed composition MUST leave the last-known-good resolved generation available.
 
 ## 11. Open decisions before Engine design
 

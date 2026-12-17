@@ -3,7 +3,7 @@ title: Architecture and Ecosystem Overview
 description: The framework-independent architecture, token vocabulary, provider model, global configuration, and renderer boundary of N0metry.
 ---
 
-**Status: Expanded base-architecture draft for owner review.** This document records accepted architecture and proposed vocabulary/token/provider relationships. It is deliberately specification-first. It does not define the N0metry Engine implementation, a Qt/QML API, a package file format, or a compiled-bundle schema.
+**Status: Owner-approved base-architecture direction with implementation contracts open (2026-12-17).** The token model, provider/Lua boundary, dependency direction, and V1 color-generation modes have been reviewed and approved at the design-law level. This document remains specification-first; it does not define the Engine implementation, Qt/QML API, serialized package format, or compiled-bundle schema.
 
 ## 1. Purpose and scope
 
@@ -125,7 +125,7 @@ Token identifiers and meanings belong to the specification. Providers populate o
 
 The token model defines typed dimensions, colors, scalars, ratios, enums, durations, and validated asset references. Every value has an explicit unit or interpretation. Alias and derivation references must be acyclic, stable, and traceable.
 
-The proposed namespace grammar and token layers are documented in [Design Token System](/design-laws/design-tokens/). The exact serialized form and complete catalogue remain open.
+The owner-approved namespace grammar and token layers are documented in [Design Token System](/design-laws/design-tokens/). The exact serialized form and complete catalogue remain open.
 
 ## 7. Provider categories
 
@@ -147,7 +147,7 @@ A resolved skin MUST select exactly one active provider per category. The provid
 
 ## 8. Provider package and scripting boundary
 
-A provider is an installable, inspectable package rather than an assumed single Lua file. Its conceptual contents include a manifest, Lua source modules, machine-readable settings metadata, assets, dependency declarations, and capability declarations. This anatomy is proposed; exact filenames and schemas remain open.
+A provider is an installable, inspectable package rather than an assumed single Lua file. Its conceptual contents include a manifest, Lua source modules, machine-readable settings metadata, assets, dependency declarations, and capability declarations. This high-level package anatomy is owner-approved; exact filenames and schemas remain open.
 
 Lua is the accepted layer-definition language direction. Providers may use functions, tables, loops, modules, and private calculations. The provider's output MUST use only engine-owned canonical fields and types.
 
@@ -159,14 +159,14 @@ The package, dependency, scripting, and security boundaries are expanded in [Lay
 
 Providers may consume another category's published output only through a declared, versioned contract. They MUST NOT import another provider's private implementation or hidden state.
 
-The dependency graph should be acyclic so compilation, invalidation, and diagnostics have an unambiguous order. An initial proposed dependency direction is:
+The dependency graph should be acyclic so compilation, invalidation, and diagnostics have an unambiguous order. The owner-approved initial dependency direction is:
 
 - Canonical tokens are available to every provider category.
 - Surface consumes Geometry and Color outputs.
 - Effects may consume Geometry, Color, and Surface outputs.
 - Other categories consume only the shared token and category contracts they declare.
 
-This is a proposed dependency model, not a frozen graph. The final graph must test every edge and reject cycles.
+This initial dependency direction is owner-approved. Additional dependencies require explicit versioned declarations, must consume published outputs only, and must keep the graph acyclic.
 
 ## 10. Skins and customization
 
@@ -208,7 +208,7 @@ This separation is an architectural requirement; the compiler's process model, c
 
 ## 14. Color architecture
 
-The V1 Color Provider exposes a small source-input surface and derives the semantic colors consumed throughout the interface. The owner-established target is approximately 10–15 editable input/calculation controls at most.
+The V1 Color Provider exposes two owner-approved generation modes: N0ir (one fully saturated accent seed and mathematically derived black/chroma-black neutrals) and Prism (two fully saturated seeds with coordinated component colors and mild top-left-to-bottom-right gradients). Chroma strength controls color tint in chroma-black/gradients; contrast independently controls tonal separation. The owner-established target is approximately 10–15 user-facing inputs/calculation controls at most.
 
 Light and dark modes are first-class. Semantic roles include surfaces, text, borders, actions, focus, selection, and statuses. Components consume semantic roles rather than raw hex values.
 

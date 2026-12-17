@@ -97,12 +97,12 @@ Providers expose machine-readable configuration metadata. The N0metry settings a
 
 Geometry is vector-based and expressed as ordered edge and corner definitions. Supported treatments include four-corner cuts, opposing-corner pairs, and slanted or notched edges. The signature cut angle is 45 degrees.
 
-Corner configuration includes power (0 = straight; 1 = circular), radius, and smoothing. The geometry provider determines the smoothing construction.
+Corner configuration includes power, radius/extent, and smoothing. Corner power maps 0 = cut/chamfered to 1 = rounded/circular; the same corner-radius/extent input controls size at either endpoint and for intermediate forms. The Geometry Provider determines the smoothing construction.
 
-The proposed inner-cut rule is:
+The owner-approved padding-aware inner-corner-radius rule is:
 
 ~~~text
-innerCut = clamp(outerCut - padding, outerCut / 2, outerCut)
+innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius)
 ~~~
 
 Detailed vector syntax, curve mathematics, scaling, and edge/notch contracts remain to be specified.
@@ -117,7 +117,7 @@ Functional-first, minimal but recognizably Sci-Fi, familiar, readable, and custo
 
 **Status:** Accepted direction; detailed laws pending
 
-V1 exposes a small set of configurable input colors and derives the remaining semantic colors internally. The target is approximately 10–15 input/calculation controls at most; the exact fields are not selected. Wallpaper extraction and the advanced dynamic color engine are V2 work.
+V1 exposes the owner-approved N0ir single-seed and Prism dual-seed palette-generation modes. Every source seed is fully saturated; the Color Provider mathematically derives the remaining semantic colors. Chroma strength controls chromatic tint in chroma-black/gradients, while contrast controls tonal separation. The target remains approximately 10–15 user-facing inputs/calculation controls at most. Wallpaper extraction and advanced wallpaper-driven generation are V2 work.
 
 ## D-016 — Accessibility
 
@@ -234,7 +234,7 @@ Rationale references:
 
 ## D-032 — 4-`nu` spacing rhythm with 2-`nu` half-step
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
 Recommend a primary spacing increment of 4 `nu` with a 2 `nu` half-step. The proposed shared spacing values are 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, and 128 `nu`. Numeric token suffixes may represent their nominal `nu` value (for example, `space-16`), while semantic aliases map component roles to those base values.
 
@@ -242,7 +242,7 @@ A 1-`nu` or fractional correction remains permitted for optical alignment or a m
 
 ## D-033 — Role-scoped density mapping
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
 Recommend three global density modes with these initial factors: Compact = 0.875, Comfortable = 1.000, Spacious = 1.125. Comfortable is the proposed default.
 
@@ -250,7 +250,7 @@ Density applies only to explicitly designated roles such as gaps, padding, inset
 
 ## D-034 — Separate global UI scale and text scale
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
 Recommend a global UI-scale control with a 100% default, a candidate range of 75%–200%, and 5-percentage-point steps. It scales N0metry-authored dimensional values and baseline typography metrics across all compatible applications.
 
@@ -260,7 +260,7 @@ The proposed composition applies global UI scale once, then role-scoped density 
 
 ## D-035 — Content-first constrained layout behavior
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
 Recommend the following response to insufficient layout space: reflow/wrap content; use an explicitly designed alternate composition; scroll the relevant region; and collapse only secondary non-essential content through a discoverable control. Essential content and actions must not be silently clipped, removed, or reduced below applicable text/interaction minima merely to fit.
 
@@ -269,42 +269,72 @@ Responsive transitions should follow content-fit and component constraints rathe
 
 ## D-036 — Typed design-token architecture
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
 Recommend one specification-owned, typed token vocabulary across all N0metry-compatible applications. The proposed model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values. Token contracts own stable identifiers, meanings, types, units, constraints, provenance, and derivation/deprecation rules. Providers supply values only through their category contracts; they do not mint or redefine canonical meanings. Alias and derived-token references must be acyclic. Exact identifier grammar, catalogue, serialization, and metadata remain open.
 
 ## D-037 — Token naming and resolution model
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
 Recommend stable, semantic, domain-namespaced token identifiers, with explicit types and units. A conceptual identifier form is n0.<domain>.<family>.<role>[.<state>]; numeric scale entries may retain concise forms such as space-16. The proposed resolution chain is layer defaults → system configuration → user configuration, followed by typed validation, alias/derived-value resolution, domain-owned transforms, cross-token/accessibility validation, and publication of one immutable resolved generation. The exact spelling, serialization, and provenance fields remain open.
 
 ## D-038 — Provider package and Lua source boundary
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted direction (owner approval: 2026-12-17); exact schema/runtime open
 
 Recommend treating a provider as an inspectable package that may contain a manifest, multiple Lua source modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; provider source is build-time description executed only within the central compilation boundary. Provider output is typed, declarative, category-scoped data; renderers never execute Lua. Exact package anatomy and schemas remain open.
 
 ## D-039 — Explicit acyclic provider dependencies
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
 Recommend that every cross-category dependency be declared, versioned, and consumed only through the upstream provider's published engine-owned output contract. Providers must not import another provider's private source or hidden state. The composition graph must be acyclic. An initial dependency hypothesis is Tokens → provider categories; Geometry + Color → Surface; Geometry + Color + Surface → Effects. The final graph requires review and real-use-case validation.
 
 ## D-040 — V1 semantic color derivation model
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted direction (owner approval: 2026-12-17); exact formulas open
 
 Recommend a small source-input surface and a derived semantic palette for both light and dark modes. Candidate inputs include primary, secondary, accent, neutral, and optional status seeds, plus a limited set of contrast/chroma/neutral controls. The semantic role families include background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately 10–15 user-facing color inputs/calculation controls at most. Exact seeds, roles, formulas, and defaults remain open. Wallpaper-driven palette extraction remains V2.
 
 ## D-041 — Perceptual color processing and contrast validation
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted direction (owner approval: 2026-12-17); exact algorithms open
 
 Recommend evaluating a perceptually oriented model such as OKLab/OKLCH for palette derivation, with an explicit minimum interoperability gamut and deliberate output gamut mapping. Applicable WCAG 2.2 AA text and non-text contrast requirements must be validated for semantic pairings and relevant states, including the final composed result where transparency applies. Color must not be the sole means of conveying essential state. Exact color-space, interpolation, contrast-correction, alpha, and gamut algorithms remain open. References: W3C CSS Color Module Level 4 and WCAG 2.2.
 
 ## D-042 — Atomic resolved-generation publication
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17); Engine recovery mechanics open
 
 Recommend that provider or configuration failure never publish a partially validated visual generation. A new generation should become visible only after all required active-provider outputs and cross-domain constraints pass validation. The previous known-good generation should remain usable when composition fails. Exact rollback, notification, and recovery mechanics are deferred to Engine design.
+
+## D-043 — Corner power and radius semantics
+
+**Status:** Accepted (owner clarification: 2026-12-17)
+
+A corner is not defined by a standalone cut-depth setting. The shared size parameter is corner radius/extent. Corner power selects the form: 0 = cut/chamfered, 1 = rounded/circular, and intermediate values produce forms between those endpoints. The same radius/extent controls the cut's chamfer span or the rounded corner's radius. Power selects character; radius selects size. The padding-aware inner-corner rule is:
+
+~~~text
+innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius)
+~~~
+
+Exact interpolation and curve/smoothing mathematics remain open.
+
+## D-044 — V1 palette-generation modes: N0ir and Prism
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact derivation formulas open
+
+V1 provides two generation modes. **N0ir** uses one fully saturated accent seed, preserves it as the true accent, and derives black/chroma-black neutral and surface families from it. **Prism** uses two fully saturated source seeds and derives coordinated component colors plus restrained top-left-to-bottom-right gradients, with a chroma-black intermediate between the two seed-derived chromatic ends. The same semantic role catalogue and independent light/dark appearances apply in both modes.
+
+## D-045 — Fully saturated source seeds and mathematical palette derivation
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+All user-supplied palette seeds MUST be 100%-saturation source colors. The seeds are chromatic anchors, not final component colors. The Color Provider mathematically derives all remaining semantic colors, neutral/chroma-black values, component variations, gradients, foregrounds, and interaction states. The exact seed-picker representation and in-gamut normalization remain technical details.
+
+## D-046 — Separate chroma strength from contrast
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact control ranges open
+
+Chroma strength controls how much source chroma is mixed into chroma-black surfaces and eligible Prism gradients. Contrast controls tonal/lightness separation and readability. These controls MUST remain independent; neither may be used as a substitute for the other. Applicable accessibility contrast requirements remain mandatory.
