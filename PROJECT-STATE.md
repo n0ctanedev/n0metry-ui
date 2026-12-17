@@ -35,8 +35,8 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-052–D-054:** Corners share radius/power/smoothing by default within a selected pattern; oversized geometry is automatically constrained proportionally; zero radius gives an exact sharp 90-degree corner.
 - **D-055 / D-057:** Canonical representation is an engine-owned renderer-independent shape/path model; SVG is import/export; custom provider profiles must obey canonical laws.
 - **D-056:** The earlier Geometry notch proposal is superseded; Frame is a separate deferred design topic.
-- **D-059–D-063:** Shape-local nu coordinates, top-left origin with X-right/Y-down, broad SVG-like path commands, closed filled contours/open stroke-only paths, clockwise outer contours, counter-clockwise hole contours, and multi-contour holes.
-- **D-064–D-074:** True parallel inward offsets with corner intersection trimming, concave topology resolution, largest-valid inset constraints and hole-collapse behavior; D-043's scalar clamp retired from active Geometry; non-zero winding and arbitrary alternating contour nesting; normalized local bounds; canonical affine transforms; geometry-only SVG interchange with full elliptical-arc parameters; Geometry/Surface stroke ownership split; common reduction factors for the smallest affected shared geometry group; and atomic invalid-output rejection.
+- **D-059–D-063 / D-070 / D-075–D-082:** Shape-local nu coordinates; normalized post-transform bounds; top-left origin with X-right/Y-down; typed Move/Line/Bezier/Arc/Close path records; absolute coordinates in compiled paths; preserved affine transform groups with column-vector parent × local composition; reflections with corrected contour winding; explicit closure for filled contours; non-zero winding with arbitrary alternating contour nesting; complete elliptical-arc parameters; zero-radius arcs become lines and negative radii are invalid.
+- **D-064–D-074 / D-083–D-087:** True inward parallel offsets toward filled space (outer contours contract, hole contours expand), exact analytic offset forms where possible and adaptive approximation otherwise, absolute-plus-relative error bounds, region splitting/classification for self-intersections, preservation of disconnected components, hole-collapse rules, proportional inset constraints; D-043's scalar clamp retired from active Geometry; Geometry/Surface stroke ownership and common-factor shared geometry constraints.
 - **D-044:** N0ir (single saturated accent seed + black/chroma-black neutrals) and Prism (two saturated seeds + subtle calculated gradients and component variation) approved as V1 generation modes.
 - **D-045:** All source seeds are 100% saturation; remaining colors are mathematically derived.
 - **D-046:** Chroma strength controls chromatic tint/mix; contrast controls tonal separation. They are independent controls.
@@ -51,19 +51,21 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Superseded the Geometry notch proposal and deferred Frame as a separate concept (D-056/D-058).
 - [x] Approved shape-local nu coordinates, top-left orientation, broad SVG-like path commands, closed/open path rules, winding and holes (D-059–D-063).
 - [x] Approved true parallel inward offsets, intersection trimming, concave topology resolution, valid-inset constraints and hole-collapse behavior; retired D-043's scalar clamp from active Geometry; finalized non-zero compound fill, arbitrary nesting, local-bounds normalization, canonical affine transforms, geometry-only SVG interchange and elliptical arcs, Geometry/Surface stroke ownership, and common-factor shared-group constraints (D-067–D-074).
-- [x] Translated the padding-aware inner-corner rule to radius/extent.
+- [x] Replaced the earlier scalar padding-aware inner-corner rule with actual true-offset-derived inner geometry (D-067–D-069).
 - [x] Marked D-032–D-042 owner-reviewed and approved at the design level.
 - [x] Specified N0ir and Prism palette-generation modes.
 - [x] Specified fully saturated seeds and mathematical derivation of all remaining colors.
 - [x] Separated chroma strength from contrast.
 - [x] Synchronized token, provider, terminology, architecture, roadmap, and master-plan documents.
+- [x] Approved typed path records, absolute canonical coordinates, preserved transform hierarchy, matrix composition order, reflection/winding behavior, post-transform bounds normalization, explicit contour closure, and elliptical-arc zero/negative-radius behavior (D-075–D-082).
+- [x] Approved analytic/adaptive offset representations, dual-component approximation bounds, filled-region offset direction, region-based self-intersection resolution, disconnected component preservation, stroke cap/join ownership and styles, and SVG import diagnostics/rejection (D-083–D-092).
 
 ## Remaining design work
 
 - Complete semantic token catalogue, serialization, provenance, and deprecation/versioning details.
 - Final provider package/manifest format, Lua runtime/version, exact API schemas, and process-isolation mechanics.
 - Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping.
-- Intermediate profile/path construction for the linear corner morph, smoothing range/response, canonical typed path schema/serialization, exact parallel-offset algorithm and numeric topology tolerances, shared-group bound calculation, transform representation/composition order, stroke-width token/role mapping, and validation tolerances. Frame design remains deferred.
+- Intermediate corner-profile construction, smoothing range/response, exact offset-curve algorithms and numeric topology/approximation tolerances, maximum-inset and shared-group factor calculation, exact typed field/serialization schema, transform matrix serialization and degenerate-transform validation, SVG conversion equivalence/diagnostic schema, stroke-width roles and miter-limit values/fallback behavior, and overall validation tolerances. Frame design remains deferred.
 - Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
 - Surfaces, effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
 - Engine/bundle/cache/rollback/IPC architecture remains a later phase.
@@ -77,4 +79,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The latest Geometry batches (D-067–D-074) require a fresh PR build on docs/geometry-offset-path-contracts.
+The latest Geometry batch (D-075–D-092) requires a fresh PR build on docs/geometry-offset-path-contracts.
