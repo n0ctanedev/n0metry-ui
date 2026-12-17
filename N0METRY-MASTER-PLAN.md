@@ -289,17 +289,21 @@ Geometry is a signature part of N0metry and needs a complete, framework-independ
 
 ### 8.1 Canonical renderer-independent shape construction
 
-The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. A shape is one closed, ordered outline built from typed edges, corners, and supported path features.
+The canonical Geometry representation is an engine-owned, renderer-independent shape/path model. A shape consists of one or more ordered contours built from typed path commands and geometry features. Filled contours MUST be closed. Explicitly designated stroke-only roles MAY use open paths.
 
-The outline may combine straight edges, fixed-angle slants/chamfers, circular arcs, and custom conforming profiles. Notches are not part of the Geometry model; the separate Frame concept is deferred for future owner-led design. Geometry Providers submit data through the engine-owned contract; they MUST NOT redefine the primitive catalogue or publish renderer-specific path data.
+Every path coordinate, control point, radius, and dimensional path value MUST use shape-local N0metry Units (nu). The coordinate frame uses a top-left origin, positive X to the right, and positive Y downward. The top-left of the complete outer shape bounds MUST be normalized to \((0,0)\), with the shape translated into that local coordinate frame before canonical output validation. All contours in one compound shape share that coordinate frame.
 
-SVG MUST be supported as an import/export interchange format, but SVG path strings are not the canonical internal representation.
+The canonical command set MUST support SVG-like move-to, line-to, horizontal/vertical line-to, cubic/quadratic Bezier, smooth cubic/quadratic Bezier, elliptical arc, and close-path commands, including absolute and relative forms. Elliptical arcs MUST expose X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint.
 
-All shape-local coordinates, points, curve control points, radii, and dimensional path values use N0metry Units (nu). The origin is top-left, X increases right, and Y increases downward.
+The canonical model MUST support renderer-independent affine transforms for translation, scaling, rotation, and shear. Transform semantics belong to Geometry and MUST NOT depend on renderer-specific matrix conventions. The exact typed transform representation, matrix serialization, composition order, and validation of degenerate transforms remain open.
 
-The canonical path model MUST support the common SVG-like commands: move-to, line-to, horizontal/vertical line-to, cubic/quadratic Bezier, smooth cubic/quadratic Bezier, elliptical arc, and close-path, including absolute and relative forms. Filled shapes use closed contours; open paths are limited to explicitly defined stroke-only roles. Multiple contours and internal holes are supported; outer contours wind clockwise and holes counter-clockwise in the declared coordinate system.
+Filled compound shapes MUST use the non-zero winding fill rule. Each top-level outer contour MUST wind clockwise; contours representing holes MUST wind counter-clockwise; islands nested within holes MUST wind clockwise. Winding MUST alternate at every nesting level, and any valid nesting depth is permitted.
 
-The canonical top-left bounds normalization, non-zero fill rule, arbitrary alternating contour nesting, affine transform support, and full elliptical-arc parameters are owner-approved. The exact typed schema, command/transform serialization, SVG geometry mapping, and numeric path/contour validation tolerances remain open.
+SVG MUST be supported as a path-geometry interchange format. Import/export covers path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are not part of Geometry and MUST remain owned by their corresponding design domains. SVG path strings are not the canonical internal representation.
+
+The outline may combine straight edges, fixed-angle slants/chamfers, circular arcs, and custom conforming profiles. Notches are not part of the Geometry model; the separate Frame concept is deferred for future owner-led design. Geometry Providers submit structural values through the engine-owned contract; they MUST NOT redefine canonical primitives or publish renderer-specific path data.
+
+The exact typed schema, command and transform serialization, SVG mapping, numeric approximation/validation tolerances, and contour diagnostic representation remain open.
 
 ### 8.2 Primary shape-pattern families
 
