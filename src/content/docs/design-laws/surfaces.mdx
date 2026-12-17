@@ -1,0 +1,197 @@
+---
+title: Surfaces and Materials
+description: The renderer-independent Surface Provider draft for fills, materials, stroke paint, transparency, gradients, and composition.
+---
+
+**Status: Working draft — owner review required.** This document records the existing provider and ownership boundaries, then proposes a structure for the Surface specification. The candidate material families and all unresolved topics below are proposals or questions, not approved Surface laws. No Surface-specific owner decisions have been added to the decision register.
+
+## 1. Purpose
+
+The Surface Provider defines how prepared Geometry receives its visible fill and material treatment. It is responsible for the appearance of the filled regions and for the paint/material applied to Geometry-owned strokes.
+
+The goal is to make a skin-wide change to surface materials without requiring each application or semantic component to redraw its shape or invent local color rules.
+
+Surface is a framework-independent design domain. Its requirements apply regardless of whether a renderer uses Qt Quick, Quickshell, or another future backend.
+
+## 2. Responsibility boundaries
+
+The following boundaries are already established by the base architecture and Geometry decisions:
+
+| Domain | Owns | Must not take over |
+|---|---|---|
+| Geometry | Canonical paths, contours, holes, transforms, fill topology, stroke boundaries, cap/join construction, and stroke alignment. | Paint, color, gradients, textures, or other material appearance. |
+| Color | Source seeds, palette derivation, semantic color roles, light/dark values, and color/contrast meaning. | Per-component geometry or renderer-specific material construction. |
+| Surface | Fill/material construction and the paint/material assigned to Geometry-owned stroke shapes. | Redrawing, reshaping, offsetting, or changing canonical Geometry; redefining Color semantic roles. |
+| Effects | Shadows, glow, blur, lighting, and effect-quality definitions. | Replacing the underlying surface fill or changing Geometry. |
+| Core / renderer | Canonical contracts, validation, composition, and final platform rendering. | Allowing a renderer to redefine provider-owned semantics. |
+
+Geometry owns the stroke boundary, cap and join shape, and alignment. Surface owns the paint/material visible on that stroke. This is the established D-073 and D-088–D-090 boundary; the detailed stroke-paint binding and stroke-width token roles remain open.
+
+## 3. Working terminology
+
+The following vocabulary is proposed to make the domain precise. These definitions need owner review before they become canonical:
+
+- **Surface:** the visible filled region associated with a prepared Geometry shape.
+- **Material:** a reusable description of how a surface region is painted and how it interacts with what is behind it.
+- **Fill:** the material treatment assigned to the interior of a Geometry shape.
+- **Stroke paint:** the material treatment assigned to a stroke whose shape and alignment are constructed by Geometry.
+
+A material definition is not necessarily a single color. It may describe a solid semantic color, a spatial color field, transparency, or a backdrop-dependent treatment. The exact material object model and whether a material can contain multiple paint layers are open.
+
+## 4. Inputs and outputs — conceptual only
+
+At the design level, a Surface Provider consumes:
+
+- Prepared canonical Geometry, including compound contours and Geometry-owned stroke shapes.
+- Semantic color values or role references produced by the active Color Provider.
+- The material and surface-role choices made by the selected Surface Provider.
+- Any renderer capability information that the canonical architecture explicitly exposes for capability-aware fallback.
+
+It produces declarative surface/material values and their assignments to prepared shapes. It does not produce new component geometry, application-specific raw color overrides, or renderer-specific drawing code.
+
+This is a conceptual boundary, not an API schema. Exact fields, token identifiers, material constructors, paint records, capability records, and serialization remain unspecified.
+
+## 5. Candidate material families
+
+The existing architecture identifies the following possible material directions. Their inclusion in V1, exact meaning, and required behavior have not been approved.
+
+| Candidate | Intended meaning | Questions still open |
+|---|---|---|
+| Solid | An opaque fill derived from a semantic Color role. | Whether solid paint is the universal fallback and how it maps to surface roles. |
+| Transparent | A region that contributes no opaque fill and allows underlying content to remain visible. | Whether this is represented as no fill, zero opacity, or a distinct material. |
+| Translucent | A partially opaque fill composited with content behind it. | Opacity range, alpha model, and compositing contract. |
+| Gradient-based | A spatially varying fill derived from approved Color values. | Supported gradient forms, stop grammar, coordinate space, and Color/Surface responsibility split. |
+| Glass / frosted | A translucent surface that may incorporate a blurred view of content behind it. | Whether this belongs in V1, the exact Surface/Effects boundary, capability requirements, and fallback. |
+| Provider-defined extension | A future material family introduced by a compatible Surface Provider. | Which canonical primitives are extensible and what compatibility requirements apply. |
+
+The table is a candidate inventory, not a promise that every family ships in V1. A Provider MUST NOT rely on an unsupported material being interpreted identically by every renderer.
+
+## 6. Binding materials to Geometry
+
+Surface applies fill/material to the already prepared Geometry result.
+
+- Surface MUST NOT redraw or independently reinterpret a semantic component's outline.
+- Surface MUST preserve Geometry's compound contours, holes, winding, and fill topology.
+- Surface MUST NOT alter canonical paths, offsets, transforms, cap/join construction, or stroke alignment.
+- Open paths remain governed by Geometry's stroke-only rules; Surface supplies their paint, not a filled region.
+- A material assignment MUST remain associated with its intended prepared shape or stroke role. The exact binding granularity remains open.
+
+The canonical Geometry fill rule is non-zero winding. Surface MUST consume that prepared result rather than inventing a competing fill-rule interpretation.
+
+## 7. Relationship to Color
+
+Surface consumes the active Color Provider's semantic values. It does not become a second palette generator.
+
+- Materials SHOULD refer to canonical semantic roles rather than application-specific hard-coded colors.
+- A semantic role keeps the same meaning across N0ir, Prism, light appearance, and dark appearance.
+- Surface MUST NOT silently replace a semantic Color role with an unrelated provider-local color.
+- Color remains responsible for the meaning and derivation of colors; Surface remains responsible for how those values are used in a material.
+
+Gradient ownership needs a more exact boundary. A likely separation is for Color to provide the eligible colors or stop values while Surface defines the material's spatial mapping and fill behavior. That separation is only a proposal: the current Color and Surface drafts do not yet define a shared gradient contract.
+
+Color contrast requirements apply to the final visible result. An alpha-bearing material can change the effective foreground/background pairing after composition. A Surface implementation therefore cannot claim a contrast guarantee based only on its uncomposited source color when the actual backdrop is unknown.
+
+## 8. Material composition and layering
+
+A material may eventually need more than one visual contribution, such as a base fill, a gradient overlay, and a border treatment. The architecture has not selected whether these are:
+
+- One material record with multiple internal channels.
+- An ordered stack of independently typed paint layers.
+- A small set of fixed material slots with a canonical composition order.
+
+The V1 contract must define the order and scope of any composition it supports. It must also define whether nested surfaces create isolated compositing groups or share the surrounding composition context. Until those decisions are made, this draft does not prescribe a universal layer stack, z-order, blend mode, mask, or clipping model.
+
+Composition MUST remain deterministic for the same inputs and contract versions. Provider-specific undocumented ordering is not a compatible substitute for a canonical rule.
+
+## 9. Transparency and compositing
+
+Opacity and compositing are related but distinct:
+
+- A material or paint may carry an opacity/alpha value.
+- The final visible color depends on how that value is composited with the content behind it.
+- Group opacity, per-paint opacity, and backdrop transparency may have different effects and must not be conflated without an explicit contract.
+
+The following are still open: alpha representation, whether alpha is attached to a material or individual paint layers, the compositing color space, blend-function semantics, nested-group behavior, backdrop sampling, and the interaction between transparency and contrast validation.
+
+The Color specification already requires contrast to be evaluated against the final effective background after composition. The Surface and core composition contracts must make that result available where a pairing is known. No provider may promise a fixed contrast ratio against an indeterminate or uncontrolled backdrop.
+
+## 10. Gradients
+
+Gradient-based materials are an identified direction, and Prism already proposes restrained top-left-to-bottom-right color variation for eligible components and surfaces. The final Surface contract must distinguish:
+
+1. **Color selection:** which semantic colors or derived values are available as gradient stops.
+2. **Gradient geometry:** the gradient type, direction, bounds, transform, and coordinate basis.
+3. **Stop structure:** stop ordering, position, opacity, and interpolation behavior.
+4. **Application:** how the gradient is bound to a prepared Geometry fill or stroke paint.
+
+The owner has not selected the supported gradient families, stop schema, interpolation space, coordinate basis, or whether gradients may be nested in material layers. Surface and Color must agree on these responsibilities without duplicating color derivation or creating a provider dependency cycle.
+
+## 11. Glass, backdrop sampling, and blur
+
+Glass/frosted material is an identified candidate, but it intersects with the Effects Provider, which owns blur and effect-quality definitions.
+
+A likely responsibility split is:
+
+- Surface expresses the material intent and the need for a backdrop-dependent treatment.
+- Effects defines the blur operation and its quality/resource controls.
+- The core and renderer capability contract determine whether the requested treatment can be realized and which approved fallback is used.
+
+This split is a proposal only. The exact request/response contract, source region, sampling rules, clipping behavior, update frequency, and relationship to nested surfaces remain open.
+
+The existing architecture requires a defined fallback when transparency or background blur is unavailable. That fallback must preserve legibility and meaning. It must not silently produce unreadable content or simply drop an essential surface boundary. The exact fallback material and capability negotiation rules need owner review.
+
+## 12. States and semantic roles
+
+Surface may need to map semantic surface roles and resolved states to material variants. Examples of roles that already appear in the wider Color vocabulary include base, raised, overlay, sunken, selected, focus, and status-related surfaces.
+
+This draft does not create a new interaction-state system. The meaning and transition of hover, pressed, selected, disabled, focused, invalid, and other states must be defined by the component and interaction contracts. Color supplies state-appropriate semantic values; Surface determines how those values are presented through the chosen material model.
+
+Any important state MUST remain understandable through more than color alone, consistent with the Color and Accessibility requirements.
+
+## 13. Provider dependencies and renderer neutrality
+
+The approved provider graph establishes:
+
+- Geometry + Color → Surface.
+- Geometry + Color + Surface → Effects.
+
+Surface therefore consumes published Geometry and Color outputs and publishes values that Effects may consume. It MUST NOT depend on Effects in a way that creates a cycle. Any Surface-to-Effects request for backdrop blur must be expressed through a future engine-owned contract that preserves the acyclic dependency graph.
+
+The design law defines required results, not Qt, QML, Quickshell, SVG renderer, or GPU instructions. Renderer capability differences must be handled through a canonical capability/fallback contract rather than renderer-local reinterpretation of material semantics.
+
+## 14. Draft conformance requirements
+
+A conforming Surface Provider is expected to:
+
+- Apply paint/material to prepared Geometry without changing its canonical shape.
+- Preserve compound-fill and stroke-ownership semantics.
+- Consume Color semantic roles without redefining their meanings.
+- Declare any material dependencies and supported capabilities through future engine-owned contracts.
+- Define deterministic material results for equivalent inputs and versions.
+- Provide a legible, semantically appropriate fallback for unavailable transparency or backdrop effects.
+- Avoid claiming contrast guarantees for unknown final backdrops.
+- Publish validated declarative output rather than renderer-specific drawing code or executable provider closures.
+
+These are draft conformance directions derived from the existing architecture. Exact validation rules, fallback mappings, schemas, and numeric limits remain open.
+
+## 15. Owner review: decisions needed
+
+The following questions block a finalized Surface law. They are intentionally left open rather than inferred:
+
+1. **Surface vs. material model:** Are the working definitions above correct? Is one material assigned to a shape, or may a material be a stack of independently composited paint layers?
+2. **V1 material families:** Which of solid, transparent, translucent, gradient, and glass/frosted are required in V1? Should glass/frosted be deferred until the Effects and capability contracts are ready?
+3. **Composition order:** Should V1 use a small fixed set of slots (for example fill, overlay, border), an ordered material stack, or a single material value? What is the canonical ordering?
+4. **Opacity model:** Should opacity be per material, per paint contribution, per surface group, or some combination? Which distinction is necessary in V1?
+5. **Compositing:** Which alpha/compositing semantics and blend modes are required? Should V1 standardize a single source-over baseline and defer other blend modes?
+6. **Gradient contract:** Which gradient forms are needed in V1? Should Color own stop colors while Surface owns gradient geometry and placement? Which coordinate basis should gradients use?
+7. **Glass and blur:** Should Surface declare backdrop-material intent while Effects owns blur execution? What capability and fallback behavior is required when blur or transparency is unavailable?
+8. **Stroke paint:** Should a stroke use the same material model as a fill, or a restricted paint subset? How should the Surface Provider bind paint to Geometry's stroke roles?
+9. **State variants:** Should Surface define material variants for semantic states, or should it expose only semantic surface roles and let component/interaction laws select among them?
+
+## 16. Related specifications
+
+- [Geometry](/design-laws/geometry/) — canonical paths, compound fills, and Geometry-owned stroke construction.
+- [Color System](/design-laws/color/) — semantic colors, palette derivation, alpha-aware contrast requirements, and light/dark appearance.
+- [Design Principles](/design-laws/principles/) — system-wide visual and behavioral principles.
+- [Layers, Providers and Scripting](/foundations/layers-and-scripting/) — provider ownership and declarative output boundaries.
+- [Architecture overview](/foundations/architecture/) — provider dependency direction and renderer responsibilities.
