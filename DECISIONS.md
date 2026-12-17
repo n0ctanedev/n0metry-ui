@@ -313,7 +313,7 @@ Provider or configuration failure MUST never publish a partially validated visua
 
 **Status:** Accepted (owner clarification: 2026-12-17)
 
-A corner is not defined by a standalone corner radii/extents setting. Corner radius/extent is the shared size parameter. Corner power selects the form: 0 = cut/chamfered, 1 = rounded/circular, and intermediate values produce forms between those endpoints. The same radius/extent controls the cut's chamfer span or the rounded corner's radius. Power selects character; radius selects size. The padding-aware inner-corner rule is:
+A corner uses one shared corner radius/extent size parameter. Corner power selects the form: 0 = cut/chamfered, 1 = rounded/circular, and intermediate values produce forms between those endpoints. The same radius/extent controls the cut's chamfer span or the rounded corner's radius. Power selects character; radius selects size. The padding-aware inner-corner rule is:
 
 ~~~text
 innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius)
