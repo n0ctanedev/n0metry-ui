@@ -46,7 +46,7 @@ The renderer owns execution of the canonical material equations. A provider publ
 
 A material assignment can be represented conceptually as:
 
-\`\`\`text
+```text
 SurfaceBinding
   geometryRef
   target: fill | stroke
@@ -56,7 +56,7 @@ SurfaceBinding
     linearGradient(stops, start, end)
   opacity
   fallbackColorRole
-\`\`\`
+```
 
 This is a vocabulary sketch, not the final field schema. The exact typed records, references, serialization, and schema versioning remain open.
 
@@ -273,7 +273,7 @@ V1 does not require multiply, screen, overlay, color-dodge, destination-out, or 
 
 The following is GLSL-like pseudocode to make the contract executable in principle. It is not a promised shader language, renderer ABI, provider API, or final field schema.
 
-\`\`\`glsl
+```glsl
 // Input position is supplied in the Geometry-owned shape-local frame.
 // Coverage is supplied by the Geometry/rasterization boundary.
 vec4 evaluateSurfaceFragment(
@@ -300,7 +300,7 @@ vec4 evaluateSurfaceFragment(
     // Premultiplied linear-light output.
     return vec4(sample.linearRGB * sourceAlpha, sourceAlpha);
 }
-\`\`\`
+```
 
 The fragment output above is intended for a premultiplied source-over blend stage. It is not already composited with the destination. If the implementation performs destination composition manually in the shader, it MUST use the explicit source-over equations in Section 9 instead of enabling a second blend stage.
 
