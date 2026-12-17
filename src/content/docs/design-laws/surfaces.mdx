@@ -24,15 +24,11 @@ Glass/frosted material, backdrop capture, blur, arbitrary blend modes, textures,
 
 Surface consumes prepared Geometry and resolved Color output:
 
-\[
-\text{Geometry} + \text{Color} \longrightarrow \text{Surface}
-\]
+**Geometry + Color → Surface**
 
 Effects may consume the resolved result of all three:
 
-\[
-\text{Geometry} + \text{Color} + \text{Surface} \longrightarrow \text{Effects}
-\]
+**Geometry + Color + Surface → Effects**
 
 Geometry remains authoritative for path topology, compound contours, transforms, stroke boundaries, caps, joins, and alignment. Surface MUST NOT redraw, offset, reshape, flatten, or reinterpret those paths. Geometry supplies the coverage domain on which Surface operates.
 
@@ -161,7 +157,7 @@ For the interval \(s_i\leq t_c\leq s_{i+1}\), interpolation parameter is:
 \lambda=\frac{t_c-s_i}{s_{i+1}-s_i}
 \]
 
-The gradient's color interpolation space MUST be explicit and versioned. The recommended baseline is linear-light RGB for predictable renderer parity; a perceptually uniform space such as OKLab may be preferable for some visual gradients, but that choice MUST be reconciled with the Color contract rather than implemented independently by each renderer.
+The gradient's color interpolation space MUST be explicit and versioned. The recommended baseline is linear-light RGB for predictable renderer parity; a perceptually uniform space such as OKLab may be preferable for some visual gradients, but that choice MUST be reconciled with the Color contract rather than implemented independently by each renderer. After interpolation, the unassociated sample is converted to the compositor's linear-light working RGB before opacity and source-over compositing are evaluated.
 
 For a chosen interpolation space, interpolate alpha-premultiplied stop components:
 
@@ -174,20 +170,18 @@ P(t)=(1-\lambda)(\alpha_i C_i)+\lambda(\alpha_{i+1}C_{i+1})
 \]
 
 \[
-C(t)=
-\begin{cases}
-P(t)/\alpha(t), & \alpha(t)>0\\
-0, & \alpha(t)=0
-\end{cases}
+C(t)=P(t)/\alpha(t)
 \]
 
-Premultiplication prevents hidden RGB values in fully transparent stops from producing colored fringes during interpolation. Interpolation space, hue handling if a perceptual space is selected, and the canonical handling of coincident stops remain open Color/Surface conformance details.
+This unpremultiplication is performed only when the interpolated alpha is greater than zero. When alpha is zero, the canonical sampled RGB value is the zero vector. If the interpolation space is not the compositor's linear-light RGB space, unpremultiply in the interpolation space first, then convert the resulting color into the compositor's linear-light RGB space. Premultiplication prevents hidden RGB values in fully transparent stops from producing colored fringes during interpolation. Interpolation space, hue handling if a perceptual space is selected, and the canonical handling of coincident stops remain open Color/Surface conformance details.
 
 For the approved Prism direction, the existing top-left-to-bottom-right gradient can be represented by:
 
 \[
 p_0=(0,0), \qquad p_1=(1,1)
 \]
+
+For example, at `(q=(0.25,0.75))`, this diagonal has `t=0.5`. The sample is therefore taken halfway between the two endpoint projections, before stop lookup and color interpolation.
 
 The Surface Provider supplies the field geometry; Color supplies the resolved stop colors. Prism's exact stop placement and chroma progression remain governed by the Color specification.
 
@@ -198,21 +192,13 @@ Shader arithmetic MUST NOT treat gamma-encoded sRGB channel values as though the
 For an sRGB-encoded channel \(C_s\in[0,1]\), decode to linear light using:
 
 \[
-C_l=
-\begin{cases}
-C_s/12.92, & C_s\leq0.04045\\
-((C_s+0.055)/1.055)^{2.4}, & C_s>0.04045
-\end{cases}
+C_l=C_s/12.92
 \]
 
 Encode a linear-light channel \(C_l\) back to sRGB using:
 
 \[
-C_s=
-\begin{cases}
-12.92C_l, & C_l\leq0.0031308\\
-1.055C_l^{1/2.4}-0.055, & C_l>0.0031308
-\end{cases}
+C_s=12.92C_l
 \]
 
 The transfer function applies to RGB channels, not alpha. If a renderer uses a wider output gamut, it MUST convert through the declared color-space transform into its linear working representation and encode for the target only at output. V1's minimum interoperability baseline is sRGB, but the canonical working-space and wide-gamut contract are still part of the Color workstream.
@@ -232,7 +218,7 @@ All three values MUST be finite and in the closed interval \([0,1]\). Invalid va
 The sampled paint color \(C_p\) is kept unassociated while the paint field is evaluated. Immediately before compositing, convert it to premultiplied form:
 
 \[
-P_s=a_sC_p
+P_s=a_sC_p^lin
 \]
 
 This makes the source contribution zero when any of the following is zero: geometry coverage, material opacity, or paint alpha. It does not make those three meanings interchangeable.
@@ -256,11 +242,7 @@ a_o=a_s+a_b(1-a_s)
 If an unassociated output color is required:
 
 \[
-C_o=
-\begin{cases}
-P_o/a_o, & a_o>0\\
-0, & a_o=0
-\end{cases}
+C_o=P_o/a_o
 \]
 
 A renderer using fixed-function blending MUST configure the equivalent premultiplied source-over factors: source factor ONE and destination factor ONE_MINUS_SOURCE_ALPHA for both color and alpha. A renderer implementing composition in a shader MUST use the equations above. The two approaches MUST NOT both apply source-over, or the source will be composited twice.
@@ -353,7 +335,7 @@ A candidate Surface output MUST be rejected before publication when:
 
 - A referenced Geometry object, Color role, or material dependency does not resolve.
 - Opacity or stop alpha is non-finite or outside \([0,1]\).
-- A gradient has fewer than two stops, non-finite stop positions, out-of-range positions, invalid ordering, or coincident endpoints.
+- A gradient has fewer than two stops, non-finite stop positions, out-of-range positions, non-increasing stop order, or coincident endpoints.
 - The gradient interpolation-space or paint kind is unsupported by the declared contract version.
 - Required fallback metadata is absent for a capability-dependent treatment that cannot be guaranteed.
 - The provider attempts to include executable shader code or renderer-specific instructions in the canonical material output.
@@ -367,6 +349,8 @@ The final canonical stop ordering, duplicate-stop rules, gradient parameter epsi
 The implementation test suite SHOULD verify the equations rather than compare a handful of hand-picked screenshots alone.
 
 For source-over, tests MUST include zero source alpha, full source alpha, half source alpha over both opaque and translucent destinations, and repeated composition of three ordered layers. The shader path and CPU reference path MUST agree within a declared tolerance.
+
+A numeric reference case SHOULD be included in renderer conformance tests. With `c_g=0.75`, `o_m=0.4`, and `a_p=1`, the effective source alpha is `a_s=0.3`. For a linear-light source color `C_p^lin=(0.8,0.2,0.1)`, the premultiplied source is `P_s=(0.24,0.06,0.03)`. Over an opaque backdrop `P_b=(0.05,0.06,0.08)`, source-over produces `P_o=(0.275,0.102,0.086)` and `a_o=1`. This fixture catches incorrect alpha multiplication and straight-alpha blend factors.
 
 For coverage, a fully covered interior sample MUST behave as \(c_g=1\), an uncovered sample as \(c_g=0\), and an antialiased edge as a fractional contribution. Coverage MUST be applied exactly once.
 
