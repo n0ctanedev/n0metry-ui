@@ -622,3 +622,8 @@ Geometry-only SVG import MUST ignore paint, material, and styling attributes. Th
 **Status:** Accepted (owner approval: 2026-12-17); equivalence criteria and diagnostic schema open
 
 An unsupported SVG geometry element or command MAY be converted only when equivalence to the canonical Geometry model is reliable. Otherwise, the import MUST be rejected with a clear diagnostic. Unsupported geometry MUST NOT be silently skipped or approximated without an approved equivalence-preserving conversion, and a partial import MUST NOT be published.
+## D-093 — V1 Surface material scope
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+The V1 Surface system MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. These are the required V1 paint/material capabilities. Glass/frosted materials are deferred and MUST NOT be treated as a V1 requirement. This decision approves the scope only; it does not approve a particular material record schema, gradient subtype, interpolation color space, opacity ownership, compositing operator, paint-layer composition model, shader implementation, capability record, or numeric precision/tolerance.
