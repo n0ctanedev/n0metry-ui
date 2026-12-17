@@ -167,7 +167,7 @@ The base spacing table and numeric suffix convention are owner-approved. Semanti
 
 Geometry consumes dimensions and spacing; it does not define an independent global spacing system.
 
-Padding, inner insets, corner radii/extents, corner radii, outline thicknesses, and related measurements MUST use the same canonical dimensional basis. A geometry provider MAY define how those values are converted into vector operations, but it MUST preserve their declared dimensional meaning.
+Padding, inner insets, corner radii/extents, outline thicknesses, and related measurements MUST use the same canonical dimensional basis. A geometry provider MAY define how those values are converted into vector operations, but it MUST preserve their declared dimensional meaning.
 
 The padding-aware inner-corner-radius relationship recorded in the Geometry draft is:
 
@@ -306,7 +306,7 @@ The canonical specification will define outcomes in its shared dimensional model
 
 ### 8.2 Global UI scale
 
-The project direction includes a system-wide UI scale preference.
+The system includes a global UI scale preference.
 
 A global UI scale MUST apply consistently across compatible N0metry applications. It MUST NOT become an application-specific appearance override.
 
@@ -317,7 +317,7 @@ A global UI scale MUST apply consistently across compatible N0metry applications
 - Approved increment: 5 percentage points.
 - The control applies globally to compatible N0metry applications.
 
-The recommended model is a single multiplier applied to N0metry-authored dimensional values and baseline typography metrics. It is not a density mode and MUST NOT be independently re-applied by individual providers or renderers. The 75%–200% range, 100% default, and 5-point increment are owner-approved.
+The approved model is a single multiplier applied to N0metry-authored dimensional values and baseline typography metrics. It is not a density mode and MUST NOT be independently re-applied by individual providers or renderers. The 75%–200% range, 100% default, and 5-point increment are owner-approved.
 
 ### 8.3 Text scale
 
@@ -330,7 +330,7 @@ Ordinary font-family and role-size customization remains a typography preference
 **Owner-approved text-scale control (D-034):**
 
 - Default: 100%.
-- Candidate range: 100%–200%.
+- Approved range: 100%–200%.
 - Approved increment: 5 percentage points.
 - Text scale enlarges text metrics; it does not shrink text below the user's selected base typography size.
 

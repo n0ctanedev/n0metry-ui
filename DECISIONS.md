@@ -238,7 +238,7 @@ Rationale references:
 
 The owner approved a primary spacing increment of 4 `nu` with a 2 `nu` half-step. The approved shared spacing values are 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, and 128 `nu`. Numeric token suffixes represent their nominal `nu` value (for example, `space-16`), while semantic aliases map component roles to those base values.
 
-A 1-`nu` or fractional correction remains permitted for optical alignment or a measured geometric requirement but is not a second general-purpose spacing grid. This recommendation applies to ordinary layout spacing, not every geometry, stroke, icon, or effect dimension.
+A 1-`nu` or fractional correction remains permitted for optical alignment or a measured geometric requirement but is not a second general-purpose spacing grid. This approved spacing scale applies to ordinary layout spacing, not every geometry, stroke, icon, or effect dimension.
 
 ## D-033 — Role-scoped density mapping
 
@@ -271,43 +271,43 @@ Responsive transitions should follow content-fit and component constraints rathe
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend one specification-owned, typed token vocabulary across all N0metry-compatible applications. The proposed model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values. Token contracts own stable identifiers, meanings, types, units, constraints, provenance, and derivation/deprecation rules. Providers supply values only through their category contracts; they do not mint or redefine canonical meanings. Alias and derived-token references must be acyclic. Exact identifier grammar, catalogue, serialization, and metadata remain open.
+The owner approved one specification-owned, typed token vocabulary across all N0metry-compatible applications. The model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values. Token contracts own stable identifiers, meanings, types, units, constraints, provenance, and derivation/deprecation rules. Providers supply values only through their category contracts; they do not mint or redefine canonical meanings. Alias and derived-token references must be acyclic. Exact identifier grammar, catalogue, serialization, and metadata remain open.
 
 ## D-037 — Token naming and resolution model
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend stable, semantic, domain-namespaced token identifiers, with explicit types and units. A conceptual identifier form is n0.<domain>.<family>.<role>[.<state>]; numeric scale entries may retain concise forms such as space-16. The proposed resolution chain is layer defaults → system configuration → user configuration, followed by typed validation, alias/derived-value resolution, domain-owned transforms, cross-token/accessibility validation, and publication of one immutable resolved generation. The exact spelling, serialization, and provenance fields remain open.
+The owner approved stable, semantic, domain-namespaced token identifiers, with explicit types and units. The identifier form is n0.<domain>.<family>.<role>[.<state>]; numeric scale entries may retain concise forms such as space-16. The approved resolution chain is layer defaults → system configuration → user configuration, followed by typed validation, alias/derived-value resolution, domain-owned transforms, cross-token/accessibility validation, and publication of one immutable resolved generation. The exact spelling, serialization, and provenance fields remain open.
 
 ## D-038 — Provider package and Lua source boundary
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact schema/runtime open
 
-Recommend treating a provider as an inspectable package that may contain a manifest, multiple Lua source modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; provider source is build-time description executed only within the central compilation boundary. Provider output is typed, declarative, category-scoped data; renderers never execute Lua. Exact package anatomy and schemas remain open.
+The owner approved treating a provider as an inspectable package that may contain a manifest, multiple Lua source modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; provider source is build-time description executed only within the central compilation boundary. Provider output is typed, declarative, category-scoped data; renderers never execute Lua. Exact package anatomy and schemas remain open.
 
 ## D-039 — Explicit acyclic provider dependencies
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend that every cross-category dependency be declared, versioned, and consumed only through the upstream provider's published engine-owned output contract. Providers must not import another provider's private source or hidden state. The composition graph must be acyclic. An initial dependency hypothesis is Tokens → provider categories; Geometry + Color → Surface; Geometry + Color + Surface → Effects. The final graph requires review and real-use-case validation.
+The owner approved that every cross-category dependency be declared, versioned, and consumed only through the upstream provider's published engine-owned output contract. Providers must not import another provider's private source or hidden state. The composition graph MUST be acyclic. The approved initial dependency direction is Tokens → provider categories; Geometry + Color → Surface; Geometry + Color + Surface → Effects. Additional edges require explicit versioned declarations and review.
 
 ## D-040 — V1 semantic color derivation model
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact formulas open
 
-Recommend a small source-input surface and a derived semantic palette for both light and dark modes. Candidate inputs include primary, secondary, accent, neutral, and optional status seeds, plus a limited set of contrast/chroma/neutral controls. The semantic role families include background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately 10–15 user-facing color inputs/calculation controls at most. Exact seeds, roles, formulas, and defaults remain open. Wallpaper-driven palette extraction remains V2.
+The owner approved a small source-input surface and derived semantic palettes for both light and dark modes. The V1 generation modes are N0ir (one saturated accent seed) and Prism (two saturated seeds), with chroma-black neutral/surface families and deterministic component variation/gradients. The semantic role families include background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately 10–15 user-facing color inputs/calculation controls at most. Exact seeds, roles, formulas, and defaults remain open. Wallpaper-driven palette extraction remains V2.
 
 ## D-041 — Perceptual color processing and contrast validation
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact algorithms open
 
-Recommend evaluating a perceptually oriented model such as OKLab/OKLCH for palette derivation, with an explicit minimum interoperability gamut and deliberate output gamut mapping. Applicable WCAG 2.2 AA text and non-text contrast requirements must be validated for semantic pairings and relevant states, including the final composed result where transparency applies. Color must not be the sole means of conveying essential state. Exact color-space, interpolation, contrast-correction, alpha, and gamut algorithms remain open. References: W3C CSS Color Module Level 4 and WCAG 2.2.
+The owner approved a perceptually oriented color-processing direction such as OKLab/OKLCH for palette derivation, an sRGB minimum interoperability baseline, and deliberate output gamut mapping. Applicable WCAG 2.2 AA text and non-text contrast requirements must be validated for semantic pairings and relevant states, including the final composed result where transparency applies. Color must not be the sole means of conveying essential state. Exact color-space, interpolation, contrast-correction, alpha, and gamut algorithms remain open. References: W3C CSS Color Module Level 4 and WCAG 2.2.
 
 ## D-042 — Atomic resolved-generation publication
 
 **Status:** Accepted (owner approval: 2026-12-17); Engine recovery mechanics open
 
-Recommend that provider or configuration failure never publish a partially validated visual generation. A new generation should become visible only after all required active-provider outputs and cross-domain constraints pass validation. The previous known-good generation should remain usable when composition fails. Exact rollback, notification, and recovery mechanics are deferred to Engine design.
+Provider or configuration failure MUST never publish a partially validated visual generation. A new generation becomes visible only after all required active-provider outputs and cross-domain constraints pass validation. The previous known-good generation MUST remain usable when composition fails. Exact rollback, notification, and recovery mechanics are deferred to Engine design.
 
 ## D-043 — Corner power and radius semantics
 

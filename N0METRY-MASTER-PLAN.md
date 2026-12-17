@@ -477,7 +477,7 @@ The owner approved two mathematically derived palette-generation modes on 2026-1
 
 **N0ir** uses one fully saturated accent seed. The accent remains the true, full-strength color. Its dark neutral/surface family is derived from black and near-black chroma-black values: near-black tones carrying a controllable chromatic tint from that accent. The same semantic roles receive independently derived light-appearance counterparts.
 
-**Prism** uses two fully saturated source seeds. The Color Provider mathematically derives coordinated component colors from both seeds and generates mild top-left-to-bottom-right gradients for eligible surfaces/components. The shared gradient relationship transitions from the first seed's chromatic tint through a chroma-black intermediate toward the second seed's chromatic tint. Component variations are stable and derived from semantic/component roles, not random or per-app hand-picked colors.
+**Prism** uses two fully saturated source seeds and retains the same black/chroma-black neutral and surface foundation as N0ir. The Color Provider mathematically derives coordinated component colors from both seeds and generates mild top-left-to-bottom-right gradients for eligible surfaces/components. The shared gradient relationship transitions from the first seed's chromatic tint through a chroma-black intermediate toward the second seed's chromatic tint. Component variations are stable and derived from semantic/component roles, not random or per-app hand-picked colors.
 
 All source seeds are 100% saturation. They are chromatic anchors, not final component colors. Every remaining semantic color, neutral, gradient, foreground, and interaction state is derived mathematically.
 

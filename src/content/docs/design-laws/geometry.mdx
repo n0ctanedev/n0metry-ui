@@ -83,7 +83,7 @@ A corner is defined independently from its neighboring edge styling. Its configu
 | Property | Meaning |
 |---|---|
 | Power | A normalized value from 0 to 1 controlling the corner's geometric character. |
-| Radius | The scale of the corner transition. |
+| Radius/extent | The size of the corner treatment. |
 | Smoothing | The amount or character of radial smoothing at transitions. |
 
 ### 5.1 Corner power
@@ -112,7 +112,7 @@ The exposed smoothing parameter is provider-defined within the Geometry contract
 
 ## 6. Corner radius/extent and inner spacing
 
-The corner radius/extent is the shared size parameter for a corner treatment. It is not a separate corner radius/extent setting: the same input controls the size of a chamfer when corner power is 0, a rounded corner when power is 1, and the intermediate forms between them.
+The corner radius/extent is the single shared size parameter for a corner treatment. It controls the size of a chamfer when corner power is 0, a rounded corner when power is 1, and the intermediate forms between them.
 
 The inner corner must respect component padding so the shape does not consume the usable content region.
 
@@ -153,7 +153,7 @@ The exact geometric interpretation of padding offsets—normal to an edge, along
 
 ## 7. Uniformity across components
 
-N0metry uses the same canonical geometry vocabulary and cut-construction rules across components. A component may select an appropriate approved shape pattern, but it MUST NOT invent a separate corner algorithm.
+N0metry uses the same canonical geometry vocabulary and corner-construction rules across components. A component may select an appropriate approved shape pattern, but it MUST NOT invent a separate corner algorithm.
 
 | Component role | Intended geometry pattern |
 |---|---|
