@@ -488,6 +488,15 @@ A more advanced color engine inspired by wallpaper extraction tools such as Matu
 
 Wallpaper-color extraction and advanced dynamic wallpaper palette generation are explicitly deferred. Do not implement them in V1 or allow them to block the first color provider.
 
+### 10.2.1 Interactive Color Visualizer
+
+The documentation site includes an interactive Color Visualizer at `/design-laws/color-visualizer/`, implemented by `src/components/ColorVisualizer.astro` and linked from the Color System law.
+
+It provides N0ir/Prism mode selection, light/dark appearance, one or two fully saturated seed inputs, chroma-strength and contrast controls, a live file-explorer UI preview, semantic token inspection, OKLCH readouts, contrast ratios, clipboard copying, and prototype JSON export.
+
+**This is a documentation-side preview tool, not the Color Provider or a canonical color algorithm.** Its current prototype uses HSL saturation normalization, OKLab/OKLCH conversion, preview-only neutral/chroma/tone curves, and iterative contrast adjustment. These choices are deliberately disclosed in the UI and exported metadata. They do not resolve the open canonical internal color-space/version, seed normalization, N0ir/Prism formulas, role catalogue, contrast correction, gamut mapping, or token schema. Do not copy its numeric curves into normative design laws without owner review.
+
+
 ### 10.3 Existing N0ctane brand palette
 
 The documentation project's N0ctane theme is the approved current source for N0metry brand colors. Use the actual values from the N0ctane theme in n0ct.config.mjs; do not invent a competing identity palette.
@@ -1890,6 +1899,7 @@ Current human-facing drafts include:
 - src/content/docs/foundations/terminology.mdx.
 - src/content/docs/design-laws/design-tokens.mdx.
 - src/content/docs/design-laws/color.mdx.
+- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro (interactive, provisional palette/token visualizer).
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
 - src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
 - src/content/docs/design-laws/geometry.mdx.
@@ -1940,7 +1950,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue PR #8 on `docs/surface-system-draft` when the owner asks to continue Surface; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The owner has approved D-032 through D-093. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). The lower-level shader/compositing/gradient contract is still under review. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. The current Surface draft is on PR #8. D-093 approves its V1 family scope, but the technical details remain under review: coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records. Do not silently freeze those details as canonical. Do not silently settle these topics.
+7. The owner has approved D-032 through D-093. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). The lower-level shader/compositing/gradient contract is still under review. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. The current Surface technical draft and interactive Color Visualizer are on PR #8. The visualizer is a documentation-side prototype only and does not approve the Color formulas. D-093 approves its V1 family scope, but the technical details remain under review: coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records. Do not silently freeze those details as canonical. Do not silently settle these topics.
 8. Complete the remaining token catalogue, provider contracts, and N0ir/Prism formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 
