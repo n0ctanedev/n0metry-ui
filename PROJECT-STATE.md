@@ -85,4 +85,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-GitHub Actions run [#84](https://github.com/n0ctanedev/n0metry-ui/actions/runs/50126498468) passed on the final rendered Surface specification head `722540f2927d0bf71cbc769209ae17339ef90825`: the Astro documentation build and Pages artifact upload succeeded, and the deploy job was skipped as expected for a pull-request event. The MDX-safe mathematical notation is included in this successful build. No production deployment occurred. Recheck CI on any later content-changing PR head before merge.
+GitHub Actions run [#89](https://github.com/n0ctanedev/n0metry-ui/actions/runs/50131950151) passed on the interactive Color Visualizer revision `a8b9674afb07305451f2bfbf37e47deb82e8e762`: Astro generated the documentation site and the Pages artifact uploaded successfully; the deploy job was skipped for the pull-request event. The subsequent Project State-only handover update does not change rendered site inputs. Recheck the latest run before merge.
