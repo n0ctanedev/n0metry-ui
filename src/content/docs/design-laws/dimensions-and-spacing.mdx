@@ -3,7 +3,7 @@ title: Dimensions and Spacing
 description: The shared dimensional, spacing, density, and scaling foundations for N0metry interfaces.
 ---
 
-**Status: Expanded draft for owner review.** The owner approved the canonical N0metry Unit (`nu`) on 2026-12-16 (D-031). This revision adds a proposed spacing grid, token families, density mapping, scaling ranges and composition, constrained-layout behavior, and precision guidance. Those proposals remain review items; approval of `nu` does not approve the complete domain. This is a framework-independent design specification; it does not prescribe Qt, QML, CSS, or physical-pixel implementation details.
+**Status: Owner-approved dimensional baseline (D-031–D-035, 2026-12-17).** The N0metry Unit, 4-`nu`/2-`nu` spacing scale, density factors, separate UI/text scaling ranges and composition, and constrained-layout priority are approved. Exact component minima, accessibility dimensions, semantic role assignments, responsive thresholds, precision tolerances, and renderer details remain open. This is a framework-independent design specification; it does not prescribe Qt, QML, CSS, or physical-pixel implementation details.
 
 ## 1. Purpose and scope
 
@@ -96,7 +96,7 @@ The canonical token vocabulary SHOULD be organized by dimensional responsibility
 | Spacing | Distances between or inside elements | Gaps, padding, insets, separation |
 | Component size | Preferred and intrinsic control dimensions | Control height, icon-button size, row height |
 | Layout constraints | Bounds and preferred extents | Minimum/maximum panel width, dialog width, content measure |
-| Geometry | Shape measurements | Cut depth, corner radius, notch size, edge offset |
+| Geometry | Shape measurements | corner radii/extents, corner radius, notch size, edge offset |
 | Stroke | Thin visual dimensions | Border, divider, outline, focus-ring thickness |
 | Iconography | Icon geometry | Icon box size, optical offset, stroke width |
 | Interaction | Usable interaction dimensions | Target bounds, target separation, focus indicator extents |
@@ -134,7 +134,7 @@ The final specification may refine or combine these roles where their behavior i
 
 Repeated spacing values SHOULD come from one coherent shared scale.
 
-**Recommended model for owner review:** use a 4-`nu` primary rhythm with a 2-`nu` half-step. The proposed base spacing values are:
+**Owner-approved model (D-032):** use a 4-`nu` primary rhythm with a 2-`nu` half-step. The approved base spacing values are:
 
 | Token suggestion | Value |
 |---|---:|
@@ -161,25 +161,25 @@ The 4-`nu` rhythm is intended for common structural spacing. The 2-`nu` half-ste
 
 This proposal deliberately uses a fixed increment with a limited half-step instead of a geometric progression. It provides predictable proportional relationships, easy mental arithmetic, and sufficient range for desktop UI layouts while retaining fine adjustments where needed.
 
-The base spacing table, token suffix convention, and semantic role-to-token assignments remain proposed until owner review. A provider or component MUST NOT independently invent a competing global spacing scale.
+The base spacing table and numeric suffix convention are owner-approved. Semantic aliases may be refined as the canonical token catalogue is completed. A provider or component MUST NOT independently invent a competing global spacing scale.
 
 ### 5.3 Relationship to geometry
 
 Geometry consumes dimensions and spacing; it does not define an independent global spacing system.
 
-Padding, inner insets, cut depths, corner radii, outline thicknesses, and related measurements MUST use the same canonical dimensional basis. A geometry provider MAY define how those values are converted into vector operations, but it MUST preserve their declared dimensional meaning.
+Padding, inner insets, corner radii/extents, corner radii, outline thicknesses, and related measurements MUST use the same canonical dimensional basis. A geometry provider MAY define how those values are converted into vector operations, but it MUST preserve their declared dimensional meaning.
 
-The padding-aware inner-cut relationship already recorded in the Geometry draft remains:
-
-$$
-C_p = C_o - P
-$$
+The padding-aware inner-corner-radius relationship recorded in the Geometry draft is:
 
 $$
-C_i = \operatorname{clamp}\left(C_p,\frac{C_o}{2},C_o\right)
+R_p = R_o - P
 $$
 
-where $C_o$ is the outer cut, $P$ is the relevant inset/padding, and $C_i$ is the resolved inner cut. The Dimensions and Spacing system supplies the consistent measurement basis for these inputs; this document does not alter the geometry formula.
+$$
+R_i = \operatorname{clamp}\left(R_p,\frac{R_o}{2},R_o\right)
+$$
+
+where $R_o$ is the outer corner radius/extent, $P$ is the relevant inset/padding, and $R_i$ is the resolved inner corner radius/extent. The same size parameter applies to cut and rounded corner forms; corner power selects the form.
 
 ## 6. Density
 
@@ -191,7 +191,7 @@ Users SHOULD be able to choose a global interface density. The currently discuss
 - **Comfortable**
 - **Spacious**
 
-These labels are the agreed direction for density choices, but the final mode set and each mode's exact values are not yet frozen.
+The owner approved these three global density modes and their factors in D-033.
 
 Density MUST be a global N0metry preference. Compatible applications MUST NOT silently substitute their own application-specific density scale.
 
@@ -199,15 +199,15 @@ Density MUST be a global N0metry preference. Compatible applications MUST NOT si
 
 A density mode is a centrally defined mapping to dimensional values or scale factors. It is not a separate skin, a component-style provider, or an independent renderer configuration.
 
-**Recommended mapping for owner review:**
+**Owner-approved mapping (D-033):**
 
-| Mode | Proposed multiplier | Intended feel |
+| Mode | Approved multiplier | Intended feel |
 |---|---:|---|
 | Compact | 0.875 | Tighter gaps, insets, and preferred control extents |
 | Comfortable | 1.000 | Baseline spacing and preferred control extents |
 | Spacious | 1.125 | More breathing room around content and controls |
 
-Comfortable is the proposed default. The factors are applied only to dimensions explicitly classified as density-adjustable; density is not a blanket multiplier for every value in the system.
+Comfortable is the approved default. The factors are applied only to dimensions explicitly classified as density-adjustable; density is not a blanket multiplier for every value in the system.
 
 **Density-adjustable roles SHOULD include:**
 
@@ -221,11 +221,11 @@ Comfortable is the proposed default. The factors are applied only to dimensions 
 - Font size, line height, or other typography metrics.
 - Minimum accessible interaction-target dimensions or required target separation.
 - Focus-indicator minimum dimensions or visibility.
-- Stroke widths, corner radii, cut depths, icon glyph proportions, or effect quality merely because the user changed density.
+- Stroke widths, corner radii, corner radii/extents, icon glyph proportions, or effect quality merely because the user changed density.
 
 Those excluded dimensions continue to use their own semantic rules and global UI scaling. A component's preferred size may change with density, but its hard minimums MUST still be honored.
 
-Density MUST NOT silently reduce text legibility, hide content, or invalidate minimum interaction requirements. A density choice may reorganize or constrain layouts, but must preserve the content and interaction needed to use the interface. The proposed multiplier values and the exact set of density-adjustable roles remain open for owner review.
+Density MUST NOT silently reduce text legibility, hide content, or invalidate minimum interaction requirements. A density choice may reorganize or constrain layouts, but must preserve the content and interaction needed to use the interface. The approved factors are fixed by D-033; the final semantic token catalogue will identify any additional density-adjustable roles without expanding density to excluded dimensions.
 
 ### 6.3 Consistency
 
@@ -248,7 +248,7 @@ The specification SHOULD distinguish:
 - **Maximum-constrained:** a dimension that MUST NOT exceed a documented upper bound.
 - **Flexible:** a dimension that can expand or contract according to available layout space and a defined allocation rule.
 
-The following resolution model is recommended for owner review:
+The following sizing-resolution model is owner-approved in principle:
 
 1. Determine content-driven intrinsic requirements using the resolved typography metrics.
 2. Apply the component's preferred dimensions and the current density mapping to density-adjustable roles.
@@ -258,7 +258,7 @@ The following resolution model is recommended for owner review:
 
 A component MUST NOT satisfy a preferred size by violating an accessibility minimum. A parent layout MUST NOT force a child below a hard minimum merely to avoid overflow. When constraints conflict, the accessibility minimum and required content take precedence over a preferred size or decorative maximum.
 
-The vocabulary and exact allocation mathematics remain subject to owner review.
+Exact allocation mathematics and role-specific constraint values remain open, but the shared resolution order is approved.
 
 ### 7.2 Minimum and maximum constraints
 
@@ -282,7 +282,7 @@ Layouts SHOULD adapt to available space and content instead of assuming one desk
 
 The final system MUST define how flexible dimensions behave when space is constrained, including whether content wraps, scrolls, collapses, clips, or changes composition. A layout MUST NOT silently reduce critical text or interaction dimensions merely to fit.
 
-**Recommended constrained-layout priority for owner review:**
+**Owner-approved constrained-layout priority (D-035):**
 
 1. Reflow or wrap content while preserving reading and interaction order.
 2. Recompose the layout into an explicitly designed alternative arrangement when the available width or height no longer supports the current composition.
@@ -292,7 +292,7 @@ The final system MUST define how flexible dimensions behave when space is constr
 
 Responsive transitions SHOULD be driven by the space required by the actual content and component constraints, not by a universal list of device categories. A composition MAY define its own content-fit thresholds, but those thresholds MUST be expressed in `nu` and MUST preserve the shared sizing and accessibility rules. The specification does not require a globally fixed set of named breakpoints.
 
-The detailed layout transition contract and any numeric content-fit thresholds remain subject to owner review.
+The transition contract and numeric content-fit thresholds remain open; the priority order above is owner-approved.
 
 ## 8. Scaling model
 
@@ -372,7 +372,7 @@ The intended sequence is:
 
 Display scale is an environmental renderer input, not a N0metry user preference and not another design-token multiplier. A renderer MUST NOT apply a second UI-scale or density multiplication after receiving resolved N0metry dimensions.
 
-The multiplication model, order, and handling of platform-provided text/display scaling remain subject to owner review.
+The approved composition order is UI scale once, then density for eligible dimensions or text scale for text metrics, followed by intrinsic/preferred sizing, hard accessibility constraints, layout, and one renderer/display conversion. Exact platform-specific integration remains open.
 
 ## 9. Accessibility requirements
 
@@ -408,7 +408,7 @@ This domain provides shared measurements consumed by other specifications:
 
 | Domain | Dependency |
 |---|---|
-| **Geometry** | Cut depth, corner radius, padding, insets, stroke/outline thickness, and vector scale use the canonical dimensional basis. |
+| **Geometry** | corner radii/extents, corner radius, padding, insets, stroke/outline thickness, and vector scale use the canonical dimensional basis. |
 | **Typography** | Font size, line height, text metrics, and text enlargement must cooperate with layout constraints. |
 | **Surfaces** | Borders, outlines, separators, and surface insets use shared dimension roles. |
 | **Effects** | Effect spread, offsets, blur radii, and similar spatial parameters must have documented dimensional semantics. |
@@ -434,24 +434,24 @@ The following requirements are proposed for owner review:
 
 ## 12. Open decisions
 
-The following questions must be resolved before this domain can be approved and frozen:
+The following details remain open before this domain can be fully frozen:
 
 | Topic | Decision still required |
 |---|---|
 | Base unit | **Resolved:** N0metry Unit (`nu`) approved by the owner (D-031). |
-| Spacing scale | Review the proposed 4-`nu` primary rhythm, 2-`nu` half-step, and listed token values (D-032). |
+| Spacing scale | Review the approved 4-`nu` primary rhythm, 2-`nu` half-step, and listed token values (D-032) (D-032). |
 | Token vocabulary | Review the proposed semantic token families and eventual identifier scheme. |
-| Density mapping | Review the proposed Compact 0.875, Comfortable 1.000, and Spacious 1.125 mapping (D-033). |
+| Density mapping | Review the approved Compact 0.875, Comfortable 1.000, and Spacious 1.125 mapping (D-033) (D-033). |
 | Density coverage | Review which spacing and preferred-size roles are density-adjustable, and which remain invariant. |
-| Typography coupling | Review the separation between density and text scale, including the proposed 100%–200% text-scale range (D-034). |
-| UI scale | Review the proposed 75%–200% global UI-scale range, 100% default, and 5-point increment (D-034). |
-| Scale order | Review the proposed one-pass UI scale → role-based density/text scale → constraints → renderer conversion model (D-034). |
+| Typography coupling | Review the separation between density and text scale, including the approved 100%–200% text-scale range (D-034) (D-034). |
+| UI scale | Review the approved 75%–200% global UI-scale range, 100% default, and 5-point increment (D-034) (D-034). |
+| Scale order | Review the approved one-pass UI scale → role-based density/text scale → intrinsic/preferred sizing → accessibility constraints → layout → renderer conversion model (D-034) (D-034). |
 | Sizing constraints | Review the sizing-resolution order and the precedence of accessibility minima over preferred dimensions. |
-| Responsive layout | Review the content-fit transitions, explicit collapse behavior, and overflow policy (D-035). |
+| Responsive layout | None; the priority order is approved in D-035. Exact thresholds and role-specific transitions remain implementation-independent design details. |
 | Accessibility dimensions | Define target, separation, and focus dimensions in coordination with the dedicated Accessibility domain. |
 | Precision | Review fractional-`nu` preservation and renderer-boundary rounding guidance. |
 
-These are deliberate open questions, not omissions to be filled by an implementation choice. Ask the project owner before turning any of them into canonical values or formulas.
+These remaining details are not permission to invent arbitrary global values. Preserve the owner-approved D-031–D-035 baseline while completing the detailed domain contracts.
 
 ## 13. Approval boundary
 

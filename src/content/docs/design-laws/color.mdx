@@ -3,7 +3,7 @@ title: Color System
 description: The V1 color inputs, semantic roles, derivation, contrast, and light/dark laws of N0metry.
 ---
 
-**Status: V1 color architecture draft for owner review.** This document defines a proposed model for a small configurable input surface and internally derived semantic colors. Exact input fields, formulas, tone maps, role inventory, and algorithm versions are not frozen.
+**Status: Owner-approved V1 color-generation direction (D-040–D-046, 2026-12-17).** N0ir and Prism are the approved palette-generation modes; source seeds are fully saturated and all UI colors are derived mathematically. Chroma strength and contrast have separate responsibilities. Exact perceptual conversions, interpolation curves, tone maps, role catalogue, and algorithm versions remain open.
 
 ## 1. Purpose
 
@@ -26,29 +26,51 @@ A skin may change the Color Provider and its supported settings. It MUST preserv
 
 The currently approved N0ctane documentation palette remains the brand source recorded in the master plan. It MUST NOT be mistaken for the only allowed V1 skin palette or silently replaced by a new brand palette.
 
-## 3. V1 input surface
+## 3. V1 input surface and generation modes
 
-The owner-established target is approximately 10–15 user-facing color inputs and calculation controls at most. This is a design ceiling, not an approved field list.
+The owner-established target is approximately 10–15 user-facing color inputs and calculation controls at most. The selected mode determines whether the palette uses one or two source seeds; the remaining semantic colors are calculated by the Color Provider rather than individually edited.
 
-A compact candidate set is:
+### 3.1 N0ir mode — single-seed chroma-black
 
-| Candidate input | Purpose | Status |
-|---|---|---|
-| Primary seed | Main brand/action hue for the selected palette. | Proposed |
-| Secondary seed | Supporting hue for secondary emphasis. | Proposed |
-| Accent seed | High-attention accent and selected emphasis. | Proposed |
-| Neutral seed | Hue bias for neutral surfaces and text ramps. | Proposed |
-| Success seed | Optional status-color source. | Proposed |
-| Warning seed | Optional status-color source. | Proposed |
-| Danger seed | Optional status-color source. | Proposed |
-| Contrast preference | Requests a contrast strength at or above required baselines. | Proposed |
-| Accent intensity | Controls how strongly seed chroma appears in eligible roles. | Proposed |
-| Neutral warmth/tint | Controls the bias of neutral surfaces without changing their semantic roles. | Proposed |
-| Surface tint strength | Controls how much the selected brand hue influences eligible surfaces. | Proposed |
+N0ir uses one fully saturated accent seed.
 
-Some status seeds may be derived from defaults rather than exposed as editable inputs. The exact number of editable fields should be kept small and validated with actual Settings Application use cases.
+- The accent remains the palette's unmistakable full-strength color wherever a semantic role calls for the primary accent.
+- For the dark appearance, the neutral and surface family is built from black and near-black **chroma-black** values: near-black tones carrying a controlled chromatic tint derived from the accent seed.
+- Text, icons, borders, status roles, interaction states, and the light-appearance counterpart are derived mathematically from the same source and canonical semantic roles.
+- Chroma strength controls how much of the accent chroma is mixed into the black/near-black family. It does not desaturate or replace the accent seed.
 
-A contrast preference MUST NOT permit a user to lower output below applicable accessibility requirements. Color controls are preferences, not an accessibility bypass.
+N0ir is a generation style, not a replacement for the separate light/dark appearance setting. Both appearances remain supported and independently tuned.
+
+### 3.2 Prism mode — dual-seed chromatic gradients
+
+Prism uses two fully saturated source seeds, Seed A and Seed B.
+
+- Semantic accents and component color variations are derived mathematically from both source hues and their perceptual interpolation.
+- Eligible component and surface treatments receive a restrained, calculated top-left-to-bottom-right gradient.
+- The shared gradient relationship runs from a chromatic tint derived from Seed A, through a chroma-black intermediate, toward a chromatic tint derived from Seed B.
+- Components may receive subtly different derived colors, but those variations MUST be deterministic and tied to canonical semantic roles or stable component roles. They MUST NOT be random or hand-picked separately by each application.
+- Gradients MUST remain mild and subordinate to content, text legibility, and component hierarchy.
+
+The same semantic role catalogue is used in N0ir and Prism. Changing generation mode changes derived values, not the meaning of a role.
+
+### 3.3 Fully saturated source seeds
+
+Every user-supplied color seed MUST be a 100%-saturation source color. Seeds are chromatic anchors, not final component colors or surface fills.
+
+The Color Provider derives the remaining lightness, chroma, muted/near-black values, component variations, gradients, foregrounds, and interaction states mathematically. Users do not need to provide separate manually desaturated copies or independent raw colors for each component.
+
+The seed-input saturation rule is a user-facing constraint. Internally, the provider SHOULD convert each source hue into its canonical perceptual color representation and calculate the maximum usable in-gamut chroma for the supported input/output gamut. The exact seed-picker representation, conversion, and gamut-mapping algorithm remain technical details to specify.
+
+### 3.4 Chroma strength is separate from contrast
+
+The two controls solve different problems and MUST NOT be conflated:
+
+- **Chroma strength** controls how much source chroma is mixed into chroma-black surfaces and how strongly eligible Prism gradients show their source hues. This is the control for the color wash/tint intensity the owner described.
+- **Contrast** controls tonal/lightness separation between foregrounds, backgrounds, surfaces, and states. It determines readability and hierarchy, not how saturated the chromatic tint is.
+
+A contrast preference MUST NOT permit output below applicable accessibility requirements. Chroma strength MUST NOT be used as a substitute for contrast correction.
+
+The source/control surface remains intentionally small. Exact control ranges, defaults, and mode-specific visibility are open, but the total number of user-facing color inputs and calculation controls SHOULD stay within the owner's 10–15 target.
 
 ## 4. Semantic color vocabulary
 
@@ -73,17 +95,18 @@ A semantic role MUST have a documented intended foreground/background pairing wh
 
 ## 5. Candidate color calculation model
 
-A deterministic V1 pipeline should follow this sequence:
+A deterministic V1 pipeline MUST follow this conceptual sequence:
 
-1. Validate the source colors and user controls.
-2. Convert inputs to the canonical internal color representation.
-3. Derive tonal/chromatic ramps for both light and dark modes.
-4. Map derived values to the semantic role catalogue.
-5. Derive interaction states (rest, hover, pressed, selected, focus, disabled) from the same semantic role system.
-6. Evaluate required foreground/background contrast and meaningful non-text contrast.
-7. Correct derived values where necessary without silently changing the user's seed inputs.
-8. Map final values to the target renderer's supported color gamut.
-9. Publish a versioned, typed semantic palette for all compatible applications.
+1. Validate the selected generation mode, fully saturated seed count, and calculation controls.
+2. Convert seed hues into the canonical internal color representation while preserving their intended hue and applying the defined in-gamut chroma limit.
+3. Derive mode-specific chromatic and chroma-black families for both light and dark appearances.
+4. Derive Prism's coordinated component variations and mild top-left-to-bottom-right gradients where applicable.
+5. Map derived values to the canonical semantic role catalogue.
+6. Derive interaction states (rest, hover, pressed, selected, focus, disabled) from the same semantic role system.
+7. Evaluate required foreground/background contrast and meaningful non-text contrast.
+8. Correct derived values where necessary without silently changing the source seed hues.
+9. Map final values to the target renderer's supported color gamut.
+10. Publish a versioned, typed semantic palette for all compatible applications.
 
 Equivalent inputs and algorithm versions SHOULD produce equivalent semantic palette output. The Color Provider MUST NOT use undeclared time, randomness, wallpaper state, or renderer-local settings as hidden derivation inputs.
 
@@ -91,11 +114,11 @@ Equivalent inputs and algorithm versions SHOULD produce equivalent semantic pale
 
 The V1 design SHOULD evaluate a perceptually oriented internal model such as OKLCH/OKLab for tonal and chroma operations. A model that exposes lightness, chroma, and hue separately is easier to reason about than independent RGB-channel arithmetic for palette generation.
 
-The exact internal space, conversion matrices, interpolation rules, rounding tolerance, and algorithm version remain open. The W3C CSS Color Module Level 4 documents OKLab/OKLCH and color conversion/gamut-mapping considerations; it is a useful standards reference, not a requirement to adopt CSS as N0metry's implementation.
+The owner approved a perceptually oriented color-processing direction. The exact internal space, conversion matrices, interpolation rules, rounding tolerance, and algorithm version remain open. The W3C CSS Color Module Level 4 documents OKLab/OKLCH and color conversion/gamut-mapping considerations; it is a useful standards reference, not a requirement to adopt CSS as N0metry's implementation.
 
-V1 interoperability MUST define a minimum common color representation and output gamut. sRGB support is the minimum compatibility baseline proposed for V1. Wider-gamut input/output may be supported when a renderer advertises it, but MUST have a documented fallback.
+V1 interoperability MUST define a minimum common color representation and output gamut. sRGB is the owner-approved minimum compatibility baseline for V1. Wider-gamut input/output may be supported when a renderer advertises it, but MUST have a documented fallback.
 
-Out-of-gamut colors MUST be mapped deliberately. Blind per-channel clipping can shift hue or change visual relationships. A hue-preserving chroma-reduction strategy is a candidate, but the exact algorithm must be benchmarked and specified before it becomes a compatibility contract.
+Out-of-gamut colors MUST be mapped deliberately. Blind per-channel clipping can shift hue or change visual relationships. A hue-preserving chroma-reduction strategy is the preferred direction, but the exact algorithm must be benchmarked and specified before it becomes a compatibility contract.
 
 ## 6. Light and dark modes
 
@@ -167,12 +190,15 @@ V1 excludes wallpaper extraction and advanced wallpaper-driven dynamic color gen
 | Color-only state communication | Excludes users who cannot distinguish the chosen colors. | Pair color with other visual/semantic cues. |
 | Unversioned derivation formulas | Can change every semantic output without a clear compatibility boundary. | Version the color contract/algorithm and include it in invalidation inputs. |
 
-## 11. Conformance rules proposed for review
+## 11. Approved conformance direction
 
 A conforming Color Provider and consumer:
 
 - MUST publish the canonical semantic role set using typed color values.
-- MUST support both light and dark modes.
+- MUST support both light and dark appearance modes.
+- MUST expose the approved N0ir single-seed and Prism dual-seed generation modes.
+- MUST require fully saturated source seeds and derive all remaining palette values mathematically.
+- MUST keep chroma strength separate from contrast.
 - MUST derive interaction states from shared semantic roles.
 - MUST validate applicable contrast pairings and meaningful non-text contrast.
 - MUST declare color-space and alpha semantics.
@@ -185,15 +211,17 @@ A conforming Color Provider and consumer:
 ## 12. Open decisions
 
 - Final editable source-color list and whether status seeds are user-editable.
-- Exact contrast, saturation/chroma, warmth, and surface-tint controls.
+- Exact chroma-strength and contrast control ranges/defaults, plus mode-specific surface treatment controls.
 - Exact semantic role inventory, identifiers, and required pairings.
 - Canonical internal color space and version.
-- Tonal ramp generation and light/dark formulas.
+- Exact N0ir chroma-black formulas and Prism seed-interpolation/gradient-stop curves.
+- Exact top-left-to-bottom-right gradient strength, component-role variation mapping, and light/dark counterparts.
 - Contrast correction algorithm and behavior when a seed cannot satisfy a pairing.
 - Gamut-mapping algorithm and wider-gamut capability policy.
 - Alpha/compositing model and the relationship with the Surface Provider.
 - High-contrast/forced-colors mode behavior.
 - Default palette values for the first official skin.
+- Exact definition of 100% saturation in the seed picker and source-gamut normalization.
 
 ## References
 

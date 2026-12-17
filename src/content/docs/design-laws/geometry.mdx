@@ -3,7 +3,7 @@ title: Geometry
 description: The vector shape, edge, corner, cut, smoothing, and spacing laws of N0metry.
 ---
 
-**Status: Draft for review.** This document records the geometry direction and constraints agreed so far. It now references the approved `nu` dimensional basis and the proposed dimensional-resolution handoff. Exact curve mathematics, vector serialization, geometry-token values, and path-level offset semantics remain open. This draft is framework-independent and does not define Qt or QML implementation details.
+**Status: Owner-reviewed geometry direction (2026-12-17).** Corner size is represented by one corner radius/extent parameter. Corner power selects the treatment: `0 = cut/chamfered`, `1 = rounded/circular`, with intermediate forms between them. Exact power interpolation, curve mathematics, vector serialization, geometry-token values, and path-level offset semantics remain open. This draft is framework-independent and does not define Qt or QML implementation details.
 
 ## 1. Purpose
 
@@ -30,7 +30,7 @@ A shape definition may include:
 - Vector points or path segments.
 - Edge type, direction, and geometric parameters.
 - Corner treatment and transition parameters.
-- Outer cut depth and inner spacing.
+- Outer corner radius/extent and inner spacing.
 - Shape bounds and coordinate information required for validation.
 
 The exact vector data structure is an open implementation contract.
@@ -94,15 +94,15 @@ $
 0 \leq P_c \leq 1
 $
 
-- 0 represents the straight form.
-- 1 represents the circular form.
-- Values between them represent intermediate corner forms determined by the Geometry Provider.
+- 0 represents a cut/chamfered corner.
+- 1 represents a rounded/circular corner.
+- Values between them represent intermediate forms between the cut and rounded endpoints, determined by the Geometry Provider.
 
-Corner power and corner radius are independent properties. Power selects the geometric character; radius controls its scale.
+Corner power and corner radius/extent are independent properties. Power selects the geometric character; radius/extent controls its size. At the cut endpoint, the radius/extent defines the chamfer span along the adjoining edges; at the rounded endpoint, it is the corner radius. Intermediate forms use the same size parameter.
 
 ### 5.2 Radial smoothing
 
-A sharp point where a cut meets adjoining edges is not the intended N0metry treatment. The transition should have a smoother radial turn.
+A sharp, unblended junction is not the intended N0metry treatment. Both cut and rounded forms should transition cleanly into their adjoining edges.
 
 The Geometry Provider owns the smoothing construction and the mathematics used to generate it. The provider may select the curve construction that best fits its geometry model, provided the resulting outline respects the canonical corner parameters and remains valid.
 
@@ -110,40 +110,42 @@ The design law requires a smooth transition; it does not yet prescribe a particu
 
 The exposed smoothing parameter is provider-defined within the Geometry contract. Its exact normalized range and mathematical interpretation must be finalized with the provider API.
 
-## 6. Cut depth and inner spacing
+## 6. Corner radius/extent and inner spacing
 
-The outer cut establishes the visible corner depth. Inner geometry must respect the component's padding so the cut does not consume the usable content region.
+The corner radius/extent is the shared size parameter for a corner treatment. It is not a separate corner radius/extent setting: the same input controls the size of a chamfer when corner power is 0, a rounded corner when power is 1, and the intermediate forms between them.
+
+The inner corner must respect component padding so the shape does not consume the usable content region.
 
 Let:
 
-- \(C_o\) be the outer cut depth.
+- \(R_o\) be the outer corner radius/extent.
 - \(P\) be the relevant inner padding.
-- \(C_p\) be the preferred inner cut depth.
-- \(C_i\) be the resolved inner cut depth.
+- \(R_p\) be the preferred inner corner radius/extent.
+- \(R_i\) be the resolved inner corner radius/extent.
 
 The preferred value is:
 
 $
-C_p = C_o - P
+R_p = R_o - P
 $
 
-The resolved value is clamped between half the outer cut and the full outer cut:
+The resolved value is clamped between half the outer radius/extent and the full outer radius/extent:
 
 $
-C_i = \operatorname{clamp}\left(C_p,\frac{C_o}{2},C_o\right)
+R_i = \operatorname{clamp}\left(R_p,\frac{R_o}{2},R_o\right)
 $
 
 Equivalently:
 
 $
-C_i = \min\left(C_o,\max\left(\frac{C_o}{2},C_o-P\right)\right)
+R_i = \min\left(R_o,\max\left(\frac{R_o}{2},R_o-P\right)\right)
 $
 
-This gives the inner cut a lower bound of \(C_o/2\) and an upper bound of \(C_o\).
+This gives the inner corner a lower bound of \(R_o/2\) and an upper bound of \(R_o\). The same size relationship applies regardless of whether the selected corner form is cut, round, or an intermediate power value.
 
-All dimensional inputs in this relationship MUST use the canonical N0metry Unit (`nu`) defined by the Dimensions and Spacing specification. The outer cut and the effective padding MUST be resolved into the same logical dimensional state before the inner-cut formula is evaluated.
+All dimensional inputs in this relationship MUST use the canonical N0metry Unit (\`nu\`) defined by the Dimensions and Spacing specification. The outer radius/extent and effective padding MUST be resolved into the same logical dimensional state before the inner-radius formula is evaluated.
 
-The padding input `P` is the effective content inset after the approved global UI-scale and density rules have been applied. If the selected density mode changes the relevant padding token, that mapping MUST be applied before calculating `C_i`; the resulting inner cut MUST NOT receive a second density adjustment. The outer cut, corner radius, and geometric offsets follow global UI scale, but they are not density-adjustable by default unless a canonical semantic role explicitly says otherwise.
+The padding input \`P\` is the effective content inset after global UI scale and the approved density mapping have been applied to eligible roles. If the selected density mode changes the relevant padding token, that mapping MUST be applied before calculating \(R_i\); the resulting inner radius MUST NOT receive a second density adjustment. Corner radius/extent and geometric offsets follow global UI scale, but they are not density-adjustable by default unless a canonical semantic role explicitly says otherwise.
 
 The Geometry Provider MUST consume already-resolved dimensional inputs. It MUST NOT independently multiply values by UI scale, density, text scale, or display scale.
 
@@ -165,7 +167,7 @@ N0metry uses the same canonical geometry vocabulary and cut-construction rules a
 
 These are intended role defaults, not the complete component specification. The exact pairing or orientation for individual component roles may be selected by the approved component/geometry contract.
 
-Cuts should remain semi-symmetrical: corresponding corners or edges in a selected pattern use consistent cut depth and construction unless an explicitly defined shape requires otherwise.
+Cuts should remain semi-symmetrical: corresponding corners or edges in a selected pattern use consistent corner radius/extent and construction unless an explicitly defined shape requires otherwise.
 
 ## 8. Scaling and density
 
@@ -178,12 +180,12 @@ The Geometry Provider receives or derives from dimension values that have alread
 The following rules are recommended as the cross-domain handoff:
 
 - All geometry dimensions MUST use `nu`.
-- Global UI scale applies once to geometry dimensions such as cut depth, corner radius, stroke offsets, and vector extents.
+- Global UI scale applies once to geometry dimensions such as corner radius/extent, corner radius, stroke offsets, and vector extents.
 - Density applies only to dimensions explicitly classified as density-adjustable by the Dimensions and Spacing specification. Outer cuts and corner radii are not density-adjustable by default; padding may be, according to its semantic role.
-- Text metrics affect component intrinsic sizing and available layout space. They MUST NOT be converted into an undocumented multiplier for corner power, cut depth, or smoothing.
+- Text metrics affect component intrinsic sizing and available layout space. They MUST NOT be converted into an undocumented multiplier for corner power, corner radius/extent, or smoothing.
 - Renderer/display scale is applied at the rendering boundary, not by the Geometry Provider.
 
-Geometry MUST preserve its intended proportions when scaled. Cut depth, corner radius, and inner spacing MUST remain coherent with the resulting component dimensions.
+Geometry MUST preserve its intended proportions when scaled. corner radius/extent, corner radius, and inner spacing MUST remain coherent with the resulting component dimensions.
 
 The exact vector construction, geometry-token assignments, and how content-fit constraints alter a shape's available bounds remain open and must be coordinated with the shared dimensional rules.
 
@@ -211,7 +213,7 @@ A conforming geometry result:
 - MUST describe a valid, closed shape wherever a filled surface is required.
 - MUST preserve the declared edge order and corner pairing.
 - MUST use the fixed 45-degree angle for canonical chamfer/slant treatments.
-- MUST respect the cut-depth bounds defined in Section 6.
+- MUST respect the corner radius/extent bounds defined in Section 6.
 - MUST provide smooth radial transitions according to its declared corner parameters.
 - MUST avoid self-intersecting or invalid vector outlines.
 - MUST preserve proportions under supported scaling.
