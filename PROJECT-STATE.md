@@ -84,4 +84,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-GitHub Actions run [#75](https://github.com/n0ctanedev/n0metry-ui/actions/runs/50123419447) passed on the final Surface draft head `41b2c6e3aac0047ae1cc1ec500d1b2bd78c8c1c6`: the documentation build and Pages artifact upload succeeded, and the deploy job was skipped as expected for a pull-request event. No production deployment occurred. The current PR head should still be checked before merge.
+GitHub Actions run [#84](https://github.com/n0ctanedev/n0metry-ui/actions/runs/50126498468) passed on the final rendered Surface specification head `722540f2927d0bf71cbc769209ae17339ef90825`: the Astro documentation build and Pages artifact upload succeeded, and the deploy job was skipped as expected for a pull-request event. The MDX-safe mathematical notation is included in this successful build. No production deployment occurred. Recheck CI on any later content-changing PR head before merge.
