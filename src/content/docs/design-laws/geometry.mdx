@@ -29,7 +29,7 @@ The canonical representation MUST be typed structured data, not an SVG path stri
 
 Input MAY use either absolute or relative path commands. Before a path becomes canonical compiled geometry, relative coordinates MUST be resolved and every Move, Line, Bezier control point, and Arc endpoint MUST be represented as an absolute coordinate in its shape-local coordinate frame. Canonical compiled paths MUST NOT retain relative command forms.
 
-Every path coordinate, control point, radius, and dimensional path value MUST use shape-local N0metry Units (nu). The coordinate frame uses a top-left origin, positive X to the right, and positive Y downward. For the complete transformed compound shape, the final outer bounds MUST be normalized so their top-left is ((0,0)). Bounds are calculated after the complete transform stack; the required origin correction is represented as a final shape-root translation, without flattening the retained child path/group transforms.
+Every path coordinate, control point, radius, and dimensional path value MUST use shape-local N0metry Units (nu). The coordinate frame uses a top-left origin, positive X to the right, and positive Y downward. For the complete transformed compound shape, the final outer bounds MUST be normalized so their top-left is (0,0). Bounds are calculated after the complete transform stack; the required origin correction is represented as a final shape-root translation, without flattening the retained child path/group transforms.
 
 A filled contour MUST contain an explicit Close record. Missing closure is invalid; the engine MUST NOT silently infer closure for a filled contour. Open contours MAY be used only for explicitly designated stroke-only roles.
 
@@ -59,7 +59,7 @@ A shape definition may include:
 - Outer, hole, and nested-island roles, with compound contours in one shared coordinate frame.
 - Shape/path-group affine transforms retained as canonical transform data.
 - Edge and corner semantics where a canonical profile uses them.
-- Final transformed bounds and the shape-root normalization translation required to place the outer top-left at ((0,0)).
+- Final transformed bounds and the shape-root normalization translation required to place the outer top-left at (0,0).
 
 The exact typed record fields, serialization/versioning, transform matrix representation, final normalization metadata, SVG geometry mapping, and numeric validation tolerances remain open implementation contracts.
 
