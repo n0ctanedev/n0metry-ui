@@ -35,9 +35,9 @@ A filled contour MUST contain an explicit Close record. Missing closure is inval
 
 The canonical shape model MUST support renderer-independent affine transformations for translation, scaling, rotation, and shear. Transform records remain attached to their relevant shape/path groups and MUST NOT be flattened prematurely. The canonical convention uses column vectors and parent-first matrix composition:
 
-[
-M_{	ext{total}} = M_{	ext{parent}} M_{	ext{local}}
-]
+$
+M_{\text{total}} = M_{\text{parent}} M_{\text{local}}
+$
 
 The local transform therefore applies before its parent transform. The precise matrix field schema remains open.
 
@@ -263,7 +263,7 @@ A conforming geometry result:
 - MUST use the engine-owned renderer-independent shape/path model and its SVG-like command semantics; SVG is supported for interchange, not as a substitute for the canonical model.
 - MUST use typed Move, Line, Bezier, Arc, and Close segment records; accept relative or absolute input but compile all canonical path coordinates as absolute values.
 - MUST include an explicit Close record for each filled contour; missing closure is invalid. MAY use open contours only for explicitly defined stroke-only roles.
-- MUST normalize final outer bounds to \\((0,0)\\) only after the complete transform stack, using a final shape-root translation while retaining child transform data.
+- MUST normalize final outer bounds to \((0,0)\) only after the complete transform stack, using a final shape-root translation while retaining child transform data.
 - MUST use column-vector transform composition, with total transform equal to parent transform multiplied by local transform; local transforms apply first.
 - MAY use negative scaling to reflect geometry and MUST normalize final contour winding afterward while preserving contour roles.
 - MUST use the non-zero winding fill rule, with outer contours clockwise and nested contours alternating winding at every nesting level.
