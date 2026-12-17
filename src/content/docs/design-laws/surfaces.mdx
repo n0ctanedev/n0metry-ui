@@ -76,13 +76,13 @@ Surface MUST NOT independently apply the Geometry transform stack. The renderer 
 For V1, the recommended gradient coordinate space is the final normalized bounds of the complete transformed shape. Let the final shape-local bounds be:
 
 \[
-B=(x_min,y_min,w,h)
+B=(x_0,y_0,w,h)
 \]
 
 For a shape-local point \(p=(x,y)\), normalized coordinates are:
 
 \[
-u=(x-x_min)/w, \qquad v=(y-y_min)/h
+u=(x-x_0)/w, \qquad v=(y-y_0)/h
 \]
 
 Each coordinate is dimensionless. The bounds used here are the final shape bounds after the complete Geometry transform stack and root normalization, not the bounds of an untransformed child path.
@@ -198,7 +198,7 @@ C_l=C_s/12.92
 when `C_s≤0.04045`. Otherwise:
 
 \[
-C_l=((C_s+0.055)/1.055)^2.4
+`C_l = pow((C_s+0.055)/1.055, 2.4)`
 \]
 
 Encode a linear-light channel \(C_l\) back to sRGB using:
@@ -210,7 +210,7 @@ C_s=12.92C_l
 when `C_l≤0.0031308`. Otherwise:
 
 \[
-C_s=1.055C_l^(1/2.4)-0.055
+`C_s = 1.055 × pow(C_l, 1/2.4) − 0.055`
 \]
 
 The transfer function applies to RGB channels, not alpha. If a renderer uses a wider output gamut, it MUST convert through the declared color-space transform into its linear working representation and encode for the target only at output. V1's minimum interoperability baseline is sRGB, but the canonical working-space and wide-gamut contract are still part of the Color workstream.
