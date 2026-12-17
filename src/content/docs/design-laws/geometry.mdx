@@ -33,13 +33,7 @@ Every path coordinate, control point, radius, and dimensional path value MUST us
 
 A filled contour MUST contain an explicit Close record. Missing closure is invalid; the engine MUST NOT silently infer closure for a filled contour. Open contours MAY be used only for explicitly designated stroke-only roles.
 
-The canonical shape model MUST support renderer-independent affine transformations for translation, scaling, rotation, and shear. Transform records remain attached to their relevant shape/path groups and MUST NOT be flattened prematurely. The canonical convention uses column vectors and parent-first matrix composition:
-
-$
-M_{\text{total}} = M_{\text{parent}} M_{\text{local}}
-$
-
-The local transform therefore applies before its parent transform. The precise matrix field schema remains open.
+The canonical shape model MUST support renderer-independent affine transformations for translation, scaling, rotation, and shear. Transform records remain attached to their relevant shape/path groups and MUST NOT be flattened prematurely. The canonical convention uses column vectors and parent-first matrix composition: `M_total = M_parent × M_local`. The local transform therefore applies before its parent transform. The precise matrix field schema remains open.
 
 Negative scaling MAY reflect geometry. After the complete transform stack, contour winding MUST be normalized to the canonical orientation while preserving outer-contour, hole, and nested-island roles. The implementation MUST retain the transform hierarchy when correcting winding; it MUST NOT flatten child geometry solely for this correction.
 
