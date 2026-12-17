@@ -13,7 +13,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `docs/surface-system-draft`.
 - **Current PR:** [PR #8 — docs: draft Surface system and material contracts](https://github.com/n0ctanedev/n0metry-ui/pull/8) (draft, open).
-- PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda); it is historical.
+- PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Never commit directly to main unless the owner explicitly authorizes it for the specific task.
 - Do not merge or close PRs without explicit owner approval.
