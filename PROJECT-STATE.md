@@ -81,4 +81,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-GitHub Actions run [#74](https://github.com/n0ctanedev/n0metry-ui/actions/runs/50123207729) passed on the Surface documentation content head `3d3fafb16480caf3c473d99f19b5299ff45f306f`: the documentation build and Pages artifact upload succeeded, and the deploy job was skipped as expected for a pull-request event. The subsequent handover-only status update does not alter rendered site inputs. Recheck CI on the final PR head before merge; no production deployment is requested.
+GitHub Actions run [#75](https://github.com/n0ctanedev/n0metry-ui/actions/runs/50123419447) passed on the final Surface draft head `41b2c6e3aac0047ae1cc1ec500d1b2bd78c8c1c6`: the documentation build and Pages artifact upload succeeded, and the deploy job was skipped as expected for a pull-request event. No production deployment occurred. The current PR head should still be checked before merge.
