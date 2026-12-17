@@ -108,7 +108,7 @@ The canonical endpoints are:
 
 - \(P_c=0\): an exact 45-degree chamfer. The radius/extent controls the chamfer span along the two adjacent edges.
 - \(P_c=1\): an exact circular arc. For a 90-degree corner, this is an exact quarter-circle with radius equal to the corner radius/extent.
-- \(0<P_c<1\): an intermediate profile on the same continuous cut-to-round morph, using the same radius/extent input.
+- \(0 \lt P_c \lt 1\): an intermediate profile on the same continuous cut-to-round morph, using the same radius/extent input.
 
 As \(P_c\) varies, the resulting corner outline MUST vary continuously and progressively. It MUST NOT switch between discrete presets, introduce a discontinuous geometry jump, or change to an unrelated corner construction. The canonical interpolation law belongs to N0metry and is shared across providers; providers MAY supply custom shape profiles only within this law and the canonical shape contract.
 
