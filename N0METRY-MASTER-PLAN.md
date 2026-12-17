@@ -522,31 +522,88 @@ These colors are the current N0metry brand palette because the owner explicitly 
 
 ## 11. Surfaces and materials
 
-The Surface Provider defines how surfaces are constructed and how vector shapes receive their fill/material.
+**Status: Initial working draft added on PR #8; owner review required. No Surface-specific decisions are approved yet.** The existing architecture establishes the Surface Provider's broad ownership, its Geometry/Color inputs, its stroke-paint responsibility, and the acyclic dependency direction. The exact material model and rendering/compositing laws remain open.
 
-Possible material directions:
-- Solid.
-- Transparent.
-- Translucent.
-- Glass / frosted.
-- Gradient-based.
-- Future provider-defined material forms.
+### 11.1 Purpose and ownership
 
-The goal is to change the visual primitives/providers and have the whole UI inherit the material style, rather than rewriting component code.
+The Surface Provider defines how prepared Geometry receives visible fill and material treatment. It also owns the paint/material assigned to Geometry-owned stroke shapes. The provider must allow a skin-wide material change without requiring every application or semantic component to redraw its shape or invent local color rules.
 
-The Surface Provider consumes prepared geometry and color semantics. It must not independently redraw the semantic component's shape.
+The current ownership boundary is:
 
-The material system must account for renderer capabilities. If background blur or transparency is unavailable, there must be a defined fallback that preserves legibility and meaning.
+- **Geometry** owns canonical paths, contours, holes, transforms, fill topology, stroke boundaries, cap/join construction, and stroke alignment. Surface MUST NOT redraw, reshape, offset, or otherwise mutate this result.
+- **Color** owns source seeds, palette derivation, semantic color roles, light/dark values, and color/contrast meaning. Surface MUST consume those values rather than redefine semantic roles.
+- **Surface** owns fill/material construction and the paint/material assigned to Geometry-owned stroke shapes.
+- **Effects** owns shadows, glow, blur, lighting, and effect-quality definitions.
+- **Core and renderers** own canonical contracts, validation, composition, capability negotiation, and final platform rendering within their respective boundaries.
 
-Open topics:
-- Exact surface data model.
-- SVG fill semantics and vector binding.
-- Gradient grammar and stop representation.
-- Opacity and alpha behavior.
-- Material composition.
-- Blend modes.
-- Background sampling / blur input.
-- Fallbacks for unavailable transparency and blur.
+D-073 and D-088–D-090 establish that Geometry constructs the stroke boundary, cap/join shape, and alignment, while Surface supplies stroke paint/material. Stroke-paint binding and stroke-width token roles remain open.
+
+### 11.2 Working terminology
+
+The initial Surface draft proposes the following terms for owner review:
+
+- A **Surface** is the visible filled region associated with a prepared Geometry shape.
+- A **Material** describes how a surface region is painted and how it interacts with content behind it.
+- A **Fill** is the material treatment assigned to the interior of a Geometry shape.
+- **Stroke paint** is the material treatment assigned to a stroke whose shape and alignment are constructed by Geometry.
+
+These are working definitions, not yet canonical. Exact assignment granularity and whether a material may contain multiple paint layers remain open.
+
+### 11.3 Candidate material families
+
+The existing direction identifies solid, transparent, translucent, glass/frosted, gradient-based, and future provider-defined material forms. Their required V1 status is not selected.
+
+A first-pass candidate inventory is documented in `src/content/docs/design-laws/surfaces.mdx`. It distinguishes the possible meanings of each family without making all of them mandatory. The owner must decide which families belong in V1 and whether glass/frosted material should wait for the Effects and renderer-capability contracts.
+
+### 11.4 Geometry and Color integration
+
+Surface applies paint/material to prepared Geometry. It MUST preserve Geometry's compound contours, holes, winding, non-zero fill behavior, paths, transforms, and stroke construction. It does not independently reinterpret shape boundaries or create a competing fill rule.
+
+Surface consumes Color semantic roles and derived values. It MUST NOT become a second palette generator or replace semantic meanings with application-specific hard-coded colors. The Color provider continues to own color derivation; Surface owns the material treatment in which those colors are used.
+
+The exact gradient responsibility split remains open. One candidate is for Color to provide eligible stop colors while Surface defines gradient geometry, placement, and fill behavior. This is not an approved contract.
+
+### 11.5 Layering, transparency, and compositing
+
+The V1 material model must decide whether a material is a single value, a structured set of fixed paint slots, or an ordered stack of paint layers. If multiple contributions are allowed, the system must define their order, clipping, blend semantics, and nested-surface behavior.
+
+Opacity, alpha, group opacity, and backdrop transparency must not be conflated without an explicit contract. The effective visible color depends on composition with content behind the surface. The compositing model, alpha representation, color space for blending, available blend modes, backdrop sampling, and nested composition behavior all remain open.
+
+Color's contrast requirements apply to the final effective result after composition. A provider MUST NOT claim a contrast guarantee against an indeterminate backdrop.
+
+### 11.6 Gradients and backdrop-dependent materials
+
+The supported gradient families, stop representation, interpolation behavior, coordinate basis, and responsibility split between Color and Surface remain open. Prism already proposes restrained top-left-to-bottom-right color variation for eligible surface/component treatments, but the shared gradient contract is not yet defined.
+
+Glass/frosted material is a candidate that intersects with the Effects Provider, which owns blur and effect-quality definitions. A possible split is for Surface to express material intent, Effects to define the blur operation, and the core/renderer capability contract to select an available implementation or fallback. This is a proposal, not an approved dependency or API.
+
+The architecture requires a defined fallback when transparency or background blur is unavailable. That fallback must preserve legibility and meaning. The exact fallback material, capability negotiation, backdrop source, clipping, and update behavior remain open.
+
+### 11.7 States, validation, and dependencies
+
+Surface may map semantic surface roles and resolved states to material variants. It does not define interaction transitions or replace the future component/interaction state model. Color supplies state-appropriate semantic values; Surface determines their material presentation.
+
+The approved dependency graph is Geometry + Color → Surface and Geometry + Color + Surface → Effects. Surface consumes published Geometry and Color outputs and MUST NOT create a dependency cycle through Effects. Any future backdrop-effect request must use an engine-owned contract.
+
+Surface output is declarative and validated under the shared provider-generation model. Exact material schemas, capability fields, validation rules, fallback mappings, and numeric limits remain open. The canonical design law must not depend on Qt, QML, Quickshell, or any single renderer.
+
+### 11.8 Owner review questions
+
+The initial Surface draft on PR #8 asks the owner to decide:
+
+1. Whether the working Surface/Material definitions are correct and whether materials are single assignments or composited stacks.
+2. Which candidate material families are required in V1, especially whether glass/frosted belongs in V1 or should be deferred.
+3. Whether V1 uses fixed material slots, one material value, or an ordered paint-layer stack, and what the canonical ordering is.
+4. Whether opacity is per material, paint contribution, surface group, or a limited combination.
+5. Which alpha/compositing semantics and blend modes are required; whether a single source-over baseline is sufficient for V1.
+6. Which gradient forms are required, how stop colors are shared with Color, and which coordinate basis is canonical.
+7. How Surface requests backdrop blur from Effects and what happens when blur/transparency is unavailable.
+8. Whether stroke paint uses the full fill-material model or a restricted subset, and how it binds to Geometry stroke roles.
+9. Whether Surface defines state-specific material variants or exposes semantic surface roles for component/interaction selection.
+
+Do not infer answers to these questions from the current draft. Record future owner approvals as numbered decisions and reconcile the public Surface law, decision register, roadmap, project state, and master plan together.
+
+
 
 ## 12. Effects and rendering quality
 
@@ -1847,19 +1904,19 @@ Deferred/future:
 
 ## 79. Pull-request and branch workflow
 
-PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
+PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at `c0bc316f1f78fc18837a3e191d461bd97a421690`. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged on 2026-12-16 at `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`. PR #6 (`docs: approve geometry and color generation directions`) was merged on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`. PR #7 (`docs: finalize Geometry offset and path contracts`) was merged on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`. All are historical, not active workstreams.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. PR #6 ([docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6)) was merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`. The current Geometry offset/path follow-up is on `docs/geometry-offset-path-contracts`, tracked in [PR #7](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged). The owner approved D-032 through D-092 on 2026-12-17, including the token/provider architecture, dimensions, canonical corner morph, typed path segment records, absolute compiled coordinates, preserved affine transform groups and composition order, reflection/winding correction, post-transform bounds normalization, explicit filled-contour closure, full elliptical arcs and zero-radius behavior, non-zero compound fill, true inward parallel offsets toward filled space, analytic/adaptive offset representation and dual-component error bounds, region-based topology reconstruction and disconnected-component preservation, Geometry-owned stroke caps/joins/alignment with Surface-owned paint/material, V1 cap/join styles and bounded miter behavior, geometry-only SVG import diagnostics/rejection, common-factor geometry constraints, N0ir/Prism color architecture, and atomic publication. D-043's scalar inner-radius clamp is retained only as historical context and is not an active Geometry rule. The earlier notch proposal was withdrawn; Frame is a separate deferred concept. Exact path/transform schemas, intermediate profile construction, smoothing parameters, numerical offset/topology algorithms, bounds/factor calculation, and provider/runtime contracts remain open.
+The current workstream is **PR #8 — docs: draft Surface system and material contracts**, on branch `docs/surface-system-draft`, based on `main` head `2a2f51abc7528db8b1601f17a356711ba125edda`. The PR is a draft for owner review; no Surface-specific decisions are approved by it.
 
 The owner's standing instruction is:
 
 - All future work MUST be performed on a dedicated working branch and submitted through a pull request.
 - Agents MUST NOT commit directly to `main` or another default/protected branch by default.
 - Direct work on `main` is permitted only when the owner explicitly requests it for that specific task.
-- A general request to continue, fix, or implement something is not permission to bypass the branch-and-PR workflow.
-- Before creating a branch, agents MUST fetch the latest base-branch head and branch from that exact commit.
+- A general request to continue, fix, or implement something is NOT permission to bypass the branch-and-PR workflow.
+- Before creating a branch, fetch the latest base-branch head and branch from that exact commit.
 - When the owner says to continue working on an existing PR, continue on that PR's branch rather than opening a replacement.
-- Agents MUST NOT merge or close a PR without explicit owner authorization.
+- Agents MUST NOT merge or close a PR without explicit owner approval.
 
 ## 80. Existing document drafts
 
@@ -1873,6 +1930,7 @@ Current human-facing drafts include:
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
 - src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
 - src/content/docs/design-laws/geometry.mdx.
+- src/content/docs/design-laws/surfaces.mdx (initial Surface/Materials draft; owner review pending).
 - src/content/docs/design-laws/index.mdx.
 
 These should eventually be edited into clean, human-friendly, precise documents. For the current phase, preserve the detailed source context in this master plan first.
@@ -1917,12 +1975,12 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
 3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
-5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
+5. Continue PR #8 on `docs/surface-system-draft` when the owner asks to continue Surface; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-092. Continue by specifying the exact typed path/transform field schemas and serialization, exact intermediate linear corner-profile construction, smoothing values/response, numerical true-parallel-offset and adaptive-approximation algorithms/tolerances, region-topology and shared-group bound calculations, SVG equivalence/diagnostic schemas, stroke-width roles and miter-limit/fallback details, and validation tolerances; then complete the token catalogue/provider schemas and N0ir/Prism formulas. D-043's scalar clamp is historical only and MUST NOT be reintroduced as an active Geometry rule. Do not silently infer numeric tolerances or serialization details that remain open. Frame is a separate deferred discussion; do not reintroduce notches as Geometry features or invent Frame behavior. Do not reinterpret the approved corner-power progression, endpoints, radius/extent role, shared settings, seed rules, or color-control separation.
-8. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
+7. The owner has approved D-032 through D-092. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. The current Surface draft is explicitly unapproved: obtain owner decisions for its material model, V1 families, composition, alpha/compositing, gradients, glass/blur boundary, capability fallbacks, stroke paint, and state variants before treating any of those as canonical. Do not silently settle these topics.
+8. Complete the remaining token catalogue, provider contracts, and N0ir/Prism formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
----
+
 
 # Part XV — The project in one paragraph
 
