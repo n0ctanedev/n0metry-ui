@@ -149,7 +149,7 @@ The proposed V1 spread mode is pad: values before the first stop use the first s
 t_c=\min(1,\max(0,t))
 \]
 
-Stops are ordered tuples \((s_i,C_i,\alpha_i)\), where \(s_i\in[0,1]\), \(C_i\) is a Color-resolved value, and \(\alpha_i\in[0,1]\). At least two valid stops are required. Stop positions MUST be finite and monotonic. The exact handling of duplicate-position hard stops is still open.
+Stops are ordered tuples \((s_i,C_i,\alpha_i)\), where \(s_i\in[0,1]\), \(C_i\) is a Color-resolved value, and \(\alpha_i\in[0,1]\). At least two valid stops are required. Stop positions MUST be finite and strictly increasing. Duplicate-position hard stops are invalid under this proposed baseline; whether hard stops are needed in V1 remains open.
 
 For the interval \(s_i\leq t_c\leq s_{i+1}\), interpolation parameter is:
 
@@ -195,10 +195,22 @@ For an sRGB-encoded channel \(C_s\in[0,1]\), decode to linear light using:
 C_l=C_s/12.92
 \]
 
+when `C_s≤0.04045`. Otherwise:
+
+\[
+C_l=((C_s+0.055)/1.055)^{2.4}
+\]
+
 Encode a linear-light channel \(C_l\) back to sRGB using:
 
 \[
 C_s=12.92C_l
+\]
+
+when `C_l≤0.0031308`. Otherwise:
+
+\[
+C_s=1.055C_l^{1/2.4}-0.055
 \]
 
 The transfer function applies to RGB channels, not alpha. If a renderer uses a wider output gamut, it MUST convert through the declared color-space transform into its linear working representation and encode for the target only at output. V1's minimum interoperability baseline is sRGB, but the canonical working-space and wide-gamut contract are still part of the Color workstream.
@@ -215,10 +227,10 @@ a_s=c_g\,o_m\,a_p
 
 All three values MUST be finite and in the closed interval \([0,1]\). Invalid values MUST fail candidate provider validation; silently clamping NaN, infinity, or out-of-range configuration is not permitted.
 
-The sampled paint color \(C_p\) is kept unassociated while the paint field is evaluated. Immediately before compositing, convert it to premultiplied form:
+The sampled paint color is first converted to the compositor's linear-light working RGB, denoted `C_p^L`. This conversion occurs after gradient-stop interpolation if interpolation used a perceptual color space. The RGB remains unassociated while the paint field is evaluated. Immediately before compositing, convert it to premultiplied form:
 
 \[
-P_s=a_sC_p^lin
+P_s=a_sC_p^L
 \]
 
 This makes the source contribution zero when any of the following is zero: geometry coverage, material opacity, or paint alpha. It does not make those three meanings interchangeable.
@@ -239,11 +251,7 @@ P_o=P_s+P_b(1-a_s)
 a_o=a_s+a_b(1-a_s)
 \]
 
-If an unassociated output color is required:
-
-\[
-C_o=P_o/a_o
-\]
+If an unassociated output color is required, use `C_o=P_o/a_o` when `a_o>0`. When `a_o=0`, the canonical RGB value is the zero vector.
 
 A renderer using fixed-function blending MUST configure the equivalent premultiplied source-over factors: source factor ONE and destination factor ONE_MINUS_SOURCE_ALPHA for both color and alpha. A renderer implementing composition in a shader MUST use the equations above. The two approaches MUST NOT both apply source-over, or the source will be composited twice.
 
@@ -350,7 +358,7 @@ The implementation test suite SHOULD verify the equations rather than compare a 
 
 For source-over, tests MUST include zero source alpha, full source alpha, half source alpha over both opaque and translucent destinations, and repeated composition of three ordered layers. The shader path and CPU reference path MUST agree within a declared tolerance.
 
-A numeric reference case SHOULD be included in renderer conformance tests. With `c_g=0.75`, `o_m=0.4`, and `a_p=1`, the effective source alpha is `a_s=0.3`. For a linear-light source color `C_p^lin=(0.8,0.2,0.1)`, the premultiplied source is `P_s=(0.24,0.06,0.03)`. Over an opaque backdrop `P_b=(0.05,0.06,0.08)`, source-over produces `P_o=(0.275,0.102,0.086)` and `a_o=1`. This fixture catches incorrect alpha multiplication and straight-alpha blend factors.
+A numeric reference case SHOULD be included in renderer conformance tests. With `c_g=0.75`, `o_m=0.4`, and `a_p=1`, the effective source alpha is `a_s=0.3`. For a linear-light source color `C_p^L=(0.8,0.2,0.1)`, the premultiplied source is `P_s=(0.24,0.06,0.03)`. Over an opaque backdrop `P_b=(0.05,0.06,0.08)`, source-over produces `P_o=(0.275,0.102,0.086)` and `a_o=1`. This fixture catches incorrect alpha multiplication and straight-alpha blend factors.
 
 For coverage, a fully covered interior sample MUST behave as \(c_g=1\), an uncovered sample as \(c_g=0\), and an antialiased edge as a fractional contribution. Coverage MUST be applied exactly once.
 
