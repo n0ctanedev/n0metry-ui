@@ -313,7 +313,7 @@ Provider or configuration failure MUST never publish a partially validated visua
 
 ## D-043 — Corner power and radius semantics
 
-**Status:** Accepted (owner clarification: 2026-12-17)
+**Status:** Superseded for active Geometry construction (historical context retained; D-067, 2026-12-17)
 
 A corner uses one shared corner radius/extent size parameter. Corner power selects the form: 0 = cut/chamfered, 1 = rounded/circular, and intermediate values produce forms between those endpoints. The same radius/extent controls the cut's chamfer span or the rounded corner's radius. Power selects character; radius selects size. The padding-aware inner-corner rule is:
 
@@ -449,9 +449,9 @@ The canonical shape/path model MUST support multiple contours within one shape, 
 
 ## D-064 — True inward normal offsets for inner paths
 
-**Status:** Accepted direction (owner approval: 2026-12-17); offset algorithm and scalar-radius reconciliation open
+**Status:** Accepted and refined by D-067–D-069 (owner approval: 2026-12-17)
 
-Inner paths MUST be derived using true inward offsets of their source boundaries. The offset direction at each regular boundary point is perpendicular to the local tangent, along the inward normal, rather than an axis-aligned coordinate subtraction. The resulting path is derived from the offset geometry. Exact offset-curve construction, joins, treatment of concave or self-intersecting offsets, topology collapse, tolerance, and its relationship to the previously recorded scalar inner-radius clamp remain open. The true geometric offset governs construction of the actual inner path; no unapproved scalar formula may override it.
+Inner paths MUST be derived using true inward parallel offsets of their source boundaries. The offset direction at each regular boundary point is perpendicular to the local tangent, along the inward normal, rather than an axis-aligned coordinate subtraction. Corner intersections MUST be resolved by trimming the actual offset curves, not by adding an unrelated join treatment. Concave self-intersections MUST be resolved into valid contour topology where mathematically possible; otherwise the candidate geometry is rejected. An oversized inset is proportionally constrained to the largest valid value. A hole contour is removed only when the mathematical offset closes it. D-043's earlier scalar clamp is historical only and is not active in Geometry construction.
 
 ## D-065 — Default stroke alignment
 
@@ -463,4 +463,53 @@ Strokes/borders are centered on the shape boundary by default. An explicitly def
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Invalid custom shape/path geometry MUST cause the candidate resolved generation to fail validation. The system MUST NOT skip the invalid shape and publish the remaining provider output, nor publish a partial generation. The last-known-good generation MUST remain active, following the atomic publication rule in D-042. Diagnostics SHOULD identify the invalid shape/contour and the violated contract without altering the published generation.
+Invalid custom shape/path geometry MUST cause the candidate resolved generation to fail validation. This includes malformed or unsupported command data, impossible contour topology, invalid compound-contour winding/fill results, and an offset that cannot be resolved into valid geometry after the approved constraints are applied. The system MUST NOT skip the invalid shape and publish the remaining provider output, nor publish a partial generation. The last-known-good generation MUST remain active, following the atomic publication rule in D-042. Diagnostics SHOULD identify the invalid shape/contour and the violated contract without altering the published generation.
+
+
+## D-067 — Retire the scalar inner-radius clamp from active Geometry
+
+**Status:** Accepted; supersedes active use of the D-043 scalar clamp (owner approval: 2026-12-17)
+
+The earlier relationship innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius) is retained in D-043 as historical decision context only. It MUST NOT be used as an active Geometry rule, as a calculation for an inner corner, or as a clamp over the result of a true offset. Actual inner geometry, including any local corner curvature, MUST come from the true inward offset path.
+
+## D-068 — True parallel-offset curves and corner intersections
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact numerical construction/tolerances open
+
+An inward offset MUST preserve the mathematically true parallel-offset relationship to its source boundary. At corner intersections, the offset curves MUST be resolved by intersection handling and trimming; Geometry MUST NOT add an unrelated round, bevel, miter, or corner treatment to make offset curves meet.
+
+## D-069 — Inward-offset topology, inset bounds, and collapsing holes
+
+**Status:** Accepted (owner approval: 2026-12-17); exact numerical algorithms open
+
+If an inward offset creates self-intersections in concave regions, the resulting topology MUST be resolved into valid contours wherever mathematically possible. If no valid result remains, the candidate geometry MUST be rejected. If a requested inset exceeds valid local bounds, the effective inset MUST be proportionally reduced to the largest valid value and then validated. An internal hole contour MUST be removed only when the mathematical offset closes that hole; all other valid contours MUST be preserved.
+
+## D-070 — Non-zero compound fill, nested contours, and local-bounds normalization
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Compound filled shapes MUST use the non-zero winding fill rule. Each top-level outer contour MUST wind clockwise, immediate hole contours counter-clockwise, and nested islands clockwise, alternating direction at every nesting level. Any valid nesting depth is supported. The top-left of the complete outer shape bounds MUST be normalized to \((0,0)\), with geometry translated into that shape-local coordinate frame.
+
+## D-071 — Canonical affine geometry transforms
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact typed representation open
+
+The canonical Geometry model MUST support renderer-independent affine transforms for translation, scaling, rotation, and shear. Transform meaning MUST be owned by the Geometry contract and MUST NOT be delegated to renderer-specific matrix conventions. Exact representation, composition order, and validation behavior for degenerate transforms remain open.
+
+## D-072 — Full SVG-like elliptical arcs and geometry-only SVG interchange
+
+**Status:** Accepted (owner approval: 2026-12-17); exact serialization/mapping open
+
+Elliptical-arc path commands MUST expose X and Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are outside the Geometry interchange contract. SVG path strings remain an interchange format, not the canonical internal representation.
+
+## D-073 — Geometry and Surface stroke responsibility split
+
+**Status:** Accepted (owner approval: 2026-12-17); stroke-width token and role catalogue open
+
+Geometry owns the canonical shape boundary/path and stroke-alignment contract. Centered alignment is the default, with inside/outside alignment available only through explicit semantic roles. Surface owns the stroke's paint and material semantics; Geometry MUST NOT define stroke colors, gradients, textures, or other Surface material properties.
+
+## D-074 — Shared proportional constraints use one common reduction factor
+
+**Status:** Accepted (owner approval: 2026-12-17); exact bound calculation open
+
+When geometry features exceed valid local bounds, the system MUST apply one common reduction factor to the smallest affected shared geometry group. All features in that group MUST be reduced together so relative proportions and shared values are preserved. The group MUST be no broader than necessary to preserve the affected shared relationship. This rule also applies when constraining an oversized inward inset to the largest valid value.
