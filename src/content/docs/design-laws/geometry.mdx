@@ -173,19 +173,19 @@ Cuts should remain semi-symmetrical: corresponding corners or edges in a selecte
 
 Geometry must respond coherently to system-wide scaling and layout density.
 
-Geometry consumes the canonical dimensional model from the [Dimensions and Spacing specification](/design-laws/dimensions-and-spacing/). That specification defines the approved `nu` unit and, while still under owner review, proposes how global UI scale, density, text scale, and renderer conversion compose.
+Geometry consumes the canonical dimensional model from the [Dimensions and Spacing specification](/design-laws/dimensions-and-spacing/). That specification defines the approved `nu` unit and owner-approved D-032–D-035 spacing, density, scale, and composition rules, including how global UI scale, density, text scale, and renderer conversion compose.
 
 The Geometry Provider receives or derives from dimension values that have already been resolved according to those shared rules. Its responsibilities are geometric construction and provider-owned vector mathematics—not a second implementation of the global dimensional system.
 
 The following rules are recommended as the cross-domain handoff:
 
 - All geometry dimensions MUST use `nu`.
-- Global UI scale applies once to geometry dimensions such as corner radius/extent, corner radius, stroke offsets, and vector extents.
-- Density applies only to dimensions explicitly classified as density-adjustable by the Dimensions and Spacing specification. Outer cuts and corner radii are not density-adjustable by default; padding may be, according to its semantic role.
+- Global UI scale applies once to geometry dimensions such as corner radius/extent, corner radius/extent, stroke offsets, and vector extents.
+- Density applies only to dimensions explicitly classified as density-adjustable by the Dimensions and Spacing specification. Corner radius/extent is not density-adjustable by default; padding may be, according to its semantic role.
 - Text metrics affect component intrinsic sizing and available layout space. They MUST NOT be converted into an undocumented multiplier for corner power, corner radius/extent, or smoothing.
 - Renderer/display scale is applied at the rendering boundary, not by the Geometry Provider.
 
-Geometry MUST preserve its intended proportions when scaled. corner radius/extent, corner radius, and inner spacing MUST remain coherent with the resulting component dimensions.
+Geometry MUST preserve its intended proportions when scaled. corner radius/extent, corner radius/extent, and inner spacing MUST remain coherent with the resulting component dimensions.
 
 The exact vector construction, geometry-token assignments, and how content-fit constraints alter a shape's available bounds remain open and must be coordinated with the shared dimensional rules.
 
@@ -228,7 +228,7 @@ The following are deliberately not frozen by this draft:
 - Required continuity at edge-to-corner and corner-to-edge joins.
 - The exact vector/SVG path representation and canonical coordinate conventions.
 - Notch profiles, direction vocabulary, and allowed combinations.
-- Padding offset semantics for the inner cut.
+- Padding offset semantics for the inner corner radius/extent.
 - Exact geometry-token values and permitted geometry-specific scale relationships beyond the shared UI-scale and density contract.
 - The complete set of named shape roles and component defaults.
 - How borders and outlines align to the generated shape.

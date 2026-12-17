@@ -236,7 +236,7 @@ Rationale references:
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend a primary spacing increment of 4 `nu` with a 2 `nu` half-step. The proposed shared spacing values are 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, and 128 `nu`. Numeric token suffixes may represent their nominal `nu` value (for example, `space-16`), while semantic aliases map component roles to those base values.
+The owner approved a primary spacing increment of 4 `nu` with a 2 `nu` half-step. The approved shared spacing values are 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, and 128 `nu`. Numeric token suffixes represent their nominal `nu` value (for example, `space-16`), while semantic aliases map component roles to those base values.
 
 A 1-`nu` or fractional correction remains permitted for optical alignment or a measured geometric requirement but is not a second general-purpose spacing grid. This recommendation applies to ordinary layout spacing, not every geometry, stroke, icon, or effect dimension.
 
@@ -244,25 +244,25 @@ A 1-`nu` or fractional correction remains permitted for optical alignment or a m
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend three global density modes with these initial factors: Compact = 0.875, Comfortable = 1.000, Spacious = 1.125. Comfortable is the proposed default.
+The owner approved three global density modes with these factors: Compact = 0.875, Comfortable = 1.000, Spacious = 1.125. Comfortable is the approved default.
 
-Density applies only to explicitly designated roles such as gaps, padding, insets, list/menu/table row spacing, and preferred control extents. It does not scale typography, minimum accessible interaction targets, focus-indicator minima, stroke widths, corner radii, cut depths, icon glyph proportions, or effect quality. Hard accessibility minima remain in force regardless of density.
+Density applies only to explicitly designated roles such as gaps, padding, insets, list/menu/table row spacing, and preferred control extents. It does not scale typography, minimum accessible interaction targets, focus-indicator minima, stroke widths, corner radii/extents, icon glyph proportions, or effect quality. Hard accessibility minima remain in force regardless of density.
 
 ## D-034 — Separate global UI scale and text scale
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend a global UI-scale control with a 100% default, a candidate range of 75%–200%, and 5-percentage-point steps. It scales N0metry-authored dimensional values and baseline typography metrics across all compatible applications.
+The owner approved a global UI-scale control with a 100% default, a range of 75%–200%, and 5-percentage-point steps. It scales N0metry-authored dimensional values and baseline typography metrics across all compatible applications.
 
-Recommend a separate text-scale control with a 100% default, a candidate range of 100%–200%, and 5-percentage-point steps. It enlarges resolved text metrics without replacing font-family or role-size customization.
+The owner approved a separate text-scale control with a 100% default, a range of 100%–200%, and 5-percentage-point steps. It enlarges resolved text metrics without replacing font-family or role-size customization.
 
-The proposed composition applies global UI scale once, then role-scoped density to eligible non-text dimensions or text scale to text metrics, then resolves intrinsic/preferred dimensions and hard constraints, and finally converts the logical result through the renderer/display adapter. Display conversion is not another N0metry UI-scale multiplier. The ranges, step size, and full platform interaction remain open for owner review.
+The approved composition applies global UI scale once, then role-scoped density to eligible non-text dimensions or text scale to text metrics, then resolves intrinsic/preferred dimensions and hard constraints, and finally converts the logical result through the renderer/display adapter. Display conversion is not another N0metry UI-scale multiplier. Platform-specific integration details remain open.
 
 ## D-035 — Content-first constrained layout behavior
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend the following response to insufficient layout space: reflow/wrap content; use an explicitly designed alternate composition; scroll the relevant region; and collapse only secondary non-essential content through a discoverable control. Essential content and actions must not be silently clipped, removed, or reduced below applicable text/interaction minima merely to fit.
+The owner approved the following response to insufficient layout space: reflow/wrap content; use an explicitly designed alternate composition; scroll the relevant region; and collapse only secondary non-essential content through a discoverable control. Essential content and actions must not be silently clipped, removed, or reduced below applicable text/interaction minima merely to fit.
 
 Responsive transitions should follow content-fit and component constraints rather than a universal set of device breakpoints. Exact algorithms and thresholds remain open.
 
@@ -313,7 +313,7 @@ Recommend that provider or configuration failure never publish a partially valid
 
 **Status:** Accepted (owner clarification: 2026-12-17)
 
-A corner is not defined by a standalone cut-depth setting. The shared size parameter is corner radius/extent. Corner power selects the form: 0 = cut/chamfered, 1 = rounded/circular, and intermediate values produce forms between those endpoints. The same radius/extent controls the cut's chamfer span or the rounded corner's radius. Power selects character; radius selects size. The padding-aware inner-corner rule is:
+A corner is not defined by a standalone corner radii/extents setting. Corner radius/extent is the shared size parameter. Corner power selects the form: 0 = cut/chamfered, 1 = rounded/circular, and intermediate values produce forms between those endpoints. The same radius/extent controls the cut's chamfer span or the rounded corner's radius. Power selects character; radius selects size. The padding-aware inner-corner rule is:
 
 ~~~text
 innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius)

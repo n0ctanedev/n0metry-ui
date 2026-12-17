@@ -405,7 +405,7 @@ Therefore:
 - Maximum inner radius/extent = \(R_o\).
 - Preferred inner radius/extent = \(R_o-P\).
 
-The owner approved this padding-aware size relationship on 2026-12-17, with the clarification that it governs corner radius/extent rather than a separate cut-depth parameter.
+The owner approved this padding-aware size relationship on 2026-12-17; it governs the same corner radius/extent input used for cut, rounded, and intermediate corner forms.
 
 Open detail: how padding is applied for arbitrary edge direction and non-rectangular shapes (edge-normal offset, axis-aligned offset, or a standardized vector offset operation).
 
@@ -1471,7 +1471,7 @@ Existing pages include:
 
 These pages are drafts. They must be reviewed against the master plan and owner decisions.
 
-The Geometry draft preserves the already-discussed shape families, 45-degree cuts, corner power/radius/smoothing, padding-aware inner-cut formula, scaling considerations, and open geometry questions.
+The Geometry draft records the shape families, 45-degree chamfers/slanted edges, corner power/radius/smoothing, padding-aware inner-radius formula, scaling rules, and remaining vector/curve questions.
 
 ## 47. Root-level handover files
 
@@ -1887,7 +1887,7 @@ Current human-facing drafts include:
 - src/content/docs/design-laws/design-tokens.mdx.
 - src/content/docs/design-laws/color.mdx.
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
-- src/content/docs/design-laws/dimensions-and-spacing.mdx (draft for owner review).
+- src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
 - src/content/docs/design-laws/geometry.mdx.
 - src/content/docs/design-laws/index.mdx.
 
@@ -1914,7 +1914,7 @@ Do not claim the documentation build succeeds unless it has been run and verifie
 
 A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. The last explicitly recorded successful build was commit `79d1b8266734bc1fb41e1e2802283941d6f9c1ce`; check the latest PR workflow status before merge rather than assuming older CI results still apply.
 
-The expanded site-content build passed in GitHub Actions run #37 on the previous PR head (PR #5), including the dimensional glossary and Geometry handoff. The site build and Pages artifact upload succeeded. The deploy job was gated off as expected for a pull_request event; no production deployment occurred. The latest base-architecture documentation changes require a fresh PR build.
+The expanded site-content build passed in GitHub Actions run #37 on the previous PR head (PR #5). The owner-approved geometry/color follow-up now requires a fresh PR build. The deploy job should be gated off for a pull_request event; no production deployment should occur.
 
 For every later documentation change, inspect the relevant GitHub Actions run and fix any new errors on the active PR branch.
 
