@@ -3,7 +3,7 @@ title: Geometry
 description: The vector shape, edge, corner, cut, smoothing, and spacing laws of N0metry.
 ---
 
-**Status: Owner-reviewed geometry direction (2026-12-17).** Corner size is represented by one corner radius/extent parameter. Corner power selects the treatment: `0 = cut/chamfered`, `1 = rounded/circular`, with intermediate forms between them. Exact power interpolation, curve mathematics, vector serialization, geometry-token values, and path-level offset semantics remain open. This draft is framework-independent and does not define Qt or QML implementation details.
+**Status: Owner-approved corner-power behavior (D-043/D-047, 2026-12-17).** Corner size uses one radius/extent parameter. Corner power is a continuous, progressive morph from the exact cut/chamfered endpoint (`0`) to the exact rounded/circular endpoint (`1`). Intermediate values produce intermediate forms without discrete switches or abrupt geometry jumps. The exact interpolation equation/control curve, smoothing mathematics, vector serialization, geometry-token values, and path-level offset semantics remain open. This draft is framework-independent and does not define Qt or QML implementation details.
 
 ## 1. Purpose
 
@@ -94,11 +94,20 @@ $
 0 \leq P_c \leq 1
 $
 
-- 0 represents a cut/chamfered corner.
-- 1 represents a rounded/circular corner.
-- Values between them represent intermediate forms between the cut and rounded endpoints, determined by the Geometry Provider.
+- 0 represents an exact cut/chamfered corner.
+- 1 represents an exact rounded/circular corner.
+- Every value strictly between 0 and 1 represents an intermediate corner form produced by continuously morphing the same corner profile between those endpoints.
 
-Corner power and corner radius/extent are independent properties. Power selects the geometric character; radius/extent controls its size. At the cut endpoint, the radius/extent defines the chamfer span along the adjoining edges; at the rounded endpoint, it is the corner radius. Intermediate forms use the same size parameter.
+**The continuous morph is owner-approved (D-047).** As \(P_c\) varies, the resulting corner outline MUST vary continuously and progressively from the cut endpoint toward the rounded endpoint. It MUST NOT switch between a small set of discrete corner presets, introduce a discontinuous geometry jump, or change to an unrelated corner construction partway through the range.
+
+Corner radius/extent remains the single size parameter throughout the entire power interval. The Geometry Provider MUST NOT reinterpret it as a separate cut-depth input at one end and a different radius input at the other. The radius/extent controls the size reference used to construct the profile at every power value.
+
+Corner power and corner radius/extent are independent properties:
+- Power selects the geometric character and the point along the cut-to-round morph.
+- Radius/extent controls the size of that same corner profile.
+- Smoothing controls how the generated corner joins its adjoining segments; it is a separate concern from the power interpolation itself.
+
+The exact interpolation function, control curve, and mapping from radius/extent to the intermediate vector control points remain open. The geometry law specifies the continuous behavior and exact endpoints without prescribing a particular Bezier, circular-arc, spline, or fillet construction.
 
 ### 5.2 Radial smoothing
 
@@ -180,12 +189,12 @@ The Geometry Provider receives or derives from dimension values that have alread
 The following rules are recommended as the cross-domain handoff:
 
 - All geometry dimensions MUST use `nu`.
-- Global UI scale applies once to geometry dimensions such as corner radius/extent, corner radius/extent, stroke offsets, and vector extents.
+- Global UI scale applies once to geometry dimensions such as corner radius/extent, stroke offsets, and vector extents.
 - Density applies only to dimensions explicitly classified as density-adjustable by the Dimensions and Spacing specification. Corner radius/extent is not density-adjustable by default; padding may be, according to its semantic role.
 - Text metrics affect component intrinsic sizing and available layout space. They MUST NOT be converted into an undocumented multiplier for corner power, corner radius/extent, or smoothing.
 - Renderer/display scale is applied at the rendering boundary, not by the Geometry Provider.
 
-Geometry MUST preserve its intended proportions when scaled. corner radius/extent, corner radius/extent, and inner spacing MUST remain coherent with the resulting component dimensions.
+Geometry MUST preserve its intended proportions when scaled. Corner radius/extent and inner spacing MUST remain coherent with the resulting component dimensions.
 
 The exact vector construction, geometry-token assignments, and how content-fit constraints alter a shape's available bounds remain open and must be coordinated with the shared dimensional rules.
 
@@ -214,7 +223,8 @@ A conforming geometry result:
 - MUST preserve the declared edge order and corner pairing.
 - MUST use the fixed 45-degree angle for canonical chamfer/slant treatments.
 - MUST respect the corner radius/extent bounds defined in Section 6.
-- MUST provide smooth radial transitions according to its declared corner parameters.
+- MUST provide the approved continuous, progressive cut-to-round power morph with exact endpoint behavior.
+- MUST provide smooth radial transitions according to its declared smoothing parameter.
 - MUST avoid self-intersecting or invalid vector outlines.
 - MUST preserve proportions under supported scaling.
 - MUST NOT rely on component-specific hardcoded corner drawing.
@@ -223,9 +233,9 @@ A conforming geometry result:
 
 The following are deliberately not frozen by this draft:
 
-- Exact corner-power interpolation and its geometric mapping.
+- Exact corner-power interpolation equation/control curve and mapping to intermediate vector control points.
 - The mathematical definition and accepted range of smoothing.
-- Required continuity at edge-to-corner and corner-to-edge joins.
+- Exact continuity class and smoothing mathematics at edge-to-corner and corner-to-edge joins.
 - The exact vector/SVG path representation and canonical coordinate conventions.
 - Notch profiles, direction vocabulary, and allowed combinations.
 - Padding offset semantics for the inner corner radius/extent.

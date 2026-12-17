@@ -357,16 +357,18 @@ The Geometry Provider should expose at least:
 - **Smoothing:** controls the transition/blend at junctions.
 
 Power and radius are independent:
-- Power selects the geometric character.
-- Radius controls the scale.
-- Smoothing controls how the transition blends into adjoining segments.
+- Power selects the point along the continuous cut-to-round morph.
+- Radius/extent is the single size parameter for every point along that morph.
+- Smoothing controls how the generated corner joins its adjoining segments.
+
+The owner approved this continuous, progressive morph on 2026-12-17 (D-047). Power 0 and 1 MUST produce the exact cut/chamfered and rounded/circular endpoints respectively. Intermediate values MUST produce intermediate profiles without switching discrete presets or introducing discontinuous jumps. The exact interpolation equation/control curve remains open.
 
 The owner wants a clean, smoothly joined transition for both cut and rounded forms, not an unblended sharp junction.
 
 The Geometry Provider determines the smoothing mathematics. The core law requires the result to be smooth and valid but should not prematurely force one curve algorithm if the provider owns that construction.
 
 Open details:
-- Exact mapping of power to geometry.
+- Exact interpolation function/control curve and mapping of intermediate power values to vector control points.
 - Smoothing range and mathematical meaning.
 - Bezier/circular-arc/spline/fillet choice, or provider-defined alternative.
 - Continuity requirements at all segment junctions.
@@ -1662,7 +1664,7 @@ The agreed precedence remains fixed unless the owner changes it:
 
 - Exact path/vector format.
 - Coordinate conventions.
-- Corner-power mapping.
+- Exact corner-power interpolation equation/control curve (continuous cut-to-round morph is approved by D-047).
 - Smoothing mathematics and range.
 - Continuity requirements.
 - Notch vocabulary and allowed forms.
@@ -1935,7 +1937,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-046. Continue by completing the exact Geometry interpolation/vector contracts, full token catalogue and provider schemas, N0ir/Prism formulas and contrast/compositing behavior, and the remaining detailed V1 laws. Do not reinterpret the approved endpoints, seed rules, or color-control separation.
+7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-047. Continue by specifying the exact Geometry interpolation function and vector contracts around the approved continuous cut-to-round morph, completing the full token catalogue and provider schemas, and defining N0ir/Prism formulas and contrast/compositing behavior. Do not reinterpret the approved power endpoints, radius/extent role, seed rules, or color-control separation.
 8. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 ---

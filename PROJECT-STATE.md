@@ -28,6 +28,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-040–D-041:** V1 semantic color architecture, perceptual color-processing direction, sRGB compatibility baseline, and applicable WCAG contrast validation approved; exact formulas and correction algorithms remain open.
 - **D-042:** Atomic generation publication and last-known-good preservation approved; Engine recovery mechanics remain open.
 - **D-043:** Corner radius/extent is the shared size parameter; corner power maps 0 = cut and 1 = round.
+- **D-047:** Corner power continuously and progressively morphs the same corner profile between those exact endpoints; radius/extent remains the sole size parameter. Exact interpolation math remains open.
 - **D-044:** N0ir (single saturated accent seed + black/chroma-black neutrals) and Prism (two saturated seeds + subtle calculated gradients and component variation) approved as V1 generation modes.
 - **D-045:** All source seeds are 100% saturation; remaining colors are mathematically derived.
 - **D-046:** Chroma strength controls chromatic tint/mix; contrast controls tonal separation. They are independent controls.
@@ -35,6 +36,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 ## Completed documentation changes in this update
 
 - [x] Reconciled Geometry: radius/extent replaces cut depth as the corner size parameter; power maps cut to round.
+- [x] Approved continuous, progressive corner-power morphing with exact cut/round endpoints (D-047).
 - [x] Translated the padding-aware inner-corner rule to radius/extent.
 - [x] Marked D-032–D-042 owner-reviewed and approved at the design level.
 - [x] Specified N0ir and Prism palette-generation modes.
@@ -47,7 +49,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - Complete semantic token catalogue, serialization, provenance, and deprecation/versioning details.
 - Final provider package/manifest format, Lua runtime/version, exact API schemas, and process-isolation mechanics.
 - Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping.
-- Geometry power interpolation, smoothing mathematics, vector serialization, notch profiles, and edge-offset semantics.
+- Exact corner-power interpolation curve, smoothing mathematics, vector serialization, notch profiles, and edge-offset semantics.
 - Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
 - Surfaces, effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
 - Engine/bundle/cache/rollback/IPC architecture remains a later phase.

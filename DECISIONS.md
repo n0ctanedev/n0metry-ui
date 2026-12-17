@@ -338,3 +338,13 @@ All user-supplied palette seeds MUST be 100%-saturation source colors. The seeds
 **Status:** Accepted direction (owner approval: 2026-12-17); exact control ranges open
 
 Chroma strength controls how much source chroma is mixed into chroma-black surfaces and eligible Prism gradients. Contrast controls tonal/lightness separation and readability. These controls MUST remain independent; neither may be used as a substitute for the other. Applicable accessibility contrast requirements remain mandatory.
+
+## D-047 — Continuous corner-power morph from cut to round
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Corner power is a normalized continuous control in the interval \([0,1]\). It morphs one corner profile progressively from the exact cut/chamfered endpoint at 0 to the exact rounded/circular endpoint at 1. Intermediate values MUST produce intermediate geometry along that same morph. Changing power MUST NOT switch between discrete presets or introduce abrupt/discontinuous jumps in the corner outline.
+
+Corner radius/extent remains the single size parameter at every power value. It MUST NOT be reinterpreted as a separate cut-depth input or replaced with another size input as the profile changes. Smoothing remains a separate parameter governing the transition between the corner and adjoining segments.
+
+The behavior and endpoint requirements are approved. The exact interpolation function/control curve, mapping to vector control points, and geometric continuity requirements at segment joins remain open.
