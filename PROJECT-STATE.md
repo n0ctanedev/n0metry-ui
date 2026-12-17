@@ -63,6 +63,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries.
 - [x] Owner approved the V1 Surface scope: solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred (D-093).
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
+- [x] Added a live Color Visualizer page and reusable Astro component with N0ir/Prism controls, normalized seed inputs, provisional OKLCH calculations, semantic-token inspection/copy/export, contrast readouts, and a themed file-explorer sample. Its formulas and role identifiers are prototype-only and do not resolve the canonical Color laws.
 
 ## Remaining design work
 
