@@ -172,7 +172,7 @@ The Geometry Provider MUST consume already-resolved dimensional inputs. It MUST 
 
 Inner paths MUST be derived by a true inward offset of the local boundary. The offset direction at each regular boundary point is perpendicular to the local tangent (along the inward normal), not merely an axis-aligned X/Y subtraction. The offset operation MUST derive the resulting inner path from the boundary geometry and preserve the path model's curve/segment semantics where valid. The exact offset-curve construction, joins at corners, handling of concave boundaries, topology changes, and numerical tolerances remain open.
 
-**Compatibility note — earlier scalar inner-radius clamp:** D-043 records the previously approved scalar relationship \(R_i=\operatorname{clamp}(R_o-P,R_o/2,R_o)\). A true inward offset of a circular boundary can produce a different local radius, particularly when the inset is large. The new offset decision governs construction of the actual inner path; the exact applicability or supersession of the earlier scalar clamp for any separate semantic radius token remains unresolved and MUST NOT be silently guessed.
+**Compatibility note — earlier scalar inner-radius clamp:** D-043 records the previously approved scalar relationship `Ri = clamp(Ro - P, Ro / 2, Ro)`. A true inward offset of a circular boundary can produce a different local radius, particularly when the inset is large. The new offset decision governs construction of the actual inner path; the exact applicability or supersession of the earlier scalar clamp for any separate semantic radius token remains unresolved and MUST NOT be silently guessed.
 
 ### 6.1 Zero radius/extent
 
