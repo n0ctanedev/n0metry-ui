@@ -534,39 +534,18 @@ The approved dependency graph remains Geometry + Color → Surface, then Geometr
 
 The detailed public draft is `src/content/docs/design-laws/surfaces.mdx`. Its proposed data model treats a Surface assignment as a Geometry reference, fill/stroke target, one paint expression, an opacity scalar, and any explicitly declared fallback semantic role. The paint expression is no-fill, a solid semantic Color reference, or a gradient. The exact schema and field names remain open.
 
-Geometry provides area coverage (c_g) in ([0,1]). Paint evaluation produces unassociated color (C_p) and intrinsic alpha (a_p). A material opacity (o_m) combines with geometry coverage to produce:
+Geometry provides area coverage `c_g` in `[0,1]`. Paint evaluation produces unassociated color `C_p` and intrinsic alpha `a_p`. A material opacity `o_m` combines with geometry coverage to produce `a_s = c_g × o_m × a_p`. Before compositing, the source is premultiplied as `P_s = a_s × C_p`.
 
-[
-a_s=c_g o_m a_p
-]
-
-Before compositing, the source is premultiplied:
-
-[
-P_s=a_s C_p
-]
-
-The draft specifies a linear-gradient projection using endpoints (p_0,p_1), direction (d=p_1-p_0), and normalized parameter:
-
-[
-t=rac{(q-p_0)cdot d}{dcdot d}
-]
-
-where (q) is the fragment's normalized shape-bounds coordinate. Stop interpolation is performed on alpha-premultiplied color components in an explicitly declared interpolation space. The Color contract must finalize whether that space is linear-light RGB or a perceptual space. The draft recommends normalized final shape bounds for V1 gradients, with deterministic handling for a zero-size axis.
+The detailed draft specifies a linear-gradient projection using endpoints `p_0`, `p_1`, direction `d = p_1 - p_0`, and normalized parameter `t = ((q - p_0) · d) / (d · d)`, where `q` is the fragment's normalized shape-bounds coordinate. Stop interpolation is performed on alpha-premultiplied color components in an explicitly declared interpolation space. The Color contract must finalize whether that space is linear-light RGB or a perceptual space. The draft recommends normalized final shape bounds for V1 gradients, with deterministic handling for a zero-size axis.
 
 ### 11.3 Color transfer and compositing
 
 The Surface shader MUST NOT treat gamma-encoded sRGB as linear light. The detailed draft records the sRGB decode/encode transfer functions and requires a declared linear working space for color interpolation/compositing arithmetic. V1's minimum interoperability baseline remains sRGB; the canonical working space and wide-gamut mapping remain Color work.
 
-The recommended V1 compositor is premultiplied Porter-Duff source-over. For premultiplied source (P_s,a_s) over backdrop (P_b,a_b):
+The recommended V1 compositor is premultiplied Porter-Duff source-over. For premultiplied source `P_s,a_s` over backdrop `P_b,a_b`, the equations are:
 
-[
-P_o=P_s+P_b(1-a_s)
-]
-
-[
-a_o=a_s+a_b(1-a_s)
-]
+- `P_o = P_s + P_b × (1 - a_s)`
+- `a_o = a_s + a_b × (1 - a_s)`
 
 A GPU implementation may emit premultiplied fragments and use equivalent fixed-function blending, or composite explicitly in a shader, but MUST NOT apply both paths. The renderer converts to the display transfer function only at final output. The exact source-over-only policy remains a proposed V1 restriction pending owner review.
 
@@ -578,9 +557,9 @@ Geometry constructs stroke regions; Surface paints their coverage. The recommend
 
 ### 11.5 Shader, capability, and validation contract
 
-The renderer owns the shader implementation. The public Surface draft includes GLSL-like pseudocode only as an explanatory fragment-stage model: sample paint in the shape-local coordinate frame, combine coverage × material opacity × paint alpha, premultiply linear-light RGB, and emit a source-over source fragment. It is not an agreed shader dialect or renderer ABI. GPU and CPU fallback paths must implement equivalent equations.
+The renderer owns the shader implementation. The public Surface draft includes GLSL-like pseudocode only as an explanatory fragment-stage model: sample paint in the shape-local coordinate frame, combine coverage × material opacity × paint alpha, premultiply linear-light RGB, and emit a source-over source fragment. It is not an agreed shader dialect or renderer ABI. Transparent/no-fill is removed before draw dispatch and does not emit a fragment. GPU and CPU fallback paths must implement equivalent equations.
 
-Solid and no-fill are baseline operations. Translucency requires a valid destination/backdrop composition path; when unavailable, the draft recommends an explicit opaque semantic fallback role rather than forcing the translucent source color to full opacity. Linear gradients are V1 scope and should fall back to conforming CPU/raster evaluation when a GPU gradient path is unavailable. No-fill skips the fill draw but does not suppress an independently bound stroke. Glass/frosted and backdrop capture remain deferred.
+Solid and no-fill are baseline operations. Translucency requires a valid destination/backdrop composition path; when unavailable, the draft recommends an explicit opaque semantic fallback role rather than forcing the translucent source color to full opacity. Linear gradients are V1 scope and should fall back to conforming CPU/raster evaluation when a GPU gradient path is unavailable. A separately bound stroke may still render when its fill is no-fill. Glass/frosted and backdrop capture remain deferred.
 
 Invalid alpha, stop data, unresolved Geometry/Color references, degenerate gradients, unsupported contracts, and provider-supplied executable shader code fail candidate validation. D-042 atomic publication and last-known-good preservation apply. The technical draft defines math-level conformance cases for alpha, coverage, gradients, color transfer, Geometry invariance, and CPU/GPU parity.
 
