@@ -11,10 +11,10 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `docs/geometry-offset-path-contracts`.
-- **Current PR:** [PR #7 — docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged).
-- PR #6 ([docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6)) was merged into `main` on 2026-12-17; it is historical.
-- PR #5 was merged into `main` on 2026-12-16 and is historical, not an active review.
+- **Current work branch:** `docs/surface-system-draft`.
+- **Current PR:** [PR #8 — docs: draft Surface system and material contracts](https://github.com/n0ctanedev/n0metry-ui/pull/8) (draft, open).
+- PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda); it is historical.
+- PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Never commit directly to main unless the owner explicitly authorizes it for the specific task.
 - Do not merge or close PRs without explicit owner approval.
 
@@ -59,6 +59,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Synchronized token, provider, terminology, architecture, roadmap, and master-plan documents.
 - [x] Approved typed path records, absolute canonical coordinates, preserved transform hierarchy, matrix composition order, reflection/winding behavior, post-transform bounds normalization, explicit contour closure, and elliptical-arc zero/negative-radius behavior (D-075–D-082).
 - [x] Approved analytic/adaptive offset representations, dual-component approximation bounds, filled-region offset direction, region-based self-intersection resolution, disconnected component preservation, stroke cap/join ownership and styles, and SVG import diagnostics/rejection (D-083–D-092).
+- [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries and listing unresolved Surface decisions for owner review. This is a proposal, not an approval.
 
 ## Remaining design work
 
@@ -67,7 +68,8 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping.
 - Intermediate corner-profile construction, smoothing range/response, exact offset-curve algorithms and numeric topology/approximation tolerances, maximum-inset and shared-group factor calculation, exact typed field/serialization schema, transform matrix serialization and degenerate-transform validation, SVG conversion equivalence/diagnostic schema, stroke-width roles and miter-limit values/fallback behavior, and overall validation tolerances. Frame design remains deferred.
 - Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
-- Surfaces, effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
+- Surface: owner review of the material model, V1 material families, composition order, alpha/compositing semantics, gradient contract, glass/blur capability boundary, stroke-paint binding, and state variants. No Surface-specific decisions are approved yet.
+- Effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
 - Engine/bundle/cache/rollback/IPC architecture remains a later phase.
 
 ## Next gates
@@ -79,4 +81,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The latest Geometry batch (D-075–D-092) requires a fresh PR build on docs/geometry-offset-path-contracts.
+The Surface draft is on PR #8 / docs/surface-system-draft. Its pull-request CI must be checked against the latest head before review or merge; no production deployment is requested.
