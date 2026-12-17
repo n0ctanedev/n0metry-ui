@@ -93,11 +93,13 @@ Providers expose machine-readable configuration metadata. The N0metry settings a
 
 ## D-013 — Geometry direction
 
-**Status:** Accepted direction; exact geometry laws pending
+**Status:** Accepted direction; detailed contract expanded by D-043 and D-047–D-057
 
-Geometry is vector-based and expressed as ordered edge and corner definitions. Supported treatments include four-corner cuts, opposing-corner pairs, and slanted or notched edges. The signature cut angle is 45 degrees.
+Geometry is vector-based and expressed as one closed, ordered shape outline made from engine-owned typed edge, corner, and path features. Supported patterns include four-corner treatments, opposing-corner pairs, slanted edges, and standardized notches. The canonical chamfer/slant angle is 45 degrees.
 
-Corner configuration includes power, radius/extent, and smoothing. Corner power maps 0 = cut/chamfered to 1 = rounded/circular; the same corner-radius/extent input controls size at either endpoint and for intermediate forms. The Geometry Provider determines the smoothing construction.
+Corner configuration includes power, one shared radius/extent size parameter, and smoothing. The exact cut/round endpoints, continuous morph, linear progression, circular arc, smoothing scope, join continuity, shared defaults, zero-radius behavior, and proportional constraints are recorded in D-043 and D-047–D-054. The canonical renderer-independent path model, standardized notch representation, and custom-profile conformance are recorded in D-055–D-057. Providers may define custom profiles but cannot redefine canonical geometry semantics.
+
+SVG is supported for import/export; the engine-owned renderer-independent shape/path model is canonical. Oversized geometry is automatically constrained proportionally and must remain valid.
 
 The owner-approved padding-aware inner-corner-radius rule is:
 
@@ -348,3 +350,63 @@ Corner power is a normalized continuous control in the interval \([0,1]\). It mo
 Corner radius/extent remains the single size parameter at every power value. It MUST NOT be reinterpreted as a separate cut-depth input or replaced with another size input as the profile changes. Smoothing remains a separate parameter governing the transition between the corner and adjoining segments.
 
 The behavior and endpoint requirements are approved. The exact interpolation function/control curve, mapping to vector control points, and geometric continuity requirements at segment joins remain open.
+
+## D-048 — Canonical linear corner-power progression
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Corner power is governed by one canonical N0metry rule shared identically by every Geometry Provider. The morph parameter is the power value itself, \(t=P_c\). Progression is linear: equal power changes represent equal changes in the canonical morph parameter. No easing, nonlinear remapping, or provider-specific response curve is permitted. The exact construction of intermediate path geometry must preserve this parameterization and the approved endpoint shapes.
+
+## D-049 — Exact circular rounded-corner endpoint
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+At corner power 1, the rounded endpoint is an exact circular arc. For a 90-degree corner, it MUST be an exact quarter-circle whose radius is the shared corner radius/extent. A polygonal approximation or a merely circular-looking Bezier is not the canonical endpoint. The intermediate profile construction remains subject to D-048.
+
+## D-050 — Smoothing scope and global configuration
+
+**Status:** Accepted (owner approval: 2026-12-17); exact range/curve open
+
+Smoothing controls only the join/blend between a corner treatment and its adjoining edges. It MUST NOT alter corner power, remap the corner morph, or change the meaning of radius/extent. One system-wide smoothing default applies across compatible applications, with explicit canonical semantic-role overrides where required. Providers consume the resolved value and MUST NOT silently substitute a provider-local default. The exact value range, response curve, and geometric construction remain open.
+
+## D-051 — Corner-join continuity requirement
+
+**Status:** Accepted direction (owner approval: 2026-12-17)
+
+Corner-to-edge joins MUST be curvature-continuous (G2) wherever geometrically feasible. Where a valid G2 construction cannot be achieved without violating the canonical profile or producing invalid geometry, at least tangent continuity (G1) is required. A conforming provider MUST NOT produce a visible tangent kink. Exact feasibility tests and validation tolerances remain open.
+
+## D-052 — Shared corner settings within a shape pattern
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+By default, all corners belonging to the same selected shape pattern share the same radius/extent, corner power, and smoothing value. This preserves the selected pattern's visual symmetry. Any exception must be an explicit, standardized shape-role or profile rule; providers MUST NOT introduce incidental per-corner variation. The exact override mechanism remains part of the canonical profile contract.
+
+## D-053 — Automatic proportional constraints for oversized geometry
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact bound calculation open
+
+Requested corner radii/extents and custom profile features MUST be automatically constrained when they exceed the valid local bounds of their shape. Constraint resolution MUST preserve relative proportions, preserve shared pattern values, prevent self-intersections and feature collisions, and MUST NOT independently clip or distort one side. The exact maximum-bound calculation and proportional reduction factor remain open.
+
+## D-054 — Zero radius/extent means an exact sharp corner
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+A corner radius/extent of zero produces an exact sharp 90-degree corner with no chamfer, rounding, or smoothed corner treatment. A provider MUST NOT silently substitute a non-zero minimum. Corner power has no visible effect while radius/extent is zero.
+
+## D-055 — Engine-owned renderer-independent shape/path model
+
+**Status:** Accepted direction (owner approval: 2026-12-17); schema and primitive catalogue open
+
+The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. It represents a shape as one closed, ordered outline of typed edges, corners, and supported path features. Providers submit values through this contract and MUST NOT redefine its primitives or publish renderer-specific path data. SVG is a supported import/export interchange format, not the canonical internal representation. Exact schema, coordinate convention, path primitives, and serialization remain open.
+
+## D-056 — Notches are standardized edge features
+
+**Status:** Accepted (owner approval: 2026-12-17); notch catalogue open
+
+Notches are standardized features embedded in the same continuous ordered shape outline as their host edge. They are not detached overlays or separate component-specific shapes. Exact notch profiles, dimensions, placement, repetition, and combination rules remain open.
+
+## D-057 — Custom Geometry Provider profiles conform to canonical laws
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Geometry Providers MAY define custom shape profiles, edge arrangements, and notch combinations. Custom profiles MUST use the engine-owned renderer-independent shape/path model and conform to canonical dimensions, corner interpolation, circular endpoints, smoothing semantics, join continuity, proportional constraints, shape validity, and output contracts. Providers MUST NOT redefine canonical geometry laws or publish renderer-specific geometry contracts.

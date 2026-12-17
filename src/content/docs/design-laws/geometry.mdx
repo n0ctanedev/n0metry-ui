@@ -3,7 +3,7 @@ title: Geometry
 description: The vector shape, edge, corner, cut, smoothing, and spacing laws of N0metry.
 ---
 
-**Status: Owner-approved corner-power behavior (D-043/D-047, 2026-12-17).** Corner size uses one radius/extent parameter. Corner power is a continuous, progressive morph from the exact cut/chamfered endpoint (`0`) to the exact rounded/circular endpoint (`1`). Intermediate values produce intermediate forms without discrete switches or abrupt geometry jumps. The exact interpolation equation/control curve, smoothing mathematics, vector serialization, geometry-token values, and path-level offset semantics remain open. This draft is framework-independent and does not define Qt or QML implementation details.
+**Status: Owner-approved Geometry direction (D-043/D-047–D-057, 2026-12-17).** Corner power is a canonical, linearly parameterized morph shared by every Geometry Provider. It runs from an exact 45-degree chamfer at 0 to an exact circular-arc endpoint at 1, with one radius/extent size input throughout. Zero radius/extent produces an exact sharp 90-degree corner. Smoothing is independent of power and radius, uses one system-wide default with semantic-role overrides, and targets G2 joins where feasible (G1 minimum). The renderer-independent shape/path model is engine-owned; SVG is an interchange format. Oversized geometry is proportionally constrained. Notches are standardized edge features, and custom provider profiles remain subject to canonical laws. Exact path schema, profile construction, smoothing range, and notch catalogue remain open. This draft is framework-independent and does not define Qt or QML implementation details.
 
 ## 1. Purpose
 
@@ -11,17 +11,17 @@ The Geometry System defines the shape language shared by all N0metry-compatible 
 
 Geometry MUST be reusable and consistent. Components MUST consume geometry supplied through the Geometry Provider and shared component abstractions rather than drawing their own independent corner treatments.
 
-The system is vector-based. A provider supplies SVG-compatible shape data or an equivalent standardized vector representation to the N0metry Engine. The exact serialized vector format is not yet finalized.
+The system is vector-based. The canonical representation is a renderer-independent, engine-owned shape/path model: one closed, ordered outline made from typed edges, corners, and supported path segments. Geometry Providers submit data through this canonical contract; they MUST NOT publish renderer-specific path data or redefine its primitives. SVG MUST be supported as an import/export interchange format, but SVG path strings are not the canonical internal representation. The exact schema, coordinate system, and primitive catalogue remain open.
 
 ## 2. Shape construction model
 
-A shape is a closed, ordered sequence of edge and corner segments:
+A shape is a closed, ordered sequence of edge features and corner transitions:
 
 $
 \text{Edge} \rightarrow \text{Corner} \rightarrow \text{Edge} \rightarrow \text{Corner} \rightarrow \cdots
 $
 
-A shape is not limited to a rectangle with a corner radius. Each edge and corner can have a defined treatment while remaining part of one continuous outline.
+A shape is not limited to a rectangle with a conventional radius. Straight edges, slanted edges, notches, chamfers, circular arcs, and custom conforming profiles all belong to one continuous outline. A notch is represented as a standardized feature in its edge sequence, not as a separate overlay or independently drawn component.
 
 The Geometry Provider supplies the structural shape data and its configurable parameters. The engine owns the canonical output fields and types; the provider supplies values through the engine-defined Geometry contract.
 
@@ -33,7 +33,7 @@ A shape definition may include:
 - Outer corner radius/extent and inner spacing.
 - Shape bounds and coordinate information required for validation.
 
-The exact vector data structure is an open implementation contract.
+The exact canonical vector schema, coordinate conventions, path primitive set, and SVG mapping are open implementation contracts.
 
 ## 3. Canonical shape patterns
 
@@ -56,7 +56,7 @@ This pattern is intended for buttons, handles, toggles, and compact controls.
 
 A pair of opposing edges is slanted. The orientation may be left/right or top/bottom. This pattern is intended for tabs, banners, and selected surface or navigation shapes.
 
-A shape may also use a notch-style edge treatment. Notches are part of the edge system, not a separate component-specific drawing technique.
+A shape may use one or more standardized notch features along an edge. A notch MUST be part of the same ordered outline as its host edge; it MUST NOT be represented as a detached overlay or an independent component-specific drawing technique. The notch vocabulary, dimensions, placement rules, and supported combinations remain open.
 
 These patterns are selectable geometry roles. They do not require separate component implementations.
 
@@ -74,7 +74,7 @@ The canonical chamfer/slant angle is **45 degrees**. This angle is fixed and is 
 
 The Geometry Provider determines how an edge is represented in vector data. It MUST preserve the declared direction and produce a valid shape outline.
 
-The exact notch vocabulary, notch dimensions, and supported combinations remain to be specified.
+The exact notch catalogue, notch dimensions, placement constraints, and supported combinations remain to be specified.
 
 ## 5. Corner laws
 
@@ -94,30 +94,44 @@ $
 0 \leq P_c \leq 1
 $
 
-- 0 represents an exact cut/chamfered corner.
-- 1 represents an exact rounded/circular corner.
-- Every value strictly between 0 and 1 represents an intermediate corner form produced by continuously morphing the same corner profile between those endpoints.
+Corner power follows one canonical N0metry morph rule. Every Geometry Provider MUST use the same progression and endpoint semantics; a provider MUST NOT substitute a private easing curve or a different interpolation law.
 
-**The continuous morph is owner-approved (D-047).** As \(P_c\) varies, the resulting corner outline MUST vary continuously and progressively from the cut endpoint toward the rounded endpoint. It MUST NOT switch between a small set of discrete corner presets, introduce a discontinuous geometry jump, or change to an unrelated corner construction partway through the range.
+The progression is linear: the morph parameter is the corner-power value itself,
 
-Corner radius/extent remains the single size parameter throughout the entire power interval. The Geometry Provider MUST NOT reinterpret it as a separate cut-depth input at one end and a different radius input at the other. The radius/extent controls the size reference used to construct the profile at every power value.
+$
+t = P_c
+$
 
-Corner power and corner radius/extent are independent properties:
-- Power selects the geometric character and the point along the cut-to-round morph.
+There is no easing, nonlinear remapping, or provider-specific response curve. Equal changes in corner power represent equal changes in the canonical morph parameter.
+
+The canonical endpoints are:
+
+- \(P_c=0\): an exact 45-degree chamfer. The radius/extent controls the chamfer span along the two adjacent edges.
+- \(P_c=1\): an exact circular arc. For a 90-degree corner, this is an exact quarter-circle with radius equal to the corner radius/extent.
+- \(0<P_c<1\): an intermediate profile on the same continuous cut-to-round morph, using the same radius/extent input.
+
+As \(P_c\) varies, the resulting corner outline MUST vary continuously and progressively. It MUST NOT switch between discrete presets, introduce a discontinuous geometry jump, or change to an unrelated corner construction. The canonical interpolation law belongs to N0metry and is shared across providers; providers MAY supply custom shape profiles only within this law and the canonical shape contract.
+
+Corner radius/extent remains the single size parameter throughout the entire power interval. It MUST NOT be reinterpreted as a separate cut-depth input at one end and a different radius input at the other. Radius/extent controls the size reference used to construct the profile at every power value.
+
+Corner power and corner radius/extent are independent:
+- Power selects the point along the canonical cut-to-round morph.
 - Radius/extent controls the size of that same corner profile.
-- Smoothing controls how the generated corner joins its adjoining segments; it is a separate concern from the power interpolation itself.
+- Smoothing controls only how the generated corner joins its adjoining edges. It MUST NOT alter corner power, remap the morph, or change the meaning of radius/extent.
 
-The exact interpolation function, control curve, and mapping from radius/extent to the intermediate vector control points remain open. The geometry law specifies the continuous behavior and exact endpoints without prescribing a particular Bezier, circular-arc, spline, or fillet construction.
+The linear parameterization and exact endpoints are approved. The detailed correspondence between endpoint geometry, intermediate path data, and the canonical curve/control-point representation remains a vector-contract detail; it MUST preserve \(t=P_c\) and the exact endpoint shapes.
 
-### 5.2 Radial smoothing
+### 5.2 Corner smoothing
 
-A sharp, unblended junction is not the intended N0metry treatment. Both cut and rounded forms should transition cleanly into their adjoining edges.
+Smoothing controls only the transition where a generated corner treatment joins its adjoining edges. It MUST NOT change the corner's radius/extent, alter its corner-power value, or change the linear morph progression.
 
-The Geometry Provider owns the smoothing construction and the mathematics used to generate it. The provider may select the curve construction that best fits its geometry model, provided the resulting outline respects the canonical corner parameters and remains valid.
+One system-wide smoothing default MUST apply across compatible applications. The canonical Geometry contract MAY define explicit semantic-role overrides where a particular role needs a different join treatment. A provider MUST consume the resolved default/role value; it MUST NOT silently replace it with an unrelated provider-local default.
 
-The design law requires a smooth transition; it does not yet prescribe a particular Bezier, circular-arc, spline, or fillet equation.
+The Geometry Provider constructs the required joins using the canonical smoothing semantics. The exact smoothing range, response curve, and geometric construction remain open. A smoothing value of zero or other endpoint behavior must be defined as part of that contract rather than assumed here.
 
-The exposed smoothing parameter is provider-defined within the Geometry contract. Its exact normalized range and mathematical interpretation must be finalized with the provider API.
+At each corner-to-edge join, the Geometry Provider MUST achieve curvature continuity (G2) where geometrically feasible. Where G2 cannot be achieved without invalid geometry or violating the canonical profile, the join MUST retain at least tangent continuity (G1). A conforming provider MUST NOT emit a visible tangent kink.
+
+Smoothing MUST remain a separate geometric operation from the corner-power morph. Changing smoothing may alter the local blend at the joins, but MUST NOT alter the corner's canonical endpoint profile or the linear progression between those endpoints.
 
 ## 6. Corner radius/extent and inner spacing
 
@@ -160,6 +174,16 @@ The Geometry Provider MUST consume already-resolved dimensional inputs. It MUST 
 
 The exact geometric interpretation of padding offsets—normal to an edge, along a coordinate axis, or through a provider-defined offset operation—must be standardized in the detailed Geometry contract.
 
+### 6.1 Zero radius/extent
+
+A corner radius/extent of zero MUST produce an exact sharp 90-degree corner: no chamfer, no circular arc, and no rounded transition. At zero radius/extent, corner power has no visible geometric effect. A provider MUST NOT replace zero with a hidden minimum radius or smoothing amount.
+
+### 6.2 Automatic geometric constraints
+
+When a requested corner radius/extent or custom profile would exceed the local bounds of its shape, the effective geometry MUST be constrained automatically. The result MUST remain valid, preserve the relative proportions of the affected geometry, and prevent self-intersection or overlap between corner/edge features.
+
+The constraint MUST use proportional reduction of the affected geometry rather than independently clipping one side or distorting individual corners. Where a selected shape pattern shares corner settings, the constraint MUST preserve that shared relationship across the pattern. The exact bound calculation, reduction factor, and conflict-resolution algorithm remain open parts of the Geometry contract. A provider MUST NOT emit invalid geometry merely because the requested extent was too large.
+
 ## 7. Uniformity across components
 
 N0metry uses the same canonical geometry vocabulary and corner-construction rules across components. A component may select an appropriate approved shape pattern, but it MUST NOT invent a separate corner algorithm.
@@ -176,7 +200,7 @@ N0metry uses the same canonical geometry vocabulary and corner-construction rule
 
 These are intended role defaults, not the complete component specification. The exact pairing or orientation for individual component roles may be selected by the approved component/geometry contract.
 
-Cuts should remain semi-symmetrical: corresponding corners or edges in a selected pattern use consistent corner radius/extent and construction unless an explicitly defined shape requires otherwise.
+By default, all corners in the same selected shape pattern MUST share the same radius/extent, corner power, and smoothing value. This preserves the selected pattern's symmetry and uniformity. A differing treatment requires an explicitly defined shape-role or profile rule; providers MUST NOT introduce incidental per-corner variation. The supported override mechanism remains part of the canonical profile contract.
 
 ## 8. Scaling and density
 
@@ -200,7 +224,7 @@ The exact vector construction, geometry-token assignments, and how content-fit c
 
 ## 9. Provider and engine responsibilities
 
-The Geometry Provider is responsible for generating the requested vector geometry and its smoothing construction.
+The Geometry Provider is responsible for generating requested vector geometry, applying the canonical corner morph and smoothing semantics, and constructing valid edge/notch features. It may define custom shape profiles, but all profiles MUST use the canonical engine-owned shape/path model and obey shared interpolation, dimensions, continuity, validity, and output rules.
 
 The provider may perform internal calculations in Lua. Its compile entry point MUST submit values through the engine-defined Geometry API and output contract.
 
@@ -220,7 +244,15 @@ A conforming geometry result:
 
 - MUST use the engine-defined Geometry output contract.
 - MUST describe a valid, closed shape wherever a filled surface is required.
-- MUST preserve the declared edge order and corner pairing.
+- MUST preserve the declared edge order, notch placement, and corner pairing.
+- MUST use the engine-owned renderer-independent shape/path model; SVG is supported for interchange, not as a substitute for the canonical model.
+- MUST apply the same linear corner-power parameterization and circular rounded endpoint as every other Geometry Provider.
+- MUST use the resolved system-wide smoothing default and canonical semantic-role overrides.
+- MUST maintain G2 joins where feasible and at least G1 continuity otherwise, with no visible tangent kink.
+- MUST share radius/extent, power, and smoothing across corners in a selected pattern by default.
+- MUST automatically constrain oversized geometry proportionally before publication.
+- MUST treat notches as standardized features of the same continuous outline.
+- MAY define custom shape profiles only when they conform to every canonical geometry contract.
 - MUST use the fixed 45-degree angle for canonical chamfer/slant treatments.
 - MUST respect the corner radius/extent bounds defined in Section 6.
 - MUST provide the approved continuous, progressive cut-to-round power morph with exact endpoint behavior.
@@ -233,11 +265,12 @@ A conforming geometry result:
 
 The following are deliberately not frozen by this draft:
 
-- Exact corner-power interpolation equation/control curve and mapping to intermediate vector control points.
-- The mathematical definition and accepted range of smoothing.
-- Exact continuity class and smoothing mathematics at edge-to-corner and corner-to-edge joins.
-- The exact vector/SVG path representation and canonical coordinate conventions.
-- Notch profiles, direction vocabulary, and allowed combinations.
+- Exact intermediate-profile construction and mapping of the linear morph parameter to canonical path/curve data.
+- Smoothing range, endpoint behavior, and detailed join construction.
+- Exact conditions and validation criteria for G2 versus G1 joins.
+- The canonical shape/path schema, coordinate conventions, supported path primitives, and SVG import/export mapping.
+- Notch catalogue, direction vocabulary, dimensions, placement, repetition, and allowed combinations.
+- The exact proportional constraint-factor calculation for oversized geometry.
 - Padding offset semantics for the inner corner radius/extent.
 - Exact geometry-token values and permitted geometry-specific scale relationships beyond the shared UI-scale and density contract.
 - The complete set of named shape roles and component defaults.

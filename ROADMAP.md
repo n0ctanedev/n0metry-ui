@@ -41,7 +41,7 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Approve the D-032–D-035 spacing, density, scale/composition, and constrained-layout baseline; retain detailed minima and responsive thresholds as open specification work.
 - [ ] Define numeric accessibility target/focus dimensions in the Accessibility domain.
 - [ ] Review and finalize Dimensions and Spacing.
-- [ ] Finalize Geometry vector construction, edge/notch contracts, the exact interpolation function for the owner-approved continuous corner-power morph, smoothing mathematics, and padding-offset semantics. (Approved behavior: power 0 = exact cut, power 1 = exact round, intermediate values morph continuously, and radius/extent remains the single size parameter; D-043/D-047.)
+- [ ] Finalize Geometry contracts: canonical path schema/coordinates/primitives, intermediate-profile construction for linear corner power (t = power), smoothing range/response and G2 validation, notch catalogue and placement, padding-offset semantics, proportional bound calculation, and border alignment. (Owner-approved laws: exact 45-degree cut at power 0; exact circular arc at power 1; one shared radius/extent; join-only smoothing; G2 where feasible/G1 minimum; shared pattern defaults; zero-radius sharp corner; engine-owned renderer-independent shape model; SVG interchange; D-043 and D-047–D-057.)
 - [ ] Complete the V1 Color law's exact perceptual math and conformance details. (Owner-approved modes: N0ir and Prism; fully saturated seeds; separate chroma-strength and contrast controls; D-044–D-046.)
 - [ ] Define surfaces, materials, transparency, gradients, compositing, and fills.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.

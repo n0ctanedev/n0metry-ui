@@ -28,7 +28,11 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-040–D-041:** V1 semantic color architecture, perceptual color-processing direction, sRGB compatibility baseline, and applicable WCAG contrast validation approved; exact formulas and correction algorithms remain open.
 - **D-042:** Atomic generation publication and last-known-good preservation approved; Engine recovery mechanics remain open.
 - **D-043:** Corner radius/extent is the shared size parameter; corner power maps 0 = cut and 1 = round.
-- **D-047:** Corner power continuously and progressively morphs the same corner profile between those exact endpoints; radius/extent remains the sole size parameter. Exact interpolation math remains open.
+- **D-047:** Corner power continuously and progressively morphs the same corner profile between exact cut/round endpoints; radius/extent remains the sole size parameter.
+- **D-048–D-049:** One canonical linear progression (t = power) applies across providers; the rounded endpoint is an exact circular arc (quarter-circle for 90-degree corners).
+- **D-050–D-051:** Smoothing is join-only, system-default with semantic-role overrides; G2 joins are required where feasible, G1 at minimum, with no visible tangent kink.
+- **D-052–D-054:** Corners share radius/power/smoothing by default within a selected pattern; oversized geometry is automatically constrained proportionally; zero radius gives an exact sharp 90-degree corner.
+- **D-055–D-057:** Canonical representation is an engine-owned renderer-independent shape/path model; SVG is import/export; notches are standardized edge features; custom provider profiles must obey canonical laws.
 - **D-044:** N0ir (single saturated accent seed + black/chroma-black neutrals) and Prism (two saturated seeds + subtle calculated gradients and component variation) approved as V1 generation modes.
 - **D-045:** All source seeds are 100% saturation; remaining colors are mathematically derived.
 - **D-046:** Chroma strength controls chromatic tint/mix; contrast controls tonal separation. They are independent controls.
@@ -37,6 +41,9 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 - [x] Reconciled Geometry: radius/extent replaces cut depth as the corner size parameter; power maps cut to round.
 - [x] Approved continuous, progressive corner-power morphing with exact cut/round endpoints (D-047).
+- [x] Approved the canonical linear morph progression, exact circular-arc endpoint, join-only smoothing, and G2/G1 continuity contract (D-048–D-051).
+- [x] Approved shared corner settings, proportional geometry constraints, and zero-radius behavior (D-052–D-054).
+- [x] Approved the renderer-independent shape/path model, standardized edge notches, and custom-provider conformance boundary (D-055–D-057).
 - [x] Translated the padding-aware inner-corner rule to radius/extent.
 - [x] Marked D-032–D-042 owner-reviewed and approved at the design level.
 - [x] Specified N0ir and Prism palette-generation modes.
@@ -49,7 +56,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - Complete semantic token catalogue, serialization, provenance, and deprecation/versioning details.
 - Final provider package/manifest format, Lua runtime/version, exact API schemas, and process-isolation mechanics.
 - Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping.
-- Exact corner-power interpolation curve, smoothing mathematics, vector serialization, notch profiles, and edge-offset semantics.
+- Intermediate profile/path construction for the linear corner morph, smoothing range/response, canonical path schema, notch catalogue and constraints, proportional-bound calculation, padding offset semantics, and border alignment.
 - Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
 - Surfaces, effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
 - Engine/bundle/cache/rollback/IPC architecture remains a later phase.
@@ -63,4 +70,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The documentation changes in the current branch require a fresh PR build. Confirm GitHub Actions build and Pages artifact upload before reporting the update as verified. The PR deployment job should remain skipped; do not deploy production from a pull-request event.
+The latest Geometry batch (D-048–D-057) requires a fresh PR build. Confirm GitHub Actions build and Pages artifact upload before reporting it as verified. The PR deployment job should remain skipped; do not deploy production from a pull-request event.

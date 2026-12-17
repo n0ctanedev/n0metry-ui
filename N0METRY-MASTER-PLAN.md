@@ -286,38 +286,27 @@ The system should not have unrelated one-off values in each domain where a share
 
 Geometry is a signature part of N0metry and needs a complete, framework-independent definition.
 
-### 8.1 Vector-based shape construction
+### 8.1 Canonical renderer-independent shape construction
 
-The geometry representation should be similar to SVG paths or an equivalent standardized vector shape format.
+The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. A shape is one closed, ordered outline built from typed edges, corners, and supported path features.
 
-A shape is a closed, ordered sequence of edges and corners. It is not limited to a rectangle with a conventional border radius.
+The outline may combine straight edges, fixed-angle slants/chamfers, circular arcs, notches, and custom conforming profiles. Geometry Providers submit data through the engine-owned contract; they MUST NOT redefine the primitive catalogue or publish renderer-specific path data.
 
-Conceptually:
+SVG MUST be supported as an import/export interchange format, but SVG path strings are not the canonical internal representation.
 
-Edge → Corner → Edge → Corner → Edge → Corner → ...
-
-The Geometry Provider supplies vectors, path/shape data, edge definitions, corner definitions, and spacing-aware inner geometry through the engine's Geometry contract.
-
-Open details:
-- SVG path subset or equivalent vector grammar.
-- Canonical coordinate system and coordinate normalization.
-- Fill-rule and closed-path requirements.
-- Curve/path validation.
-- Scaling and viewBox conventions.
-- Serialization into provider output and compiled bundle.
+The exact schema, coordinate system, path primitive catalogue, fill/closure fields, serialization, and SVG mapping remain open.
 
 ### 8.2 Primary shape-pattern families
 
-Three shape-pattern families have been discussed.
+Three shape-pattern families have been established.
 
 **A. Four-corner treatment**
 
-All four corners receive the same corner/cut treatment. Intended examples: windows, panels, and large containers.
+All four corners receive the same selected corner treatment. Intended examples: windows, panels, and large containers.
 
 **B. Opposing-corner treatment**
 
 A diagonally opposing pair is treated. Supported pairings:
-
 - Top-left and bottom-right.
 - Top-right and bottom-left.
 
@@ -327,56 +316,59 @@ Intended examples: buttons, handles, and toggles.
 
 Opposing edges are slanted in a left/right or top/bottom orientation. Intended examples: tabs, banners, and selected navigation/panel shapes.
 
-The edge system must support more than parallel diagonal slants. It should also support Sci-Fi notch-style edges and other standardized edge constructions.
+A shape MAY also include standardized notch features embedded in its ordered edge sequence. Notches are not detached overlays or separate component shapes.
 
 These are shape-pattern roles, not separate component renderers.
 
 ### 8.3 Fixed chamfer angle
 
-The canonical chamfer/slant angle is **45 degrees**.
+The canonical chamfer/slant angle is **45 degrees**. The owner selected a fixed 45-degree angle instead of arbitrary configurable angles. Providers MUST NOT silently turn it into an unrestricted angle property.
 
-The owner explicitly selected a fixed 45-degree angle instead of arbitrary configurable angles. Do not silently turn it into an unrestricted angle property.
+### 8.4 Shared shape-pattern settings
 
-### 8.4 Symmetry and uniformity
+By default, all corners belonging to the same selected shape pattern share the same radius/extent, corner power, and smoothing value. This preserves symmetry and uniformity. A different treatment requires an explicit, standardized shape-role or profile rule; providers MUST NOT introduce incidental per-corner variation.
 
-The cuts should be semi-symmetrical:
+### 8.5 Canonical corner-power morph
 
-- Corresponding corners use equal radius/extent.
-- Paired corners use the same construction.
-- The selected pattern determines which corners or edges are active.
-- Components share the same geometry laws and do not invent separate corner algorithms.
+Corner power is normalized to \(0\leq P_c\leq1\) and follows one canonical N0metry rule shared identically by every Geometry Provider.
 
-Role-specific geometry variations are expected, but they must be standardized rather than improvised by each component.
+The progression is linear:
 
-### 8.5 Corner configuration
+\[
+t=P_c
+\]
 
-The Geometry Provider should expose at least:
+No easing, nonlinear remapping, or provider-specific response curve is permitted. Equal changes in power represent equal changes in the canonical morph parameter.
 
-- **Power:** normalized from 0 to 1. Zero represents a cut/chamfered corner; one represents a rounded/circular corner. Intermediate values are mapped by the Geometry Provider.
-- **Corner radius/extent:** the shared size parameter for either endpoint; at power 0 it controls the chamfer span along adjacent edges, and at power 1 it is the rounded radius.
-- **Smoothing:** controls the transition/blend at junctions.
+The endpoints are exact:
 
-Power and radius are independent:
-- Power selects the point along the continuous cut-to-round morph.
-- Radius/extent is the single size parameter for every point along that morph.
-- Smoothing controls how the generated corner joins its adjoining segments.
+- \(P_c=0\): exact 45-degree chamfer; radius/extent controls the chamfer span along adjacent edges.
+- \(P_c=1\): exact circular arc; for a 90-degree corner this is an exact quarter-circle of radius equal to the corner radius/extent.
+- \(0<P_c<1\): an intermediate profile on the same continuous cut-to-round morph, with the same radius/extent parameter.
 
-The owner approved this continuous, progressive morph on 2026-12-17 (D-047). Power 0 and 1 MUST produce the exact cut/chamfered and rounded/circular endpoints respectively. Intermediate values MUST produce intermediate profiles without switching discrete presets or introducing discontinuous jumps. The exact interpolation equation/control curve remains open.
+The outline MUST change continuously and progressively. It MUST NOT switch between discrete presets or introduce discontinuous geometry jumps. The single radius/extent input MUST retain one size meaning throughout the morph.
 
-The owner wants a clean, smoothly joined transition for both cut and rounded forms, not an unblended sharp junction.
+The exact correspondence between endpoint shapes and intermediate path/curve data remains open, but the canonical construction MUST use \(t=P_c\) and preserve the exact endpoints. A provider MUST NOT define a private alternative morph.
 
-The Geometry Provider determines the smoothing mathematics. The core law requires the result to be smooth and valid but should not prematurely force one curve algorithm if the provider owns that construction.
+### 8.6 Smoothing and corner-join continuity
 
-Open details:
-- Exact interpolation function/control curve and mapping of intermediate power values to vector control points.
-- Smoothing range and mathematical meaning.
-- Bezier/circular-arc/spline/fillet choice, or provider-defined alternative.
-- Continuity requirements at all segment junctions.
-- Behavior at small and large scales.
+Smoothing controls only how a corner treatment joins its adjoining edges. It MUST NOT alter corner power, remap the morph, or change the meaning of radius/extent.
 
-### 8.6 Padding-aware inner corner-radius rule
+One system-wide smoothing default applies across compatible applications. Explicit canonical semantic-role overrides MAY be defined where needed. Providers MUST consume the resolved default/role value and MUST NOT silently substitute a provider-local default. The exact range, response curve, and curve-construction algorithm remain open.
 
-The inner corner radius/extent must account for component padding. The same shared size parameter applies to cut, rounded, and intermediate corner forms.
+Joins MUST achieve curvature continuity (G2) where geometrically feasible. Where a valid G2 join cannot be achieved without violating the canonical profile or creating invalid geometry, at least tangent continuity (G1) is required. A provider MUST NOT emit a visible tangent kink. Exact feasibility tests and numeric tolerances remain open.
+
+### 8.7 Radius/extent, zero behavior, and proportional constraints
+
+Corner radius/extent is the one size parameter for cut, intermediate, and rounded forms. At power 0 it controls the 45-degree chamfer span; at power 1 it is the exact circular-arc radius.
+
+A radius/extent of zero produces an exact sharp 90-degree corner: no chamfer, no rounding, and no smoothed corner treatment. Corner power has no visible effect at zero extent. Providers MUST NOT substitute a hidden minimum.
+
+Requested geometry that exceeds valid local shape bounds MUST be constrained automatically. The result MUST preserve relative proportions and shared pattern relationships, prevent self-intersection and feature collisions, and MUST NOT independently clip or distort one side. The exact bound calculation and proportional reduction factor remain open.
+
+### 8.8 Padding-aware inner corner-radius rule
+
+The inner corner radius/extent must account for component padding. The same shared size parameter applies to cut, rounded, and intermediate forms.
 
 Let:
 - Outer corner radius/extent = \(R_o\).
@@ -387,44 +379,22 @@ Let:
 Preferred value:
 
 \[
-R_p = R_o-P
+R_p=R_o-P
 \]
 
 Resolved value, bounded between half the outer radius/extent and the full outer radius/extent:
 
 \[
-R_i = \operatorname{clamp}\left(R_o-P,\frac{R_o}{2},R_o\right)
+R_i=\operatorname{clamp}\left(R_o-P,\frac{R_o}{2},R_o\right)
 \]
 
-Equivalent expanded form:
+The owner-approved relationship remains canonical. How padding is applied to arbitrary edge directions and non-rectangular shapes remains open.
 
-\[
-R_i = \min\left(R_o,\max\left(\frac{R_o}{2},R_o-P\right)\right)
-\]
+### 8.9 Geometry scaling
 
-Therefore:
-- Minimum inner radius/extent = \(R_o/2\).
-- Maximum inner radius/extent = \(R_o\).
-- Preferred inner radius/extent = \(R_o-P\).
+Geometry consumes the shared dimensional model. Global UI scale applies once; density applies only to roles explicitly classified as density-adjustable; text scale does not become an undocumented geometry multiplier; renderer/display conversion occurs at the rendering boundary. Geometry Providers MUST NOT reapply global scale or density.
 
-The owner approved this padding-aware size relationship on 2026-12-17; it governs the same corner radius/extent input used for cut, rounded, and intermediate corner forms.
-
-Open detail: how padding is applied for arbitrary edge direction and non-rectangular shapes (edge-normal offset, axis-aligned offset, or a standardized vector offset operation).
-
-### 8.7 Geometry scaling
-
-Geometry must respond proportionally to system-wide layout and scale preferences.
-
-Inputs discussed:
-- Global UI scale.
-- Font sizing and text metrics.
-- Spacing/density mode (compact, comfortable, spacious).
-- Component dimensions and available layout space.
-- Provider-specific geometry options.
-
-Corner radius/extent, padding, and component dimensions must remain coherent when scaled.
-
-The exact scaling formulas are open. They must be coordinated with the Dimensions and Spacing domain, not independently invented by each provider.
+The exact scaling formulas, vector normalization, and behavior under content-fit constraints must remain coordinated with Dimensions and Spacing.
 
 ### 8.8 Tentative component roles
 
@@ -1664,10 +1634,12 @@ The agreed precedence remains fixed unless the owner changes it:
 
 - Exact path/vector format.
 - Coordinate conventions.
-- Exact corner-power interpolation equation/control curve (continuous cut-to-round morph is approved by D-047).
-- Smoothing mathematics and range.
-- Continuity requirements.
-- Notch vocabulary and allowed forms.
+- Exact intermediate path/profile construction for the approved linear morph t = P_c.
+- Smoothing range, response curve, and canonical join-construction details.
+- G2 feasibility validation and numeric continuity tolerances.
+- Canonical path schema, coordinate conventions, primitive catalogue, and SVG import/export mapping.
+- Notch catalogue, dimensions, placement, repetition, and allowed combinations.
+- Automatic proportional-bound calculation for oversized profiles.
 - Padding-offset interpretation for arbitrary vectors.
 - Geometry scaling equations.
 - Borders/outline alignment.
@@ -1867,7 +1839,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. The current owner-approved geometry/color reconciliation is on `docs/owner-approved-geometry-color-laws`, created from that exact latest `main` head. The follow-up is tracked in [PR #6](https://github.com/n0ctanedev/n0metry-ui/pull/6). The owner approved D-032 through D-046 on 2026-12-17, including the token model, provider/Lua boundary, dependency direction, dimensional rules, corner radius/power semantics, N0ir/Prism generation modes, fully saturated seeds, independent chroma-strength/contrast controls, and atomic last-known-good publication. Detailed formulas, serialization, and implementation contracts remain open.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. The current owner-approved geometry/color reconciliation is on `docs/owner-approved-geometry-color-laws`, created from that exact latest `main` head. The follow-up is tracked in [PR #6](https://github.com/n0ctanedev/n0metry-ui/pull/6). The owner approved D-032 through D-057 on 2026-12-17, including the token model, provider/Lua boundary, dependency direction, dimensional rules, canonical linear corner-power progression, exact circular endpoint, smoothing and continuity rules, shared corner defaults, automatic proportional constraints, zero-radius behavior, renderer-independent shape/path model, standardized notches, custom-provider conformance, N0ir/Prism modes, fully saturated seeds, independent chroma-strength/contrast controls, and atomic last-known-good publication. Exact path schemas, intermediate profile construction, smoothing parameters, notch catalogue, and implementation contracts remain open.
 
 The owner's standing instruction is:
 
@@ -1937,7 +1909,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-047. Continue by specifying the exact Geometry interpolation function and vector contracts around the approved continuous cut-to-round morph, completing the full token catalogue and provider schemas, and defining N0ir/Prism formulas and contrast/compositing behavior. Do not reinterpret the approved power endpoints, radius/extent role, seed rules, or color-control separation.
+7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-057. Continue by specifying the canonical shape/path schema, intermediate linear corner-profile construction, smoothing values/response, notch catalogue, padding offsets, and proportional geometry-bound calculations; then complete the token catalogue/provider schemas and N0ir/Prism formulas. Do not reinterpret the approved corner-power progression, endpoints, radius/extent role, shared settings, seed rules, or color-control separation.
 8. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 ---
