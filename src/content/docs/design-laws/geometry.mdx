@@ -15,32 +15,54 @@ The system is vector-based. The canonical representation is a renderer-independe
 
 ## 2. Shape construction model
 
-A shape is an ordered collection of contours, each made from path commands and geometry features. Filled contours MUST be closed. A filled shape may contain multiple contours, including internal holes. Open paths are permitted only for explicitly designated stroke-only roles.
+A shape is an ordered collection of one or more contours. Each contour is an ordered sequence of typed path-segment records. The canonical compiled path model MUST use explicit segment record kinds:
 
-Every contour uses shape-local coordinates measured in N0metry Units (nu). Its origin is at the top-left; X increases to the right and Y increases downward. The top-left of the complete outer shape bounds is normalized to \((0,0)\), and the shape's geometry is translated into that local frame before canonical output is validated. All contours in one compound shape use the same normalized coordinate frame.
+| Record | Required meaning |
+|---|---|
+| `Move` | Establishes the current contour's starting point. |
+| `Line` | A straight segment ending at an absolute point. |
+| `Bezier` | A quadratic or cubic Bezier segment, with its required control point(s) and endpoint. |
+| `Arc` | An elliptical-arc segment with X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. |
+| `Close` | Explicitly closes the current contour back to its start point. |
 
-The canonical path command set MUST support SVG-like common commands and semantics, including move-to, line-to, horizontal/vertical line-to, cubic and quadratic Bezier curves, smooth cubic and quadratic curves, elliptical arcs, and close-path. Both absolute and relative command forms MUST be supported. Elliptical-arc commands MUST expose X and Y radii, axis rotation, large-arc flag, sweep flag, and endpoint.
+The canonical representation MUST be typed structured data, not an SVG path string or an untyped command/value array. Exact field names, record serialization, and versioning remain open. Smooth Bezier input commands MUST be converted into ordinary typed Bezier records with their implied control points resolved. Horizontal and vertical line input commands MUST normalize to ordinary Line records.
 
-The shape model MUST support renderer-independent affine transformations for translation, scaling, rotation, and shear. Transform semantics belong to the canonical Geometry contract, not renderer-specific matrix APIs. The exact typed transform representation, matrix serialization, composition order, and validation of degenerate transforms remain open.
+Input MAY use either absolute or relative path commands. Before a path becomes canonical compiled geometry, relative coordinates MUST be resolved and every Move, Line, Bezier control point, and Arc endpoint MUST be represented as an absolute coordinate in its shape-local coordinate frame. Canonical compiled paths MUST NOT retain relative command forms.
 
-Filled compound shapes MUST use the non-zero winding fill rule. Each top-level outer contour MUST wind clockwise; nested hole contours MUST wind counter-clockwise; islands nested within holes MUST wind clockwise, with contour direction alternating at each nesting level. Any valid nesting depth is permitted.
+Every path coordinate, control point, radius, and dimensional path value MUST use shape-local N0metry Units (nu). The coordinate frame uses a top-left origin, positive X to the right, and positive Y downward. For the complete transformed compound shape, the final outer bounds MUST be normalized so their top-left is ((0,0)). Bounds are calculated after the complete transform stack; the required origin correction is represented as a final shape-root translation, without flattening the retained child path/group transforms.
 
-SVG import/export MUST cover path geometry and compound contours only. It MUST NOT import or export SVG paint, styling, gradients, filters, masks, or material semantics; those belong to their respective design domains. SVG path strings remain an interchange representation, not the canonical internal model.
+A filled contour MUST contain an explicit Close record. Missing closure is invalid; the engine MUST NOT silently infer closure for a filled contour. Open contours MAY be used only for explicitly designated stroke-only roles.
 
-The Geometry Provider supplies the structural shape data and its configurable parameters. The engine owns the canonical output fields and types; the provider supplies values through the engine-defined Geometry contract.
+The canonical shape model MUST support renderer-independent affine transformations for translation, scaling, rotation, and shear. Transform records remain attached to their relevant shape/path groups and MUST NOT be flattened prematurely. The canonical convention uses column vectors and parent-first matrix composition:
+
+[
+M_{	ext{total}} = M_{	ext{parent}} M_{	ext{local}}
+]
+
+The local transform therefore applies before its parent transform. The precise matrix field schema remains open.
+
+Negative scaling MAY reflect geometry. After the complete transform stack, contour winding MUST be normalized to the canonical orientation while preserving outer-contour, hole, and nested-island roles. The implementation MUST retain the transform hierarchy when correcting winding; it MUST NOT flatten child geometry solely for this correction.
+
+Filled compound shapes MUST use the non-zero winding fill rule. Each top-level outer contour MUST wind clockwise; nested hole contours MUST wind counter-clockwise; islands nested within holes MUST wind clockwise, with contour direction alternating at every nesting level. Any valid nesting depth is permitted.
+
+Elliptical-arc commands MUST expose X and Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. If either arc radius is exactly zero, the arc MUST resolve to a straight Line segment to its endpoint. Negative radii are invalid and MUST be rejected; they MUST NOT be silently absolutized or clamped.
+
+SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are outside Geometry. During import, non-geometry SVG attributes MUST be ignored and reported through structured diagnostics identifying the ignored data. Unsupported geometry elements or commands MAY be converted only when equivalence to the canonical geometry is reliable. Otherwise, that SVG import MUST be rejected with a clear diagnostic; unsupported elements MUST NOT be silently skipped, and a partial import MUST NOT be published.
+
+The Geometry Provider supplies structural shape data and configurable parameters through the engine-owned contract. It MUST NOT redefine canonical primitives or publish renderer-specific path data.
 
 A shape definition may include:
 
 - One or more ordered contours.
-- Typed path commands and their parameters.
-- Explicit closure state for every contour.
-- Outer and inner contour roles, with holes represented as internal contours.
+- Typed Move, Line, Bezier, Arc, and Close segment records.
+- Explicit contour closure state.
+- Outer, hole, and nested-island roles, with compound contours in one shared coordinate frame.
+- Shape/path-group affine transforms retained as canonical transform data.
 - Edge and corner semantics where a canonical profile uses them.
-- Shape bounds and coordinate information required for validation.
+- Final transformed bounds and the shape-root normalization translation required to place the outer top-left at ((0,0)).
 
-The exact canonical vector schema, coordinate conventions, command serialization, fill-rule field, and SVG mapping are open implementation contracts.
+The exact typed record fields, serialization/versioning, transform matrix representation, final normalization metadata, SVG geometry mapping, and numeric validation tolerances remain open implementation contracts.
 
-## 3. Canonical shape patterns
 
 N0metry currently defines three broad shape-pattern families.
 
@@ -143,9 +165,15 @@ The corner radius/extent is the single shared size parameter for a corner treatm
 
 Inner geometry MUST be derived from the actual source boundary by a true inward parallel offset. There is no separate scalar inner-corner-radius formula. The requested inset is an offset distance measured in the same resolved N0metry dimensional state as the source geometry.
 
-At each regular source-boundary point, the offset follows the inward normal, perpendicular to the local tangent. The resulting curve MUST preserve the mathematically true parallel-offset relationship. At corners and intersections, the offset curves MUST be resolved by intersection handling and trimming to produce the valid parallel-offset boundary. Geometry MUST NOT introduce an unrelated round, bevel, miter, or corner-power treatment merely as an offset-join style.
+At each regular source-boundary point, the offset follows the normal toward the filled region, perpendicular to the local tangent. Thus, outer boundaries contract into the filled shape, while hole boundaries expand into the hole. Every boundary of a compound shape follows this same filled-region direction rule.
 
-When an inward offset creates self-intersections in a concave region, the offset topology MUST be resolved into valid contours where mathematically possible. If no valid resulting shape can be produced, the candidate geometry MUST be rejected. A hole contour MUST be removed only when the mathematically offset geometry closes that hole; all remaining valid contours MUST be preserved.
+The resulting curve MUST preserve the mathematically true parallel-offset relationship. Exact analytic offset representations MUST be retained wherever the offset curve is expressible exactly by the canonical geometry model. Where it is not, the offset MUST use adaptive curve approximation constrained by a geometric maximum-deviation bound measured in nu. The error contract MUST include both an absolute component and a scale-relative component; exact numeric values and their combination rule remain open.
+
+At corners and intersections, offset curves MUST be resolved by intersection handling and trimming to produce the valid parallel-offset boundary. Geometry MUST NOT introduce an unrelated round, bevel, miter, or corner-power treatment merely as an offset-join style. These offset-intersection rules are distinct from stroke-join styles.
+
+When an inward offset creates self-intersections in a concave region, the intersecting curves MUST be split into regions. The resulting regions MUST be classified using the canonical non-zero winding fill rule, and valid resulting boundaries MUST be reconstructed from that classification. If no valid region remains, the candidate geometry MUST be rejected.
+
+If a valid offset divides the filled result into disconnected non-empty components, every such component MUST be preserved as an additional outer contour in the same compound shape. The system MUST NOT keep only the largest component or silently discard smaller valid components. A hole contour MUST be removed only when the mathematical offset closes that hole; all other valid contours MUST be preserved.
 
 If the requested inset exceeds the largest valid local inset, the effective inset MUST be reduced proportionally to that largest valid value and then validated. When the inset or other constrained features belong to a shared geometry group, the applicable common-reduction rule in Section 6.2 MUST preserve the group's relative proportions and shared values.
 
@@ -205,7 +233,11 @@ The exact vector construction, geometry-token assignments, and how content-fit c
 
 ### 9.1 Stroke responsibility split
 
-Geometry defines the canonical path/boundary and the stroke-alignment contract: centered by default, with inside or outside alignment only when selected by an explicit semantic role. Surface owns the stroke's paint and material semantics. A Geometry Provider MUST NOT define stroke colors, gradients, textures, or other Surface material properties. The exact stroke-width token and role catalogue remain open.
+Geometry owns stroke geometry: cap construction, join construction, stroke alignment, and the path/boundary to which the stroke applies. Surface owns stroke paint and material semantics. A Geometry Provider MUST NOT define stroke colors, gradients, textures, or other Surface material properties.
+
+V1 line caps MUST include butt, square, and round. V1 stroke joins MUST include miter, bevel, and round. Miter joins MUST use a finite bounded miter limit and MUST NOT generate unbounded spikes. The numeric limit, its configurable range, and exact over-limit fallback behavior remain open. These cap/join styles apply to strokes only; they MUST NOT be reused as a substitute for mathematically true offset-curve intersection and trimming.
+
+Stroke alignment remains centered by default. An explicitly defined canonical semantic role MAY request inside or outside alignment. The exact stroke-width token and role catalogue remain open.
 
 The Geometry Provider is responsible for generating requested vector geometry, applying the canonical corner morph and smoothing semantics, and constructing valid edge and corner features. It MAY define custom shape profiles, but all profiles MUST use the canonical engine-owned shape/path model and obey shared coordinates, dimensions, contours, interpolation, continuity, validity, and output rules.
 
@@ -229,21 +261,26 @@ A conforming geometry result:
 - MUST describe a valid, closed shape wherever a filled surface is required.
 - MUST use shape-local nu coordinates with a top-left origin, positive X to the right, and positive Y downward.
 - MUST use the engine-owned renderer-independent shape/path model and its SVG-like command semantics; SVG is supported for interchange, not as a substitute for the canonical model.
-- MUST close all filled contours and MAY use open paths only for explicitly defined stroke-only roles.
-- MUST normalize the top-left of the complete outer shape bounds to \((0,0)\) and use the declared positive-X-right, positive-Y-down orientation.
+- MUST use typed Move, Line, Bezier, Arc, and Close segment records; accept relative or absolute input but compile all canonical path coordinates as absolute values.
+- MUST include an explicit Close record for each filled contour; missing closure is invalid. MAY use open contours only for explicitly defined stroke-only roles.
+- MUST normalize final outer bounds to \\((0,0)\\) only after the complete transform stack, using a final shape-root translation while retaining child transform data.
+- MUST use column-vector transform composition, with total transform equal to parent transform multiplied by local transform; local transforms apply first.
+- MAY use negative scaling to reflect geometry and MUST normalize final contour winding afterward while preserving contour roles.
 - MUST use the non-zero winding fill rule, with outer contours clockwise and nested contours alternating winding at every nesting level.
 - MUST support compound contours, internal holes, and arbitrary valid nesting depth.
-- MUST support the canonical affine transformations and full SVG-like elliptical-arc parameters.
-- MUST limit SVG interchange to path geometry and compound contours; SVG styling and material semantics are outside Geometry.
+- MUST support the canonical affine transformations and full SVG-like elliptical-arc parameters; an arc with either zero radius MUST become a straight Line to its endpoint, while negative radii are invalid.
+- MUST limit SVG interchange to path geometry and compound contours; ignore SVG styling/material attributes with structured diagnostics and reject unsupported geometry on failed equivalence conversion, without partial import.
 - MUST apply the same linear corner-power parameterization and circular rounded endpoint as every other Geometry Provider.
 - MUST use the resolved system-wide smoothing default and canonical semantic-role overrides.
 - MUST maintain G2 joins where feasible and at least G1 continuity otherwise, with no visible tangent kink.
 - MUST share radius/extent, power, and smoothing across corners in a selected pattern by default.
 - MUST automatically constrain oversized geometry proportionally before publication.
-- MUST derive inner paths using true inward parallel offsets; resolve offset intersections and concave topology, remove a hole only when the offset closes it, and proportionally constrain an oversized inset to the largest valid value.
+- MUST derive inner paths using true inward parallel offsets toward the filled region, including expansion of hole boundaries into holes; preserve exact analytic offset forms where possible and otherwise use adaptive curves within the absolute-plus-relative maximum-deviation bound.
+- MUST split self-intersecting offsets into regions, classify them using non-zero winding, and reconstruct valid boundaries; preserve every non-empty disconnected component as an outer contour in the same compound shape.
+- MUST remove a hole only when the mathematical offset closes it and proportionally constrain oversized insets to the largest valid value.
 - MUST apply one common reduction factor to the smallest affected shared geometry group, preserving relative proportions and shared values.
 - MUST retain D-043 only as historical context; its scalar clamp is not an active Geometry rule.
-- MUST define the stroke path/boundary and its centered-by-default alignment contract; Surface owns stroke paint and material semantics. Canonical semantic roles MAY explicitly request inside or outside alignment.
+- MUST own stroke cap/join geometry and alignment; support butt/square/round caps and miter/bevel/round joins with a bounded miter limit. Surface owns stroke paint and material semantics. Centered alignment is the default; canonical semantic roles MAY explicitly request inside or outside alignment.
 - MUST reject invalid shape geometry as a candidate-generation validation failure. No invalid shape or partial provider result may be published; the last-known-good generation remains active.
 - MAY define custom shape profiles only when they conform to every canonical geometry contract.
 - MUST use the fixed 45-degree angle for canonical chamfer/slant treatments.
@@ -256,23 +293,23 @@ A conforming geometry result:
 
 ## 11. Open geometry questions
 
-The owner-approved Geometry behavior is established, but several exact conformance details remain open:
+The owner-approved Geometry behavior is established, but exact conformance details remain open:
 
-- Canonical typed path/shape schema, field names, command serialization, and versioning.
-- Exact intermediate-profile construction for the approved linear corner morph \(t=P_c\).
+- Exact typed record field names, canonical serialization/versioning, and transform-group schema.
+- Exact intermediate-profile construction for the approved linear corner morph (t=P_c).
 - Smoothing range, endpoint behavior, response, and canonical join construction.
 - G2 feasibility tests, G1 fallback criteria, and numeric continuity tolerances.
-- Exact parallel-offset construction for supported curve primitives and numeric approximation tolerances.
-- Deterministic topology-resolution procedure and tolerances for concave/self-intersecting offsets.
-- Exact calculation of the largest valid inset and the shared reduction factor for constrained geometry groups.
-- Transform matrix/typed representation, composition order, and validation of degenerate or orientation-reversing transforms.
-- SVG import/export mapping details and round-trip tolerances.
-- Stroke-width token ownership, full stroke-role catalogue, and renderer mapping.
+- Exact parallel-offset construction for supported curve primitives, adaptive subdivision strategy, and numeric approximation tolerances.
+- Exact combination rule and values for absolute and scale-relative maximum-deviation bounds.
+- Deterministic region classification/reconstruction tolerances for concave and self-intersecting offsets.
+- Exact calculation of the largest valid inset and the common reduction factor for constrained geometry groups.
+- Transform matrix representation, degenerate-transform validation, and numeric winding-normalization tolerances. Parent/local composition order and reflection support are approved.
+- SVG path/compound-contour mapping, conversion-equivalence criteria, structured diagnostic schema, and round-trip tolerances.
+- Stroke-width token ownership, full stroke-role catalogue, numeric miter-limit range/fallback behavior, and renderer mapping.
 - Shape/contour validity tolerances and diagnostic structure.
 - Padding/inset token assignments and Geometry-specific scale relationships beyond the shared dimensional rules.
 - Complete shape-role catalogue, small-size/minimum-feature behavior, and component defaults.
-- Borders/outline behavior beyond the approved path and alignment ownership split.
 
-Frame is separate and deferred. Notches are not Geometry features.
+
 
 
