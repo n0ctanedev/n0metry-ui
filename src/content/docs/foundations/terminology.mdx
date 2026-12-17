@@ -90,11 +90,15 @@ N0metry has one global UI configuration. There is no per-application N0metry con
 
 | Term | Meaning |
 |---|---|
-| **Source color** | A user-adjustable seed or color input from which the Color Provider derives a palette. |
+| **Source color** | A fully saturated user-supplied seed hue from which the Color Provider derives a palette mathematically. |
 | **Derived palette** | The generated set of tonal/chromatic values calculated from source inputs. |
 | **Semantic color token** | A typed color value with a stable meaning, such as text.primary, surface.canvas, action.primary, or focus.ring. |
 | **Color pairing** | A declared foreground/background relationship used for readability and contrast validation. |
 | **Gamut mapping** | The controlled conversion of a color into a target output gamut while minimizing undesirable visual change. |
+| **Chroma-black** | A black or near-black color with a controlled chromatic tint derived from one or more source seeds. |
+| **Chroma strength** | The control governing how strongly source chroma tints chroma-black surfaces or eligible gradients; it is separate from contrast. |
+| **N0ir mode** | The single-seed palette-generation mode: one fully saturated accent seed with mathematically derived black/chroma-black neutrals. |
+| **Prism mode** | The dual-seed palette-generation mode: two fully saturated source colors, coordinated component variations, and mild calculated top-left-to-bottom-right gradients. |
 
 The [Color System](/design-laws/color/) defines source inputs, semantic roles, light/dark derivation, compositing, contrast, and output gamut rules.
 
@@ -106,7 +110,7 @@ The [Color System](/design-laws/color/) defines source inputs, semantic roles, l
 | **Reference pixel** | A visual-angle reference used to define nominal screen-layout size. It is distinct from the physical pixels of a particular display. |
 | **Dimension token** | A named, reusable value expressed in nu and assigned one documented semantic role, such as a control height or corner radius. |
 | **Spacing token** | A dimension token used for a gap, padding, inset, or separation. |
-| **Spacing scale** | The shared set of standard spacing values from which semantic spacing roles resolve. Its proposed 4-nu rhythm and 2-nu half-step remain subject to owner review. |
+| **Spacing scale** | The owner-approved shared set of standard spacing values: a 4-nu primary rhythm with a 2-nu half-step (D-032). |
 | **Density** | A global preference that adjusts only the dimensional roles explicitly designated as density-adjustable. It is distinct from global UI scale and text scale. |
 | **Global UI scale** | A global multiplier for N0metry-authored dimensions and baseline typography metrics across compatible applications. |
 | **Text scale** | A separate global multiplier for text metrics, including accessibility-driven enlargement. It does not replace font-family or typography-role customization. |
@@ -115,8 +119,10 @@ The [Color System](/design-laws/color/) defines source inputs, semantic roles, l
 | **Preferred size** | The size a component requests when available space and constraints permit it. |
 | **Constrained layout** | A layout resolved against available space and component minima/maxima, adapting content without silently losing essential content or interaction. |
 | **Density-adjustable role** | A semantic dimensional role that is explicitly included in the shared density mapping. Components and providers MUST NOT independently decide that an unlisted role is density-adjustable. |
+| **Corner radius/extent** | The size parameter for a corner treatment. At corner power 0 it defines the cut/chamfer extent; at power 1 it defines the rounded radius. |
+| **Corner power** | A normalized shape parameter from 0 (cut/chamfered) to 1 (rounded/circular), with intermediate values between the two forms. |
 
-These terms describe the shared dimensional model. The canonical nu unit is approved; the spacing, density, and scaling values referenced above remain proposals until the owner approves them in the Dimensions and Spacing specification.
+These terms describe the shared dimensional model. The canonical nu unit and the D-032–D-035 spacing, density, scale, composition, and constrained-layout directions are owner-approved. Exact accessibility dimensions, semantic role coverage, and responsive thresholds remain part of the detailed domain work.
 
 ## Normative language
 

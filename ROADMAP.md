@@ -23,12 +23,12 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
 - [x] Record cross-domain architecture flaws and failure risks.
-- [ ] Review and approve the shared vocabulary and token taxonomy.
-- [ ] Approve token identifier grammar, types, aliases, ownership, and resolution rules.
-- [ ] Review and approve provider/layer package, script, metadata, dependency, and security contracts.
-- [ ] Review and approve the V1 color inputs, semantic roles, color space, contrast, alpha, and gamut behavior.
-- [ ] Reconcile D-032 through D-035 with the token model and the other design laws.
-- [ ] Resolve or explicitly defer every Critical/High architecture risk.
+- [x] Review and approve the shared vocabulary and token taxonomy.
+- [x] Approve token identifier grammar, types, aliases, ownership, and resolution rules.
+- [x] Review and approve provider/layer package, script, metadata, dependency, and security contracts.
+- [x] Review and approve the V1 color inputs, semantic roles, color space, contrast, alpha, and gamut behavior.
+- [x] Reconcile D-032 through D-035 with the token model and the other design laws.
+- [ ] Resolve or explicitly defer every remaining Critical/High architecture risk after detailed provider, token, color, and generation-failure contracts are complete.
 - [ ] Mark the base architecture specification ready for Engine design.
 
 ## Phase 2 — Complete V1 visual and behavioral laws
@@ -38,11 +38,11 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Prepare proposed Compact / Comfortable / Spacious density factors and role coverage (D-033).
 - [x] Prepare separate global UI-scale and text-scale controls with a one-pass composition model (D-034).
 - [x] Prepare content-first constrained-layout behavior and the Geometry dimensional handoff (D-035).
-- [ ] Review and approve/revise spacing tokens, density, scaling ranges, sizing constraints, and responsive behavior.
+- [x] Approve the D-032–D-035 spacing, density, scale/composition, and constrained-layout baseline; retain detailed minima and responsive thresholds as open specification work.
 - [ ] Define numeric accessibility target/focus dimensions in the Accessibility domain.
 - [ ] Review and finalize Dimensions and Spacing.
-- [ ] Review and finalize Geometry, including vector construction, edges, corners, cuts, smoothing, and padding mathematics.
-- [ ] Expand the Color System from architecture draft into a complete V1 normative law.
+- [ ] Finalize Geometry contracts: typed path schema/serialization/fill rules, SVG-like command semantics, intermediate-profile construction for linear corner power (t = power), smoothing range/response and G2 validation, inward-offset construction and scalar-radius reconciliation, proportional bound calculation, stroke-role mapping, and shape-validation tolerances. (Owner-approved laws: exact 45-degree cut at power 0; exact circular arc at power 1; one shared radius/extent; join-only smoothing; G2 where feasible/G1 minimum; shared pattern defaults; zero-radius sharp corner; engine-owned renderer-independent path model; shape-local nu, top-left X-right/Y-down coordinates; broad SVG-like command coverage; closed filled contours, open stroke-only paths, compound holes with opposite winding; true inward offsets; centered default strokes; atomic invalid-output rejection; D-043 and D-047–D-066. Frame is deferred separately; notches are not a Geometry feature.)
+- [ ] Complete the V1 Color law's exact perceptual math and conformance details. (Owner-approved modes: N0ir and Prism; fully saturated seeds; separate chroma-strength and contrast controls; D-044–D-046.)
 - [ ] Define surfaces, materials, transparency, gradients, compositing, and fills.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
 - [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
@@ -106,4 +106,4 @@ Implementation starts only after the V1 design specification and required Engine
 - Direct changes to main require explicit owner authorization for that task.
 - When continuing an existing PR, keep working on that PR's branch.
 - Do not merge or close a PR without explicit owner authorization.
-- PR #5 (docs/base-dimension-unit-recommendation) remains the active, open, unmerged documentation workstream.
+- PR #5 (docs/base-dimension-unit-recommendation) was merged on 2026-12-16. The owner-approved geometry/color follow-up is tracked in [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6) (open, unmerged).

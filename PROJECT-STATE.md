@@ -4,60 +4,76 @@
 
 ## Current phase
 
-**Base architecture specification — draft and owner review.**
+**Base architecture and selected V1 design-law directions — owner-reviewed; detailed specification remains in progress.**
 
-The immediate priority is to define the framework-independent foundations before moving to the N0metry Engine: design-token system, vocabulary, provider/layer and Lua scripting boundary, and V1 color system. This repository remains the design/documentation authority. No Engine, provider runtime, compiled bundle, Qt library, or Quickshell integration is implemented.
+The owner reviewed and approved the core token architecture, provider/Lua boundary, dependency direction, dimensional scale model, corner power/radius semantics, and the two V1 color-generation modes. This repository remains the design/documentation authority. No Engine, provider runtime, compiled bundle, Qt library, or Quickshell integration is implemented.
 
 ## Active workstream
 
-- **Base branch:** main (read-only for routine agent work).
-- **Current work branch:** docs/base-dimension-unit-recommendation.
-- **Current PR:** [#5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (open, unmerged).
-- Continue on this PR and branch; do not create a replacement.
+- **Base branch:** `main` (read-only for routine agent work).
+- **Current work branch:** `docs/owner-approved-geometry-color-laws`.
+- **Current PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6) (open, unmerged).
+- PR #5 was merged into `main` on 2026-12-16 and is historical, not an active review.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Never commit directly to main unless the owner explicitly authorizes it for the specific task.
 - Do not merge or close PRs without explicit owner approval.
 
-## Base architecture drafts added on PR #5
-
-- [x] Expanded Architecture and Ecosystem Overview with the specification/token/provider/component/renderer authority model.
-- [x] Added the Design Token System draft: token classes, type system, ownership, identifiers, aliases, resolution, and transform ownership.
-- [x] Expanded Core Terminology with token, provider, dependency, generation, and color vocabulary.
-- [x] Added Layers, Providers and Scripting: package anatomy, Lua boundary, settings metadata, category outputs, dependency direction, determinism, and trust risks.
-- [x] Added the V1 Color System draft: source inputs, semantic role families, light/dark derivation, contrast, compositing, and gamut considerations.
-- [x] Added an Architecture Risks and Design Gaps register.
-- [x] Kept all new decisions proposed rather than silently converting them into owner-approved laws.
-
-## Existing approved decisions and open proposals
+## Owner-approved decisions
 
 - **D-030:** Design Principles baseline approved.
-- **D-031:** N0metry Unit (nu) approved.
-- **D-032–D-035:** Spacing rhythm, density factors, UI/text scale model, and constrained-layout behavior remain proposed pending owner review.
-- **D-036–D-037:** Typed token architecture and naming/resolution model proposed.
-- **D-038:** Provider package and Lua source boundary proposed; builds on the accepted Lua and engine-owned-contract direction.
-- **D-039:** Explicit, acyclic provider dependency graph proposed.
-- **D-040–D-041:** V1 semantic color model and perceptual processing/contrast rules proposed.
-- **D-042:** Atomic resolved-generation publication and last-known-good behavior proposed.
+- **D-031:** N0metry Unit (`nu`) approved.
+- **D-032–D-035:** Spacing scale, density factors, UI/text scaling ranges and composition, and constrained-layout priority approved.
+- **D-036–D-037:** Typed token taxonomy, type/ownership model, identifier grammar, acyclic aliasing, resolution sequence, and one-time transform ownership approved; serialization and full catalogue remain open.
+- **D-038:** Provider package anatomy, central-only Lua execution, declarative output, and machine-readable settings direction approved; package/manifest/runtime schemas remain open.
+- **D-039:** Explicit, versioned, acyclic dependencies approved, including Geometry + Color → Surface and Geometry + Color + Surface → Effects.
+- **D-040–D-041:** V1 semantic color architecture, perceptual color-processing direction, sRGB compatibility baseline, and applicable WCAG contrast validation approved; exact formulas and correction algorithms remain open.
+- **D-042:** Atomic generation publication and last-known-good preservation approved; Engine recovery mechanics remain open.
+- **D-043:** Corner radius/extent is the shared size parameter; corner power maps 0 = cut and 1 = round.
+- **D-047:** Corner power continuously and progressively morphs the same corner profile between exact cut/round endpoints; radius/extent remains the sole size parameter.
+- **D-048–D-049:** One canonical linear progression (t = power) applies across providers; the rounded endpoint is an exact circular arc (quarter-circle for 90-degree corners).
+- **D-050–D-051:** Smoothing is join-only, system-default with semantic-role overrides; G2 joins are required where feasible, G1 at minimum, with no visible tangent kink.
+- **D-052–D-054:** Corners share radius/power/smoothing by default within a selected pattern; oversized geometry is automatically constrained proportionally; zero radius gives an exact sharp 90-degree corner.
+- **D-055 / D-057:** Canonical representation is an engine-owned renderer-independent shape/path model; SVG is import/export; custom provider profiles must obey canonical laws.
+- **D-056:** The earlier Geometry notch proposal is superseded; Frame is a separate deferred design topic.
+- **D-059–D-063:** Shape-local nu coordinates, top-left origin with X-right/Y-down, broad SVG-like path commands, closed filled contours/open stroke-only paths, clockwise outer contours, counter-clockwise hole contours, and multi-contour holes.
+- **D-064–D-066:** True inward normal offsets for inner paths (with earlier scalar-radius reconciliation left open), centered default strokes with inside/outside role options, and atomic rejection of invalid Geometry output while preserving last-known-good.
+- **D-044:** N0ir (single saturated accent seed + black/chroma-black neutrals) and Prism (two saturated seeds + subtle calculated gradients and component variation) approved as V1 generation modes.
+- **D-045:** All source seeds are 100% saturation; remaining colors are mathematically derived.
+- **D-046:** Chroma strength controls chromatic tint/mix; contrast controls tonal separation. They are independent controls.
 
-The seven provider categories remain Geometry, Surface, Color, Effects, Typography, Iconography, and Motion. There is no Component Style Provider. Lua remains the layer-definition direction; its exact runtime and library policy remain open. Provider code is not executed by renderers.
+## Completed documentation changes in this update
 
-## Current review gates
+- [x] Reconciled Geometry: radius/extent replaces cut depth as the corner size parameter; power maps cut to round.
+- [x] Approved continuous, progressive corner-power morphing with exact cut/round endpoints (D-047).
+- [x] Approved the canonical linear morph progression, exact circular-arc endpoint, join-only smoothing, and G2/G1 continuity contract (D-048–D-051).
+- [x] Approved shared corner settings, proportional geometry constraints, and zero-radius behavior (D-052–D-054).
+- [x] Approved the renderer-independent shape/path model and custom-provider conformance boundary (D-055/D-057).
+- [x] Superseded the Geometry notch proposal and deferred Frame as a separate concept (D-056/D-058).
+- [x] Approved shape-local nu coordinates, top-left orientation, broad SVG-like path commands, closed/open path rules, winding and holes (D-059–D-063).
+- [x] Approved true inward normal path offsets, centered default strokes, and atomic invalid-geometry rejection (D-064–D-066).
+- [x] Translated the padding-aware inner-corner rule to radius/extent.
+- [x] Marked D-032–D-042 owner-reviewed and approved at the design level.
+- [x] Specified N0ir and Prism palette-generation modes.
+- [x] Specified fully saturated seeds and mathematical derivation of all remaining colors.
+- [x] Separated chroma strength from contrast.
+- [x] Synchronized token, provider, terminology, architecture, roadmap, and master-plan documents.
 
-1. Review the vocabulary and token model together; settle naming, types, ownership, aliases, and resolution.
-2. Review the provider/layer contract and dependency graph; settle package and script boundaries before Engine design.
-3. Review the Color System; settle seeds, semantic roles, color space, contrast correction, alpha, and gamut policy.
-4. Reconcile D-032 through D-035 with the token/architecture model.
-5. Update the decision register, public specifications, roadmap, and master plan with every owner-approved decision.
+## Remaining design work
 
-## Major unresolved design gaps
-
-- Token identifiers, complete token catalogue, schema/versioning, and provenance.
-- Provider package/manifest format, dependency syntax, Lua runtime, API contracts, and isolation.
-- Color seeds, semantic role inventory, tonal algorithms, contrast correction, compositing, and gamut mapping.
-- Dimensional spacing/density/scale proposals and accessibility minima.
-- Geometry path serialization, smoothing, and offset semantics.
+- Complete semantic token catalogue, serialization, provenance, and deprecation/versioning details.
+- Final provider package/manifest format, Lua runtime/version, exact API schemas, and process-isolation mechanics.
+- Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping.
+- Intermediate profile/path construction for the linear corner morph, smoothing range/response, canonical path schema/fill rules, true inward-offset algorithm and earlier scalar-radius reconciliation, proportional-bound calculation, stroke-role mapping, and validation tolerances. Frame design remains deferred.
+- Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
 - Surfaces, effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
 - Engine/bundle/cache/rollback/IPC architecture remains a later phase.
 
+## Next gates
+
+1. Finish and cross-check the detailed Dimensions, Geometry, and Color laws against the owner-approved directions.
+2. Complete the exact token catalogue and provider contracts without changing approved semantics.
+3. Resolve remaining Critical/High architecture risks or explicitly defer implementation-specific items.
+4. Only after V1 design laws and provider contracts are approved, begin Engine architecture. Do not implement Qt, QML, Quickshell, or provider runtime in this workstream.
+
 ## Verification
 
-The previous PR #5 site build and Pages artifact upload passed in Actions run #37 on the previous PR head. The expanded documentation in this update requires a fresh build before the PR can be reported as verified. PR events are expected to upload a Pages artifact and skip production deployment.
+The latest Geometry batches (D-048–D-066) require a fresh PR build. Confirm GitHub Actions build and Pages artifact upload before reporting it as verified. The PR deployment job should remain skipped; do not deploy production from a pull-request event.

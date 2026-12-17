@@ -3,7 +3,7 @@ title: Design Token System
 description: The shared vocabulary, typing, ownership, and resolution rules for N0metry design values.
 ---
 
-**Status: Base-architecture draft for owner review.** This document proposes the system-wide token model. It does not freeze a serialized schema, exact token catalogue, or engine API. The canonical names and contracts belong to the N0metry specification; providers supply values but do not redefine their meaning.
+**Status: Owner-approved token architecture direction (D-036/D-037, 2026-12-17).** Token classes, core types, domain ownership, identifier grammar, acyclic aliasing, resolution order, and one-time transform ownership are approved. The serialized schema, complete catalogue, provenance fields, versioning details, and engine API remain open.
 
 ## 1. Purpose
 
@@ -102,7 +102,7 @@ n0.typography.body.size
 n0.motion.interaction.duration
 ~~~
 
-The exact spelling and serialization are not frozen. Numeric scale entries may use compact names such as space-16, as already proposed in D-032. Semantic aliases should use role names and resolve to a typed foundation token or derived value.
+The identifier grammar and compact numeric spacing form (such as `space-16`) are owner-approved. The serialized representation and complete catalogue remain open. Semantic aliases use role names and resolve to a typed foundation token or derived value.
 
 Rules:
 
@@ -125,7 +125,7 @@ A provider may use private helper values internally. Those values do not become 
 
 ## 7. Resolution model
 
-The following is the proposed specification-level order. It describes value ownership, not the internal implementation of the future engine.
+The following owner-approved sequence defines specification-level behavior, not the internal implementation of the future engine.
 
 1. Read the specification-defined token catalogue and category contracts.
 2. Resolve provider/layer defaults.
@@ -203,7 +203,7 @@ The following remain open and are not frozen by this draft:
 - Exact rules for user overrides of provider-exposed settings.
 - Exact spacing values and density/scaling proposals tracked by D-032 through D-035.
 
-The architecture model is proposed in D-036 and D-037. This document is a design draft, not an engine API or implementation.
+The architecture direction is owner-approved in D-036 and D-037. This document remains a design specification, not an engine API or implementation.
 
 ## References
 

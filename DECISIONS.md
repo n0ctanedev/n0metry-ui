@@ -93,19 +93,21 @@ Providers expose machine-readable configuration metadata. The N0metry settings a
 
 ## D-013 — Geometry direction
 
-**Status:** Accepted direction; exact geometry laws pending
+**Status:** Accepted direction; detailed contract expanded by D-043 and D-047–D-057, then extended by D-058–D-066
 
-Geometry is vector-based and expressed as ordered edge and corner definitions. Supported treatments include four-corner cuts, opposing-corner pairs, and slanted or notched edges. The signature cut angle is 45 degrees.
+Geometry is vector-based and expressed through an engine-owned renderer-independent shape/path model with ordered contours and typed path features. Supported patterns include four-corner treatments, opposing-corner pairs, and slanted edges. The canonical chamfer/slant angle is 45 degrees. Notches are not part of this Geometry scope; the separate Frame concept is deferred.
 
-Corner configuration includes power (0 = straight; 1 = circular), radius, and smoothing. The geometry provider determines the smoothing construction.
+Corner configuration includes power, one shared radius/extent size parameter, and smoothing. The exact cut/round endpoints, continuous morph, linear progression, circular arc, smoothing scope, join continuity, shared defaults, zero-radius behavior, and proportional constraints are recorded in D-043 and D-047–D-054. The canonical renderer-independent path model and custom-profile conformance are recorded in D-055 and D-057. Providers may define custom profiles but cannot redefine canonical geometry semantics.
 
-The proposed inner-cut rule is:
+SVG is supported for import/export; the engine-owned renderer-independent shape/path model is canonical. Oversized geometry is automatically constrained proportionally and must remain valid.
+
+The owner-approved padding-aware inner-corner-radius rule is:
 
 ~~~text
-innerCut = clamp(outerCut - padding, outerCut / 2, outerCut)
+innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius)
 ~~~
 
-Detailed vector syntax, curve mathematics, scaling, and edge/notch contracts remain to be specified.
+Detailed vector syntax, curve mathematics, scaling, and path/edge contracts remain to be specified.
 
 ## D-014 — Visual direction
 
@@ -117,7 +119,7 @@ Functional-first, minimal but recognizably Sci-Fi, familiar, readable, and custo
 
 **Status:** Accepted direction; detailed laws pending
 
-V1 exposes a small set of configurable input colors and derives the remaining semantic colors internally. The target is approximately 10–15 input/calculation controls at most; the exact fields are not selected. Wallpaper extraction and the advanced dynamic color engine are V2 work.
+V1 exposes the owner-approved N0ir single-seed and Prism dual-seed palette-generation modes. Every source seed is fully saturated; the Color Provider mathematically derives the remaining semantic colors. Chroma strength controls chromatic tint in chroma-black/gradients, while contrast controls tonal separation. The target remains approximately 10–15 user-facing inputs/calculation controls at most. Wallpaper extraction and advanced wallpaper-driven generation are V2 work.
 
 ## D-016 — Accessibility
 
@@ -234,77 +236,231 @@ Rationale references:
 
 ## D-032 — 4-`nu` spacing rhythm with 2-`nu` half-step
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend a primary spacing increment of 4 `nu` with a 2 `nu` half-step. The proposed shared spacing values are 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, and 128 `nu`. Numeric token suffixes may represent their nominal `nu` value (for example, `space-16`), while semantic aliases map component roles to those base values.
+The owner approved a primary spacing increment of 4 `nu` with a 2 `nu` half-step. The approved shared spacing values are 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, and 128 `nu`. Numeric token suffixes represent their nominal `nu` value (for example, `space-16`), while semantic aliases map component roles to those base values.
 
-A 1-`nu` or fractional correction remains permitted for optical alignment or a measured geometric requirement but is not a second general-purpose spacing grid. This recommendation applies to ordinary layout spacing, not every geometry, stroke, icon, or effect dimension.
+A 1-`nu` or fractional correction remains permitted for optical alignment or a measured geometric requirement but is not a second general-purpose spacing grid. This approved spacing scale applies to ordinary layout spacing, not every geometry, stroke, icon, or effect dimension.
 
 ## D-033 — Role-scoped density mapping
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend three global density modes with these initial factors: Compact = 0.875, Comfortable = 1.000, Spacious = 1.125. Comfortable is the proposed default.
+The owner approved three global density modes with these factors: Compact = 0.875, Comfortable = 1.000, Spacious = 1.125. Comfortable is the approved default.
 
-Density applies only to explicitly designated roles such as gaps, padding, insets, list/menu/table row spacing, and preferred control extents. It does not scale typography, minimum accessible interaction targets, focus-indicator minima, stroke widths, corner radii, cut depths, icon glyph proportions, or effect quality. Hard accessibility minima remain in force regardless of density.
+Density applies only to explicitly designated roles such as gaps, padding, insets, list/menu/table row spacing, and preferred control extents. It does not scale typography, minimum accessible interaction targets, focus-indicator minima, stroke widths, corner radii/extents, icon glyph proportions, or effect quality. Hard accessibility minima remain in force regardless of density.
 
 ## D-034 — Separate global UI scale and text scale
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend a global UI-scale control with a 100% default, a candidate range of 75%–200%, and 5-percentage-point steps. It scales N0metry-authored dimensional values and baseline typography metrics across all compatible applications.
+The owner approved a global UI-scale control with a 100% default, a range of 75%–200%, and 5-percentage-point steps. It scales N0metry-authored dimensional values and baseline typography metrics across all compatible applications.
 
-Recommend a separate text-scale control with a 100% default, a candidate range of 100%–200%, and 5-percentage-point steps. It enlarges resolved text metrics without replacing font-family or role-size customization.
+The owner approved a separate text-scale control with a 100% default, a range of 100%–200%, and 5-percentage-point steps. It enlarges resolved text metrics without replacing font-family or role-size customization.
 
-The proposed composition applies global UI scale once, then role-scoped density to eligible non-text dimensions or text scale to text metrics, then resolves intrinsic/preferred dimensions and hard constraints, and finally converts the logical result through the renderer/display adapter. Display conversion is not another N0metry UI-scale multiplier. The ranges, step size, and full platform interaction remain open for owner review.
+The approved composition applies global UI scale once, then role-scoped density to eligible non-text dimensions or text scale to text metrics, then resolves intrinsic/preferred dimensions and hard constraints, and finally converts the logical result through the renderer/display adapter. Display conversion is not another N0metry UI-scale multiplier. Platform-specific integration details remain open.
 
 ## D-035 — Content-first constrained layout behavior
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend the following response to insufficient layout space: reflow/wrap content; use an explicitly designed alternate composition; scroll the relevant region; and collapse only secondary non-essential content through a discoverable control. Essential content and actions must not be silently clipped, removed, or reduced below applicable text/interaction minima merely to fit.
+The owner approved the following response to insufficient layout space: reflow/wrap content; use an explicitly designed alternate composition; scroll the relevant region; and collapse only secondary non-essential content through a discoverable control. Essential content and actions must not be silently clipped, removed, or reduced below applicable text/interaction minima merely to fit.
 
 Responsive transitions should follow content-fit and component constraints rather than a universal set of device breakpoints. Exact algorithms and thresholds remain open.
 
 
 ## D-036 — Typed design-token architecture
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend one specification-owned, typed token vocabulary across all N0metry-compatible applications. The proposed model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values. Token contracts own stable identifiers, meanings, types, units, constraints, provenance, and derivation/deprecation rules. Providers supply values only through their category contracts; they do not mint or redefine canonical meanings. Alias and derived-token references must be acyclic. Exact identifier grammar, catalogue, serialization, and metadata remain open.
+The owner approved one specification-owned, typed token vocabulary across all N0metry-compatible applications. The model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values. Token contracts own stable identifiers, meanings, types, units, constraints, provenance, and derivation/deprecation rules. Providers supply values only through their category contracts; they do not mint or redefine canonical meanings. Alias and derived-token references must be acyclic. Exact identifier grammar, catalogue, serialization, and metadata remain open.
 
 ## D-037 — Token naming and resolution model
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend stable, semantic, domain-namespaced token identifiers, with explicit types and units. A conceptual identifier form is n0.<domain>.<family>.<role>[.<state>]; numeric scale entries may retain concise forms such as space-16. The proposed resolution chain is layer defaults → system configuration → user configuration, followed by typed validation, alias/derived-value resolution, domain-owned transforms, cross-token/accessibility validation, and publication of one immutable resolved generation. The exact spelling, serialization, and provenance fields remain open.
+The owner approved stable, semantic, domain-namespaced token identifiers, with explicit types and units. The identifier form is n0.<domain>.<family>.<role>[.<state>]; numeric scale entries may retain concise forms such as space-16. The approved resolution chain is layer defaults → system configuration → user configuration, followed by typed validation, alias/derived-value resolution, domain-owned transforms, cross-token/accessibility validation, and publication of one immutable resolved generation. The exact spelling, serialization, and provenance fields remain open.
 
 ## D-038 — Provider package and Lua source boundary
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted direction (owner approval: 2026-12-17); exact schema/runtime open
 
-Recommend treating a provider as an inspectable package that may contain a manifest, multiple Lua source modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; provider source is build-time description executed only within the central compilation boundary. Provider output is typed, declarative, category-scoped data; renderers never execute Lua. Exact package anatomy and schemas remain open.
+The owner approved treating a provider as an inspectable package that may contain a manifest, multiple Lua source modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; provider source is build-time description executed only within the central compilation boundary. Provider output is typed, declarative, category-scoped data; renderers never execute Lua. Exact package anatomy and schemas remain open.
 
 ## D-039 — Explicit acyclic provider dependencies
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17)
 
-Recommend that every cross-category dependency be declared, versioned, and consumed only through the upstream provider's published engine-owned output contract. Providers must not import another provider's private source or hidden state. The composition graph must be acyclic. An initial dependency hypothesis is Tokens → provider categories; Geometry + Color → Surface; Geometry + Color + Surface → Effects. The final graph requires review and real-use-case validation.
+The owner approved that every cross-category dependency be declared, versioned, and consumed only through the upstream provider's published engine-owned output contract. Providers must not import another provider's private source or hidden state. The composition graph MUST be acyclic. The approved initial dependency direction is Tokens → provider categories; Geometry + Color → Surface; Geometry + Color + Surface → Effects. Additional edges require explicit versioned declarations and review.
 
 ## D-040 — V1 semantic color derivation model
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted direction (owner approval: 2026-12-17); exact formulas open
 
-Recommend a small source-input surface and a derived semantic palette for both light and dark modes. Candidate inputs include primary, secondary, accent, neutral, and optional status seeds, plus a limited set of contrast/chroma/neutral controls. The semantic role families include background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately 10–15 user-facing color inputs/calculation controls at most. Exact seeds, roles, formulas, and defaults remain open. Wallpaper-driven palette extraction remains V2.
+The owner approved a small source-input surface and derived semantic palettes for both light and dark modes. The V1 generation modes are N0ir (one saturated accent seed) and Prism (two saturated seeds), with chroma-black neutral/surface families and deterministic component variation/gradients. The semantic role families include background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately 10–15 user-facing color inputs/calculation controls at most. Exact seeds, roles, formulas, and defaults remain open. Wallpaper-driven palette extraction remains V2.
 
 ## D-041 — Perceptual color processing and contrast validation
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted direction (owner approval: 2026-12-17); exact algorithms open
 
-Recommend evaluating a perceptually oriented model such as OKLab/OKLCH for palette derivation, with an explicit minimum interoperability gamut and deliberate output gamut mapping. Applicable WCAG 2.2 AA text and non-text contrast requirements must be validated for semantic pairings and relevant states, including the final composed result where transparency applies. Color must not be the sole means of conveying essential state. Exact color-space, interpolation, contrast-correction, alpha, and gamut algorithms remain open. References: W3C CSS Color Module Level 4 and WCAG 2.2.
+The owner approved a perceptually oriented color-processing direction such as OKLab/OKLCH for palette derivation, an sRGB minimum interoperability baseline, and deliberate output gamut mapping. Applicable WCAG 2.2 AA text and non-text contrast requirements must be validated for semantic pairings and relevant states, including the final composed result where transparency applies. Color must not be the sole means of conveying essential state. Exact color-space, interpolation, contrast-correction, alpha, and gamut algorithms remain open. References: W3C CSS Color Module Level 4 and WCAG 2.2.
 
 ## D-042 — Atomic resolved-generation publication
 
-**Status:** Proposed; owner review pending
+**Status:** Accepted (owner approval: 2026-12-17); Engine recovery mechanics open
 
-Recommend that provider or configuration failure never publish a partially validated visual generation. A new generation should become visible only after all required active-provider outputs and cross-domain constraints pass validation. The previous known-good generation should remain usable when composition fails. Exact rollback, notification, and recovery mechanics are deferred to Engine design.
+Provider or configuration failure MUST never publish a partially validated visual generation. A new generation becomes visible only after all required active-provider outputs and cross-domain constraints pass validation. The previous known-good generation MUST remain usable when composition fails. Exact rollback, notification, and recovery mechanics are deferred to Engine design.
+
+## D-043 — Corner power and radius semantics
+
+**Status:** Accepted (owner clarification: 2026-12-17)
+
+A corner uses one shared corner radius/extent size parameter. Corner power selects the form: 0 = cut/chamfered, 1 = rounded/circular, and intermediate values produce forms between those endpoints. The same radius/extent controls the cut's chamfer span or the rounded corner's radius. Power selects character; radius selects size. The padding-aware inner-corner rule is:
+
+~~~text
+innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius)
+~~~
+
+Exact interpolation and curve/smoothing mathematics remain open.
+
+## D-044 — V1 palette-generation modes: N0ir and Prism
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact derivation formulas open
+
+V1 provides two generation modes. **N0ir** uses one fully saturated accent seed, preserves it as the true accent, and derives black/chroma-black neutral and surface families from it. **Prism** uses two fully saturated source seeds and derives coordinated component colors plus restrained top-left-to-bottom-right gradients, with a chroma-black intermediate between the two seed-derived chromatic ends. The same semantic role catalogue and independent light/dark appearances apply in both modes.
+
+## D-045 — Fully saturated source seeds and mathematical palette derivation
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+All user-supplied palette seeds MUST be 100%-saturation source colors. The seeds are chromatic anchors, not final component colors. The Color Provider mathematically derives all remaining semantic colors, neutral/chroma-black values, component variations, gradients, foregrounds, and interaction states. The exact seed-picker representation and in-gamut normalization remain technical details.
+
+## D-046 — Separate chroma strength from contrast
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact control ranges open
+
+Chroma strength controls how much source chroma is mixed into chroma-black surfaces and eligible Prism gradients. Contrast controls tonal/lightness separation and readability. These controls MUST remain independent; neither may be used as a substitute for the other. Applicable accessibility contrast requirements remain mandatory.
+
+## D-047 — Continuous corner-power morph from cut to round
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Corner power is a normalized continuous control in the interval \([0,1]\). It morphs one corner profile progressively from the exact cut/chamfered endpoint at 0 to the exact rounded/circular endpoint at 1. Intermediate values MUST produce intermediate geometry along that same morph. Changing power MUST NOT switch between discrete presets or introduce abrupt/discontinuous jumps in the corner outline.
+
+Corner radius/extent remains the single size parameter at every power value. It MUST NOT be reinterpreted as a separate cut-depth input or replaced with another size input as the profile changes. Smoothing remains a separate parameter governing the transition between the corner and adjoining segments.
+
+The continuous behavior and endpoint requirements were approved in D-047. D-048 and D-049 subsequently fixed the linear progression parameter (t = power) and exact circular endpoint. Intermediate path/control-point construction and detailed join-continuity validation remain open.
+
+## D-048 — Canonical linear corner-power progression
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Corner power is governed by one canonical N0metry rule shared identically by every Geometry Provider. The morph parameter is the power value itself, \(t=P_c\). Progression is linear: equal power changes represent equal changes in the canonical morph parameter. No easing, nonlinear remapping, or provider-specific response curve is permitted. The exact construction of intermediate path geometry must preserve this parameterization and the approved endpoint shapes.
+
+## D-049 — Exact circular rounded-corner endpoint
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+At corner power 1, the rounded endpoint is an exact circular arc. For a 90-degree corner, it MUST be an exact quarter-circle whose radius is the shared corner radius/extent. A polygonal approximation or a merely circular-looking Bezier is not the canonical endpoint. The intermediate profile construction remains subject to D-048.
+
+## D-050 — Smoothing scope and global configuration
+
+**Status:** Accepted (owner approval: 2026-12-17); exact range/curve open
+
+Smoothing controls only the join/blend between a corner treatment and its adjoining edges. It MUST NOT alter corner power, remap the corner morph, or change the meaning of radius/extent. One system-wide smoothing default applies across compatible applications, with explicit canonical semantic-role overrides where required. Providers consume the resolved value and MUST NOT silently substitute a provider-local default. The exact value range, response curve, and geometric construction remain open.
+
+## D-051 — Corner-join continuity requirement
+
+**Status:** Accepted direction (owner approval: 2026-12-17)
+
+Corner-to-edge joins MUST be curvature-continuous (G2) wherever geometrically feasible. Where a valid G2 construction cannot be achieved without violating the canonical profile or producing invalid geometry, at least tangent continuity (G1) is required. A conforming provider MUST NOT produce a visible tangent kink. Exact feasibility tests and validation tolerances remain open.
+
+## D-052 — Shared corner settings within a shape pattern
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+By default, all corners belonging to the same selected shape pattern share the same radius/extent, corner power, and smoothing value. This preserves the selected pattern's visual symmetry. Any exception must be an explicit, standardized shape-role or profile rule; providers MUST NOT introduce incidental per-corner variation. The exact override mechanism remains part of the canonical profile contract.
+
+## D-053 — Automatic proportional constraints for oversized geometry
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact bound calculation open
+
+Requested corner radii/extents and custom profile features MUST be automatically constrained when they exceed the valid local bounds of their shape. Constraint resolution MUST preserve relative proportions, preserve shared pattern values, prevent self-intersections and feature collisions, and MUST NOT independently clip or distort one side. The exact maximum-bound calculation and proportional reduction factor remain open.
+
+## D-054 — Zero radius/extent means an exact sharp corner
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+A corner radius/extent of zero produces an exact sharp 90-degree corner with no chamfer, rounding, or smoothed corner treatment. A provider MUST NOT silently substitute a non-zero minimum. Corner power has no visible effect while radius/extent is zero.
+
+## D-055 — Engine-owned renderer-independent shape/path model
+
+**Status:** Accepted direction (owner approval: 2026-12-17); schema and primitive catalogue open
+
+The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. It represents a shape as one closed, ordered outline of typed edges, corners, and supported path features. Providers submit values through this contract and MUST NOT redefine its primitives or publish renderer-specific path data. SVG is a supported import/export interchange format, not the canonical internal representation. Exact schema, coordinate convention, path primitives, and serialization remain open.
+
+## D-056 — Notches as Geometry edge features
+
+**Status:** Superseded (owner clarification: 2026-12-17)
+
+The earlier proposal to define notches as standardized Geometry edge features is withdrawn. Notch behavior MUST NOT be specified as part of the Geometry path model. The owner has reserved Frame as a separate future design concept; its scope and behavior are not yet defined.
+
+## D-057 — Custom Geometry Provider profiles conform to canonical laws
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Geometry Providers MAY define custom shape profiles and edge arrangements. Custom profiles MUST use the engine-owned renderer-independent shape/path model and conform to canonical coordinates, dimensions, corner interpolation, circular endpoints, smoothing semantics, join continuity, contour validity, proportional constraints, and output contracts. Providers MUST NOT redefine canonical geometry laws or publish renderer-specific geometry contracts.
+
+## D-058 — Frame is separate from Geometry; notch proposal withdrawn
+
+**Status:** Accepted clarification (2026-12-17); Frame design deferred
+
+The owner withdrew the earlier notch-feature direction. Notches are not part of the current Geometry path/edge model and MUST NOT be designed into this Geometry specification. Frame is a separate concept that will receive its own future design discussion. Its purpose, structure, provider/domain ownership, and relationship to Geometry remain intentionally undefined until that discussion. D-056 is superseded.
+
+## D-059 — Shape-local coordinate units
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+All canonical Geometry path coordinates, points, control points, radii, and dimensional path parameters MUST use shape-local N0metry Units (nu). They are not device pixels or arbitrary renderer-native units. Fractional nu values remain permitted under the shared dimensional precision rules.
+
+## D-060 — Canonical shape coordinate orientation
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+The canonical shape-local coordinate origin is at the top-left. The positive X axis points right, and the positive Y axis points downward. Every Geometry Provider and renderer adapter MUST use this orientation consistently. The exact local-bounds normalization and serialization fields remain open.
+
+## D-061 — SVG-like canonical path command coverage
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact schema/serialization open
+
+The engine-owned renderer-independent path model MUST support a broad SVG-like command set, including move-to, line-to, horizontal/vertical line-to, cubic and quadratic Bezier curves, smooth cubic and quadratic curves, elliptical arcs, and close-path. Both absolute and relative command forms MUST be supported. SVG path strings remain an interchange format; the canonical internal representation is a typed engine-owned model with equivalent command semantics.
+
+## D-062 — Closed contours, stroke-only open paths, and winding
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Filled shapes MUST use closed contours. Open paths MAY be used only for explicitly defined stroke-only semantic roles. Compound shapes MAY contain multiple contours and internal holes. Outer contours MUST wind clockwise and internal hole contours counter-clockwise in the canonical top-left-origin, positive-Y-down coordinate system. The exact fill-rule field and serialization remain schema details.
+
+## D-063 — Multiple contours and internal holes
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+The canonical shape/path model MUST support multiple contours within one shape, including internal holes/cutouts. Hole contours are part of the same compound shape result, not detached overlay shapes. Their winding follows D-062. Exact limits on contour count and nesting depth remain open.
+
+## D-064 — True inward normal offsets for inner paths
+
+**Status:** Accepted direction (owner approval: 2026-12-17); offset algorithm and scalar-radius reconciliation open
+
+Inner paths MUST be derived using true inward offsets of their source boundaries. The offset direction at each regular boundary point is perpendicular to the local tangent, along the inward normal, rather than an axis-aligned coordinate subtraction. The resulting path is derived from the offset geometry. Exact offset-curve construction, joins, treatment of concave or self-intersecting offsets, topology collapse, tolerance, and its relationship to the previously recorded scalar inner-radius clamp remain open. The true geometric offset governs construction of the actual inner path; no unapproved scalar formula may override it.
+
+## D-065 — Default stroke alignment
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Strokes/borders are centered on the shape boundary by default. An explicitly defined canonical semantic role MAY request inside or outside alignment. The exact role catalogue and renderer mapping remain open.
+
+## D-066 — Reject invalid Geometry output atomically
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Invalid custom shape/path geometry MUST cause the candidate resolved generation to fail validation. The system MUST NOT skip the invalid shape and publish the remaining provider output, nor publish a partial generation. The last-known-good generation MUST remain active, following the atomic publication rule in D-042. Diagnostics SHOULD identify the invalid shape/contour and the violated contract without altering the published generation.
