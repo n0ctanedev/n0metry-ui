@@ -3,7 +3,7 @@ title: Geometry
 description: The vector shape, edge, corner, smoothing, coordinate, and path laws of N0metry.
 ---
 
-**Status: Owner-approved Geometry direction (D-043/D-047–D-074, 2026-12-17).** Corner power uses one canonical linear morph shared by every Geometry Provider, from an exact 45-degree chamfer to an exact circular-arc endpoint, with one radius/extent input throughout. Zero extent produces an exact sharp 90-degree corner. Smoothing is join-only, globally configured with semantic-role overrides, and targets G2 continuity where feasible (G1 minimum). Shapes use an engine-owned renderer-independent path model, expressed in shape-local N0metry Units (nu) with a top-left origin and SVG-like commands; SVG is an interchange format. Compound contours and holes are supported. Inner paths use true inward boundary offsets. Strokes are centered by default, and invalid geometry rejects the candidate generation. Custom provider profiles remain subject to canonical laws. The earlier notch proposal is superseded; a separate Frame concept is deferred for future discussion. Exact path schema, command serialization, offset construction, and validation tolerances remain open. This draft is framework-independent and does not define Qt or QML implementation details.
+**Status: Owner-approved Geometry direction (D-043/D-047–D-074, 2026-12-17).** Corner power follows one canonical linear cut-to-round morph across all Geometry Providers, from an exact 45-degree chamfer to an exact circular arc, using one radius/extent parameter. Smoothing affects joins only. The canonical path model supports shape-local `nu` coordinates, normalized outer bounds, SVG-like commands including full elliptical arcs, affine transforms, compound contours with non-zero winding and arbitrary valid nesting. Inner geometry is built from true inward parallel offsets; offset intersections are trimmed, concave topology is resolved where possible, and oversized insets are proportionally constrained. Geometry owns path and stroke alignment; Surface owns stroke paint/material. Invalid geometry fails the candidate generation atomically. Frame is separate and deferred; notches are not Geometry features. Exact typed schemas, numerical algorithms and validation tolerances remain open. This specification is renderer-independent.
 
 ## 1. Purpose
 
@@ -27,7 +27,7 @@ Filled compound shapes MUST use the non-zero winding fill rule. Each top-level o
 
 SVG import/export MUST cover path geometry and compound contours only. It MUST NOT import or export SVG paint, styling, gradients, filters, masks, or material semantics; those belong to their respective design domains. SVG path strings remain an interchange representation, not the canonical internal model.
 
- and its configurable parameters. The engine owns the canonical output fields and types; the provider supplies values through the engine-defined Geometry contract.
+The Geometry Provider supplies the structural shape data and its configurable parameters. The engine owns the canonical output fields and types; the provider supplies values through the engine-defined Geometry contract.
 
 A shape definition may include:
 
@@ -152,10 +152,6 @@ If the requested inset exceeds the largest valid local inset, the effective inse
 All dimensional values, including source geometry and inset distance, MUST use the canonical N0metry Unit (nu). The inset is resolved after the applicable global UI scale and eligible density mapping. The Geometry Provider MUST consume already-resolved dimensional inputs and MUST NOT independently multiply values by UI scale, density, text scale, or display scale.
 
 **Historical compatibility note — D-043:** D-043 records the earlier scalar relationship innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius). It is retained as decision history only. It is superseded for active Geometry construction by D-067 and MUST NOT be used to calculate, clamp, or override an inner path or its local radius. The actual inner geometry is the result of the true inward offset.
-
-Inner paths MUST be derived by a true inward offset of the local boundary. The offset direction at each regular boundary point is perpendicular to the local tangent (along the inward normal), not merely an axis-aligned X/Y subtraction. The offset operation MUST derive the resulting inner path from the boundary geometry and preserve the path model's curve/segment semantics where valid. The exact offset-curve construction, joins at corners, handling of concave boundaries, topology changes, and numerical tolerances remain open.
-
-**Compatibility note — earlier scalar inner-radius clamp:** D-043 records the previously approved scalar relationship `Ri = clamp(Ro - P, Ro / 2, Ro)`. A true inward offset of a circular boundary can produce a different local radius, particularly when the inset is large. The new offset decision governs construction of the actual inner path; the exact applicability or supersession of the earlier scalar clamp for any separate semantic radius token remains unresolved and MUST NOT be silently guessed.
 
 ### 6.1 Zero radius/extent
 
