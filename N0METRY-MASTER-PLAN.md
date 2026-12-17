@@ -295,13 +295,11 @@ The canonical compiled segment kinds are Move, Line, Bezier, Arc, and Close. Bez
 
 Input MAY use absolute or relative path commands. Before canonical compilation, relative coordinates MUST be resolved so every point, control point, and Arc endpoint is absolute in its applicable shape-local coordinate frame. Canonical compiled paths MUST NOT retain relative command forms. Every filled contour MUST contain an explicit Close record; missing closure is invalid and MUST NOT be silently inferred.
 
-Every path coordinate, control point, radius, and dimensional path value MUST use shape-local N0metry Units (nu). The coordinate frame uses a top-left origin, positive X to the right, and positive Y downward. Final bounds are computed after the complete transform stack. The top-left of the final outer bounds of the complete compound shape MUST be normalized to ((0,0)) using a final shape-root translation, without flattening child path/group transforms.
+Every path coordinate, control point, radius, and dimensional path value MUST use shape-local N0metry Units (nu). The coordinate frame uses a top-left origin, positive X to the right, and positive Y downward. Final bounds are computed after the complete transform stack. The top-left of the final outer bounds of the complete compound shape MUST be normalized to (0,0) using a final shape-root translation, without flattening child path/group transforms.
 
 The canonical model MUST support renderer-independent affine transforms for translation, scaling, rotation, and shear. Transform data remains attached to its relevant shape/path group and MUST NOT be flattened prematurely. The canonical convention uses column vectors and parent-first composition:
 
-[
-M_{	ext{total}} = M_{	ext{parent}} M_{	ext{local}}
-]
+The canonical composition is `M_total = M_parent × M_local`, with local transforms applied first.
 
 The local transform therefore applies first, followed by the parent transform. Exact matrix/record fields remain open.
 
