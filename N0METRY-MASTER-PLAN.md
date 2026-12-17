@@ -13,7 +13,7 @@
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
 **Current working branch:** `docs/owner-approved-geometry-color-laws`.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
-**Current follow-up:** owner-approved geometry and color-law reconciliation on `docs/owner-approved-geometry-color-laws`; the follow-up PR link will be recorded after creation.
+**Current follow-up:** owner-approved geometry and color-law reconciliation on `docs/owner-approved-geometry-color-laws`, tracked in [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6) (open, unmerged).
 
 ---
 
@@ -1865,7 +1865,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. The current owner-approved geometry/color reconciliation is on `docs/owner-approved-geometry-color-laws`, created from that exact latest `main` head. The follow-up PR link will be recorded after creation. The owner approved D-032 through D-046 on 2026-12-17, including the token model, provider/Lua boundary, dependency direction, dimensional rules, corner radius/power semantics, N0ir/Prism generation modes, fully saturated seeds, independent chroma-strength/contrast controls, and atomic last-known-good publication. Detailed formulas, serialization, and implementation contracts remain open.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. The current owner-approved geometry/color reconciliation is on `docs/owner-approved-geometry-color-laws`, created from that exact latest `main` head. The follow-up is tracked in [PR #6](https://github.com/n0ctanedev/n0metry-ui/pull/6). The owner approved D-032 through D-046 on 2026-12-17, including the token model, provider/Lua boundary, dependency direction, dimensional rules, corner radius/power semantics, N0ir/Prism generation modes, fully saturated seeds, independent chroma-strength/contrast controls, and atomic last-known-good publication. Detailed formulas, serialization, and implementation contracts remain open.
 
 The owner's standing instruction is:
 

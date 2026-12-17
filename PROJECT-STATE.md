@@ -12,7 +12,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `docs/owner-approved-geometry-color-laws`.
-- **Current PR:** follow-up PR for owner-approved geometry and color-law reconciliation; add exact number and link after creation.
+- **Current PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6) (open, unmerged).
 - PR #5 was merged into `main` on 2026-12-16 and is historical, not an active review.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Never commit directly to main unless the owner explicitly authorizes it for the specific task.
 - Do not merge or close PRs without explicit owner approval.

@@ -106,4 +106,4 @@ Implementation starts only after the V1 design specification and required Engine
 - Direct changes to main require explicit owner authorization for that task.
 - When continuing an existing PR, keep working on that PR's branch.
 - Do not merge or close a PR without explicit owner authorization.
-- PR #5 (docs/base-dimension-unit-recommendation) was merged on 2026-12-16. Owner-approved geometry/color follow-up is on a new dedicated branch and PR.
+- PR #5 (docs/base-dimension-unit-recommendation) was merged on 2026-12-16. The owner-approved geometry/color follow-up is tracked in [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6) (open, unmerged).
