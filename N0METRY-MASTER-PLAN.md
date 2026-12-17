@@ -11,9 +11,10 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `docs/owner-approved-geometry-color-laws`.  
+**Current working branch:** `docs/geometry-offset-path-contracts`.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
-**Current follow-up:** owner-approved geometry and color-law reconciliation on `docs/owner-approved-geometry-color-laws`, tracked in [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6) (open, unmerged).
+**Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
+**Current follow-up:** Geometry offset/path contracts on `docs/geometry-offset-path-contracts`, tracked in [PR #7](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged).
 
 ---
 
@@ -288,17 +289,29 @@ Geometry is a signature part of N0metry and needs a complete, framework-independ
 
 ### 8.1 Canonical renderer-independent shape construction
 
-The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. A shape is one closed, ordered outline built from typed edges, corners, and supported path features.
+The canonical Geometry representation is an engine-owned, renderer-independent shape/path model. A shape consists of one or more ordered contours, each an ordered sequence of typed segment records. Filled contours MUST be closed. Explicitly designated stroke-only roles MAY use open paths.
 
-The outline may combine straight edges, fixed-angle slants/chamfers, circular arcs, and custom conforming profiles. Notches are not part of the Geometry model; the separate Frame concept is deferred for future owner-led design. Geometry Providers submit data through the engine-owned contract; they MUST NOT redefine the primitive catalogue or publish renderer-specific path data.
+The canonical compiled segment kinds are Move, Line, Bezier, Arc, and Close. Bezier records represent quadratic or cubic curves with their required control points and endpoint. Arc records contain X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. Exact field names, serialization, and schema versioning remain open. Smooth Bezier input commands normalize to ordinary Bezier records with resolved control points; horizontal/vertical line commands normalize to Line records.
 
-SVG MUST be supported as an import/export interchange format, but SVG path strings are not the canonical internal representation.
+Input MAY use absolute or relative path commands. Before canonical compilation, relative coordinates MUST be resolved so every point, control point, and Arc endpoint is absolute in its applicable shape-local coordinate frame. Canonical compiled paths MUST NOT retain relative command forms. Every filled contour MUST contain an explicit Close record; missing closure is invalid and MUST NOT be silently inferred.
 
-All shape-local coordinates, points, curve control points, radii, and dimensional path values use N0metry Units (nu). The origin is top-left, X increases right, and Y increases downward.
+Every path coordinate, control point, radius, and dimensional path value MUST use shape-local N0metry Units (nu). The coordinate frame uses a top-left origin, positive X to the right, and positive Y downward. Final bounds are computed after the complete transform stack. The top-left of the final outer bounds of the complete compound shape MUST be normalized to (0,0) using a final shape-root translation, without flattening child path/group transforms.
 
-The canonical path model MUST support the common SVG-like commands: move-to, line-to, horizontal/vertical line-to, cubic/quadratic Bezier, smooth cubic/quadratic Bezier, elliptical arc, and close-path, including absolute and relative forms. Filled shapes use closed contours; open paths are limited to explicitly defined stroke-only roles. Multiple contours and internal holes are supported; outer contours wind clockwise and holes counter-clockwise in the declared coordinate system.
+The canonical model MUST support renderer-independent affine transforms for translation, scaling, rotation, and shear. Transform data remains attached to its relevant shape/path group and MUST NOT be flattened prematurely. The canonical convention uses column vectors and parent-first composition:
 
-The exact typed schema, coordinate-bounds normalization, command serialization, fill-rule field, SVG mapping, contour limits, and path validation tolerances remain open.
+The canonical composition is `M_total = M_parent × M_local`, with local transforms applied first.
+
+The local transform therefore applies first, followed by the parent transform. Exact matrix/record fields remain open.
+
+Negative scaling MAY reflect geometry. After the complete transform stack, contour winding MUST be normalized to the canonical orientation while preserving outer, hole, and nested-island roles. Winding correction MUST NOT require flattening the retained child transform hierarchy.
+
+Filled compound shapes MUST use the non-zero winding fill rule. Each top-level outer contour MUST wind clockwise; nested hole contours MUST wind counter-clockwise; islands within holes MUST wind clockwise. Winding MUST alternate at every nesting level, and any valid nesting depth is supported.
+
+Elliptical-arc commands MUST expose X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. If either radius is exactly zero, the arc MUST resolve to a straight Line to its endpoint. Negative radii are invalid and MUST be rejected, not absolutized or clamped.
+
+SVG import/export covers path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are outside Geometry. During import, non-geometry SVG attributes MUST be ignored and reported through structured diagnostics. Unsupported geometry MAY be converted only when equivalence to the canonical model is reliable. Otherwise the import MUST be rejected with a clear diagnostic; unsupported elements MUST NOT be silently skipped, and partial imports MUST NOT be published.
+
+Geometry Providers submit structural values through the engine-owned contract; they MUST NOT redefine canonical primitives or publish renderer-specific path data. The exact typed fields, command/transform serialization, normalization metadata, SVG mapping, diagnostic schema, and numeric path/contour tolerances remain open.
 
 ### 8.2 Primary shape-pattern families
 
@@ -368,31 +381,22 @@ Corner radius/extent is the one size parameter for cut, intermediate, and rounde
 
 A radius/extent of zero produces an exact sharp 90-degree corner: no chamfer, no rounding, and no smoothed corner treatment. Corner power has no visible effect at zero extent. Providers MUST NOT substitute a hidden minimum.
 
-Requested geometry that exceeds valid local shape bounds MUST be constrained automatically. The result MUST preserve relative proportions and shared pattern relationships, prevent self-intersection and feature collisions, and MUST NOT independently clip or distort one side. The exact bound calculation and proportional reduction factor remain open.
+Requested geometry that exceeds valid local shape bounds MUST be constrained automatically. The system MUST apply one common reduction factor to the smallest affected shared geometry group, preserving its relative proportions and shared values. It MUST NOT independently clip or distort one side. The exact bound calculation and factor-selection algorithm remain open.
 
-### 8.8 Padding-aware inner corner-radius rule
+### 8.8 True inward offsets and inner geometry
 
-The inner corner radius/extent must account for component padding. The same shared size parameter applies to cut, rounded, and intermediate forms.
+Inner paths are derived from true inward parallel offsets of their source boundaries. There is no active scalar inner-corner-radius formula. The requested inset is an offset distance in the resolved dimensional state; resulting local curves and corner geometry come from the offset path itself.
 
-Let:
-- Outer corner radius/extent = \(R_o\).
-- Inner padding/inset = \(P\).
-- Preferred inner radius/extent = \(R_p\).
-- Resolved inner radius/extent = \(R_i\).
+Every boundary is offset toward the filled region: outer boundaries contract into the filled shape, while hole boundaries expand into the hole. At regular boundary points, this follows the inward normal perpendicular to the local tangent. At corners/intersections, offset curves are intersected and trimmed to preserve the mathematically true parallel offset; Geometry MUST NOT add an unrelated round, bevel, miter, or corner-power join treatment.
 
-Preferred value:
+Exact analytic representations MUST be retained where the offset can be expressed exactly by the canonical model. Otherwise, adaptive curve approximation MUST satisfy a geometric maximum-deviation bound measured in nu, with both absolute and scale-relative components. Exact numeric tolerances and their combination rule remain open.
 
-\[
-R_p=R_o-P
-\]
+When an offset self-intersects in a concave region, the intersecting curves MUST be split into regions. Regions MUST be classified using the non-zero winding fill rule and valid boundaries reconstructed. If an inset creates multiple disconnected non-empty filled components, every component MUST be preserved as an additional outer contour in the same compound shape. No smaller valid component may be discarded. A hole is removed only when the mathematical offset closes it; remaining valid contours are preserved. The candidate geometry MUST be rejected only when no valid region remains.
 
-Resolved value, bounded between half the outer radius/extent and the full outer radius/extent:
+An oversized inset MUST be proportionally reduced to the largest valid local value and then validated. When the inset or other constrained features share a geometry group, the common reduction factor applies to the smallest affected shared group, preserving proportions and shared values.
 
-\[
-R_i=\operatorname{clamp}\left(R_o-P,\frac{R_o}{2},R_o\right)
-\]
+**Historical D-043 note:** The earlier scalar inner-radius clamp remains in the decision register as historical context only. D-067 supersedes its active use. It MUST NOT calculate, clamp, or override true offset-derived inner geometry.
 
-The scalar clamp relationship was owner-approved earlier and remains recorded in D-043. However, the owner has now selected true inward normal offsets for constructing actual inner paths. On curved boundaries, this may produce a local radius that differs from the earlier clamp, so the precise applicability/precedence of that scalar relationship remains an explicit open compatibility question. The true offset geometry governs the actual generated inner path; it must not be overwritten by an assumed scalar clamp.
 
 ### 8.9 Geometry scaling
 
@@ -415,6 +419,10 @@ These mappings were discussed as defaults, not immutable implementation requirem
 | Banner | Slanted-edge treatment |
 
 Exact pairing and orientation for each semantic component remain to be decided in the component/geometry contracts.
+
+### 8.11 Stroke geometry and material ownership
+
+Geometry owns the canonical stroke boundary, cap and join shape construction, and alignment. Surface owns stroke paint and material semantics. V1 caps are butt, square, and round. V1 joins are miter, bevel, and round; miter joins MUST use a finite bounded miter limit and MUST NOT create unbounded spikes. The numeric miter limit and exact over-limit fallback behavior remain open. Strokes are centered by default; explicit semantic roles MAY request inside or outside alignment. Stroke-join styles MUST NOT be used for true offset-curve intersections.
 
 ## 9. Dimensions, spacing, density, and scaling
 
@@ -1636,22 +1644,18 @@ The agreed precedence remains fixed unless the owner changes it:
 
 ## 68. Geometry
 
-- Exact path/vector format.
-- Coordinate conventions.
-- Exact intermediate path/profile construction for the approved linear morph t = P_c.
-- Smoothing range, response curve, and canonical join-construction details.
-- G2 feasibility validation and numeric continuity tolerances.
-- Canonical typed path schema, coordinate-bounds normalization, command serialization, fill rule, and SVG import/export mapping.
-- True inward offset-curve construction, concave-boundary behavior, topology collapse, and scalar-radius reconciliation.
-- Automatic proportional-bound calculation for oversized profiles.
-- Stroke-alignment role catalogue and renderer mapping.
-- Shape/contour validation rules and numeric tolerances. Frame is deferred separately.
-- Padding-offset interpretation for arbitrary vectors.
-- Geometry scaling equations.
-- Borders/outline alignment.
-- Complete shape-role catalogue.
-- Small-size/minimum-feature handling.
-- Self-intersection validation.
+- Exact typed segment-record field names, path/transform serialization, and versioning.
+- Exact intermediate path/profile construction for the approved linear morph (t=P_c).
+- Smoothing range, response curve, endpoint semantics, canonical join construction, G2 feasibility tests, and numeric continuity tolerances.
+- Exact offset-curve construction for supported primitives, adaptive subdivision strategy, and numeric approximation tolerances.
+- Exact combination rule and values for absolute and scale-relative maximum-deviation bounds.
+- Region classification/reconstruction tolerances for concave and self-intersecting offsets.
+- Exact calculation of the largest valid inset and the common reduction factor for the smallest affected shared geometry group.
+- Transform matrix/record representation, degenerate-transform validation, and winding-normalization tolerances. Parent/local composition order and reflection support are approved.
+- SVG path/compound-contour mapping, reliable-conversion criteria, diagnostic schema, and round-trip tolerances.
+- Stroke-width token ownership, stroke-role catalogue, numeric miter-limit range/fallback behavior, and renderer mapping.
+- Shape/contour validity tolerances and diagnostic structure. Frame is separate and deferred; notches are not Geometry features.
+- Padding/inset token assignments, Geometry scaling equations, full shape-role catalogue, and small-size/minimum-feature behavior.
 
 ## 69. Other design domains
 
@@ -1845,7 +1849,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. The current owner-approved geometry/color reconciliation is on `docs/owner-approved-geometry-color-laws`, created from that exact latest `main` head. The follow-up is tracked in [PR #6](https://github.com/n0ctanedev/n0metry-ui/pull/6). The owner approved D-032 through D-066 on 2026-12-17, including the token/provider architecture, dimensions, canonical linear corner-power progression, exact circular endpoint, smoothing/continuity rules, shared corner defaults, proportional constraints, zero-radius behavior, renderer-independent path model, shape-local nu coordinates, top-left origin, broad SVG-like path commands, compound contours and holes, true inward normal offsets, centered default strokes, and atomic rejection of invalid Geometry output. The earlier notch proposal was withdrawn; Frame is a separate deferred concept. Exact path schemas, intermediate profile construction, smoothing parameters, inward-offset algorithm, fill-rule serialization, and implementation contracts remain open.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. PR #6 ([docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6)) was merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`. The current Geometry offset/path follow-up is on `docs/geometry-offset-path-contracts`, tracked in [PR #7](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged). The owner approved D-032 through D-092 on 2026-12-17, including the token/provider architecture, dimensions, canonical corner morph, typed path segment records, absolute compiled coordinates, preserved affine transform groups and composition order, reflection/winding correction, post-transform bounds normalization, explicit filled-contour closure, full elliptical arcs and zero-radius behavior, non-zero compound fill, true inward parallel offsets toward filled space, analytic/adaptive offset representation and dual-component error bounds, region-based topology reconstruction and disconnected-component preservation, Geometry-owned stroke caps/joins/alignment with Surface-owned paint/material, V1 cap/join styles and bounded miter behavior, geometry-only SVG import diagnostics/rejection, common-factor geometry constraints, N0ir/Prism color architecture, and atomic publication. D-043's scalar inner-radius clamp is retained only as historical context and is not an active Geometry rule. The earlier notch proposal was withdrawn; Frame is a separate deferred concept. Exact path/transform schemas, intermediate profile construction, smoothing parameters, numerical offset/topology algorithms, bounds/factor calculation, and provider/runtime contracts remain open.
 
 The owner's standing instruction is:
 
@@ -1915,7 +1919,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-066. Continue by specifying the typed path schema/serialization, fill-rule semantics, intermediate linear corner-profile construction, smoothing values/response, true inward-offset algorithm and its scalar-radius reconciliation, proportional geometry-bound calculations, and stroke-role mapping; then complete the token catalogue/provider schemas and N0ir/Prism formulas. Frame is a separate deferred discussion; do not reintroduce notches as Geometry features or invent Frame behavior. Do not reinterpret the approved corner-power progression, endpoints, radius/extent role, shared settings, seed rules, or color-control separation.
+7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-092. Continue by specifying the exact typed path/transform field schemas and serialization, exact intermediate linear corner-profile construction, smoothing values/response, numerical true-parallel-offset and adaptive-approximation algorithms/tolerances, region-topology and shared-group bound calculations, SVG equivalence/diagnostic schemas, stroke-width roles and miter-limit/fallback details, and validation tolerances; then complete the token catalogue/provider schemas and N0ir/Prism formulas. D-043's scalar clamp is historical only and MUST NOT be reintroduced as an active Geometry rule. Do not silently infer numeric tolerances or serialization details that remain open. Frame is a separate deferred discussion; do not reintroduce notches as Geometry features or invent Frame behavior. Do not reinterpret the approved corner-power progression, endpoints, radius/extent role, shared settings, seed rules, or color-control separation.
 8. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 ---

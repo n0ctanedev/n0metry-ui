@@ -313,7 +313,7 @@ Provider or configuration failure MUST never publish a partially validated visua
 
 ## D-043 — Corner power and radius semantics
 
-**Status:** Accepted (owner clarification: 2026-12-17)
+**Status:** Superseded for active Geometry construction (historical context retained; D-067, 2026-12-17)
 
 A corner uses one shared corner radius/extent size parameter. Corner power selects the form: 0 = cut/chamfered, 1 = rounded/circular, and intermediate values produce forms between those endpoints. The same radius/extent controls the cut's chamfer span or the rounded corner's radius. Power selects character; radius selects size. The padding-aware inner-corner rule is:
 
@@ -449,9 +449,9 @@ The canonical shape/path model MUST support multiple contours within one shape, 
 
 ## D-064 — True inward normal offsets for inner paths
 
-**Status:** Accepted direction (owner approval: 2026-12-17); offset algorithm and scalar-radius reconciliation open
+**Status:** Accepted and refined by D-067–D-069 (owner approval: 2026-12-17)
 
-Inner paths MUST be derived using true inward offsets of their source boundaries. The offset direction at each regular boundary point is perpendicular to the local tangent, along the inward normal, rather than an axis-aligned coordinate subtraction. The resulting path is derived from the offset geometry. Exact offset-curve construction, joins, treatment of concave or self-intersecting offsets, topology collapse, tolerance, and its relationship to the previously recorded scalar inner-radius clamp remain open. The true geometric offset governs construction of the actual inner path; no unapproved scalar formula may override it.
+Inner paths MUST be derived using true inward parallel offsets of their source boundaries. The offset direction at each regular boundary point is perpendicular to the local tangent, along the inward normal, rather than an axis-aligned coordinate subtraction. Corner intersections MUST be resolved by trimming the actual offset curves, not by adding an unrelated join treatment. Concave self-intersections MUST be resolved into valid contour topology where mathematically possible; otherwise the candidate geometry is rejected. An oversized inset is proportionally constrained to the largest valid value. A hole contour is removed only when the mathematical offset closes it. D-043's earlier scalar clamp is historical only and is not active in Geometry construction.
 
 ## D-065 — Default stroke alignment
 
@@ -463,4 +463,162 @@ Strokes/borders are centered on the shape boundary by default. An explicitly def
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Invalid custom shape/path geometry MUST cause the candidate resolved generation to fail validation. The system MUST NOT skip the invalid shape and publish the remaining provider output, nor publish a partial generation. The last-known-good generation MUST remain active, following the atomic publication rule in D-042. Diagnostics SHOULD identify the invalid shape/contour and the violated contract without altering the published generation.
+Invalid custom shape/path geometry MUST cause the candidate resolved generation to fail validation. This includes malformed or unsupported command data, impossible contour topology, invalid compound-contour winding/fill results, and an offset that cannot be resolved into valid geometry after the approved constraints are applied. The system MUST NOT skip the invalid shape and publish the remaining provider output, nor publish a partial generation. The last-known-good generation MUST remain active, following the atomic publication rule in D-042. Diagnostics SHOULD identify the invalid shape/contour and the violated contract without altering the published generation.
+
+
+## D-067 — Retire the scalar inner-radius clamp from active Geometry
+
+**Status:** Accepted; supersedes active use of the D-043 scalar clamp (owner approval: 2026-12-17)
+
+The earlier relationship innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius) is retained in D-043 as historical decision context only. It MUST NOT be used as an active Geometry rule, as a calculation for an inner corner, or as a clamp over the result of a true offset. Actual inner geometry, including any local corner curvature, MUST come from the true inward offset path.
+
+## D-068 — True parallel-offset curves and corner intersections
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact numerical construction/tolerances open
+
+An inward offset MUST preserve the mathematically true parallel-offset relationship to its source boundary. At corner intersections, the offset curves MUST be resolved by intersection handling and trimming; Geometry MUST NOT add an unrelated round, bevel, miter, or corner treatment to make offset curves meet.
+
+## D-069 — Inward-offset topology, inset bounds, and collapsing holes
+
+**Status:** Accepted (owner approval: 2026-12-17); exact numerical algorithms open
+
+If an inward offset creates self-intersections in concave regions, the resulting topology MUST be resolved into valid contours wherever mathematically possible. If no valid result remains, the candidate geometry MUST be rejected. If a requested inset exceeds valid local bounds, the effective inset MUST be proportionally reduced to the largest valid value and then validated. An internal hole contour MUST be removed only when the mathematical offset closes that hole; all other valid contours MUST be preserved.
+
+## D-070 — Non-zero compound fill, nested contours, and local-bounds normalization
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Compound filled shapes MUST use the non-zero winding fill rule. Each top-level outer contour MUST wind clockwise, immediate hole contours counter-clockwise, and nested islands clockwise, alternating direction at every nesting level. Any valid nesting depth is supported. The top-left of the complete outer shape bounds MUST be normalized to \((0,0)\), with geometry translated into that shape-local coordinate frame.
+
+## D-071 — Canonical affine geometry transforms
+
+**Status:** Accepted and refined by D-075–D-080 (owner approval: 2026-12-17); exact matrix/record schema open
+
+The canonical Geometry model MUST support renderer-independent affine transforms for translation, scaling, rotation, and shear. Transform meaning MUST be owned by the Geometry contract and MUST NOT be delegated to renderer-specific matrix conventions. Transform data remains attached to the relevant shape/path groups. The canonical convention uses column vectors and parent × local composition, so local transforms apply first. Negative scaling/reflection is permitted, followed by contour-winding normalization. Final bounds are normalized only after the complete transform stack, using a final shape-root translation. Exact typed fields, matrix serialization, and degenerate-transform validation remain open.
+
+## D-072 — Full SVG-like elliptical arcs and geometry-only SVG interchange
+
+**Status:** Accepted (owner approval: 2026-12-17); exact serialization/mapping open
+
+Elliptical-arc path commands MUST expose X and Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are outside the Geometry interchange contract. SVG path strings remain an interchange format, not the canonical internal representation.
+
+## D-073 — Geometry and Surface stroke responsibility split
+
+**Status:** Accepted and refined by D-088–D-090 (owner approval: 2026-12-17); stroke-width token and role catalogue open
+
+Geometry owns the canonical shape boundary/path, cap and join geometry, and stroke-alignment contract. Centered alignment is the default, with inside/outside alignment available only through explicit semantic roles. Surface owns the stroke's paint and material semantics; Geometry MUST NOT define stroke colors, gradients, textures, or other Surface material properties.
+
+## D-074 — Shared proportional constraints use one common reduction factor
+
+**Status:** Accepted (owner approval: 2026-12-17); exact bound calculation open
+
+When geometry features exceed valid local bounds, the system MUST apply one common reduction factor to the smallest affected shared geometry group. All features in that group MUST be reduced together so relative proportions and shared values are preserved. The group MUST be no broader than necessary to preserve the affected shared relationship. This rule also applies when constraining an oversized inward inset to the largest valid value.
+
+
+## D-075 — Typed canonical path-segment records
+
+**Status:** Accepted (owner approval: 2026-12-17); exact field schema/serialization open
+
+Canonical compiled paths MUST use typed segment records with explicit Move, Line, Bezier, Arc, and Close record kinds. Bezier records represent quadratic or cubic curves with their required control points and endpoint. Arc records carry X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. Smooth Bezier and horizontal/vertical line input commands normalize into ordinary Bezier and Line records.
+
+## D-076 — Normalize compiled paths to absolute coordinates
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Geometry input MAY use absolute or relative path commands. Before canonical compilation, relative coordinates MUST be resolved so all path points, Bezier control points, and Arc endpoints are absolute in the applicable shape-local coordinate frame. Canonical compiled path records MUST NOT retain relative command forms.
+
+## D-077 — Preserve affine transforms on shape/path groups
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Canonical affine transform data MUST remain attached to its relevant shape/path group. Transforms MUST NOT be flattened prematurely into child path coordinates. The model supports translation, scaling, rotation, and shear independently of renderer APIs.
+
+## D-078 — Parent/local affine-transform composition
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+The canonical affine convention uses column vectors. A composed transform is M_total = M_parent × M_local; the local transform is applied first, followed by its parent transform.
+
+## D-079 — Reflection and transformed contour winding
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Negative scaling MAY reflect Geometry. After the complete transform stack, contour winding MUST be normalized to the canonical direction while preserving each contour's outer, hole, or nested-island role. The transform hierarchy MUST remain represented; child paths MUST NOT be flattened solely to correct winding.
+
+## D-080 — Normalize bounds after the complete transform stack
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+The final bounds of the entire transformed compound shape MUST be calculated after its complete transform stack. The top-left of those final outer bounds MUST be placed at (0,0) using a final shape-root translation. Child path data and group transforms remain retained rather than being flattened to perform normalization.
+
+## D-081 — Explicit closure for filled contours
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Every filled contour MUST include an explicit Close path-segment record. Missing closure is invalid and MUST NOT be silently inferred. Open paths MAY be used only for explicitly designated stroke-only roles.
+
+## D-082 — Elliptical-arc zero and negative radii
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+An elliptical arc with either radius exactly zero MUST resolve to a straight Line segment to its endpoint. Negative radii are invalid and MUST be rejected; they MUST NOT be silently converted to positive values or clamped.
+
+## D-083 — Exact and adaptive representations for offset curves
+
+**Status:** Accepted direction (owner approval: 2026-12-17); numeric tolerance values open
+
+True offset curves MUST retain exact analytic representations wherever they can be expressed by the canonical geometry model. Otherwise, they MUST be represented with adaptive curve approximation constrained by a geometric maximum-deviation error bound measured in N0metry Units (nu).
+
+## D-084 — Absolute and scale-relative offset approximation bounds
+
+**Status:** Accepted direction (owner approval: 2026-12-17); numeric values and combination rule open
+
+The maximum-deviation bound for adaptive offset approximation MUST contain both an absolute error component and a scale-relative component, measured in nu. Exact numeric values, reference scale, and the rule combining the two components remain open.
+
+## D-085 — Inward offsets move every boundary toward filled space
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+The inward offset direction is always toward the filled region of a compound shape. Outer boundaries contract into the filled shape; hole boundaries expand into their holes. This rule applies consistently to every boundary in the compound shape.
+
+## D-086 — Resolve self-intersecting offsets by region classification
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Self-intersections created by offsetting MUST be split into regions. The resulting regions MUST be classified using the canonical non-zero winding fill rule, and valid resulting boundaries MUST be reconstructed from that classification. Reject the candidate only when no valid region remains.
+
+## D-087 — Preserve disconnected offset components
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+If a valid inset produces multiple disconnected, non-empty filled components, every component MUST be preserved as an additional outer contour in the same compound shape. No valid component may be discarded merely because it is smaller than another.
+
+## D-088 — Geometry owns stroke caps and joins
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Geometry owns stroke cap and join shape construction, alignment, and the path boundary to which the stroke applies. Surface owns stroke paint and material semantics.
+
+## D-089 — V1 line-cap styles
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+V1 Geometry MUST support butt, square, and round line caps.
+
+## D-090 — V1 stroke-join styles and bounded miter
+
+**Status:** Accepted (owner approval: 2026-12-17); numeric miter-limit and over-limit fallback details open
+
+V1 Geometry MUST support miter, bevel, and round stroke joins. Miter joins MUST use a finite bounded miter limit and MUST NOT generate unbounded spikes. The numeric limit, its range, and exact over-limit fallback behavior remain open. These are stroke-join semantics only; they MUST NOT alter true offset-curve intersection behavior.
+
+## D-091 — Diagnose ignored SVG styling during geometry import
+
+**Status:** Accepted (owner approval: 2026-12-17); diagnostic schema open
+
+Geometry-only SVG import MUST ignore paint, material, and styling attributes. The importer MUST emit structured diagnostics identifying ignored non-geometry data. Such attributes MUST NOT become opaque Geometry metadata or be imported as Surface values through the Geometry contract.
+
+## D-092 — Reject SVG imports with unsupported geometry when conversion is not equivalent
+
+**Status:** Accepted (owner approval: 2026-12-17); equivalence criteria and diagnostic schema open
+
+An unsupported SVG geometry element or command MAY be converted only when equivalence to the canonical Geometry model is reliable. Otherwise, the import MUST be rejected with a clear diagnostic. Unsupported geometry MUST NOT be silently skipped or approximated without an approved equivalence-preserving conversion, and a partial import MUST NOT be published.
