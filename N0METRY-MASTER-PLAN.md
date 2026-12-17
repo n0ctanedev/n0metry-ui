@@ -396,7 +396,7 @@ Geometry consumes the shared dimensional model. Global UI scale applies once; de
 
 The exact scaling formulas, vector normalization, and behavior under content-fit constraints must remain coordinated with Dimensions and Spacing.
 
-### 8.8 Tentative component roles
+### 8.10 Tentative component roles
 
 These mappings were discussed as defaults, not immutable implementation requirements:
 

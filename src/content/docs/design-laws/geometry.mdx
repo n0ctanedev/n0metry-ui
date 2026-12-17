@@ -68,11 +68,11 @@ Edges are described by type and direction.
 |---|---|
 | Straight | A linear edge with no directional cut or notch. |
 | Slanted | An edge or edge pair with a defined slant direction. |
-| Notched | An edge containing a geometric indentation, step, or other provider-defined notch profile. |
+| Notched | An edge containing a standardized indentation, step, or notch feature from the canonical notch model. |
 
 The canonical chamfer/slant angle is **45 degrees**. This angle is fixed and is not a user-configurable arbitrary angle in the current design direction.
 
-The Geometry Provider determines how an edge is represented in vector data. It MUST preserve the declared direction and produce a valid shape outline.
+The engine-owned shape/path contract determines how an edge is represented. The Geometry Provider supplies the feature data through that representation, MUST preserve its declared direction, and MUST produce a valid shape outline.
 
 The exact notch catalogue, notch dimensions, placement constraints, and supported combinations remain to be specified.
 
@@ -84,7 +84,7 @@ A corner is defined independently from its neighboring edge styling. Its configu
 |---|---|
 | Power | A normalized value from 0 to 1 controlling the corner's geometric character. |
 | Radius/extent | The size of the corner treatment. |
-| Smoothing | The amount or character of radial smoothing at transitions. |
+| Smoothing | Controls only the blend where the corner joins its adjoining edges. |
 
 ### 5.1 Corner power
 

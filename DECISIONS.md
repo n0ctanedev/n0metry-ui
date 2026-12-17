@@ -349,7 +349,7 @@ Corner power is a normalized continuous control in the interval \([0,1]\). It mo
 
 Corner radius/extent remains the single size parameter at every power value. It MUST NOT be reinterpreted as a separate cut-depth input or replaced with another size input as the profile changes. Smoothing remains a separate parameter governing the transition between the corner and adjoining segments.
 
-The behavior and endpoint requirements are approved. The exact interpolation function/control curve, mapping to vector control points, and geometric continuity requirements at segment joins remain open.
+The continuous behavior and endpoint requirements were approved in D-047. D-048 and D-049 subsequently fixed the linear progression parameter (t = power) and exact circular endpoint. Intermediate path/control-point construction and detailed join-continuity validation remain open.
 
 ## D-048 — Canonical linear corner-power progression
 
