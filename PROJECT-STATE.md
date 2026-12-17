@@ -26,6 +26,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-036–D-037:** Typed token taxonomy, type/ownership model, identifier grammar, acyclic aliasing, resolution sequence, and one-time transform ownership approved; serialization and full catalogue remain open.
 - **D-038:** Provider package anatomy, central-only Lua execution, declarative output, and machine-readable settings direction approved; package/manifest/runtime schemas remain open.
 - **D-039:** Explicit, versioned, acyclic dependencies approved, including Geometry + Color → Surface and Geometry + Color + Surface → Effects.
+- **D-093:** V1 Surface scope is solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred. The low-level Surface execution contract remains a technical draft.
 - **D-040–D-041:** V1 semantic color architecture, perceptual color-processing direction, sRGB compatibility baseline, and applicable WCAG contrast validation approved; exact formulas and correction algorithms remain open.
 - **D-042:** Atomic generation publication and last-known-good preservation approved; Engine recovery mechanics remain open.
 - **D-043:** Corner radius/extent is the shared size parameter; corner power maps 0 = cut and 1 = round.
@@ -59,7 +60,9 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Synchronized token, provider, terminology, architecture, roadmap, and master-plan documents.
 - [x] Approved typed path records, absolute canonical coordinates, preserved transform hierarchy, matrix composition order, reflection/winding behavior, post-transform bounds normalization, explicit contour closure, and elliptical-arc zero/negative-radius behavior (D-075–D-082).
 - [x] Approved analytic/adaptive offset representations, dual-component approximation bounds, filled-region offset direction, region-based self-intersection resolution, disconnected component preservation, stroke cap/join ownership and styles, and SVG import diagnostics/rejection (D-083–D-092).
-- [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries and listing unresolved Surface decisions for owner review. This is a proposal, not an approval.
+- [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries.
+- [x] Owner approved the V1 Surface scope: solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred (D-093).
+- [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
 
 ## Remaining design work
 
@@ -68,7 +71,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping.
 - Intermediate corner-profile construction, smoothing range/response, exact offset-curve algorithms and numeric topology/approximation tolerances, maximum-inset and shared-group factor calculation, exact typed field/serialization schema, transform matrix serialization and degenerate-transform validation, SVG conversion equivalence/diagnostic schema, stroke-width roles and miter-limit values/fallback behavior, and overall validation tolerances. Frame design remains deferred.
 - Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
-- Surface: owner review of the material model, V1 material families, composition order, alpha/compositing semantics, gradient contract, glass/blur capability boundary, stroke-paint binding, and state variants. No Surface-specific decisions are approved yet.
+- Surface: D-093 approves the V1 scope (solid, transparent/no-fill, translucent, gradients; glass/frosted deferred). The technical draft specifies coverage, shape-local paint evaluation, linear-gradient projection, stop interpolation, sRGB transfer, premultiplied alpha, source-over math, shader responsibilities, fill/stroke integration, capability fallback, validation, and conformance tests. Remaining open choices include gradient coordinate/type/interpolation, composite policy, paint layering, fallback schema, stroke subset, record schema, and numeric tolerances.
 - Effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
 - Engine/bundle/cache/rollback/IPC architecture remains a later phase.
 
