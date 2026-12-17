@@ -494,7 +494,7 @@ The documentation site includes an interactive Color Visualizer at `/design-laws
 
 It provides N0ir/Prism mode selection, light/dark appearance, one or two fully saturated seed inputs, chroma-strength and contrast controls, a live file-explorer UI preview, semantic token inspection, OKLCH readouts, contrast ratios, clipboard copying, and prototype JSON export.
 
-**This is a documentation-side preview tool, not the Color Provider or a canonical color algorithm.** Its current prototype uses HSL saturation normalization, OKLab/OKLCH conversion, preview-only neutral/chroma/tone curves, and iterative contrast adjustment. These choices are deliberately disclosed in the UI and exported metadata. They do not resolve the open canonical internal color-space/version, seed normalization, N0ir/Prism formulas, role catalogue, contrast correction, gamut mapping, or token schema. Do not copy its numeric curves into normative design laws without owner review.
+**This is a documentation-side preview tool, not the Color Provider or a canonical color algorithm.** Its current prototype uses HSL saturation normalization, OKLab/OKLCH conversion, preview-only neutral/chroma/tone curves, and iterative contrast adjustment. The displayed n0.color.* identifiers are illustrative semantic preview names, not the final token registry. These choices are deliberately disclosed in the UI and exported metadata. They do not resolve the open canonical internal color-space/version, seed normalization, N0ir/Prism formulas, role catalogue, contrast correction, gamut mapping, or token schema. Do not copy its numeric curves into normative design laws without owner review.
 
 
 ### 10.3 Existing N0ctane brand palette
