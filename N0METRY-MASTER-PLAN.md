@@ -11,8 +11,9 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `docs/base-dimension-unit-recommendation`.  
-**Current documentation PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (open and deliberately unmerged pending owner review).
+**Current working branch:** `docs/owner-approved-geometry-color-laws`.  
+**Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
+**Current follow-up:** owner-approved geometry and color-law reconciliation on `docs/owner-approved-geometry-color-laws`; the follow-up PR link will be recorded after creation.
 
 ---
 
@@ -340,7 +341,7 @@ The owner explicitly selected a fixed 45-degree angle instead of arbitrary confi
 
 The cuts should be semi-symmetrical:
 
-- Corresponding cuts use equal size/depth.
+- Corresponding corners use equal radius/extent.
 - Paired corners use the same construction.
 - The selected pattern determines which corners or edges are active.
 - Components share the same geometry laws and do not invent separate corner algorithms.
@@ -351,16 +352,16 @@ Role-specific geometry variations are expected, but they must be standardized ra
 
 The Geometry Provider should expose at least:
 
-- **Power:** normalized from 0 to 1. Zero represents the straight form; one represents the circular form. Intermediate values are mapped by the Geometry Provider.
-- **Corner radius:** controls the scale of the transition.
-- **Smoothing:** controls the radial transition/blend at junctions.
+- **Power:** normalized from 0 to 1. Zero represents a cut/chamfered corner; one represents a rounded/circular corner. Intermediate values are mapped by the Geometry Provider.
+- **Corner radius/extent:** the shared size parameter for either endpoint; at power 0 it controls the chamfer span along adjacent edges, and at power 1 it is the rounded radius.
+- **Smoothing:** controls the transition/blend at junctions.
 
 Power and radius are independent:
 - Power selects the geometric character.
 - Radius controls the scale.
 - Smoothing controls how the transition blends into adjoining segments.
 
-The owner wants a smooth radial turn, not a sharp point where a cut joins neighboring straight edges.
+The owner wants a clean, smoothly joined transition for both cut and rounded forms, not an unblended sharp junction.
 
 The Geometry Provider determines the smoothing mathematics. The core law requires the result to be smooth and valid but should not prematurely force one curve algorithm if the provider owns that construction.
 
@@ -371,40 +372,40 @@ Open details:
 - Continuity requirements at all segment junctions.
 - Behavior at small and large scales.
 
-### 8.6 Padding-aware inner cut formula
+### 8.6 Padding-aware inner corner-radius rule
 
-The inner cut must account for component padding.
+The inner corner radius/extent must account for component padding. The same shared size parameter applies to cut, rounded, and intermediate corner forms.
 
 Let:
-- Outer cut = \(C_o\).
+- Outer corner radius/extent = \(R_o\).
 - Inner padding/inset = \(P\).
-- Preferred inner cut = \(C_p\).
-- Resolved inner cut = \(C_i\).
+- Preferred inner radius/extent = \(R_p\).
+- Resolved inner radius/extent = \(R_i\).
 
 Preferred value:
 
 \[
-C_p = C_o - P
+R_p = R_o-P
 \]
 
-Resolved value, bounded between half the outer cut and the full outer cut:
+Resolved value, bounded between half the outer radius/extent and the full outer radius/extent:
 
 \[
-C_i = \operatorname{clamp}\left(C_o-P,\frac{C_o}{2},C_o\right)
+R_i = \operatorname{clamp}\left(R_o-P,\frac{R_o}{2},R_o\right)
 \]
 
 Equivalent expanded form:
 
 \[
-C_i = \min\left(C_o,\max\left(\frac{C_o}{2},C_o-P\right)\right)
+R_i = \min\left(R_o,\max\left(\frac{R_o}{2},R_o-P\right)\right)
 \]
 
 Therefore:
-- Minimum inner cut = \(C_o/2\).
-- Maximum inner cut = \(C_o\).
-- Preferred inner cut = \(C_o-P\).
+- Minimum inner radius/extent = \(R_o/2\).
+- Maximum inner radius/extent = \(R_o\).
+- Preferred inner radius/extent = \(R_o-P\).
 
-This formula was explicitly supplied and confirmed by the owner.
+The owner approved this padding-aware size relationship on 2026-12-17, with the clarification that it governs corner radius/extent rather than a separate cut-depth parameter.
 
 Open detail: how padding is applied for arbitrary edge direction and non-rectangular shapes (edge-normal offset, axis-aligned offset, or a standardized vector offset operation).
 
@@ -419,7 +420,7 @@ Inputs discussed:
 - Component dimensions and available layout space.
 - Provider-specific geometry options.
 
-Cut depth, corner radius, padding, and component dimensions must remain coherent when scaled.
+Corner radius/extent, padding, and component dimensions must remain coherent when scaled.
 
 The exact scaling formulas are open. They must be coordinated with the Dimensions and Spacing domain, not independently invented by each provider.
 
@@ -443,66 +444,59 @@ Exact pairing and orientation for each semantic component remain to be decided i
 
 The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Renderer adapters perform display conversion once.
 
-PR #5 expands the Dimensions and Spacing specification with the following agent proposals, none of which should be treated as accepted until owner review:
+The owner approved the following dimensional model on 2026-12-17 (D-032–D-035):
 
-- **D-032 — Spacing:** a 4-`nu` primary rhythm, a 2-`nu` half-step, and shared values from 0 through 128 `nu`; 1-`nu`/fractional corrections are reserved for optical or measured exceptions rather than a competing spacing grid.
-- **D-033 — Density:** Compact = 0.875, Comfortable = 1.000, Spacious = 1.125; density applies only to declared spacing/preferred-size roles, not typography or hard accessibility minima.
-- **D-034 — Scale composition:** a global UI-scale candidate range of 75%–200% (100% default, 5-point steps) and a separate text-scale candidate range of 100%–200% (100% default, 5-point steps). UI scale applies once to N0metry dimensions and baseline typography; density affects only eligible non-text roles; text scale affects text metrics; constraints resolve before renderer/display conversion.
-- **D-035 — Responsive behavior:** content-first reflow, explicit alternate compositions, local scrolling, and discoverable collapse of secondary content; essential content and actions are not silently clipped or removed.
+- **D-032 — Spacing:** a 4-\`nu\` primary rhythm, a 2-\`nu\` half-step, and shared values from 0 through 128 \`nu\`; 1-\`nu\`/fractional corrections are reserved for optical or measured exceptions rather than a competing spacing grid.
+- **D-033 — Density:** Compact = 0.875, Comfortable = 1.000, Spacious = 1.125; density applies only to explicitly eligible spacing/preferred-size roles, not typography, minimum accessible interaction targets, focus minima, stroke widths, corner radii/extents, icons, or effect quality.
+- **D-034 — Scale composition:** global UI scale = 75%–200% (100% default, 5-point steps); text scale = 100%–200% (100% default, 5-point steps). Apply UI scale once, then density to eligible dimensions or text scale to text metrics, then resolve intrinsic/preferred sizing, accessibility constraints, layout, and renderer conversion.
+- **D-035 — Responsive behavior:** reflow/wrap; use an explicit alternate composition; scroll the relevant region; then collapse only secondary non-essential content with a discoverable control. Essential content and actions must not be silently clipped or removed.
 
-The detailed system must keep the following concepts distinct:
-- Canonical logical dimensions in `nu`.
+The detailed system keeps these concepts distinct:
+- Canonical logical dimensions in \`nu\`.
 - Global N0metry UI scale.
 - Role-scoped density mapping.
 - Text-scale/accessibility enlargement.
 - Content/intrinsic sizing and minimum/maximum constraints.
 - Renderer/display conversion.
 
-Geometry uses resolved dimensional inputs from this shared model. It does not independently reapply UI scale, density, text scale, or display scale.
+Geometry consumes resolved dimensional inputs from this shared model. It does not independently reapply UI scale, density, text scale, or display scale.
 
-Remaining review topics:
-- Final spacing token vocabulary and semantic role mapping.
-- Owner review of the proposed scale values and 4/2-`nu` rhythm.
-- Density factors and exact density-adjustable roles.
-- Global UI-scale and text-scale ranges, default values, and platform interactions.
-- Component minimum/maximum constraints and their conflict resolution.
-- Responsive transitions and content-fit thresholds.
-- Numeric accessibility target, separation, and focus dimensions.
-- Fractional precision, tolerance, and rasterization alignment rules.
+Remaining dimensional details:
+- Complete semantic token-to-role assignments.
+- Numeric component/accessibility target, separation, and focus dimensions.
+- Content-fit thresholds and detailed parent/child constraint conflict behavior.
+- Fractional precision tolerance and renderer-boundary rasterization rules.
+
+
 
 ## 10. Color system
 
 ### 10.1 V1 color direction
 
-The system should expose a small number of configurable input colors and calculation controls; all other colors should be derived internally.
+The owner approved two mathematically derived palette-generation modes on 2026-12-17:
 
-Examples of possible base colors:
-- Primary.
-- Accent.
-- Possibly a small number of supporting base roles.
+**N0ir** uses one fully saturated accent seed. The accent remains the true, full-strength color. Its dark neutral/surface family is derived from black and near-black chroma-black values: near-black tones carrying a controllable chromatic tint from that accent. The same semantic roles receive independently derived light-appearance counterparts.
 
-Examples of derived/calculation properties:
-- Contrast.
-- Saturation.
-- Vibrance.
-- Fading.
-- Related color transformation parameters.
+**Prism** uses two fully saturated source seeds. The Color Provider mathematically derives coordinated component colors from both seeds and generates mild top-left-to-bottom-right gradients for eligible surfaces/components. The shared gradient relationship transitions from the first seed's chromatic tint through a chroma-black intermediate toward the second seed's chromatic tint. Component variations are stable and derived from semantic/component roles, not random or per-app hand-picked colors.
 
-The target is approximately **10–15 user-facing color inputs/calculation controls at most**. This is a design target, not a finalized field list.
+All source seeds are 100% saturation. They are chromatic anchors, not final component colors. Every remaining semantic color, neutral, gradient, foreground, and interaction state is derived mathematically.
 
-Both light and dark palettes are mandatory.
+The two palette controls have distinct responsibilities:
+- **Chroma strength** controls how strongly seed chroma tints chroma-black surfaces and eligible gradients.
+- **Contrast** controls tonal/lightness separation and readability. It cannot override accessibility minima.
 
-Open topics:
-- Exact input color roles.
-- Semantic color roles.
-- Calculation graph / formulas.
-- Contrast correction and readable foreground selection.
-- Gamut and color-space handling.
-- Disabled/hover/focus/selected states.
-- Light/dark derivation rules.
-- Color interpolation and alpha behavior.
+The shared semantic families cover background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately **10–15 user-facing inputs/calculation controls at most**.
 
-Do not expose every derived semantic color as a user input unless a clear design requirement emerges.
+Both light and dark appearance palettes remain mandatory and are generated independently; N0ir/Prism is a palette-generation choice, not a replacement for appearance mode.
+
+Exact open topics:
+- The seed-picker saturation model and hue-preserving in-gamut normalization.
+- The canonical perceptual color space/version and conversion tolerances.
+- Exact N0ir chroma-black formula and Prism interpolation/gradient-stop curves.
+- Chroma-strength and contrast ranges/defaults.
+- Semantic identifiers and required pairings.
+- Contrast correction, alpha/compositing, and gamut-mapping algorithms.
+- High-contrast/forced-colors mode and initial official-skin defaults.
 
 ### 10.2 V2 dynamic color engine
 
@@ -833,7 +827,7 @@ The exact package/manifest format, Lua runtime, library subset, API signatures, 
 
 ## 20.5 V1 color architecture
 
-V1 uses a small set of source-color inputs and a limited set of calculation controls to derive semantic colors. The owner-established target remains approximately 10–15 user-facing inputs/calculation controls at most. Candidate semantic role families cover background, surface, text, icon, border, action, focus, selection, status, and overlay.
+V1 uses the owner-approved N0ir and Prism generation modes, fully saturated seed inputs, and mathematically derived semantic colors. Chroma strength and contrast are independent controls. The target remains approximately 10–15 user-facing inputs/calculation controls at most. Semantic role families cover background, surface, text, icon, border, action, focus, selection, status, and overlay.
 
 Light and dark are first-class palettes generated from the same semantic vocabulary but with independently tuned relationships. Components consume semantic color roles, not raw provider hex values. The Color System must validate applicable contrast pairings and meaningful non-text contrast, account for transparency after compositing, define output color-space/gamut behavior, and use non-color cues for essential state. Wallpaper extraction and advanced dynamic palette generation remain V2.
 
@@ -1871,7 +1865,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. The current follow-up work is on `docs/base-dimension-unit-recommendation`, created from that exact latest `main` head and tracked in PR #5, which is open and deliberately unmerged pending owner review. PR #5 records owner approval of nu (D-031), preserves proposals D-032 through D-035, and adds proposed base-architecture decisions D-036 through D-042 for the typed token model, provider/layer and Lua boundary, dependency graph, V1 color system, and atomic resolved-generation publication. These proposals are not owner-approved. The Dimensions and Spacing and new base-architecture drafts remain subject to owner review.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. The current owner-approved geometry/color reconciliation is on `docs/owner-approved-geometry-color-laws`, created from that exact latest `main` head. The follow-up PR link will be recorded after creation. The owner approved D-032 through D-046 on 2026-12-17, including the token model, provider/Lua boundary, dependency direction, dimensional rules, corner radius/power semantics, N0ir/Prism generation modes, fully saturated seeds, independent chroma-strength/contrast controls, and atomic last-known-good publication. Detailed formulas, serialization, and implementation contracts remain open.
 
 The owner's standing instruction is:
 
@@ -1941,7 +1935,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). PR #5 retains proposed dimensional decisions D-032 through D-035 and adds proposed base-architecture decisions D-036 through D-042. Obtain owner review of the token taxonomy/vocabulary, provider and Lua boundary, dependency model, color derivation, and architecture risks. Then reconcile dimensional and geometry laws against the approved token contracts.
+7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-046. Continue by completing the exact Geometry interpolation/vector contracts, full token catalogue and provider schemas, N0ir/Prism formulas and contrast/compositing behavior, and the remaining detailed V1 laws. Do not reinterpret the approved endpoints, seed rules, or color-control separation.
 8. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 ---
