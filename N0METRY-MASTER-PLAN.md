@@ -290,11 +290,15 @@ Geometry is a signature part of N0metry and needs a complete, framework-independ
 
 The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. A shape is one closed, ordered outline built from typed edges, corners, and supported path features.
 
-The outline may combine straight edges, fixed-angle slants/chamfers, circular arcs, notches, and custom conforming profiles. Geometry Providers submit data through the engine-owned contract; they MUST NOT redefine the primitive catalogue or publish renderer-specific path data.
+The outline may combine straight edges, fixed-angle slants/chamfers, circular arcs, and custom conforming profiles. Notches are not part of the Geometry model; the separate Frame concept is deferred for future owner-led design. Geometry Providers submit data through the engine-owned contract; they MUST NOT redefine the primitive catalogue or publish renderer-specific path data.
 
 SVG MUST be supported as an import/export interchange format, but SVG path strings are not the canonical internal representation.
 
-The exact schema, coordinate system, path primitive catalogue, fill/closure fields, serialization, and SVG mapping remain open.
+All shape-local coordinates, points, curve control points, radii, and dimensional path values use N0metry Units (nu). The origin is top-left, X increases right, and Y increases downward.
+
+The canonical path model MUST support the common SVG-like commands: move-to, line-to, horizontal/vertical line-to, cubic/quadratic Bezier, smooth cubic/quadratic Bezier, elliptical arc, and close-path, including absolute and relative forms. Filled shapes use closed contours; open paths are limited to explicitly defined stroke-only roles. Multiple contours and internal holes are supported; outer contours wind clockwise and holes counter-clockwise in the declared coordinate system.
+
+The exact typed schema, coordinate-bounds normalization, command serialization, fill-rule field, SVG mapping, contour limits, and path validation tolerances remain open.
 
 ### 8.2 Primary shape-pattern families
 
@@ -316,7 +320,7 @@ Intended examples: buttons, handles, and toggles.
 
 Opposing edges are slanted in a left/right or top/bottom orientation. Intended examples: tabs, banners, and selected navigation/panel shapes.
 
-A shape MAY also include standardized notch features embedded in its ordered edge sequence. Notches are not detached overlays or separate component shapes.
+Notches are not Geometry edge or path features. The owner has reserved Frame as a separate future concept; its purpose and relation to Geometry will be defined in a later discussion.
 
 These are shape-pattern roles, not separate component renderers.
 
@@ -388,7 +392,7 @@ Resolved value, bounded between half the outer radius/extent and the full outer 
 R_i=\operatorname{clamp}\left(R_o-P,\frac{R_o}{2},R_o\right)
 \]
 
-The owner-approved relationship remains canonical. How padding is applied to arbitrary edge directions and non-rectangular shapes remains open.
+The scalar clamp relationship was owner-approved earlier and remains recorded in D-043. However, the owner has now selected true inward normal offsets for constructing actual inner paths. On curved boundaries, this may produce a local radius that differs from the earlier clamp, so the precise applicability/precedence of that scalar relationship remains an explicit open compatibility question. The true offset geometry governs the actual generated inner path; it must not be overwritten by an assumed scalar clamp.
 
 ### 8.9 Geometry scaling
 
@@ -408,7 +412,7 @@ These mappings were discussed as defaults, not immutable implementation requirem
 | Handle | Opposing-corner treatment |
 | Toggle | Opposing-corner treatment |
 | Tab | Slanted-edge treatment |
-| Banner | Slanted / notched treatment |
+| Banner | Slanted-edge treatment |
 
 Exact pairing and orientation for each semantic component remain to be decided in the component/geometry contracts.
 
@@ -1637,9 +1641,11 @@ The agreed precedence remains fixed unless the owner changes it:
 - Exact intermediate path/profile construction for the approved linear morph t = P_c.
 - Smoothing range, response curve, and canonical join-construction details.
 - G2 feasibility validation and numeric continuity tolerances.
-- Canonical path schema, coordinate conventions, primitive catalogue, and SVG import/export mapping.
-- Notch catalogue, dimensions, placement, repetition, and allowed combinations.
+- Canonical typed path schema, coordinate-bounds normalization, command serialization, fill rule, and SVG import/export mapping.
+- True inward offset-curve construction, concave-boundary behavior, topology collapse, and scalar-radius reconciliation.
 - Automatic proportional-bound calculation for oversized profiles.
+- Stroke-alignment role catalogue and renderer mapping.
+- Shape/contour validation rules and numeric tolerances. Frame is deferred separately.
 - Padding-offset interpretation for arbitrary vectors.
 - Geometry scaling equations.
 - Borders/outline alignment.
@@ -1839,7 +1845,7 @@ Deferred/future:
 
 PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. The current owner-approved geometry/color reconciliation is on `docs/owner-approved-geometry-color-laws`, created from that exact latest `main` head. The follow-up is tracked in [PR #6](https://github.com/n0ctanedev/n0metry-ui/pull/6). The owner approved D-032 through D-057 on 2026-12-17, including the token model, provider/Lua boundary, dependency direction, dimensional rules, canonical linear corner-power progression, exact circular endpoint, smoothing and continuity rules, shared corner defaults, automatic proportional constraints, zero-radius behavior, renderer-independent shape/path model, standardized notches, custom-provider conformance, N0ir/Prism modes, fully saturated seeds, independent chroma-strength/contrast controls, and atomic last-known-good publication. Exact path schemas, intermediate profile construction, smoothing parameters, notch catalogue, and implementation contracts remain open.
+PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. The current owner-approved geometry/color reconciliation is on `docs/owner-approved-geometry-color-laws`, created from that exact latest `main` head. The follow-up is tracked in [PR #6](https://github.com/n0ctanedev/n0metry-ui/pull/6). The owner approved D-032 through D-066 on 2026-12-17, including the token/provider architecture, dimensions, canonical linear corner-power progression, exact circular endpoint, smoothing/continuity rules, shared corner defaults, proportional constraints, zero-radius behavior, renderer-independent path model, shape-local nu coordinates, top-left origin, broad SVG-like path commands, compound contours and holes, true inward normal offsets, centered default strokes, and atomic rejection of invalid Geometry output. The earlier notch proposal was withdrawn; Frame is a separate deferred concept. Exact path schemas, intermediate profile construction, smoothing parameters, inward-offset algorithm, fill-rule serialization, and implementation contracts remain open.
 
 The owner's standing instruction is:
 
@@ -1909,7 +1915,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
 5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-057. Continue by specifying the canonical shape/path schema, intermediate linear corner-profile construction, smoothing values/response, notch catalogue, padding offsets, and proportional geometry-bound calculations; then complete the token catalogue/provider schemas and N0ir/Prism formulas. Do not reinterpret the approved corner-power progression, endpoints, radius/extent role, shared settings, seed rules, or color-control separation.
+7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-066. Continue by specifying the typed path schema/serialization, fill-rule semantics, intermediate linear corner-profile construction, smoothing values/response, true inward-offset algorithm and its scalar-radius reconciliation, proportional geometry-bound calculations, and stroke-role mapping; then complete the token catalogue/provider schemas and N0ir/Prism formulas. Frame is a separate deferred discussion; do not reintroduce notches as Geometry features or invent Frame behavior. Do not reinterpret the approved corner-power progression, endpoints, radius/extent role, shared settings, seed rules, or color-control separation.
 8. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 ---

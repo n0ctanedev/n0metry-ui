@@ -93,11 +93,11 @@ Providers expose machine-readable configuration metadata. The N0metry settings a
 
 ## D-013 — Geometry direction
 
-**Status:** Accepted direction; detailed contract expanded by D-043 and D-047–D-057
+**Status:** Accepted direction; detailed contract expanded by D-043 and D-047–D-057, then extended by D-058–D-066
 
-Geometry is vector-based and expressed as one closed, ordered shape outline made from engine-owned typed edge, corner, and path features. Supported patterns include four-corner treatments, opposing-corner pairs, slanted edges, and standardized notches. The canonical chamfer/slant angle is 45 degrees.
+Geometry is vector-based and expressed through an engine-owned renderer-independent shape/path model with ordered contours and typed path features. Supported patterns include four-corner treatments, opposing-corner pairs, and slanted edges. The canonical chamfer/slant angle is 45 degrees. Notches are not part of this Geometry scope; the separate Frame concept is deferred.
 
-Corner configuration includes power, one shared radius/extent size parameter, and smoothing. The exact cut/round endpoints, continuous morph, linear progression, circular arc, smoothing scope, join continuity, shared defaults, zero-radius behavior, and proportional constraints are recorded in D-043 and D-047–D-054. The canonical renderer-independent path model, standardized notch representation, and custom-profile conformance are recorded in D-055–D-057. Providers may define custom profiles but cannot redefine canonical geometry semantics.
+Corner configuration includes power, one shared radius/extent size parameter, and smoothing. The exact cut/round endpoints, continuous morph, linear progression, circular arc, smoothing scope, join continuity, shared defaults, zero-radius behavior, and proportional constraints are recorded in D-043 and D-047–D-054. The canonical renderer-independent path model and custom-profile conformance are recorded in D-055 and D-057. Providers may define custom profiles but cannot redefine canonical geometry semantics.
 
 SVG is supported for import/export; the engine-owned renderer-independent shape/path model is canonical. Oversized geometry is automatically constrained proportionally and must remain valid.
 
@@ -107,7 +107,7 @@ The owner-approved padding-aware inner-corner-radius rule is:
 innerRadius = clamp(outerRadius - padding, outerRadius / 2, outerRadius)
 ~~~
 
-Detailed vector syntax, curve mathematics, scaling, and edge/notch contracts remain to be specified.
+Detailed vector syntax, curve mathematics, scaling, and path/edge contracts remain to be specified.
 
 ## D-014 — Visual direction
 
@@ -399,14 +399,68 @@ A corner radius/extent of zero produces an exact sharp 90-degree corner with no 
 
 The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. It represents a shape as one closed, ordered outline of typed edges, corners, and supported path features. Providers submit values through this contract and MUST NOT redefine its primitives or publish renderer-specific path data. SVG is a supported import/export interchange format, not the canonical internal representation. Exact schema, coordinate convention, path primitives, and serialization remain open.
 
-## D-056 — Notches are standardized edge features
+## D-056 — Notches as Geometry edge features
 
-**Status:** Accepted (owner approval: 2026-12-17); notch catalogue open
+**Status:** Superseded (owner clarification: 2026-12-17)
 
-Notches are standardized features embedded in the same continuous ordered shape outline as their host edge. They are not detached overlays or separate component-specific shapes. Exact notch profiles, dimensions, placement, repetition, and combination rules remain open.
+The earlier proposal to define notches as standardized Geometry edge features is withdrawn. Notch behavior MUST NOT be specified as part of the Geometry path model. The owner has reserved Frame as a separate future design concept; its scope and behavior are not yet defined.
 
 ## D-057 — Custom Geometry Provider profiles conform to canonical laws
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Geometry Providers MAY define custom shape profiles, edge arrangements, and notch combinations. Custom profiles MUST use the engine-owned renderer-independent shape/path model and conform to canonical dimensions, corner interpolation, circular endpoints, smoothing semantics, join continuity, proportional constraints, shape validity, and output contracts. Providers MUST NOT redefine canonical geometry laws or publish renderer-specific geometry contracts.
+Geometry Providers MAY define custom shape profiles and edge arrangements. Custom profiles MUST use the engine-owned renderer-independent shape/path model and conform to canonical coordinates, dimensions, corner interpolation, circular endpoints, smoothing semantics, join continuity, contour validity, proportional constraints, and output contracts. Providers MUST NOT redefine canonical geometry laws or publish renderer-specific geometry contracts.
+
+## D-058 — Frame is separate from Geometry; notch proposal withdrawn
+
+**Status:** Accepted clarification (2026-12-17); Frame design deferred
+
+The owner withdrew the earlier notch-feature direction. Notches are not part of the current Geometry path/edge model and MUST NOT be designed into this Geometry specification. Frame is a separate concept that will receive its own future design discussion. Its purpose, structure, provider/domain ownership, and relationship to Geometry remain intentionally undefined until that discussion. D-056 is superseded.
+
+## D-059 — Shape-local coordinate units
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+All canonical Geometry path coordinates, points, control points, radii, and dimensional path parameters MUST use shape-local N0metry Units (nu). They are not device pixels or arbitrary renderer-native units. Fractional nu values remain permitted under the shared dimensional precision rules.
+
+## D-060 — Canonical shape coordinate orientation
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+The canonical shape-local coordinate origin is at the top-left. The positive X axis points right, and the positive Y axis points downward. Every Geometry Provider and renderer adapter MUST use this orientation consistently. The exact local-bounds normalization and serialization fields remain open.
+
+## D-061 — SVG-like canonical path command coverage
+
+**Status:** Accepted direction (owner approval: 2026-12-17); exact schema/serialization open
+
+The engine-owned renderer-independent path model MUST support a broad SVG-like command set, including move-to, line-to, horizontal/vertical line-to, cubic and quadratic Bezier curves, smooth cubic and quadratic curves, elliptical arcs, and close-path. Both absolute and relative command forms MUST be supported. SVG path strings remain an interchange format; the canonical internal representation is a typed engine-owned model with equivalent command semantics.
+
+## D-062 — Closed contours, stroke-only open paths, and winding
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Filled shapes MUST use closed contours. Open paths MAY be used only for explicitly defined stroke-only semantic roles. Compound shapes MAY contain multiple contours and internal holes. Outer contours MUST wind clockwise and internal hole contours counter-clockwise in the canonical top-left-origin, positive-Y-down coordinate system. The exact fill-rule field and serialization remain schema details.
+
+## D-063 — Multiple contours and internal holes
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+The canonical shape/path model MUST support multiple contours within one shape, including internal holes/cutouts. Hole contours are part of the same compound shape result, not detached overlay shapes. Their winding follows D-062. Exact limits on contour count and nesting depth remain open.
+
+## D-064 — True inward normal offsets for inner paths
+
+**Status:** Accepted direction (owner approval: 2026-12-17); offset algorithm and scalar-radius reconciliation open
+
+Inner paths MUST be derived using true inward offsets of their source boundaries. The offset direction at each regular boundary point is perpendicular to the local tangent, along the inward normal, rather than an axis-aligned coordinate subtraction. The resulting path is derived from the offset geometry. Exact offset-curve construction, joins, treatment of concave or self-intersecting offsets, topology collapse, tolerance, and its relationship to the previously recorded scalar inner-radius clamp remain open. The true geometric offset governs construction of the actual inner path; no unapproved scalar formula may override it.
+
+## D-065 — Default stroke alignment
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Strokes/borders are centered on the shape boundary by default. An explicitly defined canonical semantic role MAY request inside or outside alignment. The exact role catalogue and renderer mapping remain open.
+
+## D-066 — Reject invalid Geometry output atomically
+
+**Status:** Accepted (owner approval: 2026-12-17)
+
+Invalid custom shape/path geometry MUST cause the candidate resolved generation to fail validation. The system MUST NOT skip the invalid shape and publish the remaining provider output, nor publish a partial generation. The last-known-good generation MUST remain active, following the atomic publication rule in D-042. Diagnostics SHOULD identify the invalid shape/contour and the violated contract without altering the published generation.

@@ -1,9 +1,9 @@
 ---
 title: Geometry
-description: The vector shape, edge, corner, cut, smoothing, and spacing laws of N0metry.
+description: The vector shape, edge, corner, smoothing, coordinate, and path laws of N0metry.
 ---
 
-**Status: Owner-approved Geometry direction (D-043/D-047–D-057, 2026-12-17).** Corner power is a canonical, linearly parameterized morph shared by every Geometry Provider. It runs from an exact 45-degree chamfer at 0 to an exact circular-arc endpoint at 1, with one radius/extent size input throughout. Zero radius/extent produces an exact sharp 90-degree corner. Smoothing is independent of power and radius, uses one system-wide default with semantic-role overrides, and targets G2 joins where feasible (G1 minimum). The renderer-independent shape/path model is engine-owned; SVG is an interchange format. Oversized geometry is proportionally constrained. Notches are standardized edge features, and custom provider profiles remain subject to canonical laws. Exact path schema, profile construction, smoothing range, and notch catalogue remain open. This draft is framework-independent and does not define Qt or QML implementation details.
+**Status: Owner-approved Geometry direction (D-043/D-047–D-066, 2026-12-17).** Corner power uses one canonical linear morph shared by every Geometry Provider, from an exact 45-degree chamfer to an exact circular-arc endpoint, with one radius/extent input throughout. Zero extent produces an exact sharp 90-degree corner. Smoothing is join-only, globally configured with semantic-role overrides, and targets G2 continuity where feasible (G1 minimum). Shapes use an engine-owned renderer-independent path model, expressed in shape-local N0metry Units (nu) with a top-left origin and SVG-like commands; SVG is an interchange format. Compound contours and holes are supported. Inner paths use true inward boundary offsets. Strokes are centered by default, and invalid geometry rejects the candidate generation. Custom provider profiles remain subject to canonical laws. The earlier notch proposal is superseded; a separate Frame concept is deferred for future discussion. Exact path schema, command serialization, offset construction, and validation tolerances remain open. This draft is framework-independent and does not define Qt or QML implementation details.
 
 ## 1. Purpose
 
@@ -11,29 +11,28 @@ The Geometry System defines the shape language shared by all N0metry-compatible 
 
 Geometry MUST be reusable and consistent. Components MUST consume geometry supplied through the Geometry Provider and shared component abstractions rather than drawing their own independent corner treatments.
 
-The system is vector-based. The canonical representation is a renderer-independent, engine-owned shape/path model: one closed, ordered outline made from typed edges, corners, and supported path segments. Geometry Providers submit data through this canonical contract; they MUST NOT publish renderer-specific path data or redefine its primitives. SVG MUST be supported as an import/export interchange format, but SVG path strings are not the canonical internal representation. The exact schema, coordinate system, and primitive catalogue remain open.
+The system is vector-based. The canonical representation is a renderer-independent, engine-owned shape/path model. Providers MUST submit shape data through this contract; they MUST NOT publish renderer-specific path data or redefine canonical primitives. SVG MUST be supported as an import/export interchange format, but SVG path strings are not the canonical internal representation. The exact schema and serialization remain open.
 
 ## 2. Shape construction model
 
-A shape is a closed, ordered sequence of edge features and corner transitions:
+A shape is an ordered collection of contours, each made from path commands and geometry features. Filled contours MUST be closed. A filled shape may contain multiple contours, including internal holes. Open paths are permitted only for explicitly designated stroke-only roles.
 
-$
-\text{Edge} \rightarrow \text{Corner} \rightarrow \text{Edge} \rightarrow \text{Corner} \rightarrow \cdots
-$
+Every contour uses shape-local coordinates measured in N0metry Units (nu). Its origin is at the top-left of the local coordinate space; X increases to the right and Y increases downward. All points, control points, radii, and other dimensional path values MUST use this coordinate model.
 
-A shape is not limited to a rectangle with a conventional radius. Straight edges, slanted edges, notches, chamfers, circular arcs, and custom conforming profiles all belong to one continuous outline. A notch is represented as a standardized feature in its edge sequence, not as a separate overlay or independently drawn component.
+The canonical path command set MUST support SVG-like common commands and semantics, including move-to, line-to, horizontal/vertical line-to, cubic and quadratic Bezier curves, smooth cubic and quadratic curves, elliptical arcs, and close-path. Both absolute and relative command forms MUST be supported. The canonical representation remains engine-owned and renderer-independent; this command set does not make SVG path strings the canonical serialized format.
 
 The Geometry Provider supplies the structural shape data and its configurable parameters. The engine owns the canonical output fields and types; the provider supplies values through the engine-defined Geometry contract.
 
 A shape definition may include:
 
-- Vector points or path segments.
-- Edge type, direction, and geometric parameters.
-- Corner treatment and transition parameters.
-- Outer corner radius/extent and inner spacing.
+- One or more ordered contours.
+- Typed path commands and their parameters.
+- Explicit closure state for every contour.
+- Outer and inner contour roles, with holes represented as internal contours.
+- Edge and corner semantics where a canonical profile uses them.
 - Shape bounds and coordinate information required for validation.
 
-The exact canonical vector schema, coordinate conventions, path primitive set, and SVG mapping are open implementation contracts.
+The exact canonical vector schema, coordinate conventions, command serialization, fill-rule field, and SVG mapping are open implementation contracts.
 
 ## 3. Canonical shape patterns
 
@@ -56,7 +55,7 @@ This pattern is intended for buttons, handles, toggles, and compact controls.
 
 A pair of opposing edges is slanted. The orientation may be left/right or top/bottom. This pattern is intended for tabs, banners, and selected surface or navigation shapes.
 
-A shape may use one or more standardized notch features along an edge. A notch MUST be part of the same ordered outline as its host edge; it MUST NOT be represented as a detached overlay or an independent component-specific drawing technique. The notch vocabulary, dimensions, placement rules, and supported combinations remain open.
+Notches are not defined as Geometry edge or path features in this specification. The earlier notch proposal has been withdrawn; the project owner has reserved Frame for a separate design concept to be discussed later. This Geometry law MUST NOT invent notch semantics or assume what Frame contains.
 
 These patterns are selectable geometry roles. They do not require separate component implementations.
 
@@ -66,15 +65,14 @@ Edges are described by type and direction.
 
 | Edge type | Meaning |
 |---|---|
-| Straight | A linear edge with no directional cut or notch. |
+| Straight | A linear edge with no directional cut. |
 | Slanted | An edge or edge pair with a defined slant direction. |
-| Notched | An edge containing a standardized indentation, step, or notch feature from the canonical notch model. |
 
 The canonical chamfer/slant angle is **45 degrees**. This angle is fixed and is not a user-configurable arbitrary angle in the current design direction.
 
 The engine-owned shape/path contract determines how an edge is represented. The Geometry Provider supplies the feature data through that representation, MUST preserve its declared direction, and MUST produce a valid shape outline.
 
-The exact notch catalogue, notch dimensions, placement constraints, and supported combinations remain to be specified.
+Frame is outside this Geometry contract and remains deferred for separate owner-led design.
 
 ## 5. Corner laws
 
@@ -172,7 +170,9 @@ The padding input \`P\` is the effective content inset after global UI scale and
 
 The Geometry Provider MUST consume already-resolved dimensional inputs. It MUST NOT independently multiply values by UI scale, density, text scale, or display scale.
 
-The exact geometric interpretation of padding offsets—normal to an edge, along a coordinate axis, or through a provider-defined offset operation—must be standardized in the detailed Geometry contract.
+Inner paths MUST be derived by a true inward offset of the local boundary. The offset direction at each regular boundary point is perpendicular to the local tangent (along the inward normal), not merely an axis-aligned X/Y subtraction. The offset operation MUST derive the resulting inner path from the boundary geometry and preserve the path model's curve/segment semantics where valid. The exact offset-curve construction, joins at corners, handling of concave boundaries, topology changes, and numerical tolerances remain open.
+
+**Compatibility note — earlier scalar inner-radius clamp:** D-043 records the previously approved scalar relationship \(R_i=\operatorname{clamp}(R_o-P,R_o/2,R_o)\). A true inward offset of a circular boundary can produce a different local radius, particularly when the inset is large. The new offset decision governs construction of the actual inner path; the exact applicability or supersession of the earlier scalar clamp for any separate semantic radius token remains unresolved and MUST NOT be silently guessed.
 
 ### 6.1 Zero radius/extent
 
@@ -224,7 +224,7 @@ The exact vector construction, geometry-token assignments, and how content-fit c
 
 ## 9. Provider and engine responsibilities
 
-The Geometry Provider is responsible for generating requested vector geometry, applying the canonical corner morph and smoothing semantics, and constructing valid edge/notch features. It may define custom shape profiles, but all profiles MUST use the canonical engine-owned shape/path model and obey shared interpolation, dimensions, continuity, validity, and output rules.
+The Geometry Provider is responsible for generating requested vector geometry, applying the canonical corner morph and smoothing semantics, and constructing valid edge and corner features. It MAY define custom shape profiles, but all profiles MUST use the canonical engine-owned shape/path model and obey shared coordinates, dimensions, contours, interpolation, continuity, validity, and output rules.
 
 The provider may perform internal calculations in Lua. Its compile entry point MUST submit values through the engine-defined Geometry API and output contract.
 
@@ -244,14 +244,19 @@ A conforming geometry result:
 
 - MUST use the engine-defined Geometry output contract.
 - MUST describe a valid, closed shape wherever a filled surface is required.
-- MUST preserve the declared edge order, notch placement, and corner pairing.
-- MUST use the engine-owned renderer-independent shape/path model; SVG is supported for interchange, not as a substitute for the canonical model.
+- MUST use shape-local nu coordinates with a top-left origin, positive X to the right, and positive Y downward.
+- MUST use the engine-owned renderer-independent shape/path model and its SVG-like command semantics; SVG is supported for interchange, not as a substitute for the canonical model.
+- MUST close all filled contours and MAY use open paths only for explicitly defined stroke-only roles.
+- MUST preserve contour winding: outer contours clockwise and internal hole contours counter-clockwise in the declared coordinate system.
+- MUST support multiple contours and internal holes.
 - MUST apply the same linear corner-power parameterization and circular rounded endpoint as every other Geometry Provider.
 - MUST use the resolved system-wide smoothing default and canonical semantic-role overrides.
 - MUST maintain G2 joins where feasible and at least G1 continuity otherwise, with no visible tangent kink.
 - MUST share radius/extent, power, and smoothing across corners in a selected pattern by default.
 - MUST automatically constrain oversized geometry proportionally before publication.
-- MUST treat notches as standardized features of the same continuous outline.
+- MUST derive inner paths using true inward offsets perpendicular to the local boundary; the earlier scalar clamp conflict remains explicitly open.
+- MUST center strokes on the shape boundary by default; canonical semantic roles MAY explicitly request inside or outside alignment.
+- MUST reject invalid shape geometry as a candidate-generation validation failure. No invalid shape or partial provider result may be published; the last-known-good generation remains active.
 - MAY define custom shape profiles only when they conform to every canonical geometry contract.
 - MUST use the fixed 45-degree angle for canonical chamfer/slant treatments.
 - MUST respect the corner radius/extent bounds defined in Section 6.
@@ -269,8 +274,9 @@ The following are deliberately not frozen by this draft:
 - Smoothing range, endpoint behavior, and detailed join construction.
 - Exact conditions and validation criteria for G2 versus G1 joins.
 - The canonical shape/path schema, coordinate conventions, supported path primitives, and SVG import/export mapping.
-- Notch catalogue, direction vocabulary, dimensions, placement, repetition, and allowed combinations.
 - The exact proportional constraint-factor calculation for oversized geometry.
+- Reconciliation of the earlier scalar inner-radius clamp with true inward path offsets.
+- Exact path fill-rule/compound-contour serialization.
 - Padding offset semantics for the inner corner radius/extent.
 - Exact geometry-token values and permitted geometry-specific scale relationships beyond the shared UI-scale and density contract.
 - The complete set of named shape roles and component defaults.
