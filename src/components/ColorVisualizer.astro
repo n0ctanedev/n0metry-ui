@@ -1,0 +1,751 @@
+---
+const noop = true;
+---
+<section class="color-lab" data-color-visualizer>
+  <div class="lab-heading">
+    <div>
+      <p class="eyebrow">N0METRY / COLOR ENGINE</p>
+      <h2>Live palette laboratory</h2>
+      <p class="lab-intro">Change the source inputs and watch the preview palette, semantic tokens, and file explorer update together.</p>
+    </div>
+    <div class="prototype-tag"><span></span> PREVIEW MODEL · NOT CANONICAL</div>
+  </div>
+
+  <div class="lab-workspace">
+    <aside class="control-panel" aria-label="Color generation controls">
+      <div class="panel-title"><span>01</span><h3>Generation</h3></div>
+
+      <div class="control-block">
+        <span class="control-label">Palette mode</span>
+        <div class="segmented" role="group" aria-label="Palette mode">
+          <button type="button" data-mode="noir" aria-pressed="true">N0ir</button>
+          <button type="button" data-mode="prism" aria-pressed="false">Prism</button>
+        </div>
+        <p class="control-hint" data-mode-description>One seed. Chroma-black surfaces with a full-strength accent.</p>
+      </div>
+
+      <div class="control-block">
+        <span class="control-label">Appearance</span>
+        <div class="segmented" role="group" aria-label="Appearance mode">
+          <button type="button" data-appearance="dark" aria-pressed="true">Dark</button>
+          <button type="button" data-appearance="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+
+      <div class="control-block seed-control">
+        <div class="control-label-row">
+          <label for="n0-seed-a">Seed A</label>
+          <output data-seed-a-output>#00E5FF</output>
+        </div>
+        <div class="seed-input">
+          <input id="n0-seed-a" type="color" value="#00e5ff" data-seed-a aria-label="Seed A color"/>
+          <div><strong>Primary chromatic anchor</strong><small>Normalized to 100% HSL saturation in this preview.</small></div>
+        </div>
+        <div class="normalized-seed"><span>Resolved seed</span><code data-seed-a-normalized>#00E5FF</code></div>
+      </div>
+
+      <div class="control-block seed-control" data-seed-b-row hidden>
+        <div class="control-label-row">
+          <label for="n0-seed-b">Seed B</label>
+          <output data-seed-b-output>#F25CFF</output>
+        </div>
+        <div class="seed-input">
+          <input id="n0-seed-b" type="color" value="#f25cff" data-seed-b aria-label="Seed B color"/>
+          <div><strong>Secondary chromatic anchor</strong><small>Used by Prism for its second hue family.</small></div>
+        </div>
+        <div class="normalized-seed"><span>Resolved seed</span><code data-seed-b-normalized>#F25CFF</code></div>
+      </div>
+
+      <div class="panel-title settings-title"><span>02</span><h3>Calculation controls</h3></div>
+      <div class="control-block">
+        <div class="control-label-row"><label for="n0-chroma">Chroma strength</label><output data-chroma-output>55%</output></div>
+        <input id="n0-chroma" type="range" min="0" max="100" step="1" value="55" data-chroma/>
+        <div class="range-ends"><span>Neutral</span><span>Chromatic</span></div>
+        <p class="control-hint">Controls seed-derived tint in near-black surfaces and Prism gradients. It does not desaturate the seed.</p>
+      </div>
+
+      <div class="control-block">
+        <div class="control-label-row"><label for="n0-contrast">Contrast target</label><output data-contrast-output>5.0:1</output></div>
+        <input id="n0-contrast" type="range" min="0" max="100" step="5" value="20" data-contrast/>
+        <div class="range-ends"><span>4.5:1</span><span>7:1</span></div>
+        <p class="control-hint">Preview target for foreground correction. The actual Color Provider range and correction curve are still open.</p>
+      </div>
+
+      <div class="control-actions">
+        <button type="button" class="quiet-button" data-reset>↺ Reset inputs</button>
+        <button type="button" class="primary-button" data-export>Export token JSON <span>↓</span></button>
+      </div>
+      <p class="control-footnote">The palette curves below are a deterministic prototype. They are not the final approved N0metry Color formulas.</p>
+    </aside>
+
+    <div class="preview-column">
+      <div class="preview-toolbar">
+        <div><span class="live-dot"></span><strong>LIVE RENDER</strong><span class="toolbar-divider"></span><span data-preview-mode>NOIR / DARK</span></div>
+        <span class="preview-resolution">UI SAMPLE / 01</span>
+      </div>
+
+      <div class="file-window" data-file-window>
+        <div class="window-topbar">
+          <div class="window-brand"><span class="brand-mark">N</span><strong>Files</strong><span class="window-subtitle">N0metry Desktop</span></div>
+          <div class="window-controls"><i></i><i></i><i></i></div>
+        </div>
+        <div class="file-body">
+          <nav class="file-sidebar" aria-label="File explorer navigation">
+            <div class="side-section-label">WORKSPACE</div>
+            <a class="side-link active" href="#preview-files"><span class="side-icon">⌂</span> Home</a>
+            <a class="side-link" href="#preview-files"><span class="side-icon">◷</span> Recent</a>
+            <a class="side-link" href="#preview-files"><span class="side-icon">★</span> Starred</a>
+            <div class="side-section-label side-gap">LOCATIONS</div>
+            <a class="side-link" href="#preview-files"><span class="folder-mini">▰</span> Desktop</a>
+            <a class="side-link" href="#preview-files"><span class="folder-mini">▰</span> Documents</a>
+            <a class="side-link" href="#preview-files"><span class="folder-mini">▰</span> Downloads</a>
+            <a class="side-link" href="#preview-files"><span class="folder-mini">▰</span> Pictures</a>
+            <div class="storage-card"><div class="storage-title"><span>Storage</span><strong>68%</strong></div><div class="storage-track"><i></i></div><small>204 GB of 300 GB used</small></div>
+          </nav>
+
+          <main class="file-main" id="preview-files">
+            <div class="file-toolbar">
+              <div class="breadcrumbs"><span>Home</span><b>/</b><strong>Projects</strong></div>
+              <div class="search-box"><span>⌕</span><span>Search in Projects</span><kbd>⌘ K</kbd></div>
+            </div>
+            <div class="file-content">
+              <div class="file-title-row"><div><p class="file-overline">DIRECTORY / HOME</p><h3>Projects <span>12</span></h3><p class="file-caption">Your workspace, neatly organized.</p></div><button class="new-folder" type="button"><span>＋</span> New folder</button></div>
+              <div class="section-row"><strong>Folders</strong><span>View all <b>→</b></span></div>
+              <div class="folder-grid">
+                <article class="folder-card"><div class="folder-art">▰</div><strong>Source</strong><small>24 files · 184 MB</small><span class="folder-more">···</span></article>
+                <article class="folder-card"><div class="folder-art">▰</div><strong>Assets</strong><small>86 files · 1.2 GB</small><span class="folder-more">···</span></article>
+                <article class="folder-card"><div class="folder-art">▰</div><strong>Builds</strong><small>12 files · 640 MB</small><span class="folder-more">···</span></article>
+                <article class="folder-card"><div class="folder-art">▰</div><strong>Notes</strong><small>8 files · 2.4 MB</small><span class="folder-more">···</span></article>
+              </div>
+              <div class="section-row recent-heading"><strong>Recent files</strong><span>Sort by <b>⌄</b></span></div>
+              <div class="file-list">
+                <div class="file-row file-header"><span>Name</span><span>Modified</span><span>Size</span><span>Type</span></div>
+                <div class="file-row selected-file"><span class="file-name"><i class="file-kind code-kind">{ }</i><strong>surface-spec.mdx</strong><em>•••</em></span><span>Just now</span><span>18.4 KB</span><span class="type-pill">Markdown</span></div>
+                <div class="file-row"><span class="file-name"><i class="file-kind json-kind">⌘</i><strong>palette.tokens.json</strong></span><span>12 min ago</span><span>4.8 KB</span><span class="type-pill">JSON</span></div>
+                <div class="file-row"><span class="file-name"><i class="file-kind image-kind">▧</i><strong>render-preview.svg</strong></span><span>Yesterday</span><span>92 KB</span><span class="type-pill">SVG image</span></div>
+                <div class="file-row"><span class="file-name"><i class="file-kind text-kind">≡</i><strong>release-notes.md</strong></span><span>Yesterday</span><span>6.1 KB</span><span class="type-pill">Markdown</span></div>
+              </div>
+              <div class="preview-status"><span><i></i> All files synced</span><span>4 items selected from recent activity</span></div>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <div class="preview-legend"><span><i class="legend-accent"></i> Accent</span><span><i class="legend-surface"></i> Surface hierarchy</span><span><i class="legend-border"></i> Borders</span><span><i class="legend-selection"></i> Selection</span></div>
+      <div class="gradient-preview" data-gradient-preview hidden>
+        <div class="gradient-swatch" data-gradient-swatch></div>
+        <div><strong>Prism field</strong><small>Seed A tint → chroma-black → Seed B tint</small></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="token-output">
+    <div class="token-heading">
+      <div><p class="eyebrow">03 / RESOLVED OUTPUT</p><h3>Semantic token inspector</h3><p>These values are calculated live from the current inputs. Select a token to inspect its derivation.</p></div>
+      <div class="token-count"><strong data-token-count>0</strong><span>preview tokens</span></div>
+    </div>
+    <div class="token-tools"><label class="token-search"><span>⌕</span><input type="search" placeholder="Filter by token name or value…" data-token-search aria-label="Filter tokens"/></label><span class="token-note">Values shown in sRGB hex · OKLCH preview metadata</span></div>
+    <div class="token-layout">
+      <div class="token-list-wrap">
+        <div class="token-list" data-token-list aria-live="polite"></div>
+      </div>
+      <aside class="token-inspector">
+        <p class="eyebrow">SELECTED TOKEN</p>
+        <code class="inspector-id" data-inspector-id>n0.color.background.canvas</code>
+        <div class="inspector-color"><span data-inspector-swatch></span><strong data-inspector-value>#10131D</strong></div>
+        <div class="inspector-meta"><span>OKLCH</span><code data-inspector-oklch>—</code></div>
+        <div class="inspector-meta"><span>Contrast pair</span><strong data-inspector-contrast>—</strong></div>
+        <div class="inspector-divider"></div>
+        <p class="inspector-label">Derivation trace</p>
+        <p class="inspector-formula" data-inspector-formula>Palette generation → semantic role → resolved value.</p>
+        <button type="button" class="copy-token" data-inspector-copy>Copy token value</button>
+      </aside>
+    </div>
+  </section>
+
+  <p class="lab-disclaimer"><strong>Important:</strong> This laboratory is an interactive engineering preview, not the canonical Color Provider. The Color specification still leaves the internal perceptual space/version, N0ir chroma-black curve, Prism stop curve, seed normalization, contrast correction, gamut mapping, semantic role catalogue, and numeric tolerances open. Exported JSON is marked as prototype output.</p>
+</section>
+
+<script>
+const labs = document.querySelectorAll('[data-color-visualizer]');
+
+labs.forEach((root) => {
+  if (root.dataset.initialized === 'true') return;
+  root.dataset.initialized = 'true';
+
+  const find = (selector) => root.querySelector(selector);
+  const findAll = (selector) => Array.from(root.querySelectorAll(selector));
+  const defaults = { mode: 'noir', appearance: 'dark', seedA: '#00e5ff', seedB: '#f25cff', chroma: 55, contrast: 20 };
+  const state = { ...defaults };
+  let resolved = null;
+  let selectedToken = 'n0.color.background.canvas';
+
+  function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+  function hexToRgb(hex) {
+    const clean = String(hex).replace('#', '');
+    return [0, 2, 4].map((offset) => parseInt(clean.slice(offset, offset + 2), 16) / 255);
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map((channel) => Math.round(clamp(channel, 0, 1) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+  function rgbToHsl(rgb) {
+    const r = rgb[0], g = rgb[1], b = rgb[2];
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const delta = max - min;
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+    if (delta !== 0) {
+      s = delta / (1 - Math.abs(2 * l - 1));
+      if (max === r) h = ((g - b) / delta) % 6;
+      else if (max === g) h = (b - r) / delta + 2;
+      else h = (r - g) / delta + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return [h, s, l];
+  }
+  function hslToRgb(h, s, l) {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    let rgb;
+    if (h < 60) rgb = [c, x, 0];
+    else if (h < 120) rgb = [x, c, 0];
+    else if (h < 180) rgb = [0, c, x];
+    else if (h < 240) rgb = [0, x, c];
+    else if (h < 300) rgb = [x, 0, c];
+    else rgb = [c, 0, x];
+    return rgb.map((v) => v + m);
+  }
+  function normalizeSeed(hex) {
+    const hsl = rgbToHsl(hexToRgb(hex));
+    // Prototype rule: use the picked hue, force HSL saturation to 100%,
+    // and keep the seed in a vivid mid-lightness band.
+    const lightness = clamp(hsl[2], 0.42, 0.58);
+    return rgbToHex(hslToRgb(hsl[0], 1, lightness));
+  }
+  function srgbToLinear(value) {
+    return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  }
+  function linearToSrgb(value) {
+    const v = clamp(value, 0, 1);
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  }
+  function rgbToOklab(hex) {
+    const rgb = hexToRgb(hex).map(srgbToLinear);
+    const l = Math.cbrt(0.4122214708 * rgb[0] + 0.5363325363 * rgb[1] + 0.0514459929 * rgb[2]);
+    const m = Math.cbrt(0.2119034982 * rgb[0] + 0.6806995451 * rgb[1] + 0.1073969566 * rgb[2]);
+    const s = Math.cbrt(0.0883024619 * rgb[0] + 0.2817188376 * rgb[1] + 0.6299787005 * rgb[2]);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+    ];
+  }
+  function oklabToLinear(lab) {
+    const l = lab[0] + 0.3963377774 * lab[1] + 0.2158037573 * lab[2];
+    const m = lab[0] - 0.1055613458 * lab[1] - 0.0638541728 * lab[2];
+    const s = lab[0] - 0.0894841775 * lab[1] - 1.291485548 * lab[2];
+    const l3 = l * l * l, m3 = m * m * m, s3 = s * s * s;
+    return [
+      4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
+      -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
+      -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3
+    ];
+  }
+  function rgbToOklch(hex) {
+    const lab = rgbToOklab(hex);
+    let hue = Math.atan2(lab[2], lab[1]) * 180 / Math.PI;
+    if (hue < 0) hue += 360;
+    return [lab[0], Math.hypot(lab[1], lab[2]), hue];
+  }
+  function oklchToHex(lightness, chroma, hue) {
+    const radians = hue * Math.PI / 180;
+    const make = (c) => oklabToLinear([lightness, c * Math.cos(radians), c * Math.sin(radians)]);
+    let linear = make(chroma);
+    const inGamut = (rgb) => rgb.every((value) => value >= -0.000001 && value <= 1.000001);
+    if (!inGamut(linear)) {
+      let low = 0, high = chroma, best = make(0);
+      for (let i = 0; i < 22; i++) {
+        const mid = (low + high) / 2;
+        const candidate = make(mid);
+        if (inGamut(candidate)) { low = mid; best = candidate; }
+        else high = mid;
+      }
+      linear = best;
+    }
+    return rgbToHex(linear.map(linearToSrgb));
+  }
+  function relativeLuminance(hex) {
+    const rgb = hexToRgb(hex).map(srgbToLinear);
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  }
+  function contrastRatio(a, b) {
+    const values = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  }
+  function ensureContrast(hex, background, target) {
+    if (contrastRatio(hex, background) >= target) return hex;
+    const lch = rgbToOklch(hex);
+    const dark = oklchToHex(0, lch[1], lch[2]);
+    const light = oklchToHex(1, lch[1], lch[2]);
+    const endpoint = contrastRatio(dark, background) >= contrastRatio(light, background) ? 0 : 1;
+    let failed = lch[0], passed = endpoint;
+    for (let i = 0; i < 24; i++) {
+      const middle = (failed + passed) / 2;
+      const candidate = oklchToHex(middle, lch[1], lch[2]);
+      if (contrastRatio(candidate, background) >= target) passed = middle;
+      else failed = middle;
+    }
+    return oklchToHex(passed, lch[1], lch[2]);
+  }
+  function bestText(hex) {
+    const dark = '#090B13', light = '#FFFFFF';
+    return contrastRatio(dark, hex) >= contrastRatio(light, hex) ? dark : light;
+  }
+  function mixHue(a, b) {
+    const ax = Math.cos(a * Math.PI / 180), ay = Math.sin(a * Math.PI / 180);
+    const bx = Math.cos(b * Math.PI / 180), by = Math.sin(b * Math.PI / 180);
+    let hue = Math.atan2(ay + by, ax + bx) * 180 / Math.PI;
+    return (hue + 360) % 360;
+  }
+  function formatOklch(hex) {
+    const lch = rgbToOklch(hex);
+    return lch[0].toFixed(3) + ' / ' + lch[1].toFixed(3) + ' / ' + Math.round(lch[2]) + '°';
+  }
+  function derive() {
+    const seedA = normalizeSeed(state.seedA);
+    const seedB = normalizeSeed(state.seedB);
+    const lchA = rgbToOklch(seedA), lchB = rgbToOklch(seedB);
+    const dark = state.appearance === 'dark';
+    const tint = lchA[1] * (state.chroma / 100) * 0.18;
+    const neutralC = clamp(tint, 0, 0.045);
+    const hueA = lchA[2], hueB = lchB[2];
+    const neutralHue = state.mode === 'prism' ? mixHue(hueA, hueB) : hueA;
+    const L = dark
+      ? { canvas: 0.105, base: 0.145, raised: 0.19, overlay: 0.225, sunken: 0.085 }
+      : { canvas: 0.975, base: 0.945, raised: 0.99, overlay: 0.965, sunken: 0.91 };
+    const surface = (key, factor) => oklchToHex(L[key], neutralC * factor, neutralHue);
+    const background = surface('canvas', 0.25);
+    const base = surface('base', 0.55);
+    const raised = surface('raised', 0.42);
+    const overlay = surface('overlay', 0.35);
+    const sunken = surface('sunken', 0.3);
+    const contrastTarget = 4.5 + (state.contrast / 100) * 2.5;
+    const textPrimary = ensureContrast(oklchToHex(dark ? 0.94 : 0.16, 0.012, neutralHue), background, contrastTarget);
+    const textSecondary = ensureContrast(oklchToHex(dark ? 0.76 : 0.34, 0.012, neutralHue), base, contrastTarget);
+    const textMuted = ensureContrast(oklchToHex(dark ? 0.64 : 0.43, 0.012, neutralHue), base, contrastTarget);
+    const borderSubtle = oklchToHex(dark ? 0.28 : 0.82, neutralC * 0.3, neutralHue);
+    const borderStrong = ensureContrast(oklchToHex(dark ? 0.43 : 0.65, neutralC * 0.2, neutralHue), base, 3);
+    const action = seedA;
+    const actionLch = rgbToOklch(action);
+    const actionHover = oklchToHex(clamp(actionLch[0] + (dark ? 0.045 : -0.045), 0.28, 0.86), actionLch[1], actionLch[2]);
+    const actionPressed = oklchToHex(clamp(actionLch[0] + (dark ? -0.06 : 0.06), 0.25, 0.9), actionLch[1], actionLch[2]);
+    const actionForeground = bestText(action);
+    const focus = ensureContrast(action, background, 3);
+    const selection = oklchToHex(dark ? 0.31 : 0.88, Math.max(0.025, neutralC * 2.1), hueA);
+    const selectionForeground = ensureContrast(textPrimary, selection, 4.5);
+    const statuses = {
+      success: oklchToHex(dark ? 0.76 : 0.57, 0.15, 148),
+      warning: oklchToHex(dark ? 0.83 : 0.66, 0.15, 82),
+      danger: oklchToHex(dark ? 0.72 : 0.58, 0.17, 25),
+      info: oklchToHex(dark ? 0.75 : 0.58, 0.14, 245)
+    };
+    const tokens = [];
+    const add = (id, group, value, against, minimum, formula) => {
+      tokens.push({ id, group, value, oklch: formatOklch(value), against: against || '', ratio: against ? contrastRatio(value, against) : null, minimum: minimum || null, formula });
+    };
+    add('n0.color.seed.primary', 'Source', seedA, '', null, 'Picked hue → HSL saturation normalized to 100% and lightness clamped to the vivid preview band. This is a prototype seed rule.');
+    if (state.mode === 'prism') add('n0.color.seed.secondary', 'Source', seedB, '', null, 'Seed B is normalized by the same prototype rule and supplies Prism’s second chromatic anchor.');
+    add('n0.color.background.canvas', 'Background', background, '', null, 'OKLCH surface tone: canvas lightness + a restrained fraction of Seed A chroma × chroma strength.');
+    add('n0.color.surface.base', 'Surface', base, '', null, 'OKLCH base surface tone; neutral chroma = Seed A chroma × strength × 0.18 × role factor.');
+    add('n0.color.surface.raised', 'Surface', raised, '', null, 'Raised surface uses a higher appearance-specific lightness and reduced chromatic tint.');
+    add('n0.color.surface.overlay', 'Surface', overlay, '', null, 'Overlay surface uses its own tone step; it is not derived by adding alpha to the base.');
+    add('n0.color.surface.sunken', 'Surface', sunken, '', null, 'Sunken surface uses a lower lightness step and a smaller chromatic contribution.');
+    add('n0.color.text.primary', 'Text', textPrimary, background, contrastTarget, 'Contrast correction adjusts OKLCH lightness against the canvas until the selected preview target is reached.');
+    add('n0.color.text.secondary', 'Text', textSecondary, base, contrastTarget, 'Contrast correction adjusts the secondary text candidate against the base surface.');
+    add('n0.color.text.muted', 'Text', textMuted, base, contrastTarget, 'Muted text is still contrast-corrected to the selected preview target; disabled-state policy is not modeled here.');
+    add('n0.color.icon.primary', 'Icon', textSecondary, base, 3, 'Shares the corrected secondary foreground in this prototype role map.');
+    add('n0.color.icon.subtle', 'Icon', textMuted, base, 3, 'Shares the corrected muted foreground in this prototype role map.');
+    add('n0.color.border.subtle', 'Border', borderSubtle, base, null, 'Subtle boundary uses a low-chroma OKLCH tone step. Decorative borders are not assigned a contrast claim.');
+    add('n0.color.border.strong', 'Border', borderStrong, base, 3, 'Strong boundary is adjusted to a 3:1 preview target against the base surface.');
+    add('n0.color.action.primary', 'Action', action, '', null, 'The full-strength normalized Seed A remains the primary action anchor.');
+    add('n0.color.action.primary.foreground', 'Action', actionForeground, action, 4.5, 'Choose the darker or lighter neutral foreground with the higher WCAG contrast ratio.');
+    add('n0.color.action.primary.hover', 'Action', actionHover, '', null, 'Derived from the primary action in OKLCH by shifting lightness toward the appearance-specific hover direction.');
+    add('n0.color.action.primary.pressed', 'Action', actionPressed, '', null, 'Derived from the primary action in OKLCH by shifting lightness in the pressed direction.');
+    add('n0.color.focus.ring', 'Focus', focus, background, 3, 'The Seed A hue is retained while OKLCH lightness is adjusted for a 3:1 preview target.');
+    add('n0.color.selection.background', 'Selection', selection, '', null, 'A low-area tint is derived from Seed A hue and the chroma-strength control.');
+    add('n0.color.selection.foreground', 'Selection', selectionForeground, selection, 4.5, 'Selection foreground is corrected against the resolved selection background.');
+    Object.keys(statuses).forEach((name) => add('n0.color.status.' + name, 'Status', statuses[name], '', null, 'A fixed semantic status hue with appearance-specific OKLCH tone; this prototype does not derive status hue from the accent seed.'));
+    if (state.mode === 'prism') {
+      const midHue = mixHue(hueA, hueB);
+      const gradientStart = oklchToHex(dark ? 0.48 : 0.76, clamp(lchA[1] * state.chroma / 100 * 0.52, 0.015, 0.1), hueA);
+      const gradientMid = oklchToHex(dark ? 0.26 : 0.89, clamp(neutralC * 0.45, 0.004, 0.025), midHue);
+      const gradientEnd = oklchToHex(dark ? 0.48 : 0.76, clamp(lchB[1] * state.chroma / 100 * 0.52, 0.015, 0.1), hueB);
+      add('n0.color.gradient.prism.start', 'Gradient', gradientStart, '', null, 'Prism start: Seed A hue and chroma scaled by the preview chroma-strength control.');
+      add('n0.color.gradient.prism.middle', 'Gradient', gradientMid, '', null, 'Prism midpoint: a chroma-black bridge at the circular mean hue of Seed A and Seed B.');
+      add('n0.color.gradient.prism.end', 'Gradient', gradientEnd, '', null, 'Prism end: Seed B hue and chroma scaled by the preview chroma-strength control.');
+    }
+    return {
+      seedA, seedB, background, base, raised, overlay, sunken, textPrimary, textSecondary, textMuted,
+      borderSubtle, borderStrong, action, actionForeground, actionHover, actionPressed, focus, selection,
+      selectionForeground, statuses, tokens, contrastTarget,
+      gradient: state.mode === 'prism' ? 'linear-gradient(120deg, ' +
+        tokens.find((token) => token.id === 'n0.color.gradient.prism.start').value + ' 0%, ' +
+        tokens.find((token) => token.id === 'n0.color.gradient.prism.middle').value + ' 52%, ' +
+        tokens.find((token) => token.id === 'n0.color.gradient.prism.end').value + ' 100%)' : ''
+    };
+  }
+
+  function renderTokens() {
+    const query = (find('[data-token-search]').value || '').trim().toLowerCase();
+    const visible = resolved.tokens.filter((token) => (token.id + ' ' + token.group + ' ' + token.value).toLowerCase().includes(query));
+    find('[data-token-count]').textContent = String(visible.length);
+    const host = find('[data-token-list]');
+    if (!visible.length) {
+      host.innerHTML = '<div class="empty-tokens">No token matches this filter.</div>';
+      return;
+    }
+    let activeGroup = '';
+    host.innerHTML = visible.map((token) => {
+      let groupHeading = '';
+      if (token.group !== activeGroup) {
+        activeGroup = token.group;
+        groupHeading = '<div class="token-group-heading">' + activeGroup + '</div>';
+      }
+      const ratio = token.ratio === null ? '<span class="ratio-muted">—</span>' :
+        '<span class="ratio-value ' + (token.ratio >= token.minimum ? 'ratio-pass' : 'ratio-fail') + '">' +
+        token.ratio.toFixed(2) + ':1</span>';
+      return groupHeading +
+        '<article class="token-row ' + (token.id === selectedToken ? 'is-selected' : '') + '">' +
+          '<button type="button" class="token-select" data-token-select="' + token.id + '">' +
+            '<span class="token-swatch" style="--token-color:' + token.value + '"></span>' +
+            '<span class="token-details"><code>' + token.id + '</code><small>' + token.oklch + '</small></span>' +
+          '</button>' +
+          '<span class="token-end"><strong>' + token.value + '</strong>' + ratio +
+            '<button type="button" class="token-copy" data-copy-token="' + token.id + '" aria-label="Copy ' + token.id + '">⧉</button>' +
+          '</span>' +
+        '</article>';
+    }).join('');
+    if (!visible.some((token) => token.id === selectedToken)) selectedToken = visible[0].id;
+    renderInspector();
+  }
+
+  function renderInspector() {
+    const token = resolved.tokens.find((item) => item.id === selectedToken) || resolved.tokens[0];
+    if (!token) return;
+    find('[data-inspector-id]').textContent = token.id;
+    find('[data-inspector-value]').textContent = token.value;
+    find('[data-inspector-swatch]').style.background = token.value;
+    find('[data-inspector-oklch]').textContent = token.oklch;
+    find('[data-inspector-contrast]').textContent = token.ratio === null ? 'Not paired' :
+      token.ratio.toFixed(2) + ':1' + (token.minimum ? (token.ratio >= token.minimum ? ' · PASS' : ' · CHECK') : '');
+    find('[data-inspector-formula]').textContent = token.formula;
+  }
+
+  function updatePreview() {
+    const preview = find('[data-file-window]');
+    const css = {
+      '--pv-bg': resolved.background,
+      '--pv-base': resolved.base,
+      '--pv-raised': resolved.raised,
+      '--pv-overlay': resolved.overlay,
+      '--pv-sunken': resolved.sunken,
+      '--pv-text': resolved.textPrimary,
+      '--pv-text-2': resolved.textSecondary,
+      '--pv-text-muted': resolved.textMuted,
+      '--pv-border': resolved.borderSubtle,
+      '--pv-border-strong': resolved.borderStrong,
+      '--pv-accent': resolved.action,
+      '--pv-accent-fg': resolved.actionForeground,
+      '--pv-accent-hover': resolved.actionHover,
+      '--pv-selection': resolved.selection,
+      '--pv-selection-fg': resolved.selectionForeground,
+      '--pv-focus': resolved.focus,
+      '--pv-gradient': resolved.gradient || resolved.action
+    };
+    Object.keys(css).forEach((key) => preview.style.setProperty(key, css[key]));
+    find('[data-preview-mode]').textContent = state.mode.toUpperCase() + ' / ' + state.appearance.toUpperCase();
+    find('[data-gradient-preview]').hidden = state.mode !== 'prism';
+    if (state.mode === 'prism') find('[data-gradient-swatch]').style.background = resolved.gradient;
+  }
+
+  function render() {
+    resolved = derive();
+    find('[data-seed-a-output]').textContent = state.seedA.toUpperCase();
+    find('[data-seed-b-output]').textContent = state.seedB.toUpperCase();
+    find('[data-seed-a-normalized]').textContent = resolved.seedA;
+    find('[data-seed-b-normalized]').textContent = resolved.seedB;
+    find('[data-chroma-output]').textContent = state.chroma + '%';
+    find('[data-contrast-output]').textContent = resolved.contrastTarget.toFixed(1) + ':1';
+    find('[data-mode-description]').textContent = state.mode === 'noir'
+      ? 'One seed. Chroma-black surfaces with a full-strength accent.'
+      : 'Two seeds. Coordinated accents and a derived chromatic gradient.';
+    find('[data-seed-b-row]').hidden = state.mode !== 'prism';
+    findAll('[data-mode]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode)));
+    findAll('[data-appearance]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.appearance === state.appearance)));
+    find('[data-seed-a]').value = state.seedA;
+    find('[data-seed-b]').value = state.seedB;
+    find('[data-chroma]').value = state.chroma;
+    find('[data-contrast]').value = state.contrast;
+    updatePreview();
+    renderTokens();
+  }
+
+  root.addEventListener('click', async (event) => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    if (target.dataset.mode) {
+      state.mode = target.dataset.mode;
+      render();
+    } else if (target.dataset.appearance) {
+      state.appearance = target.dataset.appearance;
+      render();
+    } else if (target.hasAttribute('data-reset')) {
+      Object.assign(state, defaults);
+      selectedToken = 'n0.color.background.canvas';
+      render();
+    } else if (target.hasAttribute('data-export')) {
+      const output = {
+        format: 'n0metry-color-preview-prototype',
+        version: 1,
+        canonical: false,
+        notice: 'Prototype output only. Do not use as an official N0metry provider contract or production palette.',
+        inputs: { ...state },
+        normalizedSeeds: { primary: resolved.seedA, secondary: state.mode === 'prism' ? resolved.seedB : null },
+        previewMath: {
+          seedNormalization: 'HSL saturation = 100%; lightness clamped to 0.42–0.58',
+          perceptualSpace: 'OKLab / OKLCH prototype implementation',
+          neutralChroma: 'Seed A OKLCH chroma × chromaStrength × 0.18 × roleFactor',
+          contrastTarget: resolved.contrastTarget,
+          contrastCorrection: 'Binary search over OKLCH lightness while preserving hue and chroma, followed by sRGB gamut reduction',
+          composition: 'WCAG relative luminance contrast evaluation; no renderer material composition'
+        },
+        tokens: Object.fromEntries(resolved.tokens.map((token) => [token.id, {
+          value: token.value,
+          oklch: token.oklch,
+          contrastRatio: token.ratio === null ? null : Number(token.ratio.toFixed(3)),
+          contrastTarget: token.minimum,
+          formula: token.formula
+        }]))
+      };
+      const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'n0metry-color-preview-prototype.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    } else if (target.dataset.tokenSelect) {
+      selectedToken = target.dataset.tokenSelect;
+      renderTokens();
+    } else if (target.dataset.copyToken) {
+      const token = resolved.tokens.find((item) => item.id === target.dataset.copyToken);
+      if (token) await copyText(token.value, target);
+    } else if (target.hasAttribute('data-inspector-copy')) {
+      const token = resolved.tokens.find((item) => item.id === selectedToken);
+      if (token) await copyText(token.value, target);
+    }
+  });
+
+  async function copyText(value, button) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(value);
+      else {
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        root.appendChild(field);
+        field.select();
+        document.execCommand('copy');
+        field.remove();
+      }
+      const original = button.textContent;
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = original; }, 900);
+    } catch (error) {
+      button.textContent = value;
+    }
+  }
+
+  find('[data-seed-a]').addEventListener('input', (event) => { state.seedA = event.target.value; render(); });
+  find('[data-seed-b]').addEventListener('input', (event) => { state.seedB = event.target.value; render(); });
+  find('[data-chroma]').addEventListener('input', (event) => { state.chroma = Number(event.target.value); render(); });
+  find('[data-contrast]').addEventListener('input', (event) => { state.contrast = Number(event.target.value); render(); });
+  find('[data-token-search]').addEventListener('input', renderTokens);
+
+  render();
+});
+</script>
+
+<style>
+.color-lab{--lab-panel:var(--sl-color-bg-sidebar);--lab-line:var(--sl-color-hairline);--lab-muted:var(--sl-color-gray-3);margin:2rem 0;color:var(--sl-color-text)}
+.lab-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin:0 0 1.15rem}
+.lab-heading h2{margin:0 0 .35rem;font-size:1.45rem;letter-spacing:-.035em}
+.eyebrow{margin:0 0 .45rem;color:var(--sl-color-gray-3);font:700 .68rem/1.3 var(--sl-font-mono);letter-spacing:.11em}
+.lab-intro{max-width:38rem;margin:0;color:var(--sl-color-gray-3);font-size:.88rem}
+.prototype-tag{flex:0 0 auto;display:flex;align-items:center;gap:.45rem;padding:.38rem .58rem;border:1px solid color-mix(in srgb,#e5a43a 44%,var(--lab-line));border-radius:4px;color:color-mix(in srgb,#e5a43a 78%,var(--sl-color-text));font:700 .61rem/1.2 var(--sl-font-mono);letter-spacing:.04em}
+.prototype-tag span{width:.42rem;height:.42rem;border-radius:50%;background:#e5a43a;box-shadow:0 0 8px #e5a43a80}
+.lab-workspace{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1.55fr);gap:1rem;align-items:start}
+.control-panel{padding:1rem;background:var(--lab-panel);border:1px solid var(--lab-line);border-radius:9px}
+.panel-title{display:flex;align-items:center;gap:.6rem;margin:0 0 .9rem}
+.panel-title>span{color:var(--sl-color-gray-3);font:700 .67rem var(--sl-font-mono)}
+.panel-title h3{margin:0;font-size:.96rem}
+.control-block{padding:.8rem 0;border-top:1px solid var(--lab-line)}
+.control-label,.control-label-row label{display:block;color:var(--sl-color-text);font-size:.78rem;font-weight:650}
+.control-label-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.control-label-row output{color:var(--sl-color-gray-3);font:.72rem var(--sl-font-mono);font-variant-numeric:tabular-nums}
+.segmented{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:.48rem;padding:3px;background:var(--sl-color-bg);border:1px solid var(--lab-line);border-radius:6px}
+.segmented button{border:0;border-radius:4px;background:transparent;color:var(--sl-color-gray-3);padding:.48rem .5rem;font:650 .76rem var(--sl-font-sans);cursor:pointer}
+.segmented button[aria-pressed=true]{background:var(--sl-color-accent);color:var(--sl-color-text-invert);box-shadow:0 1px 3px #0002}
+.control-hint{margin:.48rem 0 0;color:var(--sl-color-gray-3);font-size:.7rem;line-height:1.45}
+.seed-control .control-label-row{margin-bottom:.55rem}
+.seed-input{display:flex;align-items:center;gap:.65rem}
+.seed-input input[type=color]{width:2.4rem;height:2.4rem;padding:3px;border:1px solid var(--lab-line);border-radius:6px;background:var(--sl-color-bg);cursor:pointer}
+.seed-input strong,.seed-input small{display:block}
+.seed-input strong{font-size:.72rem}
+.seed-input small{margin-top:.14rem;color:var(--sl-color-gray-3);font-size:.65rem;line-height:1.3}
+.normalized-seed{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.6rem;color:var(--sl-color-gray-3);font-size:.66rem}
+.normalized-seed code{color:var(--sl-color-text);font-size:.68rem}
+.settings-title{margin-top:.25rem}
+.control-block input[type=range]{display:block;width:100%;margin:.65rem 0 .25rem;accent-color:var(--sl-color-accent);cursor:pointer}
+.range-ends{display:flex;justify-content:space-between;color:var(--sl-color-gray-3);font-size:.61rem}
+.control-actions{display:grid;grid-template-columns:1fr;gap:.45rem;margin-top:.6rem}
+.quiet-button,.primary-button,.copy-token{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.25rem;border-radius:5px;padding:.45rem .7rem;font:650 .72rem var(--sl-font-sans);cursor:pointer}
+.quiet-button{border:1px solid var(--lab-line);background:transparent;color:var(--sl-color-text)}
+.primary-button{border:1px solid var(--sl-color-accent);background:var(--sl-color-accent);color:var(--sl-color-text-invert)}
+.primary-button span{font-size:1rem}
+.control-footnote{margin:.7rem 0 0;color:var(--sl-color-gray-3);font-size:.63rem;line-height:1.45}
+.preview-column{min-width:0}
+.preview-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .7rem;background:var(--sl-color-bg-sidebar);border:1px solid var(--lab-line);border-bottom:0;border-radius:8px 8px 0 0;font:700 .61rem var(--sl-font-mono);letter-spacing:.04em}
+.preview-toolbar>div{display:flex;align-items:center;gap:.48rem}
+.live-dot{width:.42rem;height:.42rem;border-radius:50%;background:#47d69a;box-shadow:0 0 8px #47d69a99}
+.toolbar-divider{height:.7rem;border-left:1px solid var(--lab-line)}
+.preview-resolution{color:var(--sl-color-gray-3);font-weight:500}
+.file-window{overflow:hidden;border:1px solid var(--lab-line);border-radius:0 0 8px 8px;background:var(--pv-bg);color:var(--pv-text);font-family:var(--sl-font-sans);box-shadow:0 9px 24px #0002}
+.window-topbar{display:flex;align-items:center;justify-content:space-between;min-height:2.65rem;padding:0 .75rem;background:var(--pv-base);border-bottom:1px solid var(--pv-border);font-size:.72rem}
+.window-brand{display:flex;align-items:center;gap:.5rem}
+.brand-mark{display:grid;place-items:center;width:1.2rem;height:1.2rem;background:var(--pv-accent);color:var(--pv-accent-fg);font:900 .7rem var(--sl-font-mono);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.window-subtitle{margin-left:.25rem;color:var(--pv-text-muted);font-size:.62rem}
+.window-controls{display:flex;gap:.3rem}
+.window-controls i{width:.42rem;height:.42rem;border:1px solid var(--pv-text-muted);border-radius:50%;opacity:.7}
+.file-body{display:grid;grid-template-columns:116px minmax(0,1fr);min-height:420px}
+.file-sidebar{display:flex;flex-direction:column;gap:.15rem;padding:.8rem .55rem;background:var(--pv-sunken);border-right:1px solid var(--pv-border)}
+.side-section-label{padding:.25rem .35rem;color:var(--pv-text-muted);font:700 .52rem var(--sl-font-mono);letter-spacing:.08em}
+.side-gap{margin-top:.8rem}
+.side-link{display:flex;align-items:center;gap:.45rem;padding:.42rem .38rem;border-radius:4px;color:var(--pv-text-2);font-size:.63rem;text-decoration:none}
+.side-link.active{background:var(--pv-selection);color:var(--pv-selection-fg);font-weight:700}
+.side-icon{width:.85rem;text-align:center;color:var(--pv-accent);font-size:.82rem}
+.folder-mini{color:var(--pv-text-muted);font-size:.68rem}
+.storage-card{margin-top:auto;padding:.5rem .35rem;background:var(--pv-base);border:1px solid var(--pv-border);border-radius:5px}
+.storage-title{display:flex;justify-content:space-between;color:var(--pv-text-2);font-size:.56rem}
+.storage-title strong{color:var(--pv-text)}
+.storage-track{height:4px;margin:.4rem 0;background:var(--pv-sunken);border-radius:3px}
+.storage-track i{display:block;width:68%;height:100%;background:var(--pv-accent);border-radius:3px}
+.storage-card small{color:var(--pv-text-muted);font-size:.48rem}
+.file-main{min-width:0;background:var(--pv-bg)}
+.file-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.6rem .7rem;border-bottom:1px solid var(--pv-border)}
+.breadcrumbs{display:flex;align-items:center;gap:.35rem;min-width:0;white-space:nowrap;font-size:.62rem}
+.breadcrumbs span,.breadcrumbs b{color:var(--pv-text-muted);font-weight:500}
+.breadcrumbs strong{color:var(--pv-text)}
+.search-box{display:flex;align-items:center;gap:.35rem;min-width:0;padding:.35rem .45rem;border:1px solid var(--pv-border);border-radius:4px;color:var(--pv-text-muted);font-size:.55rem;white-space:nowrap}
+.search-box kbd{margin-left:.35rem;padding:.1rem .23rem;border:1px solid var(--pv-border);border-radius:3px;font-size:.47rem}
+.file-content{padding:.85rem .8rem}
+.file-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:.5rem}
+.file-overline{margin:0 0 .25rem;color:var(--pv-text-muted);font:700 .5rem var(--sl-font-mono);letter-spacing:.08em}
+.file-title-row h3{margin:0;color:var(--pv-text);font-size:1.12rem;letter-spacing:-.035em}
+.file-title-row h3 span{margin-left:.3rem;color:var(--pv-text-muted);font:500 .57rem var(--sl-font-mono);vertical-align:middle}
+.file-caption{margin:.2rem 0 0;color:var(--pv-text-muted);font-size:.59rem}
+.new-folder{flex:0 0 auto;display:flex;align-items:center;gap:.25rem;padding:.38rem .48rem;border:1px solid var(--pv-border-strong);border-radius:4px;background:var(--pv-raised);color:var(--pv-text);font-size:.56rem}
+.new-folder span{color:var(--pv-accent);font-size:.8rem}
+.section-row{display:flex;justify-content:space-between;align-items:center;margin:1rem 0 .55rem;color:var(--pv-text);font-size:.62rem}
+.section-row span{color:var(--pv-text-muted);font-size:.53rem}
+.section-row b{color:var(--pv-accent)}
+.folder-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.folder-card{position:relative;min-width:0;padding:.5rem .42rem;background:var(--pv-base);border:1px solid var(--pv-border);border-radius:5px}
+.folder-art{margin-bottom:.35rem;color:var(--pv-accent);font-size:1.15rem;line-height:1}
+.folder-card strong,.folder-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-card strong{font-size:.57rem}
+.folder-card small{margin-top:.18rem;color:var(--pv-text-muted);font-size:.48rem}
+.folder-more{position:absolute;top:.35rem;right:.42rem;color:var(--pv-text-muted);font-size:.65rem}
+.recent-heading{margin-top:1rem}
+.file-list{overflow:hidden;border:1px solid var(--pv-border);border-radius:5px}
+.file-row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(55px,.8fr) minmax(40px,.55fr) minmax(50px,.7fr);align-items:center;gap:.25rem;min-width:0;padding:.47rem .45rem;border-top:1px solid var(--pv-border);color:var(--pv-text-2);font-size:.51rem}
+.file-header{border:0;background:var(--pv-sunken);color:var(--pv-text-muted);font:700 .47rem var(--sl-font-mono);text-transform:uppercase;letter-spacing:.04em}
+.file-row.selected-file{background:var(--pv-selection);color:var(--pv-selection-fg)}
+.file-name{display:flex;align-items:center;gap:.35rem;min-width:0}
+.file-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;font-size:.53rem;font-weight:650}
+.file-name em{margin-left:auto;color:var(--pv-accent);font-style:normal}
+.file-kind{display:grid;place-items:center;flex:0 0 auto;width:1.15rem;height:1.25rem;border-radius:3px;font:700 .54rem var(--sl-font-mono);font-style:normal}
+.code-kind{background:color-mix(in srgb,var(--pv-accent) 18%,var(--pv-base));color:var(--pv-accent)}
+.json-kind{background:color-mix(in srgb,#d9a441 15%,var(--pv-base));color:#d9a441}
+.image-kind{background:color-mix(in srgb,#5b9dff 15%,var(--pv-base));color:#5b9dff}
+.text-kind{background:var(--pv-raised);color:var(--pv-text-2)}
+.type-pill{justify-self:start;padding:.18rem .3rem;border-radius:3px;background:var(--pv-raised);color:var(--pv-text-2);font-size:.45rem}
+.preview-status{display:flex;justify-content:space-between;gap:.3rem;margin-top:.55rem;color:var(--pv-text-muted);font-size:.48rem}
+.preview-status span:first-child{color:var(--pv-text-2)}
+.preview-status i{display:inline-block;width:.35rem;height:.35rem;margin-right:.2rem;border-radius:50%;background:#42cc92}
+.preview-legend{display:flex;flex-wrap:wrap;gap:.75rem;margin:.6rem 0;color:var(--sl-color-gray-3);font-size:.62rem}
+.preview-legend span{display:flex;align-items:center;gap:.3rem}
+.preview-legend i{width:.52rem;height:.52rem;border:1px solid var(--lab-line);border-radius:2px}
+.legend-accent{background:var(--sl-color-accent)}
+.legend-surface{background:var(--sl-color-bg-sidebar)}
+.legend-border{background:transparent}
+.legend-selection{background:var(--sl-color-text-accent)}
+.gradient-preview{display:flex;align-items:center;gap:.7rem;margin-top:.55rem;padding:.5rem;border:1px solid var(--lab-line);border-radius:5px}
+.gradient-preview[hidden]{display:none}
+.gradient-swatch{width:5rem;height:1.7rem;border-radius:4px;border:1px solid #8884}
+.gradient-preview strong,.gradient-preview small{display:block}
+.gradient-preview strong{font-size:.66rem}
+.gradient-preview small{color:var(--sl-color-gray-3);font-size:.58rem}
+.token-output{margin-top:1.5rem;padding-top:1.15rem;border-top:1px solid var(--lab-line)}
+.token-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
+.token-heading h3{margin:0;font-size:1.16rem}
+.token-heading p:not(.eyebrow){margin:.3rem 0 0;color:var(--sl-color-gray-3);font-size:.78rem}
+.token-count{display:flex;align-items:baseline;gap:.35rem;white-space:nowrap}
+.token-count strong{font:700 1.4rem var(--sl-font-mono);color:var(--sl-color-text)}
+.token-count span{color:var(--sl-color-gray-3);font-size:.65rem}
+.token-tools{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin:.85rem 0 .55rem}
+.token-search{display:flex;align-items:center;gap:.4rem;flex:1;max-width:22rem;padding:.4rem .55rem;border:1px solid var(--lab-line);border-radius:5px;background:var(--lab-panel)}
+.token-search span{color:var(--sl-color-gray-3)}
+.token-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--sl-color-text);font-size:.72rem}
+.token-note{color:var(--sl-color-gray-3);font-size:.61rem}
+.token-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(190px,.8fr);gap:.75rem;align-items:start}
+.token-list-wrap{overflow:hidden;border:1px solid var(--lab-line);border-radius:7px}
+.token-group-heading{padding:.42rem .65rem;background:var(--lab-panel);border-bottom:1px solid var(--lab-line);color:var(--sl-color-gray-3);font:700 .59rem var(--sl-font-mono);letter-spacing:.08em;text-transform:uppercase}
+.token-row{display:flex;align-items:center;justify-content:space-between;gap:.35rem;padding:.3rem .5rem;border-top:1px solid var(--lab-line);background:var(--sl-color-bg)}
+.token-row:first-of-type{border-top:0}
+.token-row.is-selected{background:color-mix(in srgb,var(--sl-color-accent) 9%,var(--sl-color-bg))}
+.token-select{display:flex;align-items:center;gap:.48rem;min-width:0;flex:1;padding:.2rem 0;border:0;background:transparent;text-align:left;cursor:pointer}
+.token-swatch{flex:0 0 auto;width:1.15rem;height:1.15rem;border:1px solid #8885;border-radius:4px;background:var(--token-color)}
+.token-details{display:flex;flex-direction:column;min-width:0;gap:.12rem}
+.token-details code{overflow:hidden;color:var(--sl-color-text);font-size:.59rem;text-overflow:ellipsis;white-space:nowrap}
+.token-details small{color:var(--sl-color-gray-3);font:.54rem var(--sl-font-mono)}
+.token-end{display:flex;align-items:center;gap:.45rem;flex:0 0 auto}
+.token-end>strong{color:var(--sl-color-text);font:.62rem var(--sl-font-mono)}
+.ratio-value,.ratio-muted{min-width:3.1rem;text-align:right;font:.58rem var(--sl-font-mono)}
+.ratio-pass{color:#26986e}
+.ratio-fail{color:#d05b61}
+.ratio-muted{color:var(--sl-color-gray-3)}
+.token-copy{width:1.55rem;height:1.55rem;border:1px solid var(--lab-line);border-radius:4px;background:transparent;color:var(--sl-color-gray-3);cursor:pointer}
+.empty-tokens{padding:1.1rem;color:var(--sl-color-gray-3);font-size:.75rem;text-align:center}
+.token-inspector{position:sticky;top:1rem;padding:.75rem;border:1px solid var(--lab-line);border-radius:7px;background:var(--lab-panel)}
+.inspector-id{display:block;overflow-wrap:anywhere;color:var(--sl-color-text);font-size:.64rem}
+.inspector-color{display:flex;align-items:center;gap:.55rem;margin:.8rem 0}
+.inspector-color span{width:2.2rem;height:2.2rem;border:1px solid #8886;border-radius:5px;background:var(--sl-color-bg)}
+.inspector-color strong{font:700 .85rem var(--sl-font-mono)}
+.inspector-meta{display:flex;justify-content:space-between;gap:.4rem;padding:.36rem 0;border-top:1px solid var(--lab-line);font-size:.63rem}
+.inspector-meta span{color:var(--sl-color-gray-3)}
+.inspector-meta code,.inspector-meta strong{font-size:.61rem}
+.inspector-divider{margin:.55rem 0;border-top:1px solid var(--lab-line)}
+.inspector-label{margin:0 0 .35rem;color:var(--sl-color-gray-3);font:700 .58rem var(--sl-font-mono);letter-spacing:.08em;text-transform:uppercase}
+.inspector-formula{min-height:4rem;margin:0;color:var(--sl-color-text);font-size:.66rem;line-height:1.5}
+.copy-token{width:100%;margin-top:.65rem;border:1px solid var(--lab-line);background:var(--sl-color-bg);color:var(--sl-color-text)}
+.lab-disclaimer{margin:1rem 0 0;padding:.7rem .8rem;border-left:3px solid #d9a441;background:color-mix(in srgb,#d9a441 7%,var(--sl-color-bg));color:var(--sl-color-gray-3);font-size:.72rem;line-height:1.5}
+.lab-disclaimer strong{color:var(--sl-color-text)}
+.color-lab button:focus-visible,.color-lab input:focus-visible{outline:2px solid var(--sl-color-accent);outline-offset:2px}
+@media(max-width:900px){.lab-workspace{grid-template-columns:minmax(200px,.78fr) minmax(0,1.4fr)}.file-body{grid-template-columns:100px minmax(0,1fr)}.file-row{grid-template-columns:minmax(0,1.6fr) minmax(45px,.8fr) minmax(38px,.5fr)}.file-row>*:last-child{display:none}}
+@media(max-width:680px){.lab-heading{display:block}.prototype-tag{display:inline-flex;margin-top:.7rem}.lab-workspace,.token-layout{grid-template-columns:1fr}.control-panel{order:2}.preview-column{order:1}.token-inspector{position:static;order:-1}.file-body{grid-template-columns:86px minmax(0,1fr)}.file-sidebar{padding:.65rem .4rem}.side-link{font-size:.55rem}.storage-card{display:none}.file-toolbar{flex-wrap:wrap}.search-box{flex:1}.file-content{padding:.65rem .5rem}.folder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.file-row{grid-template-columns:minmax(0,1fr) minmax(45px,.75fr)}.file-row>*:nth-child(3),.file-row>*:nth-child(4){display:none}.token-tools{align-items:flex-start;flex-direction:column}.token-search{max-width:none;width:100%}.token-note{font-size:.58rem}.token-end{gap:.25rem}.token-details code{max-width:13rem}}
+@media(prefers-reduced-motion:no-preference){.token-row,.side-link,.folder-card{transition:background-color .16s ease,border-color .16s ease}.folder-card:hover{border-color:var(--pv-border-strong);background:var(--pv-raised)}}
+</style>
