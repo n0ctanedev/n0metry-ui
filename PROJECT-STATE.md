@@ -35,7 +35,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-055 / D-057:** Canonical representation is an engine-owned renderer-independent shape/path model; SVG is import/export; custom provider profiles must obey canonical laws.
 - **D-056:** The earlier Geometry notch proposal is superseded; Frame is a separate deferred design topic.
 - **D-059–D-063:** Shape-local nu coordinates, top-left origin with X-right/Y-down, broad SVG-like path commands, closed filled contours/open stroke-only paths, clockwise outer contours, counter-clockwise hole contours, and multi-contour holes.
-- **D-064–D-066:** True inward normal offsets for inner paths (with earlier scalar-radius reconciliation left open), centered default strokes with inside/outside role options, and atomic rejection of invalid Geometry output while preserving last-known-good.
+- **D-064–D-074:** True parallel inward offsets with corner intersection trimming, concave topology resolution, largest-valid inset constraints and hole-collapse behavior; D-043's scalar clamp retired from active Geometry; non-zero winding and arbitrary alternating contour nesting; normalized local bounds; canonical affine transforms; geometry-only SVG interchange with full elliptical-arc parameters; Geometry/Surface stroke ownership split; common reduction factors for the smallest affected shared geometry group; and atomic invalid-output rejection.
 - **D-044:** N0ir (single saturated accent seed + black/chroma-black neutrals) and Prism (two saturated seeds + subtle calculated gradients and component variation) approved as V1 generation modes.
 - **D-045:** All source seeds are 100% saturation; remaining colors are mathematically derived.
 - **D-046:** Chroma strength controls chromatic tint/mix; contrast controls tonal separation. They are independent controls.
@@ -49,7 +49,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Approved the renderer-independent shape/path model and custom-provider conformance boundary (D-055/D-057).
 - [x] Superseded the Geometry notch proposal and deferred Frame as a separate concept (D-056/D-058).
 - [x] Approved shape-local nu coordinates, top-left orientation, broad SVG-like path commands, closed/open path rules, winding and holes (D-059–D-063).
-- [x] Approved true inward normal path offsets, centered default strokes, and atomic invalid-geometry rejection (D-064–D-066).
+- [x] Approved true parallel inward offsets, intersection trimming, concave topology resolution, valid-inset constraints and hole-collapse behavior; retired D-043's scalar clamp from active Geometry; finalized non-zero compound fill, arbitrary nesting, local-bounds normalization, canonical affine transforms, geometry-only SVG interchange and elliptical arcs, Geometry/Surface stroke ownership, and common-factor shared-group constraints (D-067–D-074).
 - [x] Translated the padding-aware inner-corner rule to radius/extent.
 - [x] Marked D-032–D-042 owner-reviewed and approved at the design level.
 - [x] Specified N0ir and Prism palette-generation modes.
@@ -62,7 +62,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - Complete semantic token catalogue, serialization, provenance, and deprecation/versioning details.
 - Final provider package/manifest format, Lua runtime/version, exact API schemas, and process-isolation mechanics.
 - Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping.
-- Intermediate profile/path construction for the linear corner morph, smoothing range/response, canonical path schema/fill rules, true inward-offset algorithm and earlier scalar-radius reconciliation, proportional-bound calculation, stroke-role mapping, and validation tolerances. Frame design remains deferred.
+- Intermediate profile/path construction for the linear corner morph, smoothing range/response, canonical typed path schema/serialization, exact parallel-offset algorithm and numeric topology tolerances, shared-group bound calculation, transform representation/composition order, stroke-width token/role mapping, and validation tolerances. Frame design remains deferred.
 - Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
 - Surfaces, effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
 - Engine/bundle/cache/rollback/IPC architecture remains a later phase.
@@ -76,4 +76,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The latest Geometry batches (D-048–D-066) require a fresh PR build. Confirm GitHub Actions build and Pages artifact upload before reporting it as verified. The PR deployment job should remain skipped; do not deploy production from a pull-request event.
+The latest Geometry batches (D-067–D-074) require a fresh PR build on docs/geometry-offset-path-contracts.
