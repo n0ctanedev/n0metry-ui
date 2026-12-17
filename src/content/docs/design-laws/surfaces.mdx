@@ -282,7 +282,8 @@ vec4 evaluateSurfaceFragment(
     PaintData paint,
     float materialOpacity
 ) {
-    if (paint.kind == PAINT_NONE || geometryCoverage <= 0.0) {
+    // PAINT_NONE is removed before draw dispatch; it emits no fill pass.
+    if (geometryCoverage <= 0.0) {
         return vec4(0.0);
     }
 
