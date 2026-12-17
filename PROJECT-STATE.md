@@ -81,4 +81,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The Surface draft is on PR #8 / docs/surface-system-draft. Its pull-request CI must be checked against the latest head before review or merge; no production deployment is requested.
+GitHub Actions run [#74](https://github.com/n0ctanedev/n0metry-ui/actions/runs/50123207729) passed on the Surface documentation content head `3d3fafb16480caf3c473d99f19b5299ff45f306f`: the documentation build and Pages artifact upload succeeded, and the deploy job was skipped as expected for a pull-request event. The subsequent handover-only status update does not alter rendered site inputs. Recheck CI on the final PR head before merge; no production deployment is requested.
