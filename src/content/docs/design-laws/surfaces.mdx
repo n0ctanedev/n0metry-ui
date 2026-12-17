@@ -76,13 +76,13 @@ Surface MUST NOT independently apply the Geometry transform stack. The renderer 
 For V1, the recommended gradient coordinate space is the final normalized bounds of the complete transformed shape. Let the final shape-local bounds be:
 
 \[
-B=(x_{\min},y_{\min},w,h)
+B=(x_min,y_min,w,h)
 \]
 
 For a shape-local point \(p=(x,y)\), normalized coordinates are:
 
 \[
-u=\frac{x-x_{\min}}{w}, \qquad v=\frac{y-y_{\min}}{h}
+u=(x-x_min)/w, \qquad v=(y-y_min)/h
 \]
 
 Each coordinate is dimensionless. The bounds used here are the final shape bounds after the complete Geometry transform stack and root normalization, not the bounds of an untransformed child path.
@@ -96,7 +96,7 @@ The gradient coordinate frame SHOULD travel with its Geometry shape. Moving, rot
 Let \(G\) be the filled region produced by Geometry and let \(P\) be a pixel footprint. Geometry/rendering computes a coverage value:
 
 \[
-c_g=\frac{\operatorname{area}(P\cap G)}{\operatorname{area}(P)}
+c_g=A_overlap(P,G)/A(P)
 \]
 
 with \(0\leq c_g\leq1\).
@@ -104,7 +104,7 @@ with \(0\leq c_g\leq1\).
 This is the ideal area-coverage definition. A renderer may approximate it with analytic edge integration, multisample coverage, or another conforming rasterization method. For \(N\) uniform samples:
 
 \[
-c_g\approx\frac{1}{N}\sum_{k=1}^{N}\chi_G(p_k)
+c_g≈(χ_G(p_1)+χ_G(p_2)+...+χ_G(p_N))/N
 \]
 
 where \(\chi_G\) is 1 for a sample inside the Geometry region and 0 outside it.
@@ -138,7 +138,7 @@ d=p_1-p_0
 The unbounded gradient parameter at normalized fragment coordinate \(q=(u,v)\) is:
 
 \[
-t=\frac{(q-p_0)\cdot d}{d\cdot d}
+t=((q-p_0)·d)/(d·d)
 \]
 
 The denominator MUST be non-zero. Coincident endpoints make the gradient invalid; the Provider MUST NOT silently invent a direction.
@@ -151,10 +151,10 @@ t_c=\min(1,\max(0,t))
 
 Stops are ordered tuples \((s_i,C_i,\alpha_i)\), where \(s_i\in[0,1]\), \(C_i\) is a Color-resolved value, and \(\alpha_i\in[0,1]\). At least two valid stops are required. Stop positions MUST be finite and strictly increasing. Duplicate-position hard stops are invalid under this proposed baseline; whether hard stops are needed in V1 remains open.
 
-For the interval \(s_i\leq t_c\leq s_{i+1}\), interpolation parameter is:
+Let j=i+1. For the interval s_i ≤ t_c ≤ s_j, interpolation parameter is:
 
 \[
-\lambda=\frac{t_c-s_i}{s_{i+1}-s_i}
+λ=(t_c-s_i)/(s_j-s_i)
 \]
 
 The gradient's color interpolation space MUST be explicit and versioned. The recommended baseline is linear-light RGB for predictable renderer parity; a perceptually uniform space such as OKLab may be preferable for some visual gradients, but that choice MUST be reconciled with the Color contract rather than implemented independently by each renderer. After interpolation, the unassociated sample is converted to the compositor's linear-light working RGB before opacity and source-over compositing are evaluated.
@@ -162,11 +162,11 @@ The gradient's color interpolation space MUST be explicit and versioned. The rec
 For a chosen interpolation space, interpolate alpha-premultiplied stop components:
 
 \[
-\alpha(t)=(1-\lambda)\alpha_i+\lambda\alpha_{i+1}
+α(t)=(1-λ)α_i+λα_j
 \]
 
 \[
-P(t)=(1-\lambda)(\alpha_i C_i)+\lambda(\alpha_{i+1}C_{i+1})
+P(t)=(1-λ)(α_i C_i)+λ(α_j C_j)
 \]
 
 \[
@@ -198,7 +198,7 @@ C_l=C_s/12.92
 when `C_s≤0.04045`. Otherwise:
 
 \[
-C_l=((C_s+0.055)/1.055)^{2.4}
+C_l=((C_s+0.055)/1.055)^2.4
 \]
 
 Encode a linear-light channel \(C_l\) back to sRGB using:
@@ -210,7 +210,7 @@ C_s=12.92C_l
 when `C_l≤0.0031308`. Otherwise:
 
 \[
-C_s=1.055C_l^{1/2.4}-0.055
+C_s=1.055C_l^(1/2.4)-0.055
 \]
 
 The transfer function applies to RGB channels, not alpha. If a renderer uses a wider output gamut, it MUST convert through the declared color-space transform into its linear working representation and encode for the target only at output. V1's minimum interoperability baseline is sRGB, but the canonical working-space and wide-gamut contract are still part of the Color workstream.
