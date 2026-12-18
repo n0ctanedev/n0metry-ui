@@ -1,10 +1,27 @@
 ---
 title: Color Visualizer
 description: Interactive N0metry color generation laboratory with live semantic-token calculations and a file explorer preview.
+template: splash
+hero:
+  title: Color Visualizer
+  tagline: Explore how saturated color seeds shape N0ir and Prism palettes — and watch every derived role update across Light and Dark appearances.
+  actions:
+    - text: Back to Color System
+      link: /design-laws/color/
+    - text: Compare B vs C strategies
+      link: /design-laws/color-mode-comparison/
+      variant: minimal
+      icon: right-arrow
 ---
 
 import ColorVisualizer from '../../../components/ColorVisualizer.astro';
 
-This page is a hands-on companion to the [Color System](/design-laws/color/). Change the seed inputs and calculation controls to inspect how a palette generator can resolve semantic roles across light and dark appearances.
+<p align="center">
+  <img src={import.meta.env.BASE_URL + "logos/n0metry.svg"} alt="N0metry geometric N mark" width="132" />
+</p>
+
+Adjust the source seeds, chroma strength, and contrast target. The preview applies the resulting palette to a desktop file explorer and exposes the calculated semantic tokens, their contrast checks, and derivation traces.
+
+**Prototype notice:** This is an interactive engineering preview, not the canonical Color Provider. The [Color System specification](/design-laws/color/) remains the source of truth for approved behavior; unresolved equations and tolerances are deliberately marked as provisional.
 
 <ColorVisualizer />

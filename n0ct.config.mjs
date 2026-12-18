@@ -94,7 +94,7 @@ const config = {
   },
   starlight: {
     logo: {
-      src: "./src/assets/n0metry-monitor.svg",
+      src: "./src/assets/n0metry.svg",
       alt: "N0metry documentation"
     }
   },
@@ -111,8 +111,8 @@ const config = {
         label: "N0metry",
         favicon: "/favicons/n0metry.svg",
         logo: {
-          dark: "/logos/n0metry-monitor.svg",
-          light: "/logos/n0metry-monitor.svg"
+          dark: "/logos/n0metry.svg",
+          light: "/logos/n0metry.svg"
         },
         colors: {
           dark: {
@@ -145,8 +145,8 @@ const config = {
         label: "Dracula",
         favicon: "/favicons/n0metry.svg",
         logo: {
-          dark: "/logos/n0metry-monitor.svg",
-          light: "/logos/n0metry-monitor.svg"
+          dark: "/logos/n0metry.svg",
+          light: "/logos/n0metry.svg"
         },
         colors: {
           dark: {

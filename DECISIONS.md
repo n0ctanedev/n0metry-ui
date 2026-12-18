@@ -627,3 +627,10 @@ An unsupported SVG geometry element or command MAY be converted only when equiva
 **Status:** Accepted (owner approval: 2026-12-17)
 
 The V1 Surface system MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. These are the required V1 paint/material capabilities. Glass/frosted materials are deferred and MUST NOT be treated as a V1 requirement. This decision approves the scope only; it does not approve a particular material record schema, gradient subtype, interpolation color space, opacity ownership, compositing operator, paint-layer composition model, shader implementation, capability record, or numeric precision/tolerance.
+
+
+## D-094 — Owner-supplied N0metry logo artwork and transparent outer canvas
+
+**Status:** Accepted (explicit owner direction: 2026-12-18)
+
+The owner-supplied square N0metry SVG is the canonical logo artwork for all repository brand placements, including the README, Starlight header, documentation homepage, and favicon. The full-canvas background outside the rounded gradient frame MUST be removed so the outer canvas is transparent. The dark background inside the rounded gradient tile MUST remain opaque. The supplied gradient frame, construction grid, geometric N, and other artwork MUST be preserved. The same SVG artwork is used for all placements; no separate monitor lockup or alternate standalone logo is required unless the owner explicitly requests one.
