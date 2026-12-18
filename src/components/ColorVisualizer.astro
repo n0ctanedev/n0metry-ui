@@ -574,6 +574,33 @@ labs.forEach((root) => {
 
   render();
 });
+
+function updateColorVisualizerBackAction() {
+  const backAction = Array.from(document.querySelectorAll('a')).find((anchor) => {
+    const label = anchor.textContent.trim();
+    return label === 'Back to Color System' || label === 'Back to previous page';
+  });
+  if (!backAction || !document.referrer) return;
+
+  try {
+    const previous = new URL(document.referrer);
+    const current = new URL(window.location.href);
+    const normalizePath = (path) => path.replace(/\\/+$/, '') || '/';
+
+    if (previous.origin !== current.origin) return;
+    if (normalizePath(previous.pathname) === normalizePath(current.pathname)) return;
+
+    backAction.href = previous.href;
+    backAction.textContent = 'Back to previous page';
+    backAction.setAttribute('aria-label', 'Return to the previous page');
+  } catch {
+    // Keep the Color System link as the safe fallback.
+  }
+}
+
+updateColorVisualizerBackAction();
+document.addEventListener('astro:page-load', updateColorVisualizerBackAction);
+
 </script>
 
 <style>
