@@ -10,7 +10,7 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 - [x] Create the first architecture document and terminology glossary.
 - [x] Establish the Design Principles baseline (owner-approved 2026-12-16).
 - [ ] Review and approve the complete project master plan.
-- [ ] Finalize the yellow-forward, minimal-tech N0metry monitor logo and matching opaque standalone N favicon.
+- [x] Adopt the owner-supplied N0metry logo for every brand placement; transparent outside the rounded gradient tile and opaque inside (D-094).
 
 ## Phase 1 — Base architecture specification
 
@@ -23,6 +23,7 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
 - [x] Add an interactive Color Visualizer with N0ir/Prism seed controls, live semantic-token preview calculations, appearance switching, contrast readouts, token inspection/export, and a file-explorer demo. Prototype math is clearly labelled as non-canonical.
+- [x] Add a concept-only side-by-side comparison of four Dark/Light tonal-generation strategies with a live appearance toggle; no strategy is canonical until owner approval.
 - [x] Record cross-domain architecture flaws and failure risks.
 - [x] Review and approve the shared vocabulary and token taxonomy.
 - [x] Approve token identifier grammar, types, aliases, ownership, and resolution rules.
@@ -44,7 +45,7 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [ ] Review and finalize Dimensions and Spacing.
 - [ ] Finalize Geometry contracts: exact typed path field schema/serialization/versioning; intermediate-profile construction for linear corner power; smoothing range/response and G2 validation; numerical true-parallel-offset construction and adaptive approximation strategy/tolerances; region topology and largest-inset/common-factor calculations; transform matrix serialization and degenerate-transform validation; SVG conversion equivalence/diagnostics; stroke-width roles and miter-limit values/fallback; and global shape validation tolerances. Owner-approved laws D-043/D-047–D-092 include: exact cut/round endpoints and shared radius/extent; linear power; join-only smoothing; explicit typed Move/Line/Bezier/Arc/Close records with absolute compiled coordinates; preserved transform groups with column-vector parent × local composition, reflection/winding normalization, post-transform bounds normalization; explicit Close for filled contours; full elliptical arcs and zero-radius-to-Line/negative-radius-invalid behavior; non-zero compound fill with arbitrary alternating nesting; true inward offsets toward filled space with exact analytic forms where possible and adaptive bounded approximation otherwise; split/classify/reconstruct self-intersections; preserve disconnected filled components and remove holes only when the offset closes them; proportional valid-inset/shared-group constraints; Geometry-owned path/cap/join/alignment and Surface-owned stroke paint/material; butt/square/round caps; miter/bevel/round stroke joins with bounded miter; geometry-only SVG import/export with structured ignored-style diagnostics and rejection of unsupported geometry when no reliable conversion exists; and atomic invalid-output rejection. D-043's scalar clamp is historical only. Frame is separate and deferred; notches are not Geometry features.
 - [ ] Complete the V1 Color law's exact perceptual math and conformance details. (Owner-approved modes: N0ir and Prism; fully saturated seeds; separate chroma-strength and contrast controls; D-044–D-046.)
-- [ ] Finalize Surfaces and Materials: D-093 approves solid, transparent/no-fill, translucent, and gradient paint for V1; glass/frosted is deferred. Review and finalize the technical execution contract on PR #8, including gradient coordinates/subtypes/interpolation, source-over and opacity semantics, paint-layer structure, stroke-paint binding, opaque fallbacks, color-space/precision, schemas, and conformance tolerances.
+- [ ] Finalize Surfaces and Materials: D-093 approves solid, transparent/no-fill, translucent, and gradient paint for V1; glass/frosted is deferred. Review and finalize the merged technical execution draft from PR #8, including gradient coordinates/subtypes/interpolation, source-over and opacity semantics, paint-layer structure, stroke-paint binding, opaque fallbacks, color-space/precision, schemas, and conformance tolerances.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
 - [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
 - [ ] Define iconography rules and icon-provider requirements.

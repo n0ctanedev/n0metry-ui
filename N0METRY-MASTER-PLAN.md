@@ -496,6 +496,8 @@ It provides N0ir/Prism mode selection, light/dark appearance, one or two fully s
 
 **This is a documentation-side preview tool, not the Color Provider or a canonical color algorithm.** Its current prototype uses HSL saturation normalization, OKLab/OKLCH conversion, preview-only neutral/chroma/tone curves, and iterative contrast adjustment. The displayed n0.color.* identifiers are illustrative semantic preview names, not the final token registry. These choices are deliberately disclosed in the UI and exported metadata. They do not resolve the open canonical internal color-space/version, seed normalization, N0ir/Prism formulas, role catalogue, contrast correction, gamut mapping, or token schema. Do not copy its numeric curves into normative design laws without owner review.
 
+A separate concept-only Color Mode Comparison at `/design-laws/color-mode-comparison/` displays four possible light/dark tonal-generation strategies using one file-explorer skeleton. It is an explanation aid only: it does not select a mode strategy, define canonical palette values, or replace the Color Visualizer. The owner must choose the mode behavior before its prototype calculations are made normative.
+
 
 ### 10.3 Existing N0ctane brand palette
 
@@ -1349,57 +1351,25 @@ The branding is separate from the design system's theme/provider implementation.
 
 ## 41. Approved brand palette source
 
-The documentation site's N0ctane theme palette remains the source for the site's overall theme identity and brand accents. A later, more specific owner instruction changed the **logo artwork** to a yellow-forward engineering identity. The general site palette and the logo's requested yellow direction are separate decisions.
+The documentation site's N0ctane theme palette remains the source for the site's overall theme identity and brand accents. The owner has separately supplied and approved the current N0metry logo artwork. The logo's magenta-violet-blue-cyan gradients are part of that supplied artwork and MUST NOT be substituted with the documentation theme palette.
 
-Do not invent exact yellow hex values. The owner has not supplied or approved those values. Whether the logo background should retain the current N0ctane dark background/surface values also remains open. The complete N0ctane palette is recorded in Section 10.3 for site-theme reference; it must not be treated as an instruction to use the cyan/violet/pink gradient in the new logo.
+## 42. Canonical owner-supplied logo
 
-## 42. Logo variants and current direction
+The owner-supplied square N0metry SVG is the canonical artwork for every N0metry brand placement in this repository.
 
-Two SVG variants are required:
+- Use the same artwork in the README, Starlight header, documentation homepage, and site favicon.
+- Preserve the upright geometric N, construction grid, circular geometry, internal atmospheric background, and magenta-violet-blue-cyan gradient frame.
+- The only requested correction is removal of the full-canvas background rectangle outside the rounded gradient tile. The outer canvas MUST remain transparent; the interior background within the gradient frame MUST remain opaque.
+- Do not create a monitor lockup, alternate standalone symbol, yellow treatment, or a second logo variant unless the owner explicitly requests it.
+- The SVG MUST remain vector artwork and render cleanly at both header and favicon sizes.
 
-### 42.1 Full monitor logo
+Canonical paths:
+- `public/logos/n0metry.svg` — public logo artwork.
+- `src/assets/n0metry.svg` — Starlight-importable copy of the same artwork.
+- `public/favicons/n0metry.svg` — site favicon.
+- `public/favicon.svg` — root favicon alias, identical to the same artwork.
 
-- Retain the established monitor concept and monitor silhouette/design.
-- The internal mark MUST be a clearly upright, conventional capital **N**: two vertical stems connected by a diagonal descending from upper-left to lower-right.
-- The N MUST NOT be mirrored, reversed, M-like, ribbon-like, or so abstract that it stops reading as a conventional N.
-- The construction should be minimal-tech, precise, and engineering-oriented, inspired by the visual language of the Starlight-N0ct favicon/logo.
-- Geometric construction details may include circles, grids, alignment guides, construction rings, and carefully controlled intersections.
-- The direction is yellow-forward and intended to speak to **FELLOW ENGINEERS**.
-- Place the full monitor logo in the repository README and documentation homepage/header.
-
-### 42.2 Standalone favicon
-
-- Use the same upright N symbol without the monitor.
-- The favicon MUST have an opaque background; it must not be a transparent floating mark.
-- The background treatment and its exact color remain open for owner confirmation.
-- Maintain the same symbol proportions and geometric construction as the full monitor logo.
-
-### 42.3 Current review status
-
-The earlier ruler-and-compass concept and the later interlocking-rail/mirrored-N concepts are rejected and superseded. They MUST NOT be reused as the current design direction.
-
-The latest yellow minimal-tech direction has not yet been generated, approved, or implemented. Exact yellow token(s), background treatment, level of construction geometry, and the role of the words **FELLOW ENGINEERS** (tagline, descriptor, or audience statement) remain open. Ask the owner rather than assuming these choices.
-
-### 42.4 Asset paths
-
-The expected public assets are:
-
-- public/logos/n0metry-monitor.svg — full monitor lockup.
-- public/favicons/n0metry.svg — standalone N with opaque background.
-- public/favicon.svg — site-level favicon copy/entry using the standalone N.
-
-Use the monitor logo in:
-- README.md.
-- Starlight header/logo configuration.
-- Documentation homepage.
-
-Use the standalone N in:
-- Site favicon configuration.
-- public/favicon.svg.
-
-The exact logo should remain SVG and should render cleanly at both large and small sizes.
-
----
+D-094 records the owner's direction.
 
 # Part IX — Repository and documentation plan
 
@@ -1729,7 +1699,7 @@ Tasks:
 - [x] Create Geometry draft.
 - [x] Add the comprehensive N0METRY-MASTER-PLAN.md handover document.
 - [ ] Review the master plan with the owner and reconcile any corrections.
-- [ ] Finalize the yellow-forward, minimal-tech upright-N logo with owner approval; exact yellow values and supporting copy remain open.
+- [x] Adopt the owner-supplied N0metry N-mark SVG and remove only the background outside its rounded gradient tile; interior tile background remains opaque (D-094).
 - [x] Reconcile the root handover files with the current PR and branch state in the active documentation PR.
 - [x] Review the merged PR #2 change set and confirm a successful production build after correcting the Starlight logo and MDX math issues.
 - [ ] Obtain owner approval for the documentation foundation.
@@ -1876,9 +1846,9 @@ Deferred/future:
 
 ## 79. Pull-request and branch workflow
 
-PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at `c0bc316f1f78fc18837a3e191d461bd97a421690`. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged on 2026-12-16 at `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`. PR #6 (`docs: approve geometry and color generation directions`) was merged on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`. PR #7 (`docs: finalize Geometry offset and path contracts`) was merged on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`. All are historical, not active workstreams.
+PR #2 through PR #8 are historical and merged into `main`. PR #8 (`docs: technical Surface spec and live Color Visualizer`) was merged on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`.
 
-The current workstream is **PR #8 — docs: draft Surface system and material contracts**, on branch `docs/surface-system-draft`, based on `main` head `2a2f51abc7528db8b1601f17a356711ba125edda`. The PR is a draft for owner review; no Surface-specific decisions are approved by it.
+The current follow-up work is **PR #9 — brand: use supplied N0metry logo and compare color-mode strategies**, on branch `brand/color-mode-preview`, based on the latest `main` head `8fd9edaee8281df8aa649f69142d59413c811561`. It adopts the owner-supplied logo and adds a concept-only comparison of four mode-generation strategies. The comparison does not make a canonical Color law decision.
 
 The owner's standing instruction is:
 
@@ -1910,18 +1880,15 @@ These should eventually be edited into clean, human-friendly, precise documents.
 
 ## 81. Logo state
 
-Several concepts have been explicitly rejected. The ruler-and-compass concept and the later mirrored/interlocking-rail concepts are not approved and MUST NOT be reused as the final mark.
+The owner supplied and approved the current N0metry logo artwork. The canonical mark is the square geometric N with its construction grid and circular geometry, inside a rounded gradient frame.
 
-The latest owner direction is a new identity inspired by the Starlight-N0ct favicon/logo, with an engineering-focused, minimal-tech construction:
+- Use the exact supplied artwork for all logo placements: README, Starlight header, documentation homepage, and favicon.
+- The background outside the rounded gradient frame is transparent.
+- The background inside the rounded gradient tile remains opaque.
+- Preserve the supplied gradient, geometry, construction marks, and upright N. Only remove the outer full-artboard background rectangle.
+- Do not restore the obsolete monitor lockup or yellow-forward logo direction, and do not create alternate logo artwork without an explicit request.
 
-- The letterform MUST be a clear, upright, conventional capital **N**: two vertical stems joined by a diagonal descending from upper-left to lower-right.
-- Mirrored/reversed N forms, M-like forms, abstract ribbons, or marks that do not read clearly as an upright N are rejected.
-- Use deliberate geometric construction details such as circles, grids, alignment guides, and mathematically clean intersections.
-- The direction is yellow-forward and intended to speak to **FELLOW ENGINEERS**.
-- Keep the full monitor logo and a matching standalone N/favicon without the monitor.
-- The favicon MUST have an opaque background.
-
-The exact yellow palette values, background treatment, whether “FELLOW ENGINEERS” is a tagline or supporting descriptor, and final geometric construction remain open. The owner has not approved a final logo artwork. Do not silently pick these details or claim an existing SVG is the approved final mark.
+The public and source assets are `public/logos/n0metry.svg`, `src/assets/n0metry.svg`, `public/favicons/n0metry.svg`, and `public/favicon.svg`. All four files MUST contain the same cleaned SVG artwork. D-094 is the durable record of this direction.
 
 ## 82. Build and verification discipline
 

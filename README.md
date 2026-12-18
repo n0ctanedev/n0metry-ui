@@ -1,4 +1,4 @@
-<p align="center"><img src="public/logos/n0metry-monitor.svg" alt="N0metry monitor logo" width="190"></p>
+<p align="center"><img src="public/logos/n0metry.svg" alt="N0metry logo" width="190"></p>
 
 # N0metry
 

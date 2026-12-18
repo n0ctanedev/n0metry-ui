@@ -1,0 +1,146 @@
+---
+import logoUrl from "../assets/n0metry.svg";
+
+const strategies = [
+  { id: "A", title: "Reverse the tonal roles", summary: "One shared tonal ladder. Light and Dark map semantic roles to opposite ends.", detail: "Same ladder; roles use opposite ends.", dark: { bg:"#110D19",surface:"#201729",raised:"#30213B",border:"#604B70",text:"#FAF4FF",muted:"#C0ACCC",accent:"#D94AE8",selected:"#57305F" }, light: { bg:"#F9F1FC",surface:"#F0E2F6",raised:"#E5D1EF",border:"#BD9CCB",text:"#28152F",muted:"#765C82",accent:"#9630A9",selected:"#E7C9EF" } },
+  { id: "B", title: "Separate tonal distributions", summary: "Dark and Light each get their own independently shaped tonal distribution.", detail: "Two independently shaped ramps.", dark: { bg:"#0D0D1A",surface:"#1A1630",raised:"#2B1F43",border:"#674779",text:"#FBF5FF",muted:"#B9A4D7",accent:"#E34FEA",selected:"#472B62" }, light: { bg:"#FCF9FF",surface:"#F1ECFC",raised:"#E0D8F4",border:"#B3A0D6",text:"#21172E",muted:"#6D5C84",accent:"#852B9B",selected:"#DCCCF2" } },
+  { id: "C", title: "Shift the whole palette", summary: "Keep role relationships broadly intact, but move the distribution with the appearance mode.", detail: "One distribution, appearance-wide shift.", dark: { bg:"#130F19",surface:"#211A27",raised:"#30263A",border:"#645269",text:"#F2EAF5",muted:"#BDAFC3",accent:"#D45ADF",selected:"#563455" }, light: { bg:"#F4EDF5",surface:"#E9DDEB",raised:"#DCCBDF",border:"#B39BB8",text:"#2C202E",muted:"#6A5A6D",accent:"#A23CB2",selected:"#D5C2DA" } },
+  { id: "D", title: "Calculate each role", summary: "Every semantic role receives its own mode-aware tone target instead of sharing one ramp.", detail: "Each role gets its own tone target.", dark: { bg:"#0D111B",surface:"#1B1928",raised:"#2A2435",border:"#62516F",text:"#F7F2FC",muted:"#B6A9C0",accent:"#DB4AE6",selected:"#4F315B" }, light: { bg:"#FCF5FA",surface:"#F2E8F2",raised:"#EAD7EB",border:"#B992C0",text:"#261A2B",muted:"#735A7A",accent:"#942DA6",selected:"#E4C7E8" } }
+];
+const toVars = (s) => Object.entries({
+  darkBg:s.dark.bg, darkSurface:s.dark.surface, darkRaised:s.dark.raised, darkBorder:s.dark.border,
+  darkText:s.dark.text, darkMuted:s.dark.muted, darkAccent:s.dark.accent, darkSelected:s.dark.selected,
+  lightBg:s.light.bg, lightSurface:s.light.surface, lightRaised:s.light.raised, lightBorder:s.light.border,
+  lightText:s.light.text, lightMuted:s.light.muted, lightAccent:s.light.accent, lightSelected:s.light.selected
+}).map(([key,value]) => "--" + key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()) + ":" + value).join(";");
+---
+
+<div class="mode-comparison" data-color-mode-comparison data-mode="dark">
+  <header class="comparison-header">
+    <div class="comparison-brand">
+      <img src={logoUrl} alt="N0metry" />
+      <div>
+        <p class="eyebrow">COLOR CALCULATION · MODE BEHAVIOR</p>
+        <h2>How should Light and Dark change the palette?</h2>
+        <p>Same saturated seed, chroma strength, and contrast preference. Only the generation strategy changes.</p>
+      </div>
+    </div>
+    <div class="mode-switch-wrap">
+      <span class="mode-label">Preview appearance</span>
+      <div class="mode-switch" role="group" aria-label="Preview appearance">
+        <button type="button" class="mode-button active" data-set-mode="dark" aria-pressed="true">Dark</button>
+        <button type="button" class="mode-button" data-set-mode="light" aria-pressed="false">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="strategy-grid">
+    {strategies.map((strategy) => (
+      <article class="strategy-card" style={toVars(strategy)}>
+        <header class="strategy-heading">
+          <span class="strategy-id">{strategy.id}</span>
+          <div><h3>{strategy.title}</h3><p>{strategy.summary}</p></div>
+        </header>
+        <section class="preview-window" aria-label={strategy.title + " file explorer preview"}>
+          <div class="window-topbar">
+            <span class="window-controls"><i></i><i></i><i></i></span>
+            <span class="window-title">Workspace <span>/</span> Files</span>
+            <span class="new-folder">+ New folder</span>
+          </div>
+          <div class="window-layout">
+            <aside class="file-sidebar">
+              <span class="sidebar-caption">WORKSPACE</span>
+              <div class="nav-item">⌂ <span>Overview</span></div>
+              <div class="nav-item selected">▣ <span>My files</span></div>
+              <div class="nav-item">◇ <span>Shared</span></div>
+              <div class="nav-item">◷ <span>Recent</span></div>
+              <div class="nav-item">☆ <span>Starred</span></div>
+              <div class="storage"><span>Storage</span><div class="storage-track"><i></i></div><small>68% used</small></div>
+            </aside>
+            <div class="file-workspace">
+              <div class="workspace-title"><div><h4>My files</h4><p>Your workspace / All files</p></div><span class="avatar">N</span></div>
+              <div class="folder-grid">
+                <div class="folder-card"><b>◇</b><strong>Design system</strong><small>12 items</small></div>
+                <div class="folder-card"><b>▱</b><strong>Applications</strong><small>8 items</small></div>
+                <div class="folder-card"><b>▤</b><strong>Resources</strong><small>24 items</small></div>
+              </div>
+              <div class="recent-heading"><strong>Recent files</strong><span>View all</span></div>
+              <div class="file-row selected-row"><b>◇</b><span>Brand-guidelines.fig</span><small>Today</small></div>
+              <div class="file-row"><b>▤</b><span>Color-system.mdx</span><small>Yesterday</small></div>
+              <div class="file-row"><b>▧</b><span>App-shell.tsx</span><small>Dec 14</small></div>
+            </div>
+          </div>
+          <div class="palette-strip">
+            <span><i class="swatch swatch-bg"></i>Background</span>
+            <span><i class="swatch swatch-surface"></i>Surface</span>
+            <span><i class="swatch swatch-raised"></i>Raised</span>
+            <span><i class="swatch swatch-text"></i>Text</span>
+            <span><i class="swatch swatch-accent"></i>Accent</span>
+          </div>
+        </section>
+        <div class="strategy-detail"><span>CORE DIFFERENCE</span><p>{strategy.detail}</p></div>
+      </article>
+    ))}
+  </div>
+  <p class="comparison-disclaimer"><strong>Concept preview only.</strong> All values are illustrative. This page does not define canonical N0metry formulas, final token values, or select a mode strategy.</p>
+</div>
+
+<script>
+  document.querySelectorAll("[data-color-mode-comparison]").forEach((root) => {
+    const buttons = root.querySelectorAll("[data-set-mode]");
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      const mode = button.getAttribute("data-set-mode");
+      root.setAttribute("data-mode", mode);
+      buttons.forEach((candidate) => {
+        const active = candidate === button;
+        candidate.classList.toggle("active", active);
+        candidate.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }));
+  });
+</script>
+
+<style>
+.mode-comparison{margin:1.4rem 0;color:var(--sl-color-text)}
+.comparison-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 0 1.2rem;padding:1rem;border:1px solid var(--sl-color-hairline);border-radius:1rem;background:var(--sl-color-bg)}
+.comparison-brand{display:flex;align-items:center;gap:1rem;min-width:0}.comparison-brand img{width:4rem;height:4rem;flex:0 0 auto}
+.eyebrow{margin:0 0 .25rem;color:var(--sl-color-gray-3);font-size:.66rem;font-weight:700;letter-spacing:.12em}
+.comparison-brand h2{margin:0;font-size:1.18rem;line-height:1.25}.comparison-brand p:last-child{margin:.35rem 0 0;color:var(--sl-color-gray-2);font-size:.78rem;line-height:1.45}
+.mode-switch-wrap{flex:0 0 auto}.mode-label{display:block;margin:0 0 .35rem;color:var(--sl-color-gray-3);font-size:.68rem}
+.mode-switch{display:flex;gap:.25rem;padding:.25rem;border:1px solid var(--sl-color-hairline);border-radius:.7rem;background:var(--sl-color-bg-inline)}
+.mode-button{padding:.38rem .85rem;border:0;border-radius:.45rem;background:transparent;color:var(--sl-color-gray-2);font:inherit;font-size:.75rem;cursor:pointer}
+.mode-button.active{background:var(--sl-color-accent);color:var(--sl-color-text-invert);font-weight:700}
+.strategy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;align-items:stretch}
+.strategy-card{min-width:0;overflow:hidden;border:1px solid var(--sl-color-hairline);border-radius:.9rem;background:var(--sl-color-bg)}
+.strategy-heading{display:flex;gap:.65rem;min-height:8.5rem;padding:.9rem .8rem .65rem}
+.strategy-id{display:grid;place-items:center;width:1.8rem;height:1.8rem;flex:0 0 auto;border:1px solid color-mix(in srgb,var(--sl-color-accent) 48%,transparent);border-radius:.55rem;background:color-mix(in srgb,var(--sl-color-accent) 12%,transparent);font-size:.8rem;font-weight:800}
+.strategy-heading h3{margin:0 0 .38rem;font-size:.88rem;line-height:1.25}.strategy-heading p{margin:0;color:var(--sl-color-gray-2);font-size:.7rem;line-height:1.5}
+.preview-window{--p-bg:var(--dark-bg);--p-surface:var(--dark-surface);--p-raised:var(--dark-raised);--p-border:var(--dark-border);--p-text:var(--dark-text);--p-muted:var(--dark-muted);--p-accent:var(--dark-accent);--p-selected:var(--dark-selected);margin:0 .65rem;border:1px solid var(--p-border);border-radius:.7rem;overflow:hidden;background:var(--p-bg);color:var(--p-text);font-size:10px}
+.mode-comparison[data-mode="light"] .preview-window{--p-bg:var(--light-bg);--p-surface:var(--light-surface);--p-raised:var(--light-raised);--p-border:var(--light-border);--p-text:var(--light-text);--p-muted:var(--light-muted);--p-accent:var(--light-accent);--p-selected:var(--light-selected)}
+.window-topbar{display:flex;align-items:center;gap:.4rem;height:2rem;padding:0 .45rem;border-bottom:1px solid var(--p-border);background:var(--p-surface)}
+.window-controls{display:flex;gap:3px}.window-controls i{width:5px;height:5px;border-radius:50%;background:var(--p-muted);opacity:.85}.window-controls i:first-child{background:#ED7B85}.window-controls i:nth-child(2){background:#E5B85E}.window-controls i:nth-child(3){background:#65C99A}
+.window-title{overflow:hidden;flex:1;color:var(--p-text);font-size:.59rem;white-space:nowrap;text-overflow:ellipsis}.window-title span{color:var(--p-muted)}
+.new-folder{padding:.24rem .4rem;border-radius:4px;background:var(--p-accent);color:white;font-size:.52rem;white-space:nowrap}
+.window-layout{display:grid;grid-template-columns:27% minmax(0,1fr);min-height:16rem;padding:.42rem;gap:.4rem}
+.file-sidebar{display:flex;flex-direction:column;gap:.22rem;padding:.4rem .28rem;border:1px solid var(--p-border);border-radius:.45rem;background:var(--p-surface)}
+.sidebar-caption{margin:0 0 .25rem;color:var(--p-muted);font-size:.47rem;font-weight:800;letter-spacing:.07em}
+.nav-item{display:flex;align-items:center;gap:.32rem;padding:.32rem .25rem;border-radius:4px;color:var(--p-muted);font-size:.53rem;white-space:nowrap}.nav-item.selected{background:var(--p-selected);color:var(--p-text);font-weight:700}
+.storage{margin-top:auto;padding:.32rem .12rem 0;color:var(--p-muted);font-size:.49rem}.storage-track{height:4px;margin:.3rem 0;border-radius:4px;background:var(--p-raised);overflow:hidden}.storage-track i{display:block;width:68%;height:100%;border-radius:4px;background:var(--p-accent)}
+.storage small{font-size:.45rem}
+.file-workspace{min-width:0;padding:.22rem .12rem}.workspace-title{display:flex;align-items:center;justify-content:space-between;margin:.15rem 0 .65rem}
+.workspace-title h4{margin:0;color:var(--p-text);font-size:.9rem}.workspace-title p{margin:.18rem 0 0;color:var(--p-muted);font-size:.48rem}
+.avatar{display:grid;place-items:center;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--p-selected);color:var(--p-accent);font-size:.56rem;font-weight:800}
+.folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}.folder-card{display:flex;flex-direction:column;gap:.22rem;min-width:0;padding:.35rem .25rem;border:1px solid var(--p-border);border-radius:.35rem;background:var(--p-raised)}
+.folder-card b{color:var(--p-accent);font-size:.8rem}.folder-card strong{overflow:hidden;color:var(--p-text);font-size:.47rem;white-space:nowrap;text-overflow:ellipsis}.folder-card small{color:var(--p-muted);font-size:.43rem}
+.recent-heading{display:flex;justify-content:space-between;gap:.3rem;margin:.72rem 0 .25rem;color:var(--p-text);font-size:.55rem}.recent-heading span{color:var(--p-accent);font-size:.48rem}
+.file-row{display:grid;grid-template-columns:.8rem minmax(0,1fr) auto;align-items:center;gap:.22rem;padding:.32rem .24rem;border-top:1px solid color-mix(in srgb,var(--p-border) 55%,transparent);color:var(--p-text);font-size:.48rem}
+.file-row small{color:var(--p-muted);font-size:.43rem}.file-row b{color:var(--p-accent)}.file-row.selected-row{border:0;border-radius:4px;background:var(--p-selected)}
+.palette-strip{display:flex;flex-wrap:wrap;gap:.45rem;padding:.45rem .5rem;border-top:1px solid var(--p-border);background:var(--p-surface)}
+.palette-strip span{display:flex;align-items:center;gap:.22rem;color:var(--p-muted);font-size:.45rem}.swatch{width:.55rem;height:.55rem;border:1px solid var(--p-border);border-radius:2px}
+.swatch-bg{background:var(--p-bg)}.swatch-surface{background:var(--p-surface)}.swatch-raised{background:var(--p-raised)}.swatch-text{background:var(--p-text)}.swatch-accent{background:var(--p-accent)}
+.strategy-detail{padding:.75rem .8rem .85rem}.strategy-detail span{color:var(--sl-color-gray-3);font-size:.6rem;font-weight:800;letter-spacing:.08em}.strategy-detail p{margin:.35rem 0 0;color:var(--sl-color-text);font-size:.73rem;font-weight:600;line-height:1.4}
+.comparison-disclaimer{margin:1rem 0 0;padding:.75rem .9rem;border-left:3px solid var(--sl-color-accent);background:var(--sl-color-bg-inline);color:var(--sl-color-gray-2);font-size:.72rem;line-height:1.5}.comparison-disclaimer strong{color:var(--sl-color-text)}
+.mode-comparison button:focus-visible{outline:2px solid var(--sl-color-accent);outline-offset:3px}
+@media(max-width:1250px){.strategy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.strategy-heading{min-height:7.3rem}}
+@media(max-width:720px){.comparison-header{align-items:flex-start;flex-direction:column}.comparison-brand{align-items:flex-start}.comparison-brand img{width:3rem;height:3rem}.strategy-grid{grid-template-columns:1fr}.strategy-heading{min-height:0}.preview-window{max-width:32rem}.mode-switch-wrap{width:100%;display:flex;align-items:center;justify-content:space-between}.window-layout{min-height:17rem}}
+</style>

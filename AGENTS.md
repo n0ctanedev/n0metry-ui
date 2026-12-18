@@ -78,18 +78,11 @@ This repository is the design/documentation repository. It is not currently the 
 
 ## Documentation-site and branding rules
 
-The documentation site uses Astro, Starlight, and Starlight-N0ct. Its visual theme is not the N0metry product implementation.
+The documentation site uses Astro, Starlight, and Starlight-N0ct. Its visual theme remains separate from the N0metry product implementation.
 
-Use the existing N0ctane theme values from n0ct.config.mjs for the documentation site's theme identity. The current logo direction is a separate, yellow-forward engineering mark; do not assume the site's cyan/violet/pink gradient is also the logo palette.
-
-- Full monitor logo: public/logos/n0metry-monitor.svg.
-- Standalone N mark with opaque background: public/favicons/n0metry.svg.
-- Site favicon: public/favicon.svg.
-- Keep the monitor logo in README, Starlight header, and documentation homepage.
-- Keep the standalone N mark as favicon.
-- The logo MUST read as a conventional upright capital N: two vertical stems connected by a diagonal descending from upper-left to lower-right.
-- Mirrored, reversed, M-like, ribbon-like, or ambiguous N marks are rejected.
-- The latest desired style is minimal-tech and engineering-oriented, inspired by Starlight-N0ct, with deliberate geometric construction such as circles, grids, and precise intersections. The direction is yellow-forward and intended to speak to **FELLOW ENGINEERS**.
-- Do not invent exact yellow values or decide whether “FELLOW ENGINEERS” is tagline copy; those details remain open for owner input.
-- The favicon MUST retain an opaque background.
-- The ruler/compass and interlocking-rail logo proposals were rejected. Do not reintroduce them.
+- The owner-supplied square N0metry SVG is the canonical artwork for every brand placement.
+- The only requested artwork correction is removing the full-artboard background outside the rounded gradient tile. Keep the dark opaque background inside that tile, the gradient frame, construction geometry, and N mark.
+- Use the same SVG artwork in the README, Starlight header, documentation homepage, and site favicon.
+- Canonical public path: `public/logos/n0metry.svg`; Starlight source: `src/assets/n0metry.svg`; favicon paths: `public/favicons/n0metry.svg` and `public/favicon.svg`.
+- Do not create a separate monitor lockup, alternate standalone mark, yellow variant, or alternate logo palette unless the owner explicitly asks for one.
+- Keep the N0ctane documentation theme palette in `n0ct.config.mjs` separate from the owner-supplied logo artwork.

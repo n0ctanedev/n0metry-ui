@@ -1,0 +1,14 @@
+---
+title: Color Mode Comparison
+description: Side-by-side previews of four possible approaches to deriving light and dark palettes from the same fully saturated seed.
+---
+
+import ColorModeComparison from '../../../components/ColorModeComparison.astro';
+
+This page compares four possible ways for the Color Calculation Layer to respond to Light and Dark appearance. The same saturated seed, chroma strength, and contrast preference are held constant while the mode-generation strategy changes.
+
+Use the Dark / Light switch to inspect both appearances across the four skeleton file explorers.
+
+<ColorModeComparison />
+
+These are explanatory prototypes, not normative formulas. No strategy is selected by this page; the final behavior remains an owner decision in the Color System.
