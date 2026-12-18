@@ -90,4 +90,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The owner-supplied SVG was checked after removing only the full-artboard background; the rounded tile background remains present. A 2400×1500 side-by-side comparison preview was rendered locally. GitHub Actions run #95 passed for the B/C comparison before the latest splash-page commits. No CI run for current PR head `1151b061e443305348c49a74b04acf38f3bc4863` was visible at the time of this update; no production deployment has occurred.
+The owner-supplied SVG was checked after removing only the full-artboard background; the rounded tile background remains present. A 2400×1500 side-by-side comparison preview was rendered locally. GitHub Actions run #95 passed for the B/C comparison before the latest splash-page commits. No CI run for current PR head `e03c7305281509311513c1cbe5408cd6dae1a169` was visible at the time of this update; no production deployment has occurred.
