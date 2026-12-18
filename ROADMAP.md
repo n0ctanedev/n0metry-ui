@@ -23,6 +23,7 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
 - [x] Add an interactive Color Visualizer with N0ir/Prism seed controls, live semantic-token preview calculations, appearance switching, contrast readouts, token inspection/export, and a file-explorer demo. Prototype math is clearly labelled as non-canonical.
+- [x] Present the Color Visualizer as a homepage-style Starlight splash page with a Color System return action, B/C comparison action, and a same-origin previous-page convenience link with a safe fallback.
 - [x] Add a concept-only side-by-side comparison of four Dark/Light tonal-generation strategies with a live appearance toggle; no strategy is canonical until owner approval.
 - [x] Record cross-domain architecture flaws and failure risks.
 - [x] Review and approve the shared vocabulary and token taxonomy.
