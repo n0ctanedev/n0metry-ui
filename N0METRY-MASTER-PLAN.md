@@ -492,7 +492,7 @@ Wallpaper-color extraction and advanced dynamic wallpaper palette generation are
 
 The documentation site includes an interactive Color Visualizer at `/design-laws/color-visualizer/`, implemented by `src/components/ColorVisualizer.astro` and linked from the Color System law.
 
-It provides N0ir/Prism mode selection, light/dark appearance, one or two fully saturated seed inputs, chroma-strength and contrast controls, a live file-explorer UI preview, semantic token inspection, OKLCH readouts, contrast ratios, clipboard copying, and prototype JSON export.
+It provides N0ir/Prism mode selection, light/dark appearance, one or two fully saturated seed inputs, chroma-strength and contrast controls, a live file-explorer UI preview, semantic token inspection, OKLCH readouts, contrast ratios, clipboard copying, and prototype JSON export. The route uses Starlight's splash template and homepage-style hero, with prominent actions to return to the Color System or open the B/C comparison. When the visitor arrived from another same-origin page, the return action adapts to a previous-page link; direct visits and unavailable referrers retain the Color System fallback. This is navigation convenience only and does not automatically redirect visitors.
 
 **This is a documentation-side preview tool, not the Color Provider or a canonical color algorithm.** Its current prototype uses HSL saturation normalization, OKLab/OKLCH conversion, preview-only neutral/chroma/tone curves, and iterative contrast adjustment. The displayed n0.color.* identifiers are illustrative semantic preview names, not the final token registry. These choices are deliberately disclosed in the UI and exported metadata. They do not resolve the open canonical internal color-space/version, seed normalization, N0ir/Prism formulas, role catalogue, contrast correction, gamut mapping, or token schema. Do not copy its numeric curves into normative design laws without owner review.
 
@@ -1848,7 +1848,7 @@ Deferred/future:
 
 PR #2 through PR #8 are historical and merged into `main`. PR #8 (`docs: technical Surface spec and live Color Visualizer`) was merged on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`.
 
-The current follow-up work is **PR #9 — brand: use supplied N0metry logo and compare color-mode strategies**, on branch `brand/color-mode-preview`, based on the latest `main` head `8fd9edaee8281df8aa649f69142d59413c811561`. It adopts the owner-supplied logo and adds a concept-only comparison of four mode-generation strategies. The comparison does not make a canonical Color law decision.
+The current follow-up work is **PR #9 — brand: use supplied N0metry logo and compare color-mode strategies**, on branch `brand/color-mode-preview`, based on the latest `main` head `8fd9edaee8281df8aa649f69142d59413c811561`. It adopts the owner-supplied logo, adds the calculated B/C comparison with eight previews, and presents the Color Visualizer as a splash-style landing page with Color System / comparison actions and a context-aware previous-page link. These presentation and comparison changes do not make a canonical Color law decision.
 
 The owner's standing instruction is:
 
@@ -1869,7 +1869,7 @@ Current human-facing drafts include:
 - src/content/docs/foundations/terminology.mdx.
 - src/content/docs/design-laws/design-tokens.mdx.
 - src/content/docs/design-laws/color.mdx.
-- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro (interactive, provisional palette/token visualizer).
+- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro (interactive, provisional palette/token visualizer presented through a homepage-style splash hero, with a Color System fallback and context-aware same-origin return action).
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
 - src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
 - src/content/docs/design-laws/geometry.mdx.
@@ -1894,7 +1894,7 @@ The public and source assets are `public/logos/n0metry.svg`, `src/assets/n0metry
 
 Do not claim the documentation build succeeds unless it has been run and verified.
 
-A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. The last explicitly recorded successful build was commit `79d1b8266734bc1fb41e1e2802283941d6f9c1ce`; check the latest PR workflow status before merge rather than assuming older CI results still apply.
+A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. The latest explicitly recorded successful build for PR #9 before the splash-page update was workflow run #95 on the color-comparison head. The splash-page commits still require fresh CI verification; check the latest PR workflow status before merge rather than assuming the earlier run applies.
 
 The expanded site-content build passed in GitHub Actions run #37 on the previous PR head (PR #5). The owner-approved geometry/color follow-up now requires a fresh PR build. The deploy job should be gated off for a pull_request event; no production deployment should occur.
 
@@ -1915,9 +1915,9 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
 3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
-5. Continue PR #8 on `docs/surface-system-draft` when the owner asks to continue Surface; otherwise create a new branch from the latest base.
+5. Continue PR #9 on `brand/color-mode-preview` when the owner asks to continue the logo, Color Visualizer, or B/C comparison work. PR #8 is historical and merged; start a new branch from the latest base for unrelated work.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The owner has approved D-032 through D-093. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). The lower-level shader/compositing/gradient contract is still under review. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. The current Surface technical draft and interactive Color Visualizer are on PR #8. The visualizer is a documentation-side prototype only and does not approve the Color formulas. D-093 approves its V1 family scope, but the technical details remain under review: coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records. Do not silently freeze those details as canonical. Do not silently settle these topics.
+7. The owner has approved D-032 through D-093. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). The lower-level shader/compositing/gradient contract is still under review. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. The Surface technical draft was merged in PR #8; the Color Visualizer splash-page treatment and B/C comparison are on PR #9. The visualizer is a documentation-side prototype only and does not approve the Color formulas. D-093 approves its V1 family scope, but the technical details remain under review: coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records. Do not silently freeze those details as canonical. Do not silently settle these topics.
 8. Complete the remaining token catalogue, provider contracts, and N0ir/Prism formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 
