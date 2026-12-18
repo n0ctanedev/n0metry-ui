@@ -1,18 +1,185 @@
 ---
 import logoUrl from "../assets/n0metry.svg";
 
-const strategies = [
-  { id: "A", title: "Reverse the tonal roles", summary: "One shared tonal ladder. Light and Dark map semantic roles to opposite ends.", detail: "Same ladder; roles use opposite ends.", dark: { bg:"#110D19",surface:"#201729",raised:"#30213B",border:"#604B70",text:"#FAF4FF",muted:"#C0ACCC",accent:"#D94AE8",selected:"#57305F" }, light: { bg:"#F9F1FC",surface:"#F0E2F6",raised:"#E5D1EF",border:"#BD9CCB",text:"#28152F",muted:"#765C82",accent:"#9630A9",selected:"#E7C9EF" } },
-  { id: "B", title: "Separate tonal distributions", summary: "Dark and Light each get their own independently shaped tonal distribution.", detail: "Two independently shaped ramps.", dark: { bg:"#0D0D1A",surface:"#1A1630",raised:"#2B1F43",border:"#674779",text:"#FBF5FF",muted:"#B9A4D7",accent:"#E34FEA",selected:"#472B62" }, light: { bg:"#FCF9FF",surface:"#F1ECFC",raised:"#E0D8F4",border:"#B3A0D6",text:"#21172E",muted:"#6D5C84",accent:"#852B9B",selected:"#DCCCF2" } },
-  { id: "C", title: "Shift the whole palette", summary: "Keep role relationships broadly intact, but move the distribution with the appearance mode.", detail: "One distribution, appearance-wide shift.", dark: { bg:"#130F19",surface:"#211A27",raised:"#30263A",border:"#645269",text:"#F2EAF5",muted:"#BDAFC3",accent:"#D45ADF",selected:"#563455" }, light: { bg:"#F4EDF5",surface:"#E9DDEB",raised:"#DCCBDF",border:"#B39BB8",text:"#2C202E",muted:"#6A5A6D",accent:"#A23CB2",selected:"#D5C2DA" } },
-  { id: "D", title: "Calculate each role", summary: "Every semantic role receives its own mode-aware tone target instead of sharing one ramp.", detail: "Each role gets its own tone target.", dark: { bg:"#0D111B",surface:"#1B1928",raised:"#2A2435",border:"#62516F",text:"#F7F2FC",muted:"#B6A9C0",accent:"#DB4AE6",selected:"#4F315B" }, light: { bg:"#FCF5FA",surface:"#F2E8F2",raised:"#EAD7EB",border:"#B992C0",text:"#261A2B",muted:"#735A7A",accent:"#942DA6",selected:"#E4C7E8" } }
+const CHROMA_STRENGTH = 0.55;
+const CONTRAST_STRENGTH = 0.65;
+
+// Every test seed is HSL 100% saturation / 50% lightness.
+const testSets = [
+  {
+    id: "01",
+    title: "Cool spectrum",
+    description: "A cyan N0ir seed, then a pink–violet Prism pair.",
+    noir: "#00FFFF",
+    prismA: "#FF0080",
+    prismB: "#8000FF",
+  },
+  {
+    id: "02",
+    title: "Warm / organic spectrum",
+    description: "An amber N0ir seed, then a green–orange Prism pair.",
+    noir: "#FFCC00",
+    prismA: "#00FF80",
+    prismB: "#FF4000",
+  },
 ];
-const toVars = (s) => Object.entries({
-  darkBg:s.dark.bg, darkSurface:s.dark.surface, darkRaised:s.dark.raised, darkBorder:s.dark.border,
-  darkText:s.dark.text, darkMuted:s.dark.muted, darkAccent:s.dark.accent, darkSelected:s.dark.selected,
-  lightBg:s.light.bg, lightSurface:s.light.surface, lightRaised:s.light.raised, lightBorder:s.light.border,
-  lightText:s.light.text, lightMuted:s.light.muted, lightAccent:s.light.accent, lightSelected:s.light.selected
-}).map(([key,value]) => "--" + key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()) + ":" + value).join(";");
+
+const roles = ["background", "surfaceA", "surfaceB", "raised", "selected", "border", "muted", "text"];
+const roleLabels = [
+  ["background", "Background"],
+  ["surfaceA", "Surface A · stronger tint"],
+  ["surfaceB", "Surface B · softer tint"],
+  ["raised", "Raised"],
+  ["selected", "Selected"],
+  ["border", "Border"],
+  ["muted", "Muted text"],
+  ["text", "Primary text"],
+  ["accentA", "Accent A"],
+  ["accentB", "Accent B"],
+];
+
+const separateStops = {
+  dark:  [0.035, 0.12, 0.19, 0.27, 0.36, 0.46, 0.78, 0.97],
+  light: [0.02, 0.095, 0.17, 0.26, 0.38, 0.50, 0.80, 0.98],
+};
+// C uses one shared stop vector. Appearance changes only the mapping endpoints/direction.
+const sharedStops = [0.04, 0.14, 0.25, 0.36, 0.47, 0.57, 0.83, 0.97];
+
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+
+function hexToRgb(hex) {
+  const clean = hex.replace("#", "");
+  return [0, 2, 4].map((index) => parseInt(clean.slice(index, index + 2), 16));
+}
+function srgbToLinear(value) {
+  const channel = value / 255;
+  return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+}
+function rgbToOklch(hex) {
+  const [r8, g8, b8] = hexToRgb(hex);
+  const r = srgbToLinear(r8), g = srgbToLinear(g8), b = srgbToLinear(b8);
+  const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+  const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+  const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+  const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+  const L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+  const a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+  const b2 = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+  return { L, C: Math.hypot(a, b2), h: (Math.atan2(b2, a) * 180 / Math.PI + 360) % 360 };
+}
+function oklchToLinearRgb(L, C, hue) {
+  const radians = hue * Math.PI / 180;
+  const a = C * Math.cos(radians), b = C * Math.sin(radians);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+  const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+  ];
+}
+function linearToSrgb(value) {
+  const channel = clamp(value);
+  const encoded = channel <= 0.0031308 ? 12.92 * channel : 1.055 * Math.pow(channel, 1 / 2.4) - 0.055;
+  return Math.round(encoded * 255);
+}
+function oklchToHex(L, requestedC, hue) {
+  const lightness = clamp(L);
+  let chroma = Math.max(0, requestedC);
+  const inGamut = (candidate) => oklchToLinearRgb(lightness, candidate, hue).every((channel) => channel >= -1e-8 && channel <= 1 + 1e-8);
+  if (!inGamut(chroma)) {
+    let low = 0, high = chroma;
+    for (let i = 0; i < 30; i += 1) {
+      const middle = (low + high) / 2;
+      if (inGamut(middle)) low = middle;
+      else high = middle;
+    }
+    chroma = low;
+  }
+  return "#" + oklchToLinearRgb(lightness, chroma, hue).map(linearToSrgb).map((channel) => channel.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+function midpointHue(a, b) {
+  const delta = ((b - a + 540) % 360) - 180;
+  return (a + delta / 2 + 360) % 360;
+}
+function relativeLuminance(hex) {
+  const [r, g, b] = hexToRgb(hex).map(srgbToLinear);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrastRatio(a, b) {
+  const [lighter, darker] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+function lightnessStops(strategy, mode) {
+  const low = 0.055 + (1 - CONTRAST_STRENGTH) * 0.05;
+  const high = mode === "dark" ? 0.86 + CONTRAST_STRENGTH * 0.13 : 0.89 + CONTRAST_STRENGTH * 0.11;
+  const stops = strategy === "B" ? separateStops[mode] : sharedStops;
+  return stops.map((position) => mode === "dark" ? low + (high - low) * position : high - (high - low) * position);
+}
+function createPalette(set, paletteMode, strategy, appearance) {
+  const seedA = rgbToOklch(paletteMode === "N0ir" ? set.noir : set.prismA);
+  const seedB = paletteMode === "N0ir" ? seedA : rgbToOklch(set.prismB);
+  const middleHue = paletteMode === "N0ir" ? seedA.h : midpointHue(seedA.h, seedB.h);
+  const averageChroma = (seedA.C + seedB.C) / 2;
+  const L = Object.fromEntries(roles.map((role, index) => [role, lightnessStops(strategy, appearance)[index]]));
+  const tint = (lightness, chroma, hue) => oklchToHex(lightness, chroma * CHROMA_STRENGTH, hue);
+
+  const background = tint(L.background, averageChroma * 0.18, middleHue);
+  const surfaceA = tint(L.surfaceA, seedA.C * 0.48, seedA.h);
+  const surfaceB = tint(L.surfaceB, seedB.C * 0.30, seedB.h);
+  const raised = tint(L.raised, seedB.C * 0.36, seedB.h);
+  const selected = tint(L.selected, seedA.C * 0.58, seedA.h);
+  const border = tint(L.border, averageChroma * 0.22, middleHue);
+  const muted = tint(L.muted, averageChroma * 0.05, middleHue);
+  const text = tint(L.text, averageChroma * 0.045, middleHue);
+  const accentA = oklchToHex(appearance === "dark" ? 0.69 : 0.53, seedA.C * 0.90, seedA.h);
+  const accentB = paletteMode === "N0ir" ? accentA : oklchToHex(appearance === "dark" ? 0.69 : 0.53, seedB.C * 0.90, seedB.h);
+
+  return {
+    background, surfaceA, surfaceB, raised, selected, border, muted, text, accentA, accentB,
+    textCanvasRatio: contrastRatio(text, background),
+  };
+}
+function makeCard(set, strategy, paletteMode) {
+  const seedA = paletteMode === "N0ir" ? set.noir : set.prismA;
+  const seedB = paletteMode === "N0ir" ? null : set.prismB;
+  const dark = createPalette(set, paletteMode, strategy, "dark");
+  const light = createPalette(set, paletteMode, strategy, "light");
+  return {
+    id: set.id + "-" + paletteMode.toLowerCase() + "-" + strategy.toLowerCase(),
+    setId: set.id,
+    strategy,
+    paletteMode,
+    seedA,
+    seedB,
+    dark,
+    light,
+    description: strategy === "B"
+      ? "Independent dark and light stop distributions."
+      : "One shared stop distribution, remapped for appearance.",
+  };
+}
+const showcases = testSets.map((set) => ({
+  ...set,
+  cards: [
+    makeCard(set, "B", "N0ir"),
+    makeCard(set, "C", "N0ir"),
+    makeCard(set, "B", "Prism"),
+    makeCard(set, "C", "Prism"),
+  ],
+}));
+function cssVars(card) {
+  const entries = [];
+  for (const [prefix, palette] of [["dark", card.dark], ["light", card.light]]) {
+    for (const [key, value] of Object.entries(palette)) {
+      if (key === "textCanvasRatio") continue;
+      entries.push("--" + prefix + "-" + key.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase()) + ":" + value);
+    }
+  }
+  return entries.join(";");
+}
 ---
 
 <div class="mode-comparison" data-color-mode-comparison data-mode="dark">
@@ -20,9 +187,9 @@ const toVars = (s) => Object.entries({
     <div class="comparison-brand">
       <img src={logoUrl} alt="N0metry" />
       <div>
-        <p class="eyebrow">COLOR CALCULATION · MODE BEHAVIOR</p>
-        <h2>How should Light and Dark change the palette?</h2>
-        <p>Same saturated seed, chroma strength, and contrast preference. Only the generation strategy changes.</p>
+        <p class="eyebrow">N0METRY / COLOR CALCULATION LAYER</p>
+        <h2>B vs C · same inputs, different tonal maths</h2>
+        <p>Eight file-explorer previews across two fixed test palettes. Switch appearance to compare all eight in Dark or Light.</p>
       </div>
     </div>
     <div class="mode-switch-wrap">
@@ -34,113 +201,202 @@ const toVars = (s) => Object.entries({
     </div>
   </header>
 
-  <div class="strategy-grid">
-    {strategies.map((strategy) => (
-      <article class="strategy-card" style={toVars(strategy)}>
-        <header class="strategy-heading">
-          <span class="strategy-id">{strategy.id}</span>
-          <div><h3>{strategy.title}</h3><p>{strategy.summary}</p></div>
-        </header>
-        <section class="preview-window" aria-label={strategy.title + " file explorer preview"}>
-          <div class="window-topbar">
-            <span class="window-controls"><i></i><i></i><i></i></span>
-            <span class="window-title">Workspace <span>/</span> Files</span>
-            <span class="new-folder">+ New folder</span>
-          </div>
-          <div class="window-layout">
-            <aside class="file-sidebar">
-              <span class="sidebar-caption">WORKSPACE</span>
-              <div class="nav-item">⌂ <span>Overview</span></div>
-              <div class="nav-item selected">▣ <span>My files</span></div>
-              <div class="nav-item">◇ <span>Shared</span></div>
-              <div class="nav-item">◷ <span>Recent</span></div>
-              <div class="nav-item">☆ <span>Starred</span></div>
-              <div class="storage"><span>Storage</span><div class="storage-track"><i></i></div><small>68% used</small></div>
-            </aside>
-            <div class="file-workspace">
-              <div class="workspace-title"><div><h4>My files</h4><p>Your workspace / All files</p></div><span class="avatar">N</span></div>
-              <div class="folder-grid">
-                <div class="folder-card"><b>◇</b><strong>Design system</strong><small>12 items</small></div>
-                <div class="folder-card"><b>▱</b><strong>Applications</strong><small>8 items</small></div>
-                <div class="folder-card"><b>▤</b><strong>Resources</strong><small>24 items</small></div>
-              </div>
-              <div class="recent-heading"><strong>Recent files</strong><span>View all</span></div>
-              <div class="file-row selected-row"><b>◇</b><span>Brand-guidelines.fig</span><small>Today</small></div>
-              <div class="file-row"><b>▤</b><span>Color-system.mdx</span><small>Yesterday</small></div>
-              <div class="file-row"><b>▧</b><span>App-shell.tsx</span><small>Dec 14</small></div>
-            </div>
-          </div>
-          <div class="palette-strip">
-            <span><i class="swatch swatch-bg"></i>Background</span>
-            <span><i class="swatch swatch-surface"></i>Surface</span>
-            <span><i class="swatch swatch-raised"></i>Raised</span>
-            <span><i class="swatch swatch-text"></i>Text</span>
-            <span><i class="swatch swatch-accent"></i>Accent</span>
-          </div>
-        </section>
-        <div class="strategy-detail"><span>CORE DIFFERENCE</span><p>{strategy.detail}</p></div>
-      </article>
-    ))}
+  <div class="test-settings">
+    <span><b>Input saturation</b> 100% HSL</span>
+    <span><b>Seed lightness</b> 50% HSL</span>
+    <span><b>Chroma strength</b> 55% · fixed</span>
+    <span><b>Contrast strength</b> 65% · fixed</span>
+    <span><b>Output space</b> OKLCH → sRGB</span>
   </div>
-  <p class="comparison-disclaimer"><strong>Concept preview only.</strong> All values are illustrative. This page does not define canonical N0metry formulas, final token values, or select a mode strategy.</p>
+
+  {showcases.map((showcase) => (
+    <section class="showcase-set" aria-labelledby={"set-title-" + showcase.id}>
+      <header class="set-heading">
+        <div>
+          <p class="eyebrow">TEST PALETTE / {showcase.id}</p>
+          <h3 id={"set-title-" + showcase.id}>{showcase.title}</h3>
+          <p>{showcase.description}</p>
+        </div>
+        <div class="seed-reference">
+          <span><b>N0ir</b><i style={"--seed:" + showcase.noir}></i><code>{showcase.noir}</code></span>
+          <span><b>Prism A</b><i style={"--seed:" + showcase.prismA}></i><code>{showcase.prismA}</code></span>
+          <span><b>Prism B</b><i style={"--seed:" + showcase.prismB}></i><code>{showcase.prismB}</code></span>
+        </div>
+      </header>
+
+      <div class="comparison-grid">
+        {showcase.cards.map((card) => (
+          <article class="preview-card" style={cssVars(card)}>
+            <header class="card-heading">
+              <span class:list-pill={true} class="strategy-pill">{card.strategy}</span>
+              <div>
+                <h4>{card.strategy === "B" ? "Separate distributions" : "Shift one shared distribution"}</h4>
+                <p>{card.description}</p>
+              </div>
+              <span class="palette-mode">{card.paletteMode}</span>
+            </header>
+
+            <div class="seed-inputs">
+              <span><b>SEED A</b><i style={"--seed:" + card.seedA}></i><code>{card.seedA}</code></span>
+              {card.seedB && <span><b>SEED B</b><i style={"--seed:" + card.seedB}></i><code>{card.seedB}</code></span>}
+            </div>
+
+            <div class="explorer-window">
+              <div class="explorer-topbar">
+                <div class="window-brand"><span class="brand-mark">N</span><strong>Files</strong><small>N0metry Desktop</small></div>
+                <div class="window-controls"><i></i><i></i><i></i></div>
+              </div>
+              <div class="explorer-body">
+                <aside class="file-sidebar">
+                  <span class="sidebar-caption">WORKSPACE</span>
+                  <div class="nav-item selected"><span>⌂</span> Home</div>
+                  <div class="nav-item"><span>◷</span> Recent</div>
+                  <div class="nav-item"><span>◇</span> Shared</div>
+                  <div class="nav-item"><span>☆</span> Starred</div>
+                  <div class="storage">
+                    <span>Storage</span><div class="storage-track"><i></i></div><small>68% used</small>
+                  </div>
+                </aside>
+                <main class="file-content">
+                  <div class="content-toolbar">
+                    <div><h5>My files</h5><p>Workspace / All files</p></div>
+                    <span class="avatar">N</span>
+                  </div>
+                  <div class="folder-grid">
+                    <div class="folder-card"><b>◇</b><strong>Design system</strong><small>12 items</small></div>
+                    <div class="folder-card"><b>▱</b><strong>Applications</strong><small>8 items</small></div>
+                    <div class="folder-card"><b>▤</b><strong>Resources</strong><small>24 items</small></div>
+                  </div>
+                  <div class="recent-heading"><strong>Recent files</strong><span>View all</span></div>
+                  <div class="file-row selected-row"><b>◇</b><span>Color-system.mdx</span><small>Now</small></div>
+                  <div class="file-row"><b>▤</b><span>App-shell.tsx</span><small>Yesterday</small></div>
+                  <div class="file-row"><b>▧</b><span>Brand-guidelines.fig</span><small>Dec 14</small></div>
+                </main>
+              </div>
+              <div class="prism-gradient"></div>
+            </div>
+
+            <div class="token-grid">
+              {roleLabels.map(([key, label]) => (
+                <div class="token-value" data-token={key}>
+                  <span><i></i><em>{label}</em></span>
+                  <code data-dark-value={card.dark[key]} data-light-value={card.light[key]}>{card.dark[key]}</code>
+                </div>
+              ))}
+              <div class="token-contrast">
+                <span>Text / background contrast</span>
+                <b data-dark-value={card.dark.textCanvasRatio.toFixed(2) + ":1"} data-light-value={card.light.textCanvasRatio.toFixed(2) + ":1"}>{card.dark.textCanvasRatio.toFixed(2)}:1</b>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="formula-notes">
+    <h3>What is held constant?</h3>
+    <p>Every card starts from the same test seeds for its palette mode. Chroma strength and contrast strength are fixed at the values above. Seed hues and source chroma come from the supplied 100%-saturation HSL colors; the output colors are calculated in OKLCH and gamut-mapped into sRGB.</p>
+    <div class="formula-columns">
+      <div>
+        <h4>B · Separate tonal distributions</h4>
+        <p>Dark and Light each have their own independently authored stop positions. The role stops can spread or bunch differently in each appearance.</p>
+      </div>
+      <div>
+        <h4>C · Shift one shared distribution</h4>
+        <p>One stop vector defines the role relationships. Dark and Light use a single appearance remapping against different black/white endpoints; the stop spacing itself does not change.</p>
+      </div>
+    </div>
+    <p class="disclaimer"><strong>Prototype, not a proposed final formula.</strong> These deterministic numbers exist only to make B and C visibly comparable. Their stop positions, contrast mapping, tint weights, and seed-chroma handling are not canonical decisions.</p>
+  </section>
 </div>
 
 <script>
   document.querySelectorAll("[data-color-mode-comparison]").forEach((root) => {
     const buttons = root.querySelectorAll("[data-set-mode]");
-    buttons.forEach((button) => button.addEventListener("click", () => {
-      const mode = button.getAttribute("data-set-mode");
+    const update = (mode) => {
       root.setAttribute("data-mode", mode);
-      buttons.forEach((candidate) => {
-        const active = candidate === button;
-        candidate.classList.toggle("active", active);
-        candidate.setAttribute("aria-pressed", active ? "true" : "false");
+      buttons.forEach((button) => {
+        const active = button.getAttribute("data-set-mode") === mode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
       });
-    }));
+      root.querySelectorAll("[data-dark-value]").forEach((node) => {
+        const value = mode === "dark" ? node.getAttribute("data-dark-value") : node.getAttribute("data-light-value");
+        if (value !== null) node.textContent = value;
+      });
+    };
+    buttons.forEach((button) => button.addEventListener("click", () => update(button.getAttribute("data-set-mode"))));
   });
 </script>
 
 <style>
 .mode-comparison{margin:1.4rem 0;color:var(--sl-color-text)}
-.comparison-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 0 1.2rem;padding:1rem;border:1px solid var(--sl-color-hairline);border-radius:1rem;background:var(--sl-color-bg)}
-.comparison-brand{display:flex;align-items:center;gap:1rem;min-width:0}.comparison-brand img{width:4rem;height:4rem;flex:0 0 auto}
-.eyebrow{margin:0 0 .25rem;color:var(--sl-color-gray-3);font-size:.66rem;font-weight:700;letter-spacing:.12em}
-.comparison-brand h2{margin:0;font-size:1.18rem;line-height:1.25}.comparison-brand p:last-child{margin:.35rem 0 0;color:var(--sl-color-gray-2);font-size:.78rem;line-height:1.45}
+.comparison-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 0 1rem;padding:1rem;border:1px solid var(--sl-color-hairline);border-radius:1rem;background:var(--sl-color-bg)}
+.comparison-brand{display:flex;align-items:center;gap:1rem;min-width:0}.comparison-brand img{width:3.4rem;height:3.4rem;flex:0 0 auto}
+.eyebrow{margin:0 0 .25rem;color:var(--sl-color-gray-3);font-size:.66rem;font-weight:800;letter-spacing:.12em}
+.comparison-brand h2{margin:0;font-size:1.15rem;line-height:1.25}.comparison-brand p:last-child{margin:.35rem 0 0;color:var(--sl-color-gray-2);font-size:.78rem;line-height:1.45}
 .mode-switch-wrap{flex:0 0 auto}.mode-label{display:block;margin:0 0 .35rem;color:var(--sl-color-gray-3);font-size:.68rem}
 .mode-switch{display:flex;gap:.25rem;padding:.25rem;border:1px solid var(--sl-color-hairline);border-radius:.7rem;background:var(--sl-color-bg-inline)}
 .mode-button{padding:.38rem .85rem;border:0;border-radius:.45rem;background:transparent;color:var(--sl-color-gray-2);font:inherit;font-size:.75rem;cursor:pointer}
 .mode-button.active{background:var(--sl-color-accent);color:var(--sl-color-text-invert);font-weight:700}
-.strategy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;align-items:stretch}
-.strategy-card{min-width:0;overflow:hidden;border:1px solid var(--sl-color-hairline);border-radius:.9rem;background:var(--sl-color-bg)}
-.strategy-heading{display:flex;gap:.65rem;min-height:8.5rem;padding:.9rem .8rem .65rem}
-.strategy-id{display:grid;place-items:center;width:1.8rem;height:1.8rem;flex:0 0 auto;border:1px solid color-mix(in srgb,var(--sl-color-accent) 48%,transparent);border-radius:.55rem;background:color-mix(in srgb,var(--sl-color-accent) 12%,transparent);font-size:.8rem;font-weight:800}
-.strategy-heading h3{margin:0 0 .38rem;font-size:.88rem;line-height:1.25}.strategy-heading p{margin:0;color:var(--sl-color-gray-2);font-size:.7rem;line-height:1.5}
-.preview-window{--p-bg:var(--dark-bg);--p-surface:var(--dark-surface);--p-raised:var(--dark-raised);--p-border:var(--dark-border);--p-text:var(--dark-text);--p-muted:var(--dark-muted);--p-accent:var(--dark-accent);--p-selected:var(--dark-selected);margin:0 .65rem;border:1px solid var(--p-border);border-radius:.7rem;overflow:hidden;background:var(--p-bg);color:var(--p-text);font-size:10px}
-.mode-comparison[data-mode="light"] .preview-window{--p-bg:var(--light-bg);--p-surface:var(--light-surface);--p-raised:var(--light-raised);--p-border:var(--light-border);--p-text:var(--light-text);--p-muted:var(--light-muted);--p-accent:var(--light-accent);--p-selected:var(--light-selected)}
-.window-topbar{display:flex;align-items:center;gap:.4rem;height:2rem;padding:0 .45rem;border-bottom:1px solid var(--p-border);background:var(--p-surface)}
-.window-controls{display:flex;gap:3px}.window-controls i{width:5px;height:5px;border-radius:50%;background:var(--p-muted);opacity:.85}.window-controls i:first-child{background:#ED7B85}.window-controls i:nth-child(2){background:#E5B85E}.window-controls i:nth-child(3){background:#65C99A}
-.window-title{overflow:hidden;flex:1;color:var(--p-text);font-size:.59rem;white-space:nowrap;text-overflow:ellipsis}.window-title span{color:var(--p-muted)}
-.new-folder{padding:.24rem .4rem;border-radius:4px;background:var(--p-accent);color:white;font-size:.52rem;white-space:nowrap}
-.window-layout{display:grid;grid-template-columns:27% minmax(0,1fr);min-height:16rem;padding:.42rem;gap:.4rem}
-.file-sidebar{display:flex;flex-direction:column;gap:.22rem;padding:.4rem .28rem;border:1px solid var(--p-border);border-radius:.45rem;background:var(--p-surface)}
-.sidebar-caption{margin:0 0 .25rem;color:var(--p-muted);font-size:.47rem;font-weight:800;letter-spacing:.07em}
-.nav-item{display:flex;align-items:center;gap:.32rem;padding:.32rem .25rem;border-radius:4px;color:var(--p-muted);font-size:.53rem;white-space:nowrap}.nav-item.selected{background:var(--p-selected);color:var(--p-text);font-weight:700}
-.storage{margin-top:auto;padding:.32rem .12rem 0;color:var(--p-muted);font-size:.49rem}.storage-track{height:4px;margin:.3rem 0;border-radius:4px;background:var(--p-raised);overflow:hidden}.storage-track i{display:block;width:68%;height:100%;border-radius:4px;background:var(--p-accent)}
-.storage small{font-size:.45rem}
-.file-workspace{min-width:0;padding:.22rem .12rem}.workspace-title{display:flex;align-items:center;justify-content:space-between;margin:.15rem 0 .65rem}
-.workspace-title h4{margin:0;color:var(--p-text);font-size:.9rem}.workspace-title p{margin:.18rem 0 0;color:var(--p-muted);font-size:.48rem}
-.avatar{display:grid;place-items:center;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--p-selected);color:var(--p-accent);font-size:.56rem;font-weight:800}
-.folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}.folder-card{display:flex;flex-direction:column;gap:.22rem;min-width:0;padding:.35rem .25rem;border:1px solid var(--p-border);border-radius:.35rem;background:var(--p-raised)}
-.folder-card b{color:var(--p-accent);font-size:.8rem}.folder-card strong{overflow:hidden;color:var(--p-text);font-size:.47rem;white-space:nowrap;text-overflow:ellipsis}.folder-card small{color:var(--p-muted);font-size:.43rem}
-.recent-heading{display:flex;justify-content:space-between;gap:.3rem;margin:.72rem 0 .25rem;color:var(--p-text);font-size:.55rem}.recent-heading span{color:var(--p-accent);font-size:.48rem}
-.file-row{display:grid;grid-template-columns:.8rem minmax(0,1fr) auto;align-items:center;gap:.22rem;padding:.32rem .24rem;border-top:1px solid color-mix(in srgb,var(--p-border) 55%,transparent);color:var(--p-text);font-size:.48rem}
-.file-row small{color:var(--p-muted);font-size:.43rem}.file-row b{color:var(--p-accent)}.file-row.selected-row{border:0;border-radius:4px;background:var(--p-selected)}
-.palette-strip{display:flex;flex-wrap:wrap;gap:.45rem;padding:.45rem .5rem;border-top:1px solid var(--p-border);background:var(--p-surface)}
-.palette-strip span{display:flex;align-items:center;gap:.22rem;color:var(--p-muted);font-size:.45rem}.swatch{width:.55rem;height:.55rem;border:1px solid var(--p-border);border-radius:2px}
-.swatch-bg{background:var(--p-bg)}.swatch-surface{background:var(--p-surface)}.swatch-raised{background:var(--p-raised)}.swatch-text{background:var(--p-text)}.swatch-accent{background:var(--p-accent)}
-.strategy-detail{padding:.75rem .8rem .85rem}.strategy-detail span{color:var(--sl-color-gray-3);font-size:.6rem;font-weight:800;letter-spacing:.08em}.strategy-detail p{margin:.35rem 0 0;color:var(--sl-color-text);font-size:.73rem;font-weight:600;line-height:1.4}
-.comparison-disclaimer{margin:1rem 0 0;padding:.75rem .9rem;border-left:3px solid var(--sl-color-accent);background:var(--sl-color-bg-inline);color:var(--sl-color-gray-2);font-size:.72rem;line-height:1.5}.comparison-disclaimer strong{color:var(--sl-color-text)}
+.test-settings{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.3rem;padding:.7rem .8rem;border:1px solid var(--sl-color-hairline);border-radius:.7rem;background:var(--sl-color-bg-inline)}
+.test-settings span{padding:.15rem .45rem;border-radius:.35rem;background:var(--sl-color-bg);color:var(--sl-color-gray-2);font-size:.68rem}
+.test-settings b{color:var(--sl-color-text)}
+.showcase-set{margin:1.35rem 0 1.7rem}
+.set-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:0 0 .8rem}
+.set-heading h3{margin:0;font-size:1.15rem}.set-heading p:last-child{margin:.25rem 0 0;color:var(--sl-color-gray-2);font-size:.76rem}
+.seed-reference{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem}
+.seed-reference span,.seed-inputs span{display:flex;align-items:center;gap:.3rem;padding:.26rem .4rem;border:1px solid var(--sl-color-hairline);border-radius:.45rem;background:var(--sl-color-bg);font-size:.62rem}
+.seed-reference b,.seed-inputs b{color:var(--sl-color-gray-2);font-size:.56rem;letter-spacing:.04em}
+.seed-reference i,.seed-inputs i{width:.65rem;height:.65rem;border-radius:50%;background:var(--seed);box-shadow:inset 0 0 0 1px #0002}
+.seed-reference code,.seed-inputs code{font-size:.62rem}
+.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;align-items:stretch}
+.preview-card{--p-bg:var(--dark-background);--p-surface-a:var(--dark-surface-a);--p-surface-b:var(--dark-surface-b);--p-raised:var(--dark-raised);--p-selected:var(--dark-selected);--p-border:var(--dark-border);--p-muted:var(--dark-muted);--p-text:var(--dark-text);--p-accent-a:var(--dark-accent-a);--p-accent-b:var(--dark-accent-b);min-width:0;overflow:hidden;border:1px solid var(--sl-color-hairline);border-radius:.85rem;background:var(--sl-color-bg)}
+.mode-comparison[data-mode="light"] .preview-card{--p-bg:var(--light-background);--p-surface-a:var(--light-surface-a);--p-surface-b:var(--light-surface-b);--p-raised:var(--light-raised);--p-selected:var(--light-selected);--p-border:var(--light-border);--p-muted:var(--light-muted);--p-text:var(--light-text);--p-accent-a:var(--light-accent-a);--p-accent-b:var(--light-accent-b)}
+.card-heading{display:flex;align-items:center;gap:.6rem;min-height:4.8rem;padding:.7rem .8rem .5rem}
+.strategy-pill{display:grid;place-items:center;width:1.75rem;height:1.75rem;flex:0 0 auto;border:1px solid color-mix(in srgb,var(--sl-color-accent) 48%,transparent);border-radius:.5rem;background:color-mix(in srgb,var(--sl-color-accent) 12%,transparent);font-size:.8rem;font-weight:900}
+.card-heading h4{margin:0;font-size:.82rem;line-height:1.25}.card-heading p{margin:.18rem 0 0;color:var(--sl-color-gray-2);font-size:.64rem;line-height:1.4}
+.palette-mode{margin-left:auto;padding:.22rem .42rem;border-radius:.35rem;background:var(--sl-color-bg-inline);color:var(--sl-color-gray-2);font-size:.58rem;font-weight:800;letter-spacing:.07em}
+.seed-inputs{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .55rem}
+.explorer-window{margin:0 .65rem;border:1px solid var(--p-border);border-radius:.65rem;overflow:hidden;background:var(--p-bg);color:var(--p-text);font-size:11px}
+.explorer-topbar{display:flex;align-items:center;justify-content:space-between;min-height:2.35rem;padding:0 .65rem;border-bottom:1px solid var(--p-border);background:var(--p-surface-b)}
+.window-brand{display:flex;align-items:center;gap:.42rem}.brand-mark{display:grid;place-items:center;width:1.15rem;height:1.15rem;border:1px solid var(--p-border);border-radius:.32rem;background:var(--p-surface-a);color:var(--p-accent-a);font-size:.68rem;font-weight:900}
+.window-brand strong{font-size:.75rem}.window-brand small{margin-left:.15rem;color:var(--p-muted);font-size:.58rem}
+.window-controls{display:flex;gap:4px}.window-controls i{width:7px;height:7px;border:1px solid var(--p-border);border-radius:50%;background:var(--p-surface-a)}
+.explorer-body{display:grid;grid-template-columns:28% minmax(0,1fr);min-height:15rem;padding:.55rem;gap:.55rem}
+.file-sidebar{display:flex;flex-direction:column;gap:.25rem;padding:.55rem .42rem;border:1px solid var(--p-border);border-radius:.45rem;background:var(--p-surface-a)}
+.sidebar-caption{margin:0 0 .3rem;color:var(--p-muted);font-size:.56rem;font-weight:900;letter-spacing:.09em}
+.nav-item{display:flex;align-items:center;gap:.4rem;padding:.38rem .35rem;border-radius:4px;color:var(--p-muted);font-size:.64rem;white-space:nowrap}
+.nav-item span{width:.8rem;color:var(--p-accent-a);text-align:center}.nav-item.selected{background:var(--p-selected);color:var(--p-text);font-weight:750}
+.storage{margin-top:auto;padding:.5rem .2rem 0;color:var(--p-muted);font-size:.57rem}.storage-track{height:5px;margin:.32rem 0;border-radius:5px;background:var(--p-raised);overflow:hidden}.storage-track i{display:block;width:68%;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--p-accent-a),var(--p-accent-b))}
+.storage small{font-size:.54rem}
+.file-content{min-width:0;padding:.16rem .08rem}.content-toolbar{display:flex;align-items:center;justify-content:space-between;margin:.15rem 0 .7rem}
+.content-toolbar h5{margin:0;color:var(--p-text);font-size:.95rem}.content-toolbar p{margin:.18rem 0 0;color:var(--p-muted);font-size:.58rem}
+.avatar{display:grid;place-items:center;width:1.45rem;height:1.45rem;border:1px solid var(--p-border);border-radius:50%;background:var(--p-selected);color:var(--p-accent-a);font-size:.63rem;font-weight:900}
+.folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.folder-card{display:flex;flex-direction:column;gap:.28rem;min-width:0;padding:.48rem .4rem;border:1px solid var(--p-border);border-radius:.4rem;background:var(--p-raised)}
+.folder-card b{color:var(--p-accent-a);font-size:.92rem}.folder-card strong{overflow:hidden;color:var(--p-text);font-size:.57rem;white-space:nowrap;text-overflow:ellipsis}.folder-card small{color:var(--p-muted);font-size:.52rem}
+.recent-heading{display:flex;justify-content:space-between;gap:.3rem;margin:.85rem 0 .3rem;color:var(--p-text);font-size:.67rem}.recent-heading span{color:var(--p-accent-a);font-size:.58rem}
+.file-row{display:grid;grid-template-columns:.85rem minmax(0,1fr) auto;align-items:center;gap:.3rem;padding:.38rem .3rem;border-top:1px solid color-mix(in srgb,var(--p-border) 58%,transparent);color:var(--p-text);font-size:.59rem}
+.file-row small{color:var(--p-muted);font-size:.54rem}.file-row b{color:var(--p-accent-b)}.file-row.selected-row{border:0;border-radius:4px;background:var(--p-selected)}
+.prism-gradient{height:3px;background:linear-gradient(90deg,var(--p-accent-a),var(--p-accent-b));opacity:.82}
+.token-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;padding:.65rem .7rem .7rem}
+.token-value{display:flex;flex-direction:column;gap:.22rem;min-width:0}
+.token-value>span{display:flex;align-items:center;gap:.25rem;min-width:0}
+.token-value i{width:.65rem;height:.65rem;flex:0 0 auto;border:1px solid var(--sl-color-hairline);border-radius:2px}
+.token-value em{overflow:hidden;color:var(--sl-color-gray-2);font-size:.54rem;font-style:normal;white-space:nowrap;text-overflow:ellipsis}
+.token-value code{overflow:hidden;color:var(--sl-color-text);font-size:.57rem;white-space:nowrap;text-overflow:ellipsis}
+.token-value[data-token="background"] i{background:var(--p-bg)}.token-value[data-token="surfaceA"] i{background:var(--p-surface-a)}.token-value[data-token="surfaceB"] i{background:var(--p-surface-b)}.token-value[data-token="raised"] i{background:var(--p-raised)}.token-value[data-token="selected"] i{background:var(--p-selected)}.token-value[data-token="border"] i{background:var(--p-border)}.token-value[data-token="muted"] i{background:var(--p-muted)}.token-value[data-token="text"] i{background:var(--p-text)}.token-value[data-token="accentA"] i{background:var(--p-accent-a)}.token-value[data-token="accentB"] i{background:var(--p-accent-b)}
+.token-contrast{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-top:.38rem;border-top:1px solid var(--sl-color-hairline);color:var(--sl-color-gray-2);font-size:.61rem}
+.token-contrast b{color:var(--sl-color-text);font-variant-numeric:tabular-nums}
+.formula-notes{margin:1.1rem 0 0;padding:1rem;border:1px solid var(--sl-color-hairline);border-radius:.85rem;background:var(--sl-color-bg)}
+.formula-notes h3{margin:0 0 .45rem;font-size:.95rem}.formula-notes>p{margin:.4rem 0;color:var(--sl-color-gray-2);font-size:.72rem;line-height:1.55}
+.formula-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:.8rem}
+.formula-columns>div{padding:.7rem;border:1px solid var(--sl-color-hairline);border-radius:.6rem;background:var(--sl-color-bg-inline)}
+.formula-columns h4{margin:0 0 .3rem;font-size:.78rem}.formula-columns p{margin:0;color:var(--sl-color-gray-2);font-size:.68rem;line-height:1.5}
+.formula-notes .disclaimer{margin-top:.8rem;padding:.7rem .8rem;border-left:3px solid var(--sl-color-accent);background:var(--sl-color-bg-inline)}
 .mode-comparison button:focus-visible{outline:2px solid var(--sl-color-accent);outline-offset:3px}
-@media(max-width:1250px){.strategy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.strategy-heading{min-height:7.3rem}}
-@media(max-width:720px){.comparison-header{align-items:flex-start;flex-direction:column}.comparison-brand{align-items:flex-start}.comparison-brand img{width:3rem;height:3rem}.strategy-grid{grid-template-columns:1fr}.strategy-heading{min-height:0}.preview-window{max-width:32rem}.mode-switch-wrap{width:100%;display:flex;align-items:center;justify-content:space-between}.window-layout{min-height:17rem}}
+@media(max-width:1000px){.comparison-grid{grid-template-columns:1fr}.seed-reference{justify-content:flex-start}}
+@media(max-width:680px){.comparison-header,.set-heading{align-items:flex-start;flex-direction:column}.comparison-brand{align-items:flex-start}.comparison-brand img{width:2.8rem;height:2.8rem}.mode-switch-wrap{width:100%;display:flex;align-items:center;justify-content:space-between}.formula-columns{grid-template-columns:1fr}.explorer-body{grid-template-columns:31% minmax(0,1fr);min-height:13rem}.token-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
