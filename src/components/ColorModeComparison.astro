@@ -228,7 +228,7 @@ function cssVars(card) {
         {showcase.cards.map((card) => (
           <article class="preview-card" style={cssVars(card)}>
             <header class="card-heading">
-              <span class:list-pill={true} class="strategy-pill">{card.strategy}</span>
+              <span class="strategy-pill">{card.strategy}</span>
               <div>
                 <h4>{card.strategy === "B" ? "Separate distributions" : "Shift one shared distribution"}</h4>
                 <p>{card.description}</p>
