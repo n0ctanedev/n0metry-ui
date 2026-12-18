@@ -1,0 +1,405 @@
+---
+title: Surfaces and Materials
+description: The renderer-independent Surface Provider contract, including paint evaluation, gradient mathematics, alpha coverage, premultiplied compositing, shader responsibilities, and capability fallbacks.
+---
+
+**Status: Technical working specification.** The owner approved the V1 material scope in D-093: solid paint, transparent/no-fill, translucent paint, and gradients. Glass/frosted materials are deferred. The equations and execution model below are detailed proposals for owner review; they are not all approved implementation contracts. No provider API, shader dialect, GPU backend, or numeric precision target is frozen here.
+
+## 1. Surface is a rendering contract, not a material catalogue
+
+The Surface Provider turns semantic color references and material parameters into a paint function over a Geometry-owned region. It does not describe a new shape. It does not own the meaning of a color. It does not execute a shader supplied by a skin.
+
+A Surface is the assignment of a paint function to a prepared Geometry fill or stroke. A Material is the reusable parameter set that defines that function. A Paint is the actual color field evaluated at a point. These definitions are the working vocabulary for this specification.
+
+The V1 surface path is intentionally narrow:
+
+- A solid paint evaluates to one resolved Color value at every covered point.
+- A linear gradient evaluates a spatially varying Color field.
+- Translucency is an opacity multiplier applied to either paint source; it is not a separate color-generation algorithm.
+- Transparent/no-fill emits no fill contribution. It is not a black color, a transparent texture, or a zero-alpha fragment that may still affect other renderer state.
+
+Glass/frosted material, backdrop capture, blur, arbitrary blend modes, textures, noise, procedural materials, and provider-supplied shader programs are outside the V1 Surface contract. Glass/frosted work is deferred until the Effects and renderer-capability contracts are ready.
+
+## 2. Domain ownership and data flow
+
+Surface consumes prepared Geometry and resolved Color output:
+
+**Geometry + Color → Surface**
+
+Effects may consume the resolved result of all three:
+
+**Geometry + Color + Surface → Effects**
+
+Geometry remains authoritative for path topology, compound contours, transforms, stroke boundaries, caps, joins, and alignment. Surface MUST NOT redraw, offset, reshape, flatten, or reinterpret those paths. Geometry supplies the coverage domain on which Surface operates.
+
+Color remains authoritative for seed handling, palette generation, semantic role meaning, light/dark derivation, and contrast semantics. Surface MUST reference resolved semantic colors; it MUST NOT introduce an independent palette or silently replace a semantic role with provider-local raw colors.
+
+Surface owns the paint function and its parameters: solid-color binding, gradient field, paint opacity, and the declared composition operation. Geometry constructs a stroke's visible shape; Surface supplies the paint sampled over it. Effects owns shadows, glow, blur, lighting, and quality controls. Surface MUST NOT implement a second blur or shadow system.
+
+The renderer owns execution of the canonical material equations. A provider publishes declarative material data; it MUST NOT publish executable GLSL, SPIR-V, shader closures, renderer snippets, or an alternate compositor.
+
+## 3. Canonical Surface evaluation model
+
+A material assignment can be represented conceptually as:
+
+```text
+SurfaceBinding
+  geometryRef
+  target: fill | stroke
+  paint:
+    none
+    solid(colorRole)
+    linearGradient(stops, start, end)
+  opacity
+  fallbackColorRole
+```
+
+This is a vocabulary sketch, not the final field schema. The exact typed records, references, serialization, and schema versioning remain open.
+
+The model separates four independent quantities:
+
+- Geometry coverage: how much of a pixel is covered by the prepared path.
+- Paint color: the unassociated RGB value produced by the solid or gradient evaluator.
+- Paint alpha: alpha carried by the resolved color or gradient stop.
+- Material opacity: the scalar opacity selected by the Surface assignment.
+
+These quantities MUST NOT be collapsed into one ambiguous alpha field. In particular, geometry coverage is not material opacity, and a transparent/no-fill assignment is not represented by a zero-valued color.
+
+## 4. Coordinate spaces and transform ownership
+
+Geometry's canonical coordinates are shape-local N0metry Units (nu), with top-left origin, positive X to the right, and positive Y downward. The full Geometry transform stack remains attached to shape/path groups and uses the approved parent-by-local composition order.
+
+Surface MUST NOT independently apply the Geometry transform stack. The renderer evaluates the paint field using a shape-local position supplied by the canonical Geometry/render boundary. The same point in shape-local space MUST address the same paint value for fill and stroke evaluation whenever they share the same paint-coordinate binding.
+
+### 4.1 Proposed normalized shape-bounds coordinates
+
+For V1, the recommended gradient coordinate space is the final normalized bounds of the complete transformed shape. Let the final shape-local bounds be:
+
+\[
+B=(x_0,y_0,w,h)
+\]
+
+For a shape-local point \(p=(x,y)\), normalized coordinates are:
+
+\[
+u=(x-x_0)/w, \qquad v=(y-y_0)/h
+\]
+
+Each coordinate is dimensionless. The bounds used here are the final shape bounds after the complete Geometry transform stack and root normalization, not the bounds of an untransformed child path.
+
+A zero-width or zero-height axis MUST NOT cause division by zero. The proposed deterministic rule is to assign the coordinate \(0.5\) on that axis. This matters for stroke-only paths whose bounds can have zero extent in one dimension. Whether normalized shape bounds are the only V1 coordinate space, or whether an explicit path-local/viewport space is also required, remains an owner decision.
+
+The gradient coordinate frame SHOULD travel with its Geometry shape. Moving, rotating, or scaling the shape therefore moves the paint field with it; Surface does not introduce a viewport-locked gradient by accident.
+
+## 5. Geometry coverage and antialiasing
+
+Let \(G\) be the filled region produced by Geometry and let \(P\) be a pixel footprint. Geometry/rendering computes a coverage value:
+
+\[
+c_g=A_overlap(P,G)/A(P)
+\]
+
+with \(0\leq c_g\leq1\).
+
+This is the ideal area-coverage definition. A renderer may approximate it with analytic edge integration, multisample coverage, or another conforming rasterization method. For \(N\) uniform samples:
+
+\[
+c_g≈(χ_G(p_1)+χ_G(p_2)+...+χ_G(p_N))/N
+\]
+
+where \(\chi_G\) is 1 for a sample inside the Geometry region and 0 outside it.
+
+Surface consumes this coverage. It MUST NOT rasterize a second competing outline or multiply antialias coverage twice. The same rule applies to Geometry-generated stroke regions.
+
+Coverage represents partial pixel ownership at an edge. Material opacity represents the transparency of the paint inside the covered region. Keeping them separate prevents the common error where antialiased pixels are made both geometrically partial and accidentally darkened by a second edge fade.
+
+## 6. Paint evaluation
+
+### 6.1 Solid paint
+
+A solid paint references one resolved Color semantic role. At every sample point \(p\):
+
+\[
+C_p(p)=C_r, \qquad \alpha_p(p)=\alpha_r
+\]
+
+where \(C_r\) and \(\alpha_r\) are the resolved color and alpha of role \(r\). Surface does not alter the role's intended meaning. A solid fill defaults to full material opacity; translucency is applied by the separate material-opacity multiplier.
+
+### 6.2 Linear-gradient paint
+
+The initial V1 gradient proposal is a linear gradient. Radial, conic, mesh, image, and procedural gradients are not part of the initial baseline unless separately approved.
+
+A gradient is defined by two endpoints \(p_0\) and \(p_1\) in normalized shape-bounds coordinates. Let:
+
+\[
+d=p_1-p_0
+\]
+
+The unbounded gradient parameter at normalized fragment coordinate \(q=(u,v)\) is:
+
+\[
+t=((q-p_0)·d)/(d·d)
+\]
+
+The denominator MUST be non-zero. Coincident endpoints make the gradient invalid; the Provider MUST NOT silently invent a direction.
+
+The proposed V1 spread mode is pad: values before the first stop use the first stop, and values after the last stop use the last stop. Repeat and reflect spread modes are deferred. The bounded parameter is:
+
+\[
+t_c=\min(1,\max(0,t))
+\]
+
+Stops are ordered tuples \((s_i,C_i,\alpha_i)\), where \(s_i\in[0,1]\), \(C_i\) is a Color-resolved value, and \(\alpha_i\in[0,1]\). At least two valid stops are required. Stop positions MUST be finite and strictly increasing. Duplicate-position hard stops are invalid under this proposed baseline; whether hard stops are needed in V1 remains open.
+
+Let j=i+1. For the interval s_i ≤ t_c ≤ s_j, interpolation parameter is:
+
+\[
+λ=(t_c-s_i)/(s_j-s_i)
+\]
+
+The gradient's color interpolation space MUST be explicit and versioned. The recommended baseline is linear-light RGB for predictable renderer parity; a perceptually uniform space such as OKLab may be preferable for some visual gradients, but that choice MUST be reconciled with the Color contract rather than implemented independently by each renderer. After interpolation, the unassociated sample is converted to the compositor's linear-light working RGB before opacity and source-over compositing are evaluated.
+
+For a chosen interpolation space, interpolate alpha-premultiplied stop components:
+
+\[
+α(t)=(1-λ)α_i+λα_j
+\]
+
+\[
+P(t)=(1-λ)(α_i C_i)+λ(α_j C_j)
+\]
+
+\[
+C(t)=P(t)/\alpha(t)
+\]
+
+This unpremultiplication is performed only when the interpolated alpha is greater than zero. When alpha is zero, the canonical sampled RGB value is the zero vector. If the interpolation space is not the compositor's linear-light RGB space, unpremultiply in the interpolation space first, then convert the resulting color into the compositor's linear-light RGB space. Premultiplication prevents hidden RGB values in fully transparent stops from producing colored fringes during interpolation. Interpolation space, hue handling if a perceptual space is selected, and the canonical handling of coincident stops remain open Color/Surface conformance details.
+
+For the approved Prism direction, the existing top-left-to-bottom-right gradient can be represented by:
+
+\[
+p_0=(0,0), \qquad p_1=(1,1)
+\]
+
+For example, at `(q=(0.25,0.75))`, this diagonal has `t=0.5`. The sample is therefore taken halfway between the two endpoint projections, before stop lookup and color interpolation.
+
+The Surface Provider supplies the field geometry; Color supplies the resolved stop colors. Prism's exact stop placement and chroma progression remain governed by the Color specification.
+
+## 7. Color transfer and working values
+
+Shader arithmetic MUST NOT treat gamma-encoded sRGB channel values as though they are linear light. Color interpolation and compositing require a declared working color space with linear-light channel values.
+
+For an sRGB-encoded channel \(C_s\in[0,1]\), decode to linear light using:
+
+\[
+C_l=C_s/12.92
+\]
+
+when `C_s≤0.04045`. Otherwise:
+
+\[
+`C_l = pow((C_s+0.055)/1.055, 2.4)`
+\]
+
+Encode a linear-light channel \(C_l\) back to sRGB using:
+
+\[
+C_s=12.92C_l
+\]
+
+when `C_l≤0.0031308`. Otherwise:
+
+\[
+`C_s = 1.055 × pow(C_l, 1/2.4) − 0.055`
+\]
+
+The transfer function applies to RGB channels, not alpha. If a renderer uses a wider output gamut, it MUST convert through the declared color-space transform into its linear working representation and encode for the target only at output. V1's minimum interoperability baseline is sRGB, but the canonical working-space and wide-gamut contract are still part of the Color workstream.
+
+The distinction is deliberate: Color owns perceptual palette derivation; Surface evaluates spatial paint fields; the compositor performs physically meaningful alpha compositing in linear light. These are related operations, not interchangeable operations.
+
+## 8. Opacity and alpha construction
+
+Let \(o_m\) be material opacity, \(a_p\) the alpha returned by the paint evaluator, and \(c_g\) Geometry coverage. The effective source alpha is:
+
+\[
+a_s=c_g\,o_m\,a_p
+\]
+
+All three values MUST be finite and in the closed interval \([0,1]\). Invalid values MUST fail candidate provider validation; silently clamping NaN, infinity, or out-of-range configuration is not permitted.
+
+The sampled paint color is first converted to the compositor's linear-light working RGB, denoted `C_p^L`. This conversion occurs after gradient-stop interpolation if interpolation used a perceptual color space. The RGB remains unassociated while the paint field is evaluated. Immediately before compositing, convert it to premultiplied form:
+
+\[
+P_s=a_sC_p^L
+\]
+
+This makes the source contribution zero when any of the following is zero: geometry coverage, material opacity, or paint alpha. It does not make those three meanings interchangeable.
+
+V1 proposes one opacity scalar per Surface binding. Per-stop alpha is allowed for gradient interpolation. Arbitrary nested group opacity, isolated opacity groups, and inherited opacity stacks are not included until the core composition model defines them.
+
+## 9. Source-over compositing
+
+V1's proposed baseline operator is Porter-Duff source-over. Other blend modes and Porter-Duff operators are deferred.
+
+Let the destination/backdrop be stored as premultiplied linear-light color \(P_b\) and alpha \(a_b\). The source is \(P_s,a_s\). The composited result is:
+
+\[
+P_o=P_s+P_b(1-a_s)
+\]
+
+\[
+a_o=a_s+a_b(1-a_s)
+\]
+
+If an unassociated output color is required, use `C_o=P_o/a_o` when `a_o>0`. When `a_o=0`, the canonical RGB value is the zero vector.
+
+A renderer using fixed-function blending MUST configure the equivalent premultiplied source-over factors: source factor ONE and destination factor ONE_MINUS_SOURCE_ALPHA for both color and alpha. A renderer implementing composition in a shader MUST use the equations above. The two approaches MUST NOT both apply source-over, or the source will be composited twice.
+
+The composition target SHOULD remain premultiplied and linear-light until the final output conversion. The destination is the already-composited result of all prior draw operations in the required UI order. Surface does not choose global z-order; component/core composition does.
+
+V1 does not require multiply, screen, overlay, color-dodge, destination-out, or arbitrary Porter-Duff operations. A Provider MUST NOT emulate one by modifying input colors and calling it source-over.
+
+## 10. Renderer shader stages
+
+The following is GLSL-like pseudocode to make the contract executable in principle. It is not a promised shader language, renderer ABI, provider API, or final field schema.
+
+```glsl
+// Input position is supplied in the Geometry-owned shape-local frame.
+// Coverage is supplied by the Geometry/rasterization boundary.
+vec4 evaluateSurfaceFragment(
+    vec2 shapeUV,
+    float geometryCoverage,
+    PaintData paint,
+    float materialOpacity
+) {
+    // PAINT_NONE is removed before draw dispatch; it emits no fill pass.
+    if (geometryCoverage <= 0.0) {
+        return vec4(0.0);
+    }
+
+    // Returns unassociated RGB in the declared linear working space.
+    // Gradient interpolation and Color conversion occur inside this evaluator.
+    PaintSample sample = evaluatePaint(shapeUV, paint);
+
+    float sourceAlpha =
+        geometryCoverage *
+        materialOpacity *
+        sample.alpha;
+
+    sourceAlpha = clamp(sourceAlpha, 0.0, 1.0);
+
+    // Premultiplied linear-light output.
+    return vec4(sample.linearRGB * sourceAlpha, sourceAlpha);
+}
+```
+
+The fragment output above is intended for a premultiplied source-over blend stage. It is not already composited with the destination. If the implementation performs destination composition manually in the shader, it MUST use the explicit source-over equations in Section 9 instead of enabling a second blend stage.
+
+A conforming implementation pipeline therefore has a strict order:
+
+1. Geometry resolves canonical paths and transforms, then provides coverage and the local paint coordinate.
+2. Surface resolves the selected paint source at that coordinate.
+3. Color values are converted to the declared linear working space before interpolation/compositing arithmetic.
+4. Geometry coverage, paint alpha, and material opacity produce the effective source alpha.
+5. RGB is premultiplied by that alpha.
+6. Source-over combines the source with the already-composited destination.
+7. The final target is converted to the display/output transfer function and gamut at the renderer boundary.
+
+The Surface Provider supplies data for these stages. The renderer owns their implementation and MUST produce equivalent semantics on GPU and CPU fallback paths within the eventual conformance tolerances.
+
+## 11. Fill and stroke evaluation
+
+A fill and a stroke are separate Geometry-owned regions. Each may bind a Surface paint. A stroke MUST use the path boundary, cap/join outline, and alignment emitted by Geometry. Surface paints the resulting stroke coverage exactly as it paints a fill.
+
+The recommended V1 rule is to reuse the same paint model for fills and strokes: no-fill, solid, or linear gradient, with one material-opacity scalar and source-over composition. This avoids an independent stroke-color language. A future stroke-specific restriction may be added if real rendering constraints justify it; it must not change Geometry's stroke-width, cap, join, or alignment semantics.
+
+Gradient coordinates for strokes SHOULD use the same shape-local coordinate frame as their owning Geometry shape. A path-length gradient basis would be a separate coordinate mode and is not assumed by this draft.
+
+## 12. Material composition and ordering
+
+The recommended V1 model is one paint expression per Geometry fill binding and one per Geometry stroke binding. The expression is not an arbitrary stack of independently blended materials.
+
+A component that needs a separate overlay or highlight SHOULD express it as another explicit Geometry/Surface draw contribution ordered by the core component composition model. This keeps each paint evaluation simple and makes order visible and testable. It also prevents hidden material-internal z-order from conflicting with component composition.
+
+Nested or overlapping surfaces compose in their declared draw order using source-over. V1 does not introduce isolated compositing groups, implicit backdrop capture, material masks, or arbitrary blend operators. The core composition specification must define draw ordering and clipping. Those rules cannot be invented inside Surface.
+
+This single-paint model is a proposed V1 simplification, not yet an owner-approved layering law.
+
+## 13. Capability and fallback behavior
+
+Solid paint and no-fill are baseline operations. Linear gradients and source-over translucency are V1 requirements under D-093. A renderer that cannot execute the GPU path MUST provide a conforming CPU/raster fallback; it MUST NOT silently replace a requested gradient with a different color or change source-over math.
+
+If the target composition surface has no usable backdrop/alpha channel, a translucent material cannot promise the intended result. The recommended fallback is an explicitly declared opaque semantic Color role for that Surface binding. The fallback MUST preserve text and state legibility. It MUST NOT be chosen by taking the translucent source color and arbitrarily forcing its alpha to one.
+
+No-fill means the fill pass is omitted. It does not require transparency support and MUST leave the destination unchanged. A separately assigned stroke may still render.
+
+Glass/frosted material is not a V1 fallback and MUST NOT be simulated by Surface with a blur approximation. Backdrop acquisition, blur execution, and quality controls remain Effects/capability work.
+
+The exact capability vocabulary and fallback role metadata belong to the engine/provider contract and remain open.
+
+## 14. Validation and atomic publication
+
+A candidate Surface output MUST be rejected before publication when:
+
+- A referenced Geometry object, Color role, or material dependency does not resolve.
+- Opacity or stop alpha is non-finite or outside \([0,1]\).
+- A gradient has fewer than two stops, non-finite stop positions, out-of-range positions, non-increasing stop order, or coincident endpoints.
+- The gradient interpolation-space or paint kind is unsupported by the declared contract version.
+- Required fallback metadata is absent for a capability-dependent treatment that cannot be guaranteed.
+- The provider attempts to include executable shader code or renderer-specific instructions in the canonical material output.
+
+Validation MUST be atomic under D-042: no partial provider/material generation may be published. The previous last-known-good generation remains active on failure.
+
+The final canonical stop ordering, duplicate-stop rules, gradient parameter epsilon, numerical precision, gamut conversion tolerance, and CPU/GPU parity tolerance must be specified before implementation conformance can be frozen.
+
+## 15. Required mathematical conformance tests
+
+The implementation test suite SHOULD verify the equations rather than compare a handful of hand-picked screenshots alone.
+
+For source-over, tests MUST include zero source alpha, full source alpha, half source alpha over both opaque and translucent destinations, and repeated composition of three ordered layers. The shader path and CPU reference path MUST agree within a declared tolerance.
+
+A numeric reference case SHOULD be included in renderer conformance tests. With `c_g=0.75`, `o_m=0.4`, and `a_p=1`, the effective source alpha is `a_s=0.3`. For a linear-light source color `C_p^L=(0.8,0.2,0.1)`, the premultiplied source is `P_s=(0.24,0.06,0.03)`. Over an opaque backdrop `P_b=(0.05,0.06,0.08)`, source-over produces `P_o=(0.275,0.102,0.086)` and `a_o=1`. This fixture catches incorrect alpha multiplication and straight-alpha blend factors.
+
+For coverage, a fully covered interior sample MUST behave as \(c_g=1\), an uncovered sample as \(c_g=0\), and an antialiased edge as a fractional contribution. Coverage MUST be applied exactly once.
+
+For gradient evaluation, tests SHOULD check endpoint colors, projection onto the gradient axis, clamped values outside the endpoints, interpolation across multiple stops, reversed endpoints, a diagonal Prism-style field, and alpha-premultiplied interpolation with transparent stops.
+
+For color transfer, tests MUST confirm that sRGB is decoded before linear-light arithmetic and encoded only at final output. Alpha MUST NOT pass through the RGB transfer function.
+
+For Geometry integration, the Surface result MUST preserve holes and compound contours exactly as Geometry supplied them. Changing a material MUST NOT change path coordinates, bounds, winding, stroke alignment, cap/join geometry, or offsets.
+
+For determinism, identical resolved inputs and contract versions SHOULD produce equivalent paint samples and composite output across supported renderers. Any allowed numeric tolerance must be explicit and versioned.
+
+## 16. Still-open Surface contract decisions
+
+D-093 settles the V1 material scope, not every low-level implementation choice. The following must remain open until reviewed:
+
+- Whether normalized final shape bounds are the sole V1 gradient coordinate basis.
+- Whether V1 gradients are linear-only or also include radial gradients.
+- Whether gradient stop interpolation uses linear-light RGB or a perceptual space finalized by Color.
+- Whether pad is the only V1 spread mode and how duplicate stop positions encode hard transitions.
+- Whether source-over is the only V1 composite operator and whether a single per-binding opacity is sufficient.
+- Whether fill and stroke use exactly the same paint subset.
+- Whether one paint expression per fill/stroke is sufficient or fixed overlay slots are necessary.
+- The exact opaque fallback-role contract when alpha composition is unavailable.
+- The color working space, GPU target precision, and CPU/GPU numeric conformance tolerances.
+- The exact typed record schema, serialization/versioning, shader specialization strategy, and capability metadata.
+
+These questions must not block writing the mathematics that is already well-defined, but none may be silently frozen as a compatibility guarantee by the current draft.
+
+## 17. Relationship to adjacent domains
+
+- [Geometry](/design-laws/geometry/) owns canonical shape coverage, compound topology, transforms, and stroke geometry.
+- [Color System](/design-laws/color/) owns color generation, semantic roles, color-space identity, and contrast meaning.
+- [Effects](/design-laws/index/) owns blur, shadows, glow, lighting, and effect quality; glass/frosted materials are deferred until that contract exists.
+- [Design Principles](/design-laws/principles/) governs system-wide visual and behavioral constraints.
+- [Layers, Providers and Scripting](/foundations/layers-and-scripting/) defines declarative provider ownership and the central compilation boundary.
+
+## References
+
+- [W3C Compositing and Blending Level 1](https://www.w3.org/TR/compositing-1/) — premultiplied source-over compositing, backdrop accumulation, and blend/composite separation.
+- [W3C CSS Color Module Level 4](https://www.w3.org/TR/css-color-4/) — color interpolation spaces, premultiplied gradient interpolation, and the distinction between linear-light and perceptually uniform interpolation.
+- [Geometry](/design-laws/geometry/)
+- [Color System](/design-laws/color/)
+- [Design Principles](/design-laws/principles/)
+- [Layers, Providers and Scripting](/foundations/layers-and-scripting/)

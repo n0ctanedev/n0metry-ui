@@ -11,10 +11,10 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `docs/geometry-offset-path-contracts`.
-- **Current PR:** [PR #7 — docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged).
-- PR #6 ([docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6)) was merged into `main` on 2026-12-17; it is historical.
-- PR #5 was merged into `main` on 2026-12-16 and is historical, not an active review.
+- **Current work branch:** `docs/surface-system-draft`.
+- **Current PR:** [PR #8 — docs: draft Surface system and material contracts](https://github.com/n0ctanedev/n0metry-ui/pull/8) (draft, open).
+- PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
+- PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Never commit directly to main unless the owner explicitly authorizes it for the specific task.
 - Do not merge or close PRs without explicit owner approval.
 
@@ -26,6 +26,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-036–D-037:** Typed token taxonomy, type/ownership model, identifier grammar, acyclic aliasing, resolution sequence, and one-time transform ownership approved; serialization and full catalogue remain open.
 - **D-038:** Provider package anatomy, central-only Lua execution, declarative output, and machine-readable settings direction approved; package/manifest/runtime schemas remain open.
 - **D-039:** Explicit, versioned, acyclic dependencies approved, including Geometry + Color → Surface and Geometry + Color + Surface → Effects.
+- **D-093:** V1 Surface scope is solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred. The low-level Surface execution contract remains a technical draft.
 - **D-040–D-041:** V1 semantic color architecture, perceptual color-processing direction, sRGB compatibility baseline, and applicable WCAG contrast validation approved; exact formulas and correction algorithms remain open.
 - **D-042:** Atomic generation publication and last-known-good preservation approved; Engine recovery mechanics remain open.
 - **D-043:** Corner radius/extent is the shared size parameter; corner power maps 0 = cut and 1 = round.
@@ -59,15 +60,20 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Synchronized token, provider, terminology, architecture, roadmap, and master-plan documents.
 - [x] Approved typed path records, absolute canonical coordinates, preserved transform hierarchy, matrix composition order, reflection/winding behavior, post-transform bounds normalization, explicit contour closure, and elliptical-arc zero/negative-radius behavior (D-075–D-082).
 - [x] Approved analytic/adaptive offset representations, dual-component approximation bounds, filled-region offset direction, region-based self-intersection resolution, disconnected component preservation, stroke cap/join ownership and styles, and SVG import diagnostics/rejection (D-083–D-092).
+- [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries.
+- [x] Owner approved the V1 Surface scope: solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred (D-093).
+- [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
+- [x] Added a live Color Visualizer page and reusable Astro component with N0ir/Prism controls, normalized seed inputs, provisional OKLCH calculations, semantic-token inspection/copy/export, contrast readouts, and a themed file-explorer sample. Its formulas and role identifiers are prototype-only and do not resolve the canonical Color laws.
 
 ## Remaining design work
 
-- Complete semantic token catalogue, serialization, provenance, and deprecation/versioning details.
+- Complete semantic token catalogue, serialization, provenance, and deprecation/versioning details. The new Color Visualizer demonstrates prototype token resolution but does not define the canonical token registry.
 - Final provider package/manifest format, Lua runtime/version, exact API schemas, and process-isolation mechanics.
-- Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping.
+- Exact perceptual color representation, seed normalization, N0ir chroma-black formulas, Prism interpolation/gradient curves, contrast correction, alpha/compositing, and gamut mapping. The Color Visualizer deliberately marks its HSL/OKLCH preview calculations as provisional.
 - Intermediate corner-profile construction, smoothing range/response, exact offset-curve algorithms and numeric topology/approximation tolerances, maximum-inset and shared-group factor calculation, exact typed field/serialization schema, transform matrix serialization and degenerate-transform validation, SVG conversion equivalence/diagnostic schema, stroke-width roles and miter-limit values/fallback behavior, and overall validation tolerances. Frame design remains deferred.
 - Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
-- Surfaces, effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
+- Surface: D-093 approves the V1 scope (solid, transparent/no-fill, translucent, gradients; glass/frosted deferred). The technical draft specifies coverage, shape-local paint evaluation, linear-gradient projection, stop interpolation, sRGB transfer, premultiplied alpha, source-over math, shader responsibilities, fill/stroke integration, capability fallback, validation, and conformance tests. Remaining open choices include gradient coordinate/type/interpolation, composite policy, paint layering, fallback schema, stroke subset, record schema, and numeric tolerances.
+- Effects, typography, iconography, motion, components, interaction, accessibility, and performance laws.
 - Engine/bundle/cache/rollback/IPC architecture remains a later phase.
 
 ## Next gates
@@ -79,4 +85,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The latest Geometry batch (D-075–D-092) requires a fresh PR build on docs/geometry-offset-path-contracts.
+GitHub Actions run [#89](https://github.com/n0ctanedev/n0metry-ui/actions/runs/50131950151) passed on the interactive Color Visualizer revision `a8b9674afb07305451f2bfbf37e47deb82e8e762`: Astro generated the documentation site and the Pages artifact uploaded successfully; the deploy job was skipped for the pull-request event. The subsequent Project State-only handover update does not change rendered site inputs. Recheck the latest run before merge.

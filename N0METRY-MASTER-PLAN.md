@@ -488,6 +488,15 @@ A more advanced color engine inspired by wallpaper extraction tools such as Matu
 
 Wallpaper-color extraction and advanced dynamic wallpaper palette generation are explicitly deferred. Do not implement them in V1 or allow them to block the first color provider.
 
+### 10.2.1 Interactive Color Visualizer
+
+The documentation site includes an interactive Color Visualizer at `/design-laws/color-visualizer/`, implemented by `src/components/ColorVisualizer.astro` and linked from the Color System law.
+
+It provides N0ir/Prism mode selection, light/dark appearance, one or two fully saturated seed inputs, chroma-strength and contrast controls, a live file-explorer UI preview, semantic token inspection, OKLCH readouts, contrast ratios, clipboard copying, and prototype JSON export.
+
+**This is a documentation-side preview tool, not the Color Provider or a canonical color algorithm.** Its current prototype uses HSL saturation normalization, OKLab/OKLCH conversion, preview-only neutral/chroma/tone curves, and iterative contrast adjustment. The displayed n0.color.* identifiers are illustrative semantic preview names, not the final token registry. These choices are deliberately disclosed in the UI and exported metadata. They do not resolve the open canonical internal color-space/version, seed normalization, N0ir/Prism formulas, role catalogue, contrast correction, gamut mapping, or token schema. Do not copy its numeric curves into normative design laws without owner review.
+
+
 ### 10.3 Existing N0ctane brand palette
 
 The documentation project's N0ctane theme is the approved current source for N0metry brand colors. Use the actual values from the N0ctane theme in n0ct.config.mjs; do not invent a competing identity palette.
@@ -522,31 +531,51 @@ These colors are the current N0metry brand palette because the owner explicitly 
 
 ## 11. Surfaces and materials
 
-The Surface Provider defines how surfaces are constructed and how vector shapes receive their fill/material.
+**Status: V1 material scope owner-approved (D-093); technical rendering contract is under review on PR #8.** V1 MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred. D-093 approves the scope, not the precise shader, material schema, gradient subtype, interpolation space, opacity ownership, compositing policy, or numeric tolerances.
 
-Possible material directions:
-- Solid.
-- Transparent.
-- Translucent.
-- Glass / frosted.
-- Gradient-based.
-- Future provider-defined material forms.
+### 11.1 Domain ownership
 
-The goal is to change the visual primitives/providers and have the whole UI inherit the material style, rather than rewriting component code.
+The Surface Provider evaluates a paint function over Geometry-owned fill and stroke regions. Geometry supplies canonical paths, compound topology, transforms, stroke boundaries, caps/joins, alignment, and pixel coverage. Surface MUST NOT redraw or mutate Geometry. Color supplies resolved semantic colors and their meanings; Surface MUST NOT become a second palette generator. Surface owns paint binding, paint opacity, gradient evaluation, and material composition semantics. Effects owns blur, shadows, glow, lighting, and effect quality. Renderers execute the shared equations; providers publish declarative data and MUST NOT supply executable shader programs.
 
-The Surface Provider consumes prepared geometry and color semantics. It must not independently redraw the semantic component's shape.
+The approved dependency graph remains Geometry + Color → Surface, then Geometry + Color + Surface → Effects. Surface does not acquire an Effects dependency for V1.
 
-The material system must account for renderer capabilities. If background blur or transparency is unavailable, there must be a defined fallback that preserves legibility and meaning.
+### 11.2 Technical execution model
 
-Open topics:
-- Exact surface data model.
-- SVG fill semantics and vector binding.
-- Gradient grammar and stop representation.
-- Opacity and alpha behavior.
-- Material composition.
-- Blend modes.
-- Background sampling / blur input.
-- Fallbacks for unavailable transparency and blur.
+The detailed public draft is `src/content/docs/design-laws/surfaces.mdx`. Its proposed data model treats a Surface assignment as a Geometry reference, fill/stroke target, one paint expression, an opacity scalar, and any explicitly declared fallback semantic role. The paint expression is no-fill, a solid semantic Color reference, or a gradient. The exact schema and field names remain open.
+
+Geometry provides area coverage `c_g` in `[0,1]`. Paint evaluation produces unassociated color `C_p` and intrinsic alpha `a_p`. A material opacity `o_m` combines with geometry coverage to produce `a_s = c_g × o_m × a_p`. The sampled color is converted to compositor linear-light RGB (`C_p^L`) after any gradient interpolation. Before compositing, the source is premultiplied as `P_s = a_s × C_p^L`.
+
+The detailed draft specifies a linear-gradient projection using endpoints `p_0`, `p_1`, direction `d = p_1 - p_0`, and normalized parameter `t = ((q - p_0) · d) / (d · d)`, where `q` is the fragment's normalized shape-bounds coordinate. Stop interpolation is performed on alpha-premultiplied color components in an explicitly declared interpolation space. The Color contract must finalize whether that space is linear-light RGB or a perceptual space. The draft distinguishes that interpolation space from the compositor's mandatory linear-light working RGB. The draft recommends normalized final shape bounds for V1 gradients, with deterministic handling for a zero-size axis.
+
+### 11.3 Color transfer and compositing
+
+The Surface shader MUST NOT treat gamma-encoded sRGB as linear light. The detailed draft records both branches of the sRGB decode/encode transfer functions and requires a declared linear-light working space for compositing; gradient interpolation may use a separately declared perceptual space, followed by conversion to linear-light RGB before blending. V1's minimum interoperability baseline remains sRGB; the canonical working space and wide-gamut mapping remain Color work.
+
+The recommended V1 compositor is premultiplied Porter-Duff source-over. For premultiplied source `P_s,a_s` over backdrop `P_b,a_b`, the equations are:
+
+- `P_o = P_s + P_b × (1 - a_s)`
+- `a_o = a_s + a_b × (1 - a_s)`
+
+A GPU implementation may emit premultiplied fragments and use equivalent fixed-function blending, or composite explicitly in a shader, but MUST NOT apply both paths. The renderer converts to the display transfer function only at final output. The exact source-over-only policy remains a proposed V1 restriction pending owner review.
+
+### 11.4 Gradient, fill, and stroke behavior
+
+Solid paint samples one resolved Color role. Transparent/no-fill omits the fill pass rather than emitting a fake transparent color. Translucency is a scalar opacity multiplier, not a separate palette or paint-generation system. Gradient paint evaluates a color field; the draft currently provides linear-gradient mathematics and recommends pad spread, while radial/conic gradients, duplicate-stop behavior, interpolation space, and coordinate basis remain open.
+
+Geometry constructs stroke regions; Surface paints their coverage. The recommended V1 model reuses the same paint evaluator for fills and strokes. The recommended composition model is one paint expression per fill/stroke binding, with separate overlays represented as explicit ordered Geometry/Surface contributions rather than hidden material-internal stacks. Those two restrictions remain proposals.
+
+### 11.5 Shader, capability, and validation contract
+
+The renderer owns the shader implementation. The public Surface draft includes GLSL-like pseudocode only as an explanatory fragment-stage model: sample paint in the shape-local coordinate frame, combine coverage × material opacity × paint alpha, premultiply linear-light RGB, and emit a source-over source fragment. It is not an agreed shader dialect or renderer ABI. Transparent/no-fill is removed before draw dispatch and does not emit a fragment. GPU and CPU fallback paths must implement equivalent equations.
+
+Solid and no-fill are baseline operations. Translucency requires a valid destination/backdrop composition path; when unavailable, the draft recommends an explicit opaque semantic fallback role rather than forcing the translucent source color to full opacity. Linear gradients are V1 scope and should fall back to conforming CPU/raster evaluation when a GPU gradient path is unavailable. A separately bound stroke may still render when its fill is no-fill. Glass/frosted and backdrop capture remain deferred.
+
+Invalid alpha, stop data, unresolved Geometry/Color references, degenerate gradients, unsupported contracts, and provider-supplied executable shader code fail candidate validation. D-042 atomic publication and last-known-good preservation apply. The technical draft defines math-level conformance cases for alpha, coverage, gradients, color transfer, Geometry invariance, and CPU/GPU parity.
+
+### 11.6 Remaining owner review
+
+D-093 settles required V1 material capabilities only. Remaining decisions include: the gradient coordinate frame and whether radial gradients are V1; gradient interpolation space and duplicate-stop semantics; whether source-over is the only V1 operator; opacity granularity; whether fill and stroke use exactly the same paint subset; whether one paint expression per binding is sufficient; capability/fallback metadata; canonical color working space and precision; exact schemas; and numeric conformance tolerances. These MUST remain open until reviewed.
+
 
 ## 12. Effects and rendering quality
 
@@ -1847,19 +1876,19 @@ Deferred/future:
 
 ## 79. Pull-request and branch workflow
 
-PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. Its merge commit is `345eaea1df5f17b25ec9cab0eebfe623b057cdad`. It is historical and is not an active workstream.
+PR #2 (`brand: add N0metry logo and refine architecture docs`) was merged into `main` on 2026-12-16. PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at `c0bc316f1f78fc18837a3e191d461bd97a421690`. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged on 2026-12-16 at `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`. PR #6 (`docs: approve geometry and color generation directions`) was merged on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`. PR #7 (`docs: finalize Geometry offset and path contracts`) was merged on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`. All are historical, not active workstreams.
 
-PR #3 (`docs: enforce PR workflow and reconcile N0metry handover`) was merged into `main` on 2026-12-16 at commit `c0bc316f1f78fc18837a3e191d461bd97a421690`. It records the owner's standing contribution workflow rule. PR #4 (`docs: add dimensions and spacing foundation draft`) was merged into `main` on 2026-12-16 at commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`. PR #5 (`docs: define the N0metry base architecture`) was merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`; it is historical, not an active workstream. PR #6 ([docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6)) was merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`. The current Geometry offset/path follow-up is on `docs/geometry-offset-path-contracts`, tracked in [PR #7](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged). The owner approved D-032 through D-092 on 2026-12-17, including the token/provider architecture, dimensions, canonical corner morph, typed path segment records, absolute compiled coordinates, preserved affine transform groups and composition order, reflection/winding correction, post-transform bounds normalization, explicit filled-contour closure, full elliptical arcs and zero-radius behavior, non-zero compound fill, true inward parallel offsets toward filled space, analytic/adaptive offset representation and dual-component error bounds, region-based topology reconstruction and disconnected-component preservation, Geometry-owned stroke caps/joins/alignment with Surface-owned paint/material, V1 cap/join styles and bounded miter behavior, geometry-only SVG import diagnostics/rejection, common-factor geometry constraints, N0ir/Prism color architecture, and atomic publication. D-043's scalar inner-radius clamp is retained only as historical context and is not an active Geometry rule. The earlier notch proposal was withdrawn; Frame is a separate deferred concept. Exact path/transform schemas, intermediate profile construction, smoothing parameters, numerical offset/topology algorithms, bounds/factor calculation, and provider/runtime contracts remain open.
+The current workstream is **PR #8 — docs: draft Surface system and material contracts**, on branch `docs/surface-system-draft`, based on `main` head `2a2f51abc7528db8b1601f17a356711ba125edda`. The PR is a draft for owner review; no Surface-specific decisions are approved by it.
 
 The owner's standing instruction is:
 
 - All future work MUST be performed on a dedicated working branch and submitted through a pull request.
 - Agents MUST NOT commit directly to `main` or another default/protected branch by default.
 - Direct work on `main` is permitted only when the owner explicitly requests it for that specific task.
-- A general request to continue, fix, or implement something is not permission to bypass the branch-and-PR workflow.
-- Before creating a branch, agents MUST fetch the latest base-branch head and branch from that exact commit.
+- A general request to continue, fix, or implement something is NOT permission to bypass the branch-and-PR workflow.
+- Before creating a branch, fetch the latest base-branch head and branch from that exact commit.
 - When the owner says to continue working on an existing PR, continue on that PR's branch rather than opening a replacement.
-- Agents MUST NOT merge or close a PR without explicit owner authorization.
+- Agents MUST NOT merge or close a PR without explicit owner approval.
 
 ## 80. Existing document drafts
 
@@ -1870,9 +1899,11 @@ Current human-facing drafts include:
 - src/content/docs/foundations/terminology.mdx.
 - src/content/docs/design-laws/design-tokens.mdx.
 - src/content/docs/design-laws/color.mdx.
+- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro (interactive, provisional palette/token visualizer).
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
 - src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
 - src/content/docs/design-laws/geometry.mdx.
+- src/content/docs/design-laws/surfaces.mdx (initial Surface/Materials draft; owner review pending).
 - src/content/docs/design-laws/index.mdx.
 
 These should eventually be edited into clean, human-friendly, precise documents. For the current phase, preserve the detailed source context in this master plan first.
@@ -1917,12 +1948,12 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
 3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
-5. Continue the existing PR when the owner explicitly says to work on it; otherwise create a new branch from the latest base.
+5. Continue PR #8 on `docs/surface-system-draft` when the owner asks to continue Surface; otherwise create a new branch from the latest base.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The Design Principles baseline and nu are owner-approved (D-030 and D-031). The owner has now approved D-032 through D-092. Continue by specifying the exact typed path/transform field schemas and serialization, exact intermediate linear corner-profile construction, smoothing values/response, numerical true-parallel-offset and adaptive-approximation algorithms/tolerances, region-topology and shared-group bound calculations, SVG equivalence/diagnostic schemas, stroke-width roles and miter-limit/fallback details, and validation tolerances; then complete the token catalogue/provider schemas and N0ir/Prism formulas. D-043's scalar clamp is historical only and MUST NOT be reintroduced as an active Geometry rule. Do not silently infer numeric tolerances or serialization details that remain open. Frame is a separate deferred discussion; do not reintroduce notches as Geometry features or invent Frame behavior. Do not reinterpret the approved corner-power progression, endpoints, radius/extent role, shared settings, seed rules, or color-control separation.
-8. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
+7. The owner has approved D-032 through D-093. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). The lower-level shader/compositing/gradient contract is still under review. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. The current Surface technical draft and interactive Color Visualizer are on PR #8. The visualizer is a documentation-side prototype only and does not approve the Color formulas. D-093 approves its V1 family scope, but the technical details remain under review: coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records. Do not silently freeze those details as canonical. Do not silently settle these topics.
+8. Complete the remaining token catalogue, provider contracts, and N0ir/Prism formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
----
+
 
 # Part XV — The project in one paragraph
 
