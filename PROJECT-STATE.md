@@ -68,6 +68,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Added a live Color Visualizer page and reusable Astro component with N0ir/Prism controls, normalized seed inputs, provisional OKLCH calculations, semantic-token inspection/copy/export, contrast readouts, and a themed file-explorer sample. Its formulas and role identifiers are prototype-only and do not resolve the canonical Color laws.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
 - [x] Added a concept-only side-by-side Color Mode Comparison with four Dark/Light preview strategies. This is explanatory only and does not select a canonical strategy.
+- [x] Converted the Color Visualizer into a Starlight splash landing page with a homepage-style hero, N0metry mark, prominent Color System and B/C comparison actions, and a context-aware same-origin previous-page action with a safe Color System fallback.
 
 ## Remaining design work
 
@@ -89,4 +90,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The owner-supplied SVG was checked after removing only the full-artboard background; the rounded tile background remains present. A 2400×1500 side-by-side comparison preview was rendered locally. GitHub Actions verification for PR #9 is pending; no production deployment has occurred.
+The owner-supplied SVG was checked after removing only the full-artboard background; the rounded tile background remains present. A 2400×1500 side-by-side comparison preview was rendered locally. GitHub Actions run #95 passed for the B/C comparison before the latest splash-page commits. No CI run for current PR head `1151b061e443305348c49a74b04acf38f3bc4863` was visible at the time of this update; no production deployment has occurred.
