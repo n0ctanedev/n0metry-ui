@@ -585,7 +585,11 @@ function updateColorVisualizerBackAction() {
   try {
     const previous = new URL(document.referrer);
     const current = new URL(window.location.href);
-    const normalizePath = (path) => path.replace(/\\/+$/, '') || '/';
+    const normalizePath = (path) => {
+      let normalized = path;
+      while (normalized.length > 1 && normalized.endsWith('/')) normalized = normalized.slice(0, -1);
+      return normalized || '/';
+    };
 
     if (previous.origin !== current.origin) return;
     if (normalizePath(previous.pathname) === normalizePath(current.pathname)) return;
