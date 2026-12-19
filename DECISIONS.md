@@ -327,7 +327,7 @@ Exact interpolation and curve/smoothing mathematics remain open.
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact derivation formulas open
 
-V1 provides two generation modes. **N0ir** uses one fully saturated accent seed, preserves it as the true accent, and derives black/chroma-black neutral and surface families from it. **Prism** uses two fully saturated source seeds and derives coordinated component colors plus restrained top-left-to-bottom-right gradients, with a chroma-black intermediate between the two seed-derived chromatic ends. The same semantic role catalogue and independent light/dark appearances apply in both modes.
+V1 provides two independent, separately selectable Color layers. **N0ir** accepts one fully saturated accent seed, preserves it as the true accent, and derives black/chroma-black neutral and surface families from it. **Prism** accepts two fully saturated source seeds and derives coordinated component colors plus restrained top-left-to-bottom-right gradients, with a chroma-black intermediate between the two seed-derived chromatic ends. The same semantic role catalogue and independent light/dark appearances apply to both layers.
 
 ## D-045 — Fully saturated source seeds and mathematical palette derivation
 
