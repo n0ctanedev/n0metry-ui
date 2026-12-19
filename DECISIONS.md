@@ -634,3 +634,23 @@ The V1 Surface system MUST support solid paint, transparent/no-fill, translucent
 **Status:** Accepted (explicit owner direction: 2026-12-18)
 
 The owner-supplied square N0metry SVG is the canonical logo artwork for all repository brand placements, including the README, Starlight header, documentation homepage, and favicon. The full-canvas background outside the rounded gradient frame MUST be removed so the outer canvas is transparent. The dark background inside the rounded gradient tile MUST remain opaque. The supplied gradient frame, construction grid, geometric N, and other artwork MUST be preserved. The same SVG artwork is used for all placements; no separate monitor lockup or alternate standalone logo is required unless the owner explicitly requests one.
+
+## D-095 — Color calculations belong to the active Color layer
+
+**Status:** Accepted (explicit owner direction: 2026-12-19)
+
+Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies a default Color Calculation layer, but developers MAY replace it with their own calculation layer. The Engine owns the canonical Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the default palette-generation mathematics.
+
+## D-096 — Two calculated variants for every semantic color role
+
+**Status:** Accepted direction (owner clarification: 2026-12-19); numeric coefficients remain open
+
+The default Color Calculation layer MUST provide two calculated variants for every semantic color role so compatible surfaces and components can alternate between them deterministically.
+
+- **N0ir:** both variants derive from the same seed hue. One uses a stronger seed tint; the other uses a softer tint. Neither output is an untouched base neutral.
+- **Prism:** Variant 01 is a tinted-neutral value derived from Seed A; Variant 02 is a tinted-neutral value derived from Seed B. The variants MUST retain the respective seed hues rather than collapsing them into one averaged hue.
+- **Chroma strength** controls the amount of seed chroma/tint applied to derived roles.
+- **Contrast** controls the neutral tonal span from grey toward black/white for the selected appearance. It is independent of chroma and MUST also preserve applicable accessibility contrast requirements.
+
+The exact perceptual space/version, hue normalization, per-role tint coefficients, dark/light tone curves, contrast-correction implementation, gamut mapping, and numeric tolerances remain open. A visualizer or default layer implementation MAY demonstrate concrete working mathematics, but MUST label unapproved numeric choices as draft rather than treating them as canonical.
+

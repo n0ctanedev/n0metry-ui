@@ -56,19 +56,24 @@ jobs:
           if [[ -f pnpm-lock.yaml ]]; then
             corepack enable
             pnpm install --frozen-lockfile
+            pnpm run test:color
             pnpm run build
           elif [[ -f yarn.lock ]]; then
             corepack enable
             yarn install --frozen-lockfile
+            yarn run test:color
             yarn build
           elif [[ -f bun.lock || -f bun.lockb ]]; then
             bun install --frozen-lockfile
+            bun run test:color
             bun run build
           elif [[ -f package-lock.json ]]; then
             npm ci
+            npm run test:color
             npm run build
           else
             npm install
+            npm run test:color
             npm run build
           fi
 

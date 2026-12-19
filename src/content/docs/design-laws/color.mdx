@@ -13,7 +13,7 @@ The Color Provider derives color values from a small set of source inputs and ca
 
 The system MUST support light and dark appearance as first-class modes. Neither mode may be a simple inversion or a reduced version of the other.
 
-> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to adjust N0ir/Prism inputs, inspect calculated semantic-token previews, compare light/dark appearances, and see the palette applied to a file-explorer UI. Its formulas are explicitly provisional while the canonical color curves remain open. The [Color Mode Comparison](/design-laws/color-mode-comparison/) previews four possible ways to derive light/dark tonal distributions without selecting one.
+> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to run the Default Color Calculation Layer, adjust N0ir/Prism seeds and controls, inspect both calculated variants for every semantic role, and see the results in an isolated file-manager preview. Its implemented formulas are a working draft; the final canonical curves remain open.
 
 ## 2. Core separation
 
@@ -25,6 +25,13 @@ The Color System distinguishes four concepts:
 4. **Semantic color tokens:** the stable roles consumed by components, surfaces, and effects.
 
 A skin may change the Color Provider and its supported settings. It MUST preserve the canonical semantic role meanings.
+
+### 2.1 Color calculation belongs to a Color layer
+
+Color calculation is owned by the active **Color layer**, not hard-coded into the N0metry Engine. The default Color layer supplies the N0metry Default Color Calculation algorithm described in this law. Developers MAY provide a different Color layer with its own calculation model, provided it publishes the engine-defined semantic roles and satisfies the Color output contract.
+
+The Engine validates, resolves dependencies, and publishes the selected layer's output. It MUST NOT silently substitute its own palette formula or require every Color layer to use the default algorithm.
+
 
 The currently approved N0ctane documentation palette remains the brand source recorded in the master plan. It MUST NOT be mistaken for the only allowed V1 skin palette or silently replaced by a new brand palette.
 
@@ -73,6 +80,17 @@ The two controls solve different problems and MUST NOT be conflated:
 A contrast preference MUST NOT permit output below applicable accessibility requirements. Chroma strength MUST NOT be used as a substitute for contrast correction.
 
 The source/control surface remains intentionally small. Exact control ranges, defaults, and mode-specific visibility are open, but the total number of user-facing color inputs and calculation controls SHOULD stay within the owner's 10–15 target.
+
+### 3.5 Two variants per semantic role
+
+The default Color Calculation layer produces **two variants for every semantic color role** so compatible components and surfaces can alternate between them deterministically.
+
+- **N0ir:** both variants derive from the single seed hue. Variant 01 uses the stronger seed tint; Variant 02 uses a softer amount of that same tint. Neither final variant is an untouched base neutral.
+- **Prism:** Variant 01 is a tinted-neutral value derived from Seed A; Variant 02 is a tinted-neutral value derived from Seed B. The two variants retain their respective source hues instead of collapsing to one averaged hue.
+- **Chroma strength** controls the amount of seed chroma applied to the two variants. It does not change the semantic meaning of the role.
+- **Contrast** controls the tonal spread of the neutral ramp, moving role tones from a compressed grey range toward the black/white ends for the selected appearance. The visualizer also measures and corrects text/non-text pairings against the selected contrast target.
+
+The exact per-role coefficients, light/dark tone curves, seed normalization, contrast correction, and gamut behavior remain subject to Color-law review. These requirements define the intended ownership and two-variant behavior, not final numeric constants.
 
 ## 4. Semantic color vocabulary
 

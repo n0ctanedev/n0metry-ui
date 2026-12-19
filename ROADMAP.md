@@ -22,9 +22,13 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Draft the provider/layer package anatomy and Lua scripting boundary.
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
-- [x] Add an interactive Color Visualizer with N0ir/Prism seed controls, live semantic-token preview calculations, appearance switching, contrast readouts, token inspection/export, and a file-explorer demo. Prototype math is clearly labelled as non-canonical.
-- [x] Present the Color Visualizer as a homepage-style Starlight splash page with a Color System return action, B/C comparison action, and a same-origin previous-page convenience link with a safe fallback.
-- [x] Add a concept-only side-by-side comparison of four Dark/Light tonal-generation strategies with a live appearance toggle; no strategy is canonical until owner approval.
+- [x] Build the Default Color Calculation Layer as a separate deterministic module: hue-only 100%-saturation seeds, OKLCH role calculations, two variants per semantic role, sRGB gamut mapping, and WCAG contrast correction. Numeric coefficients remain draft until owner approval.
+- [x] Rebuild the Color Visualizer as an isolated app-like workspace with compact in-UI N0ir/Prism, Light/Dark, seed, Chroma, and Contrast controls; live file-manager preview; paired semantic-token inspector; and prototype JSON export.
+- [x] Keep the Color Visualizer on a Starlight splash route with a direct Color System return action and resolve the N0metry SVG through Astro asset imports for base-path-safe rendering.
+- [x] Add Node calculation tests and run them in CI before the Astro build.
+- [x] Remove the obsolete four-strategy Color Mode Comparison route, component, and documentation links.
+
+
 - [x] Record cross-domain architecture flaws and failure risks.
 - [x] Review and approve the shared vocabulary and token taxonomy.
 - [x] Approve token identifier grammar, types, aliases, ownership, and resolution rules.
