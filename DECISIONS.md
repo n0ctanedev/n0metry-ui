@@ -639,7 +639,7 @@ The owner-supplied square N0metry SVG is the canonical logo artwork for all repo
 
 **Status:** Accepted (explicit owner direction: 2026-12-19)
 
-Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies a default Color Calculation layer, but developers MAY replace it with their own calculation layer. The Engine owns the canonical Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the default palette-generation mathematics.
+Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies independent N0ir and Prism Color layer implementations, and developers MAY replace the selected layer with their own Color layer. The Engine owns the canonical Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the default palette-generation mathematics.
 
 ## D-096 — Shared two-variant Color output contract
 
