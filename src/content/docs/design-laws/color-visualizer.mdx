@@ -1,10 +1,10 @@
 ---
 title: Color Visualizer
-description: Live N0metry Default Color Calculation Layer with calculated N0ir and Prism role variants.
+description: Live N0metry color-layer renderer with independent N0ir and Prism providers.
 template: splash
 hero:
   title: Color Visualizer
-  tagline: A live Color Calculation Layer laboratory. Tune seed hues, Chroma, Contrast and Neon; inspect paired semantic tokens across multiple app previews.
+  tagline: A live Color Layer laboratory. Select N0ir or Prism, tune seeds and Chroma, Contrast and Neon; inspect paired semantic tokens across multiple app previews.
   image:
     file: ../../../assets/n0metry.svg
     alt: N0metry geometric N mark
@@ -15,10 +15,18 @@ hero:
 
 import ColorVisualizer from '../../../components/ColorVisualizer.astro';
 
-The visualizer runs the **Default Color Calculation Layer** directly. Controls are part of the app UI; the file-manager preview has its own isolated palette and does not inherit the documentation site's theme.
+The visualizer runs two separately selectable Color layers: **N0ir** and **Prism**. They share low-level color-processing utilities and publish the same semantic output contract, but have distinct identities, calculation entry points, and seed-input requirements. Controls are part of the app UI; previews use an isolated palette and do not inherit the documentation site's theme.
 
-N0ir calculates two tint strengths from one seed. Prism calculates one tinted variant from each of its two seeds. Chroma controls tint quantity. Contrast changes the neutral tonal ramp from grey toward black/white and raises the text-contrast target. Neon boosts the saturation of colored outputs and stretches their lightness as chroma increases.
+**N0ir** accepts one seed and calculates two tint variants from that hue. **Prism** accepts two seeds and maps Seed A and Seed B to the two variants. Both layers use the same ordered rendering pipeline:
 
-The layer's calculations are implemented and deterministic. They are a concrete working draft, not yet the final canonical Color formulas. Developers can replace the Default Color Calculation Layer with their own Color layer; the Engine owns validation and publication, not this algorithm.
+1. **Role base shade:** Resolve the semantic role's appearance-specific neutral shade.
+2. **Contrast:** Adjust the role's base lightness and tonal separation.
+3. **Chroma:** Interpolate from that exact neutral shade toward its seed-hued normal saturation target without changing the base lightness.
+4. **Neon:** Expand chroma beyond Chroma's normal target toward the available sRGB gamut limit, while adding a positive lightness lift weighted by the chroma already present.
+5. **Accessibility guard:** Check final semantic pairings and make a lightness correction only when a required contrast ratio would otherwise fail.
+
+Neon does not add glow or bloom; those are Effects-layer responsibilities.
+
+The two layer implementations and shared calculation utilities are deterministic preview code. Their numeric coefficients—including Chroma's reserved headroom and Neon's lightness-lift curve—remain provisional, not canonical Color formulas. Developers may replace either layer with another Color layer that publishes the same engine-defined semantic roles; the Engine owns validation and publication, not the palette algorithm.
 
 <ColorVisualizer />
