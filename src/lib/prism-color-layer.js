@@ -4,7 +4,7 @@
  * Prism is an independent Color layer. It accepts two saturated seeds and
  * maps Seed A and Seed B to the two variants of every semantic role.
  */
-import { calculateColorPalette } from "./default-color-layer.js";
+import { calculateColorPalette } from "./color-layer-calculation.js";
 
 export const prismColorLayer = Object.freeze({
   id: "prism",
