@@ -4,22 +4,19 @@ description: Live N0metry Default Color Calculation Layer with calculated N0ir a
 template: splash
 hero:
   title: Color Visualizer
-  tagline: A live Color Calculation Layer laboratory. Change the seeds, appearance, Chroma and Contrast to calculate real semantic colors and inspect both variants for every role.
+  tagline: A live Color Calculation Layer laboratory. Tune seed hues, Chroma, Contrast and Neon; inspect paired semantic tokens across multiple app previews.
+  image:
+    file: ../../../assets/n0metry.svg
+    alt: N0metry geometric N mark
   actions:
     - text: Back to Color System
       link: /design-laws/color/
 ---
 
 import ColorVisualizer from '../../../components/ColorVisualizer.astro';
-import logoUrl from '../../../assets/n0metry.svg?url';
-
-<p align="center">
-  <img src={logoUrl} alt="N0metry geometric N mark" width="118" />
-</p>
-
 The visualizer runs the **Default Color Calculation Layer** directly. Controls are part of the app UI; the file-manager preview has its own isolated palette and does not inherit the documentation site's theme.
 
-N0ir calculates two tint strengths from one seed. Prism calculates one tinted variant from each of its two seeds. Chroma controls tint quantity. Contrast changes the neutral tonal ramp from grey toward black/white and raises the text-contrast target.
+N0ir calculates two tint strengths from one seed. Prism calculates one tinted variant from each of its two seeds. Chroma controls tint quantity. Contrast changes the neutral tonal ramp from grey toward black/white and raises the text-contrast target. Neon boosts the saturation of colored outputs and stretches their lightness as chroma increases.
 
 The layer's calculations are implemented and deterministic. They are a concrete working draft, not yet the final canonical Color formulas. Developers can replace the Default Color Calculation Layer with their own Color layer; the Engine owns validation and publication, not this algorithm.
 
