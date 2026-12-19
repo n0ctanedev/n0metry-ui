@@ -97,8 +97,10 @@ N0metry has one global UI configuration. There is no per-application N0metry con
 | **Gamut mapping** | The controlled conversion of a color into a target output gamut while minimizing undesirable visual change. |
 | **Chroma-black** | A black or near-black color with a controlled chromatic tint derived from one or more source seeds. |
 | **Chroma strength** | The control governing how strongly source chroma tints chroma-black surfaces or eligible gradients; it is separate from contrast. |
-| **N0ir mode** | The single-seed palette-generation mode: one fully saturated accent seed with mathematically derived black/chroma-black neutrals. |
-| **Prism mode** | The dual-seed palette-generation mode: two fully saturated source colors, coordinated component variations, and mild calculated top-left-to-bottom-right gradients. |
+| **N0ir Color layer** | An independently selectable single-seed Color provider. It derives two role variants from one fully saturated seed at different tint strengths. |
+| **Prism Color layer** | An independently selectable dual-seed Color provider. It derives the two role variants from separate fully saturated Seed A and Seed B inputs, with coordinated component variations and mild calculated gradients. |
+| **Contrast stage** | The Color pipeline stage that establishes a semantic role's neutral/base lightness and tonal separation before seed chroma is introduced. |
+| **Neon vibrance** | A Color pipeline stage that pushes colored outputs beyond Chroma's normal saturation target and adds a positive lightness lift weighted by the chroma present. |
 
 The [Color System](/design-laws/color/) defines source inputs, semantic roles, light/dark derivation, compositing, contrast, and output gamut rules.
 
