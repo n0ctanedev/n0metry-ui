@@ -4,17 +4,17 @@
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-16  
+> **Last consolidated:** 2026-12-19  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `docs/geometry-offset-path-contracts`.  
+**Current working branch:** `fix/real-color-visualizer` (follow-up branch from the merged PR #9 head).  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
-**Current follow-up:** Geometry offset/path contracts on `docs/geometry-offset-path-contracts`, tracked in [PR #7](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged).
+**Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The current Color Visualizer rebuild is on `fix/real-color-visualizer`, branched from that main head.
 
 ---
 
@@ -492,11 +492,13 @@ Wallpaper-color extraction and advanced dynamic wallpaper palette generation are
 
 The documentation site includes an interactive Color Visualizer at `/design-laws/color-visualizer/`, implemented by `src/components/ColorVisualizer.astro` and linked from the Color System law.
 
-It provides N0ir/Prism mode selection, light/dark appearance, one or two fully saturated seed inputs, chroma-strength and contrast controls, a live file-explorer UI preview, semantic token inspection, OKLCH readouts, contrast ratios, clipboard copying, and prototype JSON export. The route uses Starlight's splash template and homepage-style hero, with prominent actions to return to the Color System or open the B/C comparison. When the visitor arrived from another same-origin page, the return action adapts to a previous-page link; direct visits and unavailable referrers retain the Color System fallback. This is navigation convenience only and does not automatically redirect visitors.
+The tool runs the executable, deterministic **Default Color Calculation Layer** in `src/lib/default-color-layer.js`. It provides N0ir/Prism generation, Light/Dark appearance, hue-normalized 100%-saturation seeds, Chroma and Contrast controls, a live isolated file-manager preview, two calculated variants for every semantic role, token inspection, measured contrast pairs, and JSON export. The controls are integrated into the tool UI rather than occupying a separate documentation sidebar. The preview palette is fully isolated from the Starlight/N0ctane documentation theme.
 
-**This is a documentation-side preview tool, not the Color Provider or a canonical color algorithm.** Its current prototype uses HSL saturation normalization, OKLab/OKLCH conversion, preview-only neutral/chroma/tone curves, and iterative contrast adjustment. The displayed n0.color.* identifiers are illustrative semantic preview names, not the final token registry. These choices are deliberately disclosed in the UI and exported metadata. They do not resolve the open canonical internal color-space/version, seed normalization, N0ir/Prism formulas, role catalogue, contrast correction, gamut mapping, or token schema. Do not copy its numeric curves into normative design laws without owner review.
+The default layer uses HSL hue normalization to a 100%-saturation / 50%-lightness source anchor, OKLab/OKLCH conversions, per-role chroma weighting, appearance-aware grey-to-black/white tone curves, sRGB gamut mapping by chroma reduction, WCAG relative-luminance contrast measurement, and iterative lightness correction. N0ir derives both variants from one seed hue at two tint strengths. Prism derives Variant 01 from Seed A and Variant 02 from Seed B. Chroma controls tint quantity; Contrast controls the tonal range and the preview's contrast target. Node tests cover the layer's seed normalization, paired variants, input responsiveness, gamut-safe output, and contrast checks, and CI runs them before the Astro build.
 
-A separate concept-only Color Mode Comparison at `/design-laws/color-mode-comparison/` displays four possible light/dark tonal-generation strategies using one file-explorer skeleton. It is an explanation aid only: it does not select a mode strategy, define canonical palette values, or replace the Color Visualizer. The owner must choose the mode behavior before its prototype calculations are made normative.
+**This is an implemented default-layer draft, not the final canonical Color algorithm.** The formulas are real and deterministic, but role coefficients, seed normalization details, OKLab/OKLCH selection/version, dark/light tone curves, contrast correction, gamut behavior, semantic token identifiers, and numeric tolerances still require Color-law review. Developers MAY replace the default calculation with a custom Color layer. The Engine owns the Color output contract, validation, and publication; it MUST NOT own or silently replace the layer's calculation algorithm. The page retains Starlight's splash template and a direct Color System return action.
+
+The previous concept-only Color Mode Comparison page and component were removed at the owner's request. Do not restore that showcase or its links unless the owner explicitly asks for it.
 
 
 ### 10.3 Existing N0ctane brand palette
@@ -846,7 +848,9 @@ V1 uses the owner-approved N0ir and Prism generation modes, fully saturated seed
 
 Light and dark are first-class palettes generated from the same semantic vocabulary but with independently tuned relationships. Components consume semantic color roles, not raw provider hex values. The Color System must validate applicable contrast pairings and meaningful non-text contrast, account for transparency after compositing, define output color-space/gamut behavior, and use non-color cues for essential state. Wallpaper extraction and advanced dynamic palette generation remain V2.
 
-The use of OKLab/OKLCH for perceptual palette operations is a proposal for review, not a selected implementation algorithm. See [Color System](/design-laws/color/) and its W3C/WCAG references.
+Color calculation is owned by the selected Color layer, not by the Engine. The default Color Calculation layer is one replaceable implementation; a custom layer may use a different internal algorithm while publishing the same engine-defined semantic roles and typed outputs. The default layer emits two variants per semantic role: N0ir uses two tint strengths from the same seed, while Prism maps its two seeds to the respective variants. Chroma controls tint amount; Contrast controls the grey-to-black/white tonal range and must preserve applicable accessibility contrast requirements.
+
+The use of OKLab/OKLCH in the current documentation-side default-layer draft is a concrete working implementation, not yet a canonical color-space/version decision. Exact role coefficients, tone curves, contrast correction, gamut mapping, and numeric tolerances remain open. See [Color System](/design-laws/color/) and its W3C/WCAG references.
 
 ## 20.6 Architecture gaps and risks
 
@@ -1848,7 +1852,7 @@ Deferred/future:
 
 PR #2 through PR #8 are historical and merged into `main`. PR #8 (`docs: technical Surface spec and live Color Visualizer`) was merged on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`.
 
-The current follow-up work is **PR #9 — brand: use supplied N0metry logo and compare color-mode strategies**, on branch `brand/color-mode-preview`, based on the latest `main` head `8fd9edaee8281df8aa649f69142d59413c811561`. It adopts the owner-supplied logo, adds the calculated B/C comparison with eight previews, and presents the Color Visualizer as a splash-style landing page with Color System / comparison actions and a context-aware previous-page link. These presentation and comparison changes do not make a canonical Color law decision.
+PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. The current follow-up branch is `fix/real-color-visualizer`, based on that merged `main` head. It removes the obsolete comparison route/component, implements the Default Color Calculation layer and its tests, rebuilds the isolated visualizer UI, and corrects SVG image imports. These formulas are a working draft, not a canonical Color law decision.
 
 The owner's standing instruction is:
 
@@ -1869,7 +1873,7 @@ Current human-facing drafts include:
 - src/content/docs/foundations/terminology.mdx.
 - src/content/docs/design-laws/design-tokens.mdx.
 - src/content/docs/design-laws/color.mdx.
-- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro (interactive, provisional palette/token visualizer presented through a homepage-style splash hero, with a Color System fallback and context-aware same-origin return action).
+- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro, backed by src/lib/default-color-layer.js and its Node tests (interactive default-layer draft with paired semantic variants, in-app controls, an isolated file-manager preview, and a Color System return action).
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
 - src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
 - src/content/docs/design-laws/geometry.mdx.
@@ -1915,9 +1919,9 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
 3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
-5. Continue PR #9 on `brand/color-mode-preview` when the owner asks to continue the logo, Color Visualizer, or B/C comparison work. PR #8 is historical and merged; start a new branch from the latest base for unrelated work.
+5. Continue the current Color Visualizer follow-up on `fix/real-color-visualizer`. PR #9 is merged; its logo changes are retained. PR #8 is also historical and merged.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The owner has approved D-032 through D-093. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). The lower-level shader/compositing/gradient contract is still under review. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. The Surface technical draft was merged in PR #8; the Color Visualizer splash-page treatment and B/C comparison are on PR #9. The visualizer is a documentation-side prototype only and does not approve the Color formulas. D-093 approves its V1 family scope, but the technical details remain under review: coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records. Do not silently freeze those details as canonical. Do not silently settle these topics.
+7. The owner has approved D-032 through D-096. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). D-095 assigns color calculations to the active Color layer rather than the Engine; D-096 records the two-variant role model and separate Chroma/Contrast responsibilities. The Color Visualizer now runs a real, deterministic default-layer draft, but its numeric coefficients and exact color mathematics remain open for owner review. The previous Color Mode Comparison showcase was removed at the owner's request. The Surface technical draft was merged in PR #8; its lower-level coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records remain open. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. Do not silently freeze open choices as canonical.
 8. Complete the remaining token catalogue, provider contracts, and N0ir/Prism formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 
