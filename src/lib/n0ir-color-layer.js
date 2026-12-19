@@ -4,7 +4,7 @@
  * N0ir is an independent Color layer. It accepts one saturated seed and
  * derives both semantic variants from that hue at two tint strengths.
  */
-import { calculateColorPalette } from "./default-color-layer.js";
+import { calculateColorPalette } from "./color-layer-calculation.js";
 
 export const n0irColorLayer = Object.freeze({
   id: "n0ir",
