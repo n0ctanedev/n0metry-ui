@@ -107,4 +107,4 @@ The owner-supplied SVG was checked after removing only the full-artboard backgro
 - [x] Add file-manager, notes, and music-player app previews with hover/focus feedback.
 - [x] Move the visualizer logo into the Starlight splash hero frontmatter.
 - [x] Normalize inline button and window-action alignment.
-- [x] Verify the latest follow-up PR head: Actions run #115 passed all 11 calculation tests, Astro build, and Pages artifact upload; artifact inspection confirmed the hero logo, sticky rail, three previews, Neon/icon-token wiring, baseline/hover styles, and no Starlight variables in the visualizer stylesheet. Deployment was skipped.
+- [x] Verify the latest follow-up PR head: Actions run #118 passed all 11 calculation tests, Astro build, and Pages artifact upload; artifact inspection confirmed the hero logo, sticky rail, three previews, Neon/icon-token wiring, baseline/hover styles, and no Starlight variables in the visualizer stylesheet. Deployment was skipped.
