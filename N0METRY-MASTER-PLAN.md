@@ -11,10 +11,10 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `feat/independent-color-layers-rendering` (based on `main` at `37a9a1763bbc8b4b99b771a022322b0a16bf44e5`). PR #11, which delivered the previous Neon/multi-app visualizer refinements, is merged and historical.  
+**Current working branch:** `feat/independent-color-layers-rendering` (based on `main` at `37a9a1763bbc8b4b99b771a022322b0a16bf44e5`). **Current PR:** [PR #12 — feat: split N0ir and Prism into independent Color layers](https://github.com/n0ctanedev/n0metry-ui/pull/12) (open, draft; CI pending). PR #11, which delivered the previous Neon/multi-app visualizer refinements, is merged and historical.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
-**Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The current Color Visualizer rebuild is on `fix/real-color-visualizer`, branched from that main head.
+**Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
 
 ---
 
@@ -1923,7 +1923,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
 3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
-5. Continue the independent Color-layer rendering update on `feat/independent-color-layers-rendering`. PR #11 is merged and historical; preserve its Visualizer refinements.
+5. Continue [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12) on `feat/independent-color-layers-rendering`; verify CI and inspect the visualizer build artifact before requesting owner review.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
 7. The owner has approved D-032 through D-099. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). D-095 assigns color calculations to the active Color layer rather than the Engine; D-096 records the shared two-variant output; D-097 records Neon vibrance/luminosity; D-098 makes N0ir and Prism independent layers; D-099 records the Contrast → Chroma → Neon pipeline. Numeric coefficients remain provisional. The previous Color Mode Comparison showcase was removed at the owner's request. The Surface technical draft was merged in PR #8; its lower-level coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records remain open. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. Do not silently freeze open choices as canonical.
 8. Complete the remaining token catalogue, provider contracts, and numeric N0ir/Prism/Neon formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
@@ -1939,12 +1939,12 @@ N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design
 **End of current master plan.** This document should evolve as the owner makes decisions. Preserve the full history of intent, mark superseded ideas, and never silently convert open questions into canonical rules.
 
 
-### Color Visualizer follow-up — Neon and multi-app preview
+### Historical Color Visualizer follow-up — Neon and multi-app preview
 
 The visualizer exposes three distinct controls: Contrast (role-base lightness and tonal separation), Chroma (neutral-to-seed saturation interpolation), and Neon (additional vibrance plus chroma-weighted luminosity). The draft calculation adds semantic icon.primary, icon.secondary, and icon.muted roles so icon color is derived from the active seed rather than a fixed dull accent. Light-mode subtle/strong border endpoints have been brought closer to the surface tones to reduce excessive separation. The UI is reorganized into a sticky left settings/token/inspector rail and a right preview stack containing a file manager, notes editor, and music player. The logo is supplied through Starlight splash hero frontmatter. Numeric Neon curves and all role coefficients remain unapproved draft values.
 
 
-The latest Color Visualizer follow-up is [PR #11](https://github.com/n0ctanedev/n0metry-ui/pull/11), draft and awaiting owner review. Its latest verified head is `ccc6a1dabdbb6d5bea7179b025490c59b4f787fd`; Actions run #118 passed and the Pages artifact was inspected. The deployment job was skipped for the pull-request event.
+The previous Color Visualizer follow-up was [PR #11](https://github.com/n0ctanedev/n0metry-ui/pull/11), merged into `main`. Its latest verified head was `ccc6a1dabdbb6d5bea7179b025490c59b4f787fd`; Actions run #118 passed and the Pages artifact was inspected. The deployment job was skipped for the pull-request event.
 
 ### Independent Color layers and final rendering pipeline — current work
 
@@ -1962,4 +1962,4 @@ The owner-agreed pipeline is:
 
 Neon is vibrance plus luminosity, not glow/bloom. Those remain Effects responsibilities. The current preview reserves saturation headroom for Neon and uses a provisional OKLCH lightness-lift curve; exact percentages/curves are not canonical until the Color law is finalized. Light-mode icons now have independent appearance-aware tones instead of inheriting text-secondary tones.
 
-The implementation branch has separate modules at `src/lib/n0ir-color-layer.js`, `src/lib/prism-color-layer.js`, and shared math/composition utilities at `src/lib/color-layer-calculation.js`. CI and PR status are pending.
+The implementation branch has separate modules at `src/lib/n0ir-color-layer.js`, `src/lib/prism-color-layer.js`, and shared math/composition utilities at `src/lib/color-layer-calculation.js`. The draft is tracked in [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12); CI verification of the current head is pending.
