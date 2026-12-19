@@ -128,7 +128,7 @@
           </div>
           <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>How much seed color is mixed into neutral roles.</small></div>
           <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Controls the grey-to-black/white tonal span.</small></div>
-          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Boosts chroma and stretches color exposure. More punk, less muted.</small></div>
+          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Adds electric vibrance: pushes color beyond Chroma's normal saturation and lifts vivid colors. No artificial glow.</small></div>
           <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
           <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir layer · One seed · Two tint variants</span><span data-contrast-summary>Text target 5.9:1</span></div>
         </section>
@@ -158,7 +158,7 @@
             <div><span class="section-index">03 / SELECTED ROLE</span><strong data-inspector-title>Canvas background</strong></div>
             <code data-inspector-id>background.canvas</code>
           </div>
-          <p class="inspector-formula" data-inspector-formula>Neutral tone + seed hue; chroma amount is controlled by Chroma.</p>
+          <p class="inspector-formula" data-inspector-formula>Contrast sets the role shade; Chroma adds seed hue at that shade; Neon boosts vibrance and luminosity.</p>
           <div class="inspector-variants" data-inspector-variants></div>
           <div class="calculation-notes">
             <div><span>Color space</span><strong>OKLCH</strong></div>
