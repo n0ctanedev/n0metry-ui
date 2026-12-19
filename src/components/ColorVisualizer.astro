@@ -5,7 +5,6 @@
   <div class="lab-frame">
     <header class="lab-topbar">
       <div class="lab-brand">
-        <span class="lab-brand-mark" aria-hidden="true">N</span>
         <div>
           <strong>Color Laboratory</strong>
           <span>DEFAULT COLOR CALCULATION LAYER</span>
@@ -13,8 +12,6 @@
       </div>
       <div class="lab-top-actions">
         <span class="layer-version">LAYER PREVIEW / 0.1</span>
-        <button type="button" class="quiet-button" data-toggle-controls aria-expanded="true">Hide controls</button>
-        <button type="button" class="export-button" data-export>Export JSON <span>↓</span></button>
       </div>
     </header>
 
@@ -515,14 +512,6 @@
         exportTokens();
         return;
       }
-      if (event.target.closest("[data-toggle-controls]")) {
-        const dock = $("[data-control-dock]");
-        const button = $("[data-toggle-controls]");
-        const willHide = !dock.hidden;
-        dock.hidden = willHide;
-        button.textContent = willHide ? "Show controls" : "Hide controls";
-        button.setAttribute("aria-expanded", willHide ? "false" : "true");
-      }
     });
 
     $("[data-seed-a]").addEventListener("input", (event) => {
@@ -764,7 +753,6 @@
 .color-lab{overflow:visible;border-radius:14px}
 .lab-frame{border-radius:13px}
 .lab-topbar{padding-bottom:.75rem}
-.lab-brand-mark{display:grid;place-items:center;width:2.55rem;height:2.55rem;flex:0 0 auto;border:1px solid #42627B;border-radius:8px;background:linear-gradient(145deg,#173D50,#111B2C);color:#8CF5EB;font:900 1.2rem ui-monospace,monospace;box-shadow:inset 0 0 18px #2DADC02A}
 .lab-workspace{display:grid;grid-template-columns:minmax(265px,310px) minmax(0,1fr);gap:.8rem;align-items:start}
 .output-panel{grid-column:1;grid-row:1;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain;border-color:#2D3C52;background:linear-gradient(180deg,#111B2A,#0B121E)}
 .preview-stack{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:.8rem;min-width:0}
