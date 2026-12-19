@@ -11,8 +11,8 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `brand/color-mode-preview`.
-- **Current PR:** [PR #9 — brand: use supplied N0metry logo and compare color-mode strategies](https://github.com/n0ctanedev/n0metry-ui/pull/9) (open; owner review pending).
+- **Current work branch:** `fix/real-color-visualizer` (based on `main` head `2f839e8657715d54d77a74d0f409fe6c91561907`).
+- **Current PR:** Follow-up to merged PR #9; PR for the real Color Visualizer rebuild will be opened from this branch.
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -43,6 +43,8 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-045:** All source seeds are 100% saturation; remaining colors are mathematically derived.
 - **D-046:** Chroma strength controls chromatic tint/mix; contrast controls tonal separation. They are independent controls.
 - **D-094:** The owner-supplied N0metry SVG is the canonical artwork for every brand placement; the area outside its rounded gradient tile is transparent while the tile background remains opaque.
+- **D-095:** Color calculations belong to the active Color layer. The Engine validates and publishes outputs; it does not own the default palette formula. Developers may provide custom Color layers.
+- **D-096:** The default Color layer emits two variants for every semantic role: N0ir uses one seed with two tint strengths; Prism maps Seed A and Seed B to the two variants. Chroma controls tint amount; Contrast controls the grey-to-black/white tonal range. Numeric curves remain open.
 
 ## Completed documentation changes in this update
 
@@ -65,10 +67,13 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries.
 - [x] Owner approved the V1 Surface scope: solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred (D-093).
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
-- [x] Added a live Color Visualizer page and reusable Astro component with N0ir/Prism controls, normalized seed inputs, provisional OKLCH calculations, semantic-token inspection/copy/export, contrast readouts, and a themed file-explorer sample. Its formulas and role identifiers are prototype-only and do not resolve the canonical Color laws.
+- [x] Rebuilt the Color Visualizer around a separate `Default Color Calculation` layer module. The layer performs hue-preserving HSL seed normalization, OKLab/OKLCH conversion, per-role two-variant calculations, sRGB gamut mapping, WCAG contrast measurement/correction, and JSON export.
+- [x] Moved N0ir/Prism, Light/Dark, seed, Chroma, and Contrast controls into a compact toolbar inside the visualizer UI. The file-manager preview and semantic-token inspector use a fully isolated palette and do not inherit Starlight theme colors.
+- [x] Added Node tests for seed normalization, N0ir/Prism variant semantics, Chroma/Contrast responsiveness, two variants per role, gamut-valid output, and contrast targets; CI runs these tests before the Astro build.
+- [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
-- [x] Added a concept-only side-by-side Color Mode Comparison with four Dark/Light preview strategies. This is explanatory only and does not select a canonical strategy.
-- [x] Converted the Color Visualizer into a Starlight splash landing page with a homepage-style hero, N0metry mark, prominent Color System and B/C comparison actions, and a context-aware same-origin previous-page action with a safe Color System fallback.
+- [x] Kept the Color Visualizer route as a Starlight splash page with a direct Color System return action; the old B/C showcase route and CTA were removed.
+- [x] Replaced hand-picked palette approximations with live output from the default calculation-layer module. Numeric coefficients are explicitly a working draft, not canonical Color law.
 
 ## Remaining design work
 
@@ -90,4 +95,4 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 ## Verification
 
-The owner-supplied SVG was checked after removing only the full-artboard background; the rounded tile background remains present. A 2400×1500 side-by-side comparison preview was rendered locally. GitHub Actions run #95 passed for the B/C comparison before the latest splash-page commits. No CI run for the current PR head was visible at the time of this update; no production deployment has occurred.
+The owner-supplied SVG was checked after removing only the full-artboard background; the rounded tile background remains present. A 2400×1500 side-by-side comparison preview was rendered locally. Current branch CI has not yet completed. The new workflow runs the Color Calculation Layer unit tests before the Astro build; no production deployment has occurred.
