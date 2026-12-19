@@ -22,13 +22,15 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Draft the provider/layer package anatomy and Lua scripting boundary.
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
-- [x] Build the Default Color Calculation Layer as a separate deterministic module: hue-only 100%-saturation seeds, OKLCH role calculations, two variants per semantic role, sRGB gamut mapping, and WCAG contrast correction. Numeric coefficients remain draft until owner approval.
+- [x] Build independent N0ir and Prism Color layers with their own seed contracts and shared two-variant semantic output, backed by reusable OKLCH and sRGB color-calculation utilities.
 - [x] Rebuild the Color Visualizer as an isolated app-like workspace with a sticky settings/token rail; N0ir/Prism, Light/Dark, seed, Chroma, Contrast, and Neon controls; paired semantic-token swatches/inspector; and file-manager, notes, and music-player previews.
 - [x] Keep the Color Visualizer on a Starlight splash route with a direct Color System return action and resolve the N0metry SVG through Astro asset imports for base-path-safe rendering.
 - [x] Add Node calculation tests and run them in CI before the Astro build.
-- [ ] Review the draft Neon response curve, light-mode border balance, and semantic icon-role behavior before treating the new control as canonical.
-- [x] Verify the Neon/multi-app Color Visualizer follow-up in CI: 11/11 calculation tests, Astro build, and Pages artifact upload passed in run #118; inspect the artifact for hero logo, sticky rail, app previews, icon-token wiring, alignment styles, and stylesheet isolation.
+- [ ] Finalize the numeric Chroma/Neon curves, gamut headroom, light-mode icon tones, and per-role color coefficients before treating the preview formulas as canonical.
+- [x] Verify the previous Neon/multi-app Color Visualizer follow-up in CI (run #118: 11/11 tests, Astro build, Pages artifact upload, and artifact inspection).
 - [x] Remove the obsolete four-strategy Color Mode Comparison route, component, and documentation links.
+- [ ] Implement and verify the ordered role-base → Contrast → Chroma → Neon → accessibility pipeline in the two independent Color layers.
+- [ ] Verify the independent Color-layer Visualizer, both seed-input contracts, exported JSON, and the updated light-mode icon roles.
 
 
 - [x] Record cross-domain architecture flaws and failure risks.
