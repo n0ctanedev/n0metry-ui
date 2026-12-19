@@ -12,7 +12,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `feat/experimental-color-layers` (based on `main` at `c98fa1e2d5fbafce1622b4b77938ef8451068caa`).
-- **Current PR:** [PR #13 — feat: rebuild Color Visualizer with four experimental single-seed layers](https://github.com/n0ctanedev/n0metry-ui/pull/13) (open draft; latest verified run #140 passed 14/14 tests, Astro build, and refreshed Pages artifact inspection). PR #12 is historical.
+- **Current PR:** [PR #13 — feat: rebuild Color Visualizer with four experimental single-seed layers](https://github.com/n0ctanedev/n0metry-ui/pull/13) (open draft; latest verified run #142 passed 14/14 tests, Astro build, and refreshed Pages artifact inspection). PR #12 is historical.
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -74,7 +74,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
 - [x] Implemented four independent single-seed algorithms with a shared semantic contract and separate calculation/gamut implementations.
 - [x] Updated the Color Visualizer to select among four independent single-seed layers using an Operating Layer dropdown, keeping one seed input, a common semantic inspector, and three isolated application previews.
-- [x] Added 14 cross-layer tests for four single-seed algorithms, both appearances, Chroma/Contrast/Neon response, gamut behavior, seven seed hues, tonal hierarchy, and text/non-text contrast; CI run #136 passed.
+- [x] Added 14 cross-layer tests for four single-seed algorithms, both appearances, Chroma/Contrast/Neon response, gamut behavior, seven seed hues, tonal hierarchy, and text/non-text contrast; CI run #142 passed.
 - [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
 - [x] Kept the Color Visualizer route as a Starlight splash page with a direct Color System return action; the old B/C showcase route and CTA were removed.
