@@ -200,7 +200,7 @@ export function buildColorLayer({
     const hue = spec.hue ?? baseHue;
     const tone = contrastTone(ROLE_TONES[mode][spec.id] ?? (mode === "light" ? 0.5 : 0.5), contrastStrength);
     const variants = [1, 0.62].map((variantScale, index) => {
-      const effectiveChroma = chromaStrength * spec.chroma * variantScale * 100;
+      const effectiveChroma = chromaStrength * spec.chroma * variantScale;
       const sourceLabel = spec.hue === undefined ? "Seed hue" : "Semantic status hue";
       const formula = layerName + ": Contrast sets role tone, Chroma introduces seed colour, Neon increases colourfulness and a chroma-weighted lightness lift.";
       const args = {
