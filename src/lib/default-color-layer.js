@@ -326,8 +326,8 @@ const TONES = {
     "text.primary": [0.31, 0.055],
     "text.secondary": [0.41, 0.17],
     "text.muted": [0.48, 0.30],
-    "border.subtle": [0.59, 0.43],
-    "border.strong": [0.50, 0.27],
+    "border.subtle": [0.82, 0.68],
+    "border.strong": [0.70, 0.50],
     "selection.background": [0.68, 0.84],
     "action.primary": [0.56, 0.49],
     "focus.ring": [0.60, 0.43],
@@ -384,12 +384,17 @@ function makeVariant({
   minimum = null,
   fullSeed = false,
   contrastTarget = 4.5,
+  neonStrength = 0,
 }) {
   const seedLch = rgbToOklch(source.seed.value);
   const requestedChroma = fullSeed
     ? seedLch.c * tint * source.chromaScale
     : seedLch.c * (chromaStrength / 100) * tint * source.chromaScale;
-  const generated = oklchToSrgb(lightness, requestedChroma, seedLch.h);
+  const neon = clamp(neonStrength / 100);
+  const chromaticWeight = clamp(requestedChroma / 0.22);
+  const neonChroma = requestedChroma * (1 + neon * 1.8);
+  const exposureShift = (lightness >= 0.5 ? 1 : -1) * neon * chromaticWeight * 0.14;
+  const generated = oklchToSrgb(clamp(lightness + exposureShift), neonChroma, seedLch.h);
   let result = {
     value: generated.hex,
     ratio: null,
@@ -432,11 +437,13 @@ export function calculateDefaultColorLayer({
   seedB: rawSeedB = "#F25CFF",
   chroma = 55,
   contrast = 55,
+  neon = 0,
 } = {}) {
   const paletteMode = mode === "prism" ? "prism" : "noir";
   const colorAppearance = appearance === "light" ? "light" : "dark";
   const chromaStrength = Math.round(clamp(Number(chroma), 0, 100));
   const contrastStrength = Math.round(clamp(Number(contrast), 0, 100));
+  const neonStrength = Math.round(clamp(Number(neon), 0, 100));
   const sourceA = normalizeSeed(rawSeedA);
   const sourceB = normalizeSeed(rawSeedB);
   const sources = getSources(paletteMode, sourceA, sourceB);
@@ -455,9 +462,10 @@ export function calculateDefaultColorLayer({
       tint: spec.tint,
       chromaStrength,
       contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
+      neonStrength,
       against: against?.[index]?.value ?? null,
       minimum: spec.minimum,
-      fullSeed: spec.fullSeed,
+      fullSeed: false,
     }));
 
     roles[spec.id] = {
@@ -499,6 +507,7 @@ export function calculateDefaultColorLayer({
         against: baseColors["surface.base"][index],
         minimum: "nonText",
         contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
+        neonStrength,
       });
       return corrected;
     });
@@ -541,6 +550,7 @@ export function calculateDefaultColorLayer({
       appearance: colorAppearance,
       chromaStrength,
       contrastStrength,
+      neonStrength,
       contrastTarget: round(contrastTarget, 2),
       seedA: sourceA,
       seedB: paletteMode === "prism" ? sourceB : null,
