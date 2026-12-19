@@ -6,13 +6,13 @@
 
 **Base architecture and selected V1 design-law directions — owner-reviewed; detailed specification remains in progress.**
 
-The owner reviewed and approved the core token architecture, provider/Lua boundary, dependency direction, dimensional scale model, corner power/radius semantics, and the two V1 color-generation modes. This repository remains the design/documentation authority. No Engine, provider runtime, compiled bundle, Qt library, or Quickshell integration is implemented.
+The owner reviewed and approved the core token architecture, provider/Lua boundary, dependency direction, dimensional scale model, corner power/radius semantics, and the two V1 Color layers. This repository remains the design/documentation authority. No Engine, provider runtime, compiled bundle, Qt library, or Quickshell integration is implemented.
 
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `feat/color-visualizer-neon-workspaces` (follow-up to merged PR #10; based on current `main`).
-- **Current PR:** [PR #11 — feat: refine Color Visualizer with Neon and app previews](https://github.com/n0ctanedev/n0metry-ui/pull/11) (open; draft; CI verified in run #119).
+- **Current work branch:** `feat/independent-color-layers-rendering` (based on `main` at `37a9a1763bbc8b4b99b771a022322b0a16bf44e5`).
+- **Current PR:** Pending creation after implementation and verification. PR #11 was merged into `main` and is historical.
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -39,13 +39,14 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-056:** The earlier Geometry notch proposal is superseded; Frame is a separate deferred design topic.
 - **D-059–D-063 / D-070 / D-075–D-082:** Shape-local nu coordinates; normalized post-transform bounds; top-left origin with X-right/Y-down; typed Move/Line/Bezier/Arc/Close path records; absolute coordinates in compiled paths; preserved affine transform groups with column-vector parent × local composition; reflections with corrected contour winding; explicit closure for filled contours; non-zero winding with arbitrary alternating contour nesting; complete elliptical-arc parameters; zero-radius arcs become lines and negative radii are invalid.
 - **D-064–D-074 / D-083–D-087:** True inward parallel offsets toward filled space (outer contours contract, hole contours expand), exact analytic offset forms where possible and adaptive approximation otherwise, absolute-plus-relative error bounds, region splitting/classification for self-intersections, preservation of disconnected components, hole-collapse rules, proportional inset constraints; D-043's scalar clamp retired from active Geometry; Geometry/Surface stroke ownership and common-factor shared geometry constraints.
-- **D-044:** N0ir (single saturated accent seed + black/chroma-black neutrals) and Prism (two saturated seeds + subtle calculated gradients and component variation) approved as V1 generation modes.
+- **D-044 / D-098:** N0ir and Prism are independent, separately selectable Color layers. N0ir accepts one seed; Prism accepts two.
 - **D-045:** All source seeds are 100% saturation; remaining colors are mathematically derived.
 - **D-046:** Chroma strength controls chromatic tint/mix; contrast controls tonal separation. They are independent controls.
 - **D-094:** The owner-supplied N0metry SVG is the canonical artwork for every brand placement; the area outside its rounded gradient tile is transparent while the tile background remains opaque.
 - **D-095:** Color calculations belong to the active Color layer. The Engine validates and publishes outputs; it does not own the default palette formula. Developers may provide custom Color layers.
-- **D-096:** The default Color layer emits two variants for every semantic role: N0ir uses one seed with two tint strengths; Prism maps Seed A and Seed B to the two variants. Chroma controls tint amount; Contrast controls the grey-to-black/white tonal range. Numeric curves remain open.
-- **D-097:** Neon is a separate chromatic saturation/exposure control; its exact curve remains open.
+- **D-096:** Every active Color layer publishes two variants for every semantic role; N0ir uses one seed at two tint strengths, while Prism maps one seed to each variant.
+- **D-097:** Neon boosts chroma beyond Chroma's normal target and adds chroma-weighted luminosity; no glow/bloom.
+- **D-099:** Rendering order is role base shade → Contrast → Chroma → Neon → final accessibility guard. Numeric curves remain provisional.
 
 ## Completed documentation changes in this update
 
@@ -59,17 +60,17 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Approved true parallel inward offsets, intersection trimming, concave topology resolution, valid-inset constraints and hole-collapse behavior; retired D-043's scalar clamp from active Geometry; finalized non-zero compound fill, arbitrary nesting, local-bounds normalization, canonical affine transforms, geometry-only SVG interchange and elliptical arcs, Geometry/Surface stroke ownership, and common-factor shared-group constraints (D-067–D-074).
 - [x] Replaced the earlier scalar padding-aware inner-corner rule with actual true-offset-derived inner geometry (D-067–D-069).
 - [x] Marked D-032–D-042 owner-reviewed and approved at the design level.
-- [x] Specified N0ir and Prism palette-generation modes.
+- [x] Specified N0ir and Prism as two independent Color layers with distinct seed-input contracts and a shared semantic output shape.
 - [x] Specified fully saturated seeds and mathematical derivation of all remaining colors.
-- [x] Separated chroma strength from contrast.
+- [x] Separated Contrast, Chroma, and Neon into ordered calculation stages.
 - [x] Synchronized token, provider, terminology, architecture, roadmap, and master-plan documents.
 - [x] Approved typed path records, absolute canonical coordinates, preserved transform hierarchy, matrix composition order, reflection/winding behavior, post-transform bounds normalization, explicit contour closure, and elliptical-arc zero/negative-radius behavior (D-075–D-082).
 - [x] Approved analytic/adaptive offset representations, dual-component approximation bounds, filled-region offset direction, region-based self-intersection resolution, disconnected component preservation, stroke cap/join ownership and styles, and SVG import diagnostics/rejection (D-083–D-092).
 - [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries.
 - [x] Owner approved the V1 Surface scope: solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred (D-093).
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
-- [x] Rebuilt the Color Visualizer around a separate `Default Color Calculation` layer module. The layer performs hue-preserving HSL seed normalization, OKLab/OKLCH conversion, per-role two-variant calculations, sRGB gamut mapping, WCAG contrast measurement/correction, and JSON export.
-- [x] Moved N0ir/Prism, Light/Dark, seed, Chroma, and Contrast controls into a compact toolbar inside the visualizer UI. The file-manager preview and semantic-token inspector use a fully isolated palette and do not inherit Starlight theme colors.
+- [x] Implemented independent N0ir and Prism Color layer entry points over shared color calculation utilities, with two semantic variants per role and a common output shape.
+- [x] Updated the Color Visualizer to select a Color layer explicitly; N0ir exposes one seed, Prism exposes two, and both use the same shared semantic token inspector and preview contract. The file-manager preview and semantic-token inspector use a fully isolated palette and do not inherit Starlight theme colors.
 - [x] Added Node tests for seed normalization, N0ir/Prism variant semantics, Chroma/Contrast responsiveness, two variants per role, gamut-valid output, and contrast targets; CI runs these tests before the Astro build.
 - [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
@@ -100,11 +101,21 @@ The owner-supplied SVG was checked after removing only the full-artboard backgro
 
 ## Current Color Visualizer follow-up
 
-- [x] Add Neon as a separate deterministic calculation input, with draft chroma/exposure response.
+- [x] Add Neon as a separate deterministic calculation input, with provisional chroma expansion and chroma-weighted lightness lift.
 - [x] Reduce the light-mode border tonal gap relative to the prior draft.
 - [x] Add seed-derived semantic icon.primary/icon.secondary/icon.muted roles and use them in the previews.
 - [x] Move controls, token swatches, and selected-role inspector into a sticky left rail.
 - [x] Add file-manager, notes, and music-player app previews with hover/focus feedback.
 - [x] Move the visualizer logo into the Starlight splash hero frontmatter.
 - [x] Normalize inline button and window-action alignment.
-- [x] Verify the latest follow-up PR head: Actions run #118 passed all 11 calculation tests, Astro build, and Pages artifact upload; artifact inspection confirmed the hero logo, sticky rail, three previews, Neon/icon-token wiring, baseline/hover styles, and no Starlight variables in the visualizer stylesheet. Deployment was skipped.
+- [x] Verify the previous Visualizer follow-up in Actions run #118 (11/11 tests, Astro build, and Pages artifact upload). The independent-layer rendering update is in progress on `feat/independent-color-layers-rendering`; its current CI status is pending.
+
+
+## Current independent Color-layer rendering update
+
+- The previous Color Visualizer work is historical in merged PR #11.
+- The active implementation separates N0ir and Prism into independent layer modules and removes the old combined mode-based calculator.
+- The agreed pipeline is role base shade → Contrast → Chroma → Neon → final accessibility guard.
+- Chroma interpolates from neutral to the normal seed-hued saturation target at fixed role-base lightness. Neon uses reserved sRGB chroma headroom and a chroma-weighted positive lightness lift; its numeric curve remains provisional.
+- Light-mode icon roles now have dedicated appearance-aware tones rather than inheriting the dark text-secondary tones.
+- CI and PR creation are pending for this branch.
