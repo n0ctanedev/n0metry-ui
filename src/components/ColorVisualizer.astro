@@ -7,7 +7,7 @@
       <div class="lab-brand">
         <div>
           <strong>Color Laboratory</strong>
-          <span>DEFAULT COLOR CALCULATION LAYER</span>
+          <span>FOUR EXPERIMENTAL COLOR LAYERS</span>
         </div>
       </div>
       <div class="lab-top-actions">
@@ -120,17 +120,16 @@
       <aside class="output-panel" aria-label="Color settings and calculated semantic tokens">
         <section class="settings-section" aria-label="Active Color layer settings">
           <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
-          <div class="rail-control-row"><span class="control-caption">LAYER</span><div class="segmented" role="group" aria-label="Active Color layer"><button type="button" data-layer="noir" aria-pressed="true">N0ir</button><button type="button" data-layer="prism" aria-pressed="false">Prism</button></div></div>
+          <div class="rail-control-row layer-control-row"><span class="control-caption">OPERATING LAYER</span><select class="layer-select" data-layer-select aria-label="Operating Color layer"><option value="oklch">OKLCH · Perceptual</option><option value="hct">HCT · CAM16</option><option value="hsluv">HSLuv · CIELUV</option><option value="cielab">CIELAB · LCh</option></select></div>
           <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
           <div class="rail-seeds">
             <label class="rail-seed"><span><span data-seed-a-label>SEED</span> <output data-seed-a-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue"/><small>Primary hue · <code data-seed-a-resolved>#00FFFF</code></small></label>
-            <label class="rail-seed" data-seed-b-cell hidden><span>SEED B <output data-seed-b-output>#F25CFF</output></span><input type="color" value="#f25cff" data-seed-b aria-label="Seed B hue"/><small>Secondary hue · <code data-seed-b-resolved>#FF00FF</code></small></label>
           </div>
           <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>How much seed color is mixed into neutral roles.</small></div>
           <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Controls the grey-to-black/white tonal span.</small></div>
           <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Adds electric vibrance: pushes color beyond Chroma's normal saturation and lifts vivid colors. No artificial glow.</small></div>
           <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
-          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir layer · One seed · Two tint variants</span><span data-contrast-summary>Text target 5.9:1</span></div>
+          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>OKLCH · One seed · Two variants</span><span data-contrast-summary>Text target 5.9:1</span></div>
         </section>
 
 
@@ -177,9 +176,11 @@
 </section>
 
 <script>
-  import { calculateN0irColorLayer } from "../lib/n0ir-color-layer.js";
-  import { calculatePrismColorLayer } from "../lib/prism-color-layer.js";
-  import { contrastRatio } from "../lib/color-layer-calculation.js";
+  import { calculateOklchColorLayer } from "../lib/oklch-color-layer.js";
+  import { calculateHctColorLayer } from "../lib/hct-color-layer.js";
+  import { calculateHsluvColorLayer } from "../lib/hsluv-color-layer.js";
+  import { calculateLabColorLayer } from "../lib/lab-color-layer.js";
+  import { contrastRatio } from "../lib/color-math.js";
 
   document.querySelectorAll("[data-color-lab]").forEach((root) => {
     if (root.dataset.initialized === "true") return;
@@ -188,33 +189,27 @@
     const $ = (selector) => root.querySelector(selector);
     const $$ = (selector) => Array.from(root.querySelectorAll(selector));
     const state = {
-      layer: "noir",
+      layer: "oklch",
       appearance: "dark",
-      seedA: "#00E5FF",
-      seedB: "#F25CFF",
+      seed: "#00D5FF",
       chroma: 55,
-      contrast: 55,
-      neon: 45,
+      contrast: 50,
+      neon: 35,
     };
     const defaults = { ...state };
-    const calculateActiveColorLayer = (values) => {
-      const shared = {
-        appearance: values.appearance,
-        chroma: values.chroma,
-        contrast: values.contrast,
-        neon: values.neon,
-      };
-      return values.layer === "prism"
-        ? calculatePrismColorLayer({
-            ...shared,
-            seedA: values.seedA,
-            seedB: values.seedB,
-          })
-        : calculateN0irColorLayer({
-            ...shared,
-            seed: values.seedA,
-          });
+    const layerCalculators = {
+      oklch: calculateOklchColorLayer,
+      hct: calculateHctColorLayer,
+      hsluv: calculateHsluvColorLayer,
+      cielab: calculateLabColorLayer,
     };
+    const calculateActiveColorLayer = (values) => layerCalculators[values.layer]({
+      appearance: values.appearance,
+      seed: values.seed,
+      chroma: values.chroma,
+      contrast: values.contrast,
+      neon: values.neon,
+    });
     let result = null;
     let selectedRole = "background.canvas";
 
@@ -375,13 +370,11 @@
         const value = document.createElement("code");
         value.textContent = color.value;
         const label = document.createElement("span");
-        label.textContent = state.layer === "prism"
-          ? (index === 0 ? "Seed A variant" : "Seed B variant")
-          : (index === 0 ? "Stronger tint" : "Softer tint");
+        label.textContent = index === 0 ? "Expressive variant" : "Restrained variant";
         top.append(swatch, value, label);
 
         const source = document.createElement("p");
-        source.textContent = color.source + " · OKLCH " +
+        source.textContent = color.source + " · OKLCH diagnostic " +
           color.oklch.l.toFixed(3) + " / " +
           color.oklch.c.toFixed(3) + " / " +
           Math.round(color.oklch.h) + "°";
@@ -399,38 +392,28 @@
     }
 
     function syncControls() {
-      $$("[data-layer]").forEach((button) => {
-        const active = button.dataset.layer === state.layer;
-        button.setAttribute("aria-pressed", active ? "true" : "false");
-      });
+      $("[data-layer-select]").value = state.layer;
       $$("[data-appearance]").forEach((button) => {
         const active = button.dataset.appearance === state.appearance;
         button.setAttribute("aria-pressed", active ? "true" : "false");
       });
-      $("[data-seed-a]").value = state.seedA;
-      $("[data-seed-b]").value = state.seedB;
+      $("[data-seed-a]").value = state.seed;
       $("[data-chroma]").value = String(state.chroma);
       $("[data-contrast]").value = String(state.contrast);
       $("[data-neon]").value = String(state.neon);
-      $("[data-seed-a-output]").textContent = state.seedA.toUpperCase();
-      $("[data-seed-a-label]").textContent = state.layer === "prism" ? "SEED A" : "SEED";
-      $("[data-seed-b-output]").textContent = state.seedB.toUpperCase();
+      $("[data-seed-a-output]").textContent = state.seed.toUpperCase();
+      $("[data-seed-a-label]").textContent = "SEED";
       $("[data-chroma-output]").textContent = state.chroma + "%";
       $("[data-contrast-output]").textContent = state.contrast + "%";
       $("[data-neon-output]").textContent = state.neon + "%";
-      $("[data-seed-b-cell]").hidden = state.layer !== "prism";
-      $("[data-seed-b-cell]").setAttribute("aria-hidden", state.layer !== "prism" ? "true" : "false");
-      $("[data-preview-mode]").textContent = state.layer.toUpperCase() + " / " + state.appearance.toUpperCase();
-      $("[data-layer-summary]").textContent = state.layer === "noir"
-        ? "N0ir layer · One seed · Two tint strengths"
-        : "Prism layer · Two seeds · One variant per seed hue";
-      $("[data-contrast-summary]").textContent = "Text target " + result.inputs.contrastTarget.toFixed(2) + ":1";
-      $("[data-seed-a-resolved]").textContent = result.inputs.seedA.value;
-      $("[data-seed-b-resolved]").textContent = result.inputs.seedB?.value ?? "Not used in N0ir";
-      $("[data-variant-a-label]").textContent = state.layer === "noir" ? "Seed / stronger tint" : "Seed A / first hue";
-      $("[data-variant-b-label]").textContent = state.layer === "noir" ? "Seed / softer tint" : "Seed B / second hue";
-      $("[data-variant-column-a]").textContent = state.layer === "noir" ? "TINT 01" : "SEED A";
-      $("[data-variant-column-b]").textContent = state.layer === "noir" ? "TINT 02" : "SEED B";
+      $("[data-preview-mode]").textContent = result.metadata.layer.toUpperCase() + " / " + state.appearance.toUpperCase();
+      $("[data-layer-summary]").textContent = result.metadata.description;
+      $("[data-contrast-summary]").textContent = "WCAG AA · 4.5:1 text / 3:1 UI";
+      $("[data-seed-a-resolved]").textContent = result.inputs.seed.value;
+      $("[data-variant-a-label]").textContent = "Expressive / stronger tint";
+      $("[data-variant-b-label]").textContent = "Restrained / softer tint";
+      $("[data-variant-column-a]").textContent = "EXPRESSIVE";
+      $("[data-variant-column-b]").textContent = "RESTRAINED";
     }
 
     function render() {
@@ -463,13 +446,11 @@
           ...result.metadata,
           exportedAt: new Date().toISOString(),
           canonical: false,
-          description: "Calculated output from the documentation-side N0ir or Prism Color layer preview. Both layers use deterministic draft math; numeric curves are not yet canonical Color law.",
+          description: "Experimental output from one of four independent single-seed Color algorithms. This preview is non-canonical and intended for visual comparison.",
         },
         inputs: {
           layer: state.layer,
-          seed: state.layer === "noir" ? state.seedA : null,
-          seedA: state.layer === "prism" ? state.seedA : null,
-          seedB: state.layer === "prism" ? state.seedB : null,
+          seed: state.seed,
           chromaStrength: state.chroma,
           contrastStrength: state.contrast,
           neonStrength: state.neon,
@@ -500,12 +481,6 @@
     }
 
     root.addEventListener("click", (event) => {
-      const modeButton = event.target.closest("[data-layer]");
-      if (modeButton) {
-        state.layer = modeButton.dataset.layer;
-        render();
-        return;
-      }
       const appearanceButton = event.target.closest("[data-appearance]");
       if (appearanceButton) {
         state.appearance = appearanceButton.dataset.appearance;
@@ -536,12 +511,13 @@
       }
     });
 
-    $("[data-seed-a]").addEventListener("input", (event) => {
-      state.seedA = event.target.value.toUpperCase();
+    $("[data-layer-select]").addEventListener("change", (event) => {
+      state.layer = event.target.value;
+      selectedRole = "background.canvas";
       render();
     });
-    $("[data-seed-b]").addEventListener("input", (event) => {
-      state.seedB = event.target.value.toUpperCase();
+    $("[data-seed-a]").addEventListener("input", (event) => {
+      state.seed = event.target.value.toUpperCase();
       render();
     });
     $("[data-chroma]").addEventListener("input", (event) => {
@@ -589,6 +565,9 @@
 .segmented{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid #2A394D;border-radius:5px;background:#0D1420}
 .segmented button{min-width:0;padding:.38rem .4rem;border:0;border-radius:3px;background:transparent;color:#94A5BC;font-family:inherit;font-size:.68rem;font-weight:650;cursor:pointer}
 .segmented button[aria-pressed=true]{background:#23515A;color:#E6FFFD;box-shadow:inset 0 0 0 1px #438F95}
+.layer-select{display:block;width:100%;min-width:0;min-height:2.15rem;padding:.38rem .55rem;border:1px solid #30445D;border-radius:5px;background:#101B2A;color:#E2ECF7;font:650 .67rem/1.3 inherit;cursor:pointer}
+.layer-select:focus-visible{outline:2px solid #64D8D0;outline-offset:2px}
+.layer-select option{background:#101B2A;color:#E2ECF7}
 .control-label{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin:0 0 .35rem;color:#A8B7CC;font:700 .57rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.07em}
 .control-label output{color:#E5F4F2;font-size:.63rem;font-variant-numeric:tabular-nums}
 .seed-control{display:flex;align-items:center;gap:.5rem}
