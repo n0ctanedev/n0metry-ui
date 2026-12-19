@@ -383,6 +383,7 @@ function makeVariant({
   against = null,
   minimum = null,
   fullSeed = false,
+  contrastTarget = 4.5,
 }) {
   const seedLch = rgbToOklch(source.seed.value);
   const requestedChroma = fullSeed
@@ -398,9 +399,7 @@ function makeVariant({
   };
 
   if (against && minimum) {
-    const target = minimum === "text"
-      ? 4.5 + (chromaStrength * 0.025)
-      : 3;
+    const target = minimum === "text" ? contrastTarget : 3;
     const correction = correctContrast(generated.hex, against, target);
     result = { ...correction };
   }
@@ -455,6 +454,7 @@ export function calculateDefaultColorLayer({
       lightness: tone(spec.tone),
       tint: spec.tint,
       chromaStrength,
+      contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
       against: against?.[index]?.value ?? null,
       minimum: spec.minimum,
       fullSeed: spec.fullSeed,
@@ -498,6 +498,7 @@ export function calculateDefaultColorLayer({
         chromaStrength: 100,
         against: baseColors["surface.base"][0],
         minimum: "nonText",
+        contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
       });
       return corrected;
     });
