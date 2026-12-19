@@ -75,7 +75,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
 - [x] Kept the Color Visualizer route as a Starlight splash page with a direct Color System return action; the old B/C showcase route and CTA were removed.
-- [x] Replaced hand-picked palette approximations with live output from the default calculation-layer module. Numeric coefficients are explicitly a working draft, not canonical Color law.
+- [x] Replaced hand-picked palette approximations with deterministic output from independent N0ir/Prism Color layer modules and shared math utilities. Numeric coefficients are explicitly a working draft, not canonical Color law.
 
 ## Remaining design work
 
