@@ -12,7 +12,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `feat/color-visualizer-neon-workspaces` (follow-up to merged PR #10; based on current `main`).
-- **Current PR:** [PR #11 — feat: refine Color Visualizer with Neon and app previews](https://github.com/n0ctanedev/n0metry-ui/pull/11) (open; draft; CI verification pending).
+- **Current PR:** [PR #11 — feat: refine Color Visualizer with Neon and app previews](https://github.com/n0ctanedev/n0metry-ui/pull/11) (open; draft; CI verified in run #119).
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
