@@ -70,17 +70,6 @@ The Color Provider derives the remaining lightness, chroma, muted/near-black val
 
 The seed-input saturation rule is a user-facing constraint. Internally, the provider SHOULD convert each source hue into its canonical perceptual color representation and calculate the maximum usable in-gamut chroma for the supported input/output gamut. The exact seed-picker representation, conversion, and gamut-mapping algorithm remain technical details to specify.
 
-### 3.5 Two variants per semantic role
-
-The default Color Calculation layer produces **two variants for every semantic color role** so compatible components and surfaces can alternate between them deterministically.
-
-- **N0ir:** both variants derive from the single seed hue. Variant 01 uses the stronger seed tint; Variant 02 uses a softer amount of that same tint. Neither final variant is an untouched base neutral.
-- **Prism:** Variant 01 is a tinted-neutral value derived from Seed A; Variant 02 is a tinted-neutral value derived from Seed B. The two variants retain their respective source hues instead of collapsing to one averaged hue.
-- **Chroma strength** controls the amount of seed chroma applied to the two variants. It does not change the semantic meaning of the role.
-- **Contrast** controls the tonal spread of the neutral ramp, moving role tones from a compressed grey range toward the black/white ends for the selected appearance. The visualizer also measures and corrects text/non-text pairings against the selected contrast target.
-
-The exact per-role coefficients, light/dark tone curves, seed normalization, contrast correction, and gamut behavior remain subject to Color-law review. These requirements define the intended ownership and two-variant behavior, not final numeric constants.
-
 ### 3.4 Chroma strength is separate from contrast
 
 The two controls solve different problems and MUST NOT be conflated:
@@ -91,6 +80,17 @@ The two controls solve different problems and MUST NOT be conflated:
 A contrast preference MUST NOT permit output below applicable accessibility requirements. Chroma strength MUST NOT be used as a substitute for contrast correction.
 
 The source/control surface remains intentionally small. Exact control ranges, defaults, and mode-specific visibility are open, but the total number of user-facing color inputs and calculation controls SHOULD stay within the owner's 10–15 target.
+
+### 3.5 Two variants per semantic role
+
+The default Color Calculation layer produces **two variants for every semantic color role** so compatible components and surfaces can alternate between them deterministically.
+
+- **N0ir:** both variants derive from the single seed hue. Variant 01 uses the stronger seed tint; Variant 02 uses a softer amount of that same tint. Neither final variant is an untouched base neutral.
+- **Prism:** Variant 01 is a tinted-neutral value derived from Seed A; Variant 02 is a tinted-neutral value derived from Seed B. The two variants retain their respective source hues instead of collapsing to one averaged hue.
+- **Chroma strength** controls the amount of seed chroma applied to the two variants. It does not change the semantic meaning of the role.
+- **Contrast** controls the tonal spread of the neutral ramp, moving role tones from a compressed grey range toward the black/white ends for the selected appearance. The visualizer also measures and corrects text/non-text pairings against the selected contrast target.
+
+The exact per-role coefficients, light/dark tone curves, seed normalization, contrast correction, and gamut behavior remain subject to Color-law review. These requirements define the intended ownership and two-variant behavior, not final numeric constants.
 
 ## 4. Semantic color vocabulary
 
