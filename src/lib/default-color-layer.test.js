@@ -127,3 +127,13 @@ test("light borders remain softer than the previous high-contrast draft ramp", (
   const subtle = light.roles["border.subtle"].variants[0].oklch.l;
   assert.ok(base - subtle < 0.18, "border separation was " + (base - subtle));
 });
+
+
+test("semantic icon roles are seed-derived and expose two variants", () => {
+  const result = calculateDefaultColorLayer({ mode: "prism", seedA: "#FF3B6B", seedB: "#B45CFF", chroma: 75, contrast: 55, neon: 65 });
+  for (const id of ["icon.primary", "icon.secondary", "icon.muted"]) {
+    assert.equal(result.roles[id].variants.length, 2);
+    assert.ok(result.roles[id].variants.every((variant) => variant.oklch.c > 0.01));
+  }
+  assert.notEqual(result.roles["icon.primary"].variants[0].value, result.roles["icon.primary"].variants[1].value);
+});
