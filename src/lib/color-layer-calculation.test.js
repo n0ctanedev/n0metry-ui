@@ -6,6 +6,7 @@ import { calculateHctColorLayer } from "./hct-color-layer.js";
 import { calculateHsluvColorLayer } from "./hsluv-color-layer.js";
 import { calculateLabColorLayer } from "./lab-color-layer.js";
 import { contrastRatio } from "./color-math.js";
+import { colorLayerCoreInternals } from "./color-layer-core.js";
 
 const seed = "#00D5FF";
 const layers = [
@@ -172,5 +173,54 @@ test("all layers are deterministic for identical inputs", () => {
     const second = calculateAll(calculator, { seed: "#6D53E8", neon: 88 });
     assert.deepEqual(first.roleList.map((role) => role.variants.map((variant) => variant.value)),
       second.roleList.map((role) => role.variants.map((variant) => variant.value)));
+  }
+});
+
+test("Contrast preserves Light/Dark surface ordering and separation at slider extremes", () => {
+  const { contrastTone } = colorLayerCoreInternals;
+  for (const strength of [0, 25, 50, 75, 100]) {
+    const light = ["surface.sunken", "surface.base", "background.canvas", "surface.raised"]
+      .map((id) => colorLayerCoreInternals.ROLE_TONES.light[id])
+      .map((tone) => contrastTone(tone, strength));
+    assert.ok(light[0] < light[1] && light[1] < light[2] && light[2] < light[3]);
+    const dark = ["background.canvas", "surface.sunken", "surface.base", "surface.raised"]
+      .map((id) => colorLayerCoreInternals.ROLE_TONES.dark[id])
+      .map((tone) => contrastTone(tone, strength));
+    assert.ok(dark[0] < dark[1] && dark[1] < dark[2] && dark[2] < dark[3]);
+  }
+  const lowCanvas = contrastTone(colorLayerCoreInternals.ROLE_TONES.light["background.canvas"], 0);
+  const highCanvas = contrastTone(colorLayerCoreInternals.ROLE_TONES.light["background.canvas"], 100);
+  const lowDarkCanvas = contrastTone(colorLayerCoreInternals.ROLE_TONES.dark["background.canvas"], 0);
+  const highDarkCanvas = contrastTone(colorLayerCoreInternals.ROLE_TONES.dark["background.canvas"], 100);
+  assert.ok(highCanvas > lowCanvas);
+  assert.ok(highDarkCanvas < lowDarkCanvas);
+  assert.ok(highCanvas < 1, "Light canvas should not clip to pure white");
+  assert.ok(highDarkCanvas > 0, "Dark canvas should not clip to pure black");
+});
+
+test("all algorithms preserve contrast and finite gamut output across representative seed hues", () => {
+  const seeds = ["#F00020", "#00C853", "#245BFF", "#FFD400", "#00D5FF", "#EA00FF", "#FF7A18"];
+  for (const [name, calculator] of layers) {
+    for (const seedValue of seeds) {
+      for (const appearance of ["light", "dark"]) {
+        const result = calculator({
+          seed: seedValue,
+          appearance,
+          chroma: 100,
+          contrast: 85,
+          neon: 100,
+        });
+        for (const role of result.roleList) {
+          for (const variant of role.variants) {
+            assert.match(variant.value, /^#[0-9A-F]{6}$/, name + " " + seedValue + " " + role.id);
+            assert.ok(Number.isFinite(variant.oklch.l) && Number.isFinite(variant.oklch.c), name + " " + role.id);
+            if (variant.contrast) {
+              assert.ok(variant.contrast.passed, name + " " + seedValue + " " + appearance + " " + role.id);
+              assert.ok(variant.contrast.ratio >= variant.contrast.target - 0.02, name + " " + role.id);
+            }
+          }
+        }
+      }
+    }
   }
 });
