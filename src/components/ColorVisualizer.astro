@@ -120,10 +120,10 @@
       <aside class="output-panel" aria-label="Color settings and calculated semantic tokens">
         <section class="settings-section" aria-label="Color calculation settings">
           <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
-          <div class="rail-control-row"><span class="control-caption">MODE</span><div class="segmented" role="group" aria-label="Active Color layer"><button type="button" data-layer="noir" aria-pressed="true">N0ir</button><button type="button" data-layer="prism" aria-pressed="false">Prism</button></div></div>
+          <div class="rail-control-row"><span class="control-caption">LAYER</span><div class="segmented" role="group" aria-label="Active Color layer"><button type="button" data-layer="noir" aria-pressed="true">N0ir</button><button type="button" data-layer="prism" aria-pressed="false">Prism</button></div></div>
           <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
           <div class="rail-seeds">
-            <label class="rail-seed"><span>SEED A <output data-seed-a-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue"/><small>Primary hue · <code data-seed-a-resolved>#00FFFF</code></small></label>
+            <label class="rail-seed"><span><span data-seed-a-label>SEED</span> <output data-seed-a-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue"/><small>Primary hue · <code data-seed-a-resolved>#00FFFF</code></small></label>
             <label class="rail-seed" data-seed-b-cell hidden><span>SEED B <output data-seed-b-output>#F25CFF</output></span><input type="color" value="#f25cff" data-seed-b aria-label="Seed B hue"/><small>Secondary hue · <code data-seed-b-resolved>#FF00FF</code></small></label>
           </div>
           <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>How much seed color is mixed into neutral roles.</small></div>
@@ -400,7 +400,7 @@
 
     function syncControls() {
       $$("[data-layer]").forEach((button) => {
-        const active = button.dataset.mode === state.layer;
+        const active = button.dataset.layer === state.layer;
         button.setAttribute("aria-pressed", active ? "true" : "false");
       });
       $$("[data-appearance]").forEach((button) => {
@@ -413,6 +413,7 @@
       $("[data-contrast]").value = String(state.contrast);
       $("[data-neon]").value = String(state.neon);
       $("[data-seed-a-output]").textContent = state.seedA.toUpperCase();
+      $("[data-seed-a-label]").textContent = state.layer === "prism" ? "SEED A" : "SEED";
       $("[data-seed-b-output]").textContent = state.seedB.toUpperCase();
       $("[data-chroma-output]").textContent = state.chroma + "%";
       $("[data-contrast-output]").textContent = state.contrast + "%";
@@ -501,7 +502,7 @@
     root.addEventListener("click", (event) => {
       const modeButton = event.target.closest("[data-layer]");
       if (modeButton) {
-        state.layer = modeButton.dataset.mode;
+        state.layer = modeButton.dataset.layer;
         render();
         return;
       }
