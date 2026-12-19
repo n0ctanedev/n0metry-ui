@@ -1856,7 +1856,7 @@ Deferred/future:
 
 PR #2 through PR #8 are historical and merged into `main`. PR #8 (`docs: technical Surface spec and live Color Visualizer`) was merged on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`.
 
-PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. The active follow-up is [PR #10 — fix: rebuild Color Visualizer with real calculation layer](https://github.com/n0ctanedev/n0metry-ui/pull/10), on branch `fix/real-color-visualizer`, based on that merged `main` head. It removes the obsolete comparison route/component, implements the Default Color Calculation layer and its tests, rebuilds the isolated visualizer UI, and corrects SVG image imports. These formulas are a working draft, not a canonical Color law decision.
+PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. PR #10 implemented the initial executable color math and isolated visualizer, and PR #11 added Neon, semantic icon roles, and multi-app previews; both are merged and historical. The active follow-up is [PR #12 — feat: split N0ir and Prism into independent Color layers](https://github.com/n0ctanedev/n0metry-ui/pull/12), on `feat/independent-color-layers-rendering`. It separates layer identities/input contracts and implements the owner-agreed Contrast → Chroma → Neon pipeline. Numeric curves remain a working draft, not canonical Color law.
 
 The owner's standing instruction is:
 
@@ -1877,7 +1877,7 @@ Current human-facing drafts include:
 - src/content/docs/foundations/terminology.mdx.
 - src/content/docs/design-laws/design-tokens.mdx.
 - src/content/docs/design-laws/color.mdx.
-- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro, backed by src/lib/default-color-layer.js and its Node tests (interactive default-layer draft with paired semantic variants, in-app controls, an isolated file-manager preview, and a Color System return action).
+- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro, backed by src/lib/n0ir-color-layer.js, src/lib/prism-color-layer.js, src/lib/color-layer-calculation.js, and their Node tests (independent Color-layer drafts with paired semantic variants, in-app controls, isolated app previews, and a Color System return action).
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
 - src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
 - src/content/docs/design-laws/geometry.mdx.
