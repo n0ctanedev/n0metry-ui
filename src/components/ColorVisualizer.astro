@@ -248,8 +248,12 @@
       const actionB = variant("action.primary", 1).value;
       const darkInk = "#080B12";
       const whiteInk = "#FFFFFF";
-      preview.style.setProperty("--pv-action-text", contrastRatio(darkInk, actionA) >= contrastRatio(whiteInk, actionA) ? darkInk : whiteInk);
-      preview.style.setProperty("--pv-action-alt-text", contrastRatio(darkInk, actionB) >= contrastRatio(whiteInk, actionB) ? darkInk : whiteInk);
+      const actionText = contrastRatio(darkInk, actionA) >= contrastRatio(whiteInk, actionA) ? darkInk : whiteInk;
+      const actionAltText = contrastRatio(darkInk, actionB) >= contrastRatio(whiteInk, actionB) ? darkInk : whiteInk;
+      root.style.setProperty("--pv-action-text", actionText);
+      root.style.setProperty("--pv-action-alt-text", actionAltText);
+      preview.style.setProperty("--pv-action-text", actionText);
+      preview.style.setProperty("--pv-action-alt-text", actionAltText);
       preview.dataset.appearance = state.appearance;
     }
 
