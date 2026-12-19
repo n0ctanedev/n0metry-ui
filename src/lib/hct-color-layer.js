@@ -1,4 +1,6 @@
-import { Hct } from "@material/material-color-utilities";
+// Import the HCT leaf module directly: the package barrel eagerly imports
+// unrelated Dynamic Color modules with extensionless Node ESM imports.
+import { Hct } from "../../node_modules/@material/material-color-utilities/hct/hct.js";
 import { buildColorLayer } from "./color-layer-core.js";
 import { normalizeHex, seedHue } from "./color-math.js";
 
