@@ -325,9 +325,9 @@ Exact interpolation and curve/smoothing mathematics remain open.
 
 ## D-044 — V1 palette-generation modes: N0ir and Prism
 
-**Status:** Accepted direction (owner approval: 2026-12-17); exact derivation formulas open
+**Status:** Historical direction; superseded for the current Visualizer experiment by D-100 (2026-12-19)
 
-V1 provides two independent, separately selectable Color layers. **N0ir** accepts one fully saturated accent seed, preserves it as the true accent, and derives black/chroma-black neutral and surface families from it. **Prism** accepts two fully saturated source seeds and derives coordinated component colors plus restrained top-left-to-bottom-right gradients, with a chroma-black intermediate between the two seed-derived chromatic ends. The same semantic role catalogue and independent light/dark appearances apply to both layers.
+The earlier V1 proposal named two independent Color layers, N0ir and Prism. The owner later requested four experimental layers that each accept a single seed. This historical proposal is retained for traceability but is no longer the active four-layer Visualizer lineup.
 
 ## D-045 — Fully saturated source seeds and mathematical palette derivation
 
@@ -647,11 +647,11 @@ Color calculation algorithms MUST belong to the selected Color provider/layer, n
 
 Every active Color layer MUST publish two calculated variants for every semantic color role so compatible components and surfaces can alternate between them deterministically.
 
-- **N0ir:** one source seed produces two variants at different tint strengths.
-- **Prism:** two source seeds are accepted independently; Variant 01 derives from Seed A and Variant 02 derives from Seed B.
-- Both layers publish the same semantic role meanings and the same two-variant output shape, while remaining independently selectable providers with their own identities, settings, source-input schemas, and calculation entry points.
+- The current Visualizer experiment uses one source seed for each layer.
+- Variant 01 is the **Expressive** result; Variant 02 is the **Restrained** result. Both derive from the same source seed using layer-owned role weights and response curves.
+- Every layer publishes identical semantic role meanings and the same two-variant output shape while retaining its own identity, seed interpretation, settings, calculation entry point, and gamut model.
 
-The exact perceptual space/version, hue normalization, dark/light tone curves, contrast-correction implementation, gamut mapping, and numeric tolerances remain open. A visualizer or default layer implementation MAY demonstrate concrete working mathematics, but MUST label unapproved numeric choices as draft rather than treating them as canonical.
+The earlier N0ir/Prism seed-to-variant distinction is superseded for the current experiment by D-100. The exact role schema, perceptual space/version, light/dark tone curves, contrast-correction implementation, gamut mapping, and numeric tolerances remain open.
 
 ## D-097 — Neon is a vibrance and luminosity control
 
@@ -661,20 +661,15 @@ The Color control surface distinguishes three independent stages:
 
 - **Contrast** establishes the semantic role's base shade and tonal separation before seed chroma is introduced.
 - **Chroma** interpolates from the neutral/grey role-base shade toward its normal saturated, seed-hued target at the same lightness.
-- **Neon** boosts vibrance beyond Chroma's normal saturation target toward the maximum usable output-gamut chroma and adds a positive lightness lift weighted by the chroma already present.
+- **Neon** boosts vibrance beyond Chroma's normal saturation target toward the maximum usable output-gamut chroma and adds a positive tone/lightness lift weighted by the chroma already present. The tone coordinate and exact response curve may differ by Color layer.
 
 Neon MUST NOT be treated as a lightness contrast curve where dark colors become darker and light colors become lighter. It MUST preserve hue as far as gamut mapping permits. It MUST NOT itself add halo, blur, bloom, or glow; those effects belong to the Effects layer. Near-neutral outputs SHOULD receive little or no Neon lightness lift.
 
 ## D-098 — N0ir and Prism are independent Color layers
 
-**Status:** Accepted (explicit owner clarification: 2026-12-19)
+**Status:** Superseded for the active Visualizer lineup by D-100 (owner clarification: 2026-12-19)
 
-N0ir and Prism are two independent, separately selectable Color providers/layers. They MUST NOT be implemented as generation modes inside one combined provider.
-
-- **N0ir** has one saturated seed input and calculates two tint variants from that seed.
-- **Prism** has two saturated seed inputs and maps one seed to each of the two role variants.
-- The layers MAY share implementation utilities, conversion functions, validation helpers, or a common output composer. Sharing private utilities MUST NOT collapse their layer identities, input contracts, settings, or entry points into one provider.
-- Both layers MUST publish the same engine-owned semantic Color output contract.
+N0ir and Prism were previously defined as two independent Color providers. They remain part of the historical design record, but the current experiment replaces that two-layer lineup with four independent single-seed algorithms. The shared-contract/independent-entry-point principle remains valid and is generalized in D-100.
 
 ## D-099 — Ordered Color rendering pipeline
 
@@ -689,3 +684,28 @@ The default N0metry Color-layer rendering pipeline is:
 5. Evaluate final semantic pairings and apply a minimal accessibility lightness correction only when a required contrast relationship would otherwise fail.
 
 The final accessibility correction is a guard, not a second Contrast-generation stage. The exact target headroom, response curve, color space, gamut-mapping details, and correction tolerances remain provisional until the Color law is finalized.
+
+
+## D-100 — Four independent single-seed Color experiments
+
+**Status:** Accepted for the Visualizer experiment (explicit owner direction: 2026-12-19); no algorithm selected as canonical
+
+The Color Visualizer MUST expose four independently selectable Color calculation layers. Every layer accepts exactly one saturated source seed, derives two variants for every semantic role, and publishes the same semantic output structure. The four experiments are:
+
+1. **OKLCH:** OKLab / OKLCH polar generation with hue-preserving sRGB chroma-reduction gamut mapping.
+2. **HCT:** CAM16 hue/chroma with CIE L* tone, using the Material Color Utilities HCT solver.
+3. **HSLuv:** CIELUV-based hue-aware saturation, normalized against the sRGB gamut boundary at the chosen hue/lightness.
+4. **CIELAB:** CIE 1976 L*a*b* / L*C*h° generation with explicit per-hue/lightness sRGB gamut-boundary search.
+
+The four algorithms MUST have independent generation implementations. They MAY share low-level conversion/measurement utilities, semantic role definitions, the common two-variant output contract, and accessibility validation. Shared utilities MUST NOT collapse them into a single generator with different labels.
+
+All four layers use the same seed, appearance, Chroma, Contrast, and Neon settings. The Visualizer MUST use a dropdown to select the active operating layer and MUST recalculate the tokens and all previews when it changes. The four layers are comparison experiments; the owner will choose or revise the eventual canonical approach after visual evaluation. Their coefficients and default values are provisional.
+
+## D-101 — Fixed contrast thresholds and appearance-specific role tone maps
+
+**Status:** Accepted implementation direction (explicit owner request: 2026-12-19); exact role tones remain provisional
+
+Light and Dark appearances MUST use independently designed semantic role tone maps, not simple inversions. Contrast expands role tones away from the midpoint of the active layer's tone coordinate so light roles move lighter and dark roles move darker. Contrast MUST NOT change accessibility thresholds.
+
+The experimental accessibility baseline is WCAG 2.2 AA: 4.5:1 for normal text and 3:1 for meaningful non-text UI information where the corresponding success criteria apply. Final pairings MUST be measured using sRGB relative luminance after the generated foreground and background colors have been resolved. A final layer-independent guard MAY make a minimal tone correction to meet a declared pairing. Failed/unreachable pairings MUST be reported, not silently passed.
+
