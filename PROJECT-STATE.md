@@ -12,7 +12,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `fix/real-color-visualizer` (based on `main` head `2f839e8657715d54d77a74d0f409fe6c91561907`).
-- **Current PR:** Follow-up to merged PR #9; PR for the real Color Visualizer rebuild will be opened from this branch.
+- **Current PR:** [PR #10 — fix: rebuild Color Visualizer with real calculation layer](https://github.com/n0ctanedev/n0metry-ui/pull/10) (open; draft; owner review pending).
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
