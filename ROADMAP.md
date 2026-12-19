@@ -22,11 +22,12 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Draft the provider/layer package anatomy and Lua scripting boundary.
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
-- [x] Build independent N0ir and Prism Color layers with their own seed contracts and shared two-variant semantic output, backed by reusable OKLCH and sRGB color-calculation utilities.
-- [x] Rebuild the Color Visualizer as an isolated app-like workspace with a sticky settings/token rail; N0ir/Prism, Light/Dark, seed, Chroma, Contrast, and Neon controls; paired semantic-token swatches/inspector; and file-manager, notes, and music-player previews.
+- [x] Prototype independent N0ir and Prism Color layers (historical; replaced by the active four-model experiment).
+- [ ] Build four independent single-seed algorithms: OKLCH, CAM16-HCT, HSLuv, and CIELAB, each publishing the same two-variant semantic output contract.
+- [ ] Rebuild the Color Visualizer around an Operating Layer dropdown for four independent one-seed algorithms; retain Light/Dark, seed, Chroma, Contrast, Neon, semantic-token inspection, and file-manager/notes/music-player previews.
 - [x] Keep the Color Visualizer on a Starlight splash route with a direct Color System return action and resolve the N0metry SVG through Astro asset imports for base-path-safe rendering.
 - [x] Add Node calculation tests and run them in CI before the Astro build.
-- [ ] Finalize the numeric Chroma/Neon curves, gamut headroom, light-mode icon tones, and per-role color coefficients before treating the preview formulas as canonical.
+- [ ] Compare the four algorithms in both appearances and across varied seeds; finalize Chroma/Neon curves, gamut handling, role weights, and accessible tone corrections only after owner review.
 - [x] Verify the previous Neon/multi-app Color Visualizer follow-up in CI (run #118: 11/11 tests, Astro build, Pages artifact upload, and artifact inspection).
 - [x] Remove the obsolete four-strategy Color Mode Comparison route, component, and documentation links.
 - [x] Implement and verify the ordered role-base → Contrast → Chroma → Neon → accessibility pipeline in the two independent Color layers (PR #12, CI run #127; numeric curves remain provisional).
@@ -118,3 +119,12 @@ Implementation starts only after the V1 design specification and required Engine
 - When continuing an existing PR, keep working on that PR's branch.
 - Do not merge or close a PR without explicit owner authorization.
 - PR #5 (docs/base-dimension-unit-recommendation) was merged on 2026-12-16. PR #6 ([docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6)) was merged into main on 2026-12-17 at b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae. The Geometry offset/path contract follow-up is tracked in [PR #7 — docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged).
+
+
+## Current Color research and experiment batch
+
+- [x] Research OKLab/OKLCH, CAM16-HCT, HSLuv, CIELAB, WCAG 2.2 contrast, and colour-appearance/brightness effects.
+- [x] Document evidence, implementation hypotheses, and limitations in `design-laws/color-perception.mdx`.
+- [ ] Verify the four independent single-seed generators and HCT dependency through CI.
+- [ ] Inspect generated Light and Dark previews, including surfaces, typography, iconography, borders, focus, and status roles.
+- [ ] Compare all models and obtain owner selection before promoting any calculation to canonical Color law.
