@@ -342,9 +342,9 @@ const TONES = {
 };
 
 const ROLE_SPECS = [
-  { id: "background.canvas", label: "Canvas background", group: "Background", tone: "background.canvas", note: "The canvas is tinted by each seed; contrast moves its neutral lightness from grey toward black/white." },
-  { id: "surface.base", label: "Base surface", group: "Surface", tone: "surface.base", note: "The main working surface uses the stronger role tint." },
-  { id: "surface.raised", label: "Raised surface", group: "Surface", tone: "surface.raised", note: "Raised surfaces keep a distinct tone and a restrained seed tint." },
+  { id: "background.canvas", label: "Canvas background", group: "Background", tone: "background.canvas", note: "Contrast establishes the canvas shade; Chroma adds seed hue at that same lightness; Neon boosts vividness." },
+  { id: "surface.base", label: "Base surface", group: "Surface", tone: "surface.base", note: "The main working surface uses its own appearance-aware role shade and seed hue." },
+  { id: "surface.raised", label: "Raised surface", group: "Surface", tone: "surface.raised", note: "Raised surfaces retain a distinct role shade while following the active seed hue." },
   { id: "surface.sunken", label: "Sunken surface", group: "Surface", tone: "surface.sunken", note: "Sunken surfaces use a lower neutral tone with the same seed relationship." },
   { id: "surface.overlay", label: "Overlay surface", group: "Surface", tone: "surface.overlay", note: "Overlay surfaces are separately derived; they are not copied from the website theme." },
   { id: "text.primary", label: "Primary text", group: "Text", tone: "text.primary", contrastAgainst: "background.canvas", minimum: "text" },
