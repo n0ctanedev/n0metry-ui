@@ -116,7 +116,7 @@ test("Neon boosts chroma and exposure of colored outputs independently", () => {
     const a = restrained.roles[id].variants[0];
     const b = neon.roles[id].variants[0];
     assert.notEqual(a.value, b.value, id);
-    assert.ok(b.oklch.c >= a.oklch.c - 0.005, id);
+    assert.ok(b.neonChroma > a.neonChroma, id);
   }
   assert.equal(neon.inputs.neonStrength, 100);
 });
