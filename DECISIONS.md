@@ -327,7 +327,7 @@ Exact interpolation and curve/smoothing mathematics remain open.
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact derivation formulas open
 
-V1 provides two generation modes. **N0ir** uses one fully saturated accent seed, preserves it as the true accent, and derives black/chroma-black neutral and surface families from it. **Prism** uses two fully saturated source seeds and derives coordinated component colors plus restrained top-left-to-bottom-right gradients, with a chroma-black intermediate between the two seed-derived chromatic ends. The same semantic role catalogue and independent light/dark appearances apply in both modes.
+V1 provides two independent, separately selectable Color layers. **N0ir** accepts one fully saturated accent seed, preserves it as the true accent, and derives black/chroma-black neutral and surface families from it. **Prism** accepts two fully saturated source seeds and derives coordinated component colors plus restrained top-left-to-bottom-right gradients, with a chroma-black intermediate between the two seed-derived chromatic ends. The same semantic role catalogue and independent light/dark appearances apply to both layers.
 
 ## D-045 — Fully saturated source seeds and mathematical palette derivation
 
@@ -339,7 +339,7 @@ All user-supplied palette seeds MUST be 100%-saturation source colors. The seeds
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact control ranges open
 
-Chroma strength controls how much source chroma is mixed into chroma-black surfaces and eligible Prism gradients. Contrast controls tonal/lightness separation and readability. These controls MUST remain independent; neither may be used as a substitute for the other. Applicable accessibility contrast requirements remain mandatory.
+Contrast establishes the semantic role's neutral/base lightness first. Chroma then interpolates from that shade toward the layer's normal seed-hued saturation target without changing role-base lightness. These stages MUST remain independent; neither may be used as a substitute for the other. Neon is separately defined by D-097. Applicable accessibility contrast requirements remain mandatory.
 
 ## D-047 — Continuous corner-power morph from cut to round
 
@@ -639,30 +639,53 @@ The owner-supplied square N0metry SVG is the canonical logo artwork for all repo
 
 **Status:** Accepted (explicit owner direction: 2026-12-19)
 
-Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies a default Color Calculation layer, but developers MAY replace it with their own calculation layer. The Engine owns the canonical Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the default palette-generation mathematics.
+Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies independent N0ir and Prism Color layer implementations, and developers MAY replace the selected layer with their own Color layer. The Engine owns the canonical Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the default palette-generation mathematics.
 
-## D-096 — Two calculated variants for every semantic color role
+## D-096 — Shared two-variant Color output contract
 
-**Status:** Accepted direction (owner clarification: 2026-12-19); numeric coefficients remain open
+**Status:** Accepted direction (owner clarification: 2026-12-19); exact schemas and numeric coefficients remain open
 
-The default Color Calculation layer MUST provide two calculated variants for every semantic color role so compatible surfaces and components can alternate between them deterministically.
+Every active Color layer MUST publish two calculated variants for every semantic color role so compatible components and surfaces can alternate between them deterministically.
 
-- **N0ir:** both variants derive from the same seed hue. One uses a stronger seed tint; the other uses a softer tint. Neither output is an untouched base neutral.
-- **Prism:** Variant 01 is a tinted-neutral value derived from Seed A; Variant 02 is a tinted-neutral value derived from Seed B. The variants MUST retain the respective seed hues rather than collapsing them into one averaged hue.
-- **Chroma strength** controls the amount of seed chroma/tint applied to derived roles.
-- **Contrast** controls the neutral tonal span from grey toward black/white for the selected appearance. It is independent of chroma and MUST also preserve applicable accessibility contrast requirements.
+- **N0ir:** one source seed produces two variants at different tint strengths.
+- **Prism:** two source seeds are accepted independently; Variant 01 derives from Seed A and Variant 02 derives from Seed B.
+- Both layers publish the same semantic role meanings and the same two-variant output shape, while remaining independently selectable providers with their own identities, settings, source-input schemas, and calculation entry points.
 
-The exact perceptual space/version, hue normalization, per-role tint coefficients, dark/light tone curves, contrast-correction implementation, gamut mapping, and numeric tolerances remain open. A visualizer or default layer implementation MAY demonstrate concrete working mathematics, but MUST label unapproved numeric choices as draft rather than treating them as canonical.
+The exact perceptual space/version, hue normalization, dark/light tone curves, contrast-correction implementation, gamut mapping, and numeric tolerances remain open. A visualizer or default layer implementation MAY demonstrate concrete working mathematics, but MUST label unapproved numeric choices as draft rather than treating them as canonical.
 
+## D-097 — Neon is a vibrance and luminosity control
 
-## D-097 — Neon is an independent chromatic exposure control
+**Status:** Agreed direction (explicit owner clarification: 2026-12-19); numeric response curve remains provisional
 
-**Status:** Agreed direction (owner clarification: 2026-12-19); exact response curve remains open
+The Color control surface distinguishes three independent stages:
 
-The Color control surface distinguishes three independent dimensions:
+- **Contrast** establishes the semantic role's base shade and tonal separation before seed chroma is introduced.
+- **Chroma** interpolates from the neutral/grey role-base shade toward its normal saturated, seed-hued target at the same lightness.
+- **Neon** boosts vibrance beyond Chroma's normal saturation target toward the maximum usable output-gamut chroma and adds a positive lightness lift weighted by the chroma already present.
 
-- **Chroma:** amount of source color mixed into neutral/semantic roles.
-- **Contrast:** tonal separation and grey-to-black/white progression for hierarchy and eye comfort.
-- **Neon:** boosts saturation of colored outputs and stretches their brightness/exposure as chroma rises, enabling restrained through vivid/punk palettes.
+Neon MUST NOT be treated as a lightness contrast curve where dark colors become darker and light colors become lighter. It MUST preserve hue as far as gamut mapping permits. It MUST NOT itself add halo, blur, bloom, or glow; those effects belong to the Effects layer. Near-neutral outputs SHOULD receive little or no Neon lightness lift.
 
-Neon MUST NOT be conflated with Chroma or Contrast. It SHOULD primarily affect chromatic roles (including accent, focus, icon, and status colors), not indiscriminately expose neutral surfaces. Exact perceptual curves, exposure bounds, and per-role response remain open. The visualizer numeric response is a draft implementation, not a canonical Color law.
+## D-098 — N0ir and Prism are independent Color layers
+
+**Status:** Accepted (explicit owner clarification: 2026-12-19)
+
+N0ir and Prism are two independent, separately selectable Color providers/layers. They MUST NOT be implemented as generation modes inside one combined provider.
+
+- **N0ir** has one saturated seed input and calculates two tint variants from that seed.
+- **Prism** has two saturated seed inputs and maps one seed to each of the two role variants.
+- The layers MAY share implementation utilities, conversion functions, validation helpers, or a common output composer. Sharing private utilities MUST NOT collapse their layer identities, input contracts, settings, or entry points into one provider.
+- Both layers MUST publish the same engine-owned semantic Color output contract.
+
+## D-099 — Ordered Color rendering pipeline
+
+**Status:** Agreed direction (explicit owner clarification: 2026-12-19); numeric curves remain provisional
+
+The default N0metry Color-layer rendering pipeline is:
+
+1. Resolve the semantic role's neutral/base shade for the selected light/dark appearance.
+2. Apply **Contrast** to establish the role's lightness and tonal separation.
+3. Apply **Chroma** by interpolating from the neutral role-base shade toward its seed-hued saturation target while preserving the role-base lightness.
+4. Apply **Neon** by moving the chromatic output beyond Chroma's normal target toward its usable gamut limit and adding a positive chroma-weighted lightness lift.
+5. Evaluate final semantic pairings and apply a minimal accessibility lightness correction only when a required contrast relationship would otherwise fail.
+
+The final accessibility correction is a guard, not a second Contrast-generation stage. The exact target headroom, response curve, color space, gamut-mapping details, and correction tolerances remain provisional until the Color law is finalized.

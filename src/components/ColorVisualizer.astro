@@ -118,19 +118,19 @@
       </div>
 
       <aside class="output-panel" aria-label="Color settings and calculated semantic tokens">
-        <section class="settings-section" aria-label="Color calculation settings">
+        <section class="settings-section" aria-label="Active Color layer settings">
           <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
-          <div class="rail-control-row"><span class="control-caption">MODE</span><div class="segmented" role="group" aria-label="Generation mode"><button type="button" data-mode="noir" aria-pressed="true">N0ir</button><button type="button" data-mode="prism" aria-pressed="false">Prism</button></div></div>
+          <div class="rail-control-row"><span class="control-caption">LAYER</span><div class="segmented" role="group" aria-label="Active Color layer"><button type="button" data-layer="noir" aria-pressed="true">N0ir</button><button type="button" data-layer="prism" aria-pressed="false">Prism</button></div></div>
           <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
           <div class="rail-seeds">
-            <label class="rail-seed"><span>SEED A <output data-seed-a-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue"/><small>Primary hue · <code data-seed-a-resolved>#00FFFF</code></small></label>
+            <label class="rail-seed"><span><span data-seed-a-label>SEED</span> <output data-seed-a-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue"/><small>Primary hue · <code data-seed-a-resolved>#00FFFF</code></small></label>
             <label class="rail-seed" data-seed-b-cell hidden><span>SEED B <output data-seed-b-output>#F25CFF</output></span><input type="color" value="#f25cff" data-seed-b aria-label="Seed B hue"/><small>Secondary hue · <code data-seed-b-resolved>#FF00FF</code></small></label>
           </div>
           <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>How much seed color is mixed into neutral roles.</small></div>
           <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Controls the grey-to-black/white tonal span.</small></div>
-          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Boosts chroma and stretches color exposure. More punk, less muted.</small></div>
+          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Adds electric vibrance: pushes color beyond Chroma's normal saturation and lifts vivid colors. No artificial glow.</small></div>
           <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
-          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir · One seed · Two tint variants</span><span data-contrast-summary>Text target 5.9:1</span></div>
+          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir layer · One seed · Two tint variants</span><span data-contrast-summary>Text target 5.9:1</span></div>
         </section>
 
 
@@ -158,7 +158,7 @@
             <div><span class="section-index">03 / SELECTED ROLE</span><strong data-inspector-title>Canvas background</strong></div>
             <code data-inspector-id>background.canvas</code>
           </div>
-          <p class="inspector-formula" data-inspector-formula>Neutral tone + seed hue; chroma amount is controlled by Chroma.</p>
+          <p class="inspector-formula" data-inspector-formula>Contrast sets the role shade; Chroma adds seed hue at that shade; Neon boosts vibrance and luminosity.</p>
           <div class="inspector-variants" data-inspector-variants></div>
           <div class="calculation-notes">
             <div><span>Color space</span><strong>OKLCH</strong></div>
@@ -177,7 +177,9 @@
 </section>
 
 <script>
-  import { calculateDefaultColorLayer, contrastRatio } from "../lib/default-color-layer.js";
+  import { calculateN0irColorLayer } from "../lib/n0ir-color-layer.js";
+  import { calculatePrismColorLayer } from "../lib/prism-color-layer.js";
+  import { contrastRatio } from "../lib/color-layer-calculation.js";
 
   document.querySelectorAll("[data-color-lab]").forEach((root) => {
     if (root.dataset.initialized === "true") return;
@@ -186,7 +188,7 @@
     const $ = (selector) => root.querySelector(selector);
     const $$ = (selector) => Array.from(root.querySelectorAll(selector));
     const state = {
-      mode: "noir",
+      layer: "noir",
       appearance: "dark",
       seedA: "#00E5FF",
       seedB: "#F25CFF",
@@ -195,6 +197,24 @@
       neon: 45,
     };
     const defaults = { ...state };
+    const calculateActiveColorLayer = (values) => {
+      const shared = {
+        appearance: values.appearance,
+        chroma: values.chroma,
+        contrast: values.contrast,
+        neon: values.neon,
+      };
+      return values.layer === "prism"
+        ? calculatePrismColorLayer({
+            ...shared,
+            seedA: values.seedA,
+            seedB: values.seedB,
+          })
+        : calculateN0irColorLayer({
+            ...shared,
+            seed: values.seedA,
+          });
+    };
     let result = null;
     let selectedRole = "background.canvas";
 
@@ -355,7 +375,7 @@
         const value = document.createElement("code");
         value.textContent = color.value;
         const label = document.createElement("span");
-        label.textContent = state.mode === "prism"
+        label.textContent = state.layer === "prism"
           ? (index === 0 ? "Seed A variant" : "Seed B variant")
           : (index === 0 ? "Stronger tint" : "Softer tint");
         top.append(swatch, value, label);
@@ -379,8 +399,8 @@
     }
 
     function syncControls() {
-      $$("[data-mode]").forEach((button) => {
-        const active = button.dataset.mode === state.mode;
+      $$("[data-layer]").forEach((button) => {
+        const active = button.dataset.layer === state.layer;
         button.setAttribute("aria-pressed", active ? "true" : "false");
       });
       $$("[data-appearance]").forEach((button) => {
@@ -393,41 +413,42 @@
       $("[data-contrast]").value = String(state.contrast);
       $("[data-neon]").value = String(state.neon);
       $("[data-seed-a-output]").textContent = state.seedA.toUpperCase();
+      $("[data-seed-a-label]").textContent = state.layer === "prism" ? "SEED A" : "SEED";
       $("[data-seed-b-output]").textContent = state.seedB.toUpperCase();
       $("[data-chroma-output]").textContent = state.chroma + "%";
       $("[data-contrast-output]").textContent = state.contrast + "%";
       $("[data-neon-output]").textContent = state.neon + "%";
-      $("[data-seed-b-cell]").hidden = state.mode !== "prism";
-      $("[data-seed-b-cell]").setAttribute("aria-hidden", state.mode !== "prism" ? "true" : "false");
-      $("[data-preview-mode]").textContent = state.mode.toUpperCase() + " / " + state.appearance.toUpperCase();
-      $("[data-layer-summary]").textContent = state.mode === "noir"
-        ? "N0ir · One seed · Two tint strengths"
-        : "Prism · Two seeds · One variant per seed hue";
+      $("[data-seed-b-cell]").hidden = state.layer !== "prism";
+      $("[data-seed-b-cell]").setAttribute("aria-hidden", state.layer !== "prism" ? "true" : "false");
+      $("[data-preview-mode]").textContent = state.layer.toUpperCase() + " / " + state.appearance.toUpperCase();
+      $("[data-layer-summary]").textContent = state.layer === "noir"
+        ? "N0ir layer · One seed · Two tint strengths"
+        : "Prism layer · Two seeds · One variant per seed hue";
       $("[data-contrast-summary]").textContent = "Text target " + result.inputs.contrastTarget.toFixed(2) + ":1";
       $("[data-seed-a-resolved]").textContent = result.inputs.seedA.value;
       $("[data-seed-b-resolved]").textContent = result.inputs.seedB?.value ?? "Not used in N0ir";
-      $("[data-variant-a-label]").textContent = state.mode === "noir" ? "Seed A / stronger tint" : "Seed A / first hue";
-      $("[data-variant-b-label]").textContent = state.mode === "noir" ? "Seed A / softer tint" : "Seed B / second hue";
-      $("[data-variant-column-a]").textContent = state.mode === "noir" ? "TINT 01" : "SEED A";
-      $("[data-variant-column-b]").textContent = state.mode === "noir" ? "TINT 02" : "SEED B";
+      $("[data-variant-a-label]").textContent = state.layer === "noir" ? "Seed / stronger tint" : "Seed A / first hue";
+      $("[data-variant-b-label]").textContent = state.layer === "noir" ? "Seed / softer tint" : "Seed B / second hue";
+      $("[data-variant-column-a]").textContent = state.layer === "noir" ? "TINT 01" : "SEED A";
+      $("[data-variant-column-b]").textContent = state.layer === "noir" ? "TINT 02" : "SEED B";
     }
 
     function render() {
       try {
-        result = calculateDefaultColorLayer(state);
+        result = calculateActiveColorLayer(state);
         applyPreviewColors();
         syncControls();
         renderTokenList();
         renderInspector();
       } catch (error) {
-        console.error("Default Color Calculation Layer failed:", error);
+        console.error("Active Color layer failed:", error);
         $("[data-layer-summary]").textContent = "Calculation error · inspect console";
       }
     }
 
     function exportTokens() {
-      const light = calculateDefaultColorLayer({ ...state, appearance: "light" });
-      const dark = calculateDefaultColorLayer({ ...state, appearance: "dark" });
+      const light = calculateActiveColorLayer({ ...state, appearance: "light" });
+      const dark = calculateActiveColorLayer({ ...state, appearance: "dark" });
       const serializeRoles = (palette) => Object.fromEntries(
         palette.roleList.map((item) => [item.id, item.variants.map((variant) => ({
           value: variant.value,
@@ -442,12 +463,13 @@
           ...result.metadata,
           exportedAt: new Date().toISOString(),
           canonical: false,
-          description: "Calculated output from the documentation-side Default Color Calculation Layer preview. This is executable deterministic color math, but not the final canonical Color law.",
+          description: "Calculated output from the documentation-side N0ir or Prism Color layer preview. Both layers use deterministic draft math; numeric curves are not yet canonical Color law.",
         },
         inputs: {
-          mode: state.mode,
-          seedA: state.seedA,
-          seedB: state.mode === "prism" ? state.seedB : null,
+          layer: state.layer,
+          seed: state.layer === "noir" ? state.seedA : null,
+          seedA: state.layer === "prism" ? state.seedA : null,
+          seedB: state.layer === "prism" ? state.seedB : null,
           chromaStrength: state.chroma,
           contrastStrength: state.contrast,
           neonStrength: state.neon,
@@ -461,7 +483,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "n0metry-default-color-layer-preview.json";
+      link.download = "n0metry-color-layer-preview.json";
       link.click();
       URL.revokeObjectURL(url);
     }
@@ -478,9 +500,9 @@
     }
 
     root.addEventListener("click", (event) => {
-      const modeButton = event.target.closest("[data-mode]");
+      const modeButton = event.target.closest("[data-layer]");
       if (modeButton) {
-        state.mode = modeButton.dataset.mode;
+        state.layer = modeButton.dataset.layer;
         render();
         return;
       }

@@ -11,10 +11,10 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `feat/color-visualizer-neon-workspaces` (follow-up after merged Color Visualizer PR #10).  
+**Current working branch:** `feat/independent-color-layers-rendering` (based on `main` at `37a9a1763bbc8b4b99b771a022322b0a16bf44e5`). **Current PR:** [PR #12 — feat: split N0ir and Prism into independent Color layers](https://github.com/n0ctanedev/n0metry-ui/pull/12) (open, draft; CI pending). PR #11, which delivered the previous Neon/multi-app visualizer refinements, is merged and historical.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
-**Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The current Color Visualizer rebuild is on `fix/real-color-visualizer`, branched from that main head.
+**Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
 
 ---
 
@@ -457,24 +457,28 @@ Remaining dimensional details:
 
 ### 10.1 V1 color direction
 
-The owner approved two mathematically derived palette-generation modes on 2026-12-17:
+The owner approved two mathematically derived, independent Color layers on 2026-12-17:
 
-**N0ir** uses one fully saturated accent seed. The accent remains the true, full-strength color. Its dark neutral/surface family is derived from black and near-black chroma-black values: near-black tones carrying a controllable chromatic tint from that accent. The same semantic roles receive independently derived light-appearance counterparts.
+**N0ir** is an independently selectable Color layer that accepts one fully saturated accent seed. The accent remains the true, full-strength color. Its dark neutral/surface family is derived from black and near-black chroma-black values: near-black tones carrying a controllable chromatic tint from that accent. The same semantic roles receive independently derived light-appearance counterparts.
 
-**Prism** uses two fully saturated source seeds and retains the same black/chroma-black neutral and surface foundation as N0ir. The Color Provider mathematically derives coordinated component colors from both seeds and generates mild top-left-to-bottom-right gradients for eligible surfaces/components. The shared gradient relationship transitions from the first seed's chromatic tint through a chroma-black intermediate toward the second seed's chromatic tint. Component variations are stable and derived from semantic/component roles, not random or per-app hand-picked colors.
+**Prism** is a separate, independently selectable Color layer that accepts two fully saturated source seeds and retains the same broad black/chroma-black neutral and surface foundation as N0ir. The Color Provider mathematically derives coordinated component colors from both seeds and generates mild top-left-to-bottom-right gradients for eligible surfaces/components. The shared gradient relationship transitions from the first seed's chromatic tint through a chroma-black intermediate toward the second seed's chromatic tint. Component variations are stable and derived from semantic/component roles, not random or per-app hand-picked colors.
 
 All source seeds are 100% saturation. They are chromatic anchors, not final component colors. Every remaining semantic color, neutral, gradient, foreground, and interaction state is derived mathematically.
 
-The two palette controls have distinct responsibilities:
-- **Chroma strength** controls how strongly seed chroma tints chroma-black surfaces and eligible gradients.
-- **Contrast** controls tonal/lightness separation and readability. It cannot override accessibility minima.
+The three calculation controls have distinct, ordered responsibilities:
+- **Contrast** establishes the semantic role's base lightness and tonal separation first.
+- **Chroma** interpolates from that neutral shade toward the layer's normal seed-hued saturation target at the same lightness.
+- **Neon** expands chroma beyond Chroma's normal target toward the usable output-gamut limit and adds a positive lightness lift weighted by the chroma already present.
+
+A final accessibility guard checks the completed pairings and corrects lightness only where a required contrast ratio would otherwise fail. Neon adds vibrance and luminosity, not glow/bloom; those belong to Effects.
 
 The shared semantic families cover background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately **10–15 user-facing inputs/calculation controls at most**.
 
-Both light and dark appearance palettes remain mandatory and are generated independently; N0ir/Prism is a palette-generation choice, not a replacement for appearance mode.
+Both light and dark appearance palettes remain mandatory and are generated independently inside whichever Color layer is selected. N0ir and Prism are provider/layer choices, not modes inside one provider.
 
 Exact open topics:
 - The seed-picker saturation model and hue-preserving in-gamut normalization.
+- Numeric Chroma saturation headroom, Neon chroma-expansion and luminosity response curves, and any layer-specific role coefficients.
 - The canonical perceptual color space/version and conversion tolerances.
 - Exact N0ir chroma-black formula and Prism interpolation/gradient-stop curves.
 - Chroma-strength and contrast ranges/defaults.
@@ -492,11 +496,11 @@ Wallpaper-color extraction and advanced dynamic wallpaper palette generation are
 
 The documentation site includes an interactive Color Visualizer at `/design-laws/color-visualizer/`, implemented by `src/components/ColorVisualizer.astro` and linked from the Color System law.
 
-The tool runs the executable, deterministic **Default Color Calculation Layer** in `src/lib/default-color-layer.js`. It provides N0ir/Prism generation, Light/Dark appearance, hue-normalized 100%-saturation seeds, Chroma and Contrast controls, a live isolated file-manager preview, two calculated variants for every semantic role, token inspection, measured contrast pairs, and JSON export. The controls are integrated into the tool UI rather than occupying a separate documentation sidebar. The preview palette is fully isolated from the Starlight/N0ctane documentation theme.
+The tool runs two independent executable Color layers: `src/lib/n0ir-color-layer.js` and `src/lib/prism-color-layer.js`. Their low-level math and semantic-role composer live in `src/lib/color-layer-calculation.js`. N0ir accepts one hue-normalized 100%-saturation seed; Prism accepts two. Both provide Light/Dark appearance, Chroma, Contrast, Neon, a shared two-variant semantic output shape, token inspection, measured contrast pairs, JSON export, and isolated file-manager, notes, and music-player previews. The controls are integrated into the tool UI rather than occupying a separate documentation sidebar. The preview palette is fully isolated from the Starlight/N0ctane documentation theme.
 
-The default layer uses HSL hue normalization to a 100%-saturation / 50%-lightness source anchor, OKLab/OKLCH conversions, per-role chroma weighting, appearance-aware grey-to-black/white tone curves, sRGB gamut mapping by chroma reduction, WCAG relative-luminance contrast measurement, and iterative lightness correction. N0ir derives both variants from one seed hue at two tint strengths. Prism derives Variant 01 from Seed A and Variant 02 from Seed B. Chroma controls tint quantity; Contrast controls the tonal range and the preview's contrast target; Neon boosts saturation and stretches chromatic-output exposure as chroma rises. Node tests cover the layer's seed normalization, paired variants, input responsiveness, gamut-safe output, and contrast checks, and CI runs them before the Astro build.
+The independent layer implementations use HSL hue normalization to a 100%-saturation / 50%-lightness source anchor, OKLab/OKLCH conversions, appearance-aware role-base tones, sRGB gamut mapping by chroma reduction, WCAG relative-luminance contrast measurement, and a final lightness correction guard. The agreed rendering order is role base shade → Contrast → Chroma → Neon → final accessibility guard. Contrast establishes each role's lightness first. Chroma interpolates from that exact neutral shade toward its seed-hued saturation target without changing lightness. Neon can move beyond Chroma's normal target toward the available sRGB gamut limit and adds a positive lightness lift weighted by the chroma already present. N0ir uses one seed at two tint strengths; Prism maps its two independent seeds to the two variants. Numeric coefficients and the reserved saturation headroom remain provisional.
 
-**This is an implemented default-layer draft, not the final canonical Color algorithm.** The formulas are real and deterministic, but role coefficients, seed normalization details, OKLab/OKLCH selection/version, dark/light tone curves, contrast correction, gamut behavior, semantic token identifiers, and numeric tolerances still require Color-law review. Developers MAY replace the default calculation with a custom Color layer. The Engine owns the Color output contract, validation, and publication; it MUST NOT own or silently replace the layer's calculation algorithm. The page retains Starlight's splash template and a direct Color System return action.
+**These are implemented N0ir and Prism layer drafts, not the final canonical Color algorithms.** The formulas are real and deterministic, but role coefficients, seed normalization details, OKLab/OKLCH selection/version, dark/light tone curves, contrast correction, gamut behavior, numeric Neon response, semantic token identifiers, and tolerances still require Color-law review. Developers MAY replace either provider with an independent Color layer. The Engine owns the shared Color output contract, validation, and publication; it MUST NOT own or silently replace a layer's calculation algorithm. The page retains Starlight's splash template and a direct Color System return action.
 
 The previous concept-only Color Mode Comparison page and component were removed at the owner's request. Do not restore that showcase or its links unless the owner explicitly asks for it.
 
@@ -1852,7 +1856,7 @@ Deferred/future:
 
 PR #2 through PR #8 are historical and merged into `main`. PR #8 (`docs: technical Surface spec and live Color Visualizer`) was merged on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`.
 
-PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. The active follow-up is [PR #10 — fix: rebuild Color Visualizer with real calculation layer](https://github.com/n0ctanedev/n0metry-ui/pull/10), on branch `fix/real-color-visualizer`, based on that merged `main` head. It removes the obsolete comparison route/component, implements the Default Color Calculation layer and its tests, rebuilds the isolated visualizer UI, and corrects SVG image imports. These formulas are a working draft, not a canonical Color law decision.
+PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. PR #10 implemented the initial executable color math and isolated visualizer, and PR #11 added Neon, semantic icon roles, and multi-app previews; both are merged and historical. The active follow-up is [PR #12 — feat: split N0ir and Prism into independent Color layers](https://github.com/n0ctanedev/n0metry-ui/pull/12), on `feat/independent-color-layers-rendering`. It separates layer identities/input contracts and implements the owner-agreed Contrast → Chroma → Neon pipeline. Numeric curves remain a working draft, not canonical Color law.
 
 The owner's standing instruction is:
 
@@ -1873,7 +1877,7 @@ Current human-facing drafts include:
 - src/content/docs/foundations/terminology.mdx.
 - src/content/docs/design-laws/design-tokens.mdx.
 - src/content/docs/design-laws/color.mdx.
-- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro, backed by src/lib/default-color-layer.js and its Node tests (interactive default-layer draft with paired semantic variants, in-app controls, an isolated file-manager preview, and a Color System return action).
+- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro, backed by src/lib/n0ir-color-layer.js, src/lib/prism-color-layer.js, src/lib/color-layer-calculation.js, and their Node tests (independent Color-layer drafts with paired semantic variants, in-app controls, isolated app previews, and a Color System return action).
 - src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
 - src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
 - src/content/docs/design-laws/geometry.mdx.
@@ -1919,10 +1923,10 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
 3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
 4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
-5. Continue the current Color Visualizer follow-up on `fix/real-color-visualizer`. PR #9 is merged; its logo changes are retained. PR #8 is also historical and merged.
+5. Continue [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12) on `feat/independent-color-layers-rendering`; verify CI and inspect the visualizer build artifact before requesting owner review.
 6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. The owner has approved D-032 through D-096. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). D-095 assigns color calculations to the active Color layer rather than the Engine; D-096 records the two-variant role model and separate Chroma/Contrast responsibilities. The Color Visualizer now runs a real, deterministic default-layer draft, but its numeric coefficients and exact color mathematics remain open for owner review. The previous Color Mode Comparison showcase was removed at the owner's request. The Surface technical draft was merged in PR #8; its lower-level coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records remain open. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. Do not silently freeze open choices as canonical.
-8. Complete the remaining token catalogue, provider contracts, and N0ir/Prism formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
+7. The owner has approved D-032 through D-099. D-093 approves the V1 Surface scope (solid paint, transparent/no-fill, translucent paint, gradients; glass/frosted deferred). D-095 assigns color calculations to the active Color layer rather than the Engine; D-096 records the shared two-variant output; D-097 records Neon vibrance/luminosity; D-098 makes N0ir and Prism independent layers; D-099 records the Contrast → Chroma → Neon pipeline. Numeric coefficients remain provisional. The previous Color Mode Comparison showcase was removed at the owner's request. The Surface technical draft was merged in PR #8; its lower-level coordinate basis, gradient subtype/interpolation, source-over policy, opacity granularity, paint layering, stroke-paint subset, fallback metadata, working color space, numeric tolerances, and serialized records remain open. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. Do not silently freeze open choices as canonical.
+8. Complete the remaining token catalogue, provider contracts, and numeric N0ir/Prism/Neon formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
 
 
 
@@ -1935,9 +1939,27 @@ N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design
 **End of current master plan.** This document should evolve as the owner makes decisions. Preserve the full history of intent, mark superseded ideas, and never silently convert open questions into canonical rules.
 
 
-### Color Visualizer follow-up — Neon and multi-app preview
+### Historical Color Visualizer follow-up — Neon and multi-app preview
 
-The visualizer now has three independent controls: Chroma (seed-color mix), Contrast (grey-to-black/white tonal separation), and Neon (chromatic saturation/exposure). The draft calculation adds semantic icon.primary, icon.secondary, and icon.muted roles so icon color is derived from the active seed rather than a fixed dull accent. Light-mode subtle/strong border endpoints have been brought closer to the surface tones to reduce excessive separation. The UI is reorganized into a sticky left settings/token/inspector rail and a right preview stack containing a file manager, notes editor, and music player. The logo is supplied through Starlight splash hero frontmatter. Numeric Neon curves and all role coefficients remain unapproved draft values.
+The visualizer exposes three distinct controls: Contrast (role-base lightness and tonal separation), Chroma (neutral-to-seed saturation interpolation), and Neon (additional vibrance plus chroma-weighted luminosity). The draft calculation adds semantic icon.primary, icon.secondary, and icon.muted roles so icon color is derived from the active seed rather than a fixed dull accent. Light-mode subtle/strong border endpoints have been brought closer to the surface tones to reduce excessive separation. The UI is reorganized into a sticky left settings/token/inspector rail and a right preview stack containing a file manager, notes editor, and music player. The logo is supplied through Starlight splash hero frontmatter. Numeric Neon curves and all role coefficients remain unapproved draft values.
 
 
-The latest Color Visualizer follow-up is [PR #11](https://github.com/n0ctanedev/n0metry-ui/pull/11), draft and awaiting owner review. Its latest verified head is `ccc6a1dabdbb6d5bea7179b025490c59b4f787fd`; Actions run #118 passed and the Pages artifact was inspected. The deployment job was skipped for the pull-request event.
+The previous Color Visualizer follow-up was [PR #11](https://github.com/n0ctanedev/n0metry-ui/pull/11), merged into `main`. Its latest verified head was `ccc6a1dabdbb6d5bea7179b025490c59b4f787fd`; Actions run #118 passed and the Pages artifact was inspected. The deployment job was skipped for the pull-request event.
+
+### Independent Color layers and final rendering pipeline — current work
+
+The prior Color Visualizer refinement is historical in merged PR #11. The current follow-up is on `feat/independent-color-layers-rendering`.
+
+The owner clarified that N0ir and Prism are independent, separately selectable Color layers, not a mode switch inside one provider. N0ir accepts one seed and derives two tint variants; Prism accepts two seeds and maps one to each variant. Both publish the same semantic role output shape. Shared low-level math and output-composition utilities are permitted, but must not collapse the two provider identities or input contracts.
+
+The owner-agreed pipeline is:
+
+1. Resolve a neutral/base shade for each semantic role and selected appearance.
+2. Apply Contrast to establish the role's lightness and tonal separation.
+3. Apply Chroma by interpolating from neutral to the seed-hued saturation target at the same role-base lightness.
+4. Apply Neon by expanding chroma beyond Chroma's normal target toward the usable output-gamut limit, plus a positive lightness lift weighted by the chroma already present.
+5. Apply a final accessibility guard only where a required semantic pairing would otherwise fail.
+
+Neon is vibrance plus luminosity, not glow/bloom. Those remain Effects responsibilities. The current preview reserves saturation headroom for Neon and uses a provisional OKLCH lightness-lift curve; exact percentages/curves are not canonical until the Color law is finalized. Light-mode icons now have independent appearance-aware tones instead of inheriting text-secondary tones.
+
+The implementation branch has separate modules at `src/lib/n0ir-color-layer.js`, `src/lib/prism-color-layer.js`, and shared math/composition utilities at `src/lib/color-layer-calculation.js`. The draft is tracked in [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12); CI run #127 passed (12/12 tests, Astro build, artifact upload); deployment was skipped for the pull request.
