@@ -11,8 +11,8 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `fix/real-color-visualizer` (based on `main` head `2f839e8657715d54d77a74d0f409fe6c91561907`).
-- **Current PR:** [PR #10 — fix: rebuild Color Visualizer with real calculation layer](https://github.com/n0ctanedev/n0metry-ui/pull/10) (open; draft; owner review pending).
+- **Current work branch:** `feat/color-visualizer-neon-workspaces` (follow-up to merged PR #10; based on current `main`).
+- **Current PR:** Follow-up PR for the Color Visualizer Neon/workspace redesign is being prepared on `feat/color-visualizer-neon-workspaces`.
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -45,6 +45,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-094:** The owner-supplied N0metry SVG is the canonical artwork for every brand placement; the area outside its rounded gradient tile is transparent while the tile background remains opaque.
 - **D-095:** Color calculations belong to the active Color layer. The Engine validates and publishes outputs; it does not own the default palette formula. Developers may provide custom Color layers.
 - **D-096:** The default Color layer emits two variants for every semantic role: N0ir uses one seed with two tint strengths; Prism maps Seed A and Seed B to the two variants. Chroma controls tint amount; Contrast controls the grey-to-black/white tonal range. Numeric curves remain open.
+- **D-097:** Neon is a separate chromatic saturation/exposure control; its exact curve remains open.
 
 ## Completed documentation changes in this update
 
@@ -96,3 +97,14 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 ## Verification
 
 The owner-supplied SVG was checked after removing only the full-artboard background; the rounded tile background remains present. A 2400×1500 side-by-side comparison preview was rendered locally. GitHub Actions run #107 passed on the active branch head. All 8 Default Color Calculation Layer tests passed, the Astro build succeeded, and the Pages artifact uploaded. The generated HTML was inspected: the header, splash hero, and in-app logo all resolve to the bundled `/n0metry-ui/_astro/n0metry...svg` asset; the obsolete Color Mode Comparison route is absent. The deploy job was skipped for the pull-request event; no production deployment has occurred.
+
+## Current Color Visualizer follow-up
+
+- [x] Add Neon as a separate deterministic calculation input, with draft chroma/exposure response.
+- [x] Reduce the light-mode border tonal gap relative to the prior draft.
+- [x] Add seed-derived semantic icon.primary/icon.secondary/icon.muted roles and use them in the previews.
+- [x] Move controls, token swatches, and selected-role inspector into a sticky left rail.
+- [x] Add file-manager, notes, and music-player app previews with hover/focus feedback.
+- [x] Move the visualizer logo into the Starlight splash hero frontmatter.
+- [x] Normalize inline button and window-action alignment.
+- [ ] Run calculation tests and full Astro/Pages build on the follow-up PR head.
