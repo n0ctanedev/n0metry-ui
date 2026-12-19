@@ -183,7 +183,7 @@ test("Contrast preserves Light/Dark surface ordering and separation at slider ex
       .map((id) => colorLayerCoreInternals.ROLE_TONES.light[id])
       .map((tone) => contrastTone(tone, strength));
     assert.ok(light[0] < light[1] && light[1] < light[2] && light[2] < light[3]);
-    const dark = ["background.canvas", "surface.sunken", "surface.base", "surface.raised"]
+    const dark = ["surface.sunken", "background.canvas", "surface.base", "surface.raised"]
       .map((id) => colorLayerCoreInternals.ROLE_TONES.dark[id])
       .map((tone) => contrastTone(tone, strength));
     assert.ok(dark[0] < dark[1] && dark[1] < dark[2] && dark[2] < dark[3]);
