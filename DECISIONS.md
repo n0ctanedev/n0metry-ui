@@ -654,3 +654,15 @@ The default Color Calculation layer MUST provide two calculated variants for eve
 
 The exact perceptual space/version, hue normalization, per-role tint coefficients, dark/light tone curves, contrast-correction implementation, gamut mapping, and numeric tolerances remain open. A visualizer or default layer implementation MAY demonstrate concrete working mathematics, but MUST label unapproved numeric choices as draft rather than treating them as canonical.
 
+
+## D-097 — Neon is an independent chromatic exposure control
+
+**Status:** Agreed direction (owner clarification: 2026-12-19); exact response curve remains open
+
+The Color control surface distinguishes three independent dimensions:
+
+- **Chroma:** amount of source color mixed into neutral/semantic roles.
+- **Contrast:** tonal separation and grey-to-black/white progression for hierarchy and eye comfort.
+- **Neon:** boosts saturation of colored outputs and stretches their brightness/exposure as chroma rises, enabling restrained through vivid/punk palettes.
+
+Neon MUST NOT be conflated with Chroma or Contrast. It SHOULD primarily affect chromatic roles (including accent, focus, icon, and status colors), not indiscriminately expose neutral surfaces. Exact perceptual curves, exposure bounds, and per-role response remain open. The visualizer numeric response is a draft implementation, not a canonical Color law.

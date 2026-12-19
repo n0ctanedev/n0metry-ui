@@ -107,3 +107,33 @@ test("light and dark palettes are both calculated from the same input seeds", ()
   assert.equal(dark.inputs.seedB.value, light.inputs.seedB.value);
   assert.notEqual(dark.roles["background.canvas"].variants[0].value, light.roles["background.canvas"].variants[0].value);
 });
+
+
+test("Neon boosts chroma and exposure of colored outputs independently", () => {
+  const restrained = calculateDefaultColorLayer({ mode: "prism", seedA, seedB, chroma: 70, contrast: 55, neon: 0 });
+  const neon = calculateDefaultColorLayer({ mode: "prism", seedA, seedB, chroma: 70, contrast: 55, neon: 100 });
+  for (const id of ["action.primary", "focus.ring", "status.success"]) {
+    const a = restrained.roles[id].variants[0];
+    const b = neon.roles[id].variants[0];
+    assert.notEqual(a.value, b.value, id);
+    assert.ok(b.neonChroma > a.neonChroma, id);
+  }
+  assert.equal(neon.inputs.neonStrength, 100);
+});
+
+test("light borders remain softer than the previous high-contrast draft ramp", () => {
+  const light = calculateDefaultColorLayer({ mode: "noir", appearance: "light", seedA, chroma: 55, contrast: 55, neon: 0 });
+  const base = light.roles["surface.base"].variants[0].oklch.l;
+  const subtle = light.roles["border.subtle"].variants[0].oklch.l;
+  assert.ok(base - subtle < 0.18, "border separation was " + (base - subtle));
+});
+
+
+test("semantic icon roles are seed-derived and expose two variants", () => {
+  const result = calculateDefaultColorLayer({ mode: "prism", seedA: "#FF3B6B", seedB: "#B45CFF", chroma: 75, contrast: 55, neon: 65 });
+  for (const id of ["icon.primary", "icon.secondary", "icon.muted"]) {
+    assert.equal(result.roles[id].variants.length, 2);
+    assert.ok(result.roles[id].variants.every((variant) => variant.oklch.c > 0.01));
+  }
+  assert.notEqual(result.roles["icon.primary"].variants[0].value, result.roles["icon.primary"].variants[1].value);
+});

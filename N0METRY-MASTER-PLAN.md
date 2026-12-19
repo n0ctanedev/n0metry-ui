@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `fix/real-color-visualizer` (follow-up branch from the merged PR #9 head).  
+**Current working branch:** `feat/color-visualizer-neon-workspaces` (follow-up after merged Color Visualizer PR #10).  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The current Color Visualizer rebuild is on `fix/real-color-visualizer`, branched from that main head.
@@ -494,7 +494,7 @@ The documentation site includes an interactive Color Visualizer at `/design-laws
 
 The tool runs the executable, deterministic **Default Color Calculation Layer** in `src/lib/default-color-layer.js`. It provides N0ir/Prism generation, Light/Dark appearance, hue-normalized 100%-saturation seeds, Chroma and Contrast controls, a live isolated file-manager preview, two calculated variants for every semantic role, token inspection, measured contrast pairs, and JSON export. The controls are integrated into the tool UI rather than occupying a separate documentation sidebar. The preview palette is fully isolated from the Starlight/N0ctane documentation theme.
 
-The default layer uses HSL hue normalization to a 100%-saturation / 50%-lightness source anchor, OKLab/OKLCH conversions, per-role chroma weighting, appearance-aware grey-to-black/white tone curves, sRGB gamut mapping by chroma reduction, WCAG relative-luminance contrast measurement, and iterative lightness correction. N0ir derives both variants from one seed hue at two tint strengths. Prism derives Variant 01 from Seed A and Variant 02 from Seed B. Chroma controls tint quantity; Contrast controls the tonal range and the preview's contrast target. Node tests cover the layer's seed normalization, paired variants, input responsiveness, gamut-safe output, and contrast checks, and CI runs them before the Astro build.
+The default layer uses HSL hue normalization to a 100%-saturation / 50%-lightness source anchor, OKLab/OKLCH conversions, per-role chroma weighting, appearance-aware grey-to-black/white tone curves, sRGB gamut mapping by chroma reduction, WCAG relative-luminance contrast measurement, and iterative lightness correction. N0ir derives both variants from one seed hue at two tint strengths. Prism derives Variant 01 from Seed A and Variant 02 from Seed B. Chroma controls tint quantity; Contrast controls the tonal range and the preview's contrast target; Neon boosts saturation and stretches chromatic-output exposure as chroma rises. Node tests cover the layer's seed normalization, paired variants, input responsiveness, gamut-safe output, and contrast checks, and CI runs them before the Astro build.
 
 **This is an implemented default-layer draft, not the final canonical Color algorithm.** The formulas are real and deterministic, but role coefficients, seed normalization details, OKLab/OKLCH selection/version, dark/light tone curves, contrast correction, gamut behavior, semantic token identifiers, and numeric tolerances still require Color-law review. Developers MAY replace the default calculation with a custom Color layer. The Engine owns the Color output contract, validation, and publication; it MUST NOT own or silently replace the layer's calculation algorithm. The page retains Starlight's splash template and a direct Color System return action.
 
@@ -1933,3 +1933,11 @@ N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design
 ---
 
 **End of current master plan.** This document should evolve as the owner makes decisions. Preserve the full history of intent, mark superseded ideas, and never silently convert open questions into canonical rules.
+
+
+### Color Visualizer follow-up — Neon and multi-app preview
+
+The visualizer now has three independent controls: Chroma (seed-color mix), Contrast (grey-to-black/white tonal separation), and Neon (chromatic saturation/exposure). The draft calculation adds semantic icon.primary, icon.secondary, and icon.muted roles so icon color is derived from the active seed rather than a fixed dull accent. Light-mode subtle/strong border endpoints have been brought closer to the surface tones to reduce excessive separation. The UI is reorganized into a sticky left settings/token/inspector rail and a right preview stack containing a file manager, notes editor, and music player. The logo is supplied through Starlight splash hero frontmatter. Numeric Neon curves and all role coefficients remain unapproved draft values.
+
+
+The latest Color Visualizer follow-up is [PR #11](https://github.com/n0ctanedev/n0metry-ui/pull/11), draft and awaiting owner review. Its latest verified head is `ccc6a1dabdbb6d5bea7179b025490c59b4f787fd`; Actions run #118 passed and the Pages artifact was inspected. The deployment job was skipped for the pull-request event.

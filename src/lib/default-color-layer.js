@@ -326,8 +326,8 @@ const TONES = {
     "text.primary": [0.31, 0.055],
     "text.secondary": [0.41, 0.17],
     "text.muted": [0.48, 0.30],
-    "border.subtle": [0.59, 0.43],
-    "border.strong": [0.50, 0.27],
+    "border.subtle": [0.82, 0.68],
+    "border.strong": [0.70, 0.50],
     "selection.background": [0.68, 0.84],
     "action.primary": [0.56, 0.49],
     "focus.ring": [0.60, 0.43],
@@ -343,6 +343,9 @@ const ROLE_SPECS = [
   { id: "text.primary", label: "Primary text", group: "Text", tone: "text.primary", tint: 0.035, contrastAgainst: "background.canvas", minimum: "text" },
   { id: "text.secondary", label: "Secondary text", group: "Text", tone: "text.secondary", tint: 0.055, contrastAgainst: "surface.base", minimum: "text" },
   { id: "text.muted", label: "Muted text", group: "Text", tone: "text.muted", tint: 0.075, contrastAgainst: "surface.base", minimum: "text" },
+  { id: "icon.primary", label: "Primary icon", group: "Icon", tone: "text.secondary", tint: 0.92, contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "icon.secondary", label: "Secondary icon", group: "Icon", tone: "text.secondary", tint: 0.68, contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "icon.muted", label: "Muted icon", group: "Icon", tone: "text.muted", tint: 0.82, contrastAgainst: "surface.base", minimum: "nonText" },
   { id: "border.subtle", label: "Subtle border", group: "Border", tone: "border.subtle", tint: 0.18 },
   { id: "border.strong", label: "Strong border", group: "Border", tone: "border.strong", tint: 0.24, contrastAgainst: "surface.base", minimum: "nonText" },
   { id: "selection.background", label: "Selection background", group: "Selection", tone: "selection.background", tint: 0.72 },
@@ -384,12 +387,17 @@ function makeVariant({
   minimum = null,
   fullSeed = false,
   contrastTarget = 4.5,
+  neonStrength = 0,
 }) {
   const seedLch = rgbToOklch(source.seed.value);
   const requestedChroma = fullSeed
     ? seedLch.c * tint * source.chromaScale
     : seedLch.c * (chromaStrength / 100) * tint * source.chromaScale;
-  const generated = oklchToSrgb(lightness, requestedChroma, seedLch.h);
+  const neon = clamp(neonStrength / 100);
+  const chromaticWeight = clamp(requestedChroma / 0.22);
+  const neonChroma = requestedChroma * (1 + neon * 1.8);
+  const exposureShift = (lightness >= 0.5 ? 1 : -1) * neon * chromaticWeight * 0.14;
+  const generated = oklchToSrgb(clamp(lightness + exposureShift), neonChroma, seedLch.h);
   let result = {
     value: generated.hex,
     ratio: null,
@@ -410,6 +418,8 @@ function makeVariant({
     source: source.label,
     sourceHue: round(seedLch.h, 2),
     requestedChroma: round(requestedChroma, 4),
+    neonChroma: round(neonChroma, 4),
+    exposureShift: round(exposureShift, 4),
     oklch: { l: round(actual.l, 4), c: round(actual.c, 4), h: round(actual.h, 2) },
     contrast: result.ratio === null ? null : {
       ratio: round(result.ratio, 2),
@@ -421,7 +431,7 @@ function makeVariant({
     gamutMapped: generated.gamutMapped,
     formula: fullSeed
       ? `${source.label}: preserve the source hue and use its seed chroma at the role tone.`
-      : `${source.label}: neutral tone + seed hue; C = seed C × chroma strength × role tint × variant weight.`,
+      : `${source.label}: neutral tone + seed hue; Chroma sets tint quantity, then Neon scales chroma and stretches lightness with chromatic weight.`,
   };
 }
 
@@ -432,11 +442,13 @@ export function calculateDefaultColorLayer({
   seedB: rawSeedB = "#F25CFF",
   chroma = 55,
   contrast = 55,
+  neon = 0,
 } = {}) {
   const paletteMode = mode === "prism" ? "prism" : "noir";
   const colorAppearance = appearance === "light" ? "light" : "dark";
   const chromaStrength = Math.round(clamp(Number(chroma), 0, 100));
   const contrastStrength = Math.round(clamp(Number(contrast), 0, 100));
+  const neonStrength = Math.round(clamp(Number(neon), 0, 100));
   const sourceA = normalizeSeed(rawSeedA);
   const sourceB = normalizeSeed(rawSeedB);
   const sources = getSources(paletteMode, sourceA, sourceB);
@@ -455,9 +467,10 @@ export function calculateDefaultColorLayer({
       tint: spec.tint,
       chromaStrength,
       contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
+      neonStrength,
       against: against?.[index]?.value ?? null,
       minimum: spec.minimum,
-      fullSeed: spec.fullSeed,
+      fullSeed: false,
     }));
 
     roles[spec.id] = {
@@ -499,6 +512,7 @@ export function calculateDefaultColorLayer({
         against: baseColors["surface.base"][index],
         minimum: "nonText",
         contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
+        neonStrength,
       });
       return corrected;
     });
@@ -532,6 +546,7 @@ export function calculateDefaultColorLayer({
       outputSpace: "sRGB",
       gamutMapping: "Preserve OKLCH hue/lightness; binary-search chroma to the sRGB gamut boundary.",
       contrastModel: "WCAG relative luminance and contrast ratio.",
+      neonModel: "Draft: increase chroma and shift lightness away from the midpoint in proportion to chromatic weight.",
       variantModel: paletteMode === "noir"
         ? "One seed hue; two tint strengths from the same seed."
         : "Two seed hues; Variant 01 derives from Seed A and Variant 02 from Seed B.",
@@ -541,6 +556,7 @@ export function calculateDefaultColorLayer({
       appearance: colorAppearance,
       chromaStrength,
       contrastStrength,
+      neonStrength,
       contrastTarget: round(contrastTarget, 2),
       seedA: sourceA,
       seedB: paletteMode === "prism" ? sourceB : null,

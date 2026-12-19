@@ -1,12 +1,10 @@
 ---
-import logoUrl from "../assets/n0metry.svg?url";
 ---
 
 <section class="color-lab" data-color-lab>
   <div class="lab-frame">
     <header class="lab-topbar">
       <div class="lab-brand">
-        <img src={logoUrl} alt="N0metry" />
         <div>
           <strong>Color Laboratory</strong>
           <span>DEFAULT COLOR CALCULATION LAYER</span>
@@ -14,74 +12,11 @@ import logoUrl from "../assets/n0metry.svg?url";
       </div>
       <div class="lab-top-actions">
         <span class="layer-version">LAYER PREVIEW / 0.1</span>
-        <button type="button" class="quiet-button" data-toggle-controls aria-expanded="true">Hide controls</button>
-        <button type="button" class="export-button" data-export>Export JSON <span>↓</span></button>
       </div>
     </header>
 
-    <section class="control-dock" data-control-dock aria-label="Color layer inputs and controls">
-      <div class="control-cell mode-cell">
-        <span class="control-caption">GENERATION MODE</span>
-        <div class="segmented" role="group" aria-label="Generation mode">
-          <button type="button" data-mode="noir" aria-pressed="true">N0ir</button>
-          <button type="button" data-mode="prism" aria-pressed="false">Prism</button>
-        </div>
-      </div>
-
-      <div class="control-cell appearance-cell">
-        <span class="control-caption">APPEARANCE</span>
-        <div class="segmented" role="group" aria-label="Appearance">
-          <button type="button" data-appearance="dark" aria-pressed="true">Dark</button>
-          <button type="button" data-appearance="light" aria-pressed="false">Light</button>
-        </div>
-      </div>
-
-      <div class="control-cell seed-cell">
-        <div class="control-label"><span>SEED A</span><output data-seed-a-output>#00E5FF</output></div>
-        <div class="seed-control">
-          <input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue" />
-          <div><strong>Primary hue</strong><small>Resolved at 100% saturation</small></div>
-        </div>
-        <div class="resolved-seed"><span>Layer input</span><code data-seed-a-resolved>#00FFFF</code></div>
-      </div>
-
-      <div class="control-cell seed-cell" data-seed-b-cell hidden>
-        <div class="control-label"><span>SEED B</span><output data-seed-b-output>#F25CFF</output></div>
-        <div class="seed-control">
-          <input type="color" value="#f25cff" data-seed-b aria-label="Seed B hue" />
-          <div><strong>Secondary hue</strong><small>Prism's second chromatic source</small></div>
-        </div>
-        <div class="resolved-seed"><span>Layer input</span><code data-seed-b-resolved>#FF00FF</code></div>
-      </div>
-
-      <div class="control-cell slider-cell">
-        <div class="control-label"><label for="color-layer-chroma">CHROMA</label><output data-chroma-output>55%</output></div>
-        <input id="color-layer-chroma" type="range" min="0" max="100" step="1" value="55" data-chroma />
-        <div class="range-caption"><span>Subtle tint</span><span>Strong tint</span></div>
-        <small class="slider-explainer">Amount of seed chroma applied to neutral roles.</small>
-      </div>
-
-      <div class="control-cell slider-cell">
-        <div class="control-label"><label for="color-layer-contrast">CONTRAST</label><output data-contrast-output>55%</output></div>
-        <input id="color-layer-contrast" type="range" min="0" max="100" step="1" value="55" data-contrast />
-        <div class="range-caption"><span>Grey range</span><span>Black / white</span></div>
-        <small class="slider-explainer">Expands the tonal ramp and raises the contrast target.</small>
-      </div>
-
-      <div class="control-cell control-reset">
-        <span class="control-caption">INPUTS</span>
-        <button type="button" class="reset-button" data-reset>Reset values ↺</button>
-      </div>
-    </section>
-
-    <div class="lab-meta-row">
-      <span><i class="live-indicator"></i> LIVE CALCULATION</span>
-      <span data-layer-summary> N0ir · One seed · Two tint variants</span>
-      <span data-contrast-summary>Text target 5.9:1</span>
-      <span class="meta-prototype">REAL CALCULATION · DRAFT LAYER, NOT CANONICAL</span>
-    </div>
-
     <div class="lab-workspace">
+      <div class="preview-stack">
       <section class="preview-panel" aria-label="Isolated file manager preview">
         <header class="panel-heading">
           <div>
@@ -163,7 +98,42 @@ import logoUrl from "../assets/n0metry.svg?url";
         </div>
       </section>
 
-      <aside class="output-panel" aria-label="Calculated semantic color output">
+      <section class="mini-preview-panel" aria-label="Notes application preview">
+        <header class="panel-heading"><div><span class="section-index">02 / APP PREVIEW</span><h3>Notes</h3></div><span class="preview-mode">NOTES / LIVE</span></header>
+        <div class="mini-app-window notes-window" data-notes-window>
+          <div class="mini-app-titlebar"><div class="mini-app-brand"><span class="mini-app-icon">N</span><strong>Notes</strong><span class="mini-app-subtitle">Personal space</span></div><div class="window-controls"><i></i><i></i><i></i></div></div>
+          <div class="notes-layout">
+            <aside class="notes-nav"><div class="mini-search">⌕ <span>Find a note</span></div><div class="notes-nav-item active"><b>▤</b> All notes <span>12</span></div><div class="notes-nav-item"><b>☆</b> Favorites <span>3</span></div><div class="notes-nav-item"><b>◷</b> Recent</div><div class="notes-nav-label">COLLECTIONS</div><div class="notes-nav-item"><b>▰</b> Projects</div><div class="notes-nav-item"><b>▰</b> Ideas</div></aside>
+            <main class="notes-editor"><div class="notes-toolbar"><span>Projects <b>/</b> Color system</span><div><button type="button">↶</button><button type="button">↷</button><button type="button">···</button></div></div><div class="notes-paper"><span class="notes-date">THURSDAY, DECEMBER 19</span><h4>Color system</h4><p class="notes-lead">A palette should feel coherent before it feels colorful.</p><h5>Generation principles</h5><ul><li>Chroma controls the amount of seed color.</li><li>Contrast shapes the neutral tonal ramp.</li><li>Neon adds energy to chromatic outputs.</li></ul><div class="note-callout"><i></i><span>Keep semantic roles consistent across every app.</span></div><div class="notes-tags"><span>Design</span><span>Draft</span></div></div></main>
+          </div>
+        </div>
+      </section>
+      <section class="mini-preview-panel" aria-label="Music player application preview">
+        <header class="panel-heading"><div><span class="section-index">03 / APP PREVIEW</span><h3>Music player</h3></div><span class="preview-mode">PLAYER / LIVE</span></header>
+        <div class="mini-app-window music-window" data-music-window>
+          <div class="mini-app-titlebar"><div class="mini-app-brand"><span class="mini-app-icon">♫</span><strong>Pulse</strong><span class="mini-app-subtitle">Now playing</span></div><div class="window-controls"><i></i><i></i><i></i></div></div>
+          <div class="music-content"><div class="album-art"><div class="album-orbit orbit-one"></div><div class="album-orbit orbit-two"></div><span>NO<br/>CT</span></div><div class="track-info"><span class="track-eyebrow">FEATURED · ELECTRONIC</span><h4>Afterglow</h4><p>Neon Vectors · Night Drive EP</p><div class="track-progress"><i></i></div><div class="track-times"><span>2:18</span><span>4:06</span></div></div><div class="player-controls"><button type="button" aria-label="Shuffle">⤨</button><button type="button" aria-label="Previous track">◂</button><button type="button" class="play-button" aria-label="Play or pause">Ⅱ</button><button type="button" aria-label="Next track">▸</button><button type="button" aria-label="Repeat">↻</button></div><div class="queue-row"><span>UP NEXT</span><strong>Signal Bloom</strong><small>03:42</small></div></div>
+        </div>
+      </section>
+      </div>
+
+      <aside class="output-panel" aria-label="Color settings and calculated semantic tokens">
+        <section class="settings-section" aria-label="Color calculation settings">
+          <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
+          <div class="rail-control-row"><span class="control-caption">MODE</span><div class="segmented" role="group" aria-label="Generation mode"><button type="button" data-mode="noir" aria-pressed="true">N0ir</button><button type="button" data-mode="prism" aria-pressed="false">Prism</button></div></div>
+          <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
+          <div class="rail-seeds">
+            <label class="rail-seed"><span>SEED A <output data-seed-a-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue"/><small>Primary hue · <code data-seed-a-resolved>#00FFFF</code></small></label>
+            <label class="rail-seed" data-seed-b-cell hidden><span>SEED B <output data-seed-b-output>#F25CFF</output></span><input type="color" value="#f25cff" data-seed-b aria-label="Seed B hue"/><small>Secondary hue · <code data-seed-b-resolved>#FF00FF</code></small></label>
+          </div>
+          <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>How much seed color is mixed into neutral roles.</small></div>
+          <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Controls the grey-to-black/white tonal span.</small></div>
+          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Boosts chroma and stretches color exposure. More punk, less muted.</small></div>
+          <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
+          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir · One seed · Two tint variants</span><span data-contrast-summary>Text target 5.9:1</span></div>
+        </section>
+
+
         <header class="panel-heading output-heading">
           <div>
             <span class="section-index">02 / LAYER OUTPUT</span>
@@ -171,7 +141,6 @@ import logoUrl from "../assets/n0metry.svg?url";
           </div>
           <span class="role-count" data-role-count>18 roles</span>
         </header>
-
         <div class="output-intro">
           <p>Every row contains two values returned by the active calculation layer. Select a role to inspect its derivation and contrast result.</p>
           <label class="token-search"><span>⌕</span><input type="search" data-token-search placeholder="Filter roles or hex values…" aria-label="Filter calculated roles" /></label>
@@ -223,6 +192,7 @@ import logoUrl from "../assets/n0metry.svg?url";
       seedB: "#F25CFF",
       chroma: 55,
       contrast: 55,
+      neon: 45,
     };
     const defaults = { ...state };
     let result = null;
@@ -260,6 +230,8 @@ import logoUrl from "../assets/n0metry.svg?url";
         "--pv-selection": variant("selection.background", 0).value,
         "--pv-selection-alt": variant("selection.background", 1).value,
         "--pv-action": variant("action.primary", 0).value,
+        "--pv-icon": variant("icon.primary", 0).value,
+        "--pv-icon-alt": variant("icon.secondary", 1).value,
         "--pv-action-alt": variant("action.primary", 1).value,
         "--pv-focus": variant("focus.ring", 0).value,
         "--pv-success": variant("status.success", 0).value,
@@ -267,14 +239,18 @@ import logoUrl from "../assets/n0metry.svg?url";
         "--pv-danger": variant("status.danger", 0).value,
         "--pv-info": variant("status.info", 0).value,
       };
-      Object.entries(values).forEach(([name, value]) => preview.style.setProperty(name, value));
+      Object.entries(values).forEach(([name, value]) => { root.style.setProperty(name, value); preview.style.setProperty(name, value); });
 
       const actionA = variant("action.primary", 0).value;
       const actionB = variant("action.primary", 1).value;
       const darkInk = "#080B12";
       const whiteInk = "#FFFFFF";
-      preview.style.setProperty("--pv-action-text", contrastRatio(darkInk, actionA) >= contrastRatio(whiteInk, actionA) ? darkInk : whiteInk);
-      preview.style.setProperty("--pv-action-alt-text", contrastRatio(darkInk, actionB) >= contrastRatio(whiteInk, actionB) ? darkInk : whiteInk);
+      const actionText = contrastRatio(darkInk, actionA) >= contrastRatio(whiteInk, actionA) ? darkInk : whiteInk;
+      const actionAltText = contrastRatio(darkInk, actionB) >= contrastRatio(whiteInk, actionB) ? darkInk : whiteInk;
+      root.style.setProperty("--pv-action-text", actionText);
+      root.style.setProperty("--pv-action-alt-text", actionAltText);
+      preview.style.setProperty("--pv-action-text", actionText);
+      preview.style.setProperty("--pv-action-alt-text", actionAltText);
       preview.dataset.appearance = state.appearance;
     }
 
@@ -325,12 +301,12 @@ import logoUrl from "../assets/n0metry.svg?url";
           value.className = "token-value";
           const swatch = document.createElement("i");
           swatch.style.backgroundColor = color.value;
-          const hex = document.createElement("code");
-          hex.textContent = color.value;
           const copy = document.createElement("span");
           copy.className = "copy-mark";
           copy.textContent = "↗";
-          value.append(swatch, hex, copy);
+          value.append(swatch, copy);
+          value.title = color.value;
+          value.setAttribute("aria-label", item.label + " variant " + (index + 1) + " " + color.value);
           value.dataset.copyValue = color.value;
           value.dataset.variantIndex = String(index);
           values.appendChild(value);
@@ -415,10 +391,12 @@ import logoUrl from "../assets/n0metry.svg?url";
       $("[data-seed-b]").value = state.seedB;
       $("[data-chroma]").value = String(state.chroma);
       $("[data-contrast]").value = String(state.contrast);
+      $("[data-neon]").value = String(state.neon);
       $("[data-seed-a-output]").textContent = state.seedA.toUpperCase();
       $("[data-seed-b-output]").textContent = state.seedB.toUpperCase();
       $("[data-chroma-output]").textContent = state.chroma + "%";
       $("[data-contrast-output]").textContent = state.contrast + "%";
+      $("[data-neon-output]").textContent = state.neon + "%";
       $("[data-seed-b-cell]").hidden = state.mode !== "prism";
       $("[data-seed-b-cell]").setAttribute("aria-hidden", state.mode !== "prism" ? "true" : "false");
       $("[data-preview-mode]").textContent = state.mode.toUpperCase() + " / " + state.appearance.toUpperCase();
@@ -472,6 +450,7 @@ import logoUrl from "../assets/n0metry.svg?url";
           seedB: state.mode === "prism" ? state.seedB : null,
           chromaStrength: state.chroma,
           contrastStrength: state.contrast,
+          neonStrength: state.neon,
         },
         appearances: {
           dark: serializeRoles(dark),
@@ -533,14 +512,6 @@ import logoUrl from "../assets/n0metry.svg?url";
         exportTokens();
         return;
       }
-      if (event.target.closest("[data-toggle-controls]")) {
-        const dock = $("[data-control-dock]");
-        const button = $("[data-toggle-controls]");
-        const willHide = !dock.hidden;
-        dock.hidden = willHide;
-        button.textContent = willHide ? "Show controls" : "Hide controls";
-        button.setAttribute("aria-expanded", willHide ? "false" : "true");
-      }
     });
 
     $("[data-seed-a]").addEventListener("input", (event) => {
@@ -560,6 +531,7 @@ import logoUrl from "../assets/n0metry.svg?url";
       render();
     });
     $("[data-token-search]").addEventListener("input", renderTokenList);
+    $("[data-neon]").addEventListener("input", (event) => { state.neon = Number(event.target.value); render(); });
 
     render();
   });
@@ -634,7 +606,7 @@ import logoUrl from "../assets/n0metry.svg?url";
 .sidebar-caption{padding:.28rem .33rem;color:var(--pv-muted);font:700 .52rem ui-monospace,monospace;letter-spacing:.08em}
 .location-caption{margin-top:.75rem}
 .nav-item{display:flex;align-items:center;gap:.5rem;padding:.43rem .4rem;border-radius:4px;color:var(--pv-text-secondary);font-size:.62rem}
-.nav-item b{width:.9rem;color:var(--pv-action);font-size:.75rem;text-align:center}
+.nav-item b{width:.9rem;color:var(--pv-icon);font-size:.75rem;text-align:center}
 .nav-item.active{background:var(--pv-selection);color:var(--pv-text);font-weight:700}
 .storage-card{margin-top:auto;padding:.48rem .38rem;border:1px solid var(--pv-border);border-radius:4px;background:var(--pv-surface)}
 .storage-card>div{display:flex;justify-content:space-between;color:var(--pv-text-secondary);font-size:.54rem}
@@ -655,13 +627,13 @@ import logoUrl from "../assets/n0metry.svg?url";
 .file-title-row h4 small{margin-left:.24rem;color:var(--pv-muted);font:500 .58rem ui-monospace,monospace}
 .file-title-row p{margin:.2rem 0 0;color:var(--pv-muted);font-size:.57rem}
 .new-folder{flex:0 0 auto;padding:.4rem .52rem;border:1px solid var(--pv-border-strong);border-radius:4px;background:var(--pv-raised);color:var(--pv-text);font-family:inherit;font-size:.56rem;font-weight:650}
-.new-folder b{color:var(--pv-action);font-size:.8rem}
+.new-folder b{color:var(--pv-icon);font-size:.8rem}
 .content-section-heading{display:flex;align-items:center;justify-content:space-between;margin:.9rem 0 .48rem;color:var(--pv-text);font-size:.61rem}
-.content-section-heading span{color:var(--pv-muted);font-size:.53rem}.content-section-heading span b{color:var(--pv-action)}
+.content-section-heading span{color:var(--pv-muted);font-size:.53rem}.content-section-heading span b{color:var(--pv-icon)}
 .folder-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
 .folder-card{position:relative;min-width:0;padding:.5rem .43rem;border:1px solid var(--pv-border);border-radius:5px;background:var(--pv-raised);color:var(--pv-text)}
 .folder-card:nth-child(even){background:var(--pv-raised-alt);border-color:var(--pv-border-alt)}
-.folder-icon{display:block;margin-bottom:.4rem;color:var(--pv-action);font-size:1.06rem}
+.folder-icon{display:block;margin-bottom:.4rem;color:var(--pv-icon);font-size:1.06rem}
 .folder-card strong,.folder-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .folder-card strong{font-size:.56rem}.folder-card small{margin-top:.17rem;color:var(--pv-muted);font-size:.48rem}
 .folder-card>i{position:absolute;top:.32rem;right:.4rem;color:var(--pv-muted);font-style:normal}
@@ -776,4 +748,150 @@ import logoUrl from "../assets/n0metry.svg?url";
 @media(prefers-reduced-motion:no-preference){
   .token-row,.nav-item,.folder-card{transition:background-color .14s ease,border-color .14s ease}
 }
+
+/* Color Lab workspace refresh: compact sticky control rail + three real app contexts. */
+.color-lab{overflow:visible;border-radius:14px}
+.lab-frame{border-radius:13px}
+.lab-topbar{padding-bottom:.75rem}
+.lab-workspace{display:grid;grid-template-columns:minmax(265px,310px) minmax(0,1fr);gap:.8rem;align-items:start}
+.output-panel{grid-column:1;grid-row:1;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain;border-color:#2D3C52;background:linear-gradient(180deg,#111B2A,#0B121E)}
+.preview-stack{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.preview-panel,.mini-preview-panel{min-width:0;border:1px solid #2A3A50;border-radius:9px;background:#0D1420;overflow:hidden;box-shadow:0 12px 28px #0002}
+.preview-panel .panel-heading,.mini-preview-panel .panel-heading{background:linear-gradient(90deg,#142033,#101927)}
+.settings-section{padding:.7rem .72rem .75rem;border-bottom:1px solid #29394D;background:linear-gradient(145deg,#142033,#101724)}
+.rail-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.rail-section-heading strong{color:#E8F0FA;font-size:.78rem}
+.rail-control-row{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:.45rem;margin:.42rem 0}
+.rail-control-row .control-caption{margin:0}
+.rail-control-row .segmented{min-width:0}
+.rail-control-row .segmented button{padding:.36rem .3rem;font-size:.65rem}
+.rail-seeds{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.7rem 0}
+.rail-seed{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.28rem .35rem;min-width:0;padding:.45rem;border:1px solid #2B3D53;border-radius:5px;background:#0D1624}
+.rail-seed>span{display:flex;flex-direction:column;gap:.08rem;color:#8DA2BC;font:700 .51rem ui-monospace,monospace;letter-spacing:.06em}
+.rail-seed output{color:#E5F2FB;font-size:.58rem}
+.rail-seed input[type=color]{width:1.8rem;height:1.8rem;padding:2px;border:1px solid #53677F;border-radius:4px;background:#0B1320;cursor:pointer}
+.rail-seed small{grid-column:1/-1;color:#8396AF;font-size:.49rem}
+.rail-seed code{color:#D4E8F4;font-size:.5rem}
+.rail-slider{margin:.65rem 0;padding:.55rem .58rem;border:1px solid #293A50;border-radius:5px;background:#0C1522}
+.rail-slider label{display:flex;align-items:center;justify-content:space-between;color:#B9C9DC;font:700 .56rem ui-monospace,monospace;letter-spacing:.06em}
+.rail-slider output{color:#E9FAF7;font-size:.62rem}
+.rail-slider input{display:block;width:100%;margin:.55rem 0 .35rem;accent-color:#69DCD2;cursor:pointer}
+.rail-slider small{display:block;color:#8295AE;font-size:.52rem;line-height:1.4}
+.neon-slider{border-color:#4B3B66;background:linear-gradient(110deg,#20182D,#111827)}
+.neon-slider input{accent-color:#D27AFF}
+.rail-actions{display:grid;grid-template-columns:.8fr 1.2fr;gap:.4rem;margin-top:.7rem}
+.rail-actions .reset-button,.rail-actions .export-button{width:100%;min-height:2.1rem;margin:0;font-size:.62rem}
+.rail-live{display:flex;flex-direction:column;gap:.28rem;margin-top:.6rem;color:#8DA0B9;font:.52rem ui-monospace,monospace}
+.rail-live>span{display:flex;align-items:center;gap:.35rem}
+.output-heading{padding:.7rem .75rem .25rem;border:0;background:transparent}
+.output-heading h3{font-size:.82rem}
+.output-intro{padding:.35rem .72rem .35rem}
+.output-intro p{font-size:.56rem}
+.variant-headings{grid-template-columns:minmax(0,1fr) 30px 30px;padding:.45rem .65rem .3rem;font-size:.45rem}
+.token-list{max-height:clamp(190px,30vh,340px);padding:0 .42rem .35rem}
+.token-group{padding:.55rem .3rem .28rem;border-bottom:1px solid #243348;color:#8BA0BA;font-size:.48rem}
+.token-row{grid-template-columns:minmax(0,1fr) 30px 30px;gap:.35rem;padding:.38rem .34rem}
+.token-name{gap:0}
+.token-name strong{font-size:.58rem}
+.token-name code{font-size:.44rem}
+.token-value{justify-content:center;gap:0}
+.token-value i{width:1.12rem;height:1.12rem;border-radius:3px;border:1px solid #91A6BF66;box-shadow:inset 0 0 0 1px #FFFFFF12}
+.token-value code{display:none}
+.copy-mark{display:none}
+.token-row:hover .copy-mark{display:none}
+.role-inspector{margin:.45rem .55rem .6rem;padding:.62rem;background:#111D2B}
+.inspector-heading{align-items:center}
+.inspector-heading strong{font-size:.72rem}
+.inspector-variants{grid-template-columns:1fr 1fr;gap:.42rem}
+.inspector-variant{min-width:0;padding:.48rem;background:#0C1522}
+.inspector-color-row{gap:.42rem;flex-wrap:wrap}
+.inspector-color-row i{width:1.65rem;height:1.65rem;flex:0 0 auto;border-radius:4px;border:1px solid #A9B8CB77;box-shadow:inset 0 0 0 1px #FFFFFF18}
+.inspector-color-row code{font-size:.6rem}
+.inspector-color-row span{width:100%;margin:0;font-size:.48rem}
+.inspector-variant p{font-size:.49rem}
+.calculation-notes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.preview-panel .file-window{border:0;border-radius:0;box-shadow:none}
+.palette-legend{padding:.55rem .75rem .7rem}
+.mini-app-window{--mini-bg:var(--pv-background);--mini-panel:var(--pv-surface);--mini-raised:var(--pv-raised);--mini-text:var(--pv-text);--mini-muted:var(--pv-muted);--mini-border:var(--pv-border);--mini-accent:var(--pv-icon);overflow:hidden;margin:.65rem;border:1px solid var(--pv-border);border-radius:7px;background:var(--pv-background);color:var(--pv-text);box-shadow:0 10px 24px #0002}
+.mini-app-titlebar{display:flex;align-items:center;justify-content:space-between;gap:.7rem;min-height:2.55rem;padding:.45rem .7rem;border-bottom:1px solid var(--mini-border);background:var(--mini-panel)}
+.mini-app-brand{display:flex;align-items:center;gap:.45rem;min-width:0}
+.mini-app-icon{display:grid;place-items:center;width:1.35rem;height:1.35rem;border:1px solid var(--mini-border);border-radius:4px;background:var(--mini-raised);color:var(--mini-accent);font-weight:800}
+.mini-app-brand strong{font-size:.7rem}
+.mini-app-subtitle{color:var(--mini-muted);font-size:.55rem}
+.mini-app-window .window-controls{display:flex;align-items:center;gap:.3rem;line-height:0}
+.mini-app-window .window-controls i{display:block;width:.48rem;height:.48rem;flex:0 0 auto;align-self:center;border:1px solid var(--pv-border-strong);border-radius:50%;background:var(--mini-raised)}
+.notes-layout{display:grid;grid-template-columns:145px minmax(0,1fr);min-height:280px}
+.notes-nav{padding:.65rem .5rem;border-right:1px solid var(--mini-border);background:var(--pv-sunken)}
+.mini-search{padding:.38rem .4rem;border:1px solid var(--mini-border);border-radius:4px;color:var(--mini-muted);font-size:.55rem}
+.mini-search span{margin-left:.25rem}
+.notes-nav-item{display:flex;align-items:center;gap:.42rem;margin-top:.25rem;padding:.43rem .4rem;border-radius:4px;color:var(--pv-text-secondary);font-size:.58rem;transition:background .15s,color .15s}
+.notes-nav-item b{color:var(--mini-accent);font-size:.75rem}
+.notes-nav-item span{margin-left:auto;color:var(--mini-muted);font-size:.5rem}
+.notes-nav-item.active,.notes-nav-item:hover{background:var(--pv-selection);color:var(--mini-text)}
+.notes-nav-label{margin:.8rem .35rem .25rem;color:var(--mini-muted);font:700 .48rem ui-monospace,monospace;letter-spacing:.08em}
+.notes-editor{min-width:0;background:var(--pv-background)}
+.notes-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .7rem;border-bottom:1px solid var(--mini-border);color:var(--mini-muted);font-size:.53rem}
+.notes-toolbar b{color:var(--pv-border-strong)}
+.notes-toolbar div{display:flex;align-items:center;gap:.2rem}
+.notes-toolbar button{width:1.55rem;height:1.5rem;padding:0;border:1px solid var(--mini-border);border-radius:3px;background:var(--mini-panel);color:var(--mini-muted)}
+.notes-toolbar button:hover{border-color:var(--mini-accent);color:var(--mini-accent)}
+.notes-paper{max-width:490px;margin:0 auto;padding:1.1rem 1.25rem 1.2rem}
+.notes-date,.track-eyebrow{color:var(--mini-accent);font:700 .48rem ui-monospace,monospace;letter-spacing:.1em}
+.notes-paper h4{margin:.38rem 0;color:var(--mini-text);font-size:1.25rem;letter-spacing:-.04em}
+.notes-paper p{margin:.35rem 0 .75rem;color:var(--pv-text-secondary);font-size:.65rem}
+.notes-paper .notes-lead{color:var(--mini-muted)}
+.notes-paper h5{margin:.85rem 0 .35rem;color:var(--mini-text);font-size:.68rem}
+.notes-paper ul{margin:.35rem 0;padding-left:1.1rem;color:var(--pv-text-secondary);font-size:.59rem;line-height:1.8}
+.note-callout{display:flex;align-items:center;gap:.5rem;margin-top:.75rem;padding:.55rem .65rem;border:1px solid var(--mini-border);border-left:3px solid var(--mini-accent);border-radius:4px;background:var(--mini-panel);color:var(--mini-text);font-size:.56rem}
+.note-callout i{width:.42rem;height:.42rem;border-radius:50%;background:var(--mini-accent);box-shadow:0 0 10px var(--mini-accent)}
+.notes-tags{display:flex;align-items:center;gap:.35rem;margin-top:.8rem}
+.notes-tags span{padding:.18rem .4rem;border:1px solid var(--mini-border);border-radius:3px;color:var(--mini-muted);font-size:.48rem}
+.music-content{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:.9rem;padding:1rem}
+.album-art{position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;max-width:180px;overflow:hidden;border:1px solid var(--pv-border-strong);border-radius:8px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pv-icon) 75%,transparent),transparent 45%),linear-gradient(145deg,var(--pv-raised),var(--pv-sunken))}
+.album-art:after{position:absolute;inset:12%;border:1px solid color-mix(in srgb,var(--pv-icon) 60%,transparent);border-radius:50%;content:""}
+.album-art>span{z-index:1;color:var(--pv-text);font:900 1.2rem/1 ui-monospace,monospace;letter-spacing:-.12em;text-align:center}
+.album-orbit{position:absolute;width:68%;height:68%;border:1px solid var(--pv-icon);border-radius:50%;opacity:.5;transform:rotate(-25deg) scaleY(.35)}
+.orbit-two{width:88%;height:88%;opacity:.3;transform:rotate(55deg) scaleY(.4)}
+.track-info{min-width:0}
+.track-info h4{margin:.25rem 0;color:var(--pv-text);font-size:1.15rem;letter-spacing:-.035em}
+.track-info p{margin:0 0 .85rem;color:var(--pv-muted);font-size:.61rem}
+.track-progress{height:4px;overflow:hidden;border-radius:4px;background:var(--pv-sunken)}
+.track-progress i{display:block;width:56%;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--pv-icon),var(--pv-icon-alt))}
+.track-times{display:flex;justify-content:space-between;margin-top:.3rem;color:var(--pv-muted);font: .48rem ui-monospace,monospace}
+.player-controls{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.7rem}
+.player-controls button{display:inline-flex;align-items:center;justify-content:center;width:1.85rem;height:1.85rem;padding:0;border:1px solid var(--pv-border);border-radius:50%;background:var(--pv-surface);color:var(--pv-icon);font-size:.72rem;transition:transform .15s,border-color .15s,background .15s}
+.player-controls button:hover{transform:translateY(-2px);border-color:var(--pv-icon);background:var(--pv-selection)}
+.player-controls .play-button{width:2.35rem;height:2.35rem;border-color:var(--pv-icon);background:var(--pv-action);color:var(--pv-action-text);font-size:.85rem}
+.queue-row{display:flex;align-items:center;gap:.5rem;grid-column:1/-1;margin-top:.2rem;padding:.55rem .65rem;border:1px solid var(--pv-border);border-radius:4px;background:var(--pv-surface)}
+.queue-row span{color:var(--pv-muted);font:700 .46rem ui-monospace,monospace}
+.queue-row strong{margin-left:auto;color:var(--pv-text-secondary);font-size:.55rem}
+.queue-row small{color:var(--pv-muted);font-size:.5rem}
+.color-lab button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1.2}
+.color-lab .segmented{display:grid}
+.color-lab .segmented button{width:100%}
+.color-lab .window-controls{align-items:center;line-height:0}
+.color-lab .window-controls i{flex:0 0 auto;align-self:center;vertical-align:middle}
+.color-lab .file-name,.color-lab .nav-item,.color-lab .window-brand,.color-lab .content-section-heading,.color-lab .file-toolbar{align-items:center}
+.color-lab .folder-card:hover{transform:translateY(-2px);border-color:var(--pv-icon);box-shadow:0 7px 16px #0002}
+.color-lab .folder-card,.color-lab .file-row,.color-lab .nav-item{transition:background-color .15s,border-color .15s,transform .15s}
+.color-lab .file-row:not(.file-header):hover{background:var(--pv-selection);color:var(--pv-text)}
+.color-lab .new-folder:hover,.color-lab .quiet-button:hover,.color-lab .reset-button:hover,.color-lab .export-button:hover{border-color:var(--pv-icon);filter:brightness(1.08)}
+.color-lab .file-name em{display:inline-flex;align-items:center;line-height:1}
+@media(max-width:980px){.lab-workspace{grid-template-columns:minmax(245px,285px) minmax(0,1fr)}.music-content{grid-template-columns:145px minmax(0,1fr)}}
+@media(max-width:760px){
+  .lab-workspace{grid-template-columns:1fr}
+  .output-panel{grid-column:1;grid-row:2;position:static;max-height:none}
+  .preview-stack{grid-column:1;grid-row:1}
+  .token-list{max-height:260px}
+}
+@media(max-width:520px){
+  .rail-seeds{grid-template-columns:1fr 1fr}
+  .notes-layout{grid-template-columns:105px minmax(0,1fr)}
+  .notes-nav{padding:.45rem .3rem}
+  .notes-paper{padding:.8rem .7rem}
+  .music-content{grid-template-columns:1fr}
+  .album-art{max-width:130px;margin:0 auto}
+  .player-controls{justify-content:flex-start}
+}
+
 </style>

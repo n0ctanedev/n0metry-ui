@@ -13,7 +13,7 @@ The Color Provider derives color values from a small set of source inputs and ca
 
 The system MUST support light and dark appearance as first-class modes. Neither mode may be a simple inversion or a reduced version of the other.
 
-> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to run the Default Color Calculation Layer, adjust N0ir/Prism seeds and controls, inspect both calculated variants for every semantic role, and see the results in an isolated file-manager preview. Its implemented formulas are a working draft; the final canonical curves remain open.
+> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to run the Default Color Calculation Layer, adjust N0ir/Prism seeds, Chroma, Contrast, and Neon; inspect paired semantic tokens; and compare file-manager, notes, and music-player previews. Its implemented formulas are a working draft; the final canonical curves remain open.
 
 ## 2. Core separation
 
@@ -91,6 +91,16 @@ The default Color Calculation layer produces **two variants for every semantic c
 - **Contrast** controls the tonal spread of the neutral ramp, moving role tones from a compressed grey range toward the black/white ends for the selected appearance. The visualizer also measures and corrects text/non-text pairings against the selected contrast target.
 
 The exact per-role coefficients, light/dark tone curves, seed normalization, contrast correction, and gamut behavior remain subject to Color-law review. These requirements define the intended ownership and two-variant behavior, not final numeric constants.
+
+### 3.6 Neon strength (owner-directed draft control)
+
+**Neon** is a separate control for the intensity and exposure of chromatic outputs. It MUST NOT replace Chroma or Contrast:
+
+- **Chroma** controls how much source color is mixed into neutral/semantic roles.
+- **Contrast** controls the tonal gradient from grey toward black/white for eye comfort and hierarchy.
+- **Neon** boosts the saturation of colored outputs and stretches their brightness/exposure as chroma increases, enabling restrained through vivid/punk appearances.
+
+Neon SHOULD primarily affect chromatic roles such as accents, focus, icons, and status colors rather than indiscriminately brightening neutral surfaces. Exact perceptual transfer curves, exposure limits, and per-role response remain open. The visualizer implements a deterministic draft response; it is not yet a canonical formula.
 
 ## 4. Semantic color vocabulary
 
