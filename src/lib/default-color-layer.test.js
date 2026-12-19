@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { calculateN0irColorLayer } from "./n0ir-color-layer.js";
 import { calculatePrismColorLayer } from "./prism-color-layer.js";
-import { colorLayerInternals } from "./default-color-layer.js";
+import { colorLayerInternals } from "./color-layer-calculation.js";
 
 const seedA = "#00E5FF";
 const seedB = "#F25CFF";
