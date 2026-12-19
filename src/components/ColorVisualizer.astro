@@ -1,12 +1,11 @@
 ---
-import logoUrl from "../assets/n0metry.svg?url";
 ---
 
 <section class="color-lab" data-color-lab>
   <div class="lab-frame">
     <header class="lab-topbar">
       <div class="lab-brand">
-        <img src={logoUrl} alt="N0metry" />
+        <span class="lab-brand-mark" aria-hidden="true">N</span>
         <div>
           <strong>Color Laboratory</strong>
           <span>DEFAULT COLOR CALCULATION LAYER</span>
@@ -19,69 +18,8 @@ import logoUrl from "../assets/n0metry.svg?url";
       </div>
     </header>
 
-    <section class="control-dock" data-control-dock aria-label="Color layer inputs and controls">
-      <div class="control-cell mode-cell">
-        <span class="control-caption">GENERATION MODE</span>
-        <div class="segmented" role="group" aria-label="Generation mode">
-          <button type="button" data-mode="noir" aria-pressed="true">N0ir</button>
-          <button type="button" data-mode="prism" aria-pressed="false">Prism</button>
-        </div>
-      </div>
-
-      <div class="control-cell appearance-cell">
-        <span class="control-caption">APPEARANCE</span>
-        <div class="segmented" role="group" aria-label="Appearance">
-          <button type="button" data-appearance="dark" aria-pressed="true">Dark</button>
-          <button type="button" data-appearance="light" aria-pressed="false">Light</button>
-        </div>
-      </div>
-
-      <div class="control-cell seed-cell">
-        <div class="control-label"><span>SEED A</span><output data-seed-a-output>#00E5FF</output></div>
-        <div class="seed-control">
-          <input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue" />
-          <div><strong>Primary hue</strong><small>Resolved at 100% saturation</small></div>
-        </div>
-        <div class="resolved-seed"><span>Layer input</span><code data-seed-a-resolved>#00FFFF</code></div>
-      </div>
-
-      <div class="control-cell seed-cell" data-seed-b-cell hidden>
-        <div class="control-label"><span>SEED B</span><output data-seed-b-output>#F25CFF</output></div>
-        <div class="seed-control">
-          <input type="color" value="#f25cff" data-seed-b aria-label="Seed B hue" />
-          <div><strong>Secondary hue</strong><small>Prism's second chromatic source</small></div>
-        </div>
-        <div class="resolved-seed"><span>Layer input</span><code data-seed-b-resolved>#FF00FF</code></div>
-      </div>
-
-      <div class="control-cell slider-cell">
-        <div class="control-label"><label for="color-layer-chroma">CHROMA</label><output data-chroma-output>55%</output></div>
-        <input id="color-layer-chroma" type="range" min="0" max="100" step="1" value="55" data-chroma />
-        <div class="range-caption"><span>Subtle tint</span><span>Strong tint</span></div>
-        <small class="slider-explainer">Amount of seed chroma applied to neutral roles.</small>
-      </div>
-
-      <div class="control-cell slider-cell">
-        <div class="control-label"><label for="color-layer-contrast">CONTRAST</label><output data-contrast-output>55%</output></div>
-        <input id="color-layer-contrast" type="range" min="0" max="100" step="1" value="55" data-contrast />
-        <div class="range-caption"><span>Grey range</span><span>Black / white</span></div>
-        <small class="slider-explainer">Expands the tonal ramp and raises the contrast target.</small>
-      </div>
-
-      <div class="control-cell control-reset">
-        <span class="control-caption">INPUTS</span>
-        <button type="button" class="reset-button" data-reset>Reset values ↺</button>
-      </div>
-    </section>
-
-    <div class="lab-meta-row">
-      <span><i class="live-indicator"></i> LIVE CALCULATION</span>
-      <span data-layer-summary> N0ir · One seed · Two tint variants</span>
-      <span data-contrast-summary>Text target 5.9:1</span>
-      <span class="meta-prototype">REAL CALCULATION · DRAFT LAYER, NOT CANONICAL</span>
-    </div>
-
     <div class="lab-workspace">
+      <div class="preview-stack">
       <section class="preview-panel" aria-label="Isolated file manager preview">
         <header class="panel-heading">
           <div>
@@ -163,6 +101,25 @@ import logoUrl from "../assets/n0metry.svg?url";
         </div>
       </section>
 
+      <section class="mini-preview-panel" aria-label="Notes application preview">
+        <header class="panel-heading"><div><span class="section-index">02 / APP PREVIEW</span><h3>Notes</h3></div><span class="preview-mode">NOTES / LIVE</span></header>
+        <div class="mini-app-window notes-window" data-notes-window>
+          <div class="mini-app-titlebar"><div class="mini-app-brand"><span class="mini-app-icon">N</span><strong>Notes</strong><span class="mini-app-subtitle">Personal space</span></div><div class="window-controls"><i></i><i></i><i></i></div></div>
+          <div class="notes-layout">
+            <aside class="notes-nav"><div class="mini-search">⌕ <span>Find a note</span></div><div class="notes-nav-item active"><b>▤</b> All notes <span>12</span></div><div class="notes-nav-item"><b>☆</b> Favorites <span>3</span></div><div class="notes-nav-item"><b>◷</b> Recent</div><div class="notes-nav-label">COLLECTIONS</div><div class="notes-nav-item"><b>▰</b> Projects</div><div class="notes-nav-item"><b>▰</b> Ideas</div></aside>
+            <main class="notes-editor"><div class="notes-toolbar"><span>Projects <b>/</b> Color system</span><div><button type="button">↶</button><button type="button">↷</button><button type="button">···</button></div></div><div class="notes-paper"><span class="notes-date">THURSDAY, DECEMBER 19</span><h4>Color system</h4><p class="notes-lead">A palette should feel coherent before it feels colorful.</p><h5>Generation principles</h5><ul><li>Chroma controls the amount of seed color.</li><li>Contrast shapes the neutral tonal ramp.</li><li>Neon adds energy to chromatic outputs.</li></ul><div class="note-callout"><i></i><span>Keep semantic roles consistent across every app.</span></div><div class="notes-tags"><span>Design</span><span>Draft</span></div></div></main>
+          </div>
+        </div>
+      </section>
+      <section class="mini-preview-panel" aria-label="Music player application preview">
+        <header class="panel-heading"><div><span class="section-index">03 / APP PREVIEW</span><h3>Music player</h3></div><span class="preview-mode">PLAYER / LIVE</span></header>
+        <div class="mini-app-window music-window" data-music-window>
+          <div class="mini-app-titlebar"><div class="mini-app-brand"><span class="mini-app-icon">♫</span><strong>Pulse</strong><span class="mini-app-subtitle">Now playing</span></div><div class="window-controls"><i></i><i></i><i></i></div></div>
+          <div class="music-content"><div class="album-art"><div class="album-orbit orbit-one"></div><div class="album-orbit orbit-two"></div><span>NO<br/>CT</span></div><div class="track-info"><span class="track-eyebrow">FEATURED · ELECTRONIC</span><h4>Afterglow</h4><p>Neon Vectors · Night Drive EP</p><div class="track-progress"><i></i></div><div class="track-times"><span>2:18</span><span>4:06</span></div></div><div class="player-controls"><button type="button" aria-label="Shuffle">⤨</button><button type="button" aria-label="Previous track">◂</button><button type="button" class="play-button" aria-label="Play or pause">Ⅱ</button><button type="button" aria-label="Next track">▸</button><button type="button" aria-label="Repeat">↻</button></div><div class="queue-row"><span>UP NEXT</span><strong>Signal Bloom</strong><small>03:42</small></div></div>
+        </div>
+      </section>
+      </div>
+
       <aside class="output-panel" aria-label="Calculated semantic color output">
         <header class="panel-heading output-heading">
           <div>
@@ -171,6 +128,21 @@ import logoUrl from "../assets/n0metry.svg?url";
           </div>
           <span class="role-count" data-role-count>18 roles</span>
         </header>
+        <section class="settings-section" aria-label="Color calculation settings">
+          <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
+          <div class="rail-control-row"><span class="control-caption">MODE</span><div class="segmented" role="group" aria-label="Generation mode"><button type="button" data-mode="noir" aria-pressed="true">N0ir</button><button type="button" data-mode="prism" aria-pressed="false">Prism</button></div></div>
+          <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
+          <div class="rail-seeds">
+            <label class="rail-seed"><span>SEED A <output data-seed-a-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue"/><small>Primary hue · <code data-seed-a-resolved>#00FFFF</code></small></label>
+            <label class="rail-seed" data-seed-b-cell hidden><span>SEED B <output data-seed-b-output>#F25CFF</output></span><input type="color" value="#f25cff" data-seed-b aria-label="Seed B hue"/><small>Secondary hue · <code data-seed-b-resolved>#FF00FF</code></small></label>
+          </div>
+          <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>How much seed color is mixed into neutral roles.</small></div>
+          <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Controls the grey-to-black/white tonal span.</small></div>
+          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Boosts chroma and stretches color exposure. More punk, less muted.</small></div>
+          <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
+          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir · One seed · Two tint variants</span><span data-contrast-summary>Text target 5.9:1</span></div>
+        </section>
+
 
         <div class="output-intro">
           <p>Every row contains two values returned by the active calculation layer. Select a role to inspect its derivation and contrast result.</p>
@@ -223,6 +195,7 @@ import logoUrl from "../assets/n0metry.svg?url";
       seedB: "#F25CFF",
       chroma: 55,
       contrast: 55,
+      neon: 45,
     };
     const defaults = { ...state };
     let result = null;
@@ -260,6 +233,8 @@ import logoUrl from "../assets/n0metry.svg?url";
         "--pv-selection": variant("selection.background", 0).value,
         "--pv-selection-alt": variant("selection.background", 1).value,
         "--pv-action": variant("action.primary", 0).value,
+        "--pv-icon": variant("action.primary", 0).value,
+        "--pv-icon-alt": variant("action.primary", 1).value,
         "--pv-action-alt": variant("action.primary", 1).value,
         "--pv-focus": variant("focus.ring", 0).value,
         "--pv-success": variant("status.success", 0).value,
@@ -267,7 +242,7 @@ import logoUrl from "../assets/n0metry.svg?url";
         "--pv-danger": variant("status.danger", 0).value,
         "--pv-info": variant("status.info", 0).value,
       };
-      Object.entries(values).forEach(([name, value]) => preview.style.setProperty(name, value));
+      Object.entries(values).forEach(([name, value]) => { root.style.setProperty(name, value); preview.style.setProperty(name, value); });
 
       const actionA = variant("action.primary", 0).value;
       const actionB = variant("action.primary", 1).value;
@@ -325,12 +300,12 @@ import logoUrl from "../assets/n0metry.svg?url";
           value.className = "token-value";
           const swatch = document.createElement("i");
           swatch.style.backgroundColor = color.value;
-          const hex = document.createElement("code");
-          hex.textContent = color.value;
           const copy = document.createElement("span");
           copy.className = "copy-mark";
           copy.textContent = "↗";
-          value.append(swatch, hex, copy);
+          value.append(swatch, copy);
+          value.title = color.value;
+          value.setAttribute("aria-label", item.label + " variant " + (index + 1) + " " + color.value);
           value.dataset.copyValue = color.value;
           value.dataset.variantIndex = String(index);
           values.appendChild(value);
@@ -415,10 +390,12 @@ import logoUrl from "../assets/n0metry.svg?url";
       $("[data-seed-b]").value = state.seedB;
       $("[data-chroma]").value = String(state.chroma);
       $("[data-contrast]").value = String(state.contrast);
+      $("[data-neon]").value = String(state.neon);
       $("[data-seed-a-output]").textContent = state.seedA.toUpperCase();
       $("[data-seed-b-output]").textContent = state.seedB.toUpperCase();
       $("[data-chroma-output]").textContent = state.chroma + "%";
       $("[data-contrast-output]").textContent = state.contrast + "%";
+      $("[data-neon-output]").textContent = state.neon + "%";
       $("[data-seed-b-cell]").hidden = state.mode !== "prism";
       $("[data-seed-b-cell]").setAttribute("aria-hidden", state.mode !== "prism" ? "true" : "false");
       $("[data-preview-mode]").textContent = state.mode.toUpperCase() + " / " + state.appearance.toUpperCase();
@@ -472,6 +449,7 @@ import logoUrl from "../assets/n0metry.svg?url";
           seedB: state.mode === "prism" ? state.seedB : null,
           chromaStrength: state.chroma,
           contrastStrength: state.contrast,
+          neonStrength: state.neon,
         },
         appearances: {
           dark: serializeRoles(dark),
@@ -560,6 +538,7 @@ import logoUrl from "../assets/n0metry.svg?url";
       render();
     });
     $("[data-token-search]").addEventListener("input", renderTokenList);
+    $("[data-neon]").addEventListener("input", (event) => { state.neon = Number(event.target.value); render(); });
 
     render();
   });
