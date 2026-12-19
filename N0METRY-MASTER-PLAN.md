@@ -1938,3 +1938,6 @@ N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design
 ### Color Visualizer follow-up — Neon and multi-app preview
 
 The visualizer now has three independent controls: Chroma (seed-color mix), Contrast (grey-to-black/white tonal separation), and Neon (chromatic saturation/exposure). The draft calculation adds semantic icon.primary, icon.secondary, and icon.muted roles so icon color is derived from the active seed rather than a fixed dull accent. Light-mode subtle/strong border endpoints have been brought closer to the surface tones to reduce excessive separation. The UI is reorganized into a sticky left settings/token/inspector rail and a right preview stack containing a file manager, notes editor, and music player. The logo is supplied through Starlight splash hero frontmatter. Numeric Neon curves and all role coefficients remain unapproved draft values.
+
+
+The latest Color Visualizer follow-up is [PR #11](https://github.com/n0ctanedev/n0metry-ui/pull/11), draft and awaiting owner review. Its latest verified head is `8848bb79e518dd0ecbcd64cb85d79857c4e66430`; Actions run #115 passed and the Pages artifact was inspected. The deployment job was skipped for the pull-request event.
