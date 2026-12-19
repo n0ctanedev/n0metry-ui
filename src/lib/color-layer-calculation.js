@@ -342,23 +342,23 @@ const TONES = {
 };
 
 const ROLE_SPECS = [
-  { id: "background.canvas", label: "Canvas background", group: "Background", tone: "background.canvas", tint: 0.28, note: "The canvas is tinted by each seed; contrast moves its neutral lightness from grey toward black/white." },
-  { id: "surface.base", label: "Base surface", group: "Surface", tone: "surface.base", tint: 0.52, note: "The main working surface uses the stronger role tint." },
-  { id: "surface.raised", label: "Raised surface", group: "Surface", tone: "surface.raised", tint: 0.42, note: "Raised surfaces keep a distinct tone and a restrained seed tint." },
-  { id: "surface.sunken", label: "Sunken surface", group: "Surface", tone: "surface.sunken", tint: 0.34, note: "Sunken surfaces use a lower neutral tone with the same seed relationship." },
-  { id: "surface.overlay", label: "Overlay surface", group: "Surface", tone: "surface.overlay", tint: 0.46, note: "Overlay surfaces are separately derived; they are not copied from the website theme." },
-  { id: "text.primary", label: "Primary text", group: "Text", tone: "text.primary", tint: 0.035, contrastAgainst: "background.canvas", minimum: "text" },
-  { id: "text.secondary", label: "Secondary text", group: "Text", tone: "text.secondary", tint: 0.055, contrastAgainst: "surface.base", minimum: "text" },
-  { id: "text.muted", label: "Muted text", group: "Text", tone: "text.muted", tint: 0.075, contrastAgainst: "surface.base", minimum: "text" },
-  { id: "icon.primary", label: "Primary icon", group: "Icon", tone: "icon.primary", tint: 0.92, contrastAgainst: "surface.base", minimum: "nonText" },
-  { id: "icon.secondary", label: "Secondary icon", group: "Icon", tone: "icon.secondary", tint: 0.68, contrastAgainst: "surface.base", minimum: "nonText" },
-  { id: "icon.muted", label: "Muted icon", group: "Icon", tone: "icon.muted", tint: 0.82, contrastAgainst: "surface.base", minimum: "nonText" },
-  { id: "border.subtle", label: "Subtle border", group: "Border", tone: "border.subtle", tint: 0.18 },
-  { id: "border.strong", label: "Strong border", group: "Border", tone: "border.strong", tint: 0.24, contrastAgainst: "surface.base", minimum: "nonText" },
-  { id: "selection.background", label: "Selection background", group: "Selection", tone: "selection.background", tint: 0.72 },
-  { id: "selection.foreground", label: "Selection foreground", group: "Selection", tone: "text.primary", tint: 0.035, contrastAgainst: "selection.background", minimum: "text" },
-  { id: "action.primary", label: "Primary action", group: "Action", tone: "action.primary", tint: 0.92 },
-  { id: "focus.ring", label: "Focus ring", group: "Focus", tone: "focus.ring", tint: 0.88, contrastAgainst: "background.canvas", minimum: "nonText" },
+  { id: "background.canvas", label: "Canvas background", group: "Background", tone: "background.canvas", note: "The canvas is tinted by each seed; contrast moves its neutral lightness from grey toward black/white." },
+  { id: "surface.base", label: "Base surface", group: "Surface", tone: "surface.base", note: "The main working surface uses the stronger role tint." },
+  { id: "surface.raised", label: "Raised surface", group: "Surface", tone: "surface.raised", note: "Raised surfaces keep a distinct tone and a restrained seed tint." },
+  { id: "surface.sunken", label: "Sunken surface", group: "Surface", tone: "surface.sunken", note: "Sunken surfaces use a lower neutral tone with the same seed relationship." },
+  { id: "surface.overlay", label: "Overlay surface", group: "Surface", tone: "surface.overlay", note: "Overlay surfaces are separately derived; they are not copied from the website theme." },
+  { id: "text.primary", label: "Primary text", group: "Text", tone: "text.primary", contrastAgainst: "background.canvas", minimum: "text" },
+  { id: "text.secondary", label: "Secondary text", group: "Text", tone: "text.secondary", contrastAgainst: "surface.base", minimum: "text" },
+  { id: "text.muted", label: "Muted text", group: "Text", tone: "text.muted", contrastAgainst: "surface.base", minimum: "text" },
+  { id: "icon.primary", label: "Primary icon", group: "Icon", tone: "icon.primary", contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "icon.secondary", label: "Secondary icon", group: "Icon", tone: "icon.secondary", contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "icon.muted", label: "Muted icon", group: "Icon", tone: "icon.muted", contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "border.subtle", label: "Subtle border", group: "Border", tone: "border.subtle" },
+  { id: "border.strong", label: "Strong border", group: "Border", tone: "border.strong", contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "selection.background", label: "Selection background", group: "Selection", tone: "selection.background" },
+  { id: "selection.foreground", label: "Selection foreground", group: "Selection", tone: "text.primary", contrastAgainst: "selection.background", minimum: "text" },
+  { id: "action.primary", label: "Primary action", group: "Action", tone: "action.primary" },
+  { id: "focus.ring", label: "Focus ring", group: "Focus", tone: "focus.ring", contrastAgainst: "background.canvas", minimum: "nonText" },
 ];
 
 const STATUS_HUES = [
@@ -388,7 +388,6 @@ function maxChromaAt(lightness, hue) {
 function makeVariant({
   source,
   lightness,
-  tint,
   chromaStrength,
   against = null,
   minimum = null,
@@ -402,7 +401,7 @@ function makeVariant({
   // with a deliberately reserved amount of sRGB chroma headroom for Neon.
   const maxBaseChroma = maxChromaAt(lightness, seedLch.h);
   const normalSaturationTarget = maxBaseChroma * CHROMA_TARGET_FRACTION;
-  const chromaticWeight = clamp((chromaStrength / 100) * tint * source.chromaScale);
+  const chromaticWeight = clamp((chromaStrength / 100) * source.chromaScale);
   const requestedChroma = normalSaturationTarget * chromaticWeight;
 
   // Neon uses the remaining in-gamut chroma headroom. Its lightness lift is
@@ -512,7 +511,6 @@ export function calculateColorPalette({
     const variants = sources.map((source, index) => makeVariant({
       source,
       lightness: tone(spec.tone),
-      tint: spec.tint,
       chromaStrength,
       contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
       neonStrength,
@@ -554,7 +552,6 @@ export function calculateColorPalette({
       return makeVariant({
         source: { ...source, seed: neutralizedSeed },
         lightness: statusTone,
-        tint: 1,
         chromaStrength: 100,
         against: baseColors["surface.base"][index],
         minimum: "nonText",
