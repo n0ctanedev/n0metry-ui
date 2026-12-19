@@ -12,7 +12,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `feat/experimental-color-layers` (based on `main` at `c98fa1e2d5fbafce1622b4b77938ef8451068caa`).
-- **Current PR:** Four-model Color System reset — implementation in progress; PR will be opened after first CI review. PR #12 was merged into `main` on 2026-12-19; its N0ir/Prism Visualizer lineup is historical.
+- **Current PR:** [PR #13 — feat: rebuild Color Visualizer with four experimental single-seed layers](https://github.com/n0ctanedev/n0metry-ui/pull/13) (open draft; latest verified run #136 passed 14/14 tests, Astro build, and Pages artifact inspection; a subsequent OKLab matrix coefficient correction has triggered a fresh run). PR #12 is historical.
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -63,7 +63,7 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Replaced the earlier scalar padding-aware inner-corner rule with actual true-offset-derived inner geometry (D-067–D-069).
 - [x] Marked D-032–D-042 owner-reviewed and approved at the design level.
 - [x] Specified the historical N0ir/Prism experiment with separate seed contracts.
-- [ ] Replace the active Visualizer implementation with four independent single-seed algorithms publishing the common semantic output shape.
+- [x] Replace the active Visualizer implementation with four independent single-seed algorithms publishing the common semantic output shape (OKLCH, HCT, HSLuv, CIELAB).
 - [x] Specified fully saturated seeds and mathematical derivation of all remaining colors.
 - [x] Separated Contrast, Chroma, and Neon into ordered calculation stages.
 - [x] Synchronized token, provider, terminology, architecture, roadmap, and master-plan documents.
@@ -72,9 +72,9 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries.
 - [x] Owner approved the V1 Surface scope: solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred (D-093).
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
-- [x] Implemented the historical N0ir and Prism layer entry points (PR #12; superseded in the active experiment).
-- [ ] Update the Color Visualizer to select among four independent single-seed layers using an Operating Layer dropdown, keeping a common semantic inspector and three isolated application previews.
-- [ ] Add cross-layer conformance tests for the four single-seed algorithms, both appearances, Chroma/Contrast/Neon response, gamut behavior, and final text/non-text contrast.
+- [x] Implemented four independent single-seed algorithms with a shared semantic contract and separate calculation/gamut implementations.
+- [x] Updated the Color Visualizer to select among four independent single-seed layers using an Operating Layer dropdown, keeping one seed input, a common semantic inspector, and three isolated application previews.
+- [x] Added 14 cross-layer tests for four single-seed algorithms, both appearances, Chroma/Contrast/Neon response, gamut behavior, seven seed hues, tonal hierarchy, and text/non-text contrast; CI run #136 passed.
 - [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
 - [x] Kept the Color Visualizer route as a Starlight splash page with a direct Color System return action; the old B/C showcase route and CTA were removed.
@@ -118,3 +118,4 @@ Every layer accepts one seed and emits Expressive and Restrained variants for th
 Light and Dark use separately authored role-tone maps. Contrast expands each role away from the midpoint of its tone coordinate and does not alter readability thresholds. Chroma introduces role-weighted seed color. Neon expands chroma beyond the normal Chroma target and adds a chroma-weighted positive tone lift; it does not add glow. The experiment uses fixed WCAG AA baselines: 4.5:1 for normal text and 3:1 for meaningful non-text UI pairings.
 
 Research and implementation limitations are documented in `src/content/docs/design-laws/color-perception.mdx`. The four models are comparison experiments, not approved final formulas. CI and generated-site artifact review are required before owner evaluation; do not merge automatically.
+
