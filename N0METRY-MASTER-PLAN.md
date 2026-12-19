@@ -1852,7 +1852,7 @@ Deferred/future:
 
 PR #2 through PR #8 are historical and merged into `main`. PR #8 (`docs: technical Surface spec and live Color Visualizer`) was merged on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`.
 
-PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. The current follow-up branch is `fix/real-color-visualizer`, based on that merged `main` head. It removes the obsolete comparison route/component, implements the Default Color Calculation layer and its tests, rebuilds the isolated visualizer UI, and corrects SVG image imports. These formulas are a working draft, not a canonical Color law decision.
+PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. The active follow-up is [PR #10 — fix: rebuild Color Visualizer with real calculation layer](https://github.com/n0ctanedev/n0metry-ui/pull/10), on branch `fix/real-color-visualizer`, based on that merged `main` head. It removes the obsolete comparison route/component, implements the Default Color Calculation layer and its tests, rebuilds the isolated visualizer UI, and corrects SVG image imports. These formulas are a working draft, not a canonical Color law decision.
 
 The owner's standing instruction is:
 
@@ -1898,7 +1898,7 @@ The public and source assets are `public/logos/n0metry.svg`, `src/assets/n0metry
 
 Do not claim the documentation build succeeds unless it has been run and verified.
 
-A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. The latest explicitly recorded successful build for PR #9 before the splash-page update was workflow run #95 on the color-comparison head. The splash-page commits still require fresh CI verification; check the latest PR workflow status before merge rather than assuming the earlier run applies.
+A successful GitHub Actions production build was verified after the Starlight header logo source path and Sätteri-compatible Geometry math delimiters were corrected. The build generated a Pages artifact, and the artifact was inspected for the configured `/n0metry-ui/` base path and duplicate prefixes. GitHub Actions run #107 passed for the current PR #10 code and documentation head: all 8 Default Color Calculation Layer tests passed, the Astro build succeeded, and a GitHub Pages artifact was uploaded. The artifact was inspected to verify the homepage, Color Visualizer splash, and in-app logo URLs resolve to `/n0metry-ui/_astro/n0metry...svg`; the obsolete Color Mode Comparison route is absent. The deploy job was skipped for the pull-request event. Verify the latest PR workflow before merge.
 
 The expanded site-content build passed in GitHub Actions run #37 on the previous PR head (PR #5). The owner-approved geometry/color follow-up now requires a fresh PR build. The deploy job should be gated off for a pull_request event; no production deployment should occur.
 
