@@ -29,8 +29,8 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [ ] Finalize the numeric Chroma/Neon curves, gamut headroom, light-mode icon tones, and per-role color coefficients before treating the preview formulas as canonical.
 - [x] Verify the previous Neon/multi-app Color Visualizer follow-up in CI (run #118: 11/11 tests, Astro build, Pages artifact upload, and artifact inspection).
 - [x] Remove the obsolete four-strategy Color Mode Comparison route, component, and documentation links.
-- [ ] Implement and verify the ordered role-base → Contrast → Chroma → Neon → accessibility pipeline in the two independent Color layers.
-- [ ] Verify the independent Color-layer Visualizer, both seed-input contracts, exported JSON, and the updated light-mode icon roles.
+- [x] Implement and verify the ordered role-base → Contrast → Chroma → Neon → accessibility pipeline in the two independent Color layers (PR #12, CI run #127; numeric curves remain provisional).
+- [x] Verify the independent Color-layer Visualizer, both seed-input contracts, and the updated light-mode icon roles in the generated Pages artifact (PR #12, CI run #127).
 
 
 - [x] Record cross-domain architecture flaws and failure risks.
