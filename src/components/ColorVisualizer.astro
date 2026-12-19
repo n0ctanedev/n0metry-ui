@@ -179,7 +179,7 @@
 <script>
   import { calculateN0irColorLayer } from "../lib/n0ir-color-layer.js";
   import { calculatePrismColorLayer } from "../lib/prism-color-layer.js";
-  import { contrastRatio } from "../lib/default-color-layer.js";
+  import { contrastRatio } from "../lib/color-layer-calculation.js";
 
   document.querySelectorAll("[data-color-lab]").forEach((root) => {
     if (root.dataset.initialized === "true") return;
