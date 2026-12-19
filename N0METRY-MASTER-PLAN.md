@@ -2042,3 +2042,17 @@ Before requesting owner review:
 7. Keep every layer provisional. Ask the owner to choose or revise an algorithm before making any one model canonical or merging the PR.
 
 ---
+
+
+## Four-model Color experiment validation update — 2026-12-19
+
+PR #13 is open as a draft on `feat/experimental-color-layers`. GitHub Actions run #136 (`50476041357`) completed successfully:
+
+- 14/14 Node tests passed, including every layer, both appearances, all three control responses, fixed text and non-text contrast, tonal-role ordering, and seven representative seed hues.
+- Astro built all 37 pages successfully.
+- The GitHub Pages artifact was uploaded and inspected. The generated Visualizer route contains all four Operating Layer dropdown options (OKLCH, HCT, HSLuv, CIELAB), one seed input, the Chroma/Contrast/Neon controls, and the file-manager, Notes, and Music Player previews. The Color Perception & Readability route is also present.
+- The deploy job was skipped for the PR event; nothing was deployed.
+
+After run #136, the OKLab matrix coefficient in the shared diagnostic conversion was corrected to the canonical coefficient. This follow-up commit is on the same branch and requires a fresh CI pass before the PR can be reported fully green.
+
+Automated role-pairing tests pass across both appearances and the tested seed matrix. However, this does not replace visual human review of the rendered palettes. The owner still needs to compare the four algorithms in Light and Dark previews before choosing a preferred model. No model is canonical and no merge is authorized.
