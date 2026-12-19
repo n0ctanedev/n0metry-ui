@@ -27,6 +27,7 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Keep the Color Visualizer on a Starlight splash route with a direct Color System return action and resolve the N0metry SVG through Astro asset imports for base-path-safe rendering.
 - [x] Add Node calculation tests and run them in CI before the Astro build.
 - [ ] Review the draft Neon response curve, light-mode border balance, and semantic icon-role behavior before treating the new control as canonical.
+- [x] Verify the Neon/multi-app Color Visualizer follow-up in CI: 11/11 calculation tests, Astro build, and Pages artifact upload passed in run #115; inspect the artifact for hero logo, sticky rail, app previews, icon-token wiring, alignment styles, and stylesheet isolation.
 - [x] Remove the obsolete four-strategy Color Mode Comparison route, component, and documentation links.
 
 
