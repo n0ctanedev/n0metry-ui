@@ -1962,4 +1962,4 @@ The owner-agreed pipeline is:
 
 Neon is vibrance plus luminosity, not glow/bloom. Those remain Effects responsibilities. The current preview reserves saturation headroom for Neon and uses a provisional OKLCH lightness-lift curve; exact percentages/curves are not canonical until the Color law is finalized. Light-mode icons now have independent appearance-aware tones instead of inheriting text-secondary tones.
 
-The implementation branch has separate modules at `src/lib/n0ir-color-layer.js`, `src/lib/prism-color-layer.js`, and shared math/composition utilities at `src/lib/color-layer-calculation.js`. The draft is tracked in [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12); CI verification of the current head is pending.
+The implementation branch has separate modules at `src/lib/n0ir-color-layer.js`, `src/lib/prism-color-layer.js`, and shared math/composition utilities at `src/lib/color-layer-calculation.js`. The draft is tracked in [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12); CI run #127 passed (12/12 tests, Astro build, artifact upload); deployment was skipped for the pull request.
