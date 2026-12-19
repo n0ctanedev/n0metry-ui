@@ -311,6 +311,9 @@ const TONES = {
     "text.primary": [0.72, 0.985],
     "text.secondary": [0.65, 0.87],
     "text.muted": [0.58, 0.77],
+    "icon.primary": [0.73, 0.94],
+    "icon.secondary": [0.67, 0.86],
+    "icon.muted": [0.61, 0.78],
     "border.subtle": [0.37, 0.29],
     "border.strong": [0.49, 0.43],
     "selection.background": [0.43, 0.31],
@@ -326,6 +329,9 @@ const TONES = {
     "text.primary": [0.31, 0.055],
     "text.secondary": [0.41, 0.17],
     "text.muted": [0.48, 0.30],
+    "icon.primary": [0.53, 0.40],
+    "icon.secondary": [0.57, 0.44],
+    "icon.muted": [0.61, 0.49],
     "border.subtle": [0.82, 0.68],
     "border.strong": [0.70, 0.50],
     "selection.background": [0.68, 0.84],
@@ -343,15 +349,15 @@ const ROLE_SPECS = [
   { id: "text.primary", label: "Primary text", group: "Text", tone: "text.primary", tint: 0.035, contrastAgainst: "background.canvas", minimum: "text" },
   { id: "text.secondary", label: "Secondary text", group: "Text", tone: "text.secondary", tint: 0.055, contrastAgainst: "surface.base", minimum: "text" },
   { id: "text.muted", label: "Muted text", group: "Text", tone: "text.muted", tint: 0.075, contrastAgainst: "surface.base", minimum: "text" },
-  { id: "icon.primary", label: "Primary icon", group: "Icon", tone: "text.secondary", tint: 0.92, contrastAgainst: "surface.base", minimum: "nonText" },
-  { id: "icon.secondary", label: "Secondary icon", group: "Icon", tone: "text.secondary", tint: 0.68, contrastAgainst: "surface.base", minimum: "nonText" },
-  { id: "icon.muted", label: "Muted icon", group: "Icon", tone: "text.muted", tint: 0.82, contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "icon.primary", label: "Primary icon", group: "Icon", tone: "icon.primary", tint: 0.92, contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "icon.secondary", label: "Secondary icon", group: "Icon", tone: "icon.secondary", tint: 0.68, contrastAgainst: "surface.base", minimum: "nonText" },
+  { id: "icon.muted", label: "Muted icon", group: "Icon", tone: "icon.muted", tint: 0.82, contrastAgainst: "surface.base", minimum: "nonText" },
   { id: "border.subtle", label: "Subtle border", group: "Border", tone: "border.subtle", tint: 0.18 },
   { id: "border.strong", label: "Strong border", group: "Border", tone: "border.strong", tint: 0.24, contrastAgainst: "surface.base", minimum: "nonText" },
   { id: "selection.background", label: "Selection background", group: "Selection", tone: "selection.background", tint: 0.72 },
   { id: "selection.foreground", label: "Selection foreground", group: "Selection", tone: "text.primary", tint: 0.035, contrastAgainst: "selection.background", minimum: "text" },
-  { id: "action.primary", label: "Primary action", group: "Action", tone: "action.primary", tint: 0.92, fullSeed: true },
-  { id: "focus.ring", label: "Focus ring", group: "Focus", tone: "focus.ring", tint: 0.88, contrastAgainst: "background.canvas", minimum: "nonText", fullSeed: true },
+  { id: "action.primary", label: "Primary action", group: "Action", tone: "action.primary", tint: 0.92 },
+  { id: "focus.ring", label: "Focus ring", group: "Focus", tone: "focus.ring", tint: 0.88, contrastAgainst: "background.canvas", minimum: "nonText" },
 ];
 
 const STATUS_HUES = [
@@ -366,16 +372,16 @@ function getTone(toneKey, appearance, contrast) {
   return lerp(fromGrey, endpoint, contrast / 100);
 }
 
-function getSources(mode, seedA, seedB) {
-  return mode === "prism"
-    ? [
-        { label: "Seed A", seed: seedA, chromaScale: 1 },
-        { label: "Seed B", seed: seedB, chromaScale: 1 },
-      ]
-    : [
-        { label: "Tint 01", seed: seedA, chromaScale: 1 },
-        { label: "Tint 02", seed: seedA, chromaScale: 0.56 },
-      ];
+const CHROMA_TARGET_FRACTION = 0.78;
+const MAX_NEON_LIGHTNESS_LIFT = 0.06;
+
+/**
+ * Maximum usable OKLCH chroma for one hue/lightness pair in the sRGB output
+ * gamut. Chroma and Neon operate against this per-role limit, not a fixed
+ * seed-chroma multiplier.
+ */
+function maxChromaAt(lightness, hue) {
+  return oklchToSrgb(lightness, 0.5, hue).actualChroma;
 }
 
 function makeVariant({
@@ -385,19 +391,34 @@ function makeVariant({
   chromaStrength,
   against = null,
   minimum = null,
-  fullSeed = false,
   contrastTarget = 4.5,
   neonStrength = 0,
 }) {
   const seedLch = rgbToOklch(source.seed.value);
-  const requestedChroma = fullSeed
-    ? seedLch.c * tint * source.chromaScale
-    : seedLch.c * (chromaStrength / 100) * tint * source.chromaScale;
+
+  // Contrast has already established this role's neutral/base lightness.
+  // Chroma interpolates from that exact grey shade toward a seed-hued color
+  // with a deliberately reserved amount of sRGB chroma headroom for Neon.
+  const maxBaseChroma = maxChromaAt(lightness, seedLch.h);
+  const normalSaturationTarget = maxBaseChroma * CHROMA_TARGET_FRACTION;
+  const chromaticWeight = clamp((chromaStrength / 100) * tint * source.chromaScale);
+  const requestedChroma = normalSaturationTarget * chromaticWeight;
+
+  // Neon uses the remaining in-gamut chroma headroom. Its lightness lift is
+  // weighted by the amount of chroma already present, so neutral roles do not
+  // brighten just because the Neon control is enabled.
   const neon = clamp(neonStrength / 100);
-  const chromaticWeight = clamp(requestedChroma / 0.22);
-  const neonChroma = requestedChroma * (1 + neon * 1.8);
-  const exposureShift = (lightness >= 0.5 ? 1 : -1) * neon * chromaticWeight * 0.14;
-  const generated = oklchToSrgb(clamp(lightness + exposureShift), neonChroma, seedLch.h);
+  const neonLightnessLift = MAX_NEON_LIGHTNESS_LIFT * neon * chromaticWeight;
+  const finalLightness = clamp(lightness + neonLightnessLift);
+  const maxFinalChroma = maxChromaAt(finalLightness, seedLch.h);
+  const startingChroma = Math.min(requestedChroma, maxFinalChroma);
+  const neonChroma = lerp(
+    startingChroma,
+    maxFinalChroma,
+    neon * chromaticWeight,
+  );
+  const generated = oklchToSrgb(finalLightness, neonChroma, seedLch.h);
+
   let result = {
     value: generated.hex,
     ratio: null,
@@ -406,6 +427,8 @@ function makeVariant({
     passed: true,
   };
 
+  // This is a final accessibility guard, not the Contrast control's tonal
+  // generation stage. It only moves lightness when the final pairing fails.
   if (against && minimum) {
     const target = minimum === "text" ? contrastTarget : 3;
     const correction = correctContrast(generated.hex, against, target);
@@ -419,7 +442,9 @@ function makeVariant({
     sourceHue: round(seedLch.h, 2),
     requestedChroma: round(requestedChroma, 4),
     neonChroma: round(neonChroma, 4),
-    exposureShift: round(exposureShift, 4),
+    maxChroma: round(maxFinalChroma, 4),
+    chromaticWeight: round(chromaticWeight, 4),
+    neonLightnessLift: round(neonLightnessLift, 4),
     oklch: { l: round(actual.l, 4), c: round(actual.c, 4), h: round(actual.h, 2) },
     contrast: result.ratio === null ? null : {
       ratio: round(result.ratio, 2),
@@ -429,34 +454,56 @@ function makeVariant({
       passed: result.passed,
     },
     gamutMapped: generated.gamutMapped,
-    formula: fullSeed
-      ? `${source.label}: preserve the source hue and use its seed chroma at the role tone.`
-      : `${source.label}: neutral tone + seed hue; Chroma sets tint quantity, then Neon scales chroma and stretches lightness with chromatic weight.`,
+    formula: `Role base shade → Contrast tone → Chroma interpolation (neutral to seed hue) → Neon chroma expansion + chroma-weighted lightness lift.`,
   };
 }
 
-export function calculateDefaultColorLayer({
-  mode = "noir",
+export function calculateColorPalette({
+  layerId,
+  layerName,
   appearance = "dark",
-  seedA: rawSeedA = "#00E5FF",
-  seedB: rawSeedB = "#F25CFF",
+  sourceInputs = [],
+  variantSources = [],
   chroma = 55,
   contrast = 55,
   neon = 0,
 } = {}) {
-  const paletteMode = mode === "prism" ? "prism" : "noir";
+  if (typeof layerId !== "string" || !layerId.trim()) {
+    throw new TypeError("A Color layer must provide a stable layerId.");
+  }
+  if (!Array.isArray(sourceInputs) || sourceInputs.length < 1) {
+    throw new TypeError("A Color layer must provide at least one source seed.");
+  }
+  if (!Array.isArray(variantSources) || variantSources.length !== 2) {
+    throw new TypeError("A Color layer must define exactly two semantic-role variants.");
+  }
+
   const colorAppearance = appearance === "light" ? "light" : "dark";
   const chromaStrength = Math.round(clamp(Number(chroma), 0, 100));
   const contrastStrength = Math.round(clamp(Number(contrast), 0, 100));
   const neonStrength = Math.round(clamp(Number(neon), 0, 100));
-  const sourceA = normalizeSeed(rawSeedA);
-  const sourceB = normalizeSeed(rawSeedB);
-  const sources = getSources(paletteMode, sourceA, sourceB);
+
+  const normalizedInputs = sourceInputs.map((input) => ({
+    id: input.id,
+    label: input.label,
+    normalized: normalizeSeed(input.value),
+  }));
+  const seedById = new Map(normalizedInputs.map((input) => [input.id, input.normalized]));
+  const sources = variantSources.map((variant) => {
+    const seed = seedById.get(variant.seedId);
+    if (!seed) throw new TypeError(`Variant source references unknown seed "${variant.seedId}".`);
+    return {
+      label: variant.label,
+      seed,
+      chromaScale: clamp(Number(variant.chromaScale ?? 1)),
+    };
+  });
+
   const tone = (key) => getTone(key, colorAppearance, contrastStrength);
   const roles = {};
   const baseColors = {};
 
-  // Build the two chromatic variants for every semantic role.
+  // Every layer publishes the same two-variant semantic role contract.
   for (const spec of ROLE_SPECS) {
     const against = spec.contrastAgainst
       ? (roles[spec.contrastAgainst]?.variants ?? null)
@@ -470,7 +517,6 @@ export function calculateDefaultColorLayer({
       neonStrength,
       against: against?.[index]?.value ?? null,
       minimum: spec.minimum,
-      fullSeed: false,
     }));
 
     roles[spec.id] = {
@@ -483,7 +529,7 @@ export function calculateDefaultColorLayer({
     baseColors[spec.id] = variants.map((variant) => variant.value);
   }
 
-  // Status hue semantics remain stable and are not replaced by the accent seed.
+  // Status semantics retain their own stable hues, independent of accent seeds.
   for (const status of STATUS_HUES) {
     const statusTone = lerp(
       status.tone[colorAppearance === "dark" ? 0 : 1],
@@ -504,7 +550,7 @@ export function calculateDefaultColorLayer({
         ...source.seed,
         value: oklchToSrgb(0.5, 0.14, status.hue).hex,
       };
-      const corrected = makeVariant({
+      return makeVariant({
         source: { ...source, seed: neutralizedSeed },
         lightness: statusTone,
         tint: 1,
@@ -514,13 +560,12 @@ export function calculateDefaultColorLayer({
         contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
         neonStrength,
       });
-      return corrected;
     });
     roles[status.id] = {
       id: status.id,
       label: status.label,
       group: "Status",
-      formula: `Stable status hue (${status.hue}°) with two calculated chroma strengths and an appearance-aware tone; status meaning does not depend on the user accent.`,
+      formula: `Stable status hue (${status.hue}°), independently calculated from accent seed inputs.`,
       variants,
     };
   }
@@ -537,29 +582,39 @@ export function calculateDefaultColorLayer({
     })),
   }));
 
+  const firstSeed = normalizedInputs[0].normalized;
+  const secondSeed = normalizedInputs[1]?.normalized ?? null;
+
   return {
     metadata: {
-      layer: "Default Color Calculation",
-      layerVersion: "0.1.0-preview",
+      layer: layerName ?? layerId,
+      layerId,
+      layerVersion: "0.2.0-preview",
       canonical: false,
       colorSpace: "OKLab / OKLCH",
       outputSpace: "sRGB",
-      gamutMapping: "Preserve OKLCH hue/lightness; binary-search chroma to the sRGB gamut boundary.",
-      contrastModel: "WCAG relative luminance and contrast ratio.",
-      neonModel: "Draft: increase chroma and shift lightness away from the midpoint in proportion to chromatic weight.",
-      variantModel: paletteMode === "noir"
-        ? "One seed hue; two tint strengths from the same seed."
-        : "Two seed hues; Variant 01 derives from Seed A and Variant 02 from Seed B.",
+      gamutMapping: "Preserve OKLCH hue; reduce chroma to the sRGB boundary at the resolved role lightness.",
+      contrastModel: "WCAG relative luminance and contrast ratio; final correction only when a required pairing fails.",
+      pipeline: "Role base shade → Contrast → Chroma → Neon → final accessibility correction.",
+      chromaModel: `Interpolate neutral role-base shade toward a seed-hued color at ${Math.round(CHROMA_TARGET_FRACTION * 100)}% of the role's available sRGB chroma, retaining headroom for Neon.`,
+      neonModel: "Expand chroma toward the role's available sRGB gamut and lift OKLCH lightness in proportion to the chroma already present.",
+      variantModel: variantSources.map((source) => source.label).join(" / "),
     },
     inputs: {
-      mode: paletteMode,
+      layerId,
       appearance: colorAppearance,
       chromaStrength,
       contrastStrength,
       neonStrength,
       contrastTarget: round(contrastTarget, 2),
-      seedA: sourceA,
-      seedB: paletteMode === "prism" ? sourceB : null,
+      seed: normalizedInputs.length === 1 ? firstSeed : null,
+      seedA: firstSeed,
+      seedB: secondSeed,
+      sourceSeeds: normalizedInputs.map((input) => ({
+        id: input.id,
+        label: input.label,
+        ...input.normalized,
+      })),
     },
     roles,
     roleList,
@@ -571,4 +626,5 @@ export const colorLayerInternals = {
   rgbToOklch,
   oklchToSrgb,
   relativeLuminance,
+  maxChromaAt,
 };
