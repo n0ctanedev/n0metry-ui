@@ -339,7 +339,7 @@ All user-supplied palette seeds MUST be 100%-saturation source colors. The seeds
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact control ranges open
 
-Chroma strength controls how much source chroma is mixed into chroma-black surfaces and eligible Prism gradients. Contrast controls tonal/lightness separation and readability. These controls MUST remain independent; neither may be used as a substitute for the other. Applicable accessibility contrast requirements remain mandatory.
+Contrast establishes the semantic role's neutral/base lightness first. Chroma then interpolates from that shade toward the layer's normal seed-hued saturation target without changing role-base lightness. These stages MUST remain independent; neither may be used as a substitute for the other. Neon is separately defined by D-097. Applicable accessibility contrast requirements remain mandatory.
 
 ## D-047 — Continuous corner-power morph from cut to round
 
