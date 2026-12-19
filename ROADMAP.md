@@ -23,8 +23,8 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
 - [x] Prototype independent N0ir and Prism Color layers (historical; replaced by the active four-model experiment).
-- [ ] Build four independent single-seed algorithms: OKLCH, CAM16-HCT, HSLuv, and CIELAB, each publishing the same two-variant semantic output contract.
-- [ ] Rebuild the Color Visualizer around an Operating Layer dropdown for four independent one-seed algorithms; retain Light/Dark, seed, Chroma, Contrast, Neon, semantic-token inspection, and file-manager/notes/music-player previews.
+- [x] Build four independent single-seed algorithms: OKLCH, CAM16-HCT, HSLuv, and CIELAB, each publishing the same two-variant semantic output contract.
+- [x] Rebuild the Color Visualizer around an Operating Layer dropdown for four independent one-seed algorithms; retain Light/Dark, seed, Chroma, Contrast, Neon, semantic-token inspection, and file-manager/notes/music-player previews.
 - [x] Keep the Color Visualizer on a Starlight splash route with a direct Color System return action and resolve the N0metry SVG through Astro asset imports for base-path-safe rendering.
 - [x] Add Node calculation tests and run them in CI before the Astro build.
 - [ ] Compare the four algorithms in both appearances and across varied seeds; finalize Chroma/Neon curves, gamut handling, role weights, and accessible tone corrections only after owner review.
@@ -125,6 +125,7 @@ Implementation starts only after the V1 design specification and required Engine
 
 - [x] Research OKLab/OKLCH, CAM16-HCT, HSLuv, CIELAB, WCAG 2.2 contrast, and colour-appearance/brightness effects.
 - [x] Document evidence, implementation hypotheses, and limitations in `design-laws/color-perception.mdx`.
-- [ ] Verify the four independent single-seed generators and HCT dependency through CI.
-- [ ] Inspect generated Light and Dark previews, including surfaces, typography, iconography, borders, focus, and status roles.
+- [x] Verify the four independent single-seed generators and HCT dependency through CI (run #136; 14/14 tests).
+- [ ] Visually compare rendered Light and Dark application previews, including surfaces, typography, iconography, borders, focus, and status roles; the generated artifact structure and automated pairings are verified, but visual model selection remains open.
 - [ ] Compare all models and obtain owner selection before promoting any calculation to canonical Color law.
+
