@@ -387,7 +387,7 @@ function makeVariant({
 }) {
   const seedLch = rgbToOklch(source.seed.value);
   const requestedChroma = fullSeed
-    ? seedLch.c * tint
+    ? seedLch.c * tint * source.chromaScale
     : seedLch.c * (chromaStrength / 100) * tint * source.chromaScale;
   const generated = oklchToSrgb(lightness, requestedChroma, seedLch.h);
   let result = {
@@ -486,7 +486,7 @@ export function calculateDefaultColorLayer({
       },
       chromaScale: index === 0 ? 1 : 0.64,
     }));
-    const variants = statusSources.map((source) => {
+    const variants = statusSources.map((source, index) => {
       const neutralizedSeed = {
         ...source.seed,
         value: oklchToSrgb(0.5, 0.14, status.hue).hex,
@@ -496,7 +496,7 @@ export function calculateDefaultColorLayer({
         lightness: statusTone,
         tint: 1,
         chromaStrength: 100,
-        against: baseColors["surface.base"][0],
+        against: baseColors["surface.base"][index],
         minimum: "nonText",
         contrastTarget: 4.5 + (contrastStrength / 100) * 2.5,
       });
