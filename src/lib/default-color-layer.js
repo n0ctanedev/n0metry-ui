@@ -418,6 +418,8 @@ function makeVariant({
     source: source.label,
     sourceHue: round(seedLch.h, 2),
     requestedChroma: round(requestedChroma, 4),
+    neonChroma: round(neonChroma, 4),
+    exposureShift: round(exposureShift, 4),
     oklch: { l: round(actual.l, 4), c: round(actual.c, 4), h: round(actual.h, 2) },
     contrast: result.ratio === null ? null : {
       ratio: round(result.ratio, 2),
@@ -429,7 +431,7 @@ function makeVariant({
     gamutMapped: generated.gamutMapped,
     formula: fullSeed
       ? `${source.label}: preserve the source hue and use its seed chroma at the role tone.`
-      : `${source.label}: neutral tone + seed hue; C = seed C × chroma strength × role tint × variant weight.`,
+      : `${source.label}: neutral tone + seed hue; Chroma sets tint quantity, then Neon scales chroma and stretches lightness with chromatic weight.`,
   };
 }
 
@@ -544,6 +546,7 @@ export function calculateDefaultColorLayer({
       outputSpace: "sRGB",
       gamutMapping: "Preserve OKLCH hue/lightness; binary-search chroma to the sRGB gamut boundary.",
       contrastModel: "WCAG relative luminance and contrast ratio.",
+      neonModel: "Draft: increase chroma and shift lightness away from the midpoint in proportion to chromatic weight.",
       variantModel: paletteMode === "noir"
         ? "One seed hue; two tint strengths from the same seed."
         : "Two seed hues; Variant 01 derives from Seed A and Variant 02 from Seed B.",
