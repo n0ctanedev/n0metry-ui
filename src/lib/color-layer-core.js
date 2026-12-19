@@ -80,8 +80,13 @@ const ROLE_SPECS = [
 ];
 
 function contrastTone(baseTone, strength) {
-  const expansion = 0.84 + (strength / 100) * 0.32;
-  return clamp(0.5 + (baseTone - 0.5) * expansion);
+  // Move each role proportionally toward its own perceptual endpoint instead
+  // of multiplying distance around 0.5 (which clips light surfaces together).
+  // This preserves the role ordering and usable separation at slider extremes.
+  const endpointDistance = 1 - (clamp(strength / 100) * 0.42);
+  return baseTone >= 0.5
+    ? 1 - ((1 - baseTone) * endpointDistance)
+    : baseTone * endpointDistance;
 }
 
 function makeVariant(generator, args, initialTone, againstHex, minimum) {
