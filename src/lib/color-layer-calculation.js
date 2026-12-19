@@ -375,6 +375,7 @@ function getTone(toneKey, appearance, contrast) {
 
 const CHROMA_TARGET_FRACTION = 0.78;
 const MAX_NEON_LIGHTNESS_LIFT = 0.06;
+const MAX_NEON_CHROMA_REFERENCE = 0.22;
 
 /**
  * Maximum usable OKLCH chroma for one hue/lightness pair in the sRGB output
@@ -401,8 +402,12 @@ function makeVariant({
   // with a deliberately reserved amount of sRGB chroma headroom for Neon.
   const maxBaseChroma = maxChromaAt(lightness, seedLch.h);
   const normalSaturationTarget = maxBaseChroma * CHROMA_TARGET_FRACTION;
-  const chromaticWeight = clamp((chromaStrength / 100) * source.chromaScale);
-  const requestedChroma = normalSaturationTarget * chromaticWeight;
+  const chromaInputWeight = clamp((chromaStrength / 100) * source.chromaScale);
+  const requestedChroma = normalSaturationTarget * chromaInputWeight;
+  // Weight Neon by the actual perceptual chroma magnitude, not merely by the
+  // slider position. Roles/hues that produce more absolute chroma get a
+  // stronger luminosity lift and a stronger push into the remaining gamut.
+  const chromaticWeight = clamp(requestedChroma / MAX_NEON_CHROMA_REFERENCE);
 
   // Neon uses the remaining in-gamut chroma headroom. Its lightness lift is
   // weighted by the amount of chroma already present, so neutral roles do not
