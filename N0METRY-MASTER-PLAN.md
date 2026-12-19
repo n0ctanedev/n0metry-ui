@@ -2053,6 +2053,6 @@ PR #13 is open as a draft on `feat/experimental-color-layers`. GitHub Actions ru
 - The GitHub Pages artifact was uploaded and inspected. The generated Visualizer route contains all four Operating Layer dropdown options (OKLCH, HCT, HSLuv, CIELAB), one seed input, the Chroma/Contrast/Neon controls, and the file-manager, Notes, and Music Player previews. The Color Perception & Readability route is also present.
 - The deploy job was skipped for the PR event; nothing was deployed.
 
-After run #136, the OKLab matrix coefficient in the shared diagnostic conversion was corrected to the canonical coefficient. This follow-up commit is on the same branch and requires a fresh CI pass before the PR can be reported fully green.
+After run #136, the OKLab matrix coefficient in the shared diagnostic conversion was corrected to the canonical coefficient. The follow-up is verified by GitHub Actions run #140: all 14 tests passed, the 37-page Astro build passed, and the refreshed Pages artifact uploaded successfully. The artifact was re-inspected.
 
 Automated role-pairing tests pass across both appearances and the tested seed matrix. However, this does not replace visual human review of the rendered palettes. The owner still needs to compare the four algorithms in Light and Dark previews before choosing a preferred model. No model is canonical and no merge is authorized.
