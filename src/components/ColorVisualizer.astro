@@ -92,8 +92,8 @@
         </div>
 
         <div class="palette-legend">
-          <div><i class="legend-a"></i><span><b>Variant 01</b><small data-variant-a-label>Seed A / stronger tint</small></span></div>
-          <div><i class="legend-b"></i><span><b>Variant 02</b><small data-variant-b-label>Seed A / softer tint</small></span></div>
+          <div><i class="legend-a"></i><span><b>Variant 01</b><small data-variant-a-label>Expressive / stronger tint</small></span></div>
+          <div><i class="legend-b"></i><span><b>Variant 02</b><small data-variant-b-label>Restrained / softer tint</small></span></div>
           <span class="legend-note">Surfaces and component roles alternate between the two calculated variants.</span>
         </div>
       </section>
@@ -123,7 +123,7 @@
           <div class="rail-control-row layer-control-row"><span class="control-caption">OPERATING LAYER</span><select class="layer-select" data-layer-select aria-label="Operating Color layer"><option value="oklch">OKLCH · Perceptual</option><option value="hct">HCT · CAM16</option><option value="hsluv">HSLuv · CIELUV</option><option value="cielab">CIELAB · LCh</option></select></div>
           <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
           <div class="rail-seeds">
-            <label class="rail-seed"><span><span data-seed-a-label>SEED</span> <output data-seed-a-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed-a aria-label="Seed A hue"/><small>Single source hue · <code data-seed-a-resolved>#00D5FF</code></small></label>
+            <label class="rail-seed"><span><span data-seed-label>SEED</span> <output data-seed-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed aria-label="Seed hue"/><small>Single source hue · <code data-seed-resolved>#00D5FF</code></small></label>
           </div>
           <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>Role-weighted color strength from neutral toward the layer's normal saturation target.</small></div>
           <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Expands light roles lighter and dark roles darker. Accessibility targets stay fixed.</small></div>
@@ -388,7 +388,10 @@
         variants.appendChild(card);
       });
 
-      $("[data-inspector-target]").textContent = result.inputs.contrastTarget.toFixed(2) + ":1";
+      const roleContrastTarget = item.variants.find((variant) => variant.contrast)?.contrast?.target ?? null;
+      $("[data-inspector-target]").textContent = roleContrastTarget === null
+        ? "Not paired"
+        : roleContrastTarget.toFixed(2) + ":1";
     }
 
     function syncControls() {
@@ -397,19 +400,19 @@
         const active = button.dataset.appearance === state.appearance;
         button.setAttribute("aria-pressed", active ? "true" : "false");
       });
-      $("[data-seed-a]").value = state.seed;
+      $("[data-seed]").value = state.seed;
       $("[data-chroma]").value = String(state.chroma);
       $("[data-contrast]").value = String(state.contrast);
       $("[data-neon]").value = String(state.neon);
-      $("[data-seed-a-output]").textContent = state.seed.toUpperCase();
-      $("[data-seed-a-label]").textContent = "SEED";
+      $("[data-seed-output]").textContent = state.seed.toUpperCase();
+      $("[data-seed-label]").textContent = "SEED";
       $("[data-chroma-output]").textContent = state.chroma + "%";
       $("[data-contrast-output]").textContent = state.contrast + "%";
       $("[data-neon-output]").textContent = state.neon + "%";
       $("[data-preview-mode]").textContent = result.metadata.layer.toUpperCase() + " / " + state.appearance.toUpperCase();
       $("[data-layer-summary]").textContent = result.metadata.description;
       $("[data-contrast-summary]").textContent = "WCAG AA · 4.5:1 text / 3:1 UI";
-      $("[data-seed-a-resolved]").textContent = result.inputs.seed.value;
+      $("[data-seed-resolved]").textContent = result.inputs.seed.value;
       $("[data-variant-a-label]").textContent = "Expressive / stronger tint";
       $("[data-variant-b-label]").textContent = "Restrained / softer tint";
       $("[data-variant-column-a]").textContent = "EXPRESSIVE";
@@ -516,7 +519,7 @@
       selectedRole = "background.canvas";
       render();
     });
-    $("[data-seed-a]").addEventListener("input", (event) => {
+    $("[data-seed]").addEventListener("input", (event) => {
       state.seed = event.target.value.toUpperCase();
       render();
     });
