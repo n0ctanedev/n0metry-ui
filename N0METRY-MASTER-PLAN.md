@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `feat/neon-overdrive` (based on `main` at `522127cd0b479bffc0e03af572b1236d45251e77`). PR #13 and PR #14 are merged and historical. [PR #15 — feat: extend Neon beyond its current 100% baseline](https://github.com/n0ctanedev/n0metry-ui/pull/15) is open as a draft; latest CI run #164 passed.  
+**Current working branch:** `feat/lock-n0ir-color-visualizer` (based on `main` at `a31ecff01d222c94f177b9d6416a8db37e31d352`). PRs #13–#15 are merged and historical. The active batch locks N0ir as the built-in default Color provider, revamps its Visualizer, and documents its exact V1 palette; PR creation awaits CI and artifact verification.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2261,3 +2261,87 @@ PR #15 is open as a draft on `feat/neon-overdrive`. GitHub Actions run #164 (`50
 
 
 Final current-work state: PR #15 is the open draft for the Neon 100-baseline / 300-overdrive follow-up. CI run #164 on the fully synchronized head passed 16/16 tests and the 37-page Astro build. Artifact 17360572857 was inspected: range 0–300, default 100, initial `100% · BASE` output, updated helper text, and compiled overdrive diagnostic code are present. Deployment was skipped.
+
+---
+
+# Current owner-directed Color completion — N0ir V1 lock-in
+
+**Date:** 2026-12-20  
+**Active branch:** `feat/lock-n0ir-color-visualizer`  
+**Base:** `main` at `a31ecff01d222c94f177b9d6416a8db37e31d352`
+
+This addendum supersedes earlier current-state passages that describe the active built-in Color provider as a generic OKLCH layer, label its coefficients as provisional, or describe the previous Color Visualizer as a comparison experiment.
+
+## Provider identity and calculation-space distinction
+
+- **N0ir** is the built-in default Color provider for N0metry V1.
+- **OKLCH** is the internal perceptual calculation space used by N0ir. It is not the provider's identity.
+- The N0metry Engine remains provider-agnostic. It validates and publishes the semantic Color output; it MUST NOT implement or silently substitute N0ir's formula.
+- The four-model OKLCH/HCT/HSLuv/CIELAB comparison is complete and historical. The active Visualizer contains one selectable/default provider: N0ir.
+- Third-party Color providers may use other calculation models but must publish the same semantic role contract and meet applicable accessibility rules.
+
+## Locked N0ir V1 defaults and contract
+
+N0ir V1 is frozen with:
+- One fully saturated sRGB seed, default `#FF0000`.
+- Dark appearance as the initial mode; both independently authored Light and Dark palettes are generated.
+- Chroma: default 100%, range 0–100%.
+- Contrast: default 100%, range 0–100%.
+- Neon: default 100% baseline, range 0–300%. 100% preserves the pre-overdrive palette exactly, including Expressive `action.primary = #FF0905` for the default red settings.
+- 21 semantic roles, with Expressive (1.00) and Restrained (0.62) variants.
+- Fixed semantic status hues: success 145°, warning 84°, danger 25°, info 245°.
+- Fixed WCAG validation targets: 4.5:1 normal text and 3:1 meaningful non-text UI.
+- sRGB output with hue-preserving OKLCH chroma-reduction gamut mapping.
+
+The default input/settings tuple for the reference palette is: seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100. The complete computed palette for both appearances and both variants is published in `src/content/docs/design-laws/color.mdx` under “N0ir built-in default palette snapshot”. A 21-role regression snapshot asserts every hex value; it is a generated build output, not a hand-authored swatch table.
+
+### Formula contract
+
+1. Convert the sRGB seed through linear sRGB → OKLab → OKLCH and use its OKLCH hue. Pure red resolves to approximately 29.23°; HSL/HSV hue angles MUST NOT be reused.
+2. Resolve the independent Light/Dark base lightness for each semantic role.
+3. Apply role-weighted Contrast: `e = 0.42 × (Contrast/100) × k`; for `L_base ≥ 0.5`, `L_contrast = 1 − (1 − L_base)(1 − e)`; otherwise `L_contrast = L_base(1 − e)`.
+4. Apply Chroma: `q = (Chroma/100) × w × v`; `C_normal = C_max × 0.78 × q^1.05`. The role weight `w) and variant scale `v) are frozen per semantic role.
+5. Apply Neon baseline and overdrive. `n_base = clamp(N/100,0,1)`; `d = clamp((N−100)/200,0,1)^1.25); with `r = C_normal/C_max`, `ΔL = (0.012 n_base + 0.024 d)r`. Chroma progress is `p_base = n_base q), `p = p_base + d q(1−p_base)`. This preserves the old 100% output exactly and gives progressively stronger overdrive above 100%.
+6. Map to sRGB by binary-searching downward on OKLCH chroma while retaining requested hue and lightness as far as the gamut boundary permits.
+7. Evaluate the declared semantic foreground/background pairings and apply only a minimal accessibility correction; report an unreachable failure rather than silently passing it.
+
+The exact role-tone map, role weights, Contrast influences, variant scales, Neon coefficients, and palette snapshot are in the normative Color System law. A change to any frozen coefficient, default, role, or expected palette requires an explicit Color-law revision, regression update, docs update, and provider-version change.
+
+## Visualizer revamp
+
+`src/components/ColorVisualizer.astro` is being rebuilt as a three-zone workbench:
+1. **Settings rail:** N0ir provider lock, appearance, source seed, Chroma, Contrast, Neon, Reset, and JSON export.
+2. **Live previews:** File Manager, Notes, and Music Player, all consuming the same live N0ir output. The File Manager is the wide primary preview; Notes and Music Player are compact side-by-side secondary previews when space permits.
+3. **Semantic output:** searchable 21-role token list, Expressive/Restrained values, selected-role stage inspector, and live summary swatches for Canvas, Surface, Text, Icon, and Accent. Clicking a summary swatch selects that semantic role.
+
+JSON export includes both appearances and both variants, including per-stage OKLCH coordinates, tone after Contrast, final tone, requested/final/maximum chroma, Neon baseline/overdrive progress and lifts, gamut mapping, formula metadata, and contrast results.
+
+The Color Visualizer guide describes N0ir as the built-in default provider. The Color System law documents the default palette snapshot and formula. Perceptual research is background/supporting evidence; it does not supersede the frozen N0ir formula.
+
+## Surface is the next design domain
+
+The owner agreed that Surface is the next domain after the Color completion batch. D-093 already approves the V1 paint categories:
+- Solid paint.
+- Transparent/no-fill.
+- Translucent paint.
+- Gradient paint.
+- Glass/frosted materials remain deferred.
+
+The following Surface choices remain open and MUST be discussed with the owner before implementation:
+- Gradient subtype and coordinate basis (object-relative, bounds-relative, or viewport/global) and how transforms affect it.
+- Color interpolation model and interpolation direction/stop semantics.
+- Source-over compositing policy, opacity ownership/granularity, and effective-background contrast behavior.
+- Paint-layer ordering and composition semantics.
+- Which Geometry stroke-paint cases V1 must support and how fill/stroke references map to semantic Color tokens.
+- Opaque fallback behavior and metadata for unsupported materials.
+- Working color space, precision, deterministic serialization schema, and numerical/conformance tolerances.
+
+Do not begin Surface implementation as part of this Color PR. Finish and verify the N0ir batch, then ask the owner which Surface decision to settle first. Implement the approved Surface design as a separate coherent PR.
+
+## Current verification gate
+
+- Verify that the new N0ir layer identity and calculation defaults are exported as provider id `n0ir`, model `OKLab / OKLCH`.
+- Run the canonical calculation tests, including the exact 21-role default palette snapshot across Dark/Light and Expressive/Restrained.
+- Verify the N0ir Visualizer's settings rail, responsive three-zone workbench, interactive role overview, File Manager/Notes/Music previews, inspector, and JSON export.
+- Build all Astro pages; inspect the generated artifact for the N0ir page, default palette values, and documentation.
+- Do not merge or deploy without explicit owner approval.
