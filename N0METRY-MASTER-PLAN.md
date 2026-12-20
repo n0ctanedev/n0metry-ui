@@ -2069,7 +2069,7 @@ This section supersedes the previous four-model comparison addendum and any olde
 - The owner explicitly selected **OKLCH** as the canonical V1 Color calculation space.
 - The merged four-model PR #13 is historical. The active implementation branch is `feat/canonical-oklch-color`, based on main SHA `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`.
 - Do not keep the four-way dropdown. The active Color Visualizer MUST expose only the canonical OKLCH layer.
-- The active Visualizer defaults to a pure red seed `#FF0000`, Chroma 100, Contrast 55, Neon 100, Dark appearance.
+- The active Visualizer defaults to a pure red seed `#FF0000`, Chroma 100, Contrast 100, Neon 100, Dark appearance.
 - HCT, HSLuv, and CIELAB prototype modules and the Material HCT package dependency have been removed from the active project. The color-space research remains documented as background, not as active providers.
 
 ## Root cause of the washed-out red
@@ -2096,7 +2096,7 @@ The two variants have fixed scales:
 
 ### Stage 1 — role-specific base tone
 
-Resolve `L_base` from the independently authored Light/Dark role map. Key chromatic roles are intentionally toned around a saturated accent region; Dark and Light primary action both begin at L=0.560. The accent must not be placed close to white before Chroma is calculated.
+Resolve `L_base` from the independently authored Light/Dark role map. Key chromatic roles are intentionally toned around a saturated accent region; Dark and Light primary action both begin at L=0.607. The accent must not be placed close to white before Chroma is calculated.
 
 ### Stage 2 — role-weighted Contrast
 
@@ -2165,12 +2165,12 @@ For seed `#FF0000`, Dark appearance, Chroma 100, Contrast 100, Neon 100:
 
 - Source hue: ≈29.23° OKLCH, not 0°.
 - Primary action role starts at L=0.560.
-- Contrast influence 0.08 raises it only to about L=0.575.
+- Contrast influence 0.08 raises it only to about L=0.620.
 - Chroma sets its normal target at 78% of the final role allowance.
 - Neon advances to the final sRGB chroma boundary and lifts L by about 0.0094.
-- The final primary accent is approximately `#E80000`: a strong red with a slight brightness/whitening lift, not a pastel salmon.
+- The final primary accent is approximately `#FF0905`: a strong red with a slight brightness/whitening lift, not a pastel salmon.
 
-The runtime regression test confirms the expected primary-action hex is exactly `#E80000` for these inputs. The dark surfaces stay dark and mostly neutral by design; vivid red is concentrated where semantic color is meant to stand out.
+The runtime regression test confirms the expected primary-action hex is exactly `#FF0905` for these inputs. The dark surfaces stay dark and mostly neutral by design; vivid red is concentrated where semantic color is meant to stand out.
 
 ## Inspector and diagnostics
 
