@@ -46,8 +46,8 @@ test("pure red remains red through the maximum Chroma/Contrast/Neon pipeline", (
   assert.ok(channel(action.value, 0) >= 220, action.value);
   assert.ok(channel(action.value, 1) <= 20, action.value);
   assert.ok(channel(action.value, 2) <= 20, action.value);
-  assert.equal(action.value, "#E80000", "Canonical red target at max Chroma/Contrast/Neon");
-  assert.ok(action.oklch.l < 0.61, "Accent lightness should stay saturated; got " + action.oklch.l);
+  assert.equal(action.value, "#FF0905", "Canonical boiling-red target with a subtle Neon lightness lift");
+  assert.ok(action.oklch.l > 0.62 && action.oklch.l < 0.64, "Accent should remain vivid red with a slight lift; got " + action.oklch.l);
 });
 
 test("maximum Neon fills the primary accent's remaining sRGB chroma headroom", () => {
