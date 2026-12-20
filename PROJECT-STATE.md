@@ -96,7 +96,7 @@ PR #16 is merged at `498205756b4daeb59905b494c4ada3589f7b4fc4`. The current foll
 - [x] Update the Visualizer guide and record D-105's closed-world Surface compiler boundary.
 - [x] Run #183 passed 17/17 Color tests and the 37-page Astro build; artifact #17364011826 confirms the left-rail inspector, vertical previews, live swatch/token event path, and valid compiled JavaScript.
 
-No merge or deployment is authorized by this task. Surface design continues after this correction is reviewed.
+PR #18 merge state was rechecked on GitHub after the merge; this follow-up does not authorize additional deployment. Surface design continues after this correction is reviewed.
 
 
 ## Current follow-up — Semantic Tokens app and Surface KaTeX correction (2026-12-20)
@@ -109,6 +109,16 @@ No merge or deployment is authorized by this task. Surface design continues afte
 - [x] Render Tint 1 (Expressive) and Tint 2 (Restrained) as color-filled hex tiles with contrast-aware foreground text.
 - [x] Stack Semantic Tokens, File Manager, Notes, and Music Player vertically in that order.
 - [x] Verify Actions run #191: 17/17 Color tests passed, all 37 Astro pages built, and artifact #17365661172 was inspected. The generated Surface page contains 49 inline KaTeX nodes and 21 display-math blocks; the Visualizer contains Semantic Tokens, File Manager, Notes, and Music Player in the requested order, with the old panels absent. The deploy job was skipped.
-- [x] Inspect final generated Pages artifact #17365661172 and update PR #18 with verification results. PR remains a draft; no merge/deployment.
+- [x] Inspect final generated Pages artifact #17365661172 and update PR #18 with verification results. PR #18 was subsequently merged on 2026-12-20; a screenshot-driven styling correction is tracked separately.
 
 No merge or deployment is authorized by this task.
+
+
+## Semantic Tokens visual QA correction
+
+- PR #18 was confirmed merged on 2026-12-20 (merge commit on `main`: `1401e85fe29c1cf80faf40d595c2e94fa6df3cb7`).
+- Owner-provided screenshot showed that dynamically generated role labels and swatches were falling back to inline browser defaults. Root cause: Astro-scoped selectors did not match JavaScript-created descendants because those nodes do not receive Astro's scope attribute.
+- Follow-up branch: `fix/semantic-token-app-styling`, created from the merged `main` head.
+- The Semantic Tokens CSS now explicitly targets generated descendants with Astro `:global(...)` selectors. Rows use three aligned columns, clear group dividers, readable role/identifier hierarchy, two distinct full-size swatches, and responsive compact layouts. The guide now documents the grouped three-column presentation.
+- Component commit: `094f009415dce7ebe9569d320ccfc104c017d91a`; guide commit: `c591852e5f012cf5dd6d8c3a75ee9b04eb402d7e`.
+- GitHub Actions run #196 passed all 17 Color tests and built all 37 Astro pages. Artifact #17371604344 was inspected: compiled CSS now targets JavaScript-generated token descendants, includes all role/group/swatch states and the three-column + responsive grids, preview order is correct, and `node --check` passes. Deploy was skipped.

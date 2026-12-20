@@ -2439,3 +2439,29 @@ At narrower widths, the controls collapse above the app stack into a single colu
 `src/content/docs/design-laws/surfaces.mdx` now uses Markdown math syntax throughout: `$...$` for inline expressions and `$$...$$` for display expressions. The old `\\(...\\)` / `\\[...\\]` wrappers were normalized, math-looking formulas previously enclosed in inline code were changed to math nodes, and transfer-function equations were rewritten as proper mathematical expressions. GLSL pseudocode remains a code block.
 
 The source syntax audit finds no old TeX delimiters or formula-looking code spans. GitHub Actions run #191 passed all 17 Color tests and built all 37 Astro pages. Artifact #17365661172 was inspected: the generated Surfaces and Materials page contains 49 inline KaTeX nodes and 21 display blocks; the Color Visualizer has the two-column structure, Semantic Tokens/File Manager/Notes/Music app previews in order, a search field and token-list mount, and no old Palette Snapshot, Semantic Output, or Snippet Inspector panels. The compiled Visualizer JavaScript passes `node --check`. The deploy job was skipped.
+
+
+---
+
+# Semantic Tokens Visualizer — screenshot-driven styling correction
+
+**Date:** 2026-12-20  
+**Follow-up branch:** `fix/semantic-token-app-styling`  
+**Base:** merged PR #18 head `1401e85fe29c1cf80faf40d595c2e94fa6df3cb7`
+
+PR #18 is merged. Owner review of the rendered Semantic Tokens app exposed a visual defect: role labels, identifiers, and color values appeared as loosely concatenated inline fragments instead of a structured token catalogue.
+
+## Root cause
+
+The token groups and token cards are created at runtime by `renderTokenList()` in `src/components/ColorVisualizer.astro`. Their CSS had been authored as ordinary Astro-scoped selectors. JavaScript-created nodes do not receive Astro's generated scope attribute, so the selectors did not match the dynamic descendants. The application shell and search field were styled, but the actual role rows and swatches were not.
+
+## Corrected presentation
+
+- Use explicit Astro `:global(...)` selectors for every dynamically-created token group, row, role label, identifier, values container, swatch, swatch hex label, and empty state.
+- Use a consistent three-column structure: role identity, Tint 1 (Expressive), and Tint 2 (Restrained).
+- Keep the role name and identifier as a two-level text hierarchy; make the two actual generated colors independent, generously sized swatch cells with contrast-selected hex text.
+- Separate semantic categories with readable section labels and a subtle divider rule.
+- Provide selected and hover states, focus behavior through the existing control rule, compact tablet sizing, and a stacked mobile arrangement.
+- Keep search and palette calculation behavior unchanged; this is a presentation correction, not a change to N0ir's semantic contract or output values.
+
+The component CSS and Visualizer guide have been updated on the follow-up branch. GitHub Actions run #196 passed all 17 Color tests and built all 37 Astro pages; Pages artifact #17371604344 was inspected. Its generated CSS uses parent-scoped / descendant-global selectors that correctly match JavaScript-created token nodes, and includes the three-column desktop layout, category dividers, role/identifier typography, tint swatches, selected/hover states, and the 650px/460px responsive layouts. The built page retains the required preview order and one search/list mount. The compiled Visualizer JavaScript passes `node --check`. The deploy job was skipped. No further merge or deployment is implied by this follow-up.
