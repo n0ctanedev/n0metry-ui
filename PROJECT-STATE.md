@@ -12,7 +12,7 @@ The owner has now selected OKLCH as the canonical V1 Color calculation space (D-
 
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `feat/canonical-oklch-color` (based on `main` at `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`).
-- **Current PR:** Canonical OKLCH implementation — branch in progress; PR will be opened after tests and artifact verification. PR #13 (four-model Color Visualizer) was merged to `main` on 2026-12-20 and is historical.
+- **Current PR:** [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) (open draft; CI run #147 passed 12/12 OKLCH tests, Astro build of 37 pages, and Pages artifact upload/inspection). PR #13 is historical.
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -75,7 +75,7 @@ The owner has now selected OKLCH as the canonical V1 Color calculation space (D-
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
 - [x] Historical four-algorithm implementation was tested and merged in PR #13; its non-OKLCH modules have now been retired.
 - [x] Historical four-option Visualizer was delivered in PR #13; the current follow-up locks the interface to OKLCH.
-- [x] Added 14 cross-layer tests for the historical four-model experiment (PR #13, CI run #142). A new canonical OKLCH/red-focused test suite replaces those tests in the current branch.
+- [x] Added 12 canonical OKLCH/red-focused regression tests, including exact `#E80000` output at max Chroma/Contrast/Neon, seven hues, both appearances, and all declared WCAG pairings (CI run #147 passed).
 - [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
 - [x] Kept the Color Visualizer route as a Starlight splash page with a direct Color System return action; the old B/C showcase route and CTA were removed.
@@ -137,3 +137,8 @@ At seed `#FF0000`, Chroma 100, Contrast 100, and Neon 100, the Expressive primar
 - Automated red-hue, maximum gamut headroom, role tone response, both appearances, seven seed hues, and WCAG pairing tests are being added before PR/CI review.
 - No PR for this follow-up has been opened yet; no merge or deployment has occurred.
 
+
+
+## Canonical OKLCH verification result — 2026-12-20
+
+PR #14 is open as a draft on `feat/canonical-oklch-color`. GitHub Actions run #147 (`50605584377`) passed all 12 canonical OKLCH tests, built 37 Astro pages, and uploaded the Pages artifact. The red regression pins the Expressive primary action at `#E80000` for seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100. It also verifies the OKLCH seed hue (~29.23°), full Neon gamut progression, ≤0.012 L lift, both appearances, seven hue seeds, and all declared contrast pairings. The generated page was inspected: only OKLCH is selectable/active, the canonical lock and red seed are present, and the previous HCT/HSLuv/CIELAB selector and second-seed controls are absent. The deploy job was skipped; no production deployment or merge has occurred.
