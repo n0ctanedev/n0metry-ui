@@ -131,33 +131,74 @@ Role chroma weights are:
 
 This is why the background is not supposed to become a flat red canvas. Surfaces stay near-neutral with a small seed tint; icons, focus, actions, and important states carry the stronger color.
 
-### 3.5 Neon — fill remaining gamut headroom, then lift slightly
+### 3.5 Neon — existing 100% baseline plus overdrive
 
-Normalize Neon: `n = Neon / 100`.
+The Neon control now has a **0–300% range**, with **100% as its default and compatibility baseline**.
 
-First calculate the chroma already present:
+The current canonical 100% effect is preserved exactly. Values below 100 scale that baseline down; values above 100 activate an additional overdrive response.
 
-`r = C_normal / C_max`.
+Let `N` be the slider value:
 
-Neon's maximum lightness lift is **0.012 OKLCH L**, weighted by existing color:
+`n_base = clamp(N / 100, 0, 1)`
 
-`ΔL_neon = 0.012 × n × r`.
+`n_overdrive = clamp((N − 100) / 200, 0, 1)^1.25`
 
-`L_final = clamp(L_contrast + ΔL_neon, 0, 1)`.
+At the original baseline, `N = 100`, so `n_base = 1` and `n_overdrive = 0`. The old formula and colour output are unchanged.
 
-Recalculate the maximum sRGB chroma at that slightly lighter final tone:
+#### Baseline lightness lift
 
-`C_max_final = max in-gamut OKLCH chroma(L_final, h_seed)`.
+First calculate the existing chroma ratio:
 
-Neon then advances toward that final gamut boundary:
+`r = C_normal / C_max`
 
-`p = n × q`.
+The baseline lift remains:
 
-`C_final = C_normal + (C_max_final − C_normal) × p`.
+`ΔL_base = 0.012 × n_base × r`
 
-At Chroma 100 + Neon 100, the Expressive primary action has `q = 1`, so `p = 1`: it reaches the maximum in-gamut chroma at the slightly lifted final lightness. A neutral role has `q = 0`, so Neon cannot invent color or brighten it. Lower-weight roles and the Restrained variant move a smaller distance.
+#### Additional overdrive lightness
 
-Neon changes chroma first and adds only a small positive lightness lift. It is not a contrast curve, gamma/exposure boost, glow, blur, bloom, or halo.
+Above 100%, Neon adds a second, stronger chromatic brightness term:
+
+`ΔL_overdrive = 0.024 × n_overdrive × r`
+
+The total lift is:
+
+`ΔL_neon = ΔL_base + ΔL_overdrive`
+
+`L_final = clamp(L_contrast + ΔL_neon, 0, 1)`
+
+At 300%, the maximum lightness-lift coefficient is three times the previous baseline (0.036 rather than 0.012), but it is still weighted by the chroma already present. A neutral role with no chroma receives no lift.
+
+#### Additional gamut fill
+
+Recalculate the maximum sRGB chroma at the final tone:
+
+`C_max_final = max in-gamut OKLCH chroma(L_final, h_seed)`
+
+The old baseline progress is:
+
+`p_base = n_base × q`
+
+Overdrive fills more of the remaining headroom:
+
+`p = p_base + n_overdrive × q × (1 − p_base)`
+
+Then:
+
+`C_final = C_normal + (C_max_final − C_normal) × p`
+
+At exactly 100%, `p = q`, exactly as before. Above 100%, the additional response progressively increases chroma for roles and variants that still have headroom. At full overdrive, a chromatic role moves closer to its final-tone sRGB chroma boundary. Roles with very small chroma weights remain restrained.
+
+#### The control's behaviour
+
+| Neon value | Meaning |
+|---:|---|
+| 0% | No Neon stage |
+| 100% | Exact previous full Neon effect; new default |
+| 200% | Existing effect plus a partial overdrive |
+| 300% | Maximum overdrive and up to 0.024 additional OKLCH L beyond the old lift |
+
+The control is a vibrance/luminosity response, not a global exposure slider. It only affects chromatic roles in proportion to their existing colour. It does not add halo, blur, bloom, or glow; those belong to the Effects layer.
 
 ### 3.6 Gamut mapping and publication
 
