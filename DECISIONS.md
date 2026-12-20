@@ -727,6 +727,22 @@ The canonical action-primary base tone is L=0.607 in both Light and Dark, with C
 
 
 
+## D-103 — Neon 100 is the baseline; Neon overdrive extends to 300
+
+**Status:** Accepted (explicit owner request: 2026-12-20)
+
+The existing canonical Neon 100% effect MUST remain the exact baseline and MUST become the default Visualizer value. The Neon control range is extended from 0–100% to 0–300%:
+
+- 0–100% scales the existing baseline response. At exactly 100%, the generated palette MUST remain byte-for-byte identical to the pre-D-103 output, including the red regression `#FF0905`.
+- 100–300% introduces a separate, nonlinear overdrive. Define `n_overdrive = clamp((Neon − 100) / 200, 0, 1)^1.25`.
+- The baseline chroma headroom and lightness response remain unchanged at 100%. Above 100%, additional progress fills more of the remaining role-specific sRGB chroma headroom.
+- The existing baseline lightness term remains `0.012 × n_base × r`. Overdrive adds `0.024 × n_overdrive × r`, where `r = C_normal / C_max`. Thus the total coefficient can reach 0.036 OKLCH L at 300%, weighted by existing chroma.
+- Neutral roles MUST receive no additional color or lightness merely because Neon is high. Role chroma weights still determine how visible overdrive is.
+- The layer MUST continue preserving hue as far as the sRGB gamut permits. Neon remains a color/vibrance/luminosity parameter; it MUST NOT add blur, glow, bloom, or halo.
+- The inspector and JSON export MUST distinguish baseline progress from overdrive progress and show the total lightness lift.
+
+The 0–300 range and coefficients are canonical V1 defaults. Tests MUST verify exact backwards compatibility at 100%, increasing response above 100%, the 300% ceiling, neutral-role protection, and fixed accessibility pairings.
+
 ## D-104 — N0ir is the built-in default Color provider
 
 **Status:** Accepted (explicit owner direction: 2026-12-20)
@@ -747,20 +763,3 @@ N0ir V1 is locked to the following defaults and output contract:
 The canonical default palette snapshot MUST remain deterministic for the same N0ir version, seed, appearance, Chroma, Contrast, Neon, and dependency inputs. Any change to its formulas, coefficients, role maps, role weights, default settings, or expected palette snapshot requires an explicit Color-law revision, updated regression tests, updated docs, and a provider version change.
 
 Third-party Color providers MAY replace N0ir, but must preserve the engine-owned semantic output contract and applicable accessibility/failure reporting.
-
-## D-103 — Neon 100 is the baseline; Neon overdrive extends to 300
-
-**Status:** Accepted (explicit owner request: 2026-12-20)
-
-The existing canonical Neon 100% effect MUST remain the exact baseline and MUST become the default Visualizer value. The Neon control range is extended from 0–100% to 0–300%:
-
-- 0–100% scales the existing baseline response. At exactly 100%, the generated palette MUST remain byte-for-byte identical to the pre-D-103 output, including the red regression `#FF0905`.
-- 100–300% introduces a separate, nonlinear overdrive. Define `n_overdrive = clamp((Neon − 100) / 200, 0, 1)^1.25`.
-- The baseline chroma headroom and lightness response remain unchanged at 100%. Above 100%, additional progress fills more of the remaining role-specific sRGB chroma headroom.
-- The existing baseline lightness term remains `0.012 × n_base × r`. Overdrive adds `0.024 × n_overdrive × r`, where `r = C_normal / C_max`. Thus the total coefficient can reach 0.036 OKLCH L at 300%, weighted by existing chroma.
-- Neutral roles MUST receive no additional color or lightness merely because Neon is high. Role chroma weights still determine how visible overdrive is.
-- The layer MUST continue preserving hue as far as the sRGB gamut permits. Neon remains a color/vibrance/luminosity parameter; it MUST NOT add blur, glow, bloom, or halo.
-- The inspector and JSON export MUST distinguish baseline progress from overdrive progress and show the total lightness lift.
-
-The 0–300 range and coefficients are canonical V1 defaults. Tests MUST verify exact backwards compatibility at 100%, increasing response above 100%, the 300% ceiling, neutral-role protection, and fixed accessibility pairings.
-
