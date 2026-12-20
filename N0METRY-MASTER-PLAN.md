@@ -539,7 +539,7 @@ These colors are the current N0metry brand palette because the owner explicitly 
 
 ## 11. Surfaces and materials
 
-**Status: V1 material scope and initial gradient/color-input behavior owner-approved (D-093, D-105–D-108); remaining technical rendering contract is under review.** V1 MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred. D-106 approves shape-bounds-relative gradients by default and explicit viewport-relative gradients. D-107 approves linear-light RGB interpolation by default and explicitly selected OKLab interpolation. D-108 requires semantic Color token references and permits explicit typed literal Color values for solid paints and individual gradient stops. Exact schemas, viewport mapping, stop/spread behavior, compositing, opacity, fallbacks, and numerical tolerances remain open.
+**Status: V1 material scope and initial gradient/color-input behavior owner-approved (D-093, D-105–D-108); remaining technical rendering contract is under review.** V1 MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred. D-106 approves component-relative gradient rotation by default and explicitly selected viewport-relative gradient rotation; placement, sampling, and the gradient parameter remain component-relative. D-107 approves linear-light RGB interpolation by default and explicitly selected OKLab interpolation. D-108 requires semantic Color token references and permits explicit typed literal Color values for solid paints and individual gradient stops. Exact schemas, rotation-reference serialization/renderer handoff, stop/spread behavior, compositing, opacity, fallbacks, and numerical tolerances remain open.
 
 ### 11.1 Domain ownership
 
@@ -553,7 +553,7 @@ The detailed public draft is `src/content/docs/design-laws/surfaces.mdx`. Its pr
 
 Geometry provides area coverage `c_g` in `[0,1]`. Paint evaluation produces unassociated color `C_p` and intrinsic alpha `a_p`. A material opacity `o_m` combines with geometry coverage to produce `a_s = c_g × o_m × a_p`. The sampled color is converted to compositor linear-light RGB (`C_p^L`) after any gradient interpolation. Before compositing, the source is premultiplied as `P_s = a_s × C_p^L`.
 
-The detailed draft specifies a linear-gradient projection using endpoints `p_0`, `p_1`, direction `d = p_1 - p_0`, and normalized parameter `t = ((q - p_0) · d) / (d · d)`, where `q` is expressed in the coordinate frame selected by D-106: final normalized shape bounds by default or an explicitly selected shared viewport frame. Stop interpolation is performed on alpha-premultiplied color components in the selected interpolation space. D-107 approves linear-light RGB as the default and explicitly selectable OKLab; after unpremultiplication, the unassociated sample is converted to the compositor's mandatory linear-light working RGB. The exact viewport mapping and zero-size-axis handling remain open.
+The detailed draft specifies a linear-gradient projection using component-local start anchor `p_0`, component-local sample point `q`, and a non-zero direction vector `d` resolved into the component-local normalized sampling basis, with `t = ((q - p_0) · d) / (d · d)`. D-106 changes only the reference basis used to orient `d` (component axes by default, shared viewport orientation axes when explicitly selected); a viewport-referenced direction is converted into the component-local sampling basis before projection. Neither `p_0` nor `q` is viewport-relative. Stop-color interpolation is performed on alpha-premultiplied color components in the selected interpolation space. D-107 approves linear-light RGB as the default and explicitly selectable OKLab; after unpremultiplication, the unassociated sample is converted to the compositor's mandatory linear-light working RGB. The exact rotation-reference transform handoff and zero-size-axis handling remain open.
 
 ### 11.3 Color transfer and compositing
 
@@ -570,7 +570,7 @@ A GPU implementation may emit premultiplied fragments and use equivalent fixed-f
 
 Solid paint samples either a canonical semantic Color token reference or an explicit typed literal Color value. Gradient stops support the same two input forms. Token references resolve through the active Color provider and shared token registry in the applicable appearance/variant context; Surface MUST NOT copy provider-specific hex values or recalculate token colors. Typed literals remain allowed for intentional bespoke values and are not promoted into the token registry.
 
-Transparent/no-fill omits the fill pass rather than emitting a fake transparent color. Translucency is a scalar opacity multiplier, not a separate palette or paint-generation system. Gradient paint evaluates a color field. D-106 approves shape-bounds-relative coordinates as the default and explicitly selected viewport-relative coordinates as an additional V1 mode. D-107 approves linear-light RGB interpolation by default with explicitly selectable OKLab interpolation. The current draft provides linear-gradient mathematics and recommends pad spread; radial/conic gradients and duplicate-stop behavior remain open.
+Transparent/no-fill omits the fill pass rather than emitting a fake transparent color. Translucency is a scalar opacity multiplier, not a separate palette or paint-generation system. Gradient paint evaluates a color field. D-106 approves component-relative gradient direction as the default and explicitly selected viewport-relative direction as an additional V1 mode; the gradient's position and sampling domain remain component-relative in both modes. D-107 approves linear-light RGB interpolation by default with explicitly selectable OKLab interpolation. The current draft provides linear-gradient mathematics and recommends pad spread; radial/conic gradients and duplicate-stop behavior remain open.
 
 Geometry constructs stroke regions; Surface paints their coverage. The recommended V1 model reuses the same paint evaluator for fills and strokes. The recommended composition model is one paint expression per fill/stroke binding, with separate overlays represented as explicit ordered Geometry/Surface contributions rather than hidden material-internal stacks. Those two restrictions remain proposals.
 
@@ -584,7 +584,7 @@ Invalid alpha, stop data, unresolved Geometry/Color references, degenerate gradi
 
 ### 11.6 Remaining owner review
 
-D-093 settles required V1 material capabilities only. Remaining decisions include: the gradient coordinate frame and whether radial gradients are V1; gradient interpolation space and duplicate-stop semantics; whether source-over is the only V1 operator; opacity granularity; whether fill and stroke use exactly the same paint subset; whether one paint expression per binding is sufficient; capability/fallback metadata; canonical color working space and precision; exact schemas; and numeric conformance tolerances. These MUST remain open until reviewed.
+D-093 settles required V1 material capabilities only. Remaining decisions include: exact rotation-reference field/serialization and how viewport orientation is converted through Geometry's full transform stack; whether radial gradients are V1; gradient interpolation precision and duplicate-stop semantics; whether source-over is the only V1 operator; opacity granularity; whether fill and stroke use exactly the same paint subset; whether one paint expression per binding is sufficient; capability/fallback metadata; canonical color working space and precision; exact schemas; and numeric conformance tolerances. These MUST remain open until reviewed.
 
 
 ## 12. Effects and rendering quality
@@ -2331,12 +2331,12 @@ The owner selected Surface as the next design domain after the N0ir Color comple
 
 The owner-approved initial Surface decisions are:
 - **D-105:** one active Surface provider may compose paint internally, but publishes one typed, renderer-independent, closed-world validated result.
-- **D-106:** shape-bounds-relative gradient coordinates are the default; viewport-relative coordinates are also supported when explicitly selected.
+- **D-106:** gradient direction is component-relative by default; viewport-relative direction is explicitly selectable. Gradient placement, start anchor, sampling coordinates, and parameterization always remain component-relative.
 - **D-107:** gradient interpolation supports linear-light RGB (default) and explicitly selected OKLab.
 - **D-108:** Surface paints support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred whenever the shared token registry contains the intended semantic meaning; literals are permitted for bespoke or unrepresented colors and MUST NOT create or override tokens.
 
 The following choices remain open and MUST be discussed before implementation:
-- Viewport origin, extent/unit/normalization, behavior under viewport resize, renderer handoff, and serialization.
+- Exact typed rotation-reference fields and renderer handoff for mapping a viewport-referenced gradient direction into the component-local sampling basis, including interaction with Geometry's full transform stack.
 - Gradient subtype beyond the currently drafted linear gradient.
 - Gradient stop placement, pad/repeat/reflect spread support, duplicate-stop/hard-transition behavior, and numeric tolerances.
 - Source-over compositing policy, opacity ownership/granularity, and effective-background contrast behavior.
@@ -2508,27 +2508,33 @@ Run #201 succeeded on the final UI implementation head before the verification-o
 
 ---
 
-# Owner-approved Surface decision — D-106 gradient coordinate modes
+# Owner-approved Surface decision — D-106 gradient rotation reference modes
 
-**Date:** 2026-12-20  
-**Branch:** `feat/surface-gradient-coordinate-modes`  
-**Base:** `main` at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`
+**Date:** 2026-12-20; semantic clarification **2026-12-21**  
+**Original decision branch:** `feat/surface-gradient-coordinate-modes`  
+**Clarification:** owner correction recorded in this revision
 
-The owner selected **C: support both coordinate spaces**, with shape-relative behavior as the default and viewport-relative behavior available explicitly.
+The owner selected support for both rotation-reference modes, with component-relative direction as the default and viewport-relative direction available explicitly. The 2026-12-21 clarification corrects the earlier description: viewport-relative does **not** mean viewport-positioned paint or viewport-relative sample coordinates.
 
 ## Approved V1 behavior
 
-- Every gradient binding resolves against exactly one coordinate mode.
-- Shape-bounds-relative is the default when no mode is selected. Its coordinates use the final normalized bounds of the complete transformed Geometry shape; moving/rotating/scaling the shape moves the gradient with it.
-- Viewport-relative is supported only when explicitly selected. Its field is anchored to the shared viewport coordinate frame while individual Geometry shapes move/rotate/scale through it.
-- Geometry transforms continue to determine shape coverage. They MUST NOT be applied a second time to the viewport-anchored gradient field.
-- Both modes preserve the same Geometry coverage/clipping and paint evaluation semantics. Renderers MUST NOT silently substitute one mode for the other.
+- Gradient placement, start-anchor position, sample coordinates, and normalized gradient parameterization are ALWAYS component-relative to the final normalized bounds of the component being painted.
+- **Component-relative rotation is the default.** The gradient direction is interpreted against the component's local axes. Rotating the component rotates the gradient direction with it.
+- **Viewport-relative rotation is explicitly selected.** The gradient direction is interpreted against the shared viewport's orientation axes. Rotating the component MUST NOT rotate the gradient direction relative to those viewport axes.
+- In viewport-relative rotation mode, the renderer resolves the viewport-referenced direction into the component-local sampling basis before evaluating the gradient projection. This changes only direction orientation; it does not change the gradient's start anchor, extent, sampling domain, Geometry coverage, clipping, topology, or draw order.
+- The paint field remains attached to and evaluated within the component. It MUST NOT be anchored to a viewport position, span the viewport, or become a stationary field that Geometry shapes move through.
+- Renderers MUST NOT silently substitute one rotation-reference mode for the other.
+
+## Clarification of the superseded wording
+
+The earlier D-106 wording in the decision record, Surface draft, and some implementation handover notes incorrectly described two coordinate/sampling spaces and a viewport-anchored field. That interpretation is superseded. D-106 does not require a viewport origin, extent, unit scale, position mapping, or resize mapping.
 
 ## Still open
 
-D-106 settles the coordinate-mode choice and default, not the viewport coordinate mapping or schema. The viewport origin, extent, unit/normalization, behavior under viewport resizing, renderer handoff, and serialized field names remain open for the Surface/provider contract review. D-107 and D-108 have since settled the gradient interpolation options and Color token/literal input policy.
+The exact typed rotation-reference field/serialization and renderer handoff remain open, including how the viewport orientation basis is converted against Geometry's rotation and complete transform stack. D-107's independent color-stop interpolation choice (linear-light RGB default or explicitly selected OKLab) is unchanged.
 
-The public Surface draft, DECISIONS.md, PROJECT-STATE.md, ROADMAP.md, Design Token System, and Color System have been updated to reflect D-106 through D-108. Surface remains a design/specification workstream; these decisions do not authorize premature provider or renderer implementation.
+The public Surface draft, DECISIONS.md, PROJECT-STATE.md, and ROADMAP.md must use this corrected interpretation. Surface implementation remains deferred until the remaining design and provider contracts are approved.
+
 
 
 ---
@@ -2608,4 +2614,4 @@ PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact 
 
 ## Next owner-led Surface decision
 
-The next unfinished Surface checklist item is the viewport-relative gradient coordinate frame. Define the frame's origin, extent, units/normalization, resize behavior, and renderer handoff. These remain owner decisions; they must not be inferred from the fact that viewport-relative gradients were approved in D-106.
+Owner clarification (2026-12-21): D-106's viewport-relative option refers only to gradient direction/rotation reference. The start anchor, sample coordinates, and interpolation parameter remain component-relative. The former viewport-positioned/stationary-field interpretation and viewport origin/extent/resize questions are withdrawn. The exact typed rotation-reference field and renderer handoff against Geometry rotation/transforms remain open.

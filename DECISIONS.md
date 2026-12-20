@@ -786,18 +786,22 @@ Platform renderer adapters MAY translate validated Surface records into the nati
 This decision constrains the execution boundary only. It does not finalize the Surface schema, gradient behavior, alpha/compositing ownership, paint taxonomy, or Effects interaction.
 
 
-## D-106 — V1 gradients support shape-bounds and viewport coordinate spaces
+## D-106 — V1 gradients support component-relative and viewport-relative rotation references
 
-**Status:** Accepted (explicit owner selection: 2026-12-20)
+**Status:** Accepted (explicit owner selection: 2026-12-20; semantic clarification: 2026-12-21)
 
-V1 gradients MUST support both shape-bounds-relative and viewport-relative coordinate spaces.
+V1 gradients MUST support both component-relative and viewport-relative rotation references.
 
-- **Shape-bounds-relative is the default.** A gradient uses the final normalized bounds of its complete Geometry shape. When a gradient binding omits its coordinate-mode selection, this mode MUST be used. Moving, rotating, or scaling the shape moves its shape-relative gradient with it.
-- **Viewport-relative is explicitly selected.** A gradient MAY instead use the shared viewport coordinate frame. Its paint field remains anchored to that viewport while individual Geometry shapes move, rotate, or scale through it. Geometry transforms continue to affect shape coverage, not the viewport-anchored gradient field.
-- Each gradient binding MUST resolve against exactly one coordinate mode. A renderer MUST NOT silently substitute one mode for the other.
-- Both modes MUST preserve the same Geometry coverage/clipping and paint evaluation semantics and MUST be implemented consistently by supported renderer paths.
+- **Component-relative rotation is the default.** The gradient direction is interpreted against the component's local axes. Rotating the component rotates the gradient direction with it.
+- **Viewport-relative rotation is explicitly selectable.** The gradient direction is interpreted against the shared viewport's orientation axes. Rotating the component MUST NOT rotate the gradient direction relative to those viewport axes.
+- **Gradient placement and sampling are always component-relative.** The gradient's start anchor, extent, sample coordinates, and normalized interpolation parameter remain tied to the component's final normalized bounds in both rotation-reference modes. Viewport-relative rotation MUST NOT anchor the paint field to a viewport position or make shapes move through a stationary viewport-sized field.
+- When viewport-relative rotation is selected, the renderer MUST resolve the viewport-referenced direction into the component-local sampling basis before evaluating the gradient projection. Geometry coverage/clipping and paint evaluation remain unchanged.
+- Every gradient binding MUST resolve exactly one rotation-reference mode. Renderers MUST NOT silently substitute one mode for the other.
 
-This decision approves the availability and default behavior of the two coordinate modes. It does not finalize the viewport origin, extent, unit/normalization, behavior under viewport resize, renderer handoff, or serialized field names; those details remain open for the Surface/provider contract review.
+**Owner clarification (2026-12-21):** “Viewport-relative” refers only to the gradient's direction/rotation reference, not its position or sampling coordinate frame. The earlier wording that described a viewport-anchored paint field and viewport-relative endpoints/sample positions was incorrect and is superseded by this clarification. No viewport origin, extent, unit/normalization, or viewport-resize mapping is implied by this decision.
+
+The exact typed rotation-reference field/serialization and renderer handoff, including interaction with the complete Geometry transform stack, remain open for the Surface/provider contract review.
+
 
 
 ## D-107 — V1 gradients support linear-light RGB and OKLab interpolation

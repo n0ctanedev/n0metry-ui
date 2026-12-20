@@ -69,43 +69,27 @@ The model separates four independent quantities:
 
 These quantities MUST NOT be collapsed into one ambiguous alpha field. In particular, geometry coverage is not material opacity, and a transparent/no-fill assignment is not represented by a zero-valued color.
 
-## 4. Coordinate spaces and transform ownership
+## 4. Component-relative gradient evaluation and rotation reference
 
 Geometry's canonical coordinates are shape-local N0metry Units (nu), with top-left origin, positive X to the right, and positive Y downward. The full Geometry transform stack remains attached to shape/path groups and uses the approved parent-by-local composition order.
 
-Surface MUST NOT independently apply the Geometry transform stack. The renderer evaluates the paint field in the coordinate frame selected for the gradient and receives Geometry coverage separately. A gradient binding MUST resolve against exactly one coordinate mode. If no coordinate mode is specified, the default is shape-bounds-relative.
+**Gradient placement, sampling, and parameterization are always component-relative.** Every V1 gradient is evaluated over the final normalized bounds of the component it paints. Its start anchor and each sample point use that component-local normalized frame. D-106 selects only the reference basis used to interpret the gradient's direction/rotation; it does not select a different position, origin, extent, or sampling coordinate frame.
 
-### 4.1 Shape-bounds-relative coordinates — V1 default
+Surface MUST NOT independently apply the Geometry transform stack. The renderer evaluates the gradient using component-relative sample coordinates and receives Geometry coverage separately. It MUST account for the component's rotation when resolving a viewport-relative gradient direction.
 
-V1 MUST support normalized shape-bounds-relative gradients. This is the default coordinate mode and applies whenever a gradient binding omits an explicit coordinate-mode selection.
+A gradient binding MUST resolve against exactly one rotation-reference mode. If no mode is specified, the default is component-relative rotation.
 
-The coordinate frame is the final normalized bounds of the complete transformed shape. Let the final shape-local bounds be:
+### 4.1 Component-relative rotation — V1 default
 
-$
-B=(x_0,y_0,w,h)
-$
+The gradient direction is expressed against the component's own local X/Y axes. Rotating the component therefore rotates the gradient direction with it. The gradient's start anchor and sample coordinates remain normalized to the component's final bounds, so moving or scaling the component moves or scales its component-relative paint field with it.
 
-For a shape-local point $p=(x,y)$, normalized coordinates are:
+### 4.2 Viewport-relative rotation — explicit mode
 
-$
-u=(x-x_0)/w, \qquad v=(y-y_0)/h
-$
+A provider or binding MAY explicitly select viewport-relative rotation. In this mode, the gradient direction is expressed against the shared viewport's orientation axes. Rotating the component MUST NOT rotate the gradient direction relative to those viewport axes.
 
-Each coordinate is dimensionless. The bounds used here are the final shape bounds after the complete Geometry transform stack and root normalization, not the bounds of an untransformed child path.
+**Only the direction's rotation reference changes.** The gradient's start anchor, extent, sample points, and normalized interpolation parameter remain component-relative. The renderer MUST resolve the viewport-referenced direction into the component-local sampling basis before evaluating the gradient projection. The gradient remains positioned within and clipped to the component; it MUST NOT become anchored to a viewport position, span the viewport, or behave as a stationary field that shapes move through.
 
-A zero-width or zero-height axis MUST NOT cause division by zero. The proposed deterministic rule is to assign the coordinate $0.5$ on that axis. This matters for stroke-only paths whose bounds can have zero extent in one dimension; the exact degenerate-axis rule remains subject to the numeric Surface conformance review.
-
-The shape-bounds coordinate frame travels with its Geometry shape. Moving, rotating, or scaling the shape therefore moves the paint field with it.
-
-### 4.2 Viewport-relative coordinates — explicit mode
-
-V1 MUST also support viewport-relative gradients. A provider or binding MUST select this mode explicitly; it MUST NOT become the implicit default.
-
-A viewport-relative gradient is evaluated in one shared viewport coordinate frame rather than being normalized independently to each Geometry object's bounds. Its endpoints and sample positions are interpreted in that shared frame. The gradient field remains anchored to the viewport while individual shapes move, rotate, or scale through it; Geometry transforms continue to affect shape coverage but MUST NOT be reapplied to the viewport-anchored paint field.
-
-The renderer/Geometry boundary MUST provide consistent coordinates in the selected viewport frame to the Surface evaluator. Viewport-relative paint MUST be clipped by the Geometry coverage region in the ordinary way; selecting this mode does not change shape topology, clipping, or draw order.
-
-The exact viewport origin, extent, unit/normalization, behavior under viewport resize, and serialization of the coordinate-mode selection remain open implementation-contract details. Renderers MUST NOT silently reinterpret viewport-relative coordinates as per-shape bounds or arbitrary device-pixel coordinates.
+Viewport-relative rotation therefore needs a shared viewport orientation basis and the component's rotation relationship, not a viewport origin, extent, unit scale, or resize mapping. The exact typed field/serialization and renderer handoff for this direction-basis conversion remain open. Selecting viewport-relative rotation MUST NOT change Geometry coverage, clipping, topology, or draw order.
 
 ## 5. Geometry coverage and antialiasing
 
@@ -149,11 +133,9 @@ where $C_r$ and $\alpha_r$ are the resolved color and alpha. Surface does not al
 
 The initial V1 gradient proposal is a linear gradient. Radial, conic, mesh, image, and procedural gradients are not part of the initial baseline unless separately approved.
 
-A gradient is defined by two endpoints $p_0$ and $p_1$ in the coordinate frame selected by D-106. For shape-bounds-relative mode, the coordinates are normalized to the final shape bounds. For viewport-relative mode, the endpoints and sample positions use the shared viewport frame; the precise viewport mapping remains an open contract detail. The projection mathematics is the same in either frame. Let:
+A gradient is evaluated using a component-relative start anchor $p_0$ and a direction vector $d$ resolved into the component-local normalized sampling frame. The sample point $q=(u,v)$ is always expressed in that same component-relative frame. D-106 selects only the basis used to interpret the direction: component axes by default, or viewport orientation axes when viewport-relative rotation is explicitly selected. In the latter case, the renderer resolves the viewport-referenced direction into the component-local frame before computing the projection. Neither $p_0$ nor $q$ is moved into viewport coordinates. Let:
 
-$$
-d=p_1-p_0
-$$
+The resolved direction vector $d$ is non-zero and is expressed in component-local normalized coordinates.
 
 The unbounded gradient parameter at normalized fragment coordinate $q=(u,v)$ is:
 
@@ -161,7 +143,7 @@ $$
 t=((q-p_0)·d)/(d·d)
 $$
 
-The denominator MUST be non-zero. Coincident endpoints make the gradient invalid; the Provider MUST NOT silently invent a direction.
+The denominator MUST be non-zero. A zero-length resolved direction makes the gradient invalid; the Provider MUST NOT silently invent a direction.
 
 The proposed V1 spread mode is pad: values before the first stop use the first stop, and values after the last stop use the last stop. Repeat and reflect spread modes are deferred. The bounded parameter is:
 
@@ -346,7 +328,7 @@ A fill and a stroke are separate Geometry-owned regions. Each may bind a Surface
 
 The recommended V1 rule is to reuse the same paint model for fills and strokes: no-fill, solid, or linear gradient, with one material-opacity scalar and source-over composition. This avoids an independent stroke-color language. A future stroke-specific restriction may be added if real rendering constraints justify it; it must not change Geometry's stroke-width, cap, join, or alignment semantics.
 
-Fill and stroke bindings SHOULD use the same selected coordinate mode when they are intended to share one paint field. Shape-bounds-relative coordinates are the default; viewport-relative coordinates require explicit selection and remain anchored to the shared viewport frame. A path-length gradient basis would be a separate coordinate mode and is not part of this decision.
+Fill and stroke bindings SHOULD use the same selected rotation-reference mode when they are intended to share one paint direction. Component-relative rotation is the default; viewport-relative rotation requires explicit selection and changes only the direction's orientation basis. Both modes keep each binding's start anchor, sampling domain, and interpolation parameter component-relative. A path-length gradient basis would be a separate sampling model and is not part of D-106.
 
 ## 12. Material composition and ordering
 
@@ -407,7 +389,7 @@ For determinism, identical resolved inputs and contract versions SHOULD produce 
 
 D-093 settles the V1 material scope, not every low-level implementation choice. The following must remain open until reviewed:
 
-- The exact viewport coordinate contract: origin, extent, unit/normalization, viewport-resize behavior, and renderer handoff/serialization. D-106 approves both shape-bounds-relative (default) and explicitly selected viewport-relative modes.
+- The exact typed rotation-reference record and renderer handoff for viewport-relative gradient direction, including its conversion against the component's Geometry rotation / full transform stack. D-106 fixes the semantics: only direction orientation is viewport-relative; start-anchor placement, sample coordinates, and gradient parameterization always remain component-relative.
 - Whether V1 gradients are linear-only or also include radial gradients.
 - Exact numerical conversion precision and conformance tolerance for the D-107 interpolation modes.
 - Whether pad is the only V1 spread mode and how duplicate stop positions encode hard transitions.
