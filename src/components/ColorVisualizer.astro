@@ -17,7 +17,7 @@
 
     <div class="lab-workspace">
       <aside class="settings-panel" aria-label="N0ir default provider settings">
-        <section class="settings-section" aria-label="Active Color layer settings">
+        <section class="settings-section" role="region" aria-label="Scrollable N0ir controls" tabindex="0">
           <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
           <div class="rail-control-row layer-control-row"><span class="control-caption">DEFAULT PROVIDER</span><div class="layer-lock" aria-label="Built-in default Color provider: N0ir"><strong>N0ir</strong><small>BUILT-IN</small></div></div>
           <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
@@ -928,7 +928,7 @@
   .semantic-token-list :global(.token-row),.semantic-token-list :global(.token-swatch){transition:none}
 }
 
-/* Mobile workbench and Starlight navbar-aware sticky controls. */
+/* Navbar-aware workbench and compact, independently scrollable mobile controls. */
 .color-lab{
   scroll-margin-top:calc(var(--sl-nav-height, 3.5rem) + .85rem);
 }
@@ -951,12 +951,130 @@
     position:sticky;
     align-self:start;
     top:calc(var(--sl-nav-height, 3.5rem) + .5rem);
+    height:fit-content;
     max-height:calc(100vh - var(--sl-nav-height, 3.5rem) - 1rem);
     max-height:calc(100dvh - var(--sl-nav-height, 3.5rem) - 1rem);
-    overflow-y:auto;
-    overscroll-behavior:contain;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    overflow:hidden;
     z-index:30;
   }
+  .color-lab .settings-panel .settings-section{
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:.32rem;
+    flex:1 1 auto;
+    min-height:0;
+    max-height:100%;
+    padding:.42rem;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    scrollbar-color:#76505B transparent;
+  }
+  .color-lab .settings-panel .settings-section:focus-visible{
+    outline:2px solid #E77EC9;
+    outline-offset:-2px;
+  }
+  .color-lab .rail-section-heading{
+    grid-column:1/-1;
+    margin:0;
+    min-height:1.15rem;
+  }
+  .color-lab .rail-section-heading strong{font-size:.72rem}
+  .color-lab .rail-control-row{
+    grid-column:span 3;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:.14rem;
+    min-width:0;
+    margin:0;
+  }
+  .color-lab .rail-control-row .control-caption{
+    font-size:.48rem;
+    line-height:1.15;
+  }
+  .color-lab .layer-lock{
+    min-height:1.72rem;
+    padding:.24rem .4rem;
+    font-size:.65rem;
+  }
+  .color-lab .layer-lock small{font-size:.46rem}
+  .color-lab .rail-control-row .segmented button{
+    min-height:1.72rem;
+    padding:.24rem .3rem;
+    font-size:.61rem;
+  }
+  .color-lab .rail-seeds{
+    grid-column:1/-1;
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
+    margin:0;
+  }
+  .color-lab .rail-seed{
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:.1rem .35rem;
+    min-height:2rem;
+    padding:.22rem .4rem;
+  }
+  .color-lab .rail-seed>span{
+    flex-direction:row;
+    align-items:center;
+    gap:.42rem;
+    font-size:.49rem;
+  }
+  .color-lab .rail-seed output{font-size:.56rem}
+  .color-lab .rail-seed input[type=color]{
+    width:1.55rem;
+    height:1.55rem;
+  }
+  .color-lab .rail-seed small,
+  .color-lab .rail-slider small{display:none}
+  .color-lab .rail-slider{
+    grid-column:span 2;
+    min-width:0;
+    margin:0;
+    padding:.32rem .38rem;
+  }
+  .color-lab .rail-slider label{
+    gap:.15rem;
+    font-size:.49rem;
+    letter-spacing:.035em;
+    white-space:nowrap;
+  }
+  .color-lab .rail-slider output{font-size:.54rem}
+  .color-lab .rail-slider input{
+    margin:.38rem 0 0;
+    min-height:.9rem;
+  }
+  .color-lab .rail-actions{
+    grid-column:span 2;
+    gap:.3rem;
+    margin:0;
+    align-self:center;
+  }
+  .color-lab .rail-actions .reset-button,
+  .color-lab .rail-actions .export-button{
+    min-height:1.78rem;
+    padding:.28rem .35rem;
+    font-size:.57rem;
+  }
+  .color-lab .rail-live{
+    grid-column:span 4;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.14rem .45rem;
+    margin:0;
+    padding:0;
+    font-size:.45rem;
+  }
+  .color-lab .rail-live>span{white-space:nowrap}
+  .color-lab .live-indicator{width:.34rem;height:.34rem}
   .color-lab .preview-stack{
     grid-column:1;
     grid-row:2;
@@ -969,5 +1087,16 @@
     grid-column:1;
     width:100%;
   }
+}
+@media(max-width:460px){
+  .color-lab .settings-panel .settings-section{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:.3rem;
+  }
+  .color-lab .rail-control-row{grid-column:span 2}
+  .color-lab .rail-slider{grid-column:span 2}
+  .color-lab .rail-slider.neon-slider{grid-column:1/-1}
+  .color-lab .rail-actions{grid-column:span 2}
+  .color-lab .rail-live{grid-column:span 2}
 }
 </style>
