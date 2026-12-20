@@ -55,7 +55,7 @@ export function calculateOklchColorLayer(options = {}) {
     description: oklchColorLayer.description,
     colorSpace: oklchColorLayer.model,
     gamutModel: "Reduce OKLCH chroma with a binary search while preserving requested OKLab lightness and the seed's OKLCH hue.",
-    seed: normalizeHex(options.seed ?? "#00D5FF"),
+    seed: normalizeHex(options.seed ?? "#FF0000"),
     appearance: options.appearance,
     chroma: options.chroma,
     contrast: options.contrast,
