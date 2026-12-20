@@ -121,12 +121,12 @@ The uploaded screenshot used seed `#FF0000`, Dark appearance, and Chroma/Contras
 ### Canonical response
 
 - The seed is converted sRGB → linear sRGB → OKLab → OKLCH. Hue values are always OKLCH hue angles.
-- Role tones are mode-specific. Action primary is L=0.560 in both appearances and has Contrast influence 0.08, so global Contrast primarily affects neutral surfaces/text rather than bleaching accent identity.
+- Role tones are mode-specific. Action primary is L=0.607 in both appearances and has Contrast influence 0.08, so global Contrast primarily affects neutral surfaces/text rather than bleaching accent identity.
 - Chroma uses `q = normalized Chroma × role chroma weight × variant scale`, then `C_normal = C_max × 0.78 × q^1.05`.
 - Neon uses `p = normalized Neon × q` to fill the remaining headroom toward the final tone's maximum sRGB chroma. Its maximum lightness lift is 0.012 OKLCH L weighted by existing chroma.
 - Expressive uses variant scale 1.00; Restrained uses 0.62. Gamut mapping reduces chroma while preserving hue and tone. Final pairings use fixed WCAG 2.2 AA thresholds.
 
-At seed `#FF0000`, Chroma 100, Contrast 100, and Neon 100, the Expressive primary action should land near OKLCH L=0.584 at the red hue, close to the final sRGB chroma boundary (approximately `#E80000`). The surface family remains mostly neutral by design; high seed chroma is concentrated on actions, icons, focus, selection, and status roles.
+At seed `#FF0000`, Chroma 100, Contrast 100, and Neon 100, the Expressive primary action should land near OKLCH L=0.630 at the red hue, close to the final sRGB chroma boundary (approximately `#FF0905`). The surface family remains mostly neutral by design; high seed chroma is concentrated on actions, icons, focus, selection, and status roles.
 
 ### Implementation status
 
