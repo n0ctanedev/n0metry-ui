@@ -13,7 +13,7 @@ The selected Color layer derives color values from its own source inputs and cal
 
 The system MUST support light and dark appearance as first-class modes. Neither mode may be a simple inversion or a reduced version of the other.
 
-> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to switch between four independently calculated single-seed layers, tune Chroma, Contrast, and Neon, inspect paired semantic tokens, and compare the same results in file-manager, notes, and music-player previews.
+> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to run the canonical single-seed OKLCH Color layer, tune Chroma, Contrast, and Neon, inspect per-stage token diagnostics, and compare the same results in file-manager, notes, and music-player previews.
 
 ## 2. Core separation
 
@@ -35,44 +35,140 @@ The Engine validates, resolves dependencies, and publishes the selected layer's 
 
 The currently approved N0ctane documentation palette remains the brand source recorded in the master plan. It MUST NOT be mistaken for the only allowed V1 skin palette or silently replaced by a new brand palette.
 
-## 3. Four experimental single-seed Color layers
+## 3. Canonical OKLCH Color layer
 
-The experiment exposes one source seed and three global controls. Each selectable layer accepts exactly one seed, owns its own calculation implementation, and publishes the same two-variant semantic role contract. The four options are deliberately different in their internal mathematics; they are not four decorative themes.
+**OKLCH is the selected canonical Color calculation space for N0metry V1.** The other three comparison implementations have been retired from the active Visualizer and runtime path. A custom third-party Color Provider may still implement another model, but the default N0metry Color layer is OKLCH.
 
-### 3.1 OKLCH — direct perceptual coordinates
+The canonical layer accepts one source color and publishes two deterministic variants for every semantic role:
+- **Expressive:** variant scale 1.00.
+- **Restrained:** variant scale 0.62.
 
-OKLCH is the control/reference experiment. It treats lightness, chroma, and hue as independent polar coordinates in OKLab. It is easy to inspect and tune because the role tone and seed hue are explicit. Out-of-gamut colors are mapped by reducing chroma while preserving the requested hue and lightness as far as the sRGB boundary permits.
+Both variants keep the same source hue. They differ in how much role-weighted chroma is applied.
 
-### 3.2 HCT — CAM16 hue/chroma with L* tone
+### 3.1 Seed hue is resolved in OKLCH
 
-HCT uses CAM16-derived hue and chroma with a CIE L* tone axis, and the Material Color Utilities HCT solver to find an sRGB color for the request. It is an appearance-oriented alternative to directly moving through OKLCH. The current experiment uses the library's default viewing conditions; it does not claim to model every physical display or ambient environment.
+The input is an sRGB hex color. It is converted through the sRGB transfer function to linear RGB, then to OKLab, then to OKLCH.
 
-### 3.3 HSLuv — hue-aware sRGB saturation
+`h_seed = atan2(b_{OKLab}, a_{OKLab})` (normalized to 0–360°).
 
-HSLuv uses CIELUV lightness and hue, then defines saturation as a proportion of the maximum chroma available for that hue/lightness pair in sRGB. Its useful difference is that a saturation percentage is normalized against the available gamut instead of using ordinary HSL saturation. This makes it a strong candidate for testing the Chroma/Neon control experience.
+The hue angle MUST come from this OKLCH conversion. It MUST NOT be copied from HSL or HSV: hue angles from different color spaces do not share the same origin or numerical meaning.
 
-### 3.4 CIELAB LCh — classic perceptual reference
+For example, sRGB pure red `#FF0000` is approximately **OKLCH hue 29.23°**, not 0°. Reusing the HSL value 0° as an OKLCH angle produces a pink/magenta-side color instead of red. This was the primary seed-mapping defect in the previous Visualizer.
 
-CIELAB L*C*h° provides a classic lightness/chroma/hue model. It is included as a comparison baseline, not because it is assumed to be superior. Known hue and chroma non-uniformities make it useful for exposing where older perceptual-space assumptions differ from OKLab and CAM16-HCT.
+### 3.2 Role tone maps
 
-### 3.5 One seed, two variants
+Every semantic role has an appearance-specific base lightness in OKLCH. Light and Dark are independently authored; they are not inverses.
 
-Every experiment accepts a single saturated hue anchor. That seed is not copied directly into every component. Each layer derives two variants for every semantic role:
+| Semantic role | Light L | Dark L |
+|---|---:|---:|
+| background.canvas | 0.965 | 0.145 |
+| surface.base | 0.945 | 0.190 |
+| surface.raised | 0.985 | 0.245 |
+| surface.sunken | 0.910 | 0.115 |
+| surface.overlay | 0.970 | 0.220 |
+| text.primary | 0.205 | 0.925 |
+| text.secondary | 0.355 | 0.790 |
+| text.muted | 0.475 | 0.685 |
+| icon.primary | 0.500 | 0.585 |
+| icon.secondary | 0.455 | 0.535 |
+| icon.muted | 0.410 | 0.485 |
+| border.subtle | 0.845 | 0.335 |
+| border.strong | 0.705 | 0.450 |
+| selection.background | 0.855 | 0.350 |
+| selection.foreground | 0.205 | 0.915 |
+| action.primary | 0.560 | 0.560 |
+| focus.ring | 0.565 | 0.585 |
+| status.success | 0.535 | 0.625 |
+| status.warning | 0.585 | 0.665 |
+| status.danger | 0.555 | 0.585 |
+| status.info | 0.535 | 0.625 |
 
-- **Expressive:** the stronger application of the role's seed-derived chroma.
-- **Restrained:** the same seed hue at a lower role-weighted chroma.
+These values are the role's starting L coordinate before Contrast. The vivid accent roles intentionally sit around the middle of the tone range instead of being placed near white. That keeps a high-chroma red inside a strong red portion of the sRGB gamut.
 
-The two variants are not two seeds. They are two deterministic strengths derived from the same single input. The variant meanings and semantic role identifiers are identical across all four layers.
+### 3.3 Contrast — tonal hierarchy, not saturation
 
-### 3.6 Chroma, Contrast, and Neon
+Normalize the Contrast slider:
 
-The controls have separate responsibilities:
+`s = Contrast / 100`.
 
-- **Contrast** adjusts the role's base tone before seed color is applied. Each appearance has its own role-tone map. Increasing Contrast expands roles away from the perceptual midpoint: light roles move lighter and dark roles move darker. The control never changes the accessibility target.
-- **Chroma** introduces the seed hue by moving from the neutral role shade toward the algorithm's normal in-gamut chroma target. Its strength is role-weighted so backgrounds and text remain quieter than actions, icons, focus, or status accents.
-- **Neon** pushes chroma beyond Chroma's normal target toward the maximum usable chroma for that model, then applies a modest positive tone lift weighted by the amount of chroma already present. Near-neutral tokens receive little or no lift. Neon does not add blur, halo, bloom, or glow.
+Each role also has a Contrast influence `k`. Neutral surfaces and text use `k = 1`; chromatic identity roles use a smaller value so a global surface/readability preference cannot bleach the accent.
 
-The conceptual pipeline remains `appearance-specific role tone → Contrast → Chroma → Neon → accessibility guard`. The actual coordinate system and gamut solver vary by layer. Neon's tone lift is an experimental vibrance aid, not a complete implementation of the Helmholtz–Kohlrausch brightness model.
+`e = 0.42 × s × k`.
+
+Then:
+
+- If `L_base ≥ 0.5`: `L_contrast = 1 − (1 − L_base) × (1 − e)`.
+- If `L_base < 0.5`: `L_contrast = L_base × (1 − e)`.
+
+The action, focus, icon, selection, and status roles have the following Contrast influences: action 0.08; focus 0.10; icons 0.10–0.12; selection background 0.18; borders 0.10–0.22; status colors 0.10. Other roles default to 1.00.
+
+This is deliberate: Contrast changes the neutral/role hierarchy strongly, while an accent's tone moves only slightly. A dark-mode red action is still a red action; it must not be pushed toward pastel pink just because the user increases the overall Contrast setting.
+
+### 3.4 Chroma — normal seed saturation target
+
+Each role has a chroma weight `w`; each variant has a scale `v` (Expressive 1.00, Restrained 0.62). Normalize the Chroma slider `c = Chroma / 100`.
+
+`q = c × w × v`.
+
+At the role's post-Contrast lightness, find the maximum chroma that remains inside sRGB for the seed hue:
+
+`C_max = max in-gamut OKLCH chroma(L_contrast, h_seed)`.
+
+Chroma's normal target uses 78% of that role-adjusted allowance:
+
+`C_normal = C_max × 0.78 × q^1.05`.
+
+The 78% headroom is intentional. It gives Neon a separate range to control instead of making Neon duplicate the Chroma slider.
+
+Role chroma weights are:
+- Background 0.055; surfaces 0.075–0.110.
+- Text 0.035–0.075.
+- Icons: primary 0.82, secondary 0.68, muted 0.54.
+- Borders: subtle 0.20, strong 0.42.
+- Selection background 0.60.
+- Primary action 1.00; focus ring 0.92.
+- Status: success/warning/info 0.82; danger 0.86.
+
+This is why the background is not supposed to become a flat red canvas. Surfaces stay near-neutral with a small seed tint; icons, focus, actions, and important states carry the stronger color.
+
+### 3.5 Neon — fill remaining gamut headroom, then lift slightly
+
+Normalize Neon: `n = Neon / 100`.
+
+First calculate the chroma already present:
+
+`r = C_normal / C_max`.
+
+Neon's maximum lightness lift is **0.012 OKLCH L**, weighted by existing color:
+
+`ΔL_neon = 0.012 × n × r`.
+
+`L_final = clamp(L_contrast + ΔL_neon, 0, 1)`.
+
+Recalculate the maximum sRGB chroma at that slightly lighter final tone:
+
+`C_max_final = max in-gamut OKLCH chroma(L_final, h_seed)`.
+
+Neon then advances toward that final gamut boundary:
+
+`p = n × q`.
+
+`C_final = C_normal + (C_max_final − C_normal) × p`.
+
+At Chroma 100 + Neon 100, the Expressive primary action has `q = 1`, so `p = 1`: it reaches the maximum in-gamut chroma at the slightly lifted final lightness. A neutral role has `q = 0`, so Neon cannot invent color or brighten it. Lower-weight roles and the Restrained variant move a smaller distance.
+
+Neon changes chroma first and adds only a small positive lightness lift. It is not a contrast curve, gamma/exposure boost, glow, blur, bloom, or halo.
+
+### 3.6 Gamut mapping and publication
+
+The requested `(L, C, h)` is converted back through OKLab to linear sRGB. If any channel lies outside the sRGB gamut, the layer binary-searches downward on chroma while retaining the requested lightness and hue. It then encodes sRGB and publishes the resulting hex value and diagnostics.
+
+Each result records:
+- Source hue and the final OKLCH `L / C / h`.
+- Tone after Contrast and final tone after Neon.
+- Normal Chroma target, final Neon chroma, and the available maximum.
+- Neon progress and the applied lightness lift.
+- Whether gamut mapping or an accessibility correction was required.
 
 ## 4. Semantic color vocabulary
 
@@ -95,41 +191,32 @@ The distinction between roles is semantic, not merely a difference in hex values
 
 A semantic role MUST have a documented intended foreground/background pairing where contrast is relevant.
 
-## 5. Experimental calculation architecture
+## 5. Canonical calculation pipeline
 
-Every layer follows the same high-level responsibilities but owns the actual transformation and gamut mathematics.
+The Default Color layer executes these stages in order:
 
-1. Validate the single saturated seed and normalize the three controls.
-2. Resolve the mode-specific neutral/base tone for each semantic role.
-3. Apply Contrast by expanding each role tone away from the midpoint of its algorithm's tone coordinate.
-4. Apply Chroma at the resolved tone, introducing the seed hue up to the layer's normal saturation target.
-5. Apply Neon by moving the chromatic result toward the model's available sRGB boundary and adding a chroma-weighted positive tone lift.
-6. Build both semantic variants for every role.
-7. Evaluate declared foreground/background pairings and make the smallest available tone correction when a required contrast target fails.
-8. Publish the same typed semantic role shape, model metadata, gamut information, and contrast results.
+1. Normalize the single sRGB seed and convert it to OKLCH. Use the resolved OKLCH hue for every seed-derived role.
+2. Resolve the Light or Dark base tone for each semantic role.
+3. Apply the Contrast formula using the role's Contrast influence.
+4. Apply Chroma using the role's chroma weight and variant scale to compute the normal 78% target.
+5. Apply Neon: recalculate the final tone with a maximum 0.012 lightness lift, then advance toward the final tone's maximum usable sRGB chroma.
+6. Convert to sRGB and reduce chroma only if required by the gamut boundary.
+7. Resolve declared foreground/background pairings. Apply the minimum tone correction needed if a required contrast threshold is missed.
+8. Publish the canonical semantic roles and two variants with their calculation diagnostics.
 
-| Layer | Generation space | Gamut strategy | What the experiment reveals |
-|---|---|---|---|
-| OKLCH | OKLab / OKLCH | Chroma reduction at constant hue and lightness | Straightforward independent lightness/chroma control |
-| HCT | CAM16 hue/chroma + CIE L* tone | Material HCT solver | Appearance-oriented hue/chroma/tone behaviour |
-| HSLuv | CIELUV LCh with HSLuv saturation | Analytic sRGB boundary for each hue/lightness | Whether normalized saturation produces more intuitive Chroma/Neon response |
-| CIELAB | CIE 1976 L*a*b* / L*C*h° | Per-hue/lightness chroma boundary search | A classic perceptual reference and comparison for hue non-uniformity |
+### 5.1 Why the previous red looked washed out
 
-### 5.1 Shared contract, independent engines
+The screenshot used a pure red seed `#FF0000` with Dark appearance and Chroma, Contrast, and Neon all at 100%. The previous implementation had three interacting problems:
 
-The shared code owns semantic role definitions, appearance-specific base tone maps, control normalization, contrast measurement, the final accessibility guard, diagnostics, and output serialization. It MUST NOT own a universal color-generation function used by all four experiments.
+1. **Wrong hue coordinate:** it read pure red as HSL hue 0° and reused 0° as an OKLCH angle. In OKLCH, red is about 29.23°. This rotated the seed toward a pink/magenta-side color.
+2. **Accent tone was too light:** the previous Dark `action.primary` base was L=0.715. At Contrast 100%, it became L=0.8347. Neon then lifted it to approximately L=0.8523. A color that light has much less available red chroma in sRGB, so it necessarily looks pastel.
+3. **Neon stopped before the gamut boundary:** the old formula multiplied the remaining chroma headroom by the already-reduced chromatic weight a second time. Even at Neon 100%, the expressive action reached only about 90% of the available chroma.
 
-Each layer MUST own:
-- Its seed interpretation and perceptual hue resolution.
-- Its tone coordinate and Contrast response.
-- Its Chroma response curve.
-- Its Neon response and luminosity/tone adjustment.
-- Its maximum-chroma/gamut calculation.
-- Its algorithm metadata and diagnostic interpretation.
+The new version fixes all three: seed hue is resolved in OKLCH; the primary action starts at L=0.560 and has only 0.08 Contrast influence; and Neon reaches the final sRGB chroma boundary when the expressive role's Chroma strength and Neon are both 100%.
 
-The Visualizer exposes one operating-layer dropdown. Switching the selected option must execute that layer's own calculation entry point; it must not merely relabel a shared palette.
+With a `#FF0000` seed and the screenshot's maximum settings, the primary action is now calculated near OKLCH L=0.584, at the red hue and the final sRGB chroma boundary (approximately `#E80000`). The small increase in L is the intended Neon lift: still unmistakably red, just slightly brighter.
 
-sRGB is the common output baseline for the experiment. Gamut mapping MUST be explicit and deterministic. Blind per-channel clipping is not an acceptable substitute because it can alter hue and relative color relationships.
+The mostly dark/neutral surfaces are not a bug. Their role weights are intentionally small so a red skin remains readable and does not paint every panel bright red. The red identity should be obvious in actions, icons, focus, selection, and status—not through red body text or red backgrounds everywhere.
 
 ## 6. Light and dark modes
 
