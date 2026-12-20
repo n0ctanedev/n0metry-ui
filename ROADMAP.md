@@ -196,3 +196,13 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Rebuild the role list styling with explicit global selectors, aligned role/Tint 1/Tint 2 columns, category separators, readable type scale, full-size swatches, selected/hover states, and narrow-screen layouts.
 - [x] Update the Visualizer guide to describe grouped semantic roles and the three-column card structure.
 - [x] GitHub Actions run #196 passed 17/17 tests and built 37 pages. Artifact #17371604344 confirms compiled global selectors target dynamic rows and all responsive grid rules are present; the Visualizer JavaScript passes `node --check`. Deploy was skipped.
+
+
+## Semantic Tokens compact no-scroll refinement
+
+- [x] Recompose the 21-role catalogue into a compact three-column grid of nine category cards, each with local T1/T2 labels.
+- [x] Remove fixed-height / overflow scrolling from the Semantic Tokens list so all categories render together.
+- [x] Reset inherited code-chip styles on token IDs and hex labels; only the actual color swatches retain filled backgrounds.
+- [x] Preserve N0ir values, token selection, and search behavior.
+- [x] Update the Visualizer guide.
+- [ ] Verify build, generated CSS, runtime token count, and final app artifact on the follow-up PR before completion.
