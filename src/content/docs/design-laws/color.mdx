@@ -3,7 +3,7 @@ title: Color System
 description: The V1 color inputs, semantic roles, derivation, contrast, and light/dark laws of N0metry.
 ---
 
-**Status: Owner-approved V1 Color direction (D-040–D-046 and D-095–D-099, 2026-12-19).** N0ir and Prism are independent Color layers with different seed contracts and a shared semantic output shape. Contrast, Chroma, and Neon are separate ordered calculation stages. Source seeds are fully saturated and UI colors are derived mathematically. Exact perceptual conversions, numeric response curves, tone maps, role catalogue, and algorithm versions remain open.
+**Status: Experimental implementation; formulas are not canonical.** The Visualizer now compares four independent single-seed algorithms—OKLCH, CAM16-HCT, HSLuv, and CIELAB—behind one common semantic output contract. Each uses the same Chroma, Contrast, and Neon controls, but has its own color model, gamut strategy, and calculation path. The owner has not selected a winning algorithm.
 
 ## 1. Purpose
 
@@ -13,7 +13,7 @@ The selected Color layer derives color values from its own source inputs and cal
 
 The system MUST support light and dark appearance as first-class modes. Neither mode may be a simple inversion or a reduced version of the other.
 
-> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to run the independent N0ir and Prism Color layers, adjust their seed inputs, Chroma, Contrast, and Neon; inspect paired semantic tokens; and compare file-manager, notes, and music-player previews. Its implemented formulas are a working draft; the final canonical curves remain open.
+> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to switch between four independently calculated single-seed layers, tune Chroma, Contrast, and Neon, inspect paired semantic tokens, and compare the same results in file-manager, notes, and music-player previews.
 
 ## 2. Core separation
 
@@ -35,73 +35,44 @@ The Engine validates, resolves dependencies, and publishes the selected layer's 
 
 The currently approved N0ctane documentation palette remains the brand source recorded in the master plan. It MUST NOT be mistaken for the only allowed V1 skin palette or silently replaced by a new brand palette.
 
-## 3. V1 input surface and independent Color layers
+## 3. Four experimental single-seed Color layers
 
-The owner-established target is approximately 10–15 user-facing color inputs and calculation controls at most. N0ir and Prism are two independent Color layers, not modes inside one layer. A skin selects one active Color layer. Each layer owns its calculation and source-input contract while publishing the same semantic role output shape.
+The experiment exposes one source seed and three global controls. Each selectable layer accepts exactly one seed, owns its own calculation implementation, and publishes the same two-variant semantic role contract. The four options are deliberately different in their internal mathematics; they are not four decorative themes.
 
-### 3.1 N0ir Color layer — single-seed chroma-black
+### 3.1 OKLCH — direct perceptual coordinates
 
-N0ir is an independent Color layer with its own identity and calculation entry point. It accepts one fully saturated accent seed.
+OKLCH is the control/reference experiment. It treats lightness, chroma, and hue as independent polar coordinates in OKLab. It is easy to inspect and tune because the role tone and seed hue are explicit. Out-of-gamut colors are mapped by reducing chroma while preserving the requested hue and lightness as far as the sRGB boundary permits.
 
-- The accent remains the palette's unmistakable full-strength color wherever a semantic role calls for the primary accent.
-- For the dark appearance, the neutral and surface family is built from black and near-black **chroma-black** values: near-black tones carrying a controlled chromatic tint derived from the accent seed.
-- Text, icons, borders, status roles, interaction states, and the light-appearance counterpart are derived mathematically from the same source and canonical semantic roles.
-- Chroma strength controls how much of the accent chroma is mixed into the black/near-black family. It does not desaturate or replace the accent seed.
+### 3.2 HCT — CAM16 hue/chroma with L* tone
 
-N0ir's single seed produces both published variants at two tint strengths. The layer does not accept or depend on a second seed. Light and dark are appearance inputs within the selected layer, not alternate Color layers.
+HCT uses CAM16-derived hue and chroma with a CIE L* tone axis, and the Material Color Utilities HCT solver to find an sRGB color for the request. It is an appearance-oriented alternative to directly moving through OKLCH. The current experiment uses the library's default viewing conditions; it does not claim to model every physical display or ambient environment.
 
-### 3.2 Prism Color layer — dual-seed chromatic gradients
+### 3.3 HSLuv — hue-aware sRGB saturation
 
-Prism is a separate Color layer with its own identity and calculation entry point. It accepts two fully saturated source seeds, Seed A and Seed B. It retains the same broad chroma-black neutral/surface design direction while using both source hues for component variations and gradients.
+HSLuv uses CIELUV lightness and hue, then defines saturation as a proportion of the maximum chroma available for that hue/lightness pair in sRGB. Its useful difference is that a saturation percentage is normalized against the available gamut instead of using ordinary HSL saturation. This makes it a strong candidate for testing the Chroma/Neon control experience.
 
-- Semantic accents and component color variations are derived mathematically from both source hues and their perceptual interpolation.
-- Eligible component and surface treatments receive a restrained, calculated top-left-to-bottom-right gradient.
-- The shared gradient relationship runs from a chromatic tint derived from Seed A, through a chroma-black intermediate, toward a chromatic tint derived from Seed B.
-- Components may receive subtly different derived colors, but those variations MUST be deterministic and tied to canonical semantic roles or stable component roles. They MUST NOT be random or hand-picked separately by each application.
-- Gradients MUST remain mild and subordinate to content, text legibility, and component hierarchy.
+### 3.4 CIELAB LCh — classic perceptual reference
 
-N0ir and Prism publish the same semantic role catalogue and the same two-variant output shape. They are selected as independent Color layers; switching layers changes the selected provider and its inputs, not the meaning of a role.
+CIELAB L*C*h° provides a classic lightness/chroma/hue model. It is included as a comparison baseline, not because it is assumed to be superior. Known hue and chroma non-uniformities make it useful for exposing where older perceptual-space assumptions differ from OKLab and CAM16-HCT.
 
-### 3.3 Fully saturated source seeds
+### 3.5 One seed, two variants
 
-Every user-supplied color seed MUST be a 100%-saturation source color. Seeds are chromatic anchors, not final component colors or surface fills.
+Every experiment accepts a single saturated hue anchor. That seed is not copied directly into every component. Each layer derives two variants for every semantic role:
 
-The Color Provider derives the remaining lightness, chroma, muted/near-black values, component variations, gradients, foregrounds, and interaction states mathematically. Users do not need to provide separate manually desaturated copies or independent raw colors for each component.
+- **Expressive:** the stronger application of the role's seed-derived chroma.
+- **Restrained:** the same seed hue at a lower role-weighted chroma.
 
-The seed-input saturation rule is a user-facing constraint. Internally, the provider SHOULD convert each source hue into its canonical perceptual color representation and calculate the maximum usable in-gamut chroma for the supported input/output gamut. The exact seed-picker representation, conversion, and gamut-mapping algorithm remain technical details to specify.
+The two variants are not two seeds. They are two deterministic strengths derived from the same single input. The variant meanings and semantic role identifiers are identical across all four layers.
 
-### 3.4 Chroma and Contrast are separate stages
+### 3.6 Chroma, Contrast, and Neon
 
-The controls solve different problems and MUST NOT be conflated:
+The controls have separate responsibilities:
 
-- **Contrast** establishes each semantic role's neutral/base shade first. It adjusts the role's lightness along its appearance-specific tonal ramp, increasing separation between dark and light roles while preserving required readability.
-- **Chroma** interpolates from that exact neutral role-base shade toward a fully saturated, seed-hued color at the same role-base lightness. It adds hue/chroma without choosing a different shade. N0ir's second variant uses a softer tint strength than its first; Prism maps one source seed to each variant. The exact normal saturation target and any role coefficients remain numeric layer details.
-- **Neon** is a later vibrance stage and is defined separately below.
+- **Contrast** adjusts the role's base tone before seed color is applied. Each appearance has its own role-tone map. Increasing Contrast expands roles away from the perceptual midpoint: light roles move lighter and dark roles move darker. The control never changes the accessibility target.
+- **Chroma** introduces the seed hue by moving from the neutral role shade toward the algorithm's normal in-gamut chroma target. Its strength is role-weighted so backgrounds and text remain quieter than actions, icons, focus, or status accents.
+- **Neon** pushes chroma beyond Chroma's normal target toward the maximum usable chroma for that model, then applies a modest positive tone lift weighted by the amount of chroma already present. Near-neutral tokens receive little or no lift. Neon does not add blur, halo, bloom, or glow.
 
-The generation order MUST be `role base shade → Contrast → Chroma`. A final accessibility correction MAY adjust lightness only when the completed color would otherwise fail a required pairing; that guard is not a second Contrast-generation stage.
-
-A contrast preference MUST NOT permit output below applicable accessibility requirements. Chroma MUST NOT be used as a substitute for contrast correction.
-
-### 3.5 Two variants per semantic role
-
-Each active N0metry Color layer MUST publish **two variants for every semantic color role** so compatible components and surfaces can alternate between them deterministically.
-
-- **N0ir:** both variants derive from the single seed hue. Variant 01 uses the stronger seed tint; Variant 02 uses a softer amount of that same tint. Neither final variant is an untouched base neutral.
-- **Prism:** Variant 01 is a tinted-neutral value derived from Seed A; Variant 02 is a tinted-neutral value derived from Seed B. The two variants retain their respective source hues instead of collapsing to one averaged hue.
-- **Chroma strength** controls the amount of seed chroma applied to the two variants. It does not change the semantic meaning of the role.
-- **Contrast** establishes the tonal spread of the neutral ramp, moving role tones toward the black/white ends for the selected appearance before Chroma is applied. The visualizer also measures and corrects text/non-text pairings against the selected contrast target.
-
-The exact per-role coefficients, light/dark tone curves, seed normalization, contrast correction, and gamut behavior remain subject to Color-law review. The two layers may use different private calculations, but their published role meanings and variant structure remain compatible.
-
-### 3.6 Neon vibrance (owner-agreed direction; numeric curve remains provisional)
-
-**Neon** is a separate vibrance control applied after Chroma. It MUST NOT replace or duplicate Chroma or Contrast:
-
-- **Chroma** reaches its normal seed-derived saturation target at the role-base shade.
-- **Neon** can push beyond that normal target toward the maximum usable chroma available in the output gamut. This extra saturation headroom is intentional, so Neon remains useful even when Chroma is at 100%.
-- Neon also adds a positive OKLCH lightness lift weighted by the chroma already present: strongly colored outputs receive the strongest lift; grey and near-neutral outputs receive little or none.
-
-Neon MUST preserve hue as far as gamut mapping permits. It MUST NOT implement a halo, blur, bloom, or glow; those are Effects-layer responsibilities. The preview uses a provisional saturation headroom and lightness-lift curve, not a frozen canonical numeric formula.
+The conceptual pipeline remains `appearance-specific role tone → Contrast → Chroma → Neon → accessibility guard`. The actual coordinate system and gamut solver vary by layer. Neon's tone lift is an experimental vibrance aid, not a complete implementation of the Helmholtz–Kohlrausch brightness model.
 
 ## 4. Semantic color vocabulary
 
@@ -124,51 +95,56 @@ The distinction between roles is semantic, not merely a difference in hex values
 
 A semantic role MUST have a documented intended foreground/background pairing where contrast is relevant.
 
-## 5. Candidate color calculation model
+## 5. Experimental calculation architecture
 
-A deterministic V1 pipeline MUST follow this conceptual sequence:
+Every layer follows the same high-level responsibilities but owns the actual transformation and gamut mathematics.
 
-1. Validate the selected independent Color layer, that layer's required saturated seed count, and its calculation controls.
-2. Convert source seed hues into the internal color representation while preserving hue and determining the usable output-gamut chroma.
-3. Derive the neutral/base shade for each semantic role from the selected appearance and its Contrast input.
-4. Apply Chroma at the role-base lightness, interpolating from the neutral shade toward the layer's normal seed-derived saturation target.
-5. Apply Neon to eligible chromatic outputs: expand chroma beyond the normal Chroma target and add a chroma-weighted positive lightness lift.
-6. Derive Prism's coordinated component variations and mild top-left-to-bottom-right gradients where applicable.
-7. Map derived values to the canonical semantic role catalogue and derive interaction states from those roles.
-8. Evaluate required foreground/background contrast and meaningful non-text contrast; apply a final accessibility correction only where required.
-9. Map final values to the target renderer's supported color gamut.
-10. Publish a versioned, typed semantic palette for all compatible applications.
+1. Validate the single saturated seed and normalize the three controls.
+2. Resolve the mode-specific neutral/base tone for each semantic role.
+3. Apply Contrast by expanding each role tone away from the midpoint of its algorithm's tone coordinate.
+4. Apply Chroma at the resolved tone, introducing the seed hue up to the layer's normal saturation target.
+5. Apply Neon by moving the chromatic result toward the model's available sRGB boundary and adding a chroma-weighted positive tone lift.
+6. Build both semantic variants for every role.
+7. Evaluate declared foreground/background pairings and make the smallest available tone correction when a required contrast target fails.
+8. Publish the same typed semantic role shape, model metadata, gamut information, and contrast results.
 
-Equivalent inputs and algorithm versions SHOULD produce equivalent semantic palette output. The Color Provider MUST NOT use undeclared time, randomness, wallpaper state, or renderer-local settings as hidden derivation inputs.
+| Layer | Generation space | Gamut strategy | What the experiment reveals |
+|---|---|---|---|
+| OKLCH | OKLab / OKLCH | Chroma reduction at constant hue and lightness | Straightforward independent lightness/chroma control |
+| HCT | CAM16 hue/chroma + CIE L* tone | Material HCT solver | Appearance-oriented hue/chroma/tone behaviour |
+| HSLuv | CIELUV LCh with HSLuv saturation | Analytic sRGB boundary for each hue/lightness | Whether normalized saturation produces more intuitive Chroma/Neon response |
+| CIELAB | CIE 1976 L*a*b* / L*C*h° | Per-hue/lightness chroma boundary search | A classic perceptual reference and comparison for hue non-uniformity |
 
-### 5.1 Internal color space
+### 5.1 Shared contract, independent engines
 
-The V1 design SHOULD evaluate a perceptually oriented internal model such as OKLCH/OKLab for tonal and chroma operations. A model that exposes lightness, chroma, and hue separately is easier to reason about than independent RGB-channel arithmetic for palette generation.
+The shared code owns semantic role definitions, appearance-specific base tone maps, control normalization, contrast measurement, the final accessibility guard, diagnostics, and output serialization. It MUST NOT own a universal color-generation function used by all four experiments.
 
-The owner approved a perceptually oriented color-processing direction. The exact internal space, conversion matrices, interpolation rules, rounding tolerance, and algorithm version remain open. The W3C CSS Color Module Level 4 documents OKLab/OKLCH and color conversion/gamut-mapping considerations; it is a useful standards reference, not a requirement to adopt CSS as N0metry's implementation.
+Each layer MUST own:
+- Its seed interpretation and perceptual hue resolution.
+- Its tone coordinate and Contrast response.
+- Its Chroma response curve.
+- Its Neon response and luminosity/tone adjustment.
+- Its maximum-chroma/gamut calculation.
+- Its algorithm metadata and diagnostic interpretation.
 
-V1 interoperability MUST define a minimum common color representation and output gamut. sRGB is the owner-approved minimum compatibility baseline for V1. Wider-gamut input/output may be supported when a renderer advertises it, but MUST have a documented fallback.
+The Visualizer exposes one operating-layer dropdown. Switching the selected option must execute that layer's own calculation entry point; it must not merely relabel a shared palette.
 
-Out-of-gamut colors MUST be mapped deliberately. Blind per-channel clipping can shift hue or change visual relationships. A hue-preserving chroma-reduction strategy is the preferred direction, but the exact algorithm must be benchmarked and specified before it becomes a compatibility contract.
+sRGB is the common output baseline for the experiment. Gamut mapping MUST be explicit and deterministic. Blind per-channel clipping is not an acceptable substitute because it can alter hue and relative color relationships.
 
 ## 6. Light and dark modes
 
-Both modes MUST be generated from the same semantic role catalogue.
+Light and dark are independently designed appearance maps over the same semantic role catalogue. They are not RGB inverses, and the experiment does not derive Light mode by simply inverting Dark mode.
 
-Light and dark modes SHOULD have independently tuned lightness distributions and surface relationships. A dark palette is not simply a mathematical inversion of a light palette.
+The base maps intentionally reserve:
+- Very high tone values for light canvases and surfaces, with measured but restrained separation between canvas, base, raised, sunken, and overlay surfaces.
+- Very low tone values for dark canvases and surfaces, with enough separation to show hierarchy without crushing multiple surfaces into one black value.
+- Separate readable tone ranges for primary, secondary, and muted text.
+- Explicit icon and border roles instead of borrowing text colors or fixed black/white values.
+- Role-specific chroma weights: broad surfaces and text remain subdued while actions, icons, and focus indicators may carry stronger seed color.
 
-The mode selection changes the resolved palette generation, not the meaning of semantic roles. Component code MUST continue to request the same semantic role in either mode.
+Contrast expands each appearance's role tones away from the middle of its tone coordinate. The shared accessibility layer checks the final rendered color pairings. It does not raise the WCAG target as the Contrast slider moves.
 
-The following must remain coherent in both modes:
-
-- Text/surface pairings.
-- Action foreground/background pairings.
-- Selected and focused states.
-- Borders and separators.
-- Status indicators.
-- Overlay and dialog surfaces.
-
-A future forced/high-contrast mode may use a dedicated derived palette, but the exact desktop mode contract remains open.
+The Visualizer must test both modes in all three application previews. A palette is not considered successful merely because its token swatches look attractive in isolation.
 
 ## 7. State and compositing rules
 
@@ -182,7 +158,7 @@ Surface and Effects providers may consume semantic colors and alpha values, but 
 
 ## 8. Accessibility and contrast
 
-Applicable WCAG 2.2 AA requirements are a minimum baseline, supplemented by desktop-specific accessibility requirements.
+WCAG 2.2 AA contrast thresholds are fixed validation rules, not values controlled by the Contrast slider. This experiment targets 4.5:1 for normal text and 3:1 for meaningful non-text UI graphics and component boundaries; large text may use the WCAG 3:1 exception where its size is actually known.
 
 For applicable text contrast:
 - Normal text requires at least 4.5:1.
@@ -227,7 +203,7 @@ A conforming Color Provider and consumer:
 
 - MUST publish the canonical semantic role set using typed color values.
 - MUST support both light and dark appearance modes.
-- MUST be implemented as one independently selectable Color layer. N0ir and Prism are separate layers with their own identities and input contracts.
+- MUST be selectable as an independent Color layer. The four Visualizer experiments each accept exactly one seed and own their generation mathematics.
 - MUST require fully saturated source seeds and derive all remaining palette values mathematically.
 - MUST keep chroma strength separate from contrast.
 - MUST derive interaction states from shared semantic roles.
@@ -245,8 +221,9 @@ A conforming Color Provider and consumer:
 - Exact chroma-strength and contrast control ranges/defaults, plus mode-specific surface treatment controls.
 - Exact semantic role inventory, identifiers, and required pairings.
 - Canonical internal color space and version.
-- Exact N0ir chroma-black formulas and Prism seed-interpolation/gradient-stop curves.
-- Exact top-left-to-bottom-right gradient strength, component-role variation mapping, and light/dark counterparts.
+- The winning algorithm, or whether a fifth/hybrid algorithm should be developed after comparison.
+- Per-layer Chroma/Neon response coefficients and role weights.
+- Whether any accepted Color layer should add a separate gradient-generation contract (gradients remain a Surface responsibility).
 - Contrast correction algorithm and behavior when a seed cannot satisfy a pairing.
 - Gamut-mapping algorithm and wider-gamut capability policy.
 - Alpha/compositing model and the relationship with the Surface Provider.
@@ -257,6 +234,8 @@ A conforming Color Provider and consumer:
 ## References
 
 - [W3C CSS Color Module Level 4](https://www.w3.org/TR/css-color-4/) — color spaces, OKLab/OKLCH, conversion and gamut-mapping background.
+- [CIECAM16, CIE 248:2022](https://www.cie.co.at/publications/cie-2016-colour-appearance-model-colour-management-systems-ciecam16) — viewing-condition-aware color appearance modelling.
+- [HSLuv mathematical definition](https://www.hsluv.org/math/) — CIELUV and hue/lightness-specific sRGB chroma boundary.
 - [W3C Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) — applicable contrast and use-of-color requirements.
 - [WCAG 2.2: Contrast (Minimum), SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
 - [WCAG 2.2: Non-text Contrast, SC 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast).

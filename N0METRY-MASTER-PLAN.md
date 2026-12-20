@@ -1963,3 +1963,96 @@ The owner-agreed pipeline is:
 Neon is vibrance plus luminosity, not glow/bloom. Those remain Effects responsibilities. The current preview reserves saturation headroom for Neon and uses a provisional OKLCH lightness-lift curve; exact percentages/curves are not canonical until the Color law is finalized. Light-mode icons now have independent appearance-aware tones instead of inheriting text-secondary tones.
 
 The implementation branch has separate modules at `src/lib/n0ir-color-layer.js`, `src/lib/prism-color-layer.js`, and shared math/composition utilities at `src/lib/color-layer-calculation.js`. The draft is tracked in [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12); CI run #127 passed (12/12 tests, Astro build, artifact upload); deployment was skipped for the pull request.
+
+
+---
+
+# Latest owner-directed Color System reset — 2026-12-19
+
+This addendum supersedes the older current-state Color instructions above where they describe the active N0ir/Prism Visualizer lineup. The earlier N0ir/Prism work remains useful project history, but the owner has requested a fresh four-model experiment because the Light-mode output was unacceptable.
+
+## Current branch and workflow
+
+- Main base SHA: `c98fa1e2d5fbafce1622b4b77938ef8451068caa`.
+- Working branch: `feat/experimental-color-layers`.
+- The branch starts from current main, where PR #12 had already been merged.
+- Do not merge the experiment without explicit owner approval.
+- All implementation must remain on the dedicated branch and be delivered in a PR.
+
+## Four single-seed algorithms
+
+The Visualizer exposes an Operating Layer dropdown and exactly one seed control. Each algorithm independently generates the complete palette and accepts the shared settings: appearance, Chroma, Contrast, and Neon.
+
+1. **OKLCH** — OKLab/OKLCH polar generation with hue-preserving chroma-reduction gamut mapping.
+2. **HCT** — CAM16 hue/chroma plus CIE L* tone via the Material Color Utilities HCT solver.
+3. **HSLuv** — CIELUV lightness/hue with saturation normalized against the sRGB gamut boundary at each hue/lightness pair.
+4. **CIELAB** — classic CIE 1976 L*a*b* / L*C*h° with an explicit per-tone/hue sRGB chroma-boundary search.
+
+These are independent algorithms, not four color skins or labels over one shared generator. Shared utilities may cover conversions, relative-luminance measurements, role metadata, accessibility checks, and the output schema. They must not supply a hidden universal palette generator.
+
+All layers accept exactly one seed. Each publishes two variants per semantic role: Expressive and Restrained. Both variants are derived from the same seed; there is no second-seed/Prism path in the active Visualizer.
+
+## Shared user-facing control meanings
+
+- **Contrast:** Each Light/Dark mode has its own role-tone map. Contrast expands role tones away from the midpoint of the active model's tone coordinate: light roles become lighter and dark roles darker. This control never changes accessibility thresholds.
+- **Chroma:** Adds role-weighted seed hue/chroma by moving from a neutral role tone toward that layer's normal in-gamut saturation target.
+- **Neon:** Pushes chroma beyond Chroma's normal target toward the available sRGB boundary and adds a modest positive tone lift weighted by the chroma already present. Neutral roles receive little lift. Neon does not generate glow, blur, bloom, or halo.
+
+The conceptual order remains: appearance-specific role tone → Contrast → Chroma → Neon → final accessibility guard. The four models implement these operations in their own coordinate systems and gamut solvers.
+
+## Readability and perceptual research
+
+The design research is maintained in `src/content/docs/design-laws/color-perception.mdx`. Principal references include:
+- W3C CSS Color Module Level 4 for OKLab/OKLCH perceptual-space properties.
+- CIE 248:2022 CIECAM16 for viewing-condition-aware color appearance.
+- Material Color Utilities HCT and the published HSLuv gamut-boundary mathematics.
+- Research on the Helmholtz–Kohlrausch effect, showing that chroma can alter perceived brightness, while the exact effect depends on stimulus/viewing conditions.
+- WCAG 2.2 SC 1.4.3, 1.4.11, and 1.4.1.
+
+Implementation requirements:
+- Fixed AA baseline: 4.5:1 for normal text; 3:1 for meaningful non-text UI.
+- Contrast slider values must never alter these targets.
+- Both modes use separately designed role-tone maps.
+- Color alone must not communicate important state.
+- The H–K effect is a motivation for a vibrance-aware Neon control, not a claim that the current simple tone lift is a complete perceptual brightness model.
+- Numeric curves and role weights remain experimental until visual review.
+
+## Current implementation files
+
+- `src/lib/color-math.js`: shared low-level conversions, sRGB relative luminance, contrast ratio, and OKLCH diagnostics.
+- `src/lib/color-layer-core.js`: semantic role catalogue, appearance tone maps, fixed contrast targets, minimal final correction, and the shared output contract. It does not calculate the layer's palette.
+- `src/lib/oklch-color-layer.js`: OKLCH generator.
+- `src/lib/hct-color-layer.js`: HCT generator using `@material/material-color-utilities`.
+- `src/lib/hsluv-color-layer.js`: HSLuv generator and its CIELUV/sRGB gamut-boundary mathematics.
+- `src/lib/lab-color-layer.js`: CIELAB LCh generator.
+- `src/components/ColorVisualizer.astro`: one-seed controls, Operating Layer dropdown, paired semantic token inspector, and app previews.
+- `src/lib/color-layer-calculation.test.js`: cross-layer conformance and control-response tests.
+
+The prior modules `n0ir-color-layer.js`, `prism-color-layer.js`, and `color-layer-calculation.js` were removed from the active code because they implemented the superseded calculation structure.
+
+## Validation gates
+
+Before requesting owner review:
+1. Verify all four independent algorithms through Node tests and CI.
+2. Test light/dark palettes across varied seed hues and low/high Chroma, Contrast, and Neon settings.
+3. Verify the shared output contract (all semantic roles, two variants, stable metadata).
+4. Verify fixed contrast pairings for text and meaningful non-text roles; report failures rather than suppressing them.
+5. Build the Astro site and inspect the generated Color Visualizer artifact for the dropdown, one seed input, all four layer choices, all three controls, and all three app previews.
+6. Inspect Light mode first, especially surfaces, text, icons, borders, focus, status colors, and selection.
+7. Keep every layer provisional. Ask the owner to choose or revise an algorithm before making any one model canonical or merging the PR.
+
+---
+
+
+## Four-model Color experiment validation update — 2026-12-19
+
+PR #13 is open as a draft on `feat/experimental-color-layers`. GitHub Actions run #136 (`50476041357`) completed successfully:
+
+- 14/14 Node tests passed, including every layer, both appearances, all three control responses, fixed text and non-text contrast, tonal-role ordering, and seven representative seed hues.
+- Astro built all 37 pages successfully.
+- The GitHub Pages artifact was uploaded and inspected. The generated Visualizer route contains all four Operating Layer dropdown options (OKLCH, HCT, HSLuv, CIELAB), one seed input, the Chroma/Contrast/Neon controls, and the file-manager, Notes, and Music Player previews. The Color Perception & Readability route is also present.
+- The deploy job was skipped for the PR event; nothing was deployed.
+
+After run #136, the OKLab matrix coefficient in the shared diagnostic conversion was corrected to the canonical coefficient. The follow-up is verified by GitHub Actions run #140: all 14 tests passed, the 37-page Astro build passed, and the refreshed Pages artifact uploaded successfully. The artifact was re-inspected.
+
+Automated role-pairing tests pass across both appearances and the tested seed matrix. However, this does not replace visual human review of the rendered palettes. The owner still needs to compare the four algorithms in Light and Dark previews before choosing a preferred model. No model is canonical and no merge is authorized.
