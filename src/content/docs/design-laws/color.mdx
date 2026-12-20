@@ -76,7 +76,7 @@ Every semantic role has an appearance-specific base lightness in OKLCH. Light an
 | border.strong | 0.705 | 0.450 |
 | selection.background | 0.855 | 0.350 |
 | selection.foreground | 0.205 | 0.915 |
-| action.primary | 0.560 | 0.560 |
+| action.primary | 0.607 | 0.607 |
 | focus.ring | 0.565 | 0.585 |
 | status.success | 0.535 | 0.625 |
 | status.warning | 0.585 | 0.665 |
@@ -212,9 +212,9 @@ The screenshot used a pure red seed `#FF0000` with Dark appearance and Chroma, C
 2. **Accent tone was too light:** the previous Dark `action.primary` base was L=0.715. At Contrast 100%, it became L=0.8347. Neon then lifted it to approximately L=0.8523. A color that light has much less available red chroma in sRGB, so it necessarily looks pastel.
 3. **Neon stopped before the gamut boundary:** the old formula multiplied the remaining chroma headroom by the already-reduced chromatic weight a second time. Even at Neon 100%, the expressive action reached only about 90% of the available chroma.
 
-The new version fixes all three: seed hue is resolved in OKLCH; the primary action starts at L=0.560 and has only 0.08 Contrast influence; and Neon reaches the final sRGB chroma boundary when the expressive role's Chroma strength and Neon are both 100%.
+The new version fixes all three: seed hue is resolved in OKLCH; the primary action starts at L=0.607 and has only 0.08 Contrast influence; and Neon reaches the final sRGB chroma boundary when the expressive role's Chroma strength and Neon are both 100%.
 
-With a `#FF0000` seed and the screenshot's maximum settings, the primary action is now calculated near OKLCH L=0.584, at the red hue and the final sRGB chroma boundary (approximately `#E80000`). The small increase in L is the intended Neon lift: still unmistakably red, just slightly brighter.
+With a `#FF0000` seed and the screenshot's maximum settings, the primary action is now calculated near OKLCH L=0.630, at the red hue and the final sRGB chroma boundary (approximately `#FF0905`). The small increase in L is the intended Neon lift: still unmistakably red, just slightly brighter.
 
 The mostly dark/neutral surfaces are not a bug. Their role weights are intentionally small so a red skin remains readable and does not paint every panel bright red. The red identity should be obvious in actions, icons, focus, selection, and status—not through red body text or red backgrounds everywhere.
 
