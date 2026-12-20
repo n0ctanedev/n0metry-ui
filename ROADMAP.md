@@ -132,3 +132,13 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Lock the Visualizer to one OKLCH operating layer and remove the retired HCT/HSLuv/CIELAB implementation modules.
 - [x] Pass red-specific and cross-seed tests, including exact `#FF0905` maximum-gamut red, both appearances, and fixed WCAG pairings (CI run #157; 12/12).
 - [x] Build 37 Astro pages and inspect the generated site artifact; canonical OKLCH lock, red seed, one-seed UI, diagnostics, and research route verified (CI run #157).
+
+
+## Neon overdrive follow-up
+
+- [x] Preserve the existing Neon 100% output as the exact baseline and make 100% the default.
+- [x] Extend the Neon slider to 300% with a separate nonlinear overdrive above the baseline.
+- [x] Preserve near-neutral roles and keep artificial glow/bloom outside the Color layer.
+- [x] Add per-token Neon baseline/overdrive diagnostics.
+- [ ] Verify exact compatibility at 100%, progressive overdrive at 200/300%, red hue retention, neutral protection, and WCAG pairings through CI.
+- [ ] Inspect the generated Visualizer artifact and update the PR/handover records.
