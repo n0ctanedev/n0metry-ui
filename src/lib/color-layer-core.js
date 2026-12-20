@@ -24,15 +24,19 @@ const ROLE_TONES = {
     "text.primary": 0.205,
     "text.secondary": 0.355,
     "text.muted": 0.475,
-    "icon.primary": 0.405,
-    "icon.secondary": 0.490,
-    "icon.muted": 0.570,
+    "icon.primary": 0.500,
+    "icon.secondary": 0.455,
+    "icon.muted": 0.410,
     "border.subtle": 0.845,
     "border.strong": 0.705,
     "selection.background": 0.855,
     "selection.foreground": 0.205,
-    "action.primary": 0.475,
-    "focus.ring": 0.445,
+    "action.primary": 0.560,
+    "focus.ring": 0.565,
+    "status.success": 0.535,
+    "status.warning": 0.585,
+    "status.danger": 0.555,
+    "status.info": 0.535,
   },
   dark: {
     "background.canvas": 0.145,
@@ -43,15 +47,19 @@ const ROLE_TONES = {
     "text.primary": 0.925,
     "text.secondary": 0.790,
     "text.muted": 0.685,
-    "icon.primary": 0.790,
-    "icon.secondary": 0.705,
-    "icon.muted": 0.625,
+    "icon.primary": 0.585,
+    "icon.secondary": 0.535,
+    "icon.muted": 0.485,
     "border.subtle": 0.335,
     "border.strong": 0.450,
     "selection.background": 0.350,
     "selection.foreground": 0.915,
-    "action.primary": 0.715,
-    "focus.ring": 0.735,
+    "action.primary": 0.560,
+    "focus.ring": 0.585,
+    "status.success": 0.625,
+    "status.warning": 0.665,
+    "status.danger": 0.585,
+    "status.info": 0.625,
   },
 };
 
@@ -64,26 +72,27 @@ const ROLE_SPECS = [
   { id: "text.primary", label: "Primary text", group: "Text", chroma: 0.035, against: "background.canvas", minimum: "text" },
   { id: "text.secondary", label: "Secondary text", group: "Text", chroma: 0.055, against: "surface.base", minimum: "text" },
   { id: "text.muted", label: "Muted text", group: "Text", chroma: 0.075, against: "surface.base", minimum: "text" },
-  { id: "icon.primary", label: "Primary icon", group: "Icon", chroma: 0.62, against: "surface.base", minimum: "nonText" },
-  { id: "icon.secondary", label: "Secondary icon", group: "Icon", chroma: 0.52, against: "surface.base", minimum: "nonText" },
-  { id: "icon.muted", label: "Muted icon", group: "Icon", chroma: 0.40, against: "surface.base", minimum: "nonText" },
-  { id: "border.subtle", label: "Subtle border", group: "Border", chroma: 0.20 },
-  { id: "border.strong", label: "Strong border", group: "Border", chroma: 0.32, against: "surface.base", minimum: "nonText" },
-  { id: "selection.background", label: "Selection background", group: "Selection", chroma: 0.42 },
+  { id: "icon.primary", label: "Primary icon", group: "Icon", chroma: 0.82, contrastInfluence: 0.12, against: "surface.base", minimum: "nonText" },
+  { id: "icon.secondary", label: "Secondary icon", group: "Icon", chroma: 0.68, contrastInfluence: 0.12, against: "surface.base", minimum: "nonText" },
+  { id: "icon.muted", label: "Muted icon", group: "Icon", chroma: 0.54, contrastInfluence: 0.10, against: "surface.base", minimum: "nonText" },
+  { id: "border.subtle", label: "Subtle border", group: "Border", chroma: 0.20, contrastInfluence: 0.10 },
+  { id: "border.strong", label: "Strong border", group: "Border", chroma: 0.42, contrastInfluence: 0.22, against: "surface.base", minimum: "nonText" },
+  { id: "selection.background", label: "Selection background", group: "Selection", chroma: 0.60, contrastInfluence: 0.18 },
   { id: "selection.foreground", label: "Selection foreground", group: "Selection", chroma: 0.035, against: "selection.background", minimum: "text" },
-  { id: "action.primary", label: "Primary action", group: "Action", chroma: 0.92 },
-  { id: "focus.ring", label: "Focus ring", group: "Focus", chroma: 0.88, against: "background.canvas", minimum: "nonText" },
-  { id: "status.success", label: "Success", group: "Status", hue: 145, chroma: 0.75, against: "surface.base", minimum: "nonText" },
-  { id: "status.warning", label: "Warning", group: "Status", hue: 84, chroma: 0.75, against: "surface.base", minimum: "nonText" },
-  { id: "status.danger", label: "Danger", group: "Status", hue: 25, chroma: 0.78, against: "surface.base", minimum: "nonText" },
-  { id: "status.info", label: "Information", group: "Status", hue: 245, chroma: 0.75, against: "surface.base", minimum: "nonText" },
+  { id: "action.primary", label: "Primary action", group: "Action", chroma: 1.00, contrastInfluence: 0.08 },
+  { id: "focus.ring", label: "Focus ring", group: "Focus", chroma: 0.92, contrastInfluence: 0.10, against: "background.canvas", minimum: "nonText" },
+  { id: "status.success", label: "Success", group: "Status", hue: 145, chroma: 0.82, contrastInfluence: 0.10, against: "surface.base", minimum: "nonText" },
+  { id: "status.warning", label: "Warning", group: "Status", hue: 84, chroma: 0.82, contrastInfluence: 0.10, against: "surface.base", minimum: "nonText" },
+  { id: "status.danger", label: "Danger", group: "Status", hue: 25, chroma: 0.86, contrastInfluence: 0.10, against: "surface.base", minimum: "nonText" },
+  { id: "status.info", label: "Information", group: "Status", hue: 245, chroma: 0.82, contrastInfluence: 0.10, against: "surface.base", minimum: "nonText" },
 ];
 
-function contrastTone(baseTone, strength) {
-  // Move each role proportionally toward its own perceptual endpoint instead
-  // of multiplying distance around 0.5 (which clips light surfaces together).
-  // This preserves the role ordering and usable separation at slider extremes.
-  const endpointDistance = 1 - (clamp(strength / 100) * 0.42);
+function contrastTone(baseTone, strength, influence = 1) {
+  // Contrast shapes the neutral tonal hierarchy. Chromatic identity roles
+  // use a smaller influence so a saturated accent does not turn pastel merely
+  // because the global neutral/surface contrast preference is high.
+  const expansion = clamp(strength / 100) * 0.42 * clamp(influence);
+  const endpointDistance = 1 - expansion;
   return baseTone >= 0.5
     ? 1 - ((1 - baseTone) * endpointDistance)
     : baseTone * endpointDistance;
@@ -158,6 +167,9 @@ function makeVariant(generator, args, initialTone, againstHex, minimum) {
     neonChroma: round(generated.neonChroma ?? generated.actualChroma ?? 0, 4),
     maxChroma: round(generated.maxChroma ?? 0, 4),
     chromaticWeight: round(generated.chromaticWeight ?? 0, 4),
+    neonProgress: round(generated.neonProgress ?? 0, 4),
+    baseTone: round(args.tone, 4),
+    finalTone: round(generated.finalTone ?? args.tone, 4),
     neonLightnessLift: round(generated.neonLightnessLift ?? 0, 4),
     gamutMapped: Boolean(generated.gamutMapped),
     contrast: againstHex ? {
@@ -192,17 +204,23 @@ export function buildColorLayer({
   const chromaStrength = clamp(Number(chroma), 0, 100);
   const contrastStrength = clamp(Number(contrast), 0, 100);
   const neonStrength = clamp(Number(neon), 0, 100);
-  const baseHue = seedHue(seedHex);
+  // The seed hue must be measured in the same coordinate system used by the
+  // generator. HSL hue degrees are not interchangeable with OKLCH hue degrees.
+  const baseHue = rgbToOklch(seedHex).h;
   const roles = {};
   const roleInputs = {};
 
   for (const spec of ROLE_SPECS) {
     const hue = spec.hue ?? baseHue;
-    const tone = contrastTone(ROLE_TONES[mode][spec.id] ?? (mode === "light" ? 0.5 : 0.5), contrastStrength);
+    const tone = contrastTone(
+      ROLE_TONES[mode][spec.id] ?? 0.5,
+      contrastStrength,
+      spec.contrastInfluence ?? 1,
+    );
     const variants = [1, 0.62].map((variantScale, index) => {
       const effectiveChroma = chromaStrength * spec.chroma * variantScale;
       const sourceLabel = spec.hue === undefined ? "Seed hue" : "Semantic status hue";
-      const formula = layerName + ": Contrast sets role tone, Chroma introduces seed colour, Neon increases colourfulness and a chroma-weighted lightness lift.";
+      const formula = layerName + ": resolve role tone → apply role-weighted Contrast → add seed-hue chroma → Neon fills remaining in-gamut chroma headroom and adds a small chroma-weighted lightness lift.";
       const args = {
         hue,
         tone,
@@ -239,22 +257,24 @@ export function buildColorLayer({
     metadata: {
       layer: layerName,
       layerId,
-      layerVersion: "1.0.0-experiment",
-      canonical: false,
+      layerVersion: "1.0.0",
+      canonical: true,
       description,
       colorSpace,
       outputSpace: "sRGB",
       gamutMapping: gamutModel,
       contrastModel: "WCAG 2.2 relative-luminance ratio; 4.5:1 text and 3:1 meaningful non-text. Targets do not move with Contrast.",
-      pipeline: "Appearance-specific role tone → Contrast tone expansion → Chroma interpolation → Neon vibrance and chroma-weighted luminosity → accessibility guard.",
-      chromaModel: "Role-weighted interpolation from the neutral role shade to the layer's normal in-gamut chroma target.",
-      neonModel: "Move chroma toward the per-hue/per-tone sRGB boundary and raise tone in proportion to existing chroma. No glow or bloom.",
+      pipeline: "sRGB seed → OKLCH hue resolution → appearance/role base tone → role-weighted Contrast → Chroma normal target → Neon saturation headroom + small lightness lift → hue-preserving sRGB gamut mapping → accessibility guard.",
+      chromaModel: "Normal Chroma target is 78% of the role's effective in-gamut chroma allowance. Role weights and the second variant scale determine the effective strength.",
+      neonModel: "Neon advances toward the final tone's full sRGB chroma boundary by Neon × effective role Chroma strength. At maximum Chroma and Neon, the expressive primary action reaches the in-gamut boundary. Maximum lightness lift is 0.012 OKLCH L, weighted by existing chroma. No glow or bloom.",
       variantModel: "One source seed generates an expressive variant and a restrained variant for every semantic role.",
       accessibility: {
         textTarget: 4.5,
         nonTextTarget: 3,
         failedPairings: correctionFailures,
       },
+      seedHueModel: "The source hue is calculated from the seed's OKLCH conversion; HSL hue angles are never reused as OKLCH angles.",
+      contrastModelDetails: "Contrast influence is role-specific. Neutral surfaces and text use the full tonal response; chromatic identity roles use a smaller response to protect saturation and hue character.",
     },
     inputs: {
       layerId,
