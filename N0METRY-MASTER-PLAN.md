@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Latest merged Color PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16), merged 2026-12-20 at `498205756b4daeb59905b494c4ada3589f7b4fc4`. **Current work branch:** `fix/color-visualizer-workbench-layout`; [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17) is open as a draft; Actions run #183 passed 17/17 tests and the 37-page build, and artifact #17364011826 was inspected. PRs #13–#15 remain merged and historical.  
+**Latest merged Color/Visualizer PR:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17), merged on 2026-12-20 at `00058fa979d5b64fb3d33605b05915e16130d186`. **Current work branch:** `feat/semantic-tokens-app-visualizer`; [PR #18 — feat: add Semantic Tokens app to the N0ir Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/18) is open as a draft; Actions run #191 passed 17/17 tests and the 37-page build, and artifact #17365661172 was inspected. PRs #13–#16 remain merged and historical.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2411,3 +2411,31 @@ The owner clarified that one Surface provider is active at a time and may intern
 D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Surface records may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Supported renderer adapters may translate validated records into their own native representation. The Surface provider does not ask the compiler to turn arbitrary provider data into generated platform code.
 
 D-105 does **not** freeze the remaining Surface design: record schemas, material taxonomy, private stack representation, gradients, alpha/compositing, fallback/capability handling, and the Surface/Effects boundary remain for the owner-led design discussion.
+
+
+---
+
+# Current work update — Semantic Tokens app and Surface KaTeX correction
+
+**Date:** 2026-12-20  
+**Branch:** `feat/semantic-tokens-app-visualizer`  
+**Base:** `main` at `00058fa979d5b64fb3d33605b05915e16130d186`
+
+## Visualizer layout
+
+The requested desktop structure is a two-column workbench:
+
+- The left column contains the N0ir provider controls only: provider identity, appearance, seed, Chroma, Contrast, Neon, Reset, JSON export, and generation status.
+- The right column contains four vertically stacked application previews in this exact order: Semantic Tokens, File Manager, Notes, and Music Player.
+- The Semantic Tokens preview is a distinct application, not a detached token inspector. It owns its search input and token list. The search matches semantic role label, identifier, group, and either generated tint hex.
+- Every semantic role is one card. The semantic name/identifier appears on the left; Tint 1 (Expressive) and Tint 2 (Restrained) appear on the right as rectangular backgrounds filled by their actual generated color and labelled with the corresponding hex value. The foreground text is selected by comparing contrast for dark and light text.
+- The prior Palette Snapshot, separate Semantic Output panel, and Snippet Inspector panel are removed.
+- All four preview applications consume the same N0ir result. Changes to the provider controls recalculate the shared palette and refresh the four previews.
+
+At narrower widths, the controls collapse above the app stack into a single column.
+
+## Surface page KaTeX syntax
+
+`src/content/docs/design-laws/surfaces.mdx` now uses Markdown math syntax throughout: `$...$` for inline expressions and `$$...$$` for display expressions. The old `\\(...\\)` / `\\[...\\]` wrappers were normalized, math-looking formulas previously enclosed in inline code were changed to math nodes, and transfer-function equations were rewritten as proper mathematical expressions. GLSL pseudocode remains a code block.
+
+The source syntax audit finds no old TeX delimiters or formula-looking code spans. GitHub Actions run #191 passed all 17 Color tests and built all 37 Astro pages. Artifact #17365661172 was inspected: the generated Surfaces and Materials page contains 49 inline KaTeX nodes and 21 display blocks; the Color Visualizer has the two-column structure, Semantic Tokens/File Manager/Notes/Music app previews in order, a search field and token-list mount, and no old Palette Snapshot, Semantic Output, or Snippet Inspector panels. The compiled Visualizer JavaScript passes `node --check`. The deploy job was skipped.

@@ -17,13 +17,13 @@ import ColorVisualizer from '../../../components/ColorVisualizer.astro';
 
 **N0ir is the built-in default Color provider for N0metry V1.** Its calculation space is OKLCH; its provider identity is N0ir. The formulas, tone maps, role weights, variant scales, and Neon response are locked by the Color System law.
 
-The workbench keeps its controls and selected-role inspector together in the left rail, with rendered applications in the center and the semantic token catalogue on the right at wide desktop widths:
+The Visualizer uses a two-column desktop workbench: N0ir controls stay on the left, while four live application previews are stacked vertically on the right.
 
-- **Left rail:** provider settings, the five live Canvas/Surface/Text/Icon/Accent overview swatches, and the selected-role snippet inspector. Clicking an overview swatch or a token row updates the same selected role and inspector.
-- **Center previews:** File Manager first, followed by Notes and Music Player in a vertical column. All three consume the same generated N0ir palette; changing a setting updates every preview.
-- **Semantic token catalogue:** the searchable 21-role list, with Expressive and Restrained values. Selecting a row updates the inspector in the left rail, which shows both variants, final hex values, OKLCH coordinates, Contrast tone, Chroma target, Neon progress, gamut mapping, and declared contrast result.
+- **Left rail — Controls:** the built-in N0ir provider, Light/Dark appearance, source seed, Chroma, Contrast, Neon, Reset, and JSON export.
+- **Semantic Tokens app:** a searchable application preview at the top of the right column. Each of the 21 semantic roles appears as one card, with its token name and identifier on the left and two color-filled hex tiles on the right: Tint 1 (Expressive) and Tint 2 (Restrained). Search matches the role name, identifier, group, or either generated hex value.
+- **File Manager, Notes, and Music Player:** three separate app previews beneath Semantic Tokens. All four previews consume the same generated N0ir palette, and changing a provider control updates them together.
 
-At narrower widths, the token catalogue moves below the preview stack and the workbench collapses to a single column.
+The old standalone Palette Snapshot, Semantic Output list, and Snippet Inspector panels have been removed. At narrower widths, the controls move above the four-preview stack in a single column.
 
 Use **Export JSON** to export both appearance palettes for the current seed and control values. The reference snapshot for the built-in default seed and settings is documented in the [N0ir default palette section](/design-laws/color/#n0ir-built-in-default-palette-snapshot).
 
