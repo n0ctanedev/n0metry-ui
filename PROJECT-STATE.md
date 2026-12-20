@@ -132,4 +132,4 @@ No merge or deployment is authorized by this task.
 - Both the semantic token ID and each hex label explicitly reset inherited code-chip background, padding, border, radius, and shadow. The colored swatch itself remains the only filled tile.
 - Palette calculation, all 21 role values, search matching, and role selection remain unchanged.
 - Component commit `473d7514fd890c5a3dc280cdc03a60ee33eec928`; guide commit `6f271ba0691639f4c4e80e504699061685c572a9`.
-- CI and generated-artifact inspection are pending for this branch. Keep the follow-up as a draft and do not merge or deploy without owner approval.
+- GitHub Actions run #201 passed all 17 Color tests and built all 37 Astro pages. Final artifact #17372887714 was inspected: the Semantic Tokens list compiles to a three-column category grid with no max-height or overflow scrolling; generated token ID / hex `code` styling compiles with transparent background and no padding, border, radius, or shadow. Search mount and app preview order remain intact; compiled Visualizer JS passes `node --check`. Deploy was skipped. PR #20 remains a draft; do not merge or deploy without owner approval.
