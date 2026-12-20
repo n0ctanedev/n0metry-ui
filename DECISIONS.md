@@ -639,7 +639,7 @@ The owner-supplied square N0metry SVG is the canonical logo artwork for all repo
 
 **Status:** Accepted (explicit owner direction: 2026-12-19)
 
-Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies independent N0ir and Prism Color layer implementations, and developers MAY replace the selected layer with their own Color layer. The Engine owns the canonical Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the default palette-generation mathematics.
+Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies a canonical OKLCH Color layer, and developers MAY replace the selected layer with their own Color provider. The Engine owns the canonical Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the default palette-generation mathematics.
 
 ## D-096 — Shared two-variant Color output contract
 
@@ -655,13 +655,13 @@ The earlier N0ir/Prism seed-to-variant distinction is superseded for the current
 
 ## D-097 — Neon is a vibrance and luminosity control
 
-**Status:** Agreed direction (explicit owner clarification: 2026-12-19); numeric response curve remains provisional
+**Status:** Accepted for canonical OKLCH V1 (owner direction: 2026-12-20); H–K literature is motivation, not the implementation formula.
 
 The Color control surface distinguishes three independent stages:
 
 - **Contrast** establishes the semantic role's base shade and tonal separation before seed chroma is introduced.
 - **Chroma** interpolates from the neutral/grey role-base shade toward its normal saturated, seed-hued target at the same lightness.
-- **Neon** boosts vibrance beyond Chroma's normal saturation target toward the maximum usable output-gamut chroma and adds a positive tone/lightness lift weighted by the chroma already present. The tone coordinate and exact response curve may differ by Color layer.
+- **Neon** advances toward the final tone's maximum usable sRGB chroma by `Neon × effective role Chroma strength`. For the Expressive primary action, Chroma 100 + Neon 100 reaches the final in-gamut chroma boundary. It then adds a positive lightness lift of at most 0.012 OKLCH L, weighted by the chroma already present.
 
 Neon MUST NOT be treated as a lightness contrast curve where dark colors become darker and light colors become lighter. It MUST preserve hue as far as gamut mapping permits. It MUST NOT itself add halo, blur, bloom, or glow; those effects belong to the Effects layer. Near-neutral outputs SHOULD receive little or no Neon lightness lift.
 
@@ -683,12 +683,14 @@ The default N0metry Color-layer rendering pipeline is:
 4. Apply **Neon** by moving the chromatic output beyond Chroma's normal target toward its usable gamut limit and adding a positive chroma-weighted lightness lift.
 5. Evaluate final semantic pairings and apply a minimal accessibility lightness correction only when a required contrast relationship would otherwise fail.
 
+For the canonical OKLCH layer, a pure sRGB red seed resolves to approximately 29.23° OKLCH hue. The seed's HSL angle MUST NOT be reused as an OKLCH hue angle.
+
 The final accessibility correction is a guard, not a second Contrast-generation stage. The exact target headroom, response curve, color space, gamut-mapping details, and correction tolerances remain provisional until the Color law is finalized.
 
 
 ## D-100 — Four independent single-seed Color experiments
 
-**Status:** Accepted for the Visualizer experiment (explicit owner direction: 2026-12-19); no algorithm selected as canonical
+**Status:** Historical experiment completed; superseded by D-102 (owner selection: 2026-12-20)
 
 The Color Visualizer MUST expose four independently selectable Color calculation layers. Every layer accepts exactly one saturated source seed, derives two variants for every semantic role, and publishes the same semantic output structure. The four experiments are:
 
@@ -708,4 +710,25 @@ All four layers use the same seed, appearance, Chroma, Contrast, and Neon settin
 Light and Dark appearances MUST use independently designed semantic role tone maps, not simple inversions. Contrast expands role tones away from the midpoint of the active layer's tone coordinate so light roles move lighter and dark roles move darker. Contrast MUST NOT change accessibility thresholds.
 
 The experimental accessibility baseline is WCAG 2.2 AA: 4.5:1 for normal text and 3:1 for meaningful non-text UI information where the corresponding success criteria apply. Final pairings MUST be measured using sRGB relative luminance after the generated foreground and background colors have been resolved. A final layer-independent guard MAY make a minimal tone correction to meet a declared pairing. Failed/unreachable pairings MUST be reported, not silently passed.
+
+
+
+## D-102 — OKLCH is the canonical N0metry V1 Color layer
+
+**Status:** Accepted (explicit owner selection: 2026-12-20)
+
+The owner selected **OKLCH** as the canonical default Color calculation space for N0metry V1. The four-model comparison experiment is complete; the active Color Visualizer and Default Color layer MUST use OKLCH only. HCT, HSLuv, and CIELAB are no longer selectable in the active Visualizer or bundled as active default implementations. Custom third-party Color Providers MAY use other models while satisfying the engine-owned semantic output contract.
+
+The canonical layer MUST:
+
+- Accept one sRGB seed and resolve its hue by converting that seed to OKLab/OKLCH. HSL/HSV hue angles MUST NOT be reused as OKLCH hue angles. Pure sRGB red `#FF0000` resolves to approximately 29.23° OKLCH hue.
+- Publish two variants per semantic role: Expressive (variant scale 1.00) and Restrained (0.62).
+- Resolve independent Light/Dark role-tone maps and apply role-weighted Contrast before introducing seed chroma.
+- Use the canonical Chroma target: `C_normal = C_max × 0.78 × q^1.05`, where `q = Chroma × role weight × variant scale` in normalized 0–1 units.
+- Use the canonical Neon headroom: `p = Neon × q`, interpolating from normal Chroma toward the final-tone maximum sRGB chroma. At Chroma 100 and Neon 100, the expressive primary action reaches that final in-gamut chroma boundary.
+- Limit Neon's positive OKLCH lightness lift to 0.012, multiplied by Neon strength and the chroma already present. Neon MUST NOT behave like an exposure/contrast curve or create glow/bloom.
+- Apply role-specific Contrast influence. Neutral surfaces and text retain full Contrast response; chromatic identity roles use reduced influence so the global Contrast setting cannot wash saturated accents into pastel tones.
+- Use hue-preserving OKLCH chroma reduction when mapping to sRGB, then validate declared foreground/background pairings against fixed WCAG targets.
+
+The Chroma factor (0.78), Contrast expansion coefficient (0.42), role weights/influences, and Neon lift cap (0.012) are the canonical V1 defaults. Any change to these published response curves requires an explicit Color-law revision, tests, and documentation update.
 
