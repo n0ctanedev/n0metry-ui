@@ -13,7 +13,7 @@
 - **Latest merged Color PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16), merged into `main` on 2026-12-20 at `498205756b4daeb59905b494c4ada3589f7b4fc4`.
 - **Latest merged Visualizer fix:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17), merged on 2026-12-20 at `00058fa979d5b64fb3d33605b05915e16130d186`.
 - **Current work branch:** `feat/semantic-tokens-app-visualizer`, based on that merged main head.
-- **Current PR:** new Semantic Tokens app / Surface KaTeX follow-up; pull request creation and CI verification are pending.
+- **Current PR:** [PR #18 — feat: add Semantic Tokens app to the N0ir Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/18) (open draft; Actions run #191 passed 17/17 tests and built 37 pages; artifact #17365661172 inspected).
 - **Latest merged Color changes:** PR #13 (four-model comparison) is historical; PR #14 selected and fixed the canonical OKLCH calculation; PR #15 extended Neon to 300% while preserving the exact 100% baseline. All three are merged.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Do not merge or close a PR without explicit owner approval.
 
@@ -108,7 +108,7 @@ No merge or deployment is authorized by this task. Surface design continues afte
 - [x] Add the Semantic Tokens application preview with in-app search and one card per role.
 - [x] Render Tint 1 (Expressive) and Tint 2 (Restrained) as color-filled hex tiles with contrast-aware foreground text.
 - [x] Stack Semantic Tokens, File Manager, Notes, and Music Player vertically in that order.
-- [ ] Verify KaTeX output, token search behavior, all four shared live previews, 17 Color tests, and the 37-page Astro build in CI.
-- [ ] Inspect the final generated Pages artifact and review the new PR.
+- [x] Verify Actions run #191: 17/17 Color tests passed, all 37 Astro pages built, and artifact #17365661172 was inspected. The generated Surface page contains 49 inline KaTeX nodes and 21 display-math blocks; the Visualizer contains Semantic Tokens, File Manager, Notes, and Music Player in the requested order, with the old panels absent. The deploy job was skipped.
+- [x] Inspect final generated Pages artifact #17365661172 and update PR #18 with verification results. PR remains a draft; no merge/deployment.
 
 No merge or deployment is authorized by this task.
