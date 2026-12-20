@@ -13,8 +13,10 @@ A Surface is the assignment of a paint function to a prepared Geometry fill or s
 
 The V1 surface path is intentionally narrow:
 
-- A solid paint evaluates to one resolved Color value at every covered point.
-- A linear gradient evaluates a spatially varying Color field.
+- A solid paint evaluates one Color input at every covered point. That input MAY be a reference to a canonical semantic Color token or an explicit typed literal Color value.
+- A linear gradient evaluates a spatially varying Color field. Each gradient stop MAY reference a canonical semantic Color token or provide an explicit typed literal Color value.
+- Semantic Color tokens SHOULD be used whenever the shared token vocabulary expresses the intended meaning. This keeps compatible applications, materials, and skins visually consistent while allowing the active Color provider to change the resolved palette.
+- Explicit literal colors remain supported for intentional bespoke values or cases without a suitable semantic token. A literal is a paint value, not a new semantic token.
 - Translucency is an opacity multiplier applied to either paint source; it is not a separate color-generation algorithm.
 - Transparent/no-fill emits no fill contribution. It is not a black color, a transparent texture, or a zero-alpha fragment that may still affect other renderer state.
 
@@ -32,7 +34,9 @@ Effects may consume the resolved result of all three:
 
 Geometry remains authoritative for path topology, compound contours, transforms, stroke boundaries, caps, joins, and alignment. Surface MUST NOT redraw, offset, reshape, flatten, or reinterpret those paths. Geometry supplies the coverage domain on which Surface operates.
 
-Color remains authoritative for seed handling, palette generation, semantic role meaning, light/dark derivation, and contrast semantics. Surface MUST reference resolved semantic colors; it MUST NOT introduce an independent palette or silently replace a semantic role with provider-local raw colors.
+Color remains authoritative for seed handling, palette generation, semantic role meaning, light/dark derivation, and contrast semantics. Surface materials and paint layers SHOULD reference canonical semantic Color tokens whenever an existing token expresses the intended meaning. Token references MUST resolve through the active Color provider and shared token-resolution system; Surface MUST consume the resolved value without copying provider-specific hex values, recalculating the palette, or redefining the token's meaning. This keeps materials uniform across compatible applications and allows a different conforming Color provider to supply the same semantic roles.
+
+Surface MAY also use an explicit, typed literal Color value where a bespoke color is intentional or no suitable semantic token exists. Literal colors MUST declare their Color type's color-space and alpha interpretation and pass the same validation/conversion rules as other Color inputs. A literal MUST NOT override, shadow, or create a competing definition for a canonical semantic token.
 
 Surface owns the paint function and its parameters: solid-color binding, gradient field, paint opacity, and the declared composition operation. Geometry constructs a stroke's visible shape; Surface supplies the paint sampled over it. Effects owns shadows, glow, blur, lighting, and quality controls. Surface MUST NOT implement a second blur or shadow system.
 
@@ -48,7 +52,7 @@ SurfaceBinding
   target: fill | stroke
   paint:
     none
-    solid(colorRole)
+    solid(semanticColorToken | typedLiteralColor)
     linearGradient(stops, start, end)
   opacity
   fallbackColorRole
@@ -129,13 +133,17 @@ Coverage represents partial pixel ownership at an edge. Material opacity represe
 
 ### 6.1 Solid paint
 
-A solid paint references one resolved Color semantic role. At every sample point $p$:
+A solid paint accepts either a canonical semantic Color token reference or an explicit typed literal Color value. A token reference MUST resolve through the active Color provider and shared token registry in the current appearance and applicable Color variant context. Surface MUST NOT substitute a provider-private palette value or duplicate the token's resolved hex as a new local definition.
 
-$$
+A literal Color value MUST declare its color-space and alpha interpretation, and MUST pass Color type/range validation before evaluation. It is permitted for intentional bespoke paint but SHOULD NOT replace an existing semantic token when the token already expresses the intended role.
+
+At every sample point $p$, after resolving the selected input to a concrete Color value:
+
+$
 C_p(p)=C_r, \qquad \alpha_p(p)=\alpha_r
-$$
+$
 
-where $C_r$ and $\alpha_r$ are the resolved color and alpha of role $r$. Surface does not alter the role's intended meaning. A solid fill defaults to full material opacity; translucency is applied by the separate material-opacity multiplier.
+where $C_r$ and $\alpha_r$ are the resolved color and alpha. Surface does not alter a semantic token's intended meaning. A solid fill defaults to full material opacity; translucency is applied by the separate material-opacity multiplier.
 
 ### 6.2 Linear-gradient paint
 
@@ -161,7 +169,9 @@ $$
 t_c=\min(1,\max(0,t))
 $$
 
-Stops are ordered tuples $(s_i,C_i,\alpha_i)$, where $s_i\in[0,1]$, $C_i$ is a Color-resolved value, and $\alpha_i\in[0,1]$. At least two valid stops are required. Stop positions MUST be finite and strictly increasing. Duplicate-position hard stops are invalid under this proposed baseline; whether hard stops are needed in V1 remains open.
+Stops are ordered tuples $(s_i,C_i,\alpha_i)$, where $s_i\in[0,1]$, $C_i$ is either a canonical semantic Color token reference or an explicit typed literal Color value, and $\alpha_i\in[0,1]$ is the stop alpha. Token references MUST resolve through the active Color provider and shared token registry before interpolation. Literal stop colors MUST declare their color-space and alpha interpretation and pass Color validation. Semantic tokens SHOULD be preferred when they express the intended meaning; literal stops MAY be used for intentionally bespoke gradient colors.
+
+At least two valid stops are required. Stop positions MUST be finite and strictly increasing. Duplicate-position hard stops are invalid under this proposed baseline; whether hard stops are needed in V1 remains open.
 
 Let $j=i+1$. For the interval $s_i \leq t_c \leq s_j$, the interpolation parameter is:
 
@@ -169,7 +179,16 @@ $$
 λ=(t_c-s_i)/(s_j-s_i)
 $$
 
-The gradient's color interpolation space MUST be explicit and versioned. The recommended baseline is linear-light RGB for predictable renderer parity; a perceptually uniform space such as OKLab may be preferable for some visual gradients, but that choice MUST be reconciled with the Color contract rather than implemented independently by each renderer. After interpolation, the unassociated sample is converted to the compositor's linear-light working RGB before opacity and source-over compositing are evaluated.
+V1 MUST support two gradient-stop interpolation spaces, as approved by D-107:
+
+- **Linear-light RGB — default.** If a gradient does not explicitly select an interpolation space, its stop colors MUST be interpolated in linear-light RGB.
+- **OKLab — explicitly selected.** A gradient MAY select OKLab interpolation when a perceptually oriented transition is desired. This choice applies to that gradient's stops; it does not change the active Color provider's palette-generation model.
+
+Each gradient MUST resolve to exactly one interpolation space. The selected space is part of the material's declared, versioned behavior and MUST NOT be chosen implicitly by an individual renderer. Both modes MUST produce equivalent results across conforming renderer paths within the declared numeric tolerance.
+
+The Color inputs are resolved first: semantic token references are resolved through the active Color provider and typed literal values are validated. The resulting concrete colors are converted into the selected interpolation space. After interpolation and unpremultiplication, the unassociated sample is converted to the compositor's linear-light working RGB before opacity and source-over compositing are evaluated.
+
+OKLab here is a Surface gradient-interpolation space only. It MUST NOT be confused with N0ir's locked OKLCH palette calculation or used to recalculate semantic Color tokens.
 
 For a chosen interpolation space, interpolate alpha-premultiplied stop components:
 
@@ -185,7 +204,9 @@ $$
 C(t)=P(t)/\alpha(t)
 $$
 
-This unpremultiplication is performed only when the interpolated alpha is greater than zero. When alpha is zero, the canonical sampled RGB value is the zero vector. If the interpolation space is not the compositor's linear-light RGB space, unpremultiply in the interpolation space first, then convert the resulting color into the compositor's linear-light RGB space. Premultiplication prevents hidden RGB values in fully transparent stops from producing colored fringes during interpolation. Interpolation space, hue handling if a perceptual space is selected, and the canonical handling of coincident stops remain open Color/Surface conformance details.
+This unpremultiplication is performed only when the interpolated alpha is greater than zero. When alpha is zero, the canonical sampled color is the zero vector in the selected interpolation space. Unpremultiplication MUST occur in the same space in which interpolation was performed; the resulting unassociated color is then converted to the compositor's linear-light RGB space. Premultiplication prevents hidden RGB values in fully transparent stops from producing colored fringes during interpolation.
+
+D-107 approves both linear-light RGB and OKLab interpolation, with linear-light RGB as the default. The exact conversion precision and numerical conformance tolerance remain open.
 
 For the approved Prism direction, the existing top-left-to-bottom-right gradient can be represented by:
 
@@ -388,14 +409,14 @@ D-093 settles the V1 material scope, not every low-level implementation choice. 
 
 - The exact viewport coordinate contract: origin, extent, unit/normalization, viewport-resize behavior, and renderer handoff/serialization. D-106 approves both shape-bounds-relative (default) and explicitly selected viewport-relative modes.
 - Whether V1 gradients are linear-only or also include radial gradients.
-- Whether gradient stop interpolation uses linear-light RGB or a perceptual space finalized by Color.
+- Exact numerical conversion precision and conformance tolerance for the D-107 interpolation modes.
 - Whether pad is the only V1 spread mode and how duplicate stop positions encode hard transitions.
 - Whether source-over is the only V1 composite operator and whether a single per-binding opacity is sufficient.
 - Whether fill and stroke use exactly the same paint subset.
 - Whether one paint expression per fill/stroke is sufficient or fixed overlay slots are necessary.
 - The exact opaque fallback-role contract when alpha composition is unavailable.
 - The color working space, GPU target precision, and CPU/GPU numeric conformance tolerances.
-- The exact typed record schema, serialization/versioning, shader specialization strategy, and capability metadata.
+- The exact typed record schema, serialization/versioning, shader specialization strategy, and capability metadata, including token-reference fields and the context used to select appearance/Color variant.
 
 These questions must not block writing the mathematics that is already well-defined, but none may be silently frozen as a compatibility guarantee by the current draft.
 
