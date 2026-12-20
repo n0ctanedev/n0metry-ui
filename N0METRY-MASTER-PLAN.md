@@ -2569,4 +2569,8 @@ The current follow-up:
 - Adds a matching `scroll-margin-top` to the Visualizer section so a fragment/anchor jump respects the navbar.
 - Updates the public Color Visualizer guide to describe this behavior.
 
-This is a layout/positioning-only change. It does not alter Color provider calculations, the 21 semantic roles, or any preview content. CI and generated-artifact inspection are pending for this follow-up.
+This is a layout/positioning-only change. It does not alter Color provider calculations, the 21 semantic roles, or any preview content.
+
+## Verification — GitHub Actions run #215
+
+Run #215 passed all 17 tests and built all 37 Astro pages. Pages artifact `17377808016` was inspected. The generated Visualizer HTML keeps the settings `<aside>` before the preview stack. The compiled CSS contains the <=860px one-column breakpoint, controls in grid row 1, previews in grid row 2, `position:sticky`, `top:calc(var(--sl-nav-height,3.5rem) + .5rem)`, `max-height:calc(100dvh - var(--sl-nav-height,3.5rem) - 1rem)`, and the matching anchor `scroll-margin-top`. The built site defines `--sl-nav-height` as 3.25rem on narrow screens, 3.5rem at the base breakpoint, and 4rem on wider screens, so the panel offset tracks the actual responsive navbar. The deploy job was skipped for the PR event.
