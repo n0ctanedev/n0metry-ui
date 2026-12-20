@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Latest merged Visualizer UI PR:** [PR #20 — fix: compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded. **Latest governance PR:** [PR #21 — docs: auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`. **Latest Surface decision PR:** [PR #22 — approve dual Surface gradient coordinate modes](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged at `319a78c88830552a657a952dfd8e9446c53cd1c8`. **Current Surface work branch:** `feat/surface-tokenized-paints-and-interpolation`; the current decisions update D-107 and D-108. PRs #13–#21 are historical and merged.  
+**Latest merged Visualizer UI PR:** [PR #20 — fix: compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded. **Latest governance PR:** [PR #21 — docs: auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`. **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged at `03162e20e748169e109c64b36c4d4c067c817e44`. **Current UI follow-up branch:** `fix/color-visualizer-mobile-sticky-layout`; the responsive workspace now has a one-column mobile mode and navbar-aware sticky controls. PRs #13–#23 are historical and merged.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2550,3 +2550,23 @@ Surface materials and paint layers SHOULD reference canonical semantic Color tok
 V1 Surface supports both semantic token references and explicit typed literal Color values for solid paints and for each gradient stop. A token reference resolves through the canonical token registry and active Color provider in the current appearance/variant context; Surface consumes the result without copying N0ir hex output or recalculating the palette. A literal is permitted for intentional bespoke paint or where no semantic token exists. It must declare Color-space and alpha interpretation, pass validation/conversion, and must not create, override, or shadow a canonical semantic token.
 
 The exact Surface record fields and serialization, including how token references select appearance and Expressive/Restrained variants, remain open. Surface implementation is still deferred until the rest of its provider/rendering contracts are approved.
+
+
+---
+
+# Color Visualizer — mobile controls and navbar-aware sticky layout
+
+**Date:** 2026-12-20  
+**Branch:** `fix/color-visualizer-mobile-sticky-layout`  
+**Base:** `main` at `03162e20e748169e109c64b36c4d4c067c817e44`
+
+Owner requested the Color Visualizer's two-column controls/preview workbench to collapse into one column on mobile/tablet, with controls first and previews below. The controls panel must remain sticky below the site navbar, and its offset must not assume that the navbar is zero-height or allow the panel to be obscured.
+
+The current follow-up:
+
+- Uses one column at and below 860px. The controls are grid row 1; the full preview stack is grid row 2. Every preview spans the available column.
+- Keeps the controls sticky on mobile/tablet and desktop. The sticky top and max-height use Starlight's `--sl-nav-height` variable, with a 3.5rem fallback. The controls receive their own bounded overflow area if taller than the remaining viewport.
+- Adds a matching `scroll-margin-top` to the Visualizer section so a fragment/anchor jump respects the navbar.
+- Updates the public Color Visualizer guide to describe this behavior.
+
+This is a layout/positioning-only change. It does not alter Color provider calculations, the 21 semantic roles, or any preview content. CI and generated-artifact inspection are pending for this follow-up.
