@@ -2212,3 +2212,44 @@ The artifact (`github-pages`, id 17357617629) was inspected. The generated Color
 The owner clarified the desired accent should be full-strength red with just a little lightness influence from Neon. The action-primary role tone was raised from L=0.560 to **L=0.607** in both Light and Dark; the role-specific Contrast influence remains 0.08 so global Contrast cannot bleach the accent. Neon retains a maximum +0.012 L lift weighted by existing chroma. At the supplied screenshot values (seed #FF0000, Dark, Chroma 100, Contrast 100, Neon 100), the confirmed Expressive primary action is **#FF0905** (OKLCH L≈0.630, H≈29.23°, at the final sRGB chroma boundary). This keeps the red channel at full output while introducing only a tiny green/blue lift; it is not an RGB white mix.
 
 GitHub Actions run #157 (#50609221919) passed all 12 canonical tests, built 37 Astro pages, and uploaded the updated Pages artifact. The artifact was inspected for the red seed, 100% initial controls, canonical OKLCH lock, no alternate model selector/Seed B, token calculation diagnostics, and Color Perception route. The deploy job was skipped for the PR. PR #14 remains draft and unmerged.
+
+
+---
+
+# Owner-directed Neon overdrive update — 2026-12-20
+
+The owner requested that the current Neon 100% effect become the default/base level and that the Neon control become more powerful. This addendum supersedes earlier descriptions that Neon maxes at 100%, while retaining the existing 100% response exactly.
+
+## Control range and compatibility
+
+- Slider range: 0–300%.
+- Default: 100% (labelled `BASE`).
+- Neon 0–100 scales the original response.
+- Exactly 100% MUST preserve the pre-update palette output byte-for-byte. In particular, the canonical red regression remains `#FF0905` at seed #FF0000, Dark, Chroma 100, Contrast 100, Neon 100.
+- Values greater than 100 are labelled `OVERDRIVE` and add a distinct nonlinear response. At 300%, the overdrive curve reaches its maximum.
+
+## Formula
+
+Let `N` be the displayed Neon percentage:
+
+`n_base = clamp(N / 100, 0, 1)`
+
+`d = clamp((N − 100) / 200, 0, 1)^1.25`
+
+With existing chroma ratio `r = C_normal / C_max`:
+
+`ΔL_base = 0.012 × n_base × r`
+
+`ΔL_overdrive = 0.024 × d × r`
+
+`ΔL_total = ΔL_base + ΔL_overdrive`
+
+The previous 100% output is unchanged because at N=100, `n_base=1` and `d=0`. At 300%, the maximum coefficient is 0.036 OKLCH L weighted by existing chroma, three times the previous baseline coefficient.
+
+Baseline chroma progress is `p_base = n_base × q`; overdrive adds `d × q × (1 − p_base)`, making the total progress `p = p_base + d × q × (1 − p_base)`. This gives extra headroom fill above 100% while protecting neutral roles and preserving the old response at 100%.
+
+No artificial glow, blur, bloom, or halo is added. Neon remains a Color-layer vibrance/luminosity control. The Effects layer retains ownership of actual optical effects.
+
+## Implementation and verification gate
+
+The implementation lives in `src/lib/oklch-color-layer.js` and shared validation/output in `src/lib/color-layer-core.js`. `src/components/ColorVisualizer.astro` exposes the 0–300 slider, baseline/overdrive labels, and token-level overdrive diagnostics. Tests must prove exact 100% compatibility, increasing response through 200/300%, hue retention, neutral-role protection, and all fixed accessibility pairings before the change is considered complete.
