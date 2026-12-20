@@ -2352,3 +2352,20 @@ Do not begin Surface implementation as part of this Color PR. Finish and verify 
 PR #16 is open as a draft on `feat/lock-n0ir-color-visualizer`. GitHub Actions run #169 (`50616088634`) completed successfully: 17/17 tests passed, including the 21-role default palette snapshot; 37 Astro pages built; Pages artifact `17361737559` uploaded.
 
 The generated site was inspected. The Color Visualizer HTML contains the N0ir provider lock, seed `#FF0000`, Chroma/Contrast/Neon all at 100%, live palette overview buttons for Canvas/Surface/Text/Icon/Accent, File Manager/Notes/Music previews, a token output panel and inspector, and the N0ir JSON export name. The generated CSS contains the three-column desktop workbench and responsive breakpoint rules. The bundled Visualizer JavaScript passes Node syntax validation and includes the full stage-diagnostic export fields. The Color System page includes the 21-row palette snapshot and role-weight/Contrast table. Output section numbering and two normative-wording clarifications were then committed; a final CI run on that newer head is required before merging readiness can be reported.
+
+
+## N0ir Color completion — final CI and artifact verification
+
+PR #16 is open as a draft on `feat/lock-n0ir-color-visualizer`. GitHub Actions run #173 (`50616377897`) passed all **17 tests**, built all **37 Astro pages**, and uploaded Pages artifact `17362021990`. The new palette snapshot test compares every N0ir role's exact sRGB hex output across Dark/Light and Expressive/Restrained variants at seed `#FF0000`, Chroma 100, Contrast 100, Neon 100.
+
+The final artifact was downloaded and inspected:
+- The Color Visualizer route labels N0ir as the built-in default provider and OKLCH as its internal calculation.
+- The initial seed is `#FF0000`; Chroma, Contrast, and Neon are 100%; Neon has range 0–300 and labels 100 as the baseline.
+- Settings, live application previews, and semantic output/inspector are separate workbench zones.
+- The live Canvas, Surface, Text, Icon, and Accent overview buttons are present.
+- File Manager, Notes, and Music Player previews are present.
+- The bundled JavaScript includes N0ir export filename and full stage diagnostics (tone, chroma, Neon baseline/overdrive, gamut and accessibility); `node --check` passes.
+- The bundled CSS contains the three-column desktop workbench plus 1320/860/560px responsive breakpoints.
+- The Color System route contains the full role-weight/Contrast table, the N0ir locked default settings, and the exact 21-role four-column palette snapshot.
+
+The deploy job was skipped for the pull-request event. No production deployment or merge occurred. The implementation is ready for owner review. Surface remains the next domain to discuss; its unresolved decisions are explicitly recorded above and in D-093.
