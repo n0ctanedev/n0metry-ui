@@ -13,8 +13,9 @@
 - **Latest merged Visualizer UI PR:** [PR #20 — compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded.
 - **Latest merged governance PR:** [PR #21 — auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`.
 - **Latest merged Surface decision PR:** [PR #22 — approve dual Surface gradient coordinate modes](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged on 2026-12-20 at `319a78c88830552a657a952dfd8e9446c53cd1c8`.
-- **Current work branch:** `feat/surface-tokenized-paints-and-interpolation`, based on `main` at `319a78c88830552a657a952dfd8e9446c53cd1c8`.
-- **Current task:** record D-107 (linear-light RGB default + explicit OKLab gradient interpolation) and D-108 (prefer shared semantic Color tokens for Surface paints while permitting typed literal colors), then verify and merge through the automatic CI policy.
+- **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged on 2026-12-20 at `03162e20e748169e109c64b36c4d4c067c817e44`.
+- **Current work branch:** `fix/color-visualizer-mobile-sticky-layout`, based on `main` at `03162e20e748169e109c64b36c4d4c067c817e44`.
+- **Current task:** fix the Color Visualizer responsive workspace so mobile/tablet uses one column with controls first and all previews below, keep controls sticky beneath the Starlight navbar, and correct navbar-aware sticky/anchor offsets on all sizes.
 - PRs #13–#16 contain the historical Color/N0ir implementation sequence; PRs #17–#20 contain the subsequent Visualizer correction sequence. All are merged.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
@@ -146,3 +147,13 @@ No merge or deployment is authorized by this task.
 - Explicit typed literal Color values remain permitted for bespoke or otherwise unrepresented colors. Literals must declare color-space/alpha interpretation, pass Color validation, and must not create or override semantic tokens.
 - Solid paints and each gradient stop support either input form. Token references resolve through the active Color provider and current appearance/variant context; Surface does not copy provider-specific palette hex values or recalculate colors.
 - Implementation remains deferred until the Surface design and provider contracts are complete. Exact token-reference serialization and the viewport coordinate mapping/resize rules remain open.
+
+
+## Color Visualizer mobile and navbar anchoring follow-up
+
+- Owner requested the two-column workbench to collapse to one column on mobile/tablet, with the controls above the preview stack.
+- The controls panel remains sticky below the Starlight navigation bar. Its max-height is calculated from the live `--sl-nav-height` value and viewport height; the panel gets its own scroll area when needed.
+- The workspace breakpoint is `860px`: controls occupy row 1, previews occupy row 2, and every preview spans the single available column.
+- Desktop sticky positioning also uses the Starlight nav-height offset. The Color Visualizer section has matching `scroll-margin-top` so an anchor jump does not place it underneath the navbar.
+- Component commit: `fbcf7ffbf04ef3e9cc2cd6118d4fc95008b03864`; guide commit: `22c3c4bbb928b19e67afcb03e23a85d37752ea54`.
+- GitHub Actions run #215 passed all 17 tests and built all 37 Astro pages. Final Pages artifact #17377808016 was inspected: workspace DOM order is controls then previews; compiled CSS places them in grid rows 1 and 2 at <=860px, keeps controls sticky with a Starlight `--sl-nav-height` offset and viewport-bounded internal scrolling, and includes the Visualizer anchor scroll margin. The built site defines nav heights 3.25rem / 3.5rem / 4rem at its responsive breakpoints, confirming the offset follows the real navbar. Deploy was skipped for the PR event.
