@@ -690,18 +690,11 @@ The final accessibility correction is a guard, not a second Contrast-generation 
 
 ## D-100 — Four independent single-seed Color experiments
 
-**Status:** Historical experiment completed; superseded by D-102 (owner selection: 2026-12-20)
+**Status:** Historical comparison completed in PR #13; superseded as the active default by D-102 (owner selection: 2026-12-20)
 
-The Color Visualizer MUST expose four independently selectable Color calculation layers. Every layer accepts exactly one saturated source seed, derives two variants for every semantic role, and publishes the same semantic output structure. The four experiments are:
+The Visualizer comparison iteration implemented four single-seed experiments—OKLCH, HCT, HSLuv, and CIELAB—with separate calculation entry points and a shared semantic output contract. It was used to compare perceptual models, tone behavior, gamut mapping, and accessibility across representative hues.
 
-1. **OKLCH:** OKLab / OKLCH polar generation with hue-preserving sRGB chroma-reduction gamut mapping.
-2. **HCT:** CAM16 hue/chroma with CIE L* tone, using the Material Color Utilities HCT solver.
-3. **HSLuv:** CIELUV-based hue-aware saturation, normalized against the sRGB gamut boundary at the chosen hue/lightness.
-4. **CIELAB:** CIE 1976 L*a*b* / L*C*h° generation with explicit per-hue/lightness sRGB gamut-boundary search.
-
-The four algorithms MUST have independent generation implementations. They MAY share low-level conversion/measurement utilities, semantic role definitions, the common two-variant output contract, and accessibility validation. Shared utilities MUST NOT collapse them into a single generator with different labels.
-
-All four layers use the same seed, appearance, Chroma, Contrast, and Neon settings. The Visualizer MUST use a dropdown to select the active operating layer and MUST recalculate the tokens and all previews when it changes. The four layers are comparison experiments; the owner will choose or revise the eventual canonical approach after visual evaluation. Their coefficients and default values are provisional.
+The experiment is complete. Its HCT, HSLuv, and CIELAB modules and the four-option Visualizer control have been retired. OKLCH was selected as the canonical N0metry V1 default by D-102. The comparison's historical implementation and research remain recorded in Git history and the Color Perception & Readability page; they MUST NOT be represented as active default algorithms.
 
 ## D-101 — Fixed contrast thresholds and appearance-specific role tone maps
 
