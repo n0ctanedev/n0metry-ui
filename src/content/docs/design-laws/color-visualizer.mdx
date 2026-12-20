@@ -22,12 +22,12 @@ The calculation sequence is:
 1. Resolve the Light or Dark role tone.
 2. Apply Contrast using each role's Contrast influence.
 3. Apply Chroma up to 78% of the role-weighted in-gamut target.
-4. Apply Neon to fill the remaining sRGB chroma headroom and add at most 0.012 OKLCH lightness.
+4. Apply Neon: 100% preserves the original full effect; 100–300% adds a stronger chromatic overdrive and up to another 0.024 OKLCH lightness.
 5. Map to sRGB while preserving hue/lightness as far as the gamut permits.
 6. Validate the final declared contrast pairings.
 
-The Expressive variant uses a role scale of 1.00; the Restrained variant uses 0.62. The inspector exposes the actual tone, Chroma, Neon, gamut, and contrast diagnostics for each value.
+The Expressive variant uses a role scale of 1.00; the Restrained variant uses 0.62. The inspector exposes tone after Contrast, final tone, normal/final/maximum chroma, Neon baseline progress, additional overdrive, lightness lift, gamut, and contrast diagnostics for each value.
 
-The default seed is pure red (`#FF0000`) so the canonical hue path is immediately visible. Chroma and Neon start at 100%; Contrast starts at 100%.
+The default seed is pure red (`#FF0000`) so the canonical hue path is immediately visible. Chroma, Contrast, and Neon start at 100%. Neon 100% is the previous full effect; its new range extends to 300% for stronger overdrive.
 
 <ColorVisualizer />
