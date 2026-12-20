@@ -17,7 +17,7 @@
 - **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
 - **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
 - **Current work branch:** none; the Visualizer mobile-controls follow-up is complete.
-- **Next owner-led design task:** continue the active Surface domain by defining the viewport-relative gradient coordinate frame: origin, extent/units/normalization, resize behavior, and renderer handoff. Keep the unresolved choices open until approved.
+- **Next owner-led design task:** continue the active Surface domain by specifying the exact typed field and renderer handoff for D-106's viewport-relative gradient direction, including its interaction with Geometry rotation/transforms. Gradient placement and sampling remain component-relative.
 - PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
@@ -33,10 +33,10 @@
 
 - **D-093:** V1 Surface scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
 - **D-105:** one active Surface provider may privately compose/stack paint operations but MUST publish one typed, declarative, renderer-independent output. The compiler uses closed-world validation and rejects unknown fields/materials and arbitrary native code with diagnostics; supported renderer adapters perform native translation.
-- **D-106:** V1 gradients MUST support shape-bounds-relative coordinates (default) and explicitly selected viewport-relative coordinates. The selected mode is resolved per gradient binding; renderers MUST NOT silently substitute one mode for the other.
+- **D-106:** V1 gradients MUST keep placement, start-anchor position, sample coordinates, and interpolation parameter component-relative. D-106 provides component-relative rotation (default) and explicitly selected viewport-relative rotation; the latter changes only the direction's orientation basis, not the paint field's position or sampling domain.
 - **D-107:** V1 linear gradients MUST support linear-light RGB interpolation (default) and explicitly selected OKLab interpolation. The interpolation mode is declared per gradient; it does not change N0ir's internal OKLCH palette calculation.
 - **D-108:** Surface solid paints and individual gradient stops MUST support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred when a semantic token expresses the intended meaning; literals are allowed for intentional bespoke colors and MUST NOT create or override tokens.
-- Remaining Surface details include viewport origin/extent/unit and resize behavior, exact record schema and serialization, gradient subtype, interpolation conversion precision, spread/stop rules, token-reference/appearance-variant binding fields, compositing policy, opacity ownership, paint layering, stroke-paint binding, fallback metadata, working color space, GPU/CPU precision, and conformance tolerances.
+- Remaining Surface details include the exact rotation-reference record/serialization and renderer conversion against Geometry's full transform stack, exact record schema, gradient subtype, interpolation conversion precision, spread/stop rules, token-reference/appearance-variant binding fields, compositing policy, opacity ownership, paint layering, stroke-paint binding, fallback metadata, working color space, GPU/CPU precision, and conformance tolerances.
 - Surface remains the active design domain. Continue owner-led decisions; do not begin implementation or silently finalize the remaining open details.
 
 ### Color / N0ir
@@ -78,7 +78,7 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 
 ## Current design domain: Surface
 
-Surface remains active. D-106 settles dual coordinate modes; D-107 settles linear-light RGB as the default gradient-stop interpolation space with explicit OKLab support; D-108 requires Surface to support semantic Color token references and typed literal Color inputs, with tokens preferred where a shared semantic meaning exists. Continue with viewport coordinate mapping and resize behavior, gradient spread/stop rules, compositing/opacity, material composition, stroke/fill parity, fallbacks, and typed schemas. Keep proposals distinct from approved decisions and update the public law, decision register, master plan, and roadmap together.
+Surface remains active. D-106 settles dual coordinate modes; D-107 settles linear-light RGB as the default gradient-stop interpolation space with explicit OKLab support; D-108 requires Surface to support semantic Color token references and typed literal Color inputs, with tokens preferred where a shared semantic meaning exists. Continue with the exact rotation-reference schema/renderer handoff, gradient spread/stop rules, compositing/opacity, material composition, stroke/fill parity, fallbacks, and typed schemas. Keep proposals distinct from approved decisions and update the public law, decision register, master plan, and roadmap together.
 
 ## Governance reminders
 
@@ -148,7 +148,7 @@ No merge or deployment is authorized by this task.
 - Owner clarified that Surface materials and paint layers should consume the shared tokenized Color system for UI uniformity. Canonical semantic Color token references are the preferred input whenever a matching token exists.
 - Explicit typed literal Color values remain permitted for bespoke or otherwise unrepresented colors. Literals must declare color-space/alpha interpretation, pass Color validation, and must not create or override semantic tokens.
 - Solid paints and each gradient stop support either input form. Token references resolve through the active Color provider and current appearance/variant context; Surface does not copy provider-specific palette hex values or recalculate colors.
-- Implementation remains deferred until the Surface design and provider contracts are complete. Exact token-reference serialization and the viewport coordinate mapping/resize rules remain open.
+- Implementation remains deferred until the Surface design and provider contracts are complete. The exact viewport-relative rotation-reference serialization and renderer handoff remain open; gradient position and sampling stay component-relative.
 
 
 ## Color Visualizer mobile and navbar anchoring follow-up
@@ -171,4 +171,4 @@ No merge or deployment is authorized by this task.
 
 ## Next Surface task
 
-The next open Surface decision is the viewport-relative gradient coordinate frame: define its origin, extent and units/normalization, behavior when the viewport resizes, and renderer handoff. These fields remain open for owner review; do not silently implement or freeze them.
+Owner clarification on 2026-12-21 corrected D-106: viewport-relative applies only to the gradient's rotation/direction reference. Gradient start-anchor placement, sample coordinates, and interpolation parameter remain component-relative in every mode. The former viewport-positioned/stationary-field interpretation and its origin/extent/units/resize questions are withdrawn. The exact typed rotation-reference field and renderer handoff against Geometry rotation/transforms remain open.
