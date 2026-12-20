@@ -106,45 +106,37 @@ The owner-supplied SVG was checked after removing only the full-artboard backgro
 
 
 
-## Current canonical OKLCH Color implementation — 2026-12-20
+## Canonical OKLCH Color implementation — 2026-12-20
 
-The owner selected OKLCH after reviewing the four-model experiment. The active branch `feat/canonical-oklch-color` is based on main commit `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`. PR #13 was merged to main and is historical; the active follow-up is a dedicated canonicalization/fix branch.
+The owner selected OKLCH as the canonical N0metry V1 Color space (D-102). PR #13's four-model experiment is historical. The active branch is `feat/canonical-oklch-color`; [PR #14](https://github.com/n0ctanedev/n0metry-ui/pull/14) is open as a draft. No merge or production deployment has occurred.
 
-### Why the previous red looked washed out
+### Root cause of the washed-out red
 
-The uploaded screenshot used seed `#FF0000`, Dark appearance, and Chroma/Contrast/Neon at 100%. The previous generator had three compounding defects:
+The uploaded screenshot used seed `#FF0000`, Dark appearance, and Chroma/Contrast/Neon at 100%. Three defects compounded:
 
-1. The seed was converted to an HSL hue (0° for red), then the number 0° was treated as OKLCH hue. Pure sRGB red is about 29.23° in OKLCH. Reusing the HSL angle rotated it toward pink/magenta.
-2. Dark `action.primary` started at OKLCH L=0.715. Contrast 100% moved it to L=0.8347; Neon then lifted it to about L=0.8523. That lightness is inherently pastel for red because the sRGB red gamut narrows at high L.
-3. Chroma and Neon both multiplied the remaining chroma headroom by the same chromatic weight. At the screenshot's settings the Expressive action reached only about 90% of the available chroma, even at Neon 100%.
+1. **Hue-coordinate mismatch:** the previous helper returned HSL hue 0° for red, then reused that angle as OKLCH hue. Pure sRGB red is about 29.23° in OKLCH, so this rotated the seed toward pink/magenta.
+2. **Accent lightness too high:** the previous Dark `action.primary` base tone was L=0.715. Contrast 100% raised it to about L=0.835, then Neon lifted it to about L=0.852. At that high L, the sRGB red gamut has much less available chroma, so the output became pastel.
+3. **Neon headroom was double-weighted:** the old formula multiplied the remaining chroma headroom by the existing chromatic weight again. Neon 100% therefore stopped short of the available gamut boundary.
 
-### Canonical response
+### Canonical OKLCH pipeline
 
-- The seed is converted sRGB → linear sRGB → OKLab → OKLCH. Hue values are always OKLCH hue angles.
-- Role tones are mode-specific. Action primary is L=0.607 in both appearances and has Contrast influence 0.08, so global Contrast primarily affects neutral surfaces/text rather than bleaching accent identity.
-- Chroma uses `q = normalized Chroma × role chroma weight × variant scale`, then `C_normal = C_max × 0.78 × q^1.05`.
-- Neon uses `p = normalized Neon × q` to fill the remaining headroom toward the final tone's maximum sRGB chroma. Its maximum lightness lift is 0.012 OKLCH L weighted by existing chroma.
-- Expressive uses variant scale 1.00; Restrained uses 0.62. Gamut mapping reduces chroma while preserving hue and tone. Final pairings use fixed WCAG 2.2 AA thresholds.
+- **Seed conversion:** sRGB hex → linear sRGB → OKLab → OKLCH. The hue is derived in OKLCH coordinates, never copied from HSL/HSV.
+- **Base tone:** each role starts from its independent Light/Dark OKLCH L value. `action.primary` now starts at L=0.607 in both appearances.
+- **Contrast:** `e = 0.42 × (Contrast/100) × roleInfluence`. For L≥0.5, `L_contrast = 1 − (1 − L_base) × (1 − e)`; otherwise `L_contrast = L_base × (1 − e)`. Primary action influence is only 0.08, keeping the global surface contrast slider from bleaching the accent.
+- **Chroma:** `q = (Chroma/100) × roleChromaWeight × variantScale`; `C_normal = C_max × 0.78 × q^1.05`. Expressive scale is 1.00; Restrained is 0.62.
+- **Neon:** `ΔL = 0.012 × (Neon/100) × (C_normal/C_max)`. Then `p = (Neon/100) × q` and `C_final = C_normal + (C_max_final − C_normal) × p`. Full Chroma + full Neon on Expressive primary action reaches the final tone's sRGB chroma boundary. Neon lifts OKLCH L by at most 0.012; it is not exposure/contrast and creates no glow.
+- **Gamut mapping:** out-of-sRGB colors are mapped by reducing OKLCH chroma while preserving requested L and hue as far as possible.
+- **Accessibility guard:** final declared foreground/background pairings are measured using sRGB relative luminance. Targets remain fixed at 4.5:1 for normal text and 3:1 for meaningful non-text UI.
 
-At seed `#FF0000`, Chroma 100, Contrast 100, and Neon 100, the Expressive primary action should land near OKLCH L=0.630 at the red hue, close to the final sRGB chroma boundary (approximately `#FF0905`). The surface family remains mostly neutral by design; high seed chroma is concentrated on actions, icons, focus, selection, and status roles.
+### Confirmed red output
 
-### Implementation status
+At seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100, the primary Expressive action starts at L=0.607, reaches L≈0.620 after Contrast, then L≈0.630 after Neon. Its final hue remains about 29.23° and the exact regression output is **`#FF0905`**. It keeps the red channel at full output with only a tiny green/blue lift; it is not pastel pink or dark crimson. Large surfaces deliberately remain mostly neutral with only a subtle seed tint.
 
-- Active Color Visualizer is locked to one canonical OKLCH entry point; the four-option dropdown is removed.
-- Default seed is `#FF0000`; initial controls are Chroma 100, Contrast 100, Neon 100.
-- The inspector exposes tone after Contrast, final tone, requested/final/max chroma, Neon progress, and final contrast.
-- HCT/HSLuv/CIELAB experiment modules and the HCT dependency are removed from the active project.
-- Automated red-hue, maximum gamut headroom, role tone response, both appearances, seven seed hues, and WCAG pairing tests are being added before PR/CI review.
-- No PR for this follow-up has been opened yet; no merge or deployment has occurred.
+### Implementation and verification
 
-
-
-## Canonical OKLCH verification result — 2026-12-20
-
-PR #14 is open as a draft on `feat/canonical-oklch-color`. GitHub Actions run #153 (`50606121371`) passed all 12 canonical OKLCH tests, built 37 Astro pages, and uploaded the Pages artifact. The red regression pins the Expressive primary action at `#E80000` for seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100. It also verifies the OKLCH seed hue (~29.23°), full Neon gamut progression, ≤0.012 L lift, both appearances, seven hue seeds, and all declared contrast pairings. The generated page was inspected: only OKLCH is selectable/active, the canonical lock and red seed are present, and the previous HCT/HSLuv/CIELAB selector and second-seed controls are absent. The deploy job was skipped; no production deployment or merge has occurred.
-
-## Brighter red calibration and final CI — 2026-12-20
-
-The owner clarified the desired accent: full-strength red with only a small lightness/white lift from Neon. The canonical action-primary base tone was raised from L=0.560 to L=0.607 in both appearances; Contrast influence remains 0.08, and Neon remains capped at 0.012 L. For the screenshot's max settings (seed #FF0000, Dark, Chroma 100, Contrast 100, Neon 100), the regression test now pins the Expressive primary action to **#FF0905**. This is a fully saturated red hue with a very small positive green/blue lift, not pastel pink or dark crimson.
-
-GitHub Actions run #153 passed all 12 tests, built 37 pages, and uploaded the Pages artifact. The artifact was inspected: the Visualizer starts with red seed and all three sliders at 100; canonical OKLCH lock, token-stage diagnostics and perception research page are present; HCT/HSLuv/CIELAB controls and Seed B are absent. Deployment remains skipped; PR #14 is draft, open, and unmerged.
+- The Visualizer is locked to one canonical OKLCH implementation. The HCT/HSLuv/CIELAB prototypes and Material Color Utilities dependency have been removed from the active code.
+- Default Visualizer values: red seed `#FF0000`, Dark appearance, Chroma 100, Contrast 100, Neon 100.
+- The inspector exposes tone after Contrast, final tone, normal/final/maximum chroma, Neon progress, gamut mapping, and contrast correction.
+- The 12-test canonical regression suite checks the exact `#FF0905` output, red OKLCH hue, Neon gamut progression/lift, neutral behavior, both appearances, seven seed hues, deterministic output, and all declared contrast pairings.
+- **GitHub Actions run #155** (`50606293810`) passed 12/12 tests, built 37 Astro pages, and uploaded artifact `17357663157`. The generated Visualizer artifact was inspected: the red seed and all three controls at 100% are present, as are the canonical OKLCH lock and stage diagnostics; no alternate-model selector or second-seed control remains.
+- The deploy job was skipped. PR #14 remains draft, open, and unmerged.
