@@ -121,4 +121,4 @@ No merge or deployment is authorized by this task.
 - Follow-up branch: `fix/semantic-token-app-styling`, created from the merged `main` head.
 - The Semantic Tokens CSS now explicitly targets generated descendants with Astro `:global(...)` selectors. Rows use three aligned columns, clear group dividers, readable role/identifier hierarchy, two distinct full-size swatches, and responsive compact layouts. The guide now documents the grouped three-column presentation.
 - Component commit: `094f009415dce7ebe9569d320ccfc104c017d91a`; guide commit: `c591852e5f012cf5dd6d8c3a75ee9b04eb402d7e`.
-- Verification is pending a fresh Actions build and inspection of the generated artifact. Do not report the visual fix complete until that check passes.
+- GitHub Actions run #196 passed all 17 Color tests and built all 37 Astro pages. Artifact #17371604344 was inspected: compiled CSS now targets JavaScript-generated token descendants, includes all role/group/swatch states and the three-column + responsive grids, preview order is correct, and `node --check` passes. Deploy was skipped.
