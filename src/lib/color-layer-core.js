@@ -9,8 +9,8 @@ const round = (value, digits = 4) => Number(value.toFixed(digits));
 
 /*
  * Appearance modes have independent, intentional role maps. Contrast expands
- * each role away from the perceptual midpoint; it never changes WCAG targets.
- * Values are normalized to 0..1 in the selected algorithm's tone coordinate.
+ * each role away from the OKLCH lightness midpoint; it never changes WCAG targets.
+ * Role values are normalized to 0..1 in canonical OKLCH lightness.
  */
 const ROLE_TONES = {
   light: {
