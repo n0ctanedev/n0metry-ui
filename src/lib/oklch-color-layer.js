@@ -12,18 +12,26 @@ function generateOklch({ hue, tone, chromaStrength, neonStrength }) {
   const normalChromaFraction = 0.78 * Math.pow(strength, 1.05);
   const requestedChroma = initialMax * normalChromaFraction;
   const chromaticWeight = initialMax > 0 ? clamp(requestedChroma / initialMax) : 0;
-  const neon = clamp(neonStrength / 100);
+  const neonValue = clamp(neonStrength, 0, 300);
+  // 0–100 is the existing Neon response. Exactly 100 preserves the former
+  // canonical output. 100–300 adds a second, stronger chromatic overdrive.
+  const neonBase = clamp(neonValue / 100);
+  const neonOverdrive = Math.pow(clamp((neonValue - 100) / 200), 1.25);
 
-  // The user asked for a slight whitening/brightness lift, not an exposure
-  // curve. Keep the maximum movement small and weight it by existing colour.
-  const neonLightnessLift = 0.012 * neon * chromaticWeight;
+  // Preserve the old 100% lightness lift exactly, then add up to another
+  // 0.024 OKLCH L above the baseline. Both terms are weighted by existing
+  // chroma, so neutral roles remain neutral.
+  const neonBaseLightnessLift = 0.012 * neonBase * chromaticWeight;
+  const neonOverdriveLightnessLift = 0.024 * neonOverdrive * chromaticWeight;
+  const neonLightnessLift = neonBaseLightnessLift + neonOverdriveLightnessLift;
   const finalTone = clamp(tone + neonLightnessLift);
   const finalMax = maxOklchChroma(finalTone, hue);
 
-  // Neon fills the remaining gamut headroom in proportion to the role's
-  // effective Chroma strength. A fully-driven Expressive accent reaches the
-  // final tone's sRGB boundary at Chroma 100 + Neon 100; neutral roles do not.
-  const neonProgress = neon * strength;
+  // The original headroom response is unchanged through 100%. Above baseline,
+  // overdrive progressively fills the role's remaining gamut headroom.
+  const baseNeonProgress = neonBase * strength;
+  const neonProgress = baseNeonProgress +
+    neonOverdrive * strength * (1 - baseNeonProgress);
   const neonChroma = requestedChroma + (finalMax - requestedChroma) * neonProgress;
   const mapped = oklchToHex(finalTone, neonChroma, hue);
   return {
@@ -34,6 +42,10 @@ function generateOklch({ hue, tone, chromaStrength, neonStrength }) {
     maxChroma: finalMax,
     chromaticWeight,
     neonProgress,
+    neonBaseProgress: baseNeonProgress,
+    neonOverdrive,
+    neonBaseLightnessLift,
+    neonOverdriveLightnessLift,
     finalTone,
     neonLightnessLift,
     gamutMapped: mapped.gamutMapped,
