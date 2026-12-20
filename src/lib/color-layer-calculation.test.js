@@ -27,7 +27,7 @@ test("N0ir is the one canonical built-in Color provider and accepts one seed", (
   assert.equal(result.metadata.layer, "N0ir");
   assert.equal(result.metadata.layerId, "n0ir");
   assert.equal(result.metadata.canonical, true);
-  assert.equal(result.metadata.description.includes("built-in default N0metry"), true);
+  assert.equal(result.metadata.description.includes("built-in default Color provider"), true);
   assert.equal(result.inputs.seed.value, red);
   assert.equal(Object.hasOwn(result.inputs, "seedB"), false);
   assert.equal(result.roleList.length, 21);
