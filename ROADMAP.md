@@ -225,3 +225,15 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Add a matching anchor scroll margin to the Color Visualizer section so the navbar does not cover the target.
 - [x] Update the Color Visualizer guide with the responsive/sticky behavior.
 - [x] GitHub Actions run #215 passed 17/17 tests and built 37 pages. Artifact #17377808016 confirms controls-before-previews DOM order, mobile grid rows 1/2 at <=860px, sticky positioning below the live Starlight `--sl-nav-height` (3.25rem / 3.5rem / 4rem at responsive breakpoints), bounded control height, and anchor scroll margin. Deploy was skipped.
+
+
+## Color Visualizer compact mobile controls and scrolling repair
+
+- [x] Compact the mobile/tablet settings into a responsive control grid with provider and appearance paired, a compact seed row, and side-by-side slider controls.
+- [x] Hide non-essential slider/seed helper copy at mobile/tablet widths to reduce the sticky panel height without removing controls or actions.
+- [x] Keep the controls sticky beneath Starlight's responsive navbar height.
+- [x] Move constrained-height scrolling to a focusable inner controls region with bounded overflow, touch momentum scrolling, and contained overscroll.
+- [x] Preserve one-column controls-first mobile order and the preview stack below.
+- [ ] Run PR CI and inspect the generated CSS/DOM artifact at mobile breakpoints; confirm build and deployment after merge.
+
+The next Surface design decision after this UI follow-up remains the viewport-relative gradient coordinate frame: origin, extent/units/normalization, resize behavior, and renderer handoff.
