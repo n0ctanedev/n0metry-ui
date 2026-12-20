@@ -12,7 +12,7 @@ The owner has now selected OKLCH as the canonical V1 Color calculation space (D-
 
 - **Base branch:** `main` (read-only for routine agent work).
 - **Current work branch:** `feat/neon-overdrive` (based on `main` at `522127cd0b479bffc0e03af572b1236d45251e77`).
-- **Latest merged PR:** [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) (merged; CI run #158 passed). **Current work:** Neon overdrive 0–300% with 100% as the exact pre-change baseline; PR pending.
+- **Latest merged PR:** [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) (merged; CI run #158 passed). **Current PR:** [PR #15 — feat: extend Neon beyond its current 100% baseline](https://github.com/n0ctanedev/n0metry-ui/pull/15) (open draft; CI run #162 passed 16/16 tests, built 37 pages, and artifact inspected).
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -153,4 +153,9 @@ The owner requested that the existing 100% Neon effect become the default/base a
 - The original lightness response remains `0.012 × n_base × r`; additional overdrive adds up to `0.024 × d × r`. The total lightness coefficient is capped at 0.036, weighted by existing chroma.
 - Gamut progress above 100 fills more of the role's remaining sRGB chroma headroom. Neutral roles receive no color or lightness boost; no glow/bloom is introduced.
 - UI displays BASE at 100 and OVERDRIVE above 100; per-token diagnostics expose overdrive progress and total lightness lift.
-- Cross-layer tests verify exact compatibility at 100, increasing response at 200/300, red hue retention, neutral protection, and fixed WCAG pairings. CI and artifact inspection are pending for this branch.
+- 16 tests verify exact compatibility at 100, increasing response at 200/300, red hue retention, neutral protection, and fixed WCAG pairings (CI run #162 passed). The generated artifact (17361210925) was inspected: range max 300, value 100, `100% · BASE` label, correct helper text, and compiled overdrive diagnostics are present. Deploy was skipped; PR #15 remains draft and unmerged.
+
+
+### Neon overdrive verification — 2026-12-20
+
+PR #15 is open as a draft on `feat/neon-overdrive`. GitHub Actions run #162 (`50613195750`) passed all 16 tests, built all 37 Astro pages, and uploaded artifact `17361210925`. The exact baseline regression still returns `#FF0905` at Neon 100. Additional tests verify stronger response at 200 and 300, more headroom fill for restrained chromatic roles, neutral-role protection, red hue retention, and fixed WCAG contrast. The compiled artifact was inspected: Neon slider `min=0 max=300 value=100`, initial output `100% · BASE`, clarified baseline/overdrive helper text, and compiled overdrive diagnostics. Deploy was skipped; no production deployment or merge has occurred.
