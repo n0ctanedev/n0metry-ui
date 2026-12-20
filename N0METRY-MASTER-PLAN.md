@@ -2369,3 +2369,8 @@ The final artifact was downloaded and inspected:
 - The Color System route contains the full role-weight/Contrast table, the N0ir locked default settings, and the exact 21-role four-column palette snapshot.
 
 The deploy job was skipped for the pull-request event. No production deployment or merge occurred. The implementation is ready for owner review. Surface remains the next domain to discuss; its unresolved decisions are explicitly recorded above and in D-093.
+
+
+### Final N0ir PR verification — run #175
+
+GitHub Actions run #175 (`50616619119`) passed on PR #16's then-current head: 17/17 tests, 37 Astro pages, Pages artifact upload; deploy skipped. Artifact `17362376235` was inspected. It confirms the N0ir provider identity/default values, five live role overview swatches, three application previews, responsive workbench breakpoints, complete per-stage JSON export diagnostics, and the 21-role Dark/Light palette documentation. The bundled Visualizer script passes `node --check`. PR #16 is open as a draft and has not been merged or deployed.
