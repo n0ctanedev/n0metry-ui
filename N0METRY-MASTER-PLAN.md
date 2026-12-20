@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `feat/canonical-oklch-color` (based on `main` at `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`). The four-model experiment PR #13 is merged and historical. [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) is open as a draft; CI run #147 passed.  
+**Current working branch:** `feat/canonical-oklch-color` (based on `main` at `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`). The four-model experiment PR #13 is merged and historical. [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) is open as a draft; CI run #153 passed.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2164,7 +2164,7 @@ Check the final declared foreground/background pairings using sRGB relative lumi
 For seed `#FF0000`, Dark appearance, Chroma 100, Contrast 100, Neon 100:
 
 - Source hue: ≈29.23° OKLCH, not 0°.
-- Primary action role starts at L=0.560.
+- Primary action role starts at L=0.607.
 - Contrast influence 0.08 raises it only to about L=0.620.
 - Chroma sets its normal target at 78% of the final role allowance.
 - Neon advances to the final sRGB chroma boundary and lifts L by about 0.0094.
@@ -2205,3 +2205,10 @@ D-102 is the authority for the canonical OKLCH choice and published default curv
 PR #14 is open as a draft on `feat/canonical-oklch-color`. GitHub Actions run #147 (`50605584377`) passed all 12 canonical OKLCH tests, completed the Astro build (37 pages), and uploaded the Pages artifact. The test suite includes the exact red assertion: seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100 produces Expressive `action.primary = #E80000`. It also checks OKLCH seed hue ≈29.23°, that max Neon reaches the final gamut boundary, that Neon's L lift is ≤0.012, that neutral roles receive no Neon lift, that accent tone is protected from global Contrast, and that the declared foreground/background pairings pass over seven hues in both appearances.
 
 The artifact (`github-pages`, id 17357617629) was inspected. The generated Color Visualizer includes the canonical OKLCH label/version, `#FF0000` seed, one-seed control, Chroma/Contrast/Neon descriptions, and stage diagnostics. It contains no four-model dropdown, no HCT/HSLuv/CIELAB layer options, and no Seed B field. The Color Perception route remains present. Deploy was skipped for the PR; nothing was published or merged.
+
+
+## Final boiling-red calibration — 2026-12-20
+
+The owner clarified the desired accent should be full-strength red with just a little white/lightness influence from Neon. The action-primary role tone was raised from L=0.560 to **L=0.607** in both Light and Dark; the role-specific Contrast influence remains 0.08 so global Contrast cannot bleach the accent. Neon retains a maximum +0.012 L lift weighted by existing chroma. At the supplied screenshot values (seed #FF0000, Dark, Chroma 100, Contrast 100, Neon 100), the confirmed Expressive primary action is **#FF0905** (OKLCH L≈0.630, H≈29.23°, at the final sRGB chroma boundary). This keeps the red channel at full output while introducing only a tiny green/blue lift; it is not an RGB white mix.
+
+GitHub Actions run #153 (#50606121371) passed all 12 canonical tests, built 37 Astro pages, and uploaded the updated Pages artifact. The artifact was inspected for the red seed, 100% initial controls, canonical OKLCH lock, no alternate model selector/Seed B, token calculation diagnostics, and Color Perception route. The deploy job was skipped for the PR. PR #14 remains draft and unmerged.
