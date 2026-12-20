@@ -1,10 +1,10 @@
 ---
 title: Color Visualizer
-description: Live comparison of four independent single-seed color-generation algorithms.
+description: Live inspection of the canonical single-seed OKLCH Color layer.
 template: splash
 hero:
   title: Color Visualizer
-  tagline: Four calculation models. One seed. Three controls. One shared semantic palette contract.
+  tagline: One canonical perceptual color model. One seed. Three independent controls. A fully inspectable semantic palette.
   image:
     file: ../../../assets/n0metry.svg
     alt: N0metry geometric N mark
@@ -15,19 +15,19 @@ hero:
 
 import ColorVisualizer from '../../../components/ColorVisualizer.astro';
 
-The Color Visualizer is an experiment bench, not a finished theme picker. Select an **Operating Layer** to execute one of four independent single-seed algorithms:
+The canonical N0metry Color layer is **OKLCH**. The source seed is converted to OKLab/OKLCH before the hue is used; HSL/HSV hue angles are not reused as OKLCH angles.
 
-- **OKLCH** — direct perceptual lightness, chroma, and hue.
-- **HCT** — CAM16 hue/chroma with a CIE L* tone axis.
-- **HSLuv** — CIELUV-based hue-aware saturation normalized to the available sRGB gamut.
-- **CIELAB** — classic L*a*b* / L*C*h° reference implementation.
+The calculation sequence is:
 
-Every layer accepts the same single seed and the same Chroma, Contrast, and Neon controls. Each calculates the same semantic roles and publishes two variants—Expressive and Restrained—so the result can be compared without changing the UI contract.
+1. Resolve the Light or Dark role tone.
+2. Apply Contrast using each role's Contrast influence.
+3. Apply Chroma up to 78% of the role-weighted in-gamut target.
+4. Apply Neon to fill the remaining sRGB chroma headroom and add at most 0.012 OKLCH lightness.
+5. Map to sRGB while preserving hue/lightness as far as the gamut permits.
+6. Validate the final declared contrast pairings.
 
-**Contrast** expands appearance-specific role tones before color is introduced. **Chroma** adds seed-derived colour at that role tone. **Neon** increases chroma beyond the normal Chroma target and adds a chroma-weighted positive tone lift. WCAG targets remain fixed; the shared output guard checks the final pairings.
+The Expressive variant uses a role scale of 1.00; the Restrained variant uses 0.62. The inspector exposes the actual tone, Chroma, Neon, gamut, and contrast diagnostics for each value.
 
-The Light and Dark palettes have independent tonal maps. Switch appearance and inspect the file manager, Notes, and Music Player previews to assess actual hierarchy, not only isolated swatches.
-
-All four algorithms are experimental. No winning model or numeric response curve has been approved as canonical Color law.
+The default seed is pure red (`#FF0000`) so the canonical hue path is immediately visible. Chroma and Neon start at 100%; Contrast starts at 55%.
 
 <ColorVisualizer />
