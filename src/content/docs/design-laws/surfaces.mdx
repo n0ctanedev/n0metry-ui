@@ -135,9 +135,7 @@ The initial V1 gradient proposal is a linear gradient. Radial, conic, mesh, imag
 
 A gradient is evaluated using a component-relative start anchor $p_0$ and a direction vector $d$ resolved into the component-local normalized sampling frame. The sample point $q=(u,v)$ is always expressed in that same component-relative frame. D-106 selects only the basis used to interpret the direction: component axes by default, or viewport orientation axes when viewport-relative rotation is explicitly selected. In the latter case, the renderer resolves the viewport-referenced direction into the component-local frame before computing the projection. Neither $p_0$ nor $q$ is moved into viewport coordinates. Let:
 
-$
-d=\text{resolved component-local gradient direction}
-$
+The resolved direction vector $d$ is non-zero and is expressed in component-local normalized coordinates.
 
 The unbounded gradient parameter at normalized fragment coordinate $q=(u,v)$ is:
 
