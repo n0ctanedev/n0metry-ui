@@ -234,6 +234,7 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Keep the controls sticky beneath Starlight's responsive navbar height.
 - [x] Move constrained-height scrolling to a focusable inner controls region with bounded overflow, touch momentum scrolling, and contained overscroll.
 - [x] Preserve one-column controls-first mobile order and the preview stack below.
-- [ ] Run PR CI and inspect the generated CSS/DOM artifact at mobile breakpoints; confirm build and deployment after merge.
+- [x] GitHub Actions run #221 passed 17/17 Color tests and built all 37 pages. Artifact #17389125906 was inspected: the focusable inner controls region has an explicit `100dvh`-based max-height and `overflow-y:auto`; the sticky wrapper stays below the navbar and does not own scrolling; compact six-/four-column control grids and touch momentum/overscroll are present.
+- [x] Merge PR #25 at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; post-merge Pages workflow run #222 completed successfully.
 
-The next Surface design decision after this UI follow-up remains the viewport-relative gradient coordinate frame: origin, extent/units/normalization, resize behavior, and renderer handoff.
+The next open Surface design decision is the viewport-relative gradient coordinate frame: origin, extent/units/normalization, resize behavior, and renderer handoff. Keep these questions open until owner-approved.
