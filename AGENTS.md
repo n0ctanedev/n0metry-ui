@@ -72,8 +72,12 @@ This repository is the design/documentation repository. It is not currently the 
 - Direct changes to `main` are permitted only when the project owner explicitly instructs the agent to work directly on `main` for that specific task. A general request to fix, implement, or continue work is NOT permission to bypass the branch-and-PR workflow.
 - Before creating a branch, fetch the latest base-branch head and branch from that exact commit. Never assume a previous head is current.
 - Keep working on the current PR/branch when the owner asks to continue there. Do not create a replacement PR unnecessarily.
-- Do not merge or close a PR without explicit owner authorization.
-- Report changes, verification, unverified checks, and remaining questions.
+- **Automatic CI merge is the default owner-authorized policy:** once the latest PR head has all required CI/status checks successful, is mergeable, and has any repository-required approvals, the contributor MUST merge it immediately without asking the owner for another confirmation.
+- If the PR is still a draft when its checks pass, mark it ready for review and merge it; draft status alone is not a reason to wait.
+- Prefer squash merge for routine implementation/documentation PRs unless the repository's policy or the owner specifies another method.
+- Do not merge while checks are pending or failing, when the PR has conflicts / is not mergeable, or when an explicit owner instruction says to keep it open, draft, or unmerged. Fix failing checks before considering merge.
+- A successful CI run authorizes the merge; do not leave a passing, mergeable PR waiting for a separate "merge?" prompt.
+- Report changes, verification, merge result, and any deployment triggered by the merge.
 - Do not claim a build passed unless it was actually run and inspected.
 
 ## Documentation-site and branding rules
