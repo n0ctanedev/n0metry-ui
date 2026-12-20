@@ -3,7 +3,7 @@ title: Color System
 description: The V1 color inputs, semantic roles, derivation, contrast, and light/dark laws of N0metry.
 ---
 
-**Status: Canonical V1 direction selected by the owner (D-102, 2026-12-20).** The default N0metry Color layer uses OKLCH, a single source seed, appearance-specific semantic tone maps, role-weighted Contrast, Chroma, and Neon, hue-preserving sRGB gamut mapping, and a final accessibility guard. The four-model comparison is complete and historical.
+**Status: Locked for N0metry V1 (D-102–D-104, 2026-12-20).** **N0ir** is the built-in default Color provider. It uses OKLCH internally, one fully saturated source seed, independent Light/Dark semantic tone maps, role-weighted Contrast and Chroma, Neon 0–300% with 100% as the baseline, hue-preserving sRGB gamut mapping, and a final accessibility guard. The formulas, role coefficients, defaults, and palette snapshot below are the frozen V1 definition.
 
 ## 1. Purpose
 
@@ -13,7 +13,7 @@ The selected Color layer derives color values from its own source inputs and cal
 
 The system MUST support light and dark appearance as first-class modes. Neither mode may be a simple inversion or a reduced version of the other.
 
-> **Interactive companion:** [Open the Color Visualizer](/design-laws/color-visualizer/) to run the canonical single-seed OKLCH Color layer, tune Chroma, Contrast, and Neon, inspect per-stage token diagnostics, and compare the same results in file-manager, notes, and music-player previews.
+> **Interactive companion:** [Open the N0ir Color Visualizer](/design-laws/color-visualizer/) to tune the built-in default provider, inspect live palette snapshots and per-stage token diagnostics, and compare N0ir output in File Manager, Notes, and Music Player previews.
 
 ## 2. Core separation
 
@@ -28,18 +28,18 @@ A skin may change the Color Provider and its supported settings. It MUST preserv
 
 ### 2.1 Color calculation belongs to a Color layer
 
-Color calculation is owned by the active **Color layer**, not hard-coded into the N0metry Engine. The default Color layer supplies the N0metry Default Color Calculation algorithm described in this law. Developers MAY provide a different Color layer with its own calculation model, provided it publishes the engine-defined semantic roles and satisfies the Color output contract.
+Color calculation is owned by the active **Color layer**, not hard-coded into the N0metry Engine. The built-in default provider, **N0ir**, supplies the N0metry Default Color Calculation algorithm described in this law. Developers MAY provide a different Color layer with its own calculation model, provided it publishes the engine-defined semantic roles and satisfies the Color output contract.
 
 The Engine validates, resolves dependencies, and publishes the selected layer's output. It MUST NOT silently substitute its own palette formula or require every Color layer to use the default algorithm.
 
 
 The currently approved N0ctane documentation palette remains the brand source recorded in the master plan. It MUST NOT be mistaken for the only allowed V1 skin palette or silently replaced by a new brand palette.
 
-## 3. Canonical OKLCH Color layer
+## 3. N0ir — built-in default Color provider
 
-**OKLCH is the selected canonical Color calculation space for N0metry V1.** The other three comparison implementations have been retired from the active Visualizer and runtime path. A custom third-party Color Provider may still implement another model, but the default N0metry Color layer is OKLCH.
+**N0ir is the built-in default Color provider for N0metry V1. It uses OKLCH as its internal calculation space.** Provider identity and calculation space are distinct: N0ir names the provider; OKLCH names the perceptual coordinates used by its implementation. Third-party Color providers may use another model while publishing the same engine-owned semantic output contract.
 
-The canonical layer accepts one source color and publishes two deterministic variants for every semantic role:
+N0ir accepts one fully saturated sRGB source seed and publishes two deterministic variants for every semantic role:
 - **Expressive:** variant scale 1.00.
 - **Restrained:** variant scale 0.62.
 
@@ -131,6 +131,37 @@ Role chroma weights are:
 
 This is why the background is not supposed to become a flat red canvas. Surfaces stay near-neutral with a small seed tint; icons, focus, actions, and important states carry the stronger color.
 
+
+### 3.4.1 Frozen role weights and hue ownership
+
+The following role weights and Contrast influences are part of the N0ir V1 calculation contract. `k` is the role's Contrast influence; seed-hued roles inherit the source seed's OKLCH hue. Status roles deliberately use fixed semantic hues.
+
+| Semantic role | Chroma weight (`w`) | Contrast influence (`k`) | Hue source |
+|---|---:|---:|---|
+| background.canvas | 0.055 | 1.00 | Seed |
+| surface.base | 0.075 | 1.00 | Seed |
+| surface.raised | 0.090 | 1.00 | Seed |
+| surface.sunken | 0.110 | 1.00 | Seed |
+| surface.overlay | 0.105 | 1.00 | Seed |
+| text.primary | 0.035 | 1.00 | Seed |
+| text.secondary | 0.055 | 1.00 | Seed |
+| text.muted | 0.075 | 1.00 | Seed |
+| icon.primary | 0.820 | 0.12 | Seed |
+| icon.secondary | 0.680 | 0.12 | Seed |
+| icon.muted | 0.540 | 0.10 | Seed |
+| border.subtle | 0.200 | 0.10 | Seed |
+| border.strong | 0.420 | 0.22 | Seed |
+| selection.background | 0.600 | 0.18 | Seed |
+| selection.foreground | 0.035 | 1.00 | Seed |
+| action.primary | 1.000 | 0.08 | Seed |
+| focus.ring | 0.920 | 0.10 | Seed |
+| status.success | 0.820 | 0.10 | Fixed 145° |
+| status.warning | 0.820 | 0.10 | Fixed 84° |
+| status.danger | 0.860 | 0.10 | Fixed 25° |
+| status.info | 0.820 | 0.10 | Fixed 245° |
+
+`action.primary` uses the same starting OKLCH lightness, 0.607, in Light and Dark. Status hues remain stable across seed changes so a red skin cannot turn a success indicator red or a warning indicator magenta.
+
 ### 3.5 Neon — existing 100% baseline plus overdrive
 
 The Neon control now has a **0–300% range**, with **100% as its default and compatibility baseline**.
@@ -211,6 +242,49 @@ Each result records:
 - Neon progress and the applied lightness lift.
 - Whether gamut mapping or an accessibility correction was required.
 
+
+### 3.7 N0ir built-in default palette snapshot
+
+This table records the N0ir semantic palette generated by the implementation—not hand-picked swatches. It uses the built-in seed `#FF0000`, Dark and Light appearances, Chroma 100, Contrast 100, and Neon 100 (the locked baseline). Each cell shows the generated sRGB hex for that variant. Expressive uses scale 1.00; Restrained uses scale 0.62.
+
+| Semantic role | Dark · Expressive | Dark · Restrained | Light · Expressive | Light · Restrained |
+|---|---|---|---|---|
+| background.canvas | `#020202` | `#020202` | `#F9F8F8` | `#F9F8F8` |
+| surface.base | `#060404` | `#050404` | `#F6F4F4` | `#F5F4F4` |
+| surface.raised | `#0D0808` | `#0C0908` | `#FDFCFC` | `#FDFCFC` |
+| surface.sunken | `#010101` | `#010101` | `#F1EDEC` | `#F0EDED` |
+| surface.overlay | `#0A0605` | `#090606` | `#FAF9F9` | `#FAF9F9` |
+| text.primary | `#F1F0F0` | `#F1F0F0` | `#060505` | `#060505` |
+| text.secondary | `#DBD6D5` | `#D9D6D5` | `#1B1615` | `#1A1716` |
+| text.muted | `#CBC1BF` | `#C8C2C0` | `#2E2524` | `#2C2625` |
+| icon.primary | `#F1251B` | `#D84F40` | `#C81D14` | `#B24034` |
+| icon.secondary | `#D03226` | `#B84F43` | `#942118` | `#82362D` |
+| icon.muted | `#A2362A` | `#8E463D` | `#7A261E` | `#6B342C` |
+| border.subtle | `#472B27` | `#402E2C` | `#DFC9C5` | `#D9CBC8` |
+| border.strong | `#964035` | `#844C43` | `#D96E60` | `#C37A6F` |
+| selection.background | `#601811` | `#54241E` | `#F7C8C0` | `#EDCBC5` |
+| selection.foreground | `#F0EEEE` | `#EFEEEE` | `#060505` | `#060505` |
+| action.primary | `#FF0905` | `#EA4435` | `#FF0905` | `#EA4435` |
+| focus.ring | `#F4130C` | `#DC4739` | `#EA110A` | `#D34436` |
+| status.success | `#24AB39` | `#4FA454` | `#1B8D2D` | `#408644` |
+| status.warning | `#C09222` | `#B6944E` | `#A47C1B` | `#9B7E42` |
+| status.danger | `#F01D30` | `#D84B49` | `#E11C2C` | `#CA4644` |
+| status.info | `#2195E4` | `#4C94CE` | `#1A7BBD` | `#3E7AAA` |
+
+These values are the default palette snapshot for N0ir V1. Changing the seed or any of the three controls recalculates the full palette; it does not mutate this frozen default snapshot. Fixed status hues remain green, amber, red, and blue regardless of the seed. The palette's near-neutral surfaces are intentional: N0ir concentrates the strongest seed colour in icons, focus, selection, status, and action roles rather than turning every panel into a red surface.
+
+### 3.8 Locked built-in defaults
+
+| Input | N0ir V1 default | Allowed range |
+|---|---:|---:|
+| Seed | `#FF0000` | One fully saturated sRGB seed |
+| Appearance | Dark | Dark / Light |
+| Chroma | 100% | 0–100% |
+| Contrast | 100% | 0–100% |
+| Neon | 100% | 0–300% |
+
+The calculation constants, role weights, role-tone maps, variant scales, Neon curve, gamut mapping, and fixed accessibility targets are locked for V1. Changes require a new Color-law decision, regression updates, and a versioned provider change.
+
 ## 4. Semantic color vocabulary
 
 The following role families are proposed. Their final identifiers belong to the canonical token vocabulary.
@@ -234,13 +308,13 @@ A semantic role MUST have a documented intended foreground/background pairing wh
 
 ## 5. Canonical calculation pipeline
 
-The Default Color layer executes these stages in order:
+The N0ir provider executes these stages in order:
 
 1. Normalize the single sRGB seed and convert it to OKLCH. Use the resolved OKLCH hue for every seed-derived role.
 2. Resolve the Light or Dark base tone for each semantic role.
 3. Apply the Contrast formula using the role's Contrast influence.
 4. Apply Chroma using the role's chroma weight and variant scale to compute the normal 78% target.
-5. Apply Neon: recalculate the final tone with a maximum 0.012 lightness lift, then advance toward the final tone's maximum usable sRGB chroma.
+5. Apply Neon: preserve the original 100% baseline response, then apply nonlinear 100–300% overdrive. The maximum positive lift is 0.036 OKLCH L in total, weighted by chroma already present; overdrive also fills more remaining sRGB chroma headroom.
 6. Convert to sRGB and reduce chroma only if required by the gamut boundary.
 7. Resolve declared foreground/background pairings. Apply the minimum tone correction needed if a required contrast threshold is missed.
 8. Publish the canonical semantic roles and two variants with their calculation diagnostics.
@@ -261,7 +335,7 @@ The mostly dark/neutral surfaces are not a bug. Their role weights are intention
 
 ## 6. Light and dark modes
 
-Light and dark are independently designed appearance maps over the same semantic role catalogue. They are not RGB inverses, and the experiment does not derive Light mode by simply inverting Dark mode.
+Light and dark are independently designed appearance maps over the same semantic role catalogue. They are not RGB inverses, and N0ir does not derive Light mode by simply inverting Dark mode.
 
 The base maps intentionally reserve:
 - Very high tone values for light canvases and surfaces, with measured but restrained separation between canvas, base, raised, sunken, and overlay surfaces.
@@ -286,7 +360,7 @@ Surface and Effects providers may consume semantic colors and alpha values, but 
 
 ## 8. Accessibility and contrast
 
-WCAG 2.2 AA contrast thresholds are fixed validation rules, not values controlled by the Contrast slider. This experiment targets 4.5:1 for normal text and 3:1 for meaningful non-text UI graphics and component boundaries; large text may use the WCAG 3:1 exception where its size is actually known.
+WCAG 2.2 AA contrast thresholds are fixed validation rules, not values controlled by the Contrast slider. N0ir validates 4.5:1 for normal text and 3:1 for meaningful non-text UI graphics and component boundaries; large text may use the WCAG 3:1 exception where its size is actually known.
 
 For applicable text contrast:
 - Normal text requires at least 4.5:1.
@@ -296,7 +370,7 @@ For applicable non-text contrast, meaningful UI component boundaries/states and 
 
 These are conformance requirements where the corresponding WCAG success criteria apply, not a guarantee that every possible color pair or decorative visual needs the same ratio. See WCAG 2.2 Success Criteria 1.4.3 and 1.4.11.
 
-The Color Provider MUST supply readable foreground choices for its declared semantic pairings. Contrast validation MUST cover both light and dark modes and applicable interaction states.
+The N0ir Color Provider MUST supply readable foreground choices for its declared semantic pairings. Contrast validation MUST cover both light and dark modes and applicable interaction states.
 
 The system MUST NOT rely on hue alone to distinguish status or interaction state. Contrast checking is necessary but does not replace review for color-vision deficiencies, low vision, thin strokes, or real display behavior.
 
@@ -331,7 +405,7 @@ A conforming Color Provider and consumer:
 
 - MUST publish the canonical semantic role set using typed color values.
 - MUST support both light and dark appearance modes.
-- The default N0metry Color layer MUST use the canonical OKLCH implementation defined in D-102. Third-party Color providers MAY use another model but MUST publish the same semantic output contract and satisfy the declared conformance rules.
+- The built-in default provider MUST be N0ir and MUST use the locked OKLCH calculation defined in D-102–D-104. Third-party Color providers MAY use another calculation model but MUST publish the same semantic output contract and satisfy the declared conformance rules.
 - MUST require fully saturated source seeds and derive all remaining palette values mathematically.
 - MUST keep chroma strength separate from contrast.
 - MUST derive interaction states from shared semantic roles.
@@ -346,7 +420,7 @@ A conforming Color Provider and consumer:
 ## 12. Open decisions
 
 - Final editable source-color list and whether status seeds are user-editable.
-- Exact chroma-strength and contrast control ranges/defaults, plus mode-specific surface treatment controls.
+- Additional seed slots or user-selectable status hues are not part of the N0ir V1 default. Any future change to the frozen source/control surface requires a Color-law revision.
 - Final engine-owned serialization/versioning schema for the canonical semantic role catalogue and declared foreground/background pairings.
 - Contrast-guard fallback behavior when a required pairing is mathematically unreachable without violating another role constraint.
 - Wider-gamut capability negotiation beyond the V1 sRGB baseline.

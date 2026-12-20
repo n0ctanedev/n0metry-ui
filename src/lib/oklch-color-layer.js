@@ -52,20 +52,20 @@ function generateOklch({ hue, tone, chromaStrength, neonStrength }) {
   };
 }
 
-export const oklchColorLayer = Object.freeze({
-  id: "oklch",
-  name: "OKLCH",
+export const n0irColorLayer = Object.freeze({
+  id: "n0ir",
+  name: "N0ir",
   seedCount: 1,
   model: "OKLab / OKLCH",
-  description: "Canonical N0metry Color layer: OKLCH hue/tone/chroma generation with hue-preserving sRGB gamut mapping.",
+  description: "N0metry built-in default Color provider. N0ir uses the locked OKLCH calculation, a single source seed, role-aware tone/chroma weights, and hue-preserving sRGB gamut mapping.",
 });
 
-export function calculateOklchColorLayer(options = {}) {
+export function calculateN0irColorLayer(options = {}) {
   return buildColorLayer({
-    layerId: oklchColorLayer.id,
-    layerName: oklchColorLayer.name,
-    description: oklchColorLayer.description,
-    colorSpace: oklchColorLayer.model,
+    layerId: n0irColorLayer.id,
+    layerName: n0irColorLayer.name,
+    description: n0irColorLayer.description,
+    colorSpace: n0irColorLayer.model,
     gamutModel: "Reduce OKLCH chroma with a binary search while preserving requested OKLab lightness and the seed's OKLCH hue.",
     seed: normalizeHex(options.seed ?? "#FF0000"),
     appearance: options.appearance,
@@ -76,4 +76,4 @@ export function calculateOklchColorLayer(options = {}) {
   });
 }
 
-export const oklchColorLayerInternals = { generateOklch, seedHue };
+export const n0irColorLayerInternals = { generateOklch, seedHue };

@@ -27,10 +27,10 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Compare the four single-seed algorithms in the Visualizer (PR #13; historical).
 - [x] Keep the Color Visualizer on a Starlight splash route with a direct Color System return action and resolve the N0metry SVG through Astro asset imports for base-path-safe rendering.
 - [x] Add Node calculation tests and run them in CI before the Astro build.
-- [ ] Compare the four algorithms in both appearances and across varied seeds; finalize Chroma/Neon curves, gamut handling, role weights, and accessible tone corrections only after owner review.
+- [x] Complete the four-model comparison and select OKLCH as N0metry V1's calculation space (PR #13 historical; D-102). The built-in N0ir provider now owns the locked implementation (D-104).
 - [x] Verify the previous Neon/multi-app Color Visualizer follow-up in CI (run #118: 11/11 tests, Astro build, Pages artifact upload, and artifact inspection).
 - [x] Remove the obsolete four-strategy Color Mode Comparison route, component, and documentation links.
-- [x] Implement and verify the ordered role-base → Contrast → Chroma → Neon → accessibility pipeline in the two independent Color layers (PR #12, CI run #127; numeric curves remain provisional).
+- [x] Prototype the role-base → Contrast → Chroma → Neon → accessibility pipeline (PR #12 historical); lock its coefficients and default provider identity as N0ir (D-102–D-104).
 - [x] Verify the independent Color-layer Visualizer, both seed-input contracts, and the updated light-mode icon roles in the generated Pages artifact (PR #12, CI run #127).
 
 
@@ -140,5 +140,22 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Extend the Neon slider to 300% with a separate nonlinear overdrive above the baseline.
 - [x] Preserve near-neutral roles and keep artificial glow/bloom outside the Color layer.
 - [x] Add per-token Neon baseline/overdrive diagnostics.
-- [ ] Verify exact compatibility at 100%, progressive overdrive at 200/300%, red hue retention, neutral protection, and WCAG pairings through CI.
-- [x] Inspect the generated Visualizer artifact (17360572857): 0–300 range, 100% default/base label, helper text, and compiled overdrive diagnostics confirmed; update PR/handover records.
+- [x] Verify exact compatibility at 100%, progressive overdrive at 200/300%, red hue retention, neutral protection, and WCAG pairings through CI (run #166; 16/16).
+- [x] Inspect the generated Neon overdrive artifact (17361385683): 0–300 range, 100% default/base label, helper text, and compiled diagnostics confirmed (run #166).
+
+
+## N0ir V1 Color lock-in and Visualizer redesign
+
+- [x] Name N0ir as the built-in default Color provider while retaining OKLCH as its internal calculation space (D-104).
+- [x] Freeze the one-seed provider defaults: `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100 (range 0–300).
+- [x] Freeze the 21 semantic roles, independent Light/Dark role tones, Chroma weights, Contrast influences, fixed status hues, Expressive/Restrained variant scales, Neon curve, sRGB gamut mapping and accessibility guard.
+- [x] Redesign the Color Visualizer as a three-zone N0ir workbench: settings, live File Manager/Notes/Music previews, and semantic token inspector.
+- [x] Add a live palette overview with Canvas, Surface, Text, Icon and Accent swatches that select their semantic token.
+- [x] Expand the JSON export to include per-stage OKLCH, Contrast, Chroma, Neon, gamut and accessibility diagnostics for both appearances.
+- [x] Document the N0ir calculation, role weights and Contrast influences, locked defaults, and all 21 generated Dark/Light palette rows in the Color System law.
+- [x] Add an exact default palette regression snapshot for all 21 roles, both appearances and both variants.
+- [x] Pass initial CI and inspect the generated N0ir workbench and Color documentation artifact (run #175: 17/17 tests, 37 pages, artifact `17362376235`; subsequent consistency edits require a final run).
+
+## Next design domain — Surface
+
+- [ ] Begin owner-led Surface design discussion after the N0ir Color PR is reviewed. D-093 approves V1 paint scope only (solid, transparent/no-fill, translucent, gradient); the actual composition, opacity, gradient and serialization contracts remain open.
