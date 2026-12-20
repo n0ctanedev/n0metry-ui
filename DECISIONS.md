@@ -763,3 +763,24 @@ N0ir V1 is locked to the following defaults and output contract:
 The canonical default palette snapshot MUST remain deterministic for the same N0ir version, seed, appearance, Chroma, Contrast, Neon, and dependency inputs. Any change to its formulas, coefficients, role maps, role weights, default settings, or expected palette snapshot requires an explicit Color-law revision, updated regression tests, updated docs, and a provider version change.
 
 Third-party Color providers MAY replace N0ir, but must preserve the engine-owned semantic output contract and applicable accessibility/failure reporting.
+
+
+## D-105 — Surface output is typed, renderer-independent, and closed-world
+
+**Status:** Accepted direction (owner clarification: 2026-12-20)
+
+A resolved skin has exactly one active Surface provider, consistent with the one-provider-per-category rule. That provider MAY perform private composition, including ordered or stacked paint operations, internally. The Engine consumes the output of that one active provider; it does not activate or combine multiple Surface providers to create one result.
+
+The provider MUST publish a renderer-independent, declarative Surface result through an Engine-owned, typed output contract. The output MAY describe an ordered composition of supported paint operations, but every operation, field, value, and reference MUST be part of the versioned Surface contract.
+
+The compiler MUST use a closed-world validation model:
+
+- Only explicitly supported Surface record types and fields are accepted.
+- V1 paint capabilities are limited to D-093: solid paint, transparent/no-fill, translucent paint, and gradient paint.
+- Unknown fields, unknown paint/material types, arbitrary selectors, arbitrary style strings, and undeclared references MUST be rejected with structured diagnostics. They MUST NOT be passed through or guessed into a renderer output.
+- Providers MUST NOT publish arbitrary QSS, QML, CSS, JavaScript, Lua, shader source, executable callbacks, closures, or other renderer-native code as Surface output.
+- The compiler MUST NOT turn unrecognized provider data into "best effort" native code. A new capability requires an explicit contract/schema revision and supported renderer handling.
+
+Platform renderer adapters MAY translate validated Surface records into the native Qt/Qt Quick/Quickshell representation supported by that renderer. Native translation is a renderer responsibility; it is not arbitrary provider-code compilation. Exact record fields, composition semantics, renderer capability mapping, and diagnostics remain open for the Surface design review.
+
+This decision constrains the execution boundary only. It does not finalize the Surface schema, gradient behavior, alpha/compositing ownership, paint taxonomy, or Effects interaction.
