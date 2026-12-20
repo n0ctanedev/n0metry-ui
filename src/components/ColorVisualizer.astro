@@ -126,7 +126,7 @@
             <label class="rail-seed"><span><span data-seed-label>SEED</span> <output data-seed-output>#FF0000</output></span><input type="color" value="#ff0000" data-seed aria-label="Seed hue"/><small>Single source hue · <code data-seed-resolved>#FF0000</code></small></label>
           </div>
           <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>100%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="100" data-chroma/><small>Moves each role from its neutral tone toward the normal OKLCH chroma target. Neon owns the extra gamut headroom.</small></div>
-          <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Shapes surface and text separation. Accent roles have a deliberately lighter Contrast response so they stay saturated.</small></div>
+          <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>100%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="100" data-contrast/><small>Shapes surface and text separation. Accent roles have a deliberately lighter Contrast response so they stay saturated.</small></div>
           <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>100%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="100" data-neon/><small>Fills remaining sRGB chroma headroom, then lifts OKLCH lightness by at most 0.012. No glow.</small></div>
           <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
           <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>OKLCH · One seed · Two variants</span><span data-contrast-summary>WCAG AA · fixed targets</span></div>
@@ -189,7 +189,7 @@
       appearance: "dark",
       seed: "#FF0000",
       chroma: 100,
-      contrast: 55,
+      contrast: 100,
       neon: 100,
     };
     const defaults = { ...state };
