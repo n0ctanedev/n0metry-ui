@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `feat/lock-n0ir-color-visualizer` (based on `main` at `a31ecff01d222c94f177b9d6416a8db37e31d352`). PRs #13–#15 are merged and historical. [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16) is open as a draft; initial CI run #169 passed 17/17 tests, built 37 pages, and uploaded the inspected artifact.  
+**Latest merged Color PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16), merged 2026-12-20 at `498205756b4daeb59905b494c4ada3589f7b4fc4`. **Current work branch:** `fix/color-visualizer-workbench-layout`; [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17) is open as a draft with validation pending. PRs #13–#15 remain merged and historical.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2382,3 +2382,32 @@ GitHub Actions run #175 (`50616619119`) passed on PR #16's then-current head: 17
 D-105 records the accepted direction for Surface provider output. The Surface provider is the single active provider for that category and may implement private/ordered paint composition internally. It publishes one renderer-independent declarative result through the Engine-owned Surface contract. The compiler accepts only known, versioned fields and supported paint records; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML translation belongs to supported renderer adapters, not to arbitrary provider output.
 
 This is deliberately narrower than a complete Surface specification. Paint record schemas, taxonomy, internal composition representation, gradient coordinates/interpolation, alpha/compositing ownership, capability/fallback rules, and the Surface/Effects boundary remain open for the owner-led Surface design discussion.
+
+
+---
+
+# Current work update — PR #17 Visualizer correction and Surface boundary
+
+**Date:** 2026-12-20  
+**Current branch:** `fix/color-visualizer-workbench-layout`  
+**Base:** merged PR #16 head `498205756b4daeb59905b494c4ada3589f7b4fc4`  
+**PR:** [#17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17)  
+**Head at creation:** `e2c498adf2a5d9546977e7b487e93bbfc03c5038`
+
+PR #16 is merged. Its Visualizer's selected-role inspector had been placed as a separate right-hand column and the mini application previews were laid out side-by-side. PR #17 corrects this:
+
+- The Snippet Inspector is inside the left settings rail, directly below the live palette swatches.
+- The File Manager preview is followed by Notes and Music Player in one vertical center column.
+- The searchable semantic token catalogue remains separate on the right at wide desktop sizes.
+- The overview swatches and generated token rows use the multi-element query helper; the prior implementation called `.forEach()` on single `querySelector()` results, which caused a runtime exception during initial rendering.
+- Both interaction surfaces share one validated role-selection handler. It updates selected-state indicators and the left-rail inspector. Copy-chip handling precedes token-row selection.
+
+The Visualizer guide reflects this layout. Source-level structural assertions confirm the inspector appears once inside the settings rail, the previews use a single-column stack, and role selection is unified. GitHub Actions validation and generated-artifact inspection are pending; do not mark this follow-up verified until they pass.
+
+## Surface compiler boundary — D-105
+
+The owner clarified that one Surface provider is active at a time and may internally compose/stack paint. The Engine consumes a single output from that provider. That output should be renderer-independent and declarative rather than arbitrary native QSS/QML source.
+
+D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Surface records may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Supported renderer adapters may translate validated records into their own native representation. The Surface provider does not ask the compiler to turn arbitrary provider data into generated platform code.
+
+D-105 does **not** freeze the remaining Surface design: record schemas, material taxonomy, private stack representation, gradients, alpha/compositing, fallback/capability handling, and the Surface/Effects boundary remain for the owner-led design discussion.
