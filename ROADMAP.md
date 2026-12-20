@@ -205,4 +205,4 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Reset inherited code-chip styles on token IDs and hex labels; only the actual color swatches retain filled backgrounds.
 - [x] Preserve N0ir values, token selection, and search behavior.
 - [x] Update the Visualizer guide.
-- [ ] Verify build, generated CSS, runtime token count, and final app artifact on the follow-up PR before completion.
+- [x] GitHub Actions run #201 passed 17/17 tests and built 37 pages. Artifact #17372887714 confirms the compact three-column grid, no token-list max-height / overflow scrolling, transparent code labels with no chip styling, retained search mount and preview order, and compiled JavaScript syntax validity. Deploy was skipped.
