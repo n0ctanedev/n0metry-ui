@@ -69,27 +69,39 @@ These quantities MUST NOT be collapsed into one ambiguous alpha field. In partic
 
 Geometry's canonical coordinates are shape-local N0metry Units (nu), with top-left origin, positive X to the right, and positive Y downward. The full Geometry transform stack remains attached to shape/path groups and uses the approved parent-by-local composition order.
 
-Surface MUST NOT independently apply the Geometry transform stack. The renderer evaluates the paint field using a shape-local position supplied by the canonical Geometry/render boundary. The same point in shape-local space MUST address the same paint value for fill and stroke evaluation whenever they share the same paint-coordinate binding.
+Surface MUST NOT independently apply the Geometry transform stack. The renderer evaluates the paint field in the coordinate frame selected for the gradient and receives Geometry coverage separately. A gradient binding MUST resolve against exactly one coordinate mode. If no coordinate mode is specified, the default is shape-bounds-relative.
 
-### 4.1 Proposed normalized shape-bounds coordinates
+### 4.1 Shape-bounds-relative coordinates — V1 default
 
-For V1, the recommended gradient coordinate space is the final normalized bounds of the complete transformed shape. Let the final shape-local bounds be:
+V1 MUST support normalized shape-bounds-relative gradients. This is the default coordinate mode and applies whenever a gradient binding omits an explicit coordinate-mode selection.
 
-$$
+The coordinate frame is the final normalized bounds of the complete transformed shape. Let the final shape-local bounds be:
+
+$
 B=(x_0,y_0,w,h)
-$$
+$
 
 For a shape-local point $p=(x,y)$, normalized coordinates are:
 
-$$
+$
 u=(x-x_0)/w, \qquad v=(y-y_0)/h
-$$
+$
 
 Each coordinate is dimensionless. The bounds used here are the final shape bounds after the complete Geometry transform stack and root normalization, not the bounds of an untransformed child path.
 
-A zero-width or zero-height axis MUST NOT cause division by zero. The proposed deterministic rule is to assign the coordinate $0.5$ on that axis. This matters for stroke-only paths whose bounds can have zero extent in one dimension. Whether normalized shape bounds are the only V1 coordinate space, or whether an explicit path-local/viewport space is also required, remains an owner decision.
+A zero-width or zero-height axis MUST NOT cause division by zero. The proposed deterministic rule is to assign the coordinate $0.5$ on that axis. This matters for stroke-only paths whose bounds can have zero extent in one dimension; the exact degenerate-axis rule remains subject to the numeric Surface conformance review.
 
-The gradient coordinate frame SHOULD travel with its Geometry shape. Moving, rotating, or scaling the shape therefore moves the paint field with it; Surface does not introduce a viewport-locked gradient by accident.
+The shape-bounds coordinate frame travels with its Geometry shape. Moving, rotating, or scaling the shape therefore moves the paint field with it.
+
+### 4.2 Viewport-relative coordinates — explicit mode
+
+V1 MUST also support viewport-relative gradients. A provider or binding MUST select this mode explicitly; it MUST NOT become the implicit default.
+
+A viewport-relative gradient is evaluated in one shared viewport coordinate frame rather than being normalized independently to each Geometry object's bounds. Its endpoints and sample positions are interpreted in that shared frame. The gradient field remains anchored to the viewport while individual shapes move, rotate, or scale through it; Geometry transforms continue to affect shape coverage but MUST NOT be reapplied to the viewport-anchored paint field.
+
+The renderer/Geometry boundary MUST provide consistent coordinates in the selected viewport frame to the Surface evaluator. Viewport-relative paint MUST be clipped by the Geometry coverage region in the ordinary way; selecting this mode does not change shape topology, clipping, or draw order.
+
+The exact viewport origin, extent, unit/normalization, behavior under viewport resize, and serialization of the coordinate-mode selection remain open implementation-contract details. Renderers MUST NOT silently reinterpret viewport-relative coordinates as per-shape bounds or arbitrary device-pixel coordinates.
 
 ## 5. Geometry coverage and antialiasing
 
@@ -313,7 +325,7 @@ A fill and a stroke are separate Geometry-owned regions. Each may bind a Surface
 
 The recommended V1 rule is to reuse the same paint model for fills and strokes: no-fill, solid, or linear gradient, with one material-opacity scalar and source-over composition. This avoids an independent stroke-color language. A future stroke-specific restriction may be added if real rendering constraints justify it; it must not change Geometry's stroke-width, cap, join, or alignment semantics.
 
-Gradient coordinates for strokes SHOULD use the same shape-local coordinate frame as their owning Geometry shape. A path-length gradient basis would be a separate coordinate mode and is not assumed by this draft.
+Fill and stroke bindings SHOULD use the same selected coordinate mode when they are intended to share one paint field. Shape-bounds-relative coordinates are the default; viewport-relative coordinates require explicit selection and remain anchored to the shared viewport frame. A path-length gradient basis would be a separate coordinate mode and is not part of this decision.
 
 ## 12. Material composition and ordering
 
@@ -374,7 +386,7 @@ For determinism, identical resolved inputs and contract versions SHOULD produce 
 
 D-093 settles the V1 material scope, not every low-level implementation choice. The following must remain open until reviewed:
 
-- Whether normalized final shape bounds are the sole V1 gradient coordinate basis.
+- The exact viewport coordinate contract: origin, extent, unit/normalization, viewport-resize behavior, and renderer handoff/serialization. D-106 approves both shape-bounds-relative (default) and explicitly selected viewport-relative modes.
 - Whether V1 gradients are linear-only or also include radial gradients.
 - Whether gradient stop interpolation uses linear-light RGB or a perceptual space finalized by Color.
 - Whether pad is the only V1 spread mode and how duplicate stop positions encode hard transitions.
