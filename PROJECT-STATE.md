@@ -12,7 +12,7 @@
 - **Base branch:** `main` (read-only for routine work).
 - **Latest merged Color PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16), merged into `main` on 2026-12-20 at `498205756b4daeb59905b494c4ada3589f7b4fc4`.
 - **Current work branch:** `fix/color-visualizer-workbench-layout`, based on the merged PR #16 head.
-- **Current PR:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17) (open draft; validation pending).
+- **Current PR:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17) (open draft; Actions run #183 passed 17/17 tests and the 37-page build; artifact #17364011826 inspected).
 - **Latest merged Color changes:** PR #13 (four-model comparison) is historical; PR #14 selected and fixed the canonical OKLCH calculation; PR #15 extended Neon to 300% while preserving the exact 100% baseline. All three are merged.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Do not merge or close a PR without explicit owner approval.
 
