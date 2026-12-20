@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { calculateOklchColorLayer } from "./oklch-color-layer.js";
+import { calculateN0irColorLayer } from "./oklch-color-layer.js";
 import { contrastRatio, seedHue } from "./color-math.js";
 import { colorLayerCoreInternals } from "./color-layer-core.js";
 
 const red = "#FF0000";
 
 function calculate(options = {}) {
-  return calculateOklchColorLayer({
+  return calculateN0irColorLayer({
     seed: red,
     appearance: "dark",
     chroma: 100,
@@ -22,14 +22,53 @@ function channel(hex, index) {
   return Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
 }
 
-test("OKLCH is the one canonical Color layer and accepts one seed", () => {
+test("N0ir is the one canonical built-in Color provider and accepts one seed", () => {
   const result = calculate();
-  assert.equal(result.metadata.layer, "OKLCH");
-  assert.equal(result.metadata.layerId, "oklch");
+  assert.equal(result.metadata.layer, "N0ir");
+  assert.equal(result.metadata.layerId, "n0ir");
   assert.equal(result.metadata.canonical, true);
+  assert.equal(result.metadata.description.includes("built-in default N0metry"), true);
   assert.equal(result.inputs.seed.value, red);
   assert.equal(Object.hasOwn(result.inputs, "seedB"), false);
   assert.equal(result.roleList.length, 21);
+});
+
+test("N0ir default palette snapshot is stable across Dark and Light appearances", () => {
+  const settings = { seed: "#FF0000", chroma: 100, contrast: 100, neon: 100 };
+  const dark = calculate({ ...settings, appearance: "dark" });
+  const light = calculate({ ...settings, appearance: "light" });
+  const snapshot = Object.fromEntries(dark.roleList.map((role) => [
+    role.id,
+    [
+      role.variants[0].value,
+      role.variants[1].value,
+      light.roles[role.id].variants[0].value,
+      light.roles[role.id].variants[1].value,
+    ],
+  ]));
+  assert.deepEqual(snapshot, {
+    "background.canvas": ["#020202", "#020202", "#F9F8F8", "#F9F8F8"],
+    "surface.base": ["#060404", "#050404", "#F6F4F4", "#F5F4F4"],
+    "surface.raised": ["#0D0808", "#0C0908", "#FDFCFC", "#FDFCFC"],
+    "surface.sunken": ["#010101", "#010101", "#F1EDEC", "#F0EDED"],
+    "surface.overlay": ["#0A0605", "#090606", "#FAF9F9", "#FAF9F9"],
+    "text.primary": ["#F1F0F0", "#F1F0F0", "#060505", "#060505"],
+    "text.secondary": ["#DBD6D5", "#D9D6D5", "#1B1615", "#1A1716"],
+    "text.muted": ["#CBC1BF", "#C8C2C0", "#2E2524", "#2C2625"],
+    "icon.primary": ["#F1251B", "#D84F40", "#C81D14", "#B24034"],
+    "icon.secondary": ["#D03226", "#B84F43", "#942118", "#82362D"],
+    "icon.muted": ["#A2362A", "#8E463D", "#7A261E", "#6B342C"],
+    "border.subtle": ["#472B27", "#402E2C", "#DFC9C5", "#D9CBC8"],
+    "border.strong": ["#964035", "#844C43", "#D96E60", "#C37A6F"],
+    "selection.background": ["#601811", "#54241E", "#F7C8C0", "#EDCBC5"],
+    "selection.foreground": ["#F0EEEE", "#EFEEEE", "#060505", "#060505"],
+    "action.primary": ["#FF0905", "#EA4435", "#FF0905", "#EA4435"],
+    "focus.ring": ["#F4130C", "#DC4739", "#EA110A", "#D34436"],
+    "status.success": ["#24AB39", "#4FA454", "#1B8D2D", "#408644"],
+    "status.warning": ["#C09222", "#B6944E", "#A47C1B", "#9B7E42"],
+    "status.danger": ["#F01D30", "#D84B49", "#E11C2C", "#CA4644"],
+    "status.info": ["#2195E4", "#4C94CE", "#1A7BBD", "#3E7AAA"],
+  });
 });
 
 test("seed hue is resolved in OKLCH coordinates, not copied from HSL degrees", () => {
