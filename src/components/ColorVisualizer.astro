@@ -6,16 +6,42 @@
     <header class="lab-topbar">
       <div class="lab-brand">
         <div>
-          <strong>Color Laboratory</strong>
-          <span>CANONICAL OKLCH COLOR LAYER</span>
+          <strong>N0ir</strong>
+          <span>BUILT-IN DEFAULT COLOR PROVIDER · OKLCH CALCULATION</span>
         </div>
       </div>
       <div class="lab-top-actions">
-        <span class="layer-version">OKLCH / V1.0.0</span>
+        <span class="layer-version">DEFAULT · V1.0.0</span>
       </div>
     </header>
 
     <div class="lab-workspace">
+      <aside class="settings-panel" aria-label="N0ir default provider settings">
+        <section class="settings-section" aria-label="Active Color layer settings">
+          <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
+          <div class="rail-control-row layer-control-row"><span class="control-caption">DEFAULT PROVIDER</span><div class="layer-lock" aria-label="Built-in default Color provider: N0ir"><strong>N0ir</strong><small>BUILT-IN</small></div></div>
+          <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
+          <div class="rail-seeds">
+            <label class="rail-seed"><span><span data-seed-label>SEED</span> <output data-seed-output>#FF0000</output></span><input type="color" value="#ff0000" data-seed aria-label="Seed hue"/><small>One source hue · <code data-seed-resolved>#FF0000</code></small></label>
+          </div>
+          <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>100%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="100" data-chroma/><small>Adds seed-hued chroma to each role. Role weights keep surfaces restrained; Neon controls the extra intensity.</small></div>
+          <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>100%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="100" data-contrast/><small>Shapes tonal separation. Neutral surfaces/text respond fully; accent roles use a smaller response to preserve their identity.</small></div>
+          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>100% · BASE</output></label><input id="color-layer-neon" type="range" min="0" max="300" value="100" data-neon/><small>100% is the locked baseline. 100–300% adds progressively stronger chromatic overdrive and a small extra lightness lift. Neutral roles stay protected; no glow.</small></div>
+          <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
+          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir · OKLCH · One seed · Two variants</span><span data-contrast-summary>WCAG AA · fixed targets</span></div>
+        </section>
+        <section class="palette-overview" aria-label="Live palette overview">
+        <div class="overview-heading"><div><span class="section-index">02 / PALETTE SNAPSHOT</span><strong>Live color roles</strong></div><span class="overview-live"><i></i> LIVE</span></div>
+        <div class="palette-overview-grid">
+          <button type="button" class="overview-chip" data-overview-role="background.canvas" aria-pressed="false"><i data-overview-swatch></i><span>Canvas</span><code data-overview-hex>—</code></button>
+          <button type="button" class="overview-chip" data-overview-role="surface.base" aria-pressed="false"><i data-overview-swatch></i><span>Surface</span><code data-overview-hex>—</code></button>
+          <button type="button" class="overview-chip" data-overview-role="text.primary" aria-pressed="false"><i data-overview-swatch></i><span>Text</span><code data-overview-hex>—</code></button>
+          <button type="button" class="overview-chip" data-overview-role="icon.primary" aria-pressed="false"><i data-overview-swatch></i><span>Icon</span><code data-overview-hex>—</code></button>
+          <button type="button" class="overview-chip overview-chip-accent" data-overview-role="action.primary" aria-pressed="false"><i data-overview-swatch></i><span>Accent</span><code data-overview-hex>—</code></button>
+        </div>
+        <p>Choose a swatch to inspect its full semantic calculation.</p>
+      </section>
+      </aside>
       <div class="preview-stack">
       <section class="preview-panel" aria-label="Isolated file manager preview">
         <header class="panel-heading">
@@ -23,7 +49,7 @@
             <span class="section-index">01 / RENDERED RESULT</span>
             <h3>Desktop file manager</h3>
           </div>
-          <span class="preview-mode" data-preview-mode>OKLCH / DARK</span>
+          <span class="preview-mode" data-preview-mode>N0IR / DARK</span>
         </header>
 
         <div class="file-window" data-file-window>
@@ -117,22 +143,8 @@
       </section>
       </div>
 
-      <aside class="output-panel" aria-label="Color settings and calculated semantic tokens">
-        <section class="settings-section" aria-label="Active Color layer settings">
-          <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
-          <div class="rail-control-row layer-control-row"><span class="control-caption">OPERATING LAYER</span><div class="layer-lock" aria-label="Canonical operating layer: OKLCH"><strong>OKLCH</strong><small>CANONICAL</small></div></div>
-          <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
-          <div class="rail-seeds">
-            <label class="rail-seed"><span><span data-seed-label>SEED</span> <output data-seed-output>#FF0000</output></span><input type="color" value="#ff0000" data-seed aria-label="Seed hue"/><small>Single source hue · <code data-seed-resolved>#FF0000</code></small></label>
-          </div>
-          <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>100%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="100" data-chroma/><small>Moves each role from its neutral tone toward the normal OKLCH chroma target. Neon owns the extra gamut headroom.</small></div>
-          <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>100%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="100" data-contrast/><small>Shapes surface and text separation. Accent roles have a deliberately lighter Contrast response so they stay saturated.</small></div>
-          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>100% · BASE</output></label><input id="color-layer-neon" type="range" min="0" max="300" value="100" data-neon/><small>100% is the current full effect. Above 100%, Neon overdrives chromatic roles with stronger gamut fill and up to 2× additional lightness lift on top of the baseline. Neutral roles stay protected; no glow.</small></div>
-          <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
-          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>OKLCH · One seed · Two variants</span><span data-contrast-summary>WCAG AA · fixed targets</span></div>
-        </section>
-
-
+      
+      <aside class="output-panel" aria-label="N0ir semantic tokens and calculation inspector">
         <header class="panel-heading output-heading">
           <div>
             <span class="section-index">02 / LAYER OUTPUT</span>
@@ -141,7 +153,7 @@
           <span class="role-count" data-role-count>21 roles</span>
         </header>
         <div class="output-intro">
-          <p>Every row contains Expressive and Restrained values from the canonical OKLCH layer. Select a role to inspect its tone, chroma, Neon, gamut, and contrast stages.</p>
+          <p>Every row is generated by the built-in N0ir provider. Select a role to inspect both variants and every stage of its locked OKLCH calculation.</p>
           <label class="token-search"><span>⌕</span><input type="search" data-token-search placeholder="Filter roles or hex values…" aria-label="Filter calculated roles" /></label>
         </div>
 
@@ -157,11 +169,11 @@
             <div><span class="section-index">03 / SELECTED ROLE</span><strong data-inspector-title>Canvas background</strong></div>
             <code data-inspector-id>background.canvas</code>
           </div>
-          <p class="inspector-formula" data-inspector-formula>OKLCH seed hue → role tone + Contrast → normal Chroma target → Neon gamut headroom + small lightness lift → sRGB mapping.</p>
+          <p class="inspector-formula" data-inspector-formula>Seed → OKLCH hue → role tone → Contrast → Chroma → Neon → sRGB gamut mapping → accessibility guard.</p>
           <div class="inspector-variants" data-inspector-variants></div>
           <div class="calculation-notes">
-            <div><span>Color space</span><strong>OKLCH</strong></div>
-            <div><span>Output gamut</span><strong>sRGB</strong></div>
+            <div><span>Provider</span><strong>N0ir</strong></div>
+            <div><span>Color space</span><strong>OKLCH / sRGB</strong></div>
             <div><span>Contrast target</span><strong data-inspector-target>Not paired</strong></div>
           </div>
         </section>
@@ -169,14 +181,14 @@
     </div>
 
     <footer class="lab-footer">
-      <div><strong>DEFAULT COLOR CALCULATION · 0.1.0 PREVIEW</strong><span>Layer-owned calculations · deterministic output · two variants per role</span></div>
-      <p>These calculations are implemented and live, but their curves and role coefficients remain a draft until the Color System formulas are approved. The Engine does not own or hard-code this algorithm.</p>
+      <div><strong>N0IR · DEFAULT COLOR PROVIDER · V1.0.0</strong><span>Locked OKLCH mathematics · deterministic palette · two variants per semantic role</span></div>
+      <p>N0ir is the built-in default Color provider. Its OKLCH response curves, role weights, Neon range, and accessibility rules are frozen for V1. The Engine validates and publishes the provider output; it does not own the palette calculation.</p>
     </footer>
   </div>
 </section>
 
 <script>
-  import { calculateOklchColorLayer } from "../lib/oklch-color-layer.js";
+  import { calculateN0irColorLayer } from "../lib/oklch-color-layer.js";
   import { contrastRatio } from "../lib/color-math.js";
 
   document.querySelectorAll("[data-color-lab]").forEach((root) => {
@@ -193,7 +205,7 @@
       neon: 100,
     };
     const defaults = { ...state };
-    const calculateActiveColorLayer = (values) => calculateOklchColorLayer({
+    const calculateActiveColorLayer = (values) => calculateN0irColorLayer({
       appearance: values.appearance,
       seed: values.seed,
       chroma: values.chroma,
@@ -341,6 +353,16 @@
       });
     }
 
+    function renderPaletteOverview() {
+      $("[data-overview-role]").forEach((button) => {
+        const id = button.dataset.overviewRole;
+        const color = variant(id, 0).value;
+        button.querySelector("[data-overview-swatch]").style.backgroundColor = color;
+        button.querySelector("[data-overview-hex]").textContent = color;
+        button.setAttribute("aria-pressed", id === selectedRole ? "true" : "false");
+      });
+    }
+
     function renderInspector() {
       const item = role(selectedRole);
       if (!item) return;
@@ -409,7 +431,7 @@
       $("[data-contrast-output]").textContent = state.contrast + "%";
       $("[data-neon-output]").textContent = state.neon + "%" +
         (state.neon === 100 ? " · BASE" : state.neon > 100 ? " · OVERDRIVE" : "");
-      $("[data-preview-mode]").textContent = result.metadata.layer.toUpperCase() + " / " + state.appearance.toUpperCase();
+      $("[data-preview-mode]").textContent = "N0IR / " + state.appearance.toUpperCase();
       $("[data-layer-summary]").textContent = result.metadata.description;
       $("[data-contrast-summary]").textContent = "WCAG AA · 4.5:1 text / 3:1 UI";
       $("[data-seed-resolved]").textContent = result.inputs.seed.value;
@@ -424,6 +446,7 @@
         result = calculateActiveColorLayer(state);
         applyPreviewColors();
         syncControls();
+        renderPaletteOverview();
         renderTokenList();
         renderInspector();
       } catch (error) {
@@ -449,10 +472,10 @@
           ...result.metadata,
           exportedAt: new Date().toISOString(),
           canonical: true,
-          description: "Canonical N0metry OKLCH Color-layer output. This palette uses one hue seed, role-aware tone/chroma weights, and deterministic sRGB gamut mapping.",
+          description: "N0metry built-in default N0ir Color provider output. Uses the locked OKLCH calculation, one seed, role-aware tones/chroma, and deterministic sRGB gamut mapping.",
         },
         inputs: {
-          layer: "oklch",
+          layer: "n0ir",
           seed: state.seed,
           chromaStrength: state.chroma,
           contrastStrength: state.contrast,
@@ -467,7 +490,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "n0metry-color-layer-preview.json";
+      link.download = "n0metry-n0ir-default-palette.json";
       link.click();
       URL.revokeObjectURL(url);
     }
@@ -488,6 +511,14 @@
       if (appearanceButton) {
         state.appearance = appearanceButton.dataset.appearance;
         render();
+        return;
+      }
+      const overviewButton = event.target.closest("[data-overview-role]");
+      if (overviewButton) {
+        selectedRole = overviewButton.dataset.overviewRole;
+        updateSelectedRow();
+        renderPaletteOverview();
+        renderInspector();
         return;
       }
       const roleButton = event.target.closest("[data-role-id]");
@@ -748,13 +779,78 @@
   .token-row,.nav-item,.folder-card{transition:background-color .14s ease,border-color .14s ease}
 }
 
-/* Color Lab workspace refresh: compact sticky control rail + three real app contexts. */
-.color-lab{overflow:visible;border-radius:14px}
+/* N0ir workbench: provider settings / live applications / semantic output. */
+.color-lab{overflow:visible;border-radius:14px;--app-accent:#FF5D52}
 .lab-frame{border-radius:13px}
-.lab-topbar{padding-bottom:.75rem}
-.lab-workspace{display:grid;grid-template-columns:minmax(265px,310px) minmax(0,1fr);gap:.8rem;align-items:start}
-.output-panel{grid-column:1;grid-row:1;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain;border-color:#2D3C52;background:linear-gradient(180deg,#111B2A,#0B121E)}
-.preview-stack{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.lab-topbar{padding-bottom:.85rem}
+.lab-brand span{color:#FF8178}
+.layer-version{border-color:#6A3A3D;color:#FFC3BC;background:#241519}
+.lab-workspace{display:grid;grid-template-columns:minmax(245px,275px) minmax(0,1fr) minmax(300px,350px);gap:.75rem;align-items:start}
+.settings-panel{grid-column:1;grid-row:1;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain;min-width:0;border:1px solid #3B303E;border-radius:8px;background:linear-gradient(180deg,#1A1723,#10141E);scrollbar-width:thin;scrollbar-color:#5B4852 transparent}
+.settings-section{border:0;border-bottom:1px solid #352B38;border-radius:0 0 7px 7px}
+.preview-stack{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;min-width:0;align-items:start}
+.preview-stack>.preview-panel{grid-column:1/-1}
+.preview-stack>.mini-preview-panel{grid-column:span 1;min-width:0}
+.output-panel{grid-column:3;grid-row:1;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain;border-color:#3B303E;background:linear-gradient(180deg,#171923,#0D121D);scrollbar-width:thin;scrollbar-color:#5B4852 transparent}
+.color-lab .panel-heading{border-color:#332D3A}
+.color-lab .panel-heading .section-index{color:#A89BAD}
+.color-lab .section-index{color:#B29AAE}
+.color-lab .rail-section-heading strong{color:#F5EAF0}
+.color-lab .layer-lock{border-color:#8C454B;background:#321B23;color:#FFE5E1}
+.color-lab .layer-lock small{color:#FF9F95}
+.color-lab .rail-slider{border-color:#3C3441;background:#131823}
+.color-lab .rail-slider input{accent-color:#FF7168}
+.color-lab .rail-slider output{color:#FFE3DF}
+.color-lab .neon-slider{border-color:#70445C;background:linear-gradient(110deg,#2A1930,#171827)}
+.color-lab .neon-slider input{accent-color:#E77EC9}
+.color-lab .export-button{border-color:#8C454B;background:#3A1E27;color:#FFE4E0}
+.color-lab .export-button:hover,.color-lab .reset-button:hover{border-color:#F07A70}
+.color-lab .token-row.selected{border-color:#A54E55;background:#2B202B}
+.color-lab .token-row:hover{background:#211E2A}
+.color-lab .token-value i{border-color:#A86B72}
+.color-lab .inspector-variant .contrast-result{color:#9FE2BF}
+.color-lab .live-indicator{background:#65D7A7;box-shadow:0 0 9px #65D7A788}
+.palette-overview{padding:.65rem .72rem .75rem;border-top:1px solid #332B38;background:#111722}
+.overview-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.55rem}
+.overview-heading>div{display:flex;flex-direction:column;gap:.12rem}
+.overview-heading strong{color:#EDE5EE;font-size:.7rem}
+.overview-live{display:flex;align-items:center;gap:.3rem;color:#9EB9AA;font:700 .48rem ui-monospace,monospace;letter-spacing:.08em}
+.overview-live i{width:.36rem;height:.36rem;border-radius:50%;background:#67D7A6;box-shadow:0 0 7px #67D7A688}
+.palette-overview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem}
+.overview-chip{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;min-width:0;padding:.36rem .24rem;border:1px solid transparent;border-radius:5px;background:#151B27;color:#C7C1D1;text-align:left;cursor:pointer}
+.overview-chip:hover,.overview-chip[aria-pressed=true]{border-color:#9D545C;background:#241D29}
+.overview-chip>i{width:100%;height:1.3rem;border:1px solid #8D819066;border-radius:3px;background:#34303A}
+.overview-chip>span{font-size:.49rem;line-height:1.2}
+.overview-chip code{max-width:100%;overflow:hidden;color:#9C91A2;font-size:.42rem;text-overflow:ellipsis}
+.overview-chip-accent>span{color:#FFB0A8}
+.settings-panel .rail-live{padding-top:.42rem}
+.output-panel .token-list{max-height:clamp(170px,28vh,330px)}
+.lab-footer strong{color:#F0C4C0}
+.lab-footer span{color:#A39AAC}
+.lab-footer p{color:#8F889C}
+@media(max-width:1320px){
+ .lab-workspace{grid-template-columns:minmax(235px,255px) minmax(0,1fr)}
+ .settings-panel{grid-column:1;grid-row:1;max-height:calc(100vh - 2rem)}
+ .preview-stack{grid-column:2;grid-row:1}
+ .output-panel{grid-column:2;grid-row:2;position:static;max-height:none;margin-top:.1rem}
+}
+@media(max-width:860px){
+ .lab-workspace{grid-template-columns:1fr}
+ .settings-panel,.preview-stack,.output-panel{grid-column:1;position:static;max-height:none}
+ .settings-panel{grid-row:1}
+ .preview-stack{grid-row:2}
+ .output-panel{grid-row:3}
+}
+@media(max-width:560px){
+ .preview-stack{grid-template-columns:1fr}
+ .preview-stack>.preview-panel,.preview-stack>.mini-preview-panel{grid-column:1}
+ .palette-overview-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .overview-chip>span{font-size:.44rem}
+ .overview-chip code{font-size:.38rem}
+ .lab-topbar{align-items:flex-start;flex-direction:column}
+ .lab-top-actions{justify-content:flex-start}
+}
+
 .preview-panel,.mini-preview-panel{min-width:0;border:1px solid #2A3A50;border-radius:9px;background:#0D1420;overflow:hidden;box-shadow:0 12px 28px #0002}
 .preview-panel .panel-heading,.mini-preview-panel .panel-heading{background:linear-gradient(90deg,#142033,#101927)}
 .settings-section{padding:.7rem .72rem .75rem;border-bottom:1px solid #29394D;background:linear-gradient(145deg,#142033,#101724)}
