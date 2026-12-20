@@ -66,11 +66,11 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 - [x] Document all 21 N0ir semantic roles, role weights, Contrast influences, fixed status hues, formulas, defaults, and generated Dark/Light palette values.
 - [x] Add a regression snapshot asserting the complete default N0ir palette for both appearances and both variants.
 - [x] Run initial CI and inspect the generated Astro artifact for the N0ir workbench and docs (run #173, 17/17, 37 pages; final consistency edits are re-running CI).
-- [x] Record PR #16 as merged and the Visualizer correction work in PR #17; final PR #17 verification remains pending.
+- [x] Record PR #16 as merged and verify the Visualizer correction in PR #17; run #183 passed 17/17 tests, built 37 pages, and the generated artifact was inspected.
 
 ## Next design domain: Surface
 
-After the N0ir PR is verified and delivered, begin the Surface design discussion. The owner has agreed that Surface is next; do not assume answers for any unresolved Surface technical choices. Use the existing Surface draft and D-093 as context, ask the owner for the first decision, then implement the approved Surface work as its own coherent batch.
+After the N0ir Visualizer correction in PR #17 is reviewed, continue the owner-led Surface design discussion. The owner has agreed that Surface is next; do not assume answers for any unresolved Surface technical choices. Use the existing Surface draft and D-093 as context, ask the owner for the first decision, then implement the approved Surface work as its own coherent batch.
 
 ## Governance reminders
 
@@ -93,6 +93,6 @@ PR #16 is merged at `498205756b4daeb59905b494c4ada3589f7b4fc4`. The current foll
 - [x] Fix the broken overview/token collection iteration by using the multi-element query helper.
 - [x] Unify swatch and token-row selection so the left-rail inspector and selected-state indicators stay in sync.
 - [x] Update the Visualizer guide and record D-105's closed-world Surface compiler boundary.
-- [ ] Run CI, build the documentation site, and inspect the generated artifact for the corrected positions and working interactions.
+- [x] Run #183 passed 17/17 Color tests and the 37-page Astro build; artifact #17364011826 confirms the left-rail inspector, vertical previews, live swatch/token event path, and valid compiled JavaScript.
 
 No merge or deployment is authorized by this task. Surface design continues after this correction is reviewed.
