@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Latest merged Visualizer UI PR:** [PR #20 — fix: compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded. **Latest governance PR:** [PR #21 — docs: auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`. **Current Surface work branch:** `feat/surface-gradient-coordinate-modes`; D-106 approves both shape-bounds-relative (default) and explicitly selected viewport-relative gradient coordinates. PRs #13–#19 are historical and merged.  
+**Latest merged Visualizer UI PR:** [PR #20 — fix: compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded. **Latest governance PR:** [PR #21 — docs: auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`. **Latest Surface decision PR:** [PR #22 — approve dual Surface gradient coordinate modes](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged at `319a78c88830552a657a952dfd8e9446c53cd1c8`. **Current Surface work branch:** `feat/surface-tokenized-paints-and-interpolation`; the current decisions update D-107 and D-108. PRs #13–#21 are historical and merged.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -539,25 +539,25 @@ These colors are the current N0metry brand palette because the owner explicitly 
 
 ## 11. Surfaces and materials
 
-**Status: V1 material scope owner-approved (D-093); technical rendering contract is under review on PR #8.** V1 MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred. D-093 approves the scope, not the precise shader, material schema, gradient subtype, interpolation space, opacity ownership, compositing policy, or numeric tolerances.
+**Status: V1 material scope and initial gradient/color-input behavior owner-approved (D-093, D-105–D-108); remaining technical rendering contract is under review.** V1 MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred. D-106 approves shape-bounds-relative gradients by default and explicit viewport-relative gradients. D-107 approves linear-light RGB interpolation by default and explicitly selected OKLab interpolation. D-108 requires semantic Color token references and permits explicit typed literal Color values for solid paints and individual gradient stops. Exact schemas, viewport mapping, stop/spread behavior, compositing, opacity, fallbacks, and numerical tolerances remain open.
 
 ### 11.1 Domain ownership
 
-The Surface Provider evaluates a paint function over Geometry-owned fill and stroke regions. Geometry supplies canonical paths, compound topology, transforms, stroke boundaries, caps/joins, alignment, and pixel coverage. Surface MUST NOT redraw or mutate Geometry. Color supplies resolved semantic colors and their meanings; Surface MUST NOT become a second palette generator. Surface owns paint binding, paint opacity, gradient evaluation, and material composition semantics. Effects owns blur, shadows, glow, lighting, and effect quality. Renderers execute the shared equations; providers publish declarative data and MUST NOT supply executable shader programs.
+The Surface Provider evaluates a paint function over Geometry-owned fill and stroke regions. Geometry supplies canonical paths, compound topology, transforms, stroke boundaries, caps/joins, alignment, and pixel coverage. Surface MUST NOT redraw or mutate Geometry. Color supplies resolved semantic Color tokens and their meanings; Surface MUST NOT become a second palette generator. Surface materials SHOULD reference canonical semantic Color tokens whenever an existing token expresses the intended meaning, so compatible applications and skins share the active Color provider's values. Surface MAY also accept an explicit typed literal Color value for intentional bespoke paint or where no suitable token exists; literals MUST declare color-space and alpha interpretation and MUST NOT create or override a semantic token. Surface owns paint binding, paint opacity, gradient evaluation, and material composition semantics. Effects owns blur, shadows, glow, lighting, and effect quality. Renderers execute the shared equations; providers publish declarative data and MUST NOT supply executable shader programs.
 
 The approved dependency graph remains Geometry + Color → Surface, then Geometry + Color + Surface → Effects. Surface does not acquire an Effects dependency for V1.
 
 ### 11.2 Technical execution model
 
-The detailed public draft is `src/content/docs/design-laws/surfaces.mdx`. Its proposed data model treats a Surface assignment as a Geometry reference, fill/stroke target, one paint expression, an opacity scalar, and any explicitly declared fallback semantic role. The paint expression is no-fill, a solid semantic Color reference, or a gradient. The exact schema and field names remain open.
+The detailed public draft is `src/content/docs/design-laws/surfaces.mdx`. Its proposed data model treats a Surface assignment as a Geometry reference, fill/stroke target, one paint expression, an opacity scalar, and any explicitly declared fallback semantic role. The paint expression is no-fill, a solid input (canonical semantic Color token reference or typed literal Color), or a gradient whose stops support the same two Color input forms. Semantic token references are preferred where an existing token expresses the intended meaning. The exact schema and field names remain open.
 
 Geometry provides area coverage `c_g` in `[0,1]`. Paint evaluation produces unassociated color `C_p` and intrinsic alpha `a_p`. A material opacity `o_m` combines with geometry coverage to produce `a_s = c_g × o_m × a_p`. The sampled color is converted to compositor linear-light RGB (`C_p^L`) after any gradient interpolation. Before compositing, the source is premultiplied as `P_s = a_s × C_p^L`.
 
-The detailed draft specifies a linear-gradient projection using endpoints `p_0`, `p_1`, direction `d = p_1 - p_0`, and normalized parameter `t = ((q - p_0) · d) / (d · d)`, where `q` is the fragment's normalized shape-bounds coordinate. Stop interpolation is performed on alpha-premultiplied color components in an explicitly declared interpolation space. The Color contract must finalize whether that space is linear-light RGB or a perceptual space. The draft distinguishes that interpolation space from the compositor's mandatory linear-light working RGB. The draft recommends normalized final shape bounds for V1 gradients, with deterministic handling for a zero-size axis.
+The detailed draft specifies a linear-gradient projection using endpoints `p_0`, `p_1`, direction `d = p_1 - p_0`, and normalized parameter `t = ((q - p_0) · d) / (d · d)`, where `q` is expressed in the coordinate frame selected by D-106: final normalized shape bounds by default or an explicitly selected shared viewport frame. Stop interpolation is performed on alpha-premultiplied color components in the selected interpolation space. D-107 approves linear-light RGB as the default and explicitly selectable OKLab; after unpremultiplication, the unassociated sample is converted to the compositor's mandatory linear-light working RGB. The exact viewport mapping and zero-size-axis handling remain open.
 
 ### 11.3 Color transfer and compositing
 
-The Surface shader MUST NOT treat gamma-encoded sRGB as linear light. The detailed draft records both branches of the sRGB decode/encode transfer functions and requires a declared linear-light working space for compositing; gradient interpolation may use a separately declared perceptual space, followed by conversion to linear-light RGB before blending. V1's minimum interoperability baseline remains sRGB; the canonical working space and wide-gamut mapping remain Color work.
+The Surface shader MUST NOT treat gamma-encoded sRGB as linear light. The detailed draft records both branches of the sRGB decode/encode transfer functions and requires a declared linear-light working space for compositing. Under D-107, gradient stops use linear-light RGB interpolation by default or explicitly selected OKLab interpolation, with conversion to linear-light RGB before blending. V1's minimum interoperability baseline remains sRGB; the canonical working space and wide-gamut mapping remain Color work.
 
 The recommended V1 compositor is premultiplied Porter-Duff source-over. For premultiplied source `P_s,a_s` over backdrop `P_b,a_b`, the equations are:
 
@@ -568,7 +568,9 @@ A GPU implementation may emit premultiplied fragments and use equivalent fixed-f
 
 ### 11.4 Gradient, fill, and stroke behavior
 
-Solid paint samples one resolved Color role. Transparent/no-fill omits the fill pass rather than emitting a fake transparent color. Translucency is a scalar opacity multiplier, not a separate palette or paint-generation system. Gradient paint evaluates a color field; the draft currently provides linear-gradient mathematics and recommends pad spread, while radial/conic gradients, duplicate-stop behavior, interpolation space, and coordinate basis remain open.
+Solid paint samples either a canonical semantic Color token reference or an explicit typed literal Color value. Gradient stops support the same two input forms. Token references resolve through the active Color provider and shared token registry in the applicable appearance/variant context; Surface MUST NOT copy provider-specific hex values or recalculate token colors. Typed literals remain allowed for intentional bespoke values and are not promoted into the token registry.
+
+Transparent/no-fill omits the fill pass rather than emitting a fake transparent color. Translucency is a scalar opacity multiplier, not a separate palette or paint-generation system. Gradient paint evaluates a color field. D-106 approves shape-bounds-relative coordinates as the default and explicitly selected viewport-relative coordinates as an additional V1 mode. D-107 approves linear-light RGB interpolation by default with explicitly selectable OKLab interpolation. The current draft provides linear-gradient mathematics and recommends pad spread; radial/conic gradients and duplicate-stop behavior remain open.
 
 Geometry constructs stroke regions; Surface paints their coverage. The recommended V1 model reuses the same paint evaluator for fills and strokes. The recommended composition model is one paint expression per fill/stroke binding, with separate overlays represented as explicit ordered Geometry/Surface contributions rather than hidden material-internal stacks. Those two restrictions remain proposals.
 
@@ -2318,25 +2320,33 @@ JSON export includes both appearances and both variants, including per-stage OKL
 
 The Color Visualizer guide describes N0ir as the built-in default provider. The Color System law documents the default palette snapshot and formula. Perceptual research is background/supporting evidence; it does not supersede the frozen N0ir formula.
 
-## Surface is the next design domain
+## Surface is the active design domain
 
-The owner agreed that Surface is the next domain after the Color completion batch. D-093 already approves the V1 paint categories:
+The owner selected Surface as the next design domain after the N0ir Color completion batch. D-093 approves the V1 paint categories:
 - Solid paint.
 - Transparent/no-fill.
 - Translucent paint.
 - Gradient paint.
 - Glass/frosted materials remain deferred.
 
-The following Surface choices remain open and MUST be discussed with the owner before implementation:
-- Gradient subtype beyond the currently drafted linear gradient; D-106 now approves shape-bounds-relative coordinates as the V1 default and explicitly selected viewport-relative coordinates as an additional V1 mode. The viewport origin, extent/unit, resize behavior, and renderer handoff remain open.
-- Color interpolation model and interpolation direction/stop semantics.
+The owner-approved initial Surface decisions are:
+- **D-105:** one active Surface provider may compose paint internally, but publishes one typed, renderer-independent, closed-world validated result.
+- **D-106:** shape-bounds-relative gradient coordinates are the default; viewport-relative coordinates are also supported when explicitly selected.
+- **D-107:** gradient interpolation supports linear-light RGB (default) and explicitly selected OKLab.
+- **D-108:** Surface paints support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred whenever the shared token registry contains the intended semantic meaning; literals are permitted for bespoke or unrepresented colors and MUST NOT create or override tokens.
+
+The following choices remain open and MUST be discussed before implementation:
+- Viewport origin, extent/unit/normalization, behavior under viewport resize, renderer handoff, and serialization.
+- Gradient subtype beyond the currently drafted linear gradient.
+- Gradient stop placement, pad/repeat/reflect spread support, duplicate-stop/hard-transition behavior, and numeric tolerances.
 - Source-over compositing policy, opacity ownership/granularity, and effective-background contrast behavior.
 - Paint-layer ordering and composition semantics.
+- Exact typed representation of semantic token references and literal Color values, including active appearance/Expressive-Restrained variant resolution context.
 - Which Geometry stroke-paint cases V1 must support and how fill/stroke references map to semantic Color tokens.
 - Opaque fallback behavior and metadata for unsupported materials.
-- Working color space, precision, deterministic serialization schema, and numerical/conformance tolerances.
+- Working color space, conversion precision, deterministic serialization schema, and numerical/conformance tolerances.
 
-Do not begin Surface implementation as part of this Color PR. Finish and verify the N0ir batch, then ask the owner which Surface decision to settle first. Implement the approved Surface design as a separate coherent PR.
+Do not begin Surface provider or renderer implementation until the remaining design choices and required contracts are reviewed. Keep the framework-independent Surface law authoritative and implement it only after its schema and conformance requirements are approved.
 
 ## Current verification gate
 
@@ -2516,6 +2526,27 @@ The owner selected **C: support both coordinate spaces**, with shape-relative be
 
 ## Still open
 
-D-106 settles the coordinate-mode choice and default, not the viewport coordinate mapping or schema. The viewport origin, extent, unit/normalization, behavior under viewport resizing, renderer handoff, and serialized field names remain open for the Surface/provider contract review. The next owner decision is gradient-stop interpolation color space, which must be reconciled with the canonical Color law.
+D-106 settles the coordinate-mode choice and default, not the viewport coordinate mapping or schema. The viewport origin, extent, unit/normalization, behavior under viewport resizing, renderer handoff, and serialized field names remain open for the Surface/provider contract review. D-107 and D-108 have since settled the gradient interpolation options and Color token/literal input policy.
 
-The public Surface draft, DECISIONS.md, PROJECT-STATE.md, and ROADMAP.md have been updated to reflect D-106. Surface remains a design/specification workstream; this decision does not authorize premature provider or renderer implementation.
+The public Surface draft, DECISIONS.md, PROJECT-STATE.md, ROADMAP.md, Design Token System, and Color System have been updated to reflect D-106 through D-108. Surface remains a design/specification workstream; these decisions do not authorize premature provider or renderer implementation.
+
+
+---
+
+# Owner-approved Surface decisions — D-107 and D-108
+
+**Date:** 2026-12-20  
+**Branch:** `feat/surface-tokenized-paints-and-interpolation`  
+**Base:** `main` at `319a78c88830552a657a952dfd8e9446c53cd1c8`
+
+## D-107 — two V1 gradient interpolation spaces
+
+The owner selected C: V1 gradients support both linear-light RGB and OKLab interpolation. Linear-light RGB is the default when no interpolation mode is specified; OKLab is available through explicit per-gradient selection. The renderer MUST use the declared mode rather than choosing independently. Stop colors are resolved first, alpha is premultiplied and unpremultiplied in the selected space, and the unassociated sample is converted to the compositor's linear-light working RGB before source-over composition. This is a Surface sampling choice only and does not alter N0ir's locked OKLCH palette-generation calculation.
+
+## D-108 — tokenized Color input with typed literal support
+
+Surface materials and paint layers SHOULD reference canonical semantic Color tokens whenever the token expresses the intended meaning. This is the preferred path for shared UI surfaces, borders, text-like paint, actions, focus, selection, and status accents; it lets the active Color provider supply one coherent palette across compatible applications and skins.
+
+V1 Surface supports both semantic token references and explicit typed literal Color values for solid paints and for each gradient stop. A token reference resolves through the canonical token registry and active Color provider in the current appearance/variant context; Surface consumes the result without copying N0ir hex output or recalculating the palette. A literal is permitted for intentional bespoke paint or where no semantic token exists. It must declare Color-space and alpha interpretation, pass validation/conversion, and must not create, override, or shadow a canonical semantic token.
+
+The exact Surface record fields and serialization, including how token references select appearance and Expressive/Restrained variants, remain open. Surface implementation is still deferred until the rest of its provider/rendering contracts are approved.

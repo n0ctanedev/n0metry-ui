@@ -173,6 +173,8 @@ The token specification defines the names and semantics. Provider contracts defi
 
 A token is not necessarily a complete provider output. For example, Geometry may publish vector/shape structures that are not scalar design tokens, while Color publishes semantic color values that are token-addressable. Both remain subject to their category contracts.
 
+Surface materials and paint layers SHOULD reference canonical semantic Color tokens whenever the token expresses the intended meaning. This lets the active Color provider supply a coherent palette across unrelated applications and skins. Surface MAY also use an explicit typed literal Color value for an intentional bespoke color or where no suitable semantic token exists; a literal is a paint input, not a new token, and MUST NOT shadow or redefine the canonical catalogue. Literal colors remain subject to the Color type's explicit color-space/alpha interpretation and validation rules (D-108).
+
 No renderer-specific token catalogue is permitted. A platform may adapt representation, but it MUST preserve the canonical value and meaning.
 
 ## 11. Conformance laws proposed for review

@@ -356,7 +356,7 @@ State colors MUST derive from the same semantic vocabulary. Components MUST NOT 
 
 Transparency is a compositing instruction, not a guaranteed final visible color. Contrast MUST be assessed against the final effective background after the defined layers are composited. A provider MUST NOT claim a contrast guarantee for an indeterminate background that it cannot know.
 
-Surface and Effects providers may consume semantic colors and alpha values, but MUST NOT redefine the Color Provider's semantic role meanings.
+Surface and Effects providers may consume semantic colors and alpha values, but MUST NOT redefine the Color Provider's semantic role meanings. Under D-108, Surface materials SHOULD reference the canonical semantic Color tokens when a token expresses the intended meaning. Surface MAY use explicit typed literal Color values for intentional bespoke paint, but literals MUST NOT shadow or redefine semantic tokens.
 
 ## 8. Accessibility and contrast
 

@@ -798,3 +798,32 @@ V1 gradients MUST support both shape-bounds-relative and viewport-relative coord
 - Both modes MUST preserve the same Geometry coverage/clipping and paint evaluation semantics and MUST be implemented consistently by supported renderer paths.
 
 This decision approves the availability and default behavior of the two coordinate modes. It does not finalize the viewport origin, extent, unit/normalization, behavior under viewport resize, renderer handoff, or serialized field names; those details remain open for the Surface/provider contract review.
+
+
+## D-107 — V1 gradients support linear-light RGB and OKLab interpolation
+
+**Status:** Accepted (explicit owner selection: 2026-12-20)
+
+V1 linear gradients MUST support both linear-light RGB and OKLab stop-color interpolation.
+
+- **Linear-light RGB is the default.** A gradient with no explicit interpolation-space selection MUST interpolate its resolved stop colors in linear-light RGB.
+- **OKLab is an explicit option.** A gradient MAY select OKLab interpolation when a perceptually oriented transition is desired. The selection applies to that gradient and MUST be explicit in its declared behavior.
+- Stop Color inputs MUST be resolved and validated before interpolation. The inputs may be semantic Color token references or typed literal Color values as allowed by D-108.
+- Alpha MUST be interpolated consistently with the chosen color space. For premultiplied interpolation, premultiplication and unpremultiplication MUST occur in the selected interpolation space. The unassociated result MUST then be converted to the compositor's linear-light working RGB before compositing.
+- Renderers MUST NOT silently select different interpolation spaces. Supported renderer paths MUST produce equivalent results within the declared conformance tolerance.
+
+OKLab interpolation is a Surface gradient operation only. It does not replace or modify N0ir's locked OKLCH palette-generation calculation. Exact conversion precision and numerical conformance tolerance remain open.
+
+## D-108 — Surface paints use semantic Color tokens by preference and support typed literals
+
+**Status:** Accepted (explicit owner clarification: 2026-12-20)
+
+Surface materials and paint layers MUST support both canonical semantic Color token references and explicit typed literal Color values for solid paints and individual gradient stops.
+
+- **Token references are preferred.** Surface materials and paint layers SHOULD reference an existing semantic Color token whenever that token expresses the intended meaning. This is the normal path for shared UI colors and preserves uniformity across compatible applications, skins, and renderers.
+- A token reference MUST resolve through the canonical token system and the active Color provider. It MUST use the applicable appearance and Color-variant resolution context. Surface MUST consume the resolved value; it MUST NOT copy provider-specific hex values into a competing local palette, recalculate the palette, or redefine token meaning.
+- **Typed literals are permitted.** A provider MAY specify an explicit literal Color value when a bespoke color is intentional or no suitable semantic token exists. The literal MUST declare its color-space and alpha interpretation and pass the canonical Color type validation/conversion rules.
+- A literal value is a paint input, not a semantic token. It MUST NOT create, override, shadow, or redefine a canonical token. Repeated values with shared semantic meaning SHOULD use a token rather than duplicated literals.
+- Both input forms MUST be accepted by solid paints and by each gradient stop. The exact reference/value record shape and serialization remain part of the open Surface/provider contract.
+
+This decision preserves intentional provider creativity while keeping semantic UI colors tokenized and replaceable through the active Color layer.
