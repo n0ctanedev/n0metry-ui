@@ -2253,3 +2253,8 @@ No artificial glow, blur, bloom, or halo is added. Neon remains a Color-layer vi
 ## Implementation and verification gate
 
 The implementation lives in `src/lib/oklch-color-layer.js` and shared validation/output in `src/lib/color-layer-core.js`. `src/components/ColorVisualizer.astro` exposes the 0–300 slider, baseline/overdrive labels, and token-level overdrive diagnostics. Tests must prove exact 100% compatibility, increasing response through 200/300%, hue retention, neutral-role protection, and all fixed accessibility pairings before the change is considered complete.
+
+
+## Neon overdrive validation — 2026-12-20
+
+PR #15 is open as a draft on `feat/neon-overdrive`. GitHub Actions run #162 (`50613195750`) passed all 16 Node tests, built 37 Astro pages, and uploaded the Pages artifact (`17361210925`). The exact 100% compatibility assertion continues to produce `#FF0905`; the new tests verify that 200% and 300% strengthen chromatic lightness/headroom, preserve red hue, protect neutral roles, and keep fixed WCAG pairings valid. The generated artifact was inspected: Neon slider range is `0–300`, default value is `100`, the output begins `100% · BASE`, helper text explains that overdrive is added on top of the baseline, and the compiled JS includes overdrive progress/lift diagnostics. The deploy job was skipped. PR #15 remains unmerged and awaiting owner review.
