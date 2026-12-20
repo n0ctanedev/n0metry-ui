@@ -2,225 +2,161 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { calculateOklchColorLayer } from "./oklch-color-layer.js";
-import { calculateHctColorLayer } from "./hct-color-layer.js";
-import { calculateHsluvColorLayer } from "./hsluv-color-layer.js";
-import { calculateLabColorLayer } from "./lab-color-layer.js";
-import { contrastRatio } from "./color-math.js";
+import { contrastRatio, seedHue } from "./color-math.js";
 import { colorLayerCoreInternals } from "./color-layer-core.js";
 
-const seed = "#00D5FF";
-const layers = [
-  ["OKLCH", calculateOklchColorLayer],
-  ["HCT", calculateHctColorLayer],
-  ["HSLuv", calculateHsluvColorLayer],
-  ["CIELAB", calculateLabColorLayer],
-];
+const red = "#FF0000";
 
-function calculateAll(calculator, options = {}) {
-  return calculator({ seed, appearance: "light", chroma: 72, contrast: 55, neon: 45, ...options });
+function calculate(options = {}) {
+  return calculateOklchColorLayer({
+    seed: red,
+    appearance: "dark",
+    chroma: 100,
+    contrast: 55,
+    neon: 100,
+    ...options,
+  });
 }
 
-test("four independent Color layers each accept exactly one seed", () => {
-  for (const [name, calculator] of layers) {
-    const result = calculateAll(calculator);
-    assert.equal(result.metadata.layer, name);
-    assert.equal(result.inputs.seed.value, seed);
-    assert.equal(result.inputs.layerId, result.metadata.layerId);
-    assert.equal(Object.hasOwn(result.inputs, "seedB"), false);
-    assert.equal(result.metadata.canonical, false);
-    assert.equal(result.roleList.length, 21);
+function channel(hex, index) {
+  return Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+}
+
+test("OKLCH is the one canonical Color layer and accepts one seed", () => {
+  const result = calculate();
+  assert.equal(result.metadata.layer, "OKLCH");
+  assert.equal(result.metadata.layerId, "oklch");
+  assert.equal(result.metadata.canonical, true);
+  assert.equal(result.inputs.seed.value, red);
+  assert.equal(Object.hasOwn(result.inputs, "seedB"), false);
+  assert.equal(result.roleList.length, 21);
+});
+
+test("seed hue is resolved in OKLCH coordinates, not copied from HSL degrees", () => {
+  const result = calculate();
+  assert.ok(Math.abs(result.inputs.seed.hue - 29.23) < 0.15,
+    "Expected OKLCH red hue close to 29.23 degrees; got " + result.inputs.seed.hue);
+  assert.ok(Math.abs(seedHue(red) - 29.23) < 0.15);
+});
+
+test("pure red remains red through the maximum Chroma/Contrast/Neon pipeline", () => {
+  const result = calculate({ contrast: 100, chroma: 100, neon: 100 });
+  const action = result.roles["action.primary"].variants[0];
+  assert.ok(action.oklch.h > 27 && action.oklch.h < 32, "Expected red hue; got " + action.oklch.h);
+  assert.ok(channel(action.value, 0) >= 220, action.value);
+  assert.ok(channel(action.value, 1) <= 20, action.value);
+  assert.ok(channel(action.value, 2) <= 20, action.value);
+  assert.equal(action.value, "#FF0905", "Canonical boiling-red target with a subtle Neon lightness lift");
+  assert.ok(action.oklch.l > 0.62 && action.oklch.l < 0.64, "Accent should remain vivid red with a slight lift; got " + action.oklch.l);
+});
+
+test("maximum Neon fills the primary accent's remaining sRGB chroma headroom", () => {
+  const result = calculate({ chroma: 100, neon: 100 });
+  const action = result.roles["action.primary"].variants[0];
+  assert.ok(action.maxChroma > 0);
+  assert.ok(action.oklch.c >= action.maxChroma * 0.985,
+    "Expected full in-gamut chroma; actual " + action.oklch.c + ", limit " + action.maxChroma);
+  assert.ok(Math.abs(action.neonProgress - 1) < 0.001);
+});
+
+test("Neon creates only a slight tone lift and never brightens neutral output", () => {
+  const noNeon = calculate({ neon: 0, chroma: 100 });
+  const fullNeon = calculate({ neon: 100, chroma: 100 });
+  const a = noNeon.roles["action.primary"].variants[0];
+  const b = fullNeon.roles["action.primary"].variants[0];
+  assert.ok(b.oklch.l > a.oklch.l);
+  assert.ok(b.neonLightnessLift > 0 && b.neonLightnessLift <= 0.012);
+  const neutral = calculate({ chroma: 0, neon: 100 });
+  for (const id of ["background.canvas", "surface.base", "surface.raised"]) {
+    assert.ok(neutral.roles[id].variants.every((variant) =>
+      variant.neonLightnessLift === 0 && variant.neonProgress === 0));
   }
 });
 
-test("all four algorithms publish the same semantic roles and two variants", () => {
-  const results = layers.map(([, calculator]) => calculateAll(calculator));
-  const roleIds = results[0].roleList.map((role) => role.id);
-  for (const result of results) {
-    assert.deepEqual(result.roleList.map((role) => role.id), roleIds);
-    for (const role of result.roleList) {
-      assert.equal(role.variants.length, 2, role.id);
-      for (const variant of role.variants) {
-        assert.match(variant.value, /^#[0-9A-F]{6}$/, role.id);
-        assert.ok(variant.oklch.l >= 0 && variant.oklch.l <= 1, role.id);
-        assert.ok(variant.oklch.c >= 0, role.id);
-      }
-    }
+test("Chroma scales from neutral to its normal 78% target before Neon", () => {
+  const low = calculate({ chroma: 0, neon: 0 });
+  const mid = calculate({ chroma: 50, neon: 0 });
+  const high = calculate({ chroma: 100, neon: 0 });
+  const id = "action.primary";
+  const c0 = low.roles[id].variants[0].oklch.c;
+  const c50 = mid.roles[id].variants[0].oklch.c;
+  const c100 = high.roles[id].variants[0].oklch.c;
+  assert.ok(c0 < c50 && c50 < c100);
+  assert.ok(high.roles[id].variants[0].oklch.c < high.roles[id].variants[0].maxChroma);
+});
+
+test("Contrast strongly shapes neutral hierarchy but barely changes chromatic accent tone", () => {
+  const low = calculate({ contrast: 0, chroma: 100, neon: 0 });
+  const high = calculate({ contrast: 100, chroma: 100, neon: 0 });
+  const lowCanvas = low.roles["background.canvas"].variants[0].oklch.l;
+  const highCanvas = high.roles["background.canvas"].variants[0].oklch.l;
+  const lowAction = low.roles["action.primary"].variants[0].oklch.l;
+  const highAction = high.roles["action.primary"].variants[0].oklch.l;
+  assert.ok(highCanvas < lowCanvas, "Dark canvas should become darker");
+  assert.ok(highAction > lowAction, "Accent keeps a small positive tone response");
+  assert.ok(highAction - lowAction < 0.02, "Accent tone must not be bleached by global Contrast");
+  assert.equal(low.inputs.contrastTarget, 4.5);
+  assert.equal(high.inputs.contrastTarget, 4.5);
+});
+
+test("Light and Dark surfaces retain their ordering at every Contrast setting", () => {
+  const { contrastTone, ROLE_TONES } = colorLayerCoreInternals;
+  for (const strength of [0, 25, 50, 75, 100]) {
+    const light = ["surface.sunken", "surface.base", "background.canvas", "surface.raised"]
+      .map((id) => ROLE_TONES.light[id])
+      .map((tone) => contrastTone(tone, strength));
+    assert.ok(light[0] < light[1] && light[1] < light[2] && light[2] < light[3]);
+    const dark = ["surface.sunken", "background.canvas", "surface.base", "surface.raised"]
+      .map((id) => ROLE_TONES.dark[id])
+      .map((tone) => contrastTone(tone, strength));
+    assert.ok(dark[0] < dark[1] && dark[1] < dark[2] && dark[2] < dark[3]);
   }
 });
 
-test("each layer generates a stable expressive and restrained variant from its one seed", () => {
-  for (const [, calculator] of layers) {
-    const result = calculateAll(calculator);
-    const action = result.roles["action.primary"].variants;
-    assert.equal(action[0].source, "Seed hue");
-    assert.equal(action[1].source, "Seed hue");
-    assert.ok(action[0].requestedChroma > action[1].requestedChroma);
-    assert.notEqual(action[0].value, action[1].value);
-  }
-});
-
-test("Chroma strengthens colour for each algorithm without relying on Neon", () => {
-  for (const [name, calculator] of layers) {
-    const low = calculateAll(calculator, { chroma: 0, neon: 0 });
-    const mid = calculateAll(calculator, { chroma: 50, neon: 0 });
-    const high = calculateAll(calculator, { chroma: 100, neon: 0 });
-    const id = "action.primary";
-    assert.ok(low.roles[id].variants[0].oklch.c < mid.roles[id].variants[0].oklch.c, name + " mid Chroma");
-    assert.ok(mid.roles[id].variants[0].oklch.c < high.roles[id].variants[0].oklch.c, name + " full Chroma");
-  }
-});
-
-test("Neon increases chroma and perceived-lightness proxy for colourful roles", () => {
-  for (const [name, calculator] of layers) {
-    const restrained = calculateAll(calculator, { chroma: 100, neon: 0 });
-    const vivid = calculateAll(calculator, { chroma: 100, neon: 100 });
-    const a = restrained.roles["action.primary"].variants[0];
-    const b = vivid.roles["action.primary"].variants[0];
-    assert.ok(b.neonChroma > a.neonChroma, name + " Neon chroma");
-    assert.ok(b.oklch.l > a.oklch.l, name + " Neon lightness");
-    assert.ok(b.neonLightnessLift > 0, name + " Neon lift metadata");
-  }
-});
-
-test("near-neutral surfaces do not receive a meaningful Neon lift", () => {
-  for (const [, calculator] of layers) {
-    const result = calculateAll(calculator, { chroma: 0, neon: 100 });
-    for (const id of ["background.canvas", "surface.base", "surface.raised"]) {
-      assert.ok(result.roles[id].variants.every((variant) => variant.neonLightnessLift === 0));
-    }
-  }
-});
-
-test("Contrast expands light roles lighter and dark roles darker without changing WCAG targets", () => {
-  for (const [name, calculator] of layers) {
-    const lightLow = calculateAll(calculator, { appearance: "light", chroma: 0, contrast: 0, neon: 0 });
-    const lightHigh = calculateAll(calculator, { appearance: "light", chroma: 0, contrast: 100, neon: 0 });
-    const darkLow = calculateAll(calculator, { appearance: "dark", chroma: 0, contrast: 0, neon: 0 });
-    const darkHigh = calculateAll(calculator, { appearance: "dark", chroma: 0, contrast: 100, neon: 0 });
-    assert.ok(lightHigh.roles["background.canvas"].variants[0].oklch.l > lightLow.roles["background.canvas"].variants[0].oklch.l, name + " light canvas");
-    assert.ok(darkHigh.roles["background.canvas"].variants[0].oklch.l < darkLow.roles["background.canvas"].variants[0].oklch.l, name + " dark canvas");
-    assert.equal(lightLow.inputs.contrastTarget, 4.5);
-    assert.equal(lightHigh.inputs.contrastTarget, 4.5);
-  }
-});
-
-test("Light-mode surfaces preserve a light hierarchy and readable text roles", () => {
-  for (const [name, calculator] of layers) {
-    const result = calculateAll(calculator, { appearance: "light", chroma: 80, contrast: 55, neon: 50 });
-    for (const id of ["background.canvas", "surface.base", "surface.raised", "surface.sunken", "surface.overlay"]) {
-      for (const variant of result.roles[id].variants) {
-        assert.ok(variant.oklch.l > 0.86, name + " " + id + " became too dark");
-      }
-    }
-    for (const id of ["text.primary", "text.secondary", "text.muted"]) {
-      for (const variant of result.roles[id].variants) {
-        assert.ok(variant.contrast?.passed, name + " " + id + " failed text contrast");
-        assert.ok(variant.contrast.ratio >= 4.48, name + " " + id + " actual ratio");
-      }
-    }
-  }
-});
-
-test("all required text, icon, border, focus and status pairings meet fixed WCAG targets", () => {
-  for (const [name, calculator] of layers) {
+test("Light and Dark semantic palettes satisfy all declared text and non-text pairings", () => {
+  const seeds = ["#FF0000", "#00C853", "#245BFF", "#FFD400", "#00D5FF", "#EA00FF", "#FF7A18"];
+  for (const seed of seeds) {
     for (const appearance of ["light", "dark"]) {
-      const result = calculateAll(calculator, {
+      const result = calculate({
+        seed,
         appearance,
-        seed: "#E83D91",
         chroma: 100,
         contrast: 100,
         neon: 100,
       });
       for (const role of result.roleList) {
         for (const variant of role.variants) {
+          assert.match(variant.value, /^#[0-9A-F]{6}$/);
+          assert.ok(Number.isFinite(variant.oklch.l) && Number.isFinite(variant.oklch.c));
           if (!variant.contrast) continue;
-          assert.ok(variant.contrast.passed, name + " " + appearance + " " + role.id);
-          assert.ok(variant.contrast.ratio >= variant.contrast.target - 0.02, name + " " + role.id);
-          assert.equal(variant.contrast.target, variant.contrast.target === 4.5 ? 4.5 : 3);
+          assert.ok(variant.contrast.passed,
+            seed + " " + appearance + " " + role.id + " " + variant.value + " " + variant.contrast.ratio + ":1");
+          assert.ok(variant.contrast.ratio >= variant.contrast.target - 0.02);
         }
       }
     }
   }
 });
 
-test("light-mode icon roles do not collapse into pure black or lose their seed hue", () => {
-  for (const [name, calculator] of layers) {
-    const result = calculateAll(calculator, {
-      appearance: "light",
-      seed: "#FF3B6B",
-      chroma: 75,
-      contrast: 55,
-      neon: 65,
-    });
-    for (const id of ["icon.primary", "icon.secondary", "icon.muted"]) {
-      for (const variant of result.roles[id].variants) {
-        assert.notEqual(variant.value, "#000000", name + " " + id);
-        assert.ok(variant.oklch.c > 0.006, name + " " + id + " lost colour");
-        assert.ok(variant.contrast?.passed, name + " " + id + " contrast");
-      }
-    }
+test("primary action foreground selection maintains the best available text contrast", () => {
+  for (const appearance of ["light", "dark"]) {
+    const result = calculate({ appearance, seed: red, chroma: 100, contrast: 100, neon: 100 });
+    const action = result.roles["action.primary"].variants[0].value;
+    const best = Math.max(contrastRatio("#080B12", action), contrastRatio("#FFFFFF", action));
+    assert.ok(best >= 4.5, "Best action-text contrast was " + best + ":1 on " + action);
   }
 });
 
-test("WCAG contrast calculation uses sRGB relative luminance", () => {
+test("OKLCH generation is deterministic for identical inputs", () => {
+  const first = calculate({ seed: "#6D53E8", neon: 88, contrast: 73 });
+  const second = calculate({ seed: "#6D53E8", neon: 88, contrast: 73 });
+  assert.deepEqual(
+    first.roleList.map((role) => role.variants.map((variant) => variant.value)),
+    second.roleList.map((role) => role.variants.map((variant) => variant.value)),
+  );
+});
+
+test("WCAG contrast uses sRGB relative luminance", () => {
   assert.equal(contrastRatio("#000000", "#FFFFFF"), 21);
   assert.equal(contrastRatio("#FFFFFF", "#000000"), 21);
-});
-
-test("all layers are deterministic for identical inputs", () => {
-  for (const [, calculator] of layers) {
-    const first = calculateAll(calculator, { seed: "#6D53E8", neon: 88 });
-    const second = calculateAll(calculator, { seed: "#6D53E8", neon: 88 });
-    assert.deepEqual(first.roleList.map((role) => role.variants.map((variant) => variant.value)),
-      second.roleList.map((role) => role.variants.map((variant) => variant.value)));
-  }
-});
-
-test("Contrast preserves Light/Dark surface ordering and separation at slider extremes", () => {
-  const { contrastTone } = colorLayerCoreInternals;
-  for (const strength of [0, 25, 50, 75, 100]) {
-    const light = ["surface.sunken", "surface.base", "background.canvas", "surface.raised"]
-      .map((id) => colorLayerCoreInternals.ROLE_TONES.light[id])
-      .map((tone) => contrastTone(tone, strength));
-    assert.ok(light[0] < light[1] && light[1] < light[2] && light[2] < light[3]);
-    const dark = ["surface.sunken", "background.canvas", "surface.base", "surface.raised"]
-      .map((id) => colorLayerCoreInternals.ROLE_TONES.dark[id])
-      .map((tone) => contrastTone(tone, strength));
-    assert.ok(dark[0] < dark[1] && dark[1] < dark[2] && dark[2] < dark[3]);
-  }
-  const lowCanvas = contrastTone(colorLayerCoreInternals.ROLE_TONES.light["background.canvas"], 0);
-  const highCanvas = contrastTone(colorLayerCoreInternals.ROLE_TONES.light["background.canvas"], 100);
-  const lowDarkCanvas = contrastTone(colorLayerCoreInternals.ROLE_TONES.dark["background.canvas"], 0);
-  const highDarkCanvas = contrastTone(colorLayerCoreInternals.ROLE_TONES.dark["background.canvas"], 100);
-  assert.ok(highCanvas > lowCanvas);
-  assert.ok(highDarkCanvas < lowDarkCanvas);
-  assert.ok(highCanvas < 1, "Light canvas should not clip to pure white");
-  assert.ok(highDarkCanvas > 0, "Dark canvas should not clip to pure black");
-});
-
-test("all algorithms preserve contrast and finite gamut output across representative seed hues", () => {
-  const seeds = ["#F00020", "#00C853", "#245BFF", "#FFD400", "#00D5FF", "#EA00FF", "#FF7A18"];
-  for (const [name, calculator] of layers) {
-    for (const seedValue of seeds) {
-      for (const appearance of ["light", "dark"]) {
-        const result = calculator({
-          seed: seedValue,
-          appearance,
-          chroma: 100,
-          contrast: 85,
-          neon: 100,
-        });
-        for (const role of result.roleList) {
-          for (const variant of role.variants) {
-            assert.match(variant.value, /^#[0-9A-F]{6}$/, name + " " + seedValue + " " + role.id);
-            assert.ok(Number.isFinite(variant.oklch.l) && Number.isFinite(variant.oklch.c), name + " " + role.id);
-            if (variant.contrast) {
-              assert.ok(variant.contrast.passed, name + " " + seedValue + " " + appearance + " " + role.id);
-              assert.ok(variant.contrast.ratio >= variant.contrast.target - 0.02, name + " " + role.id);
-            }
-          }
-        }
-      }
-    }
-  }
 });

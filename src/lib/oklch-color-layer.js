@@ -4,15 +4,27 @@ import { normalizeHex, seedHue, oklchToHex, maxOklchChroma } from "./color-math.
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
 function generateOklch({ hue, tone, chromaStrength, neonStrength }) {
-  const initialMax = maxOklchChroma(tone, hue);
   const strength = clamp(chromaStrength / 100);
-  const requestedChroma = initialMax * 0.74 * Math.pow(strength, 1.05);
+  const initialMax = maxOklchChroma(tone, hue);
+
+  // Chroma chooses the normal saturation target. The 78% headroom is
+  // deliberate: Neon owns the remaining range rather than duplicating Chroma.
+  const normalChromaFraction = 0.78 * Math.pow(strength, 1.05);
+  const requestedChroma = initialMax * normalChromaFraction;
   const chromaticWeight = initialMax > 0 ? clamp(requestedChroma / initialMax) : 0;
   const neon = clamp(neonStrength / 100);
-  const neonLightnessLift = 0.026 * neon * chromaticWeight;
+
+  // The user asked for a slight whitening/brightness lift, not an exposure
+  // curve. Keep the maximum movement small and weight it by existing colour.
+  const neonLightnessLift = 0.012 * neon * chromaticWeight;
   const finalTone = clamp(tone + neonLightnessLift);
   const finalMax = maxOklchChroma(finalTone, hue);
-  const neonChroma = requestedChroma + (finalMax - requestedChroma) * neon * chromaticWeight;
+
+  // Neon fills the remaining gamut headroom in proportion to the role's
+  // effective Chroma strength. A fully-driven Expressive accent reaches the
+  // final tone's sRGB boundary at Chroma 100 + Neon 100; neutral roles do not.
+  const neonProgress = neon * strength;
+  const neonChroma = requestedChroma + (finalMax - requestedChroma) * neonProgress;
   const mapped = oklchToHex(finalTone, neonChroma, hue);
   return {
     hex: mapped.hex,
@@ -21,6 +33,8 @@ function generateOklch({ hue, tone, chromaStrength, neonStrength }) {
     actualChroma: mapped.actualChroma,
     maxChroma: finalMax,
     chromaticWeight,
+    neonProgress,
+    finalTone,
     neonLightnessLift,
     gamutMapped: mapped.gamutMapped,
   };
@@ -31,7 +45,7 @@ export const oklchColorLayer = Object.freeze({
   name: "OKLCH",
   seedCount: 1,
   model: "OKLab / OKLCH",
-  description: "Perceptual cylindrical model: explicit lightness, chroma and hue with hue-preserving sRGB gamut mapping.",
+  description: "Canonical N0metry Color layer: OKLCH hue/tone/chroma generation with hue-preserving sRGB gamut mapping.",
 });
 
 export function calculateOklchColorLayer(options = {}) {
@@ -40,8 +54,8 @@ export function calculateOklchColorLayer(options = {}) {
     layerName: oklchColorLayer.name,
     description: oklchColorLayer.description,
     colorSpace: oklchColorLayer.model,
-    gamutModel: "Reduce OKLCH chroma with a binary search while preserving requested OKLab lightness and hue.",
-    seed: normalizeHex(options.seed ?? "#00D5FF"),
+    gamutModel: "Reduce OKLCH chroma with a binary search while preserving requested OKLab lightness and the seed's OKLCH hue.",
+    seed: normalizeHex(options.seed ?? "#FF0000"),
     appearance: options.appearance,
     chroma: options.chroma,
     contrast: options.contrast,

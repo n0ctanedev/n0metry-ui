@@ -4,14 +4,14 @@
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-19  
+> **Last consolidated:** 2026-12-20  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `feat/independent-color-layers-rendering` (based on `main` at `37a9a1763bbc8b4b99b771a022322b0a16bf44e5`). **Current PR:** [PR #12 — feat: split N0ir and Prism into independent Color layers](https://github.com/n0ctanedev/n0metry-ui/pull/12) (open, draft; CI pending). PR #11, which delivered the previous Neon/multi-app visualizer refinements, is merged and historical.  
+**Current working branch:** `feat/canonical-oklch-color` (based on `main` at `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`). The four-model experiment PR #13 is merged and historical. [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) is open as a draft; CI run #157 passed.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2056,3 +2056,159 @@ PR #13 is open as a draft on `feat/experimental-color-layers`. GitHub Actions ru
 After run #136, the OKLab matrix coefficient in the shared diagnostic conversion was corrected to the canonical coefficient. The follow-up is verified by GitHub Actions run #140: all 14 tests passed, the 37-page Astro build passed, and the refreshed Pages artifact uploaded successfully. The artifact was re-inspected.
 
 Automated role-pairing tests pass across both appearances and the tested seed matrix. However, this does not replace visual human review of the rendered palettes. The owner still needs to compare the four algorithms in Light and Dark previews before choosing a preferred model. No model is canonical and no merge is authorized.
+
+
+---
+
+# Latest owner decision — canonical OKLCH Color layer (2026-12-20)
+
+This section supersedes the previous four-model comparison addendum and any older master-plan section that describes N0ir/Prism as active V1 layers, HCT/HSLuv/CIELAB as active Visualizer options, or OKLCH as merely a provisional candidate.
+
+## Owner selection and branch
+
+- The owner explicitly selected **OKLCH** as the canonical V1 Color calculation space.
+- The merged four-model PR #13 is historical. The active implementation branch is `feat/canonical-oklch-color`, based on main SHA `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`.
+- Do not keep the four-way dropdown. The active Color Visualizer MUST expose only the canonical OKLCH layer.
+- The active Visualizer defaults to a pure red seed `#FF0000`, Chroma 100, Contrast 100, Neon 100, Dark appearance.
+- HCT, HSLuv, and CIELAB prototype modules and the Material HCT package dependency have been removed from the active project. The color-space research remains documented as background, not as active providers.
+
+## Root cause of the washed-out red
+
+The owner supplied a screenshot with seed `#FF0000`, Dark appearance, Chroma 100, Contrast 100, Neon 100. The previous output appeared salmon/pink for three specific calculation reasons:
+
+1. **Seed hue-coordinate mismatch.** The previous seed helper returned an HSL hue angle. It then reused that numerical angle in OKLCH. The spaces have different hue origins. Pure sRGB red is about 29.23° in OKLCH, not 0°. This rotated the generated hue toward a pink/magenta side of red.
+2. **Accent lightness was too high.** The previous Dark `action.primary` base tone was L=0.715. Contrast 100% expanded it to L=0.8347. The previous Neon lift then moved it to approximately L=0.8523. At that very high OKLCH lightness, the available sRGB red chroma is much smaller, so the output necessarily reads as pastel.
+3. **Neon could not reach full chroma.** The previous formula multiplied the remaining chroma headroom by the same reduced chromatic weight a second time. At the screenshot's primary-action role weight, full Neon still stopped around 90% of the available chroma.
+
+The previous formula therefore had a coordinate error, an inappropriate high accent tone, and a Neon headroom calculation that never reached the gamut boundary.
+
+## Canonical OKLCH source and pipeline
+
+The canonical seed conversion is:
+
+`sRGB hex → normalized sRGB → linear sRGB → OKLab → OKLCH`.
+
+The hue MUST be taken from the OKLCH conversion. HSL/HSV hue degrees MUST NOT be reused. For `#FF0000`, the resolved hue is approximately 29.23°.
+
+The two variants have fixed scales:
+- Expressive: 1.00.
+- Restrained: 0.62.
+
+### Stage 1 — role-specific base tone
+
+Resolve `L_base` from the independently authored Light/Dark role map. Key chromatic roles are intentionally toned around a saturated accent region; Dark and Light primary action both begin at L=0.607. The accent must not be placed close to white before Chroma is calculated.
+
+### Stage 2 — role-weighted Contrast
+
+Normalize `s = Contrast / 100`. Each role has a Contrast influence `k`; the neutral/surface/text roles default to 1.00, while action/focus/icons/selection/status use lower weights to preserve their identity color.
+
+`e = 0.42 × s × k`
+
+If `L_base ≥ 0.5`:
+
+`L_contrast = 1 − (1 − L_base) × (1 − e)`
+
+Otherwise:
+
+`L_contrast = L_base × (1 − e)`
+
+This means 100% Contrast still makes dark neutral surfaces darker and light neutral roles lighter, but it cannot push the primary red action from L≈0.56 into pastel territory.
+
+### Stage 3 — Chroma's normal target
+
+Normalize `c = Chroma / 100`. Each semantic role has a chroma weight `w`; the variant has scale `v` (1.00 or 0.62).
+
+`q = c × w × v`
+
+At the post-Contrast tone and seed hue, calculate the maximum sRGB chroma `C_max`. Chroma sets the normal target to 78% of the role-adjusted available amount:
+
+`C_normal = C_max × 0.78 × q^1.05`
+
+Examples of canonical role chroma weights:
+- Background 0.055; surfaces 0.075–0.110.
+- Text 0.035–0.075.
+- Icons 0.82 / 0.68 / 0.54.
+- Borders 0.20 / 0.42.
+- Selection background 0.60.
+- Primary action 1.00; focus 0.92.
+- Status weights 0.82–0.86.
+
+The broad surfaces remain subtly tinted rather than turning into red slabs. The strong seed identity appears in action, focus, icon, selection, and status roles.
+
+### Stage 4 — Neon headroom and slight lightness lift
+
+Normalize `n = Neon / 100`. Existing chroma weight is `r = C_normal / C_max`.
+
+`ΔL_neon = 0.012 × n × r`
+
+`L_final = clamp(L_contrast + ΔL_neon, 0, 1)`
+
+Recalculate the maximum chroma at the final tone: `C_max_final`.
+
+`p = n × q`
+
+`C_final = C_normal + (C_max_final − C_normal) × p`
+
+At Chroma 100 + Neon 100, the Expressive primary action has `q = 1` and `p = 1`, so it reaches the final tone's in-gamut chroma boundary. Neon lightens by at most 0.012 OKLCH L and does not behave like an exposure/contrast curve. It does not add a glow, blur, bloom, or halo.
+
+### Stage 5 — sRGB gamut mapping
+
+Convert OKLCH → OKLab → linear sRGB. If a channel is outside [0,1], binary-search downward on chroma while preserving hue and lightness. Encode to sRGB only after the color is inside the output gamut.
+
+### Stage 6 — accessibility guard
+
+Check the final declared foreground/background pairings using sRGB relative luminance. Keep WCAG 2.2 AA thresholds fixed: 4.5:1 normal text and 3:1 meaningful non-text UI. If a pairing fails, make the smallest required tone correction; record the correction and report any unreachable pairing.
+
+## Expected red behavior for the supplied screenshot settings
+
+For seed `#FF0000`, Dark appearance, Chroma 100, Contrast 100, Neon 100:
+
+- Source hue: ≈29.23° OKLCH, not 0°.
+- Primary action role starts at L=0.607.
+- Contrast influence 0.08 raises it only to about L=0.620.
+- Chroma sets its normal target at 78% of the final role allowance.
+- Neon advances to the final sRGB chroma boundary and lifts L by about 0.0094.
+- The final primary accent is approximately `#FF0905`: a strong red with a slight brightness/whitening lift, not a pastel salmon.
+
+The runtime regression test confirms the expected primary-action hex is exactly `#FF0905` for these inputs. The dark surfaces stay dark and mostly neutral by design; vivid red is concentrated where semantic color is meant to stand out.
+
+## Inspector and diagnostics
+
+The Visualizer MUST expose, for each variant:
+- Final hex and OKLCH L/C/h.
+- Tone after Contrast and tone after Neon.
+- Normal Chroma request.
+- Actual Neon chroma and final maximum in-gamut chroma.
+- Neon progress and the applied lightness lift.
+- Gamut-mapping state and final contrast pair.
+
+The Visualizer MUST show OKLCH as locked/canonical, not as one of several selectable experiments.
+
+## Validation gates
+
+- Test pure red hue conversion (approximately 29.23° OKLCH).
+- Test red at maximum Chroma/Contrast/Neon: primary accent stays red, high-chroma, and below the pastel tone range.
+- Test that Chroma 100 + Neon 100 fills final gamut headroom for the expressive primary action.
+- Test that Neon's tone lift is no more than 0.012 and is zero for neutral outputs.
+- Test that global Contrast changes neutral hierarchy strongly but only slightly changes accent tone.
+- Test both appearances, seven representative hue seeds, deterministic output, and every declared text/non-text pairing.
+- Build the Astro site, inspect the generated Visualizer, and verify it has no HCT/HSLuv/CIELAB selector or dependency.
+- Do not merge the follow-up until CI and artifact inspection pass.
+
+## Decision and implementation authority
+
+D-102 is the authority for the canonical OKLCH choice and published default curves. The earlier D-100 four-model experiment remains in the history as a completed comparison, not as an open selection task. D-097 and D-099 are concretized for the OKLCH layer by the formulas in this addendum. The Color System law and Visualizer documentation are the user-facing sources of truth.
+
+
+## Canonical OKLCH CI and artifact verification — 2026-12-20
+
+PR #14 is open as a draft on `feat/canonical-oklch-color`. GitHub Actions run #157 (`50609221919`) passed all 12 canonical OKLCH tests, completed the Astro build (37 pages), and uploaded the Pages artifact. The test suite includes the exact red assertion: seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100 produces Expressive `action.primary = #FF0905`. It also checks OKLCH seed hue ≈29.23°, that max Neon reaches the final gamut boundary, that Neon's L lift is ≤0.012, that neutral roles receive no Neon lift, that accent tone is protected from global Contrast, and that the declared foreground/background pairings pass over seven hues in both appearances.
+
+The artifact (`github-pages`, id 17357617629) was inspected. The generated Color Visualizer includes the canonical OKLCH label/version, `#FF0000` seed, one-seed control, Chroma/Contrast/Neon descriptions, and stage diagnostics. It contains no four-model dropdown, no HCT/HSLuv/CIELAB layer options, and no Seed B field. The Color Perception route remains present. Deploy was skipped for the PR; nothing was published or merged.
+
+
+## Final boiling-red calibration — 2026-12-20
+
+The owner clarified the desired accent should be full-strength red with just a little lightness influence from Neon. The action-primary role tone was raised from L=0.560 to **L=0.607** in both Light and Dark; the role-specific Contrast influence remains 0.08 so global Contrast cannot bleach the accent. Neon retains a maximum +0.012 L lift weighted by existing chroma. At the supplied screenshot values (seed #FF0000, Dark, Chroma 100, Contrast 100, Neon 100), the confirmed Expressive primary action is **#FF0905** (OKLCH L≈0.630, H≈29.23°, at the final sRGB chroma boundary). This keeps the red channel at full output while introducing only a tiny green/blue lift; it is not an RGB white mix.
+
+GitHub Actions run #157 (#50609221919) passed all 12 canonical tests, built 37 Astro pages, and uploaded the updated Pages artifact. The artifact was inspected for the red seed, 100% initial controls, canonical OKLCH lock, no alternate model selector/Seed B, token calculation diagnostics, and Color Perception route. The deploy job was skipped for the PR. PR #14 remains draft and unmerged.

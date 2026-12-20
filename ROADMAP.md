@@ -22,9 +22,9 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [x] Draft the provider/layer package anatomy and Lua scripting boundary.
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
-- [x] Prototype independent N0ir and Prism Color layers (historical; replaced by the active four-model experiment).
-- [x] Build four independent single-seed algorithms: OKLCH, CAM16-HCT, HSLuv, and CIELAB, each publishing the same two-variant semantic output contract.
-- [x] Rebuild the Color Visualizer around an Operating Layer dropdown for four independent one-seed algorithms; retain Light/Dark, seed, Chroma, Contrast, Neon, semantic-token inspection, and file-manager/notes/music-player previews.
+- [x] Prototype independent N0ir and Prism Color layers (historical; superseded by the later four-model experiment).
+- [x] Build four independent single-seed algorithms (OKLCH, HCT, HSLuv, CIELAB) for comparison; completed in PR #13 and now historical.
+- [x] Compare the four single-seed algorithms in the Visualizer (PR #13; historical).
 - [x] Keep the Color Visualizer on a Starlight splash route with a direct Color System return action and resolve the N0metry SVG through Astro asset imports for base-path-safe rendering.
 - [x] Add Node calculation tests and run them in CI before the Astro build.
 - [ ] Compare the four algorithms in both appearances and across varied seeds; finalize Chroma/Neon curves, gamut handling, role weights, and accessible tone corrections only after owner review.
@@ -54,7 +54,7 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [ ] Define numeric accessibility target/focus dimensions in the Accessibility domain.
 - [ ] Review and finalize Dimensions and Spacing.
 - [ ] Finalize Geometry contracts: exact typed path field schema/serialization/versioning; intermediate-profile construction for linear corner power; smoothing range/response and G2 validation; numerical true-parallel-offset construction and adaptive approximation strategy/tolerances; region topology and largest-inset/common-factor calculations; transform matrix serialization and degenerate-transform validation; SVG conversion equivalence/diagnostics; stroke-width roles and miter-limit values/fallback; and global shape validation tolerances. Owner-approved laws D-043/D-047–D-092 include: exact cut/round endpoints and shared radius/extent; linear power; join-only smoothing; explicit typed Move/Line/Bezier/Arc/Close records with absolute compiled coordinates; preserved transform groups with column-vector parent × local composition, reflection/winding normalization, post-transform bounds normalization; explicit Close for filled contours; full elliptical arcs and zero-radius-to-Line/negative-radius-invalid behavior; non-zero compound fill with arbitrary alternating nesting; true inward offsets toward filled space with exact analytic forms where possible and adaptive bounded approximation otherwise; split/classify/reconstruct self-intersections; preserve disconnected filled components and remove holes only when the offset closes them; proportional valid-inset/shared-group constraints; Geometry-owned path/cap/join/alignment and Surface-owned stroke paint/material; butt/square/round caps; miter/bevel/round stroke joins with bounded miter; geometry-only SVG import/export with structured ignored-style diagnostics and rejection of unsupported geometry when no reliable conversion exists; and atomic invalid-output rejection. D-043's scalar clamp is historical only. Frame is separate and deferred; notches are not Geometry features.
-- [ ] Complete the V1 Color law's exact perceptual math and conformance details. (Historical N0ir/Prism direction; superseded for the active Visualizer experiment by four independent single-seed algorithms (D-100).)
+- [x] Select and document OKLCH as the canonical V1 Color space, including seed conversion, role tones, Contrast, Chroma, Neon, gamut mapping, and contrast validation (D-102).
 - [ ] Finalize Surfaces and Materials: D-093 approves solid, transparent/no-fill, translucent, and gradient paint for V1; glass/frosted is deferred. Review and finalize the merged technical execution draft from PR #8, including gradient coordinates/subtypes/interpolation, source-over and opacity semantics, paint-layer structure, stroke-paint binding, opaque fallbacks, color-space/precision, schemas, and conformance tolerances.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
 - [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
@@ -121,11 +121,14 @@ Implementation starts only after the V1 design specification and required Engine
 - PR #5 (docs/base-dimension-unit-recommendation) was merged on 2026-12-16. PR #6 ([docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6)) was merged into main on 2026-12-17 at b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae. The Geometry offset/path contract follow-up is tracked in [PR #7 — docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged).
 
 
-## Current Color research and experiment batch
 
-- [x] Research OKLab/OKLCH, CAM16-HCT, HSLuv, CIELAB, WCAG 2.2 contrast, and colour-appearance/brightness effects.
-- [x] Document evidence, implementation hypotheses, and limitations in `design-laws/color-perception.mdx`.
-- [x] Verify the four independent single-seed generators and HCT dependency through CI (run #136; 14/14 tests).
-- [ ] Visually compare rendered Light and Dark application previews, including surfaces, typography, iconography, borders, focus, and status roles; the generated artifact structure and automated pairings are verified, but visual model selection remains open.
-- [ ] Compare all models and obtain owner selection before promoting any calculation to canonical Color law.
+## Canonical OKLCH implementation and verification
 
+- [x] Select OKLCH as the single canonical V1 Color calculation space (D-102).
+- [x] Correct seed hue mapping to convert the sRGB seed to OKLCH hue rather than reusing HSL hue angles.
+- [x] Add role-specific Contrast influence so high global Contrast does not bleach saturated identity colors.
+- [x] Rebalance dark/light action and icon tones and role chroma weights for more assertive seed-colored accents.
+- [x] Give Neon the final remaining sRGB chroma headroom at full Chroma/Neon and cap its tone lift at 0.012 OKLCH L.
+- [x] Lock the Visualizer to one OKLCH operating layer and remove the retired HCT/HSLuv/CIELAB implementation modules.
+- [x] Pass red-specific and cross-seed tests, including exact `#FF0905` maximum-gamut red, both appearances, and fixed WCAG pairings (CI run #157; 12/12).
+- [x] Build 37 Astro pages and inspect the generated site artifact; canonical OKLCH lock, red seed, one-seed UI, diagnostics, and research route verified (CI run #157).
