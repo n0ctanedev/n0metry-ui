@@ -159,10 +159,10 @@ Implementation starts only after the V1 design specification and required Engine
 ## Active design domain — Surface
 
 - [x] Confirm D-093's V1 paint scope and D-105's typed, closed-world provider/compiler boundary.
-- [x] Record D-106: V1 supports shape-bounds-relative gradients by default and explicitly selected viewport-relative gradients.
+- [x] Record D-106: gradient placement, start anchor, sampling coordinates, and interpolation parameter are always component-relative; component-relative direction is the default, with explicitly selected viewport-relative direction orientation as an option.
 - [x] Record D-107: linear-light RGB is the default gradient interpolation space; OKLab is explicitly selectable.
 - [x] Record D-108: Surface solid paints and gradient stops support canonical semantic Color token references and typed literal Color values; semantic tokens SHOULD be preferred when they express the intended meaning.
-- [ ] Define the viewport coordinate frame's origin, extent/unit/normalization, behavior under viewport resizing, and renderer handoff.
+- [ ] Define the exact typed rotation-reference field and renderer handoff against the Geometry rotation/full-transform contract.
 - [ ] Decide gradient spread and duplicate-stop / hard-transition behavior.
 - [ ] Define exact token-reference/literal input records and how appearance/Expressive-Restrained variant context is carried through resolution.
 - [ ] Continue the remaining Surface decisions: compositing operator, opacity ownership, fill/stroke paint parity, paint expression/layer model, opaque fallbacks, working color space/precision, schemas, and conformance tolerances.
