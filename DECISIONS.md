@@ -639,19 +639,19 @@ The owner-supplied square N0metry SVG is the canonical logo artwork for all repo
 
 **Status:** Accepted (explicit owner direction: 2026-12-19)
 
-Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies a canonical OKLCH Color layer, and developers MAY replace the selected layer with their own Color provider. The Engine owns the canonical Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the default palette-generation mathematics.
+Color calculation algorithms MUST belong to the selected Color provider/layer, not be hard-coded into the N0metry Engine. N0metry supplies **N0ir** as its built-in default Color provider; N0ir implements the locked OKLCH calculation defined by D-102–D-104. Developers MAY replace N0ir with their own Color provider. The Engine owns the semantic Color output contract, validation, dependency handling, and publication; it MUST NOT own or silently substitute the provider's palette-generation mathematics.
 
 ## D-096 — Shared two-variant Color output contract
 
-**Status:** Accepted direction (owner clarification: 2026-12-19); exact schemas and numeric coefficients remain open
+**Status:** Accepted for the built-in N0ir provider (D-104, 2026-12-20); output serialization details remain open
 
 Every active Color layer MUST publish two calculated variants for every semantic color role so compatible components and surfaces can alternate between them deterministically.
 
-- The current Visualizer experiment uses one source seed for each layer.
-- Variant 01 is the **Expressive** result; Variant 02 is the **Restrained** result. Both derive from the same source seed using layer-owned role weights and response curves.
-- Every layer publishes identical semantic role meanings and the same two-variant output shape while retaining its own identity, seed interpretation, settings, calculation entry point, and gamut model.
+- N0ir accepts one source seed. Variant 01 is **Expressive** (scale 1.00); Variant 02 is **Restrained** (scale 0.62). Both derive from the same seed using the locked N0ir role weights and response curves.
+- The frozen N0ir V1 output contains 21 semantic roles, each with the same two-variant shape in both Light and Dark appearances.
+- Third-party Color providers publish the same role meanings and two-variant output shape while retaining their own calculation identity and input contract.
 
-The earlier N0ir/Prism seed-to-variant distinction is superseded for the current experiment by D-100. The exact role schema, perceptual space/version, light/dark tone curves, contrast-correction implementation, gamut mapping, and numeric tolerances remain open.
+The earlier N0ir/Prism and four-model experiments are historical. N0ir's exact role catalogue, tone maps, Chroma/Contrast weights, Neon curve, and sRGB gamut mapping are locked by D-102–D-104; token serialization/versioning and engine-owned catalogue evolution remain open.
 
 ## D-097 — Neon is a vibrance and luminosity control
 
@@ -673,7 +673,7 @@ N0ir and Prism were previously defined as two independent Color providers. They 
 
 ## D-099 — Ordered Color rendering pipeline
 
-**Status:** Agreed direction (explicit owner clarification: 2026-12-19); numeric curves remain provisional
+**Status:** Locked V1 calculation order; coefficients and role values are frozen by D-102–D-104
 
 The default N0metry Color-layer rendering pipeline is:
 
@@ -685,7 +685,7 @@ The default N0metry Color-layer rendering pipeline is:
 
 For the canonical OKLCH layer, a pure sRGB red seed resolves to approximately 29.23° OKLCH hue. The seed's HSL angle MUST NOT be reused as an OKLCH hue angle.
 
-The final accessibility correction is a guard, not a second Contrast-generation stage. The exact target headroom, response curve, color space, gamut-mapping details, and correction tolerances remain provisional until the Color law is finalized.
+The final accessibility correction is a guard, not a second Contrast-generation stage. N0ir V1 uses the fixed OKLCH/Neon curves, sRGB gamut mapping, and WCAG targets specified in D-102–D-104.
 
 
 ## D-100 — Four independent single-seed Color experiments
@@ -706,13 +706,13 @@ The experimental accessibility baseline is WCAG 2.2 AA: 4.5:1 for normal text an
 
 
 
-## D-102 — OKLCH is the canonical N0metry V1 Color layer
+## D-102 — OKLCH is the canonical N0metry V1 Color calculation space
 
 **Status:** Accepted (explicit owner selection: 2026-12-20)
 
-The owner selected **OKLCH** as the canonical default Color calculation space for N0metry V1. The four-model comparison experiment is complete; the active Color Visualizer and Default Color layer MUST use OKLCH only. HCT, HSLuv, and CIELAB are no longer selectable in the active Visualizer or bundled as active default implementations. Custom third-party Color Providers MAY use other models while satisfying the engine-owned semantic output contract.
+The owner selected **OKLCH** as the canonical default Color calculation space for N0metry V1. D-104 names **N0ir** as the built-in provider that implements it. The four-model comparison experiment is complete; the active Visualizer and built-in N0ir provider MUST use this locked OKLCH calculation. HCT, HSLuv, and CIELAB are no longer active bundled implementations. Custom third-party Color providers MAY use other models while satisfying the engine-owned semantic output contract.
 
-The canonical layer MUST:
+The built-in N0ir provider MUST:
 
 - Accept one sRGB seed and resolve its hue by converting that seed to OKLab/OKLCH. HSL/HSV hue angles MUST NOT be reused as OKLCH hue angles. Pure sRGB red `#FF0000` resolves to approximately 29.23° OKLCH hue.
 - Publish two variants per semantic role: Expressive (variant scale 1.00) and Restrained (0.62).
@@ -726,6 +726,27 @@ The canonical layer MUST:
 The canonical action-primary base tone is L=0.607 in both Light and Dark, with Contrast influence 0.08; this preserves a high-chroma red's brightness while leaving most of the global Contrast response to neutrals and text. The Chroma factor (0.78), Contrast expansion coefficient (0.42), role weights/influences, and Neon lift cap (0.012) are the canonical V1 defaults. Any change to these published response curves requires an explicit Color-law revision, tests, and documentation update.
 
 
+
+## D-104 — N0ir is the built-in default Color provider
+
+**Status:** Accepted (explicit owner direction: 2026-12-20)
+
+N0ir MUST be the built-in default Color provider supplied by N0metry V1. **N0ir is the provider identity; OKLCH is its internal calculation space.** The engine remains provider-agnostic and MUST NOT hard-code N0ir's generation mathematics.
+
+N0ir V1 is locked to the following defaults and output contract:
+
+- One fully saturated sRGB seed, default `#FF0000`.
+- Dark appearance by default; both independently designed Light and Dark role maps MUST be generated.
+- Chroma default 100%, valid input range 0–100%.
+- Contrast default 100%, valid input range 0–100%.
+- Neon default 100%, valid input range 0–300%; exactly 100% MUST preserve the existing baseline output.
+- 21 frozen semantic roles: background.canvas; surface.base/raised/sunken/overlay; text.primary/secondary/muted; icon.primary/secondary/muted; border.subtle/strong; selection.background/foreground; action.primary; focus.ring; status.success/warning/danger/info.
+- Two variants per role: Expressive scale 1.00 and Restrained scale 0.62.
+- Exact role base tones, Chroma weights, Contrast influences, fixed status hues, Chroma/Neon formulas, gamut mapping, and WCAG guard are documented in `src/content/docs/design-laws/color.mdx`. The default palette snapshot in that document is a regression-tested build output, not a hand-authored palette.
+
+The canonical default palette snapshot MUST remain deterministic for the same N0ir version, seed, appearance, Chroma, Contrast, Neon, and dependency inputs. Any change to its formulas, coefficients, role maps, role weights, default settings, or expected palette snapshot requires an explicit Color-law revision, updated regression tests, updated docs, and a provider version change.
+
+Third-party Color providers MAY replace N0ir, but must preserve the engine-owned semantic output contract and applicable accessibility/failure reporting.
 
 ## D-103 — Neon 100 is the baseline; Neon overdrive extends to 300
 
