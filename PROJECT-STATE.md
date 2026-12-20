@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**V1 design-law specification.** Geometry has a substantial owner-approved baseline with detailed contracts still being completed. Color is locked for V1 through the built-in **N0ir** provider. **Surface is the active design domain**; D-093 and D-105–D-108 now settle its initial paint scope, provider boundary, gradient coordinate modes, interpolation modes, and tokenized Color input policy.
+**V1 design-law specification.** Geometry has a substantial owner-approved baseline with detailed contracts still being completed. Color is locked for V1 through the built-in **N0ir** provider. **Surface is the active design domain**; D-093 and D-105–D-108 now settle its initial paint scope, provider boundary, gradient rotation-reference modes and stop-color interpolation modes, and tokenized Color input policy.
 
 ## Active workstream
 
@@ -12,7 +12,7 @@
 - **Base branch:** `main` (read-only for routine work).
 - **Latest merged Visualizer UI PR:** [PR #20 — compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded.
 - **Latest merged governance PR:** [PR #21 — auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`.
-- **Latest merged Surface decision PR:** [PR #22 — approve dual Surface gradient coordinate modes](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged on 2026-12-20 at `319a78c88830552a657a952dfd8e9446c53cd1c8`.
+- **Latest merged Surface decision PR:** [PR #22 — approve dual Surface gradient modes (clarified as rotation references)](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged on 2026-12-20 at `319a78c88830552a657a952dfd8e9446c53cd1c8`.
 - **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged on 2026-12-20 at `03162e20e748169e109c64b36c4d4c067c817e44`.
 - **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
 - **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
@@ -78,7 +78,7 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 
 ## Current design domain: Surface
 
-Surface remains active. D-106 settles dual coordinate modes; D-107 settles linear-light RGB as the default gradient-stop interpolation space with explicit OKLab support; D-108 requires Surface to support semantic Color token references and typed literal Color inputs, with tokens preferred where a shared semantic meaning exists. Continue with the exact rotation-reference schema/renderer handoff, gradient spread/stop rules, compositing/opacity, material composition, stroke/fill parity, fallbacks, and typed schemas. Keep proposals distinct from approved decisions and update the public law, decision register, master plan, and roadmap together.
+Surface remains active. D-106 settles dual rotation-reference modes; D-107 settles linear-light RGB as the default gradient-stop interpolation space with explicit OKLab support; D-108 requires Surface to support semantic Color token references and typed literal Color inputs, with tokens preferred where a shared semantic meaning exists. Continue with the exact rotation-reference schema/renderer handoff, gradient spread/stop rules, compositing/opacity, material composition, stroke/fill parity, fallbacks, and typed schemas. Keep proposals distinct from approved decisions and update the public law, decision register, master plan, and roadmap together.
 
 ## Governance reminders
 
