@@ -145,7 +145,7 @@ $$
 t=((q-p_0)·d)/(d·d)
 $$
 
-The denominator MUST be non-zero. Coincident endpoints make the gradient invalid; the Provider MUST NOT silently invent a direction.
+The denominator MUST be non-zero. A zero-length resolved direction makes the gradient invalid; the Provider MUST NOT silently invent a direction.
 
 The proposed V1 spread mode is pad: values before the first stop use the first stop, and values after the last stop use the last stop. Repeat and reflect spread modes are deferred. The bounded parameter is:
 
