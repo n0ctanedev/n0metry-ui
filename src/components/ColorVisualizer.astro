@@ -120,14 +120,14 @@
       <aside class="output-panel" aria-label="Color settings and calculated semantic tokens">
         <section class="settings-section" aria-label="Active Color layer settings">
           <div class="rail-section-heading"><span class="section-index">01 / GENERATION</span><strong>Settings</strong></div>
-          <div class="rail-control-row layer-control-row"><span class="control-caption">OPERATING LAYER</span><select class="layer-select" data-layer-select aria-label="Operating Color layer"><option value="oklch">OKLCH · Perceptual</option><option value="hct">HCT · CAM16</option><option value="hsluv">HSLuv · CIELUV</option><option value="cielab">CIELAB · LCh</option></select></div>
+          <div class="rail-control-row layer-control-row"><span class="control-caption">OPERATING LAYER</span><div class="layer-lock" aria-label="Canonical operating layer: OKLCH"><strong>OKLCH</strong><small>CANONICAL</small></div></div>
           <div class="rail-control-row"><span class="control-caption">APPEARANCE</span><div class="segmented" role="group" aria-label="Appearance"><button type="button" data-appearance="dark" aria-pressed="true">Dark</button><button type="button" data-appearance="light" aria-pressed="false">Light</button></div></div>
           <div class="rail-seeds">
-            <label class="rail-seed"><span><span data-seed-label>SEED</span> <output data-seed-output>#00E5FF</output></span><input type="color" value="#00e5ff" data-seed aria-label="Seed hue"/><small>Single source hue · <code data-seed-resolved>#00D5FF</code></small></label>
+            <label class="rail-seed"><span><span data-seed-label>SEED</span> <output data-seed-output>#FF0000</output></span><input type="color" value="#ff0000" data-seed aria-label="Seed hue"/><small>Single source hue · <code data-seed-resolved>#FF0000</code></small></label>
           </div>
-          <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>Role-weighted color strength from neutral toward the layer's normal saturation target.</small></div>
-          <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Expands light roles lighter and dark roles darker. Accessibility targets stay fixed.</small></div>
-          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Adds electric vibrance: pushes color beyond Chroma's normal saturation and lifts vivid colors. No artificial glow.</small></div>
+          <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>55%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="55" data-chroma/><small>Moves each role from its neutral tone toward the normal OKLCH chroma target. Neon owns the extra gamut headroom.</small></div>
+          <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>55%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="55" data-contrast/><small>Shapes surface and text separation. Accent roles have a deliberately lighter Contrast response so they stay saturated.</small></div>
+          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>45%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="45" data-neon/><small>Fills remaining sRGB chroma headroom, then lifts OKLCH lightness by at most 0.012. No glow.</small></div>
           <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
           <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>OKLCH · One seed · Two variants</span><span data-contrast-summary>WCAG AA · fixed targets</span></div>
         </section>
@@ -177,9 +177,6 @@
 
 <script>
   import { calculateOklchColorLayer } from "../lib/oklch-color-layer.js";
-  import { calculateHctColorLayer } from "../lib/hct-color-layer.js";
-  import { calculateHsluvColorLayer } from "../lib/hsluv-color-layer.js";
-  import { calculateLabColorLayer } from "../lib/lab-color-layer.js";
   import { contrastRatio } from "../lib/color-math.js";
 
   document.querySelectorAll("[data-color-lab]").forEach((root) => {
@@ -189,21 +186,14 @@
     const $ = (selector) => root.querySelector(selector);
     const $$ = (selector) => Array.from(root.querySelectorAll(selector));
     const state = {
-      layer: "oklch",
       appearance: "dark",
-      seed: "#00D5FF",
-      chroma: 55,
-      contrast: 50,
-      neon: 35,
+      seed: "#FF0000",
+      chroma: 100,
+      contrast: 55,
+      neon: 100,
     };
     const defaults = { ...state };
-    const layerCalculators = {
-      oklch: calculateOklchColorLayer,
-      hct: calculateHctColorLayer,
-      hsluv: calculateHsluvColorLayer,
-      cielab: calculateLabColorLayer,
-    };
-    const calculateActiveColorLayer = (values) => layerCalculators[values.layer]({
+    const calculateActiveColorLayer = (values) => calculateOklchColorLayer({
       appearance: values.appearance,
       seed: values.seed,
       chroma: values.chroma,
@@ -395,7 +385,6 @@
     }
 
     function syncControls() {
-      $("[data-layer-select]").value = state.layer;
       $$("[data-appearance]").forEach((button) => {
         const active = button.dataset.appearance === state.appearance;
         button.setAttribute("aria-pressed", active ? "true" : "false");
@@ -448,11 +437,11 @@
         metadata: {
           ...result.metadata,
           exportedAt: new Date().toISOString(),
-          canonical: false,
-          description: "Experimental output from one of four independent single-seed Color algorithms. This preview is non-canonical and intended for visual comparison.",
+          canonical: true,
+          description: "Canonical N0metry OKLCH Color-layer output. This palette uses one hue seed, role-aware tone/chroma weights, and deterministic sRGB gamut mapping.",
         },
         inputs: {
-          layer: state.layer,
+          layer: "oklch",
           seed: state.seed,
           chromaStrength: state.chroma,
           contrastStrength: state.contrast,
@@ -514,11 +503,6 @@
       }
     });
 
-    $("[data-layer-select]").addEventListener("change", (event) => {
-      state.layer = event.target.value;
-      selectedRole = "background.canvas";
-      render();
-    });
     $("[data-seed]").addEventListener("input", (event) => {
       state.seed = event.target.value.toUpperCase();
       render();
@@ -568,9 +552,9 @@
 .segmented{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid #2A394D;border-radius:5px;background:#0D1420}
 .segmented button{min-width:0;padding:.38rem .4rem;border:0;border-radius:3px;background:transparent;color:#94A5BC;font-family:inherit;font-size:.68rem;font-weight:650;cursor:pointer}
 .segmented button[aria-pressed=true]{background:#23515A;color:#E6FFFD;box-shadow:inset 0 0 0 1px #438F95}
-.layer-select{display:block;width:100%;min-width:0;min-height:2.15rem;padding:.38rem .55rem;border:1px solid #30445D;border-radius:5px;background:#101B2A;color:#E2ECF7;font-family:inherit;font-size:.67rem;font-weight:650;line-height:1.3;cursor:pointer}
-.layer-select:focus-visible{outline:2px solid #64D8D0;outline-offset:2px}
-.layer-select option{background:#101B2A;color:#E2ECF7}
+.layer-lock{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;min-height:2.15rem;padding:.38rem .55rem;border:1px solid #397F86;border-radius:5px;background:#142D35;color:#E8FFFD}
+.layer-lock strong{font:750 .72rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}
+.layer-lock small{color:#74CDC5;font:700 .52rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.09em}
 .control-label{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin:0 0 .35rem;color:#A8B7CC;font:700 .57rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.07em}
 .control-label output{color:#E5F4F2;font-size:.63rem;font-variant-numeric:tabular-nums}
 .seed-control{display:flex;align-items:center;gap:.5rem}
