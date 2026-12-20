@@ -130,5 +130,5 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Rebalance dark/light action and icon tones and role chroma weights for more assertive seed-colored accents.
 - [x] Give Neon the final remaining sRGB chroma headroom at full Chroma/Neon and cap its tone lift at 0.012 OKLCH L.
 - [x] Lock the Visualizer to one OKLCH operating layer and remove the retired HCT/HSLuv/CIELAB implementation modules.
-- [x] Pass red-specific and cross-seed tests, including exact `#FF0905` maximum-gamut red, both appearances, and fixed WCAG pairings (CI run #155; 12/12).
-- [x] Build 37 Astro pages and inspect the generated site artifact; canonical OKLCH lock, red seed, one-seed UI, diagnostics, and research route verified (CI run #155).
+- [x] Pass red-specific and cross-seed tests, including exact `#FF0905` maximum-gamut red, both appearances, and fixed WCAG pairings (CI run #157; 12/12).
+- [x] Build 37 Astro pages and inspect the generated site artifact; canonical OKLCH lock, red seed, one-seed UI, diagnostics, and research route verified (CI run #157).
