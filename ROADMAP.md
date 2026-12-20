@@ -158,7 +158,7 @@ Implementation starts only after the V1 design specification and required Engine
 
 ## Next design domain — Surface
 
-- [ ] Begin owner-led Surface design discussion after the N0ir Color PR is reviewed. D-093 approves V1 paint scope only (solid, transparent/no-fill, translucent, gradient); the actual composition, opacity, gradient and serialization contracts remain open.
+- [ ] Continue owner-led Surface design discussion after the N0ir Visualizer correction PR #17 is reviewed. D-093 approves V1 paint scope only (solid, transparent/no-fill, translucent, gradient); the actual composition, opacity, gradient and serialization contracts remain open.
 
 
 ## N0ir Visualizer layout and interaction correction — PR #17
@@ -168,7 +168,7 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Fix the single-element querySelector / collection forEach exception that prevented overview swatches and token-row selection from initializing.
 - [x] Route overview swatches and token rows through one validated role-selection function.
 - [x] Update the Visualizer usage guide for the left-rail inspector and vertical previews.
-- [ ] Verify Node color tests, Astro production build, and generated artifact in GitHub Actions.
+- [x] Verify run #183: 17/17 Node color tests passed, all 37 Astro pages built, and artifact #17364011826 was inspected; the deploy job was skipped.
 - [ ] Review PR #17 before any merge or deployment.
 
 ## Surface compiler boundary
