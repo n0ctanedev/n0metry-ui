@@ -224,4 +224,4 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Replace the hardcoded top offset with the Starlight `--sl-nav-height` variable for desktop and mobile sticky positioning.
 - [x] Add a matching anchor scroll margin to the Color Visualizer section so the navbar does not cover the target.
 - [x] Update the Color Visualizer guide with the responsive/sticky behavior.
-- [ ] Run CI on `fix/color-visualizer-mobile-sticky-layout` and inspect the generated CSS to confirm the navbar-aware offset and mobile row order.
+- [x] GitHub Actions run #215 passed 17/17 tests and built 37 pages. Artifact #17377808016 confirms controls-before-previews DOM order, mobile grid rows 1/2 at <=860px, sticky positioning below the live Starlight `--sl-nav-height` (3.25rem / 3.5rem / 4rem at responsive breakpoints), bounded control height, and anchor scroll margin. Deploy was skipped.
