@@ -346,11 +346,12 @@
     }
 
     function updateSelectedRow() {
-      $$("[data-role-id]").forEach((row) => {
+      $("[data-role-id]").forEach((row) => {
         const selected = row.dataset.roleId === selectedRole;
         row.classList.toggle("selected", selected);
         row.setAttribute("aria-pressed", selected ? "true" : "false");
       });
+      renderPaletteOverview();
     }
 
     function renderPaletteOverview() {
@@ -462,7 +463,22 @@
         palette.roleList.map((item) => [item.id, item.variants.map((variant) => ({
           value: variant.value,
           source: variant.source,
+          sourceHue: variant.sourceHue,
           oklch: variant.oklch,
+          toneAfterContrast: variant.toneAfterContrast,
+          finalTone: variant.finalTone,
+          contrastInfluence: variant.contrastInfluence,
+          requestedChroma: variant.requestedChroma,
+          neonChroma: variant.neonChroma,
+          maxChroma: variant.maxChroma,
+          chromaticWeight: variant.chromaticWeight,
+          neonProgress: variant.neonProgress,
+          neonBaseProgress: variant.neonBaseProgress,
+          neonOverdrive: variant.neonOverdrive,
+          neonBaseLightnessLift: variant.neonBaseLightnessLift,
+          neonOverdriveLightnessLift: variant.neonOverdriveLightnessLift,
+          neonLightnessLift: variant.neonLightnessLift,
+          gamutMapped: variant.gamutMapped,
           contrast: variant.contrast,
           formula: variant.formula,
         }))])
@@ -476,10 +492,13 @@
         },
         inputs: {
           layer: "n0ir",
+          appearanceAtExport: state.appearance,
           seed: state.seed,
           chromaStrength: state.chroma,
           contrastStrength: state.contrast,
           neonStrength: state.neon,
+          neonBaseline: 100,
+          neonMaximum: 300,
         },
         appearances: {
           dark: serializeRoles(dark),
