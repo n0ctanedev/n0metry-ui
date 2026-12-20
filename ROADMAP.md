@@ -154,7 +154,7 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Expand the JSON export to include per-stage OKLCH, Contrast, Chroma, Neon, gamut and accessibility diagnostics for both appearances.
 - [x] Document the N0ir calculation, role weights and Contrast influences, locked defaults, and all 21 generated Dark/Light palette rows in the Color System law.
 - [x] Add an exact default palette regression snapshot for all 21 roles, both appearances and both variants.
-- [x] Pass initial CI and inspect the generated N0ir workbench and Color documentation artifact (run #169: 17/17 tests, 37 pages, artifact `17361737559`; subsequent consistency edits require a final run).
+- [x] Pass initial CI and inspect the generated N0ir workbench and Color documentation artifact (run #175: 17/17 tests, 37 pages, artifact `17362376235`; subsequent consistency edits require a final run).
 
 ## Next design domain — Surface
 
