@@ -19,17 +19,10 @@ export function rgbToHex(rgb) {
     .toUpperCase();
 }
 
+// Return the seed hue in the canonical OKLCH coordinate system. This is
+// intentionally not an HSL/HSV hue angle; those coordinate systems differ.
 export function seedHue(hex) {
-  const [r, g, b] = hexToRgb(hex);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  if (delta === 0) return 210;
-  let hue;
-  if (max === r) hue = 60 * (((g - b) / delta) % 6);
-  else if (max === g) hue = 60 * ((b - r) / delta + 2);
-  else hue = 60 * ((r - g) / delta + 4);
-  return (hue + 360) % 360;
+  return rgbToOklch(normalizeHex(hex)).h;
 }
 
 export function srgbToLinear(value) {
