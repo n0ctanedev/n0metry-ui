@@ -10,12 +10,12 @@
 
 - **Repository:** `n0ctanedev/n0metry-ui`
 - **Base branch:** `main` (read-only for routine work).
-- **Latest merged Color PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16), merged into `main` on 2026-12-20 at `498205756b4daeb59905b494c4ada3589f7b4fc4`.
-- **Latest merged Visualizer fix:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17), merged on 2026-12-20 at `00058fa979d5b64fb3d33605b05915e16130d186`.
-- **Current work branch:** `feat/semantic-tokens-app-visualizer`, based on that merged main head.
-- **Current PR:** [PR #18 — feat: add Semantic Tokens app to the N0ir Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/18) (open draft; Actions run #191 passed 17/17 tests and built 37 pages; artifact #17365661172 inspected).
-- **Latest merged Color changes:** PR #13 (four-model comparison) is historical; PR #14 selected and fixed the canonical OKLCH calculation; PR #15 extended Neon to 300% while preserving the exact 100% baseline. All three are merged.
-- All routine work MUST remain on a dedicated branch and be delivered through a PR. Do not merge or close a PR without explicit owner approval.
+- **Latest merged Visualizer UI PR:** [PR #20 — compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded.
+- **Latest merged governance PR:** [PR #21 — auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`.
+- **Current work branch:** `feat/surface-gradient-coordinate-modes`, based on `main` at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`.
+- **Current task:** record owner-approved D-106 and update the Surface specification for both shape-bounds-relative (default) and explicitly selected viewport-relative gradient coordinates. The exact viewport coordinate mapping and serialization remain open.
+- PRs #13–#16 contain the historical Color/N0ir implementation sequence; PRs #17–#20 contain the subsequent Visualizer correction sequence. All are merged.
+- The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
 ## Owner-approved decisions
 
@@ -29,8 +29,9 @@
 
 - **D-093:** V1 Surface scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
 - **D-105:** one active Surface provider may privately compose/stack paint operations but MUST publish one typed, declarative, renderer-independent output. The compiler uses closed-world validation and rejects unknown fields/materials and arbitrary native code with diagnostics; supported renderer adapters perform native translation.
-- Surface execution details remain open: paint taxonomy, exact record schema, gradient subtype/coordinates/interpolation, compositing policy, opacity ownership, paint layering, stroke-paint binding, fallback metadata, working color space, precision, and conformance tolerances require owner design decisions.
-- Surface is the next design domain. D-105 settles only the provider/compiler boundary; do not begin Surface implementation before the remaining choices are discussed and approved.
+- **D-106:** V1 gradients MUST support shape-bounds-relative coordinates (default) and explicitly selected viewport-relative coordinates. The selected mode is resolved per gradient binding; renderers MUST NOT silently substitute one mode for the other.
+- Remaining Surface details include viewport origin/extent/unit and resize behavior, exact record schema and serialization, gradient subtype and interpolation color space, spread/stop rules, compositing policy, opacity ownership, paint layering, stroke-paint binding, fallback metadata, working color space, precision, and conformance tolerances.
+- Surface remains the active design domain. Continue owner-led decisions; do not begin implementation or silently finalize the remaining open details.
 
 ### Color / N0ir
 
@@ -69,16 +70,16 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 - [x] Run initial CI and inspect the generated Astro artifact for the N0ir workbench and docs (run #173, 17/17, 37 pages; final consistency edits are re-running CI).
 - [x] Record PR #16 as merged and verify the Visualizer correction in PR #17; run #183 passed 17/17 tests, built 37 pages, and the generated artifact was inspected.
 
-## Next design domain: Surface
+## Current design domain: Surface
 
-After the N0ir Visualizer correction in PR #17 is reviewed, continue the owner-led Surface design discussion. The owner has agreed that Surface is next; do not assume answers for any unresolved Surface technical choices. Use the existing Surface draft and D-093 as context, ask the owner for the first decision, then implement the approved Surface work as its own coherent batch.
+Surface is now active. D-106 has settled the gradient coordinate-mode choice: shape-bounds-relative is the default, and viewport-relative is supported when explicitly selected. Continue with the next unresolved owner decision (gradient interpolation space), then proceed through the remaining Surface contract questions. Keep proposals distinct from approved decisions and update the public law, decision register, master plan, and roadmap together.
 
 ## Governance reminders
 
 - Read `N0METRY-MASTER-PLAN.md` first, then `AGENTS.md`, this file, `DECISIONS.md`, and `ROADMAP.md`.
 - Keep owner-approved decisions distinct from provisional or open proposals.
 - No direct commits to main without explicit authorization.
-- No merge or deployment without explicit owner authorization.
+- Merge automatically once the latest PR head is mergeable and all required CI/status checks and approvals pass; do not wait for another owner confirmation. Explicit owner holds and unresolved required approvals still block merge.
 
 
 ### N0ir implementation CI checkpoint

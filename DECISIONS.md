@@ -784,3 +784,17 @@ The compiler MUST use a closed-world validation model:
 Platform renderer adapters MAY translate validated Surface records into the native Qt/Qt Quick/Quickshell representation supported by that renderer. Native translation is a renderer responsibility; it is not arbitrary provider-code compilation. Exact record fields, composition semantics, renderer capability mapping, and diagnostics remain open for the Surface design review.
 
 This decision constrains the execution boundary only. It does not finalize the Surface schema, gradient behavior, alpha/compositing ownership, paint taxonomy, or Effects interaction.
+
+
+## D-106 — V1 gradients support shape-bounds and viewport coordinate spaces
+
+**Status:** Accepted (explicit owner selection: 2026-12-20)
+
+V1 gradients MUST support both shape-bounds-relative and viewport-relative coordinate spaces.
+
+- **Shape-bounds-relative is the default.** A gradient uses the final normalized bounds of its complete Geometry shape. When a gradient binding omits its coordinate-mode selection, this mode MUST be used. Moving, rotating, or scaling the shape moves its shape-relative gradient with it.
+- **Viewport-relative is explicitly selected.** A gradient MAY instead use the shared viewport coordinate frame. Its paint field remains anchored to that viewport while individual Geometry shapes move, rotate, or scale through it. Geometry transforms continue to affect shape coverage, not the viewport-anchored gradient field.
+- Each gradient binding MUST resolve against exactly one coordinate mode. A renderer MUST NOT silently substitute one mode for the other.
+- Both modes MUST preserve the same Geometry coverage/clipping and paint evaluation semantics and MUST be implemented consistently by supported renderer paths.
+
+This decision approves the availability and default behavior of the two coordinate modes. It does not finalize the viewport origin, extent, unit/normalization, behavior under viewport resize, renderer handoff, or serialized field names; those details remain open for the Surface/provider contract review.

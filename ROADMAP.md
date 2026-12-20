@@ -55,7 +55,7 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [ ] Review and finalize Dimensions and Spacing.
 - [ ] Finalize Geometry contracts: exact typed path field schema/serialization/versioning; intermediate-profile construction for linear corner power; smoothing range/response and G2 validation; numerical true-parallel-offset construction and adaptive approximation strategy/tolerances; region topology and largest-inset/common-factor calculations; transform matrix serialization and degenerate-transform validation; SVG conversion equivalence/diagnostics; stroke-width roles and miter-limit values/fallback; and global shape validation tolerances. Owner-approved laws D-043/D-047–D-092 include: exact cut/round endpoints and shared radius/extent; linear power; join-only smoothing; explicit typed Move/Line/Bezier/Arc/Close records with absolute compiled coordinates; preserved transform groups with column-vector parent × local composition, reflection/winding normalization, post-transform bounds normalization; explicit Close for filled contours; full elliptical arcs and zero-radius-to-Line/negative-radius-invalid behavior; non-zero compound fill with arbitrary alternating nesting; true inward offsets toward filled space with exact analytic forms where possible and adaptive bounded approximation otherwise; split/classify/reconstruct self-intersections; preserve disconnected filled components and remove holes only when the offset closes them; proportional valid-inset/shared-group constraints; Geometry-owned path/cap/join/alignment and Surface-owned stroke paint/material; butt/square/round caps; miter/bevel/round stroke joins with bounded miter; geometry-only SVG import/export with structured ignored-style diagnostics and rejection of unsupported geometry when no reliable conversion exists; and atomic invalid-output rejection. D-043's scalar clamp is historical only. Frame is separate and deferred; notches are not Geometry features.
 - [x] Select and document OKLCH as the canonical V1 Color space, including seed conversion, role tones, Contrast, Chroma, Neon, gamut mapping, and contrast validation (D-102).
-- [ ] Finalize Surfaces and Materials: D-093 approves solid, transparent/no-fill, translucent, and gradient paint for V1; glass/frosted is deferred. Review and finalize the merged technical execution draft from PR #8, including gradient coordinates/subtypes/interpolation, source-over and opacity semantics, paint-layer structure, stroke-paint binding, opaque fallbacks, color-space/precision, schemas, and conformance tolerances.
+- [ ] Finalize Surfaces and Materials: D-093 approves solid, transparent/no-fill, translucent, and gradient paint for V1; glass/frosted is deferred. D-105 approves the one-provider / typed closed-world output boundary. D-106 approves both shape-bounds-relative (default) and explicitly selected viewport-relative gradient coordinates. Continue owner decisions for viewport origin/extent/unit and resize behavior, gradient interpolation space and stop/spread rules, source-over and opacity semantics, paint-layer structure, stroke-paint binding, opaque fallbacks, color-space/precision, schemas, and conformance tolerances.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
 - [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
 - [ ] Define iconography rules and icon-provider requirements.
@@ -117,7 +117,7 @@ Implementation starts only after the V1 design specification and required Engine
 - All repository work MUST be performed on a dedicated branch and delivered through a PR by default.
 - Direct changes to main require explicit owner authorization for that task.
 - When continuing an existing PR, keep working on that PR's branch.
-- Do not merge or close a PR without explicit owner authorization.
+- Automatically merge a PR once its latest head is mergeable and all required CI/status checks and approvals pass; do not wait for separate owner confirmation. An explicit owner hold, failing/pending check, conflict, or missing required approval blocks merge.
 - PR #5 (docs/base-dimension-unit-recommendation) was merged on 2026-12-16. PR #6 ([docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6)) was merged into main on 2026-12-17 at b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae. The Geometry offset/path contract follow-up is tracked in [PR #7 — docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7) (open, unmerged).
 
 
@@ -156,9 +156,15 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Add an exact default palette regression snapshot for all 21 roles, both appearances and both variants.
 - [x] Pass initial CI and inspect the generated N0ir workbench and Color documentation artifact (run #175: 17/17 tests, 37 pages, artifact `17362376235`; subsequent consistency edits require a final run).
 
-## Next design domain — Surface
+## Active design domain — Surface
 
-- [ ] Continue owner-led Surface design discussion after the N0ir Visualizer correction PR #17 is reviewed. D-093 approves V1 paint scope only (solid, transparent/no-fill, translucent, gradient); the actual composition, opacity, gradient and serialization contracts remain open.
+- [x] Confirm D-093's V1 paint scope and D-105's typed, closed-world provider/compiler boundary.
+- [x] Record D-106: V1 supports shape-bounds-relative gradients by default and explicitly selected viewport-relative gradients.
+- [ ] Define the viewport coordinate frame's origin, extent/unit/normalization, behavior under viewport resizing, and renderer handoff.
+- [ ] Decide the gradient-stop interpolation color space and reconcile it with the canonical Color law.
+- [ ] Decide gradient spread and duplicate-stop / hard-transition behavior.
+- [ ] Continue the remaining Surface decisions: compositing operator, opacity ownership, fill/stroke paint parity, paint expression/layer model, opaque fallbacks, working color space/precision, schemas, and conformance tolerances.
+- [ ] Review and finalize the Surfaces and Materials specification after the open owner decisions are resolved.
 
 
 ## N0ir Visualizer layout and interaction correction — PR #17
