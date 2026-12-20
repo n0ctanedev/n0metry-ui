@@ -122,3 +122,14 @@ No merge or deployment is authorized by this task.
 - The Semantic Tokens CSS now explicitly targets generated descendants with Astro `:global(...)` selectors. Rows use three aligned columns, clear group dividers, readable role/identifier hierarchy, two distinct full-size swatches, and responsive compact layouts. The guide now documents the grouped three-column presentation.
 - Component commit: `094f009415dce7ebe9569d320ccfc104c017d91a`; guide commit: `c591852e5f012cf5dd6d8c3a75ee9b04eb402d7e`.
 - GitHub Actions run #196 passed all 17 Color tests and built all 37 Astro pages. Artifact #17371604344 was inspected: compiled CSS now targets JavaScript-generated token descendants, includes all role/group/swatch states and the three-column + responsive grids, preview order is correct, and `node --check` passes. Deploy was skipped.
+
+
+## Semantic Tokens compact no-scroll pass
+
+- PR #19 was merged into `main` on 2026-12-20 (merge commit `f0c1748aae19c616c621a4e10ad25e1c450bed92`).
+- New follow-up branch: `fix/semantic-tokens-compact-layout`, based on that merged head.
+- The token catalogue now builds one compact card per category, arranged in a three-column grid. Each card contains its role rows and its own T1/T2 header; the catalogue no longer has a fixed-height scroll container.
+- Both the semantic token ID and each hex label explicitly reset inherited code-chip background, padding, border, radius, and shadow. The colored swatch itself remains the only filled tile.
+- Palette calculation, all 21 role values, search matching, and role selection remain unchanged.
+- Component commit `473d7514fd890c5a3dc280cdc03a60ee33eec928`; guide commit `6f271ba0691639f4c4e80e504699061685c572a9`.
+- GitHub Actions run #201 passed all 17 Color tests and built all 37 Astro pages. Final artifact #17372887714 was inspected: the Semantic Tokens list compiles to a three-column category grid with no max-height or overflow scrolling; generated token ID / hex `code` styling compiles with transparent background and no padding, border, radius, or shadow. Search mount and app preview order remain intact; compiled Visualizer JS passes `node --check`. Deploy was skipped. PR #20 remains a draft; do not merge or deploy without owner approval.

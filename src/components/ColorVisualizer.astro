@@ -56,9 +56,9 @@
                 <input type="search" data-token-search placeholder="Search semantic tokens…" aria-label="Search semantic tokens"/>
               </label>
             </div>
-            <div class="semantic-list-heading"><span>SEMANTIC ROLE</span><span><strong>TINT 1</strong><small>EXPRESSIVE</small></span><span><strong>TINT 2</strong><small>RESTRAINED</small></span></div>
+            
             <div class="semantic-token-list" data-token-list aria-live="polite"></div>
-            <footer class="semantic-list-footer"><span data-role-count>21 roles</span><span>Expressive / Restrained</span></footer>
+            <footer class="semantic-list-footer"><span data-role-count>21 roles</span><span>T1 · Expressive&nbsp;&nbsp; T2 · Restrained</span></footer>
           </div>
         </div>
       </section>
@@ -256,15 +256,31 @@
       list.replaceChildren();
       let visible = 0;
       let previousGroup = "";
+      let groupRows = null;
 
       for (const item of result.roleList) {
         const searchable = [item.id, item.label, item.group, item.variants[0].value, item.variants[1].value].join(" ").toLowerCase();
         if (query && !searchable.includes(query)) continue;
 
         if (item.group !== previousGroup) {
-          const group = document.createElement("div");
+          const group = document.createElement("section");
           group.className = "token-group";
-          group.textContent = item.group;
+
+          const heading = document.createElement("div");
+          heading.className = "token-group-heading";
+          const groupName = document.createElement("strong");
+          groupName.textContent = item.group;
+          const tintOneLabel = document.createElement("span");
+          tintOneLabel.textContent = "T1";
+          tintOneLabel.title = "Tint 1 · Expressive";
+          const tintTwoLabel = document.createElement("span");
+          tintTwoLabel.textContent = "T2";
+          tintTwoLabel.title = "Tint 2 · Restrained";
+          heading.append(groupName, tintOneLabel, tintTwoLabel);
+
+          groupRows = document.createElement("div");
+          groupRows.className = "token-group-roles";
+          group.append(heading, groupRows);
           list.appendChild(group);
           previousGroup = item.group;
         }
@@ -281,6 +297,7 @@
         strong.textContent = item.label;
         const code = document.createElement("code");
         code.textContent = item.id;
+        code.title = item.id;
         name.append(strong, code);
 
         const values = document.createElement("span");
@@ -301,7 +318,7 @@
         });
 
         row.append(name, values);
-        list.appendChild(row);
+        groupRows.appendChild(row);
         visible += 1;
       }
 
@@ -840,7 +857,7 @@
   .preview-stack>.mini-preview-panel{grid-column:1}
 }
 
-/* Owner-directed N0ir Visualizer: controls left, four application previews right. */
+/* Owner-directed N0ir Visualizer: controls left, compact semantic catalogue right. */
 .lab-workspace{display:grid;grid-template-columns:minmax(245px,285px) minmax(0,1fr);gap:.85rem;align-items:start}
 .settings-panel{grid-column:1;grid-row:1;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain;min-width:0}
 .preview-stack{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;min-width:0;align-items:start}
@@ -851,37 +868,37 @@
 .semantic-app-window{background:var(--pv-background);color:var(--pv-text)}
 .semantic-app-window .mini-app-titlebar{background:var(--pv-surface);border-color:var(--pv-border)}
 .semantic-app-window .mini-app-icon{border-color:var(--pv-border-strong);background:var(--pv-raised);color:var(--pv-icon)}
-.semantic-app-content{padding:1rem 1.05rem .75rem}
-.semantic-app-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:0 0 .95rem}
-.semantic-app-title{display:flex;flex-direction:column;gap:.22rem;min-width:0}
-.semantic-eyebrow{color:var(--pv-icon);font:750 .58rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em}
-.semantic-app-title strong{color:var(--pv-text);font-size:1.18rem;line-height:1.15;letter-spacing:-.035em}
-.semantic-app-title small{color:var(--pv-muted);font-size:.68rem}
-.semantic-search{width:min(100%,24rem);min-height:2.45rem;flex:0 1 24rem;border-color:var(--pv-border);background:var(--pv-surface);box-shadow:inset 0 1px 0 #FFFFFF08}
-.semantic-search span{color:var(--pv-icon);font-size:1rem}
-.semantic-search input{color:var(--pv-text);font-size:.74rem}
+.semantic-app-content{padding:.58rem .68rem .46rem}
+.semantic-app-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:0 0 .48rem}
+.semantic-app-title{display:flex;flex-direction:column;gap:.08rem;min-width:0}
+.semantic-eyebrow{color:var(--pv-icon);font:750 .48rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.11em}
+.semantic-app-title strong{color:var(--pv-text);font-size:.92rem;line-height:1.1;letter-spacing:-.025em}
+.semantic-app-title small{color:var(--pv-muted);font-size:.55rem}
+.semantic-search{width:min(100%,21rem);min-height:1.9rem;flex:0 1 21rem;padding:.28rem .42rem;border-color:var(--pv-border);background:var(--pv-surface);box-shadow:inset 0 1px 0 #FFFFFF08}
+.semantic-search span{color:var(--pv-icon);font-size:.86rem}
+.semantic-search input{color:var(--pv-text);font-size:.64rem}
 .semantic-search input::placeholder{color:var(--pv-muted)}
-.semantic-list-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,1fr) minmax(112px,1fr);gap:.65rem;padding:.62rem .72rem;border-top:1px solid var(--pv-border);border-bottom:1px solid var(--pv-border);background:var(--pv-sunken);color:var(--pv-muted);font:750 .54rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.09em}
-.semantic-list-heading>span{display:flex;flex-direction:column;gap:.18rem;min-width:0}
-.semantic-list-heading>span:not(:first-child){padding-left:.2rem}
-.semantic-list-heading>span strong{color:var(--pv-text-secondary);font:750 .55rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.1em}
-.semantic-list-heading>span small{color:var(--pv-muted);font:600 .49rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em}
-.semantic-token-list{display:flex;flex-direction:column;gap:.12rem;max-height:min(62vh,640px);overflow:auto;padding:.48rem .4rem .65rem;scrollbar-width:thin;scrollbar-color:var(--pv-border-strong) transparent;overscroll-behavior:contain}
-.semantic-token-list :global(.token-group){display:flex;align-items:center;gap:.7rem;margin:.48rem .16rem .18rem;padding:.34rem .12rem .18rem;color:var(--pv-icon);font:750 .57rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
-.semantic-token-list :global(.token-group)::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--pv-border),transparent)}
-.semantic-token-list :global(.token-row){appearance:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,1fr) minmax(112px,1fr);align-items:center;gap:.65rem;width:100%;min-height:4rem;margin:0;padding:.58rem .7rem;border:1px solid var(--pv-border);border-radius:6px;background:var(--pv-surface);color:var(--pv-text);font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 5px #00000012}
-.semantic-token-list :global(.token-row:hover){border-color:var(--pv-icon);background:var(--pv-raised);transform:translateY(-1px)}
-.semantic-token-list :global(.token-row.selected){border-color:var(--pv-icon);background:var(--pv-selection);box-shadow:inset 2px 0 0 var(--pv-icon),0 0 0 1px color-mix(in srgb,var(--pv-icon) 18%,transparent)}
-.semantic-token-list :global(.token-name){display:flex;flex-direction:column;gap:.28rem;min-width:0;padding:.12rem .1rem}
-.semantic-token-list :global(.token-name strong){display:block;overflow:hidden;color:var(--pv-text);font-size:.77rem;font-weight:700;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
-.semantic-token-list :global(.token-name code){display:block;overflow:hidden;color:var(--pv-muted);font:500 .62rem ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
-.semantic-token-list :global(.token-values){display:grid;grid-template-columns:subgrid;grid-column:2/-1;gap:.65rem;min-width:0}
-.semantic-token-list :global(.token-swatch){display:flex;align-items:center;justify-content:center;min-width:0;min-height:2.65rem;padding:.38rem .42rem;overflow:hidden;border:1px solid #FFFFFF35;border-radius:4px;box-shadow:inset 0 0 0 1px #00000010,0 1px 2px #00000020}
-.semantic-token-list :global(.token-swatch code){display:block;max-width:100%;overflow:hidden;color:inherit;font:750 .66rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.015em;text-overflow:ellipsis;white-space:nowrap}
-.semantic-token-list :global(.empty-token-list){margin:.5rem 0;padding:2rem 1rem;border:1px dashed var(--pv-border);border-radius:6px;color:var(--pv-muted);font-size:.76rem;text-align:center}
-.semantic-list-footer{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem .2rem .1rem;border-top:1px solid var(--pv-border);color:var(--pv-muted);font:600 .56rem ui-monospace,SFMono-Regular,Consolas,monospace}
+.semantic-token-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:.38rem;max-height:none;overflow:visible;padding:.1rem 0 .42rem}
+.semantic-token-list :global(.token-group){min-width:0;overflow:hidden;border:1px solid var(--pv-border);border-radius:4px;background:var(--pv-surface);box-shadow:0 1px 3px #00000010}
+.semantic-token-list :global(.token-group-heading){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(38px,.85fr) minmax(38px,.85fr);align-items:center;gap:.25rem;padding:.28rem .32rem;border-bottom:1px solid var(--pv-border);background:var(--pv-sunken);color:var(--pv-muted);font:750 .46rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.07em}
+.semantic-token-list :global(.token-group-heading strong){overflow:hidden;color:var(--pv-text-secondary);font-size:.5rem;text-overflow:ellipsis;white-space:nowrap}
+.semantic-token-list :global(.token-group-heading span){color:var(--pv-muted);font-size:.43rem;text-align:center}
+.semantic-token-list :global(.token-group-roles){display:flex;flex-direction:column}
+.semantic-token-list :global(.token-row){appearance:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(38px,.85fr) minmax(38px,.85fr);align-items:center;gap:.25rem;width:100%;min-width:0;min-height:1.72rem;margin:0;padding:.18rem .3rem;border:0;border-bottom:1px solid color-mix(in srgb,var(--pv-border) 72%,transparent);border-radius:0;background:transparent;color:var(--pv-text);font:inherit;text-align:left;cursor:pointer;box-shadow:none}
+.semantic-token-list :global(.token-row:last-child){border-bottom:0}
+.semantic-token-list :global(.token-row:hover){background:var(--pv-raised)}
+.semantic-token-list :global(.token-row.selected){background:var(--pv-selection);box-shadow:inset 2px 0 0 var(--pv-icon)}
+.semantic-token-list :global(.token-name){display:flex;flex-direction:column;gap:.04rem;min-width:0;padding:0}
+.semantic-token-list :global(.token-name strong){display:-webkit-box;overflow:hidden;color:var(--pv-text);font-size:.54rem;font-weight:700;line-height:1.08;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.semantic-token-list :global(.token-name code){display:block;overflow:hidden;color:var(--pv-muted);font:500 .42rem/1.05 ui-monospace,SFMono-Regular,Consolas,monospace;text-overflow:ellipsis;white-space:nowrap}
+.semantic-token-list :global(.token-values){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-column:2/-1;gap:.25rem;min-width:0}
+.semantic-token-list :global(.token-swatch){display:flex;align-items:center;justify-content:center;min-width:0;min-height:1.28rem;padding:.12rem .12rem;overflow:hidden;border:1px solid #FFFFFF35;border-radius:3px;box-shadow:inset 0 0 0 1px #00000010}
+.semantic-token-list :global(code){display:block;max-width:100%;min-width:0;margin:0!important;padding:0!important;overflow:hidden;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;text-decoration:none;color:inherit;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+.semantic-token-list :global(.token-swatch code){color:inherit;font:750 .47rem/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:0}
+.semantic-token-list :global(.empty-token-list){grid-column:1/-1;margin:0;padding:1.1rem .6rem;border:1px dashed var(--pv-border);border-radius:4px;background:transparent!important;color:var(--pv-muted);font-size:.65rem;text-align:center}
+.semantic-list-footer{display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.34rem .1rem 0;border-top:1px solid var(--pv-border);color:var(--pv-muted);font:600 .47rem ui-monospace,SFMono-Regular,Consolas,monospace}
 .semantic-list-footer span:first-child{color:var(--pv-text-secondary)}
-.semantic-token-list :global(.token-row),.semantic-token-list :global(.token-swatch){transition:background-color .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+.semantic-token-list :global(.token-row),.semantic-token-list :global(.token-swatch){transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease}
 .color-lab .settings-panel .settings-section{border-bottom-color:#352B38}
 .color-lab .settings-panel .rail-section-heading strong{color:#F5EAF0}
 .color-lab .settings-panel .layer-lock{border-color:#8C454B;background:#321B23;color:#FFE5E1}
@@ -895,28 +912,17 @@
 .color-lab .settings-panel .export-button:hover,.color-lab .settings-panel .reset-button:hover{border-color:#F07A70}
 .color-lab .settings-panel .live-indicator{background:#65D7A7;box-shadow:0 0 9px #65D7A788}
 @media(max-width:980px){
-  .semantic-app-content{padding:.85rem .75rem .7rem}
+  .semantic-app-toolbar{gap:.38rem}
+  .semantic-search{width:min(100%,18rem);flex-basis:18rem}
+}
+@media(max-width:540px){
+  .semantic-app-content{padding:.52rem .46rem .42rem}
   .semantic-app-toolbar{align-items:stretch;flex-direction:column}
   .semantic-search{width:100%;flex-basis:auto}
+  .semantic-token-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.32rem}
 }
-@media(max-width:650px){
-  .semantic-app-content{padding:.65rem .55rem .55rem}
-  .semantic-list-heading{grid-template-columns:minmax(0,1fr) minmax(86px,.72fr) minmax(86px,.72fr);gap:.35rem;padding:.48rem}
-  .semantic-token-list{padding:.35rem .25rem .5rem}
-  .semantic-token-list :global(.token-row){grid-template-columns:minmax(0,1fr) minmax(86px,.72fr) minmax(86px,.72fr);gap:.35rem;min-height:3.55rem;padding:.42rem .45rem}
-  .semantic-token-list :global(.token-values){gap:.35rem}
-  .semantic-token-list :global(.token-swatch){min-height:2.35rem;padding:.25rem .18rem}
-  .semantic-token-list :global(.token-swatch code){font-size:.57rem}
-  .semantic-token-list :global(.token-name strong){font-size:.68rem}
-  .semantic-token-list :global(.token-name code){font-size:.53rem}
-}
-@media(max-width:460px){
-  .semantic-list-heading{display:none}
-  .semantic-token-list :global(.token-row){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45rem}
-  .semantic-token-list :global(.token-name){grid-column:1/-1}
-  .semantic-token-list :global(.token-values){grid-column:1/-1}
-  .semantic-token-list :global(.token-swatch){min-height:2.25rem}
-  .semantic-token-list :global(.token-swatch code){font-size:.62rem}
+@media(max-width:430px){
+  .semantic-token-list{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){
   .semantic-token-list :global(.token-row),.semantic-token-list :global(.token-swatch){transition:none}
