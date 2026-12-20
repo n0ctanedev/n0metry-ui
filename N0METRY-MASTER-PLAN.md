@@ -2465,3 +2465,28 @@ The token groups and token cards are created at runtime by `renderTokenList()` i
 - Keep search and palette calculation behavior unchanged; this is a presentation correction, not a change to N0ir's semantic contract or output values.
 
 The component CSS and Visualizer guide have been updated on the follow-up branch. GitHub Actions run #196 passed all 17 Color tests and built all 37 Astro pages; Pages artifact #17371604344 was inspected. Its generated CSS uses parent-scoped / descendant-global selectors that correctly match JavaScript-created token nodes, and includes the three-column desktop layout, category dividers, role/identifier typography, tint swatches, selected/hover states, and the 650px/460px responsive layouts. The built page retains the required preview order and one search/list mount. The compiled Visualizer JavaScript passes `node --check`. The deploy job was skipped. No further merge or deployment is implied by this follow-up.
+
+
+---
+
+# Semantic Tokens — compact single-screen catalogue
+
+**Date:** 2026-12-20  
+**Follow-up branch:** `fix/semantic-tokens-compact-layout`  
+**Base:** merged PR #19 head `f0c1748aae19c616c621a4e10ad25e1c450bed92`
+
+The next owner review requested a more compact Semantic Tokens app with all 21 semantic roles visible together without an internal scroll area, and removal of the purple inline-code backgrounds behind token IDs and hex labels.
+
+## Structure
+
+- Keep the existing app header, role count, and search control compact.
+- Replace the single long list with a three-column grid of nine category cards: Background, Surface, Text, Icon, Border, Selection, Action, Focus, and Status.
+- Each category card owns its own column captions (T1 / T2) and contains only its roles. The rows remain aligned as role identity / Tint 1 / Tint 2.
+- Remove the token-list max-height and overflow scrolling. The grid must grow to show all matching role cards; search narrows the visible cards without changing the 21-role contract.
+- For narrow screens, progressively collapse the category grid to two columns and then one column; preserve readability and do not introduce an inner scroll container.
+
+## Code-label treatment
+
+The token IDs and hex labels are semantic labels, not code blocks. Reset inherited global `code` styling in this component (background, padding, border, border radius, and shadow) explicitly. Keep the monospace typeface and text color; preserve the generated hex tile's own color fill, which is the only intended background behind the hex label.
+
+This is a presentation-only correction. N0ir calculations, palette values, contrast-based swatch foregrounds, search matching, role selection, and export behavior must not change. CI and the generated artifact must be inspected before this follow-up is complete.
