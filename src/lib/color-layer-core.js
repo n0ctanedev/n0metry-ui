@@ -1,12 +1,10 @@
 import {
   normalizeHex,
-  seedHue,
   rgbToOklch,
   contrastRatio,
 } from "./color-math.js";
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-const lerp = (a, b, t) => a + (b - a) * t;
 const round = (value, digits = 4) => Number(value.toFixed(digits));
 
 /*
@@ -168,7 +166,8 @@ function makeVariant(generator, args, initialTone, againstHex, minimum) {
     maxChroma: round(generated.maxChroma ?? 0, 4),
     chromaticWeight: round(generated.chromaticWeight ?? 0, 4),
     neonProgress: round(generated.neonProgress ?? 0, 4),
-    baseTone: round(args.tone, 4),
+    toneAfterContrast: round(args.tone, 4),
+    contrastInfluence: round(args.contrastInfluence ?? 1, 3),
     finalTone: round(generated.finalTone ?? args.tone, 4),
     neonLightnessLift: round(generated.neonLightnessLift ?? 0, 4),
     gamutMapped: Boolean(generated.gamutMapped),
@@ -208,7 +207,6 @@ export function buildColorLayer({
   // generator. HSL hue degrees are not interchangeable with OKLCH hue degrees.
   const baseHue = rgbToOklch(seedHex).h;
   const roles = {};
-  const roleInputs = {};
 
   for (const spec of ROLE_SPECS) {
     const hue = spec.hue ?? baseHue;
@@ -230,6 +228,7 @@ export function buildColorLayer({
         formula,
         model: colorSpace,
         againstRole: spec.against ?? null,
+        contrastInfluence: spec.contrastInfluence ?? 1,
       };
       const generatorForTone = ({ tone: nextTone }) => generator({ ...args, tone: nextTone });
       const againstHex = spec.against ? roles[spec.against]?.variants[index]?.value ?? null : null;
@@ -245,7 +244,6 @@ export function buildColorLayer({
         : "Its hue is a stable semantic status hue."),
       variants,
     };
-    roleInputs[spec.id] = variants.map((variant) => variant.value);
   }
 
   const roleList = Object.values(roles);
