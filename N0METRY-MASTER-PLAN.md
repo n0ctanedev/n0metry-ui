@@ -2411,3 +2411,31 @@ The owner clarified that one Surface provider is active at a time and may intern
 D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Surface records may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Supported renderer adapters may translate validated records into their own native representation. The Surface provider does not ask the compiler to turn arbitrary provider data into generated platform code.
 
 D-105 does **not** freeze the remaining Surface design: record schemas, material taxonomy, private stack representation, gradients, alpha/compositing, fallback/capability handling, and the Surface/Effects boundary remain for the owner-led design discussion.
+
+
+---
+
+# Current work update — Semantic Tokens app and Surface KaTeX correction
+
+**Date:** 2026-12-20  
+**Branch:** `feat/semantic-tokens-app-visualizer`  
+**Base:** `main` at `00058fa979d5b64fb3d33605b05915e16130d186`
+
+## Visualizer layout
+
+The requested desktop structure is a two-column workbench:
+
+- The left column contains the N0ir provider controls only: provider identity, appearance, seed, Chroma, Contrast, Neon, Reset, JSON export, and generation status.
+- The right column contains four vertically stacked application previews in this exact order: Semantic Tokens, File Manager, Notes, and Music Player.
+- The Semantic Tokens preview is a distinct application, not a detached token inspector. It owns its search input and token list. The search matches semantic role label, identifier, group, and either generated tint hex.
+- Every semantic role is one card. The semantic name/identifier appears on the left; Tint 1 (Expressive) and Tint 2 (Restrained) appear on the right as rectangular backgrounds filled by their actual generated color and labelled with the corresponding hex value. The foreground text is selected by comparing contrast for dark and light text.
+- The prior Palette Snapshot, separate Semantic Output panel, and Snippet Inspector panel are removed.
+- All four preview applications consume the same N0ir result. Changes to the provider controls recalculate the shared palette and refresh the four previews.
+
+At narrower widths, the controls collapse above the app stack into a single column.
+
+## Surface page KaTeX syntax
+
+`src/content/docs/design-laws/surfaces.mdx` now uses Markdown math syntax throughout: `$...$` for inline expressions and `$$...$$` for display expressions. The old `\\(...\\)` / `\\[...\\]` wrappers were normalized, math-looking formulas previously enclosed in inline code were changed to math nodes, and transfer-function equations were rewritten as proper mathematical expressions. GLSL pseudocode remains a code block.
+
+The syntax audit finds no remaining old TeX delimiters or formula-looking code spans. Final verification still requires generated KaTeX inspection, the 17-test Color suite, token-search/live-preview checks, and the 37-page Astro build.
