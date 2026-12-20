@@ -2374,3 +2374,11 @@ The deploy job was skipped for the pull-request event. No production deployment 
 ### Final N0ir PR verification — run #175
 
 GitHub Actions run #175 (`50616619119`) passed on PR #16's then-current head: 17/17 tests, 37 Astro pages, Pages artifact upload; deploy skipped. Artifact `17362376235` was inspected. It confirms the N0ir provider identity/default values, five live role overview swatches, three application previews, responsive workbench breakpoints, complete per-stage JSON export diagnostics, and the 21-role Dark/Light palette documentation. The bundled Visualizer script passes `node --check`. PR #16 is open as a draft and has not been merged or deployed.
+
+---
+
+## Owner clarification — Surface compiler boundary (2026-12-20)
+
+D-105 records the accepted direction for Surface provider output. The Surface provider is the single active provider for that category and may implement private/ordered paint composition internally. It publishes one renderer-independent declarative result through the Engine-owned Surface contract. The compiler accepts only known, versioned fields and supported paint records; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML translation belongs to supported renderer adapters, not to arbitrary provider output.
+
+This is deliberately narrower than a complete Surface specification. Paint record schemas, taxonomy, internal composition representation, gradient coordinates/interpolation, alpha/compositing ownership, capability/fallback rules, and the Surface/Effects boundary remain open for the owner-led Surface design discussion.
