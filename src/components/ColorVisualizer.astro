@@ -7,11 +7,11 @@
       <div class="lab-brand">
         <div>
           <strong>Color Laboratory</strong>
-          <span>FOUR EXPERIMENTAL COLOR LAYERS</span>
+          <span>CANONICAL OKLCH COLOR LAYER</span>
         </div>
       </div>
       <div class="lab-top-actions">
-        <span class="layer-version">LAYER PREVIEW / 0.1</span>
+        <span class="layer-version">OKLCH / V1.0.0</span>
       </div>
     </header>
 
@@ -141,7 +141,7 @@
           <span class="role-count" data-role-count>21 roles</span>
         </header>
         <div class="output-intro">
-          <p>Every row contains two values returned by the active calculation layer. Select a role to inspect its derivation and contrast result.</p>
+          <p>Every row contains Expressive and Restrained values from the canonical OKLCH layer. Select a role to inspect its tone, chroma, Neon, gamut, and contrast stages.</p>
           <label class="token-search"><span>⌕</span><input type="search" data-token-search placeholder="Filter roles or hex values…" aria-label="Filter calculated roles" /></label>
         </div>
 
@@ -157,12 +157,12 @@
             <div><span class="section-index">03 / SELECTED ROLE</span><strong data-inspector-title>Canvas background</strong></div>
             <code data-inspector-id>background.canvas</code>
           </div>
-          <p class="inspector-formula" data-inspector-formula>Contrast sets the role shade; Chroma adds seed hue at that shade; Neon boosts vibrance and luminosity.</p>
+          <p class="inspector-formula" data-inspector-formula>OKLCH seed hue → role tone + Contrast → normal Chroma target → Neon gamut headroom + small lightness lift → sRGB mapping.</p>
           <div class="inspector-variants" data-inspector-variants></div>
           <div class="calculation-notes">
             <div><span>Color space</span><strong>OKLCH</strong></div>
             <div><span>Output gamut</span><strong>sRGB</strong></div>
-            <div><span>Contrast target</span><strong data-inspector-target>5.9:1</strong></div>
+            <div><span>Contrast target</span><strong data-inspector-target>Not paired</strong></div>
           </div>
         </section>
       </aside>
