@@ -149,7 +149,7 @@ where $C_r$ and $\alpha_r$ are the resolved color and alpha. Surface does not al
 
 The initial V1 gradient proposal is a linear gradient. Radial, conic, mesh, image, and procedural gradients are not part of the initial baseline unless separately approved.
 
-A gradient is defined by two endpoints $p_0$ and $p_1$ in normalized shape-bounds coordinates. Let:
+A gradient is defined by two endpoints $p_0$ and $p_1$ in the coordinate frame selected by D-106. For shape-bounds-relative mode, the coordinates are normalized to the final shape bounds. For viewport-relative mode, the endpoints and sample positions use the shared viewport frame; the precise viewport mapping remains an open contract detail. The projection mathematics is the same in either frame. Let:
 
 $$
 d=p_1-p_0
