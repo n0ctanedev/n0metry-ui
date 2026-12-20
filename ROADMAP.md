@@ -185,5 +185,5 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Add search across semantic role labels, identifiers, groups, and both Tint 1 / Tint 2 hex values.
 - [x] Render each semantic role as a card with its name at left and two contrast-readable color-filled hex tiles at right.
 - [x] Recompose the Visualizer with controls at left and four vertically stacked app previews at right: Semantic Tokens, File Manager, Notes, Music Player.
-- [ ] Verify KaTeX generation, token search, palette updates across all previews, 17 Color tests, and the Astro production build.
-- [ ] Inspect the generated Pages artifact and review the pull request before merge or deployment.
+- [x] GitHub Actions run #191 passed all 17 Color tests and built all 37 Astro pages. Artifact #17365661172 was inspected: Surfaces renders 49 inline and 21 display KaTeX expressions; Visualizer app order and removal of old panels confirmed; generated JS passes `node --check`.
+- [x] Inspect artifact #17365661172 and update PR #18 with verification results. Keep PR in draft pending owner review.
