@@ -166,6 +166,10 @@ function makeVariant(generator, args, initialTone, againstHex, minimum) {
     maxChroma: round(generated.maxChroma ?? 0, 4),
     chromaticWeight: round(generated.chromaticWeight ?? 0, 4),
     neonProgress: round(generated.neonProgress ?? 0, 4),
+    neonBaseProgress: round(generated.neonBaseProgress ?? generated.neonProgress ?? 0, 4),
+    neonOverdrive: round(generated.neonOverdrive ?? 0, 4),
+    neonBaseLightnessLift: round(generated.neonBaseLightnessLift ?? generated.neonLightnessLift ?? 0, 4),
+    neonOverdriveLightnessLift: round(generated.neonOverdriveLightnessLift ?? 0, 4),
     toneAfterContrast: round(args.tone, 4),
     contrastInfluence: round(args.contrastInfluence ?? 1, 3),
     finalTone: round(generated.finalTone ?? args.tone, 4),
@@ -202,7 +206,7 @@ export function buildColorLayer({
   const mode = appearance === "light" ? "light" : "dark";
   const chromaStrength = clamp(Number(chroma), 0, 100);
   const contrastStrength = clamp(Number(contrast), 0, 100);
-  const neonStrength = clamp(Number(neon), 0, 100);
+  const neonStrength = clamp(Number(neon), 0, 300);
   // The seed hue must be measured in the same coordinate system used by the
   // generator. HSL hue degrees are not interchangeable with OKLCH hue degrees.
   const baseHue = rgbToOklch(seedHex).h;
@@ -218,7 +222,7 @@ export function buildColorLayer({
     const variants = [1, 0.62].map((variantScale, index) => {
       const effectiveChroma = chromaStrength * spec.chroma * variantScale;
       const sourceLabel = spec.hue === undefined ? "Seed hue" : "Semantic status hue";
-      const formula = layerName + ": resolve role tone → apply role-weighted Contrast → add seed-hue chroma → Neon fills remaining in-gamut chroma headroom and adds a small chroma-weighted lightness lift.";
+      const formula = layerName + ": resolve role tone → role-weighted Contrast → normal Chroma target → Neon baseline (0–100) → Neon overdrive (100–300) → sRGB gamut mapping.";
       const args = {
         hue,
         tone,
@@ -264,7 +268,7 @@ export function buildColorLayer({
       contrastModel: "WCAG 2.2 relative-luminance ratio; 4.5:1 text and 3:1 meaningful non-text. Targets do not move with Contrast.",
       pipeline: "sRGB seed → OKLCH hue resolution → appearance/role base tone → role-weighted Contrast → Chroma normal target → Neon saturation headroom + small lightness lift → hue-preserving sRGB gamut mapping → accessibility guard.",
       chromaModel: "Normal Chroma target is 78% of the role's effective in-gamut chroma allowance. Role weights and the second variant scale determine the effective strength.",
-      neonModel: "Neon advances toward the final tone's full sRGB chroma boundary by Neon × effective role Chroma strength. At maximum Chroma and Neon, the expressive primary action reaches the in-gamut boundary. Maximum lightness lift is 0.012 OKLCH L, weighted by existing chroma. No glow or bloom.",
+      neonModel: "Neon 100 is the existing canonical baseline and preserves its exact output. Values 0–100 scale that baseline. Values 100–300 add a nonlinear chromatic overdrive that progressively fills remaining role-specific sRGB chroma headroom and adds up to another 0.024 OKLCH L of chroma-weighted lightness (0.036 total maximum coefficient). Neutral roles receive no boost. No glow or bloom.",
       variantModel: "One source seed generates an expressive variant and a restrained variant for every semantic role.",
       accessibility: {
         textTarget: 4.5,
@@ -281,6 +285,8 @@ export function buildColorLayer({
       chromaStrength: round(chromaStrength, 1),
       contrastStrength: round(contrastStrength, 1),
       neonStrength: round(neonStrength, 1),
+      neonBaseline: 100,
+      neonMaximum: 300,
       contrastTarget: 4.5,
     },
     roles,

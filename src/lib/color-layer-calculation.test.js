@@ -73,6 +73,61 @@ test("Neon creates only a slight tone lift and never brightens neutral output", 
   }
 });
 
+test("Neon 100 remains the exact existing baseline and default operating point", () => {
+  const baseline = calculate({ chroma: 100, contrast: 100, neon: 100 });
+  const action = baseline.roles["action.primary"].variants[0];
+  assert.equal(action.value, "#FF0905");
+  assert.equal(action.neonOverdrive, 0);
+  assert.ok(Math.abs(action.neonLightnessLift - 0.00936) < 0.0001);
+  assert.equal(baseline.inputs.neonStrength, 100);
+  assert.equal(baseline.inputs.neonBaseline, 100);
+  assert.equal(baseline.inputs.neonMaximum, 300);
+});
+
+test("Neon overdrive above 100 increases chromatic luminosity progressively", () => {
+  const baseline = calculate({ chroma: 100, contrast: 100, neon: 100 });
+  const middle = calculate({ chroma: 100, contrast: 100, neon: 200 });
+  const maximum = calculate({ chroma: 100, contrast: 100, neon: 300 });
+  const a = baseline.roles["action.primary"].variants[0];
+  const b = middle.roles["action.primary"].variants[0];
+  const c = maximum.roles["action.primary"].variants[0];
+
+  assert.equal(a.value, "#FF0905", "100% must preserve the former baseline exactly");
+  assert.ok(b.neonOverdrive > 0 && b.neonOverdrive < 1);
+  assert.equal(c.neonOverdrive, 1);
+  assert.ok(b.neonLightnessLift > a.neonLightnessLift);
+  assert.ok(c.neonLightnessLift > b.neonLightnessLift);
+  assert.ok(c.neonLightnessLift <= 0.036);
+  assert.ok(a.oklch.l < b.oklch.l && b.oklch.l < c.oklch.l);
+  assert.ok(a.oklch.h > 27 && a.oklch.h < 32);
+  assert.ok(c.oklch.h > 27 && c.oklch.h < 32);
+  assert.ok(channel(c.value, 0) >= 240, "maximum overdrive must retain a strong red channel: " + c.value);
+  assert.ok(channel(c.value, 1) <= 65 && channel(c.value, 2) <= 65,
+    "maximum overdrive must remain visibly red, not pastel pink: " + c.value);
+  assert.ok(Math.abs(c.oklch.c - c.maxChroma) < 0.003,
+    "Expressive action should remain at the final-tone gamut boundary");
+});
+
+test("Neon overdrive fills additional gamut headroom for restrained chromatic roles", () => {
+  const baseline = calculate({ chroma: 100, contrast: 100, neon: 100 });
+  const boosted = calculate({ chroma: 100, contrast: 100, neon: 300 });
+  const baseIcon = baseline.roles["icon.primary"].variants[1];
+  const boostedIcon = boosted.roles["icon.primary"].variants[1];
+  assert.ok(boostedIcon.neonProgress > baseIcon.neonProgress);
+  assert.ok(boostedIcon.neonOverdrive > 0.99);
+  assert.ok(boostedIcon.oklch.c > baseIcon.oklch.c);
+});
+
+test("Neon overdrive never introduces colour or lightness into neutral roles", () => {
+  const neutral = calculate({ chroma: 0, neon: 300 });
+  for (const id of ["background.canvas", "surface.base", "surface.raised", "text.primary"]) {
+    assert.ok(neutral.roles[id].variants.every((variant) =>
+      variant.neonLightnessLift === 0 &&
+      variant.neonProgress === 0 &&
+      variant.neonOverdrive === 1));
+  }
+});
+
 test("Chroma scales from neutral to its normal 78% target before Neon", () => {
   const low = calculate({ chroma: 0, neon: 0 });
   const mid = calculate({ chroma: 50, neon: 0 });

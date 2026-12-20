@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `feat/canonical-oklch-color` (based on `main` at `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`). The four-model experiment PR #13 is merged and historical. [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) is open as a draft; CI run #157 passed.  
+**Current working branch:** `feat/neon-overdrive` (based on `main` at `522127cd0b479bffc0e03af572b1236d45251e77`). PR #13 and PR #14 are merged and historical. [PR #15 — feat: extend Neon beyond its current 100% baseline](https://github.com/n0ctanedev/n0metry-ui/pull/15) is open as a draft; latest CI run #164 passed.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2212,3 +2212,52 @@ The artifact (`github-pages`, id 17357617629) was inspected. The generated Color
 The owner clarified the desired accent should be full-strength red with just a little lightness influence from Neon. The action-primary role tone was raised from L=0.560 to **L=0.607** in both Light and Dark; the role-specific Contrast influence remains 0.08 so global Contrast cannot bleach the accent. Neon retains a maximum +0.012 L lift weighted by existing chroma. At the supplied screenshot values (seed #FF0000, Dark, Chroma 100, Contrast 100, Neon 100), the confirmed Expressive primary action is **#FF0905** (OKLCH L≈0.630, H≈29.23°, at the final sRGB chroma boundary). This keeps the red channel at full output while introducing only a tiny green/blue lift; it is not an RGB white mix.
 
 GitHub Actions run #157 (#50609221919) passed all 12 canonical tests, built 37 Astro pages, and uploaded the updated Pages artifact. The artifact was inspected for the red seed, 100% initial controls, canonical OKLCH lock, no alternate model selector/Seed B, token calculation diagnostics, and Color Perception route. The deploy job was skipped for the PR. PR #14 remains draft and unmerged.
+
+
+---
+
+# Owner-directed Neon overdrive update — 2026-12-20
+
+The owner requested that the current Neon 100% effect become the default/base level and that the Neon control become more powerful. This addendum supersedes earlier descriptions that Neon maxes at 100%, while retaining the existing 100% response exactly.
+
+## Control range and compatibility
+
+- Slider range: 0–300%.
+- Default: 100% (labelled `BASE`).
+- Neon 0–100 scales the original response.
+- Exactly 100% MUST preserve the pre-update palette output byte-for-byte. In particular, the canonical red regression remains `#FF0905` at seed #FF0000, Dark, Chroma 100, Contrast 100, Neon 100.
+- Values greater than 100 are labelled `OVERDRIVE` and add a distinct nonlinear response. At 300%, the overdrive curve reaches its maximum.
+
+## Formula
+
+Let `N` be the displayed Neon percentage:
+
+`n_base = clamp(N / 100, 0, 1)`
+
+`d = clamp((N − 100) / 200, 0, 1)^1.25`
+
+With existing chroma ratio `r = C_normal / C_max`:
+
+`ΔL_base = 0.012 × n_base × r`
+
+`ΔL_overdrive = 0.024 × d × r`
+
+`ΔL_total = ΔL_base + ΔL_overdrive`
+
+The previous 100% output is unchanged because at N=100, `n_base=1` and `d=0`. At 300%, the maximum coefficient is 0.036 OKLCH L weighted by existing chroma, three times the previous baseline coefficient.
+
+Baseline chroma progress is `p_base = n_base × q`; overdrive adds `d × q × (1 − p_base)`, making the total progress `p = p_base + d × q × (1 − p_base)`. This gives extra headroom fill above 100% while protecting neutral roles and preserving the old response at 100%.
+
+No artificial glow, blur, bloom, or halo is added. Neon remains a Color-layer vibrance/luminosity control. The Effects layer retains ownership of actual optical effects.
+
+## Implementation and verification gate
+
+The implementation lives in `src/lib/oklch-color-layer.js` and shared validation/output in `src/lib/color-layer-core.js`. `src/components/ColorVisualizer.astro` exposes the 0–300 slider, baseline/overdrive labels, and token-level overdrive diagnostics. Tests must prove exact 100% compatibility, increasing response through 200/300%, hue retention, neutral-role protection, and all fixed accessibility pairings before the change is considered complete.
+
+
+## Neon overdrive validation — 2026-12-20
+
+PR #15 is open as a draft on `feat/neon-overdrive`. GitHub Actions run #164 (`50613338778`) passed all 16 Node tests, built 37 Astro pages, and uploaded the Pages artifact (`17360572857`). The exact 100% compatibility assertion continues to produce `#FF0905`; the new tests verify that 200% and 300% strengthen chromatic lightness/headroom, preserve red hue, protect neutral roles, and keep fixed WCAG pairings valid. The generated artifact was inspected: Neon slider range is `0–300`, default value is `100`, the output begins `100% · BASE`, helper text explains that overdrive is added on top of the baseline, and the compiled JS includes overdrive progress/lift diagnostics. The deploy job was skipped. PR #15 remains unmerged and awaiting owner review.
+
+
+Final current-work state: PR #15 is the open draft for the Neon 100-baseline / 300-overdrive follow-up. CI run #164 on the fully synchronized head passed 16/16 tests and the 37-page Astro build. Artifact 17360572857 was inspected: range 0–300, default 100, initial `100% · BASE` output, updated helper text, and compiled overdrive diagnostic code are present. Deployment was skipped.
