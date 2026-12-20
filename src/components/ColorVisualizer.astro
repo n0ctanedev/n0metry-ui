@@ -127,7 +127,7 @@
           </div>
           <div class="rail-slider"><label for="color-layer-chroma">CHROMA <output data-chroma-output>100%</output></label><input id="color-layer-chroma" type="range" min="0" max="100" value="100" data-chroma/><small>Moves each role from its neutral tone toward the normal OKLCH chroma target. Neon owns the extra gamut headroom.</small></div>
           <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>100%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="100" data-contrast/><small>Shapes surface and text separation. Accent roles have a deliberately lighter Contrast response so they stay saturated.</small></div>
-          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>100%</output></label><input id="color-layer-neon" type="range" min="0" max="100" value="100" data-neon/><small>Fills remaining sRGB chroma headroom, then lifts OKLCH lightness by at most 0.012. No glow.</small></div>
+          <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>100% · BASE</output></label><input id="color-layer-neon" type="range" min="0" max="300" value="100" data-neon/><small>100% is the current full effect. Above 100%, Neon overdrives chromatic roles with stronger gamut fill and up to 2× more lightness lift. Neutral roles stay protected; no glow.</small></div>
           <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
           <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>OKLCH · One seed · Two variants</span><span data-contrast-summary>WCAG AA · fixed targets</span></div>
         </section>
@@ -375,7 +375,9 @@
           "Tone " + color.toneAfterContrast.toFixed(3) + " → " + color.finalTone.toFixed(3) +
           " · Chroma " + color.requestedChroma.toFixed(3) + " → " + color.neonChroma.toFixed(3) +
           " / " + color.maxChroma.toFixed(3) +
-          " · Neon fill " + Math.round(color.neonProgress * 100) + "%";
+          " · Neon fill " + Math.round(color.neonProgress * 100) + "%" +
+          " · overdrive " + Math.round(color.neonOverdrive * 100) + "%" +
+          " · lift +" + color.neonLightnessLift.toFixed(3) + " L";
 
         const contrast = document.createElement("p");
         contrast.className = color.contrast?.passed === false ? "contrast-fail" : "contrast-result";
@@ -405,7 +407,8 @@
       $("[data-seed-label]").textContent = "SEED";
       $("[data-chroma-output]").textContent = state.chroma + "%";
       $("[data-contrast-output]").textContent = state.contrast + "%";
-      $("[data-neon-output]").textContent = state.neon + "%";
+      $("[data-neon-output]").textContent = state.neon + "%" +
+        (state.neon === 100 ? " · BASE" : state.neon > 100 ? " · OVERDRIVE" : "");
       $("[data-preview-mode]").textContent = result.metadata.layer.toUpperCase() + " / " + state.appearance.toUpperCase();
       $("[data-layer-summary]").textContent = result.metadata.description;
       $("[data-contrast-summary]").textContent = "WCAG AA · 4.5:1 text / 3:1 UI";
