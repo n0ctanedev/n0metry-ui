@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Current working branch:** `feat/lock-n0ir-color-visualizer` (based on `main` at `a31ecff01d222c94f177b9d6416a8db37e31d352`). PRs #13–#15 are merged and historical. The active batch locks N0ir as the built-in default Color provider, revamps its Visualizer, and documents its exact V1 palette; PR creation awaits CI and artifact verification.  
+**Current working branch:** `feat/lock-n0ir-color-visualizer` (based on `main` at `a31ecff01d222c94f177b9d6416a8db37e31d352`). PRs #13–#15 are merged and historical. [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16) is open as a draft; initial CI run #169 passed 17/17 tests, built 37 pages, and uploaded the inspected artifact.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2345,3 +2345,10 @@ Do not begin Surface implementation as part of this Color PR. Finish and verify 
 - Verify the N0ir Visualizer's settings rail, responsive three-zone workbench, interactive role overview, File Manager/Notes/Music previews, inspector, and JSON export.
 - Build all Astro pages; inspect the generated artifact for the N0ir page, default palette values, and documentation.
 - Do not merge or deploy without explicit owner approval.
+
+
+## N0ir Color PR #16 first CI/artifact checkpoint
+
+PR #16 is open as a draft on `feat/lock-n0ir-color-visualizer`. GitHub Actions run #169 (`50616088634`) completed successfully: 17/17 tests passed, including the 21-role default palette snapshot; 37 Astro pages built; Pages artifact `17361737559` uploaded.
+
+The generated site was inspected. The Color Visualizer HTML contains the N0ir provider lock, seed `#FF0000`, Chroma/Contrast/Neon all at 100%, live palette overview buttons for Canvas/Surface/Text/Icon/Accent, File Manager/Notes/Music previews, a token output panel and inspector, and the N0ir JSON export name. The generated CSS contains the three-column desktop workbench and responsive breakpoint rules. The bundled Visualizer JavaScript passes Node syntax validation and includes the full stage-diagnostic export fields. The Color System page includes the 21-row palette snapshot and role-weight/Contrast table. Output section numbering and two normative-wording clarifications were then committed; a final CI run on that newer head is required before merging readiness can be reported.
