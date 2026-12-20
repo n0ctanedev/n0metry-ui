@@ -14,10 +14,11 @@
 - **Latest merged governance PR:** [PR #21 — auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`.
 - **Latest merged Surface decision PR:** [PR #22 — approve dual Surface gradient coordinate modes](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged on 2026-12-20 at `319a78c88830552a657a952dfd8e9446c53cd1c8`.
 - **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged on 2026-12-20 at `03162e20e748169e109c64b36c4d4c067c817e44`.
-- **Latest merged Visualizer layout PR:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged on 2026-12-20 at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow run #219 succeeded.
-- **Current work branch:** `fix/color-visualizer-mobile-controls`, based on `main` at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`.
-- **Current task:** make the mobile N0ir controls compact, keep them sticky below the Starlight navbar, and repair constrained-height touch/keyboard scrolling in the controls region.
-- PRs #13–#16 contain the historical Color/N0ir implementation sequence; PRs #17–#20 contain the subsequent Visualizer correction sequence. All are merged.
+- **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
+- **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
+- **Current work branch:** none; the Visualizer mobile-controls follow-up is complete.
+- **Next owner-led design task:** continue the active Surface domain by defining the viewport-relative gradient coordinate frame: origin, extent/units/normalization, resize behavior, and renderer handoff. Keep the unresolved choices open until approved.
+- PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
 ## Owner-approved decisions
@@ -138,7 +139,7 @@ No merge or deployment is authorized by this task.
 - Both the semantic token ID and each hex label explicitly reset inherited code-chip background, padding, border, radius, and shadow. The colored swatch itself remains the only filled tile.
 - Palette calculation, all 21 role values, search matching, and role selection remain unchanged.
 - Component commit `473d7514fd890c5a3dc280cdc03a60ee33eec928`; guide commit `6f271ba0691639f4c4e80e504699061685c572a9`.
-- GitHub Actions run #201 passed all 17 Color tests and built all 37 Astro pages. Final artifact #17372887714 was inspected: the Semantic Tokens list compiles to a three-column category grid with no max-height or overflow scrolling; generated token ID / hex `code` styling compiles with transparent background and no padding, border, radius, or shadow. Search mount and app preview order remain intact; compiled Visualizer JS passes `node --check`. Deploy was skipped. PR #20 remains a draft; do not merge or deploy without owner approval.
+- GitHub Actions run #201 passed all 17 Color tests and built all 37 Astro pages. Final artifact #17372887714 was inspected: the Semantic Tokens list compiles to a three-column category grid with no max-height or overflow scrolling; generated token ID / hex `code` styling compiles with transparent background and no padding, border, radius, or shadow. Search mount and app preview order remain intact; compiled Visualizer JS passes `node --check`. PR #20 was subsequently merged on 2026-12-20; the Pages deployment succeeded.
 
 
 ## Current Surface decisions — D-107 and D-108
@@ -160,6 +161,14 @@ No merge or deployment is authorized by this task.
 - GitHub Actions run #215 passed all 17 tests and built all 37 Astro pages. Final Pages artifact #17377808016 was inspected: workspace DOM order is controls then previews; compiled CSS places them in grid rows 1 and 2 at <=860px, keeps controls sticky with a Starlight `--sl-nav-height` offset and viewport-bounded internal scrolling, and includes the Visualizer anchor scroll margin. The built site defines nav heights 3.25rem / 3.5rem / 4rem at its responsive breakpoints, confirming the offset follows the real navbar. Deploy was skipped for the PR event.
 
 
-## Current follow-up — compact mobile Color controls
+## Completed follow-up — compact mobile Color controls (PR #25)
 
-The prior mobile one-column/sticky layout is merged and its post-merge Pages workflow (#219) passed. The current branch `fix/color-visualizer-mobile-controls` refines that work: a compact responsive controls grid keeps provider, appearance, seed, and sliders visible in less vertical space; explanatory helper copy is hidden at mobile/tablet widths; the sticky outer panel has a bounded height while its inner controls section is the independently scrollable, focusable region. The desktop layout and N0ir calculations remain unchanged. CI and artifact verification are pending.
+- The controls use a compact responsive grid: provider and appearance share a row, the seed is compact, and Chroma/Contrast/Neon sit side-by-side on wider phones with a two-column fallback on narrow phones. Non-essential helper copy is hidden at mobile/tablet widths; every control, action, and live status remains available.
+- The settings wrapper remains sticky below Starlight's `--sl-nav-height`. The inner controls region is independently keyboard-focusable and touch-scrollable with an explicit dynamic-viewport max-height, `overflow-y:auto`, contained overscroll, and momentum scrolling. This avoids relying on the sticky wrapper itself as the scroll surface.
+- PR #25 merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`.
+- PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact `17389125906` was inspected: one focusable controls region remains before the previews; the wrapper is sticky and does not own overflow; the inner region has a viewport-derived max-height and vertical overflow; touch momentum/overscroll, 860px and 460px responsive control grids, and the navbar offset are present.
+- Post-merge Pages workflow run #222 completed successfully. The desktop layout, N0ir calculations, semantic role values, and export behavior remain unchanged.
+
+## Next Surface task
+
+The next open Surface decision is the viewport-relative gradient coordinate frame: define its origin, extent and units/normalization, behavior when the viewport resizes, and renderer handoff. These fields remain open for owner review; do not silently implement or freeze them.

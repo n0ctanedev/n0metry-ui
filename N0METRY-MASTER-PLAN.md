@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Latest merged Visualizer UI PR:** [PR #20 — fix: compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded. **Latest governance PR:** [PR #21 — docs: auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`. **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged at `03162e20e748169e109c64b36c4d4c067c817e44`. **Latest merged Visualizer layout PR:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 passed. **Current UI follow-up branch:** `fix/color-visualizer-mobile-controls`, refining the compact mobile controls and internal scrolling behavior. PRs #13–#24 are historical and merged.  
+**Latest merged Visualizer UI PR:** [PR #20 — fix: compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded. **Latest governance PR:** [PR #21 — docs: auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`. **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged at `03162e20e748169e109c64b36c4d4c067c817e44`. **Latest merged Visualizer layout PR:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 passed. **Latest merged Visualizer mobile-controls follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI #221 passed 17/17 tests, built 37 pages, and artifact #17389125906 was inspected; post-merge Pages workflow #222 passed. PRs #13–#25 are historical and merged; no Visualizer UI follow-up is currently active.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2589,3 +2589,23 @@ This follow-up refines the previously merged one-column, navbar-aware mobile wor
 The outer settings panel remains sticky below Starlight's `--sl-nav-height` and is bounded by the dynamic viewport. Its inner settings section becomes a focusable, independently scrollable region with contained vertical overscroll and touch momentum scrolling. This separates sticky positioning from scrolling, so constrained-height devices do not depend on the sticky ancestor itself being the scroll surface. The controls remain before the preview stack at <=860px. Desktop workbench layout, N0ir calculations, role output, seed behavior, and export behavior are unchanged.
 
 CI/artifact verification is pending on this branch. The preceding layout PR #24 was merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; its post-merge Pages workflow run #219 completed successfully.
+
+
+---
+
+# Color Visualizer — compact mobile controls completed and deployed
+
+**Date:** 2026-12-21  
+**PR:** [#25 — fix: compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25)  
+**Merge commit:** `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`  
+**Branch:** `fix/color-visualizer-mobile-controls`
+
+The mobile settings now use a compact responsive grid. Provider and appearance are paired; the seed has a compact row; Chroma, Contrast, and Neon align side-by-side on wider phones and reflow to a two-column layout on narrow phones. Non-essential helper copy is hidden at mobile/tablet widths without removing any controls, reset/export actions, or live status.
+
+The controls wrapper stays sticky below the responsive Starlight navigation height. The scrollable controls content is a separate keyboard-focusable/touch-scrollable region with an explicit `100dvh`-based max-height, `overflow-y:auto`, contained overscroll, and touch momentum. The wrapper itself does not own scrolling. Controls remain before the preview stack on mobile; desktop layout and N0ir calculations/output are unchanged.
+
+PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact #17389125906 was inspected: the generated Visualizer markup contains one focusable controls region before the previews, and compiled CSS confirms the sticky navbar offset, wrapper/inner-region scroll separation, inner viewport limit, touch scrolling, and compact 860px / 460px control grids. The merged main workflow run #222 completed successfully, including GitHub Pages deployment.
+
+## Next owner-led Surface decision
+
+The next unfinished Surface checklist item is the viewport-relative gradient coordinate frame. Define the frame's origin, extent, units/normalization, resize behavior, and renderer handoff. These remain owner decisions; they must not be inferred from the fact that viewport-relative gradients were approved in D-106.
