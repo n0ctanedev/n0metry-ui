@@ -6,13 +6,13 @@
 
 **Base architecture and selected V1 design-law directions — owner-reviewed; detailed specification remains in progress.**
 
-The owner reviewed and approved the core token architecture, provider/Lua boundary, dependency direction, dimensional scale model, and Geometry baseline. Color is currently in a four-model algorithm experiment; no Color algorithm is canonical yet.
+The owner has now selected OKLCH as the canonical V1 Color calculation space (D-102). The four-model comparison PR #13 is historical; the active work locks the Visualizer and Default Color layer to OKLCH and corrects the red hue/tone/saturation pipeline.
 
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `feat/experimental-color-layers` (based on `main` at `c98fa1e2d5fbafce1622b4b77938ef8451068caa`).
-- **Current PR:** [PR #13 — feat: rebuild Color Visualizer with four experimental single-seed layers](https://github.com/n0ctanedev/n0metry-ui/pull/13) (open draft; latest verified run #142 passed 14/14 tests, Astro build, and refreshed Pages artifact inspection). PR #12 is historical.
+- **Current work branch:** `feat/canonical-oklch-color` (based on `main` at `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`).
+- **Current PR:** Canonical OKLCH implementation — branch in progress; PR will be opened after tests and artifact verification. PR #13 (four-model Color Visualizer) was merged to `main` on 2026-12-20 and is historical.
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -39,16 +39,17 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 - **D-056:** The earlier Geometry notch proposal is superseded; Frame is a separate deferred design topic.
 - **D-059–D-063 / D-070 / D-075–D-082:** Shape-local nu coordinates; normalized post-transform bounds; top-left origin with X-right/Y-down; typed Move/Line/Bezier/Arc/Close path records; absolute coordinates in compiled paths; preserved affine transform groups with column-vector parent × local composition; reflections with corrected contour winding; explicit closure for filled contours; non-zero winding with arbitrary alternating contour nesting; complete elliptical-arc parameters; zero-radius arcs become lines and negative radii are invalid.
 - **D-064–D-074 / D-083–D-087:** True inward parallel offsets toward filled space (outer contours contract, hole contours expand), exact analytic offset forms where possible and adaptive approximation otherwise, absolute-plus-relative error bounds, region splitting/classification for self-intersections, preservation of disconnected components, hole-collapse rules, proportional inset constraints; D-043's scalar clamp retired from active Geometry; Geometry/Surface stroke ownership and common-factor shared geometry constraints.
-- **D-044 / D-098:** Historical N0ir/Prism lineup, superseded for the current Visualizer experiment by D-100.
+- **D-044 / D-098:** Historical N0ir/Prism proposal, superseded by the canonical OKLCH layer (D-102).
 - **D-045:** All source seeds are 100% saturation; remaining colors are mathematically derived.
 - **D-046:** Chroma strength controls chromatic tint/mix; contrast controls tonal separation. They are independent controls.
 - **D-094:** The owner-supplied N0metry SVG is the canonical artwork for every brand placement; the area outside its rounded gradient tile is transparent while the tile background remains opaque.
-- **D-095:** Color calculations belong to the active Color layer. The Engine validates and publishes outputs; it does not own the default palette formula. Developers may provide custom Color layers.
-- **D-096:** Every active layer publishes two variants per semantic role. In the current experiment, Expressive and Restrained variants both derive from one seed.
-- **D-097:** Neon boosts chroma beyond Chroma's normal target and adds a chroma-weighted positive tone/luminosity lift; no glow/bloom.
-- **D-099:** Rendering order is role base shade → Contrast → Chroma → Neon → final accessibility guard. Numeric curves remain provisional.
-- **D-100:** Four independent single-seed Visualizer experiments: OKLCH, CAM16-HCT, HSLuv, and CIELAB. No winner is selected yet.
+- **D-095:** Color calculation belongs to the active Color layer. The Engine validates and publishes outputs; the canonical N0metry default layer is OKLCH. Developers may provide custom Color layers.
+- **D-096:** Every Color layer publishes two variants per semantic role. The canonical OKLCH default derives Expressive (1.00) and Restrained (0.62) from one seed.
+- **D-097:** Neon advances toward the final tone's maximum usable sRGB chroma and lifts OKLCH L by at most 0.012 weighted by existing chroma; it is not exposure, contrast, or glow.
+- **D-099:** Rendering order is role base tone → role-weighted Contrast → Chroma normal target → Neon headroom/tiny lightness lift → sRGB gamut mapping → accessibility guard.
+- **D-100:** Historical four-model single-seed comparison (OKLCH, HCT, HSLuv, CIELAB); completed and superseded by D-102.
 - **D-101:** Light/Dark role tone maps are independent; Contrast cannot change fixed WCAG targets (4.5:1 normal text; 3:1 meaningful non-text UI).
+- **D-102:** OKLCH selected as canonical N0metry V1 Color layer. Seed hue is resolved in OKLCH coordinates; the active Visualizer contains one OKLCH implementation.
 
 ## Completed documentation changes in this update
 
@@ -104,18 +105,34 @@ The owner reviewed and approved the core token architecture, provider/Lua bounda
 The owner-supplied SVG was checked after removing only the full-artboard background; the rounded tile background remains present. A 2400×1500 side-by-side comparison preview was rendered locally. GitHub Actions run #107 passed on the active branch head. All 8 Default Color Calculation Layer tests passed, the Astro build succeeded, and the Pages artifact uploaded. The generated HTML was inspected: the header, splash hero, and in-app logo all resolve to the bundled `/n0metry-ui/_astro/n0metry...svg` asset; the obsolete Color Mode Comparison route is absent. The deploy job was skipped for the pull-request event; no production deployment has occurred.
 
 
-## Current four-model Color System reset — 2026-12-19
 
-The owner reported that Light mode was unacceptable and requested a complete color-calculation restart grounded in visual science and readability research. The active branch is `feat/experimental-color-layers`, based on latest main commit c98fa1e2d5fbafce1622b4b77938ef8451068caa. The previous N0ir/Prism Visualizer lineup is replaced by four independent single-seed experiments:
+## Current canonical OKLCH Color implementation — 2026-12-20
 
-- OKLCH: OKLab/OKLCH polar generation with hue-preserving sRGB chroma reduction.
-- HCT: CAM16 hue/chroma with CIE L* tone, using Material Color Utilities.
-- HSLuv: CIELUV hue/lightness with saturation normalized to the sRGB boundary.
-- CIELAB: CIE 1976 L*a*b* / L*C*h° with a per-tone/hue gamut search.
+The owner selected OKLCH after reviewing the four-model experiment. The active branch `feat/canonical-oklch-color` is based on main commit `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`. PR #13 was merged to main and is historical; the active follow-up is a dedicated canonicalization/fix branch.
 
-Every layer accepts one seed and emits Expressive and Restrained variants for the same semantic roles. Shared code contains role definitions, appearance-specific tone maps, contrast measurement, the accessibility guard, diagnostics, and serialization; it does not generate the palette for every layer. The Visualizer has an Operating Layer dropdown.
+### Why the previous red looked washed out
 
-Light and Dark use separately authored role-tone maps. Contrast expands each role away from the midpoint of its tone coordinate and does not alter readability thresholds. Chroma introduces role-weighted seed color. Neon expands chroma beyond the normal Chroma target and adds a chroma-weighted positive tone lift; it does not add glow. The experiment uses fixed WCAG AA baselines: 4.5:1 for normal text and 3:1 for meaningful non-text UI pairings.
+The uploaded screenshot used seed `#FF0000`, Dark appearance, and Chroma/Contrast/Neon at 100%. The previous generator had three compounding defects:
 
-Research and implementation limitations are documented in `src/content/docs/design-laws/color-perception.mdx`. The four models are comparison experiments, not approved final formulas. CI and generated-site artifact review are required before owner evaluation; do not merge automatically.
+1. The seed was converted to an HSL hue (0° for red), then the number 0° was treated as OKLCH hue. Pure sRGB red is about 29.23° in OKLCH. Reusing the HSL angle rotated it toward pink/magenta.
+2. Dark `action.primary` started at OKLCH L=0.715. Contrast 100% moved it to L=0.8347; Neon then lifted it to about L=0.8523. That lightness is inherently pastel for red because the sRGB red gamut narrows at high L.
+3. Chroma and Neon both multiplied the remaining chroma headroom by the same chromatic weight. At the screenshot's settings the Expressive action reached only about 90% of the available chroma, even at Neon 100%.
 
+### Canonical response
+
+- The seed is converted sRGB → linear sRGB → OKLab → OKLCH. Hue values are always OKLCH hue angles.
+- Role tones are mode-specific. Action primary is L=0.560 in both appearances and has Contrast influence 0.08, so global Contrast primarily affects neutral surfaces/text rather than bleaching accent identity.
+- Chroma uses `q = normalized Chroma × role chroma weight × variant scale`, then `C_normal = C_max × 0.78 × q^1.05`.
+- Neon uses `p = normalized Neon × q` to fill the remaining headroom toward the final tone's maximum sRGB chroma. Its maximum lightness lift is 0.012 OKLCH L weighted by existing chroma.
+- Expressive uses variant scale 1.00; Restrained uses 0.62. Gamut mapping reduces chroma while preserving hue and tone. Final pairings use fixed WCAG 2.2 AA thresholds.
+
+At seed `#FF0000`, Chroma 100, Contrast 100, and Neon 100, the Expressive primary action should land near OKLCH L=0.584 at the red hue, close to the final sRGB chroma boundary (approximately `#E80000`). The surface family remains mostly neutral by design; high seed chroma is concentrated on actions, icons, focus, selection, and status roles.
+
+### Implementation status
+
+- Active Color Visualizer is locked to one canonical OKLCH entry point; the four-option dropdown is removed.
+- Default seed is `#FF0000`; initial controls are Chroma 100, Contrast 55, Neon 100.
+- The inspector exposes tone after Contrast, final tone, requested/final/max chroma, Neon progress, and final contrast.
+- HCT/HSLuv/CIELAB experiment modules and the HCT dependency are removed from the active project.
+- Automated red-hue, maximum gamut headroom, role tone response, both appearances, seven seed hues, and WCAG pairing tests are being added before PR/CI review.
+- No PR for this follow-up has been opened yet; no merge or deployment has occurred.
