@@ -698,11 +698,11 @@ The experiment is complete. Its HCT, HSLuv, and CIELAB modules and the four-opti
 
 ## D-101 — Fixed contrast thresholds and appearance-specific role tone maps
 
-**Status:** Accepted implementation direction (explicit owner request: 2026-12-19); exact role tones remain provisional
+**Status:** Locked for N0ir V1 (D-104, 2026-12-20); exact role maps and WCAG validation are now specified.
 
 Light and Dark appearances MUST use independently designed semantic role tone maps, not simple inversions. Contrast expands role tones away from the midpoint of the active layer's tone coordinate so light roles move lighter and dark roles move darker. Contrast MUST NOT change accessibility thresholds.
 
-The experimental accessibility baseline is WCAG 2.2 AA: 4.5:1 for normal text and 3:1 for meaningful non-text UI information where the corresponding success criteria apply. Final pairings MUST be measured using sRGB relative luminance after the generated foreground and background colors have been resolved. A final layer-independent guard MAY make a minimal tone correction to meet a declared pairing. Failed/unreachable pairings MUST be reported, not silently passed.
+N0ir's fixed accessibility baseline is WCAG 2.2 AA: 4.5:1 for normal text and 3:1 for meaningful non-text UI information where the corresponding success criteria apply. Final pairings MUST be measured using sRGB relative luminance after the generated foreground and background colors have been resolved. A final layer-independent guard MAY make a minimal tone correction to meet a declared pairing. Failed/unreachable pairings MUST be reported, not silently passed.
 
 
 
