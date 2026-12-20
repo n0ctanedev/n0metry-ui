@@ -176,3 +176,14 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Record D-105: one active Surface provider may privately perform paint composition/stacking, while the Engine consumes one typed, declarative output from that provider.
 - [x] Require closed-world validation; reject unknown Surface fields/materials and arbitrary renderer-native code with diagnostics rather than compiling or passing through unsupported input.
 - [ ] Continue the owner-led Surface design discussion for the still-open paint taxonomy, schema, gradients, alpha/compositing, fallbacks, and Effects relationship.
+
+
+## Semantic Tokens app and Surface KaTeX correction
+
+- [x] Normalize Surfaces and Materials math to Markdown inline/display delimiters and remove formulas from code spans.
+- [x] Replace the old palette snapshot and standalone semantic output with a dedicated Semantic Tokens app preview.
+- [x] Add search across semantic role labels, identifiers, groups, and both Tint 1 / Tint 2 hex values.
+- [x] Render each semantic role as a card with its name at left and two contrast-readable color-filled hex tiles at right.
+- [x] Recompose the Visualizer with controls at left and four vertically stacked app previews at right: Semantic Tokens, File Manager, Notes, Music Player.
+- [ ] Verify KaTeX generation, token search, palette updates across all previews, 17 Color tests, and the Astro production build.
+- [ ] Inspect the generated Pages artifact and review the pull request before merge or deployment.
