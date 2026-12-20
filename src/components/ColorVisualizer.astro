@@ -30,36 +30,42 @@
           <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
           <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir · OKLCH · One seed · Two variants</span><span data-contrast-summary>WCAG AA · fixed targets</span></div>
         </section>
-        <section class="palette-overview" aria-label="Live palette overview">
-        <div class="overview-heading"><div><span class="section-index">02 / PALETTE SNAPSHOT</span><strong>Live color roles</strong></div><span class="overview-live"><i></i> LIVE</span></div>
-        <div class="palette-overview-grid">
-          <button type="button" class="overview-chip" data-overview-role="background.canvas" aria-pressed="false"><i data-overview-swatch></i><span>Canvas</span><code data-overview-hex>—</code></button>
-          <button type="button" class="overview-chip" data-overview-role="surface.base" aria-pressed="false"><i data-overview-swatch></i><span>Surface</span><code data-overview-hex>—</code></button>
-          <button type="button" class="overview-chip" data-overview-role="text.primary" aria-pressed="false"><i data-overview-swatch></i><span>Text</span><code data-overview-hex>—</code></button>
-          <button type="button" class="overview-chip" data-overview-role="icon.primary" aria-pressed="false"><i data-overview-swatch></i><span>Icon</span><code data-overview-hex>—</code></button>
-          <button type="button" class="overview-chip overview-chip-accent" data-overview-role="action.primary" aria-pressed="false"><i data-overview-swatch></i><span>Accent</span><code data-overview-hex>—</code></button>
-        </div>
-        <p>Choose a swatch to inspect its full semantic calculation.</p>
-      </section>
-      <section class="role-inspector" aria-label="Selected semantic role inspector" aria-live="polite">
-          <div class="inspector-heading">
-            <div><span class="section-index">03 / SNIPPET INSPECTOR</span><strong data-inspector-title>Canvas background</strong></div>
-            <code data-inspector-id>background.canvas</code>
-          </div>
-          <p class="inspector-formula" data-inspector-formula>Seed → OKLCH hue → role tone → Contrast → Chroma → Neon → sRGB gamut mapping → accessibility guard.</p>
-          <div class="inspector-variants" data-inspector-variants></div>
-          <div class="calculation-notes">
-            <div><span>Provider</span><strong>N0ir</strong></div>
-            <div><span>Color space</span><strong>OKLCH / sRGB</strong></div>
-            <div><span>Contrast target</span><strong data-inspector-target>Not paired</strong></div>
-          </div>
-        </section>
+        
+      
       </aside>
       <div class="preview-stack">
+      <section class="mini-preview-panel semantic-preview-panel" aria-label="Semantic tokens application preview">
+        <header class="panel-heading">
+          <div><span class="section-index">01 / APP PREVIEW</span><h3>Semantic Tokens</h3></div>
+          <span class="preview-mode semantic-mode" data-semantic-mode>N0IR / DARK</span>
+        </header>
+        <div class="semantic-app-window" data-semantic-window>
+          <div class="mini-app-titlebar">
+            <div class="mini-app-brand"><span class="mini-app-icon">S</span><strong>Palette</strong><span class="mini-app-subtitle">N0ir semantic output</span></div>
+            <div class="window-controls" aria-label="Window controls"><i></i><i></i><i></i></div>
+          </div>
+          <div class="semantic-app-content">
+            <div class="semantic-app-toolbar">
+              <div class="semantic-app-title">
+                <span class="semantic-eyebrow">COLOUR SYSTEM</span>
+                <strong>Semantic roles</strong>
+                <small>21 tokens · two tint variants per role</small>
+              </div>
+              <label class="token-search semantic-search">
+                <span>⌕</span>
+                <input type="search" data-token-search placeholder="Search semantic tokens…" aria-label="Search semantic tokens"/>
+              </label>
+            </div>
+            <div class="semantic-list-heading"><span>SEMANTIC TOKEN</span><span>TINT 1</span><span>TINT 2</span></div>
+            <div class="semantic-token-list" data-token-list aria-live="polite"></div>
+            <footer class="semantic-list-footer"><span data-role-count>21 roles</span><span>Expressive / Restrained</span></footer>
+          </div>
+        </div>
+      </section>
       <section class="preview-panel" aria-label="Isolated file manager preview">
         <header class="panel-heading">
           <div>
-            <span class="section-index">01 / RENDERED RESULT</span>
+            <span class="section-index">02 / APP PREVIEW</span>
             <h3>Desktop file manager</h3>
           </div>
           <span class="preview-mode" data-preview-mode>N0IR / DARK</span>
@@ -130,15 +136,10 @@
           <div class="window-footer"><span>2 variants per semantic role</span><span data-preview-colors>Variant 01 / Variant 02</span></div>
         </div>
 
-        <div class="palette-legend">
-          <div><i class="legend-a"></i><span><b>Variant 01</b><small data-variant-a-label>Expressive / stronger tint</small></span></div>
-          <div><i class="legend-b"></i><span><b>Variant 02</b><small data-variant-b-label>Restrained / softer tint</small></span></div>
-          <span class="legend-note">Surfaces and component roles alternate between the two calculated variants.</span>
-        </div>
-      </section>
+        
 
       <section class="mini-preview-panel" aria-label="Notes application preview">
-        <header class="panel-heading"><div><span class="section-index">02 / APP PREVIEW</span><h3>Notes</h3></div><span class="preview-mode">NOTES / LIVE</span></header>
+        <header class="panel-heading"><div><span class="section-index">03 / APP PREVIEW</span><h3>Notes</h3></div><span class="preview-mode">NOTES / LIVE</span></header>
         <div class="mini-app-window notes-window" data-notes-window>
           <div class="mini-app-titlebar"><div class="mini-app-brand"><span class="mini-app-icon">N</span><strong>Notes</strong><span class="mini-app-subtitle">Personal space</span></div><div class="window-controls"><i></i><i></i><i></i></div></div>
           <div class="notes-layout">
@@ -148,7 +149,7 @@
         </div>
       </section>
       <section class="mini-preview-panel" aria-label="Music player application preview">
-        <header class="panel-heading"><div><span class="section-index">03 / APP PREVIEW</span><h3>Music player</h3></div><span class="preview-mode">PLAYER / LIVE</span></header>
+        <header class="panel-heading"><div><span class="section-index">04 / APP PREVIEW</span><h3>Music player</h3></div><span class="preview-mode">PLAYER / LIVE</span></header>
         <div class="mini-app-window music-window" data-music-window>
           <div class="mini-app-titlebar"><div class="mini-app-brand"><span class="mini-app-icon">♫</span><strong>Pulse</strong><span class="mini-app-subtitle">Now playing</span></div><div class="window-controls"><i></i><i></i><i></i></div></div>
           <div class="music-content"><div class="album-art"><div class="album-orbit orbit-one"></div><div class="album-orbit orbit-two"></div><span>NO<br/>CT</span></div><div class="track-info"><span class="track-eyebrow">FEATURED · ELECTRONIC</span><h4>Afterglow</h4><p>Neon Vectors · Night Drive EP</p><div class="track-progress"><i></i></div><div class="track-times"><span>2:18</span><span>4:06</span></div></div><div class="player-controls"><button type="button" aria-label="Shuffle">⤨</button><button type="button" aria-label="Previous track">◂</button><button type="button" class="play-button" aria-label="Play or pause">Ⅱ</button><button type="button" aria-label="Next track">▸</button><button type="button" aria-label="Repeat">↻</button></div><div class="queue-row"><span>UP NEXT</span><strong>Signal Bloom</strong><small>03:42</small></div></div>
@@ -157,29 +158,7 @@
       </div>
 
       
-      <aside class="output-panel" aria-label="N0ir semantic token catalogue">
-        <header class="panel-heading output-heading">
-          <div>
-            <span class="section-index">04 / SEMANTIC TOKENS</span>
-            <h3>Semantic roles</h3>
-          </div>
-          <span class="role-count" data-role-count>21 roles</span>
-        </header>
-        <div class="output-intro">
-          <p>Every row is generated by the built-in N0ir provider. Select a role to update the snippet inspector in the left rail and inspect both variants and every stage of its locked OKLCH calculation.</p>
-          <label class="token-search"><span>⌕</span><input type="search" data-token-search placeholder="Filter roles or hex values…" aria-label="Filter calculated roles" /></label>
-        </div>
-
-        <div class="variant-headings">
-          <span>SEMANTIC ROLE</span>
-          <span data-variant-column-a>VARIANT 01</span>
-          <span data-variant-column-b>VARIANT 02</span>
-        </div>
-        <div class="token-list" data-token-list aria-live="polite"></div>
-
-  
-      </aside>
-    </div>
+      </div>
 
     <footer class="lab-footer">
       <div><strong>N0IR · DEFAULT COLOR PROVIDER · V1.0.0</strong><span>Locked OKLCH mathematics · deterministic palette · two variants per semantic role</span></div>
@@ -280,13 +259,7 @@
       let previousGroup = "";
 
       for (const item of result.roleList) {
-        const searchable = [
-          item.id,
-          item.label,
-          item.group,
-          item.variants[0].value,
-          item.variants[1].value,
-        ].join(" ").toLowerCase();
+        const searchable = [item.id, item.label, item.group, item.variants[0].value, item.variants[1].value].join(" ").toLowerCase();
         if (query && !searchable.includes(query)) continue;
 
         if (item.group !== previousGroup) {
@@ -313,21 +286,19 @@
 
         const values = document.createElement("span");
         values.className = "token-values";
-
         item.variants.forEach((color, index) => {
-          const value = document.createElement("span");
-          value.className = "token-value";
-          const swatch = document.createElement("i");
+          const swatch = document.createElement("span");
+          swatch.className = "token-swatch";
           swatch.style.backgroundColor = color.value;
-          const copy = document.createElement("span");
-          copy.className = "copy-mark";
-          copy.textContent = "↗";
-          value.append(swatch, copy);
-          value.title = color.value;
-          value.setAttribute("aria-label", item.label + " variant " + (index + 1) + " " + color.value);
-          value.dataset.copyValue = color.value;
-          value.dataset.variantIndex = String(index);
-          values.appendChild(value);
+          const darkInk = "#080B12";
+          const lightInk = "#FFFFFF";
+          swatch.style.color = contrastRatio(darkInk, color.value) >= contrastRatio(lightInk, color.value) ? darkInk : lightInk;
+          const hex = document.createElement("code");
+          hex.textContent = color.value;
+          swatch.appendChild(hex);
+          swatch.title = "Tint " + (index + 1) + " · " + color.value;
+          swatch.setAttribute("aria-label", "Tint " + (index + 1) + " " + color.value);
+          values.appendChild(swatch);
         });
 
         row.append(name, values);
@@ -338,7 +309,7 @@
       if (visible === 0) {
         const empty = document.createElement("p");
         empty.className = "empty-token-list";
-        empty.textContent = "No roles match that filter.";
+        empty.textContent = "No semantic tokens match that search.";
         list.appendChild(empty);
       }
 
@@ -347,82 +318,17 @@
     }
 
     function updateSelectedRow() {
-      $$("[data-role-id]").forEach((row) => {
+      $("[data-role-id]").forEach((row) => {
         const selected = row.dataset.roleId === selectedRole;
         row.classList.toggle("selected", selected);
         row.setAttribute("aria-pressed", selected ? "true" : "false");
       });
-      renderPaletteOverview();
-    }
-
-    function renderPaletteOverview() {
-      $$("[data-overview-role]").forEach((button) => {
-        const id = button.dataset.overviewRole;
-        const color = variant(id, 0).value;
-        button.querySelector("[data-overview-swatch]").style.backgroundColor = color;
-        button.querySelector("[data-overview-hex]").textContent = color;
-        button.setAttribute("aria-pressed", id === selectedRole ? "true" : "false");
-      });
-    }
-
-    function renderInspector() {
-      const item = role(selectedRole);
-      if (!item) return;
-      $("[data-inspector-title]").textContent = item.label;
-      $("[data-inspector-id]").textContent = item.id;
-      $("[data-inspector-formula]").textContent = item.formula;
-
-      const variants = $("[data-inspector-variants]");
-      variants.replaceChildren();
-      item.variants.forEach((color, index) => {
-        const card = document.createElement("div");
-        card.className = "inspector-variant";
-        const top = document.createElement("div");
-        top.className = "inspector-color-row";
-        const swatch = document.createElement("i");
-        swatch.style.backgroundColor = color.value;
-        const value = document.createElement("code");
-        value.textContent = color.value;
-        const label = document.createElement("span");
-        label.textContent = index === 0 ? "Expressive variant" : "Restrained variant";
-        top.append(swatch, value, label);
-
-        const source = document.createElement("p");
-        source.textContent = color.source + " · OKLCH diagnostic " +
-          color.oklch.l.toFixed(3) + " / " +
-          color.oklch.c.toFixed(3) + " / " +
-          Math.round(color.oklch.h) + "°";
-
-        const pipeline = document.createElement("p");
-        pipeline.className = "contrast-result";
-        pipeline.textContent =
-          "Tone " + color.toneAfterContrast.toFixed(3) + " → " + color.finalTone.toFixed(3) +
-          " · Chroma " + color.requestedChroma.toFixed(3) + " → " + color.neonChroma.toFixed(3) +
-          " / " + color.maxChroma.toFixed(3) +
-          " · Neon fill " + Math.round(color.neonProgress * 100) + "%" +
-          " · overdrive " + Math.round(color.neonOverdrive * 100) + "%" +
-          " · lift +" + color.neonLightnessLift.toFixed(3) + " L";
-
-        const contrast = document.createElement("p");
-        contrast.className = color.contrast?.passed === false ? "contrast-fail" : "contrast-result";
-        contrast.textContent = color.contrast
-          ? `Contrast ${color.contrast.ratio.toFixed(2)}:1 against ${color.contrast.against} · target ${color.contrast.target.toFixed(2)}:1${color.contrast.corrected ? " · lightness corrected" : ""}`
-          : (color.gamutMapped ? "Chroma reduced to fit the sRGB gamut." : "No contrast correction required for this role.");
-        card.append(top, source, pipeline, contrast);
-        variants.appendChild(card);
-      });
-
-      const roleContrastTarget = item.variants.find((variant) => variant.contrast)?.contrast?.target ?? null;
-      $("[data-inspector-target]").textContent = roleContrastTarget === null
-        ? "Not paired"
-        : roleContrastTarget.toFixed(2) + ":1";
     }
 
     function selectRole(id) {
       if (!result || !Object.hasOwn(result.roles, id)) return;
       selectedRole = id;
       updateSelectedRow();
-      renderInspector();
     }
 
     function syncControls() {
@@ -441,13 +347,10 @@
       $("[data-neon-output]").textContent = state.neon + "%" +
         (state.neon === 100 ? " · BASE" : state.neon > 100 ? " · OVERDRIVE" : "");
       $("[data-preview-mode]").textContent = "N0IR / " + state.appearance.toUpperCase();
+      $("[data-semantic-mode]").textContent = "N0IR / " + state.appearance.toUpperCase();
       $("[data-layer-summary]").textContent = result.metadata.description;
       $("[data-contrast-summary]").textContent = "WCAG AA · 4.5:1 text / 3:1 UI";
       $("[data-seed-resolved]").textContent = result.inputs.seed.value;
-      $("[data-variant-a-label]").textContent = "Expressive / stronger tint";
-      $("[data-variant-b-label]").textContent = "Restrained / softer tint";
-      $("[data-variant-column-a]").textContent = "EXPRESSIVE";
-      $("[data-variant-column-b]").textContent = "RESTRAINED";
     }
 
     function render() {
@@ -455,9 +358,7 @@
         result = calculateActiveColorLayer(state);
         applyPreviewColors();
         syncControls();
-        renderPaletteOverview();
         renderTokenList();
-        renderInspector();
       } catch (error) {
         console.error("Active Color layer failed:", error);
         $("[data-layer-summary]").textContent = "Calculation error · inspect console";
@@ -522,17 +423,6 @@
       URL.revokeObjectURL(url);
     }
 
-    async function copyValue(value, target) {
-      try {
-        await navigator.clipboard.writeText(value);
-        target.classList.add("copied");
-        target.setAttribute("aria-label", "Copied " + value);
-        window.setTimeout(() => target.classList.remove("copied"), 900);
-      } catch {
-        target.setAttribute("aria-label", "Copy unavailable");
-      }
-    }
-
     root.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
@@ -544,17 +434,7 @@
         return;
       }
 
-      const copyChip = target.closest("[data-copy-value]");
-      if (copyChip) {
-        copyValue(copyChip.dataset.copyValue, copyChip);
-        return;
-      }
 
-      const overviewButton = target.closest("[data-overview-role]");
-      if (overviewButton) {
-        selectRole(overviewButton.dataset.overviewRole);
-        return;
-      }
 
       const roleButton = target.closest("[data-role-id]");
       if (roleButton) {
@@ -1073,4 +953,69 @@
   .preview-stack>.mini-preview-panel{grid-column:1}
 }
 
+/* Owner-directed N0ir Visualizer: controls left, four application previews right. */
+.lab-workspace{display:grid;grid-template-columns:minmax(245px,285px) minmax(0,1fr);gap:.85rem;align-items:start}
+.settings-panel{grid-column:1;grid-row:1;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain;min-width:0}
+.preview-stack{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;min-width:0;align-items:start}
+.preview-stack>.preview-panel,.preview-stack>.mini-preview-panel{grid-column:1;min-width:0;width:100%}
+.semantic-preview-panel{border-color:#493843;background:linear-gradient(180deg,#171923,#0D121D)}
+.semantic-preview-panel .panel-heading{border-color:#382E3B;background:linear-gradient(90deg,#201A2A,#141724)}
+.semantic-preview-panel .panel-heading h3{color:#F3EAF2}
+.semantic-app-window{background:var(--pv-background);color:var(--pv-text)}
+.semantic-app-window .mini-app-titlebar{background:var(--pv-surface);border-color:var(--pv-border)}
+.semantic-app-window .mini-app-icon{border-color:var(--pv-border-strong);background:var(--pv-raised);color:var(--pv-icon)}
+.semantic-app-content{padding:.8rem .85rem .65rem}
+.semantic-app-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem;padding:0 0 .75rem}
+.semantic-app-title{display:flex;flex-direction:column;gap:.12rem;min-width:0}
+.semantic-eyebrow{color:var(--pv-icon);font:700 .48rem ui-monospace,monospace;letter-spacing:.1em}
+.semantic-app-title strong{color:var(--pv-text);font-size:.95rem;letter-spacing:-.025em}
+.semantic-app-title small{color:var(--pv-muted);font-size:.56rem}
+.semantic-search{width:min(100%,23rem);flex:0 1 23rem;border-color:var(--pv-border);background:var(--pv-surface)}
+.semantic-search span{color:var(--pv-icon)}
+.semantic-search input{color:var(--pv-text)}
+.semantic-search input::placeholder{color:var(--pv-muted)}
+.semantic-list-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,112px) minmax(80px,112px);gap:.42rem;padding:.45rem .58rem;border-top:1px solid var(--pv-border);border-bottom:1px solid var(--pv-border);background:var(--pv-sunken);color:var(--pv-muted);font:700 .47rem ui-monospace,monospace;letter-spacing:.07em}
+.semantic-token-list{max-height:min(58vh,560px);overflow:auto;padding:.28rem .35rem .45rem;scrollbar-width:thin;scrollbar-color:var(--pv-border-strong) transparent}
+.semantic-token-list .token-group{padding:.58rem .25rem .24rem;border:0;color:var(--pv-icon);font-size:.48rem}
+.semantic-token-list .token-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,112px) minmax(80px,112px);align-items:center;gap:.42rem;width:100%;min-height:3.05rem;margin:.22rem 0;padding:.38rem .48rem;border:1px solid var(--pv-border);border-radius:5px;background:var(--pv-surface);color:var(--pv-text);text-align:left;cursor:pointer}
+.semantic-token-list .token-row:hover{border-color:var(--pv-icon);background:var(--pv-raised)}
+.semantic-token-list .token-row.selected{border-color:var(--pv-icon);background:var(--pv-selection)}
+.semantic-token-list .token-name{gap:.13rem}
+.semantic-token-list .token-name strong{color:var(--pv-text);font-size:.62rem}
+.semantic-token-list .token-name code{color:var(--pv-muted);font-size:.48rem}
+.semantic-token-list .token-values{display:contents}
+.semantic-token-list .token-swatch{display:flex;align-items:center;justify-content:center;min-width:0;min-height:2.08rem;padding:.28rem .3rem;overflow:hidden;border:1px solid #FFFFFF24;border-radius:4px;box-shadow:inset 0 0 0 1px #00000012;text-align:center}
+.semantic-token-list .token-swatch code{max-width:100%;overflow:hidden;color:inherit;font:750 .55rem ui-monospace,SFMono-Regular,Consolas,monospace;text-overflow:ellipsis;white-space:nowrap}
+.semantic-token-list .empty-token-list{color:var(--pv-muted);font-size:.65rem}
+.semantic-list-footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.48rem .15rem 0;border-top:1px solid var(--pv-border);color:var(--pv-muted);font:.48rem ui-monospace,monospace}
+.color-lab .settings-panel .settings-section{border-bottom-color:#352B38}
+.color-lab .settings-panel .rail-section-heading strong{color:#F5EAF0}
+.color-lab .settings-panel .layer-lock{border-color:#8C454B;background:#321B23;color:#FFE5E1}
+.color-lab .settings-panel .layer-lock small{color:#FF9F95}
+.color-lab .settings-panel .rail-slider{border-color:#3C3441;background:#131823}
+.color-lab .settings-panel .rail-slider input{accent-color:#FF7168}
+.color-lab .settings-panel .rail-slider output{color:#FFE3DF}
+.color-lab .settings-panel .neon-slider{border-color:#70445C;background:linear-gradient(110deg,#2A1930,#171827)}
+.color-lab .settings-panel .neon-slider input{accent-color:#E77EC9}
+.color-lab .settings-panel .export-button{border-color:#8C454B;background:#3A1E27;color:#FFE4E0}
+.color-lab .settings-panel .export-button:hover,.color-lab .settings-panel .reset-button:hover{border-color:#F07A70}
+.color-lab .settings-panel .live-indicator{background:#65D7A7;box-shadow:0 0 9px #65D7A788}
+@media(max-width:980px){
+  .lab-workspace{grid-template-columns:minmax(0,1fr)}
+  .settings-panel,.preview-stack{grid-column:1;position:static;max-height:none}
+  .settings-panel{grid-row:1}
+  .preview-stack{grid-row:2;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+  .semantic-app-content{padding:.6rem .5rem}
+  .semantic-app-toolbar{align-items:stretch;flex-direction:column}
+  .semantic-search{width:100%;flex-basis:auto}
+  .semantic-list-heading,.semantic-token-list .token-row{grid-template-columns:minmax(0,1fr) minmax(68px,84px) minmax(68px,84px);gap:.3rem}
+  .semantic-list-heading{font-size:.42rem;padding:.4rem}
+  .semantic-token-list .token-row{padding:.32rem}
+  .semantic-token-list .token-swatch{min-height:1.8rem;padding:.22rem}
+  .semantic-token-list .token-swatch code{font-size:.47rem}
+  .semantic-token-list .token-name strong{font-size:.54rem}
+  .semantic-token-list .token-name code{font-size:.43rem}
+}
 </style>
