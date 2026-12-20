@@ -159,3 +159,20 @@ Implementation starts only after the V1 design specification and required Engine
 ## Next design domain — Surface
 
 - [ ] Begin owner-led Surface design discussion after the N0ir Color PR is reviewed. D-093 approves V1 paint scope only (solid, transparent/no-fill, translucent, gradient); the actual composition, opacity, gradient and serialization contracts remain open.
+
+
+## N0ir Visualizer layout and interaction correction — PR #17
+
+- [x] Move the selected-role Snippet Inspector from the output column into the left settings rail.
+- [x] Stack Notes and Music Player vertically beneath the File Manager preview.
+- [x] Fix the single-element querySelector / collection forEach exception that prevented overview swatches and token-row selection from initializing.
+- [x] Route overview swatches and token rows through one validated role-selection function.
+- [x] Update the Visualizer usage guide for the left-rail inspector and vertical previews.
+- [ ] Verify Node color tests, Astro production build, and generated artifact in GitHub Actions.
+- [ ] Review PR #17 before any merge or deployment.
+
+## Surface compiler boundary
+
+- [x] Record D-105: one active Surface provider may privately perform paint composition/stacking, while the Engine consumes one typed, declarative output from that provider.
+- [x] Require closed-world validation; reject unknown Surface fields/materials and arbitrary renderer-native code with diagnostics rather than compiling or passing through unsupported input.
+- [ ] Continue the owner-led Surface design discussion for the still-open paint taxonomy, schema, gradients, alpha/compositing, fallbacks, and Effects relationship.
