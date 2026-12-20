@@ -2526,9 +2526,9 @@ The owner selected **C: support both coordinate spaces**, with shape-relative be
 
 ## Still open
 
-D-106 settles the coordinate-mode choice and default, not the viewport coordinate mapping or schema. The viewport origin, extent, unit/normalization, behavior under viewport resizing, renderer handoff, and serialized field names remain open for the Surface/provider contract review. The next owner decision is gradient-stop interpolation color space, which must be reconciled with the canonical Color law.
+D-106 settles the coordinate-mode choice and default, not the viewport coordinate mapping or schema. The viewport origin, extent, unit/normalization, behavior under viewport resizing, renderer handoff, and serialized field names remain open for the Surface/provider contract review. D-107 and D-108 have since settled the gradient interpolation options and Color token/literal input policy.
 
-The public Surface draft, DECISIONS.md, PROJECT-STATE.md, and ROADMAP.md have been updated to reflect D-106. Surface remains a design/specification workstream; this decision does not authorize premature provider or renderer implementation.
+The public Surface draft, DECISIONS.md, PROJECT-STATE.md, ROADMAP.md, Design Token System, and Color System have been updated to reflect D-106 through D-108. Surface remains a design/specification workstream; these decisions do not authorize premature provider or renderer implementation.
 
 
 ---
