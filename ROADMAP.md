@@ -186,4 +186,13 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Render each semantic role as a card with its name at left and two contrast-readable color-filled hex tiles at right.
 - [x] Recompose the Visualizer with controls at left and four vertically stacked app previews at right: Semantic Tokens, File Manager, Notes, Music Player.
 - [x] GitHub Actions run #191 passed all 17 Color tests and built all 37 Astro pages. Artifact #17365661172 was inspected: Surfaces renders 49 inline and 21 display KaTeX expressions; Visualizer app order and removal of old panels confirmed; generated JS passes `node --check`.
-- [x] Inspect artifact #17365661172 and update PR #18 with verification results. Keep PR in draft pending owner review.
+- [x] Inspect artifact #17365661172 and merge PR #18 on 2026-12-20. Screenshot-driven semantic-token CSS correction is tracked in a follow-up.
+
+
+## Semantic Tokens visual QA follow-up
+
+- [x] Reproduce the owner's reported rendering defect from the supplied screenshot.
+- [x] Trace the cause to Astro-scoped selectors not matching dynamically created token rows, names, groups, and swatches.
+- [x] Rebuild the role list styling with explicit global selectors, aligned role/Tint 1/Tint 2 columns, category separators, readable type scale, full-size swatches, selected/hover states, and narrow-screen layouts.
+- [x] Update the Visualizer guide to describe grouped semantic roles and the three-column card structure.
+- [ ] Run CI on `fix/semantic-token-app-styling` and inspect the generated Semantic Tokens preview before marking this correction complete.
