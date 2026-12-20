@@ -11,7 +11,7 @@
 - **Repository:** `n0ctanedev/n0metry-ui`
 - **Base branch:** `main` (read-only for routine work).
 - **Work branch:** `feat/lock-n0ir-color-visualizer`, created from main SHA `a31ecff01d222c94f177b9d6416a8db37e31d352`.
-- **Current PR:** Color lock-in / N0ir Visualizer redesign — implementation in progress; PR will be opened after CI and artifact verification.
+- **Current PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16) (open draft; CI run #169 passed 17/17 tests and 37-page build; final consistency commits require a fresh run).
 - **Latest merged Color changes:** PR #13 (four-model comparison) is historical; PR #14 selected and fixed the canonical OKLCH calculation; PR #15 extended Neon to 300% while preserving the exact 100% baseline. All three are merged.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Do not merge or close a PR without explicit owner approval.
 
@@ -63,7 +63,7 @@ The active branch completes the requested lock-in as one change:
 - [x] Export both appearances with per-stage calculation diagnostics.
 - [x] Document all 21 N0ir semantic roles, role weights, Contrast influences, fixed status hues, formulas, defaults, and generated Dark/Light palette values.
 - [x] Add a regression snapshot asserting the complete default N0ir palette for both appearances and both variants.
-- [ ] Run CI and inspect the generated Astro artifact for the final N0ir workbench and docs.
+- [x] Run initial CI and inspect the generated Astro artifact for the N0ir workbench and docs (run #169, 17/17, 37 pages; final consistency edits are re-running CI).
 - [ ] Update this state and the master plan with the final PR and verification run.
 
 ## Next design domain: Surface
@@ -76,3 +76,8 @@ After the N0ir PR is verified and delivered, begin the Surface design discussion
 - Keep owner-approved decisions distinct from provisional or open proposals.
 - No direct commits to main without explicit authorization.
 - No merge or deployment without explicit owner authorization.
+
+
+### N0ir implementation CI checkpoint
+
+PR #16 is open as a draft on `feat/lock-n0ir-color-visualizer`. GitHub Actions run #169 (`50616088634`) passed all 17 tests, including the exact 21-role palette snapshot across Dark/Light and Expressive/Restrained. The 37-page Astro build passed and artifact `17361737559` uploaded. The generated HTML/CSS/JS was inspected: three workbench zones, responsive layout classes, live overview buttons, three application previews, N0ir export filename/diagnostic fields, and 21-role Color law snapshot are present. The bundled Visualizer JS passes `node --check`. Minor output-section numbering and normative wording updates were made after run #169 and are being revalidated on the new head.
