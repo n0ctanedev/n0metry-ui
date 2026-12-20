@@ -75,15 +75,15 @@ Surface MUST NOT independently apply the Geometry transform stack. The renderer 
 
 For V1, the recommended gradient coordinate space is the final normalized bounds of the complete transformed shape. Let the final shape-local bounds be:
 
-$
+$$
 B=(x_0,y_0,w,h)
-$
+$$
 
 For a shape-local point $p=(x,y)$, normalized coordinates are:
 
-$
+$$
 u=(x-x_0)/w, \qquad v=(y-y_0)/h
-$
+$$
 
 Each coordinate is dimensionless. The bounds used here are the final shape bounds after the complete Geometry transform stack and root normalization, not the bounds of an untransformed child path.
 
@@ -95,17 +95,17 @@ The gradient coordinate frame SHOULD travel with its Geometry shape. Moving, rot
 
 Let $G$ be the filled region produced by Geometry and let $P$ be a pixel footprint. Geometry/rendering computes a coverage value:
 
-$
+$$
 c_g=A_overlap(P,G)/A(P)
-$
+$$
 
 with $0\leq c_g\leq1$.
 
 This is the ideal area-coverage definition. A renderer may approximate it with analytic edge integration, multisample coverage, or another conforming rasterization method. For $N$ uniform samples:
 
-$
+$$
 c_g≈(χ_G(p_1)+χ_G(p_2)+...+χ_G(p_N))/N
-$
+$$
 
 where $\chi_G$ is 1 for a sample inside the Geometry region and 0 outside it.
 
@@ -119,9 +119,9 @@ Coverage represents partial pixel ownership at an edge. Material opacity represe
 
 A solid paint references one resolved Color semantic role. At every sample point $p$:
 
-$
+$$
 C_p(p)=C_r, \qquad \alpha_p(p)=\alpha_r
-$
+$$
 
 where $C_r$ and $\alpha_r$ are the resolved color and alpha of role $r$. Surface does not alter the role's intended meaning. A solid fill defaults to full material opacity; translucency is applied by the separate material-opacity multiplier.
 
@@ -131,55 +131,55 @@ The initial V1 gradient proposal is a linear gradient. Radial, conic, mesh, imag
 
 A gradient is defined by two endpoints $p_0$ and $p_1$ in normalized shape-bounds coordinates. Let:
 
-$
+$$
 d=p_1-p_0
-$
+$$
 
 The unbounded gradient parameter at normalized fragment coordinate $q=(u,v)$ is:
 
-$
+$$
 t=((q-p_0)·d)/(d·d)
-$
+$$
 
 The denominator MUST be non-zero. Coincident endpoints make the gradient invalid; the Provider MUST NOT silently invent a direction.
 
 The proposed V1 spread mode is pad: values before the first stop use the first stop, and values after the last stop use the last stop. Repeat and reflect spread modes are deferred. The bounded parameter is:
 
-$
+$$
 t_c=\min(1,\max(0,t))
-$
+$$
 
 Stops are ordered tuples $(s_i,C_i,\alpha_i)$, where $s_i\in[0,1]$, $C_i$ is a Color-resolved value, and $\alpha_i\in[0,1]$. At least two valid stops are required. Stop positions MUST be finite and strictly increasing. Duplicate-position hard stops are invalid under this proposed baseline; whether hard stops are needed in V1 remains open.
 
 Let $j=i+1$. For the interval $s_i \leq t_c \leq s_j$, the interpolation parameter is:
 
-$
+$$
 λ=(t_c-s_i)/(s_j-s_i)
-$
+$$
 
 The gradient's color interpolation space MUST be explicit and versioned. The recommended baseline is linear-light RGB for predictable renderer parity; a perceptually uniform space such as OKLab may be preferable for some visual gradients, but that choice MUST be reconciled with the Color contract rather than implemented independently by each renderer. After interpolation, the unassociated sample is converted to the compositor's linear-light working RGB before opacity and source-over compositing are evaluated.
 
 For a chosen interpolation space, interpolate alpha-premultiplied stop components:
 
-$
+$$
 α(t)=(1-λ)α_i+λα_j
-$
+$$
 
-$
+$$
 P(t)=(1-λ)(α_i C_i)+λ(α_j C_j)
-$
+$$
 
-$
+$$
 C(t)=P(t)/\alpha(t)
-$
+$$
 
 This unpremultiplication is performed only when the interpolated alpha is greater than zero. When alpha is zero, the canonical sampled RGB value is the zero vector. If the interpolation space is not the compositor's linear-light RGB space, unpremultiply in the interpolation space first, then convert the resulting color into the compositor's linear-light RGB space. Premultiplication prevents hidden RGB values in fully transparent stops from producing colored fringes during interpolation. Interpolation space, hue handling if a perceptual space is selected, and the canonical handling of coincident stops remain open Color/Surface conformance details.
 
 For the approved Prism direction, the existing top-left-to-bottom-right gradient can be represented by:
 
-$
+$$
 p_0=(0,0), \qquad p_1=(1,1)
-$
+$$
 
 For example, at $q=(0.25,0.75)$, this diagonal has $t=0.5$. The sample is therefore taken halfway between the two endpoint projections, before stop lookup and color interpolation.
 
@@ -191,27 +191,27 @@ Shader arithmetic MUST NOT treat gamma-encoded sRGB channel values as though the
 
 For an sRGB-encoded channel $C_s\in[0,1]$, decode to linear light using:
 
-$
+$$
 C_l=C_s/12.92
-$
+$$
 
 when $C_s \leq 0.04045$. Otherwise:
 
-$
+$$
 C_l = \left(\frac{C_s+0.055}{1.055}\right)^{2.4}
-$
+$$
 
 Encode a linear-light channel $C_l$ back to sRGB using:
 
-$
+$$
 C_s=12.92C_l
-$
+$$
 
 when $C_l \leq 0.0031308$. Otherwise:
 
-$
+$$
 C_s = 1.055\,C_l^{1/2.4}-0.055
-$
+$$
 
 The transfer function applies to RGB channels, not alpha. If a renderer uses a wider output gamut, it MUST convert through the declared color-space transform into its linear working representation and encode for the target only at output. V1's minimum interoperability baseline is sRGB, but the canonical working-space and wide-gamut contract are still part of the Color workstream.
 
@@ -221,17 +221,17 @@ The distinction is deliberate: Color owns perceptual palette derivation; Surface
 
 Let $o_m$ be material opacity, $a_p$ the alpha returned by the paint evaluator, and $c_g$ Geometry coverage. The effective source alpha is:
 
-$
+$$
 a_s=c_g\,o_m\,a_p
-$
+$$
 
 All three values MUST be finite and in the closed interval $[0,1]$. Invalid values MUST fail candidate provider validation; silently clamping NaN, infinity, or out-of-range configuration is not permitted.
 
 The sampled paint color is first converted to the compositor's linear-light working RGB, denoted $C_p^L$. This conversion occurs after gradient-stop interpolation if interpolation used a perceptual color space. The RGB remains unassociated while the paint field is evaluated. Immediately before compositing, convert it to premultiplied form:
 
-$
+$$
 P_s=a_sC_p^L
-$
+$$
 
 This makes the source contribution zero when any of the following is zero: geometry coverage, material opacity, or paint alpha. It does not make those three meanings interchangeable.
 
@@ -243,13 +243,13 @@ V1's proposed baseline operator is Porter-Duff source-over. Other blend modes an
 
 Let the destination/backdrop be stored as premultiplied linear-light color $P_b$ and alpha $a_b$. The source is $P_s,a_s$. The composited result is:
 
-$
+$$
 P_o=P_s+P_b(1-a_s)
-$
+$$
 
-$
+$$
 a_o=a_s+a_b(1-a_s)
-$
+$$
 
 If an unassociated output color is required, use $C_o=P_o/a_o$ when $a_o>0$. When $a_o=0$, the canonical RGB value is the zero vector.
 
