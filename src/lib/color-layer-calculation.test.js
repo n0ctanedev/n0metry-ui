@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { calculateOklchColorLayer } from "./oklch-color-layer.js";
-import { contrastRatio } from "./color-math.js";
+import { contrastRatio, seedHue } from "./color-math.js";
 import { colorLayerCoreInternals } from "./color-layer-core.js";
 
 const red = "#FF0000";
@@ -36,6 +36,7 @@ test("seed hue is resolved in OKLCH coordinates, not copied from HSL degrees", (
   const result = calculate();
   assert.ok(Math.abs(result.inputs.seed.hue - 29.23) < 0.15,
     "Expected OKLCH red hue close to 29.23 degrees; got " + result.inputs.seed.hue);
+  assert.ok(Math.abs(seedHue(red) - 29.23) < 0.15);
 });
 
 test("pure red remains red through the maximum Chroma/Contrast/Neon pipeline", () => {
