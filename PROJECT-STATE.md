@@ -11,8 +11,9 @@
 - **Repository:** `n0ctanedev/n0metry-ui`
 - **Base branch:** `main` (read-only for routine work).
 - **Latest merged Color PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16), merged into `main` on 2026-12-20 at `498205756b4daeb59905b494c4ada3589f7b4fc4`.
-- **Current work branch:** `fix/color-visualizer-workbench-layout`, based on the merged PR #16 head.
-- **Current PR:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17) (open draft; Actions run #183 passed 17/17 tests and the 37-page build; artifact #17364011826 inspected).
+- **Latest merged Visualizer fix:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17), merged on 2026-12-20 at `00058fa979d5b64fb3d33605b05915e16130d186`.
+- **Current work branch:** `feat/semantic-tokens-app-visualizer`, based on that merged main head.
+- **Current PR:** new Semantic Tokens app / Surface KaTeX follow-up; pull request creation and CI verification are pending.
 - **Latest merged Color changes:** PR #13 (four-model comparison) is historical; PR #14 selected and fixed the canonical OKLCH calculation; PR #15 extended Neon to 300% while preserving the exact 100% baseline. All three are merged.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Do not merge or close a PR without explicit owner approval.
 
@@ -96,3 +97,18 @@ PR #16 is merged at `498205756b4daeb59905b494c4ada3589f7b4fc4`. The current foll
 - [x] Run #183 passed 17/17 Color tests and the 37-page Astro build; artifact #17364011826 confirms the left-rail inspector, vertical previews, live swatch/token event path, and valid compiled JavaScript.
 
 No merge or deployment is authorized by this task. Surface design continues after this correction is reviewed.
+
+
+## Current follow-up — Semantic Tokens app and Surface KaTeX correction (2026-12-20)
+
+- [x] Start from current main after PR #17 was merged.
+- [x] Normalize the full Surfaces and Materials page to Markdown math delimiters: inline `$...$` and display `$$...$$`; repair formulas that had been placed in code spans.
+- [x] Replace the palette-snapshot panel and remove the old standalone semantic-output and snippet-inspector panels.
+- [x] Rebuild the Visualizer as a two-column workbench: controls on the left, app previews on the right.
+- [x] Add the Semantic Tokens application preview with in-app search and one card per role.
+- [x] Render Tint 1 (Expressive) and Tint 2 (Restrained) as color-filled hex tiles with contrast-aware foreground text.
+- [x] Stack Semantic Tokens, File Manager, Notes, and Music Player vertically in that order.
+- [ ] Verify KaTeX output, token search behavior, all four shared live previews, 17 Color tests, and the 37-page Astro build in CI.
+- [ ] Inspect the final generated Pages artifact and review the new PR.
+
+No merge or deployment is authorized by this task.
