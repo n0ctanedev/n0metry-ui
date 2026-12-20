@@ -11,7 +11,7 @@
 > **Merged foundation PR:** PR #2 (merged 2026-12-16; merge commit `345eaea1df5f17b25ec9cab0eebfe623b057cdad`).  
 **Latest workflow PR:** PR #3 — merged into `main` on 2026-12-16 at merge commit `c0bc316f1f78fc18837a3e191d461bd97a421690`.  
 **Latest completed design-law PR:** PR #4 — Dimensions and Spacing draft, merged into `main` on 2026-12-16 at merge commit `bc5fcee508fc48fb2f986a3652d4d9451048d055`.  
-**Latest merged Color/Visualizer PR:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17), merged on 2026-12-20 at `00058fa979d5b64fb3d33605b05915e16130d186`. **Current work branch:** `feat/semantic-tokens-app-visualizer`; [PR #18 — feat: add Semantic Tokens app to the N0ir Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/18) is open as a draft; Actions run #191 passed 17/17 tests and the 37-page build, and artifact #17365661172 was inspected. PRs #13–#16 remain merged and historical.  
+**Latest merged Visualizer UI PR:** [PR #20 — fix: compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded. **Latest governance PR:** [PR #21 — docs: auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`. **Current Surface work branch:** `feat/surface-gradient-coordinate-modes`; D-106 approves both shape-bounds-relative (default) and explicitly selected viewport-relative gradient coordinates. PRs #13–#19 are historical and merged.  
 **Latest completed architecture PR:** [PR #5 — docs: define the N0metry base architecture](https://github.com/n0ctanedev/n0metry-ui/pull/5) (merged into `main` on 2026-12-16 at `1d219c37ea9870fb5702fa94cde644f4dd7e2464`).  
 **Latest completed Geometry/color-law PR:** [PR #6 — docs: approve geometry and color generation directions](https://github.com/n0ctanedev/n0metry-ui/pull/6), merged into main on 2026-12-17 at `b8d22b0e82ca8aa9b4b05938a67d5fa31dc8e4ae`.  
 **Latest brand follow-up:** [PR #9](https://github.com/n0ctanedev/n0metry-ui/pull/9) merged on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The previous Color Visualizer rebuild on `fix/real-color-visualizer` is historical; its later Neon/multi-app follow-up was merged in PR #11.
@@ -2328,7 +2328,7 @@ The owner agreed that Surface is the next domain after the Color completion batc
 - Glass/frosted materials remain deferred.
 
 The following Surface choices remain open and MUST be discussed with the owner before implementation:
-- Gradient subtype and coordinate basis (object-relative, bounds-relative, or viewport/global) and how transforms affect it.
+- Gradient subtype beyond the currently drafted linear gradient; D-106 now approves shape-bounds-relative coordinates as the V1 default and explicitly selected viewport-relative coordinates as an additional V1 mode. The viewport origin, extent/unit, resize behavior, and renderer handoff remain open.
 - Color interpolation model and interpolation direction/stop semantics.
 - Source-over compositing policy, opacity ownership/granularity, and effective-background contrast behavior.
 - Paint-layer ordering and composition semantics.
@@ -2494,3 +2494,28 @@ This is a presentation-only correction. N0ir calculations, palette values, contr
 ## Verification — GitHub Actions run #201
 
 Run #201 succeeded on the final UI implementation head before the verification-only handover updates: 17/17 Color tests passed, the Astro build completed all 37 pages, and the Pages artifact `17372887714` was inspected. The generated Visualizer stylesheet contains the 3-column category grid, `max-height:none`, `overflow:visible`, and the responsive two-/one-column fallbacks. Its code-label reset compiles to `background:0 0!important`, `padding:0!important`, `border:0!important`, `border-radius:0!important`, and `box-shadow:none!important`. The generated page retains exactly one search input, one token-list mount, and the required Semantic Tokens → File Manager → Notes → Music preview order. Compiled Visualizer JavaScript passes `node --check`. The deploy job was skipped. PR #20 remains open as a draft; no merge or deployment has been performed.
+
+
+---
+
+# Owner-approved Surface decision — D-106 gradient coordinate modes
+
+**Date:** 2026-12-20  
+**Branch:** `feat/surface-gradient-coordinate-modes`  
+**Base:** `main` at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`
+
+The owner selected **C: support both coordinate spaces**, with shape-relative behavior as the default and viewport-relative behavior available explicitly.
+
+## Approved V1 behavior
+
+- Every gradient binding resolves against exactly one coordinate mode.
+- Shape-bounds-relative is the default when no mode is selected. Its coordinates use the final normalized bounds of the complete transformed Geometry shape; moving/rotating/scaling the shape moves the gradient with it.
+- Viewport-relative is supported only when explicitly selected. Its field is anchored to the shared viewport coordinate frame while individual Geometry shapes move/rotate/scale through it.
+- Geometry transforms continue to determine shape coverage. They MUST NOT be applied a second time to the viewport-anchored gradient field.
+- Both modes preserve the same Geometry coverage/clipping and paint evaluation semantics. Renderers MUST NOT silently substitute one mode for the other.
+
+## Still open
+
+D-106 settles the coordinate-mode choice and default, not the viewport coordinate mapping or schema. The viewport origin, extent, unit/normalization, behavior under viewport resizing, renderer handoff, and serialized field names remain open for the Surface/provider contract review. The next owner decision is gradient-stop interpolation color space, which must be reconciled with the canonical Color law.
+
+The public Surface draft, DECISIONS.md, PROJECT-STATE.md, and ROADMAP.md have been updated to reflect D-106. Surface remains a design/specification workstream; this decision does not authorize premature provider or renderer implementation.
