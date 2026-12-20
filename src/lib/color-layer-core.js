@@ -196,9 +196,9 @@ export function buildColorLayer({
   gamutModel,
   seed,
   appearance = "dark",
-  chroma = 55,
-  contrast = 50,
-  neon = 35,
+  chroma = 100,
+  contrast = 100,
+  neon = 100,
   generator,
 }) {
   if (typeof generator !== "function") throw new TypeError("A Color layer must provide its own generator.");
