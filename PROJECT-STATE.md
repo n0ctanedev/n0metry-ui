@@ -11,8 +11,8 @@ The owner has now selected OKLCH as the canonical V1 Color calculation space (D-
 ## Active workstream
 
 - **Base branch:** `main` (read-only for routine agent work).
-- **Current work branch:** `feat/canonical-oklch-color` (based on `main` at `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`).
-- **Current PR:** [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) (open draft; CI run #157 passed 12/12 OKLCH tests, Astro build of 37 pages, and Pages artifact upload/inspection). PR #13 is historical.
+- **Current work branch:** `feat/neon-overdrive` (based on `main` at `522127cd0b479bffc0e03af572b1236d45251e77`).
+- **Latest merged PR:** [PR #14 — fix: lock canonical OKLCH and restore saturated red accents](https://github.com/n0ctanedev/n0metry-ui/pull/14) (merged; CI run #158 passed). **Current work:** Neon overdrive 0–300% with 100% as the exact pre-change baseline; PR pending.
 - PR #8 ([docs: technical Surface spec and live Color Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/8)) was merged into `main` on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`; it is historical.
 - PR #7 ([docs: finalize Geometry offset and path contracts](https://github.com/n0ctanedev/n0metry-ui/pull/7)) was merged into `main` on 2026-12-17 at `2a2f51abc7528db8b1601f17a356711ba125edda`; it is historical.
 - PR #6 was merged into `main` on 2026-12-17; PR #5 was merged on 2026-12-16. Both are historical.
@@ -45,11 +45,12 @@ The owner has now selected OKLCH as the canonical V1 Color calculation space (D-
 - **D-094:** The owner-supplied N0metry SVG is the canonical artwork for every brand placement; the area outside its rounded gradient tile is transparent while the tile background remains opaque.
 - **D-095:** Color calculation belongs to the active Color layer. The Engine validates and publishes outputs; the canonical N0metry default layer is OKLCH. Developers may provide custom Color layers.
 - **D-096:** Every Color layer publishes two variants per semantic role. The canonical OKLCH default derives Expressive (1.00) and Restrained (0.62) from one seed.
-- **D-097:** Neon advances toward the final tone's maximum usable sRGB chroma and lifts OKLCH L by at most 0.012 weighted by existing chroma; it is not exposure, contrast, or glow.
+- **D-097 / D-103:** Neon 100 is the exact existing baseline; the new 100–300% range adds nonlinear chroma-weighted overdrive and up to another 0.024 OKLCH L. No glow/bloom.
 - **D-099:** Rendering order is role base tone → role-weighted Contrast → Chroma normal target → Neon headroom/tiny lightness lift → sRGB gamut mapping → accessibility guard.
 - **D-100:** Historical four-model single-seed comparison (OKLCH, HCT, HSLuv, CIELAB); completed and superseded by D-102.
 - **D-101:** Light/Dark role tone maps are independent; Contrast cannot change fixed WCAG targets (4.5:1 normal text; 3:1 meaningful non-text UI).
-- **D-102:** OKLCH selected as canonical N0metry V1 Color layer. Seed hue is resolved in OKLCH coordinates; the active Visualizer contains one OKLCH implementation.
+- **D-102:** OKLCH selected as canonical N0metry V1 Color layer.
+- **D-103:** Neon 100 is the baseline and default; the range extends to 300% for nonlinear overdrive without changing the 100% result.
 
 ## Completed documentation changes in this update
 
@@ -75,7 +76,7 @@ The owner has now selected OKLCH as the canonical V1 Color calculation space (D-
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
 - [x] Historical four-algorithm implementation was tested and merged in PR #13; its non-OKLCH modules have now been retired.
 - [x] Historical four-option Visualizer was delivered in PR #13; the current follow-up locks the interface to OKLCH.
-- [x] Added 12 canonical OKLCH/red-focused regression tests, including exact `#FF0905` output at max Chroma/Contrast/Neon, seven hues, both appearances, and all declared WCAG pairings (CI run #157 passed).
+- [x] Added 12 canonical OKLCH/red-focused regression tests, including exact `#FF0905` at Neon 100, seven hues, both appearances, and all declared WCAG pairings (merged PR #14).
 - [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
 - [x] Kept the Color Visualizer route as a Starlight splash page with a direct Color System return action; the old B/C showcase route and CTA were removed.
@@ -140,3 +141,16 @@ At seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100, the primary Express
 - The 12-test canonical regression suite checks the exact `#FF0905` output, red OKLCH hue, Neon gamut progression/lift, neutral behavior, both appearances, seven seed hues, deterministic output, and all declared contrast pairings.
 - **GitHub Actions run #155** (`50606293810`) passed 12/12 tests, built 37 Astro pages, and uploaded artifact `17359510495`. The generated Visualizer artifact was inspected: the red seed and all three controls at 100% are present, as are the canonical OKLCH lock and stage diagnostics; no alternate-model selector or second-seed control remains.
 - The deploy job was skipped. PR #14 remains draft, open, and unmerged.
+
+
+## Neon overdrive follow-up — 2026-12-20
+
+The owner requested that the existing 100% Neon effect become the default/base and that the Neon parameter become more powerful. The new branch `feat/neon-overdrive` starts from main SHA `522127cd0b479bffc0e03af572b1236d45251e77`.
+
+- Neon slider range is now 0–300%, with 100% as the default and compatibility baseline.
+- Neon 0–100 scales the existing effect. At exactly 100, the prior palette output MUST remain unchanged, including `action.primary = #FF0905` for the canonical red settings.
+- Neon 100–300 adds a nonlinear overdrive: `d = clamp((N−100)/200)^1.25`.
+- The original lightness response remains `0.012 × n_base × r`; additional overdrive adds up to `0.024 × d × r`. The total lightness coefficient is capped at 0.036, weighted by existing chroma.
+- Gamut progress above 100 fills more of the role's remaining sRGB chroma headroom. Neutral roles receive no color or lightness boost; no glow/bloom is introduced.
+- UI displays BASE at 100 and OVERDRIVE above 100; per-token diagnostics expose overdrive progress and total lightness lift.
+- Cross-layer tests verify exact compatibility at 100, increasing response at 200/300, red hue retention, neutral protection, and fixed WCAG pairings. CI and artifact inspection are pending for this branch.
