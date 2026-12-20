@@ -723,5 +723,5 @@ The canonical layer MUST:
 - Apply role-specific Contrast influence. Neutral surfaces and text retain full Contrast response; chromatic identity roles use reduced influence so the global Contrast setting cannot wash saturated accents into pastel tones.
 - Use hue-preserving OKLCH chroma reduction when mapping to sRGB, then validate declared foreground/background pairings against fixed WCAG targets.
 
-The Chroma factor (0.78), Contrast expansion coefficient (0.42), role weights/influences, and Neon lift cap (0.012) are the canonical V1 defaults. Any change to these published response curves requires an explicit Color-law revision, tests, and documentation update.
+The canonical action-primary base tone is L=0.607 in both Light and Dark, with Contrast influence 0.08; this preserves a high-chroma red's brightness while leaving most of the global Contrast response to neutrals and text. The Chroma factor (0.78), Contrast expansion coefficient (0.42), role weights/influences, and Neon lift cap (0.012) are the canonical V1 defaults. Any change to these published response curves requires an explicit Color-law revision, tests, and documentation update.
 
