@@ -10,8 +10,9 @@
 
 - **Repository:** `n0ctanedev/n0metry-ui`
 - **Base branch:** `main` (read-only for routine work).
-- **Work branch:** `feat/lock-n0ir-color-visualizer`, created from main SHA `a31ecff01d222c94f177b9d6416a8db37e31d352`.
-- **Current PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16) (open draft; CI run #173 passed 17/17 tests and 37-page build; final artifact inspected).
+- **Latest merged Color PR:** [PR #16 — feat: lock N0ir Color and revamp the default Visualizer](https://github.com/n0ctanedev/n0metry-ui/pull/16), merged into `main` on 2026-12-20 at `498205756b4daeb59905b494c4ada3589f7b4fc4`.
+- **Current work branch:** `fix/color-visualizer-workbench-layout`, based on the merged PR #16 head.
+- **Current PR:** [PR #17 — fix: correct N0ir Visualizer layout and swatch selection](https://github.com/n0ctanedev/n0metry-ui/pull/17) (open draft; validation pending).
 - **Latest merged Color changes:** PR #13 (four-model comparison) is historical; PR #14 selected and fixed the canonical OKLCH calculation; PR #15 extended Neon to 300% while preserving the exact 100% baseline. All three are merged.
 - All routine work MUST remain on a dedicated branch and be delivered through a PR. Do not merge or close a PR without explicit owner approval.
 
@@ -26,8 +27,9 @@
 ### Surface
 
 - **D-093:** V1 Surface scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
-- Surface execution details are NOT frozen: paint schema, gradient subtype/coordinates/interpolation, compositing policy, opacity ownership, paint layering, stroke-paint binding, fallback metadata, working color space, precision, and conformance tolerances require owner design decisions.
-- Surface is the next domain to discuss after the current N0ir implementation PR. Do not begin Surface implementation before those choices are discussed and approved.
+- **D-105:** one active Surface provider may privately compose/stack paint operations but MUST publish one typed, declarative, renderer-independent output. The compiler uses closed-world validation and rejects unknown fields/materials and arbitrary native code with diagnostics; supported renderer adapters perform native translation.
+- Surface execution details remain open: paint taxonomy, exact record schema, gradient subtype/coordinates/interpolation, compositing policy, opacity ownership, paint layering, stroke-paint binding, fallback metadata, working color space, precision, and conformance tolerances require owner design decisions.
+- Surface is the next design domain. D-105 settles only the provider/compiler boundary; do not begin Surface implementation before the remaining choices are discussed and approved.
 
 ### Color / N0ir
 
@@ -54,17 +56,17 @@
 
 ## Current Color implementation batch
 
-The active branch completes the requested lock-in as one change:
+The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visualizer workbench layout and interaction regression:
 
 - [x] Give the built-in provider the explicit N0ir identity while keeping OKLCH as its internal calculation space.
 - [x] Set the provider's calculation defaults to Chroma 100, Contrast 100, Neon 100 and the default seed to `#FF0000`.
-- [x] Redesign the Visualizer into a settings / live-preview / semantic-output workbench.
-- [x] Add a live palette overview for Canvas, Surface, Text, Icon, and Accent; clicking a swatch selects that semantic role in the inspector.
+- [x] Establish the N0ir Visualizer workbench; [ ] correct its follow-up layout and selection regression in PR #17.
+- [x] Add a live palette overview for Canvas, Surface, Text, Icon, and Accent; PR #17 fixes collection iteration and unifies swatch/token selection with the left-rail inspector.
 - [x] Export both appearances with per-stage calculation diagnostics.
 - [x] Document all 21 N0ir semantic roles, role weights, Contrast influences, fixed status hues, formulas, defaults, and generated Dark/Light palette values.
 - [x] Add a regression snapshot asserting the complete default N0ir palette for both appearances and both variants.
 - [x] Run initial CI and inspect the generated Astro artifact for the N0ir workbench and docs (run #173, 17/17, 37 pages; final consistency edits are re-running CI).
-- [ ] Update this state and the master plan with the final PR and verification run.
+- [x] Record PR #16 as merged and the Visualizer correction work in PR #17; final PR #17 verification remains pending.
 
 ## Next design domain: Surface
 
@@ -81,3 +83,16 @@ After the N0ir PR is verified and delivered, begin the Surface design discussion
 ### N0ir implementation CI checkpoint
 
 PR #16 is open as a draft on `feat/lock-n0ir-color-visualizer`. GitHub Actions run #173 (`50616377897`) passed all 17 tests, including the exact 21-role palette snapshot across Dark/Light and Expressive/Restrained. The 37-page Astro build passed and artifact `17362021990` uploaded. The final generated HTML/CSS/JS artifact was inspected: three workbench zones, responsive layout classes, live overview buttons, three application previews, N0ir export filename/diagnostic fields, and 21-role Color law snapshot are present. The bundled Visualizer JS passes `node --check`. Final output-section numbering and normative wording are included in the verified run #173 head.
+
+## Current follow-up — N0ir Visualizer correction (2026-12-20)
+
+PR #16 is merged at `498205756b4daeb59905b494c4ada3589f7b4fc4`. The current follow-up is [PR #17](https://github.com/n0ctanedev/n0metry-ui/pull/17), on `fix/color-visualizer-workbench-layout`.
+
+- [x] Move the selected-role Snippet Inspector into the left settings rail beneath the live role swatches.
+- [x] Stack File Manager, Notes, and Music Player previews vertically in the center column.
+- [x] Fix the broken overview/token collection iteration by using the multi-element query helper.
+- [x] Unify swatch and token-row selection so the left-rail inspector and selected-state indicators stay in sync.
+- [x] Update the Visualizer guide and record D-105's closed-world Surface compiler boundary.
+- [ ] Run CI, build the documentation site, and inspect the generated artifact for the corrected positions and working interactions.
+
+No merge or deployment is authorized by this task. Surface design continues after this correction is reviewed.
