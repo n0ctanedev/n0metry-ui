@@ -655,15 +655,15 @@ The earlier N0ir/Prism seed-to-variant distinction is superseded for the current
 
 ## D-097 — Neon is a vibrance and luminosity control
 
-**Status:** Accepted for canonical OKLCH V1 (owner direction: 2026-12-20); H–K literature is motivation, not the implementation formula.
+**Status:** Accepted for canonical OKLCH V1 (owner direction: 2026-12-20); revised by D-103 for the 300% overdrive range.
 
 The Color control surface distinguishes three independent stages:
 
 - **Contrast** establishes the semantic role's base shade and tonal separation before seed chroma is introduced.
 - **Chroma** interpolates from the neutral/grey role-base shade toward its normal saturated, seed-hued target at the same lightness.
-- **Neon** advances toward the final tone's maximum usable sRGB chroma by `Neon × effective role Chroma strength`. For the Expressive primary action, Chroma 100 + Neon 100 reaches the final in-gamut chroma boundary. It then adds a positive lightness lift of at most 0.012 OKLCH L, weighted by the chroma already present.
+- **Neon** advances toward the final tone's maximum usable sRGB chroma and adds a positive lightness lift weighted by chroma already present. The existing 100% Neon response is the canonical baseline. D-103 extends the control above 100 without changing that baseline.
 
-Neon MUST NOT be treated as a lightness contrast curve where dark colors become darker and light colors become lighter. It MUST preserve hue as far as gamut mapping permits. It MUST NOT itself add halo, blur, bloom, or glow; those effects belong to the Effects layer. Near-neutral outputs SHOULD receive little or no Neon lightness lift.
+Neon MUST NOT be treated as a lightness contrast curve where dark colors become darker and light colors become lighter. It MUST preserve hue as far as gamut mapping permits. It MUST NOT itself add halo, blur, bloom, or glow; those effects belong to the Effects layer. Near-neutral outputs SHOULD receive little or no Neon lift.
 
 ## D-098 — N0ir and Prism are independent Color layers
 
@@ -719,9 +719,27 @@ The canonical layer MUST:
 - Resolve independent Light/Dark role-tone maps and apply role-weighted Contrast before introducing seed chroma.
 - Use the canonical Chroma target: `C_normal = C_max × 0.78 × q^1.05`, where `q = Chroma × role weight × variant scale` in normalized 0–1 units.
 - Use the canonical Neon headroom: `p = Neon × q`, interpolating from normal Chroma toward the final-tone maximum sRGB chroma. At Chroma 100 and Neon 100, the expressive primary action reaches that final in-gamut chroma boundary.
-- Limit Neon's positive OKLCH lightness lift to 0.012, multiplied by Neon strength and the chroma already present. Neon MUST NOT behave like an exposure/contrast curve or create glow/bloom.
+- Preserve the original Neon 100 output exactly. The control's baseline lift remains at most 0.012 OKLCH L; D-103 defines additional 100–300% overdrive with up to another 0.024 L, weighted by existing chroma. Neon MUST NOT behave like a global exposure/contrast curve or create glow/bloom.
 - Apply role-specific Contrast influence. Neutral surfaces and text retain full Contrast response; chromatic identity roles use reduced influence so the global Contrast setting cannot wash saturated accents into pastel tones.
 - Use hue-preserving OKLCH chroma reduction when mapping to sRGB, then validate declared foreground/background pairings against fixed WCAG targets.
 
 The canonical action-primary base tone is L=0.607 in both Light and Dark, with Contrast influence 0.08; this preserves a high-chroma red's brightness while leaving most of the global Contrast response to neutrals and text. The Chroma factor (0.78), Contrast expansion coefficient (0.42), role weights/influences, and Neon lift cap (0.012) are the canonical V1 defaults. Any change to these published response curves requires an explicit Color-law revision, tests, and documentation update.
+
+
+
+## D-103 — Neon 100 is the baseline; Neon overdrive extends to 300
+
+**Status:** Accepted (explicit owner request: 2026-12-20)
+
+The existing canonical Neon 100% effect MUST remain the exact baseline and MUST become the default Visualizer value. The Neon control range is extended from 0–100% to 0–300%:
+
+- 0–100% scales the existing baseline response. At exactly 100%, the generated palette MUST remain byte-for-byte identical to the pre-D-103 output, including the red regression `#FF0905`.
+- 100–300% introduces a separate, nonlinear overdrive. Define `n_overdrive = clamp((Neon − 100) / 200, 0, 1)^1.25`.
+- The baseline chroma headroom and lightness response remain unchanged at 100%. Above 100%, additional progress fills more of the remaining role-specific sRGB chroma headroom.
+- The existing baseline lightness term remains `0.012 × n_base × r`. Overdrive adds `0.024 × n_overdrive × r`, where `r = C_normal / C_max`. Thus the total coefficient can reach 0.036 OKLCH L at 300%, weighted by existing chroma.
+- Neutral roles MUST receive no additional color or lightness merely because Neon is high. Role chroma weights still determine how visible overdrive is.
+- The layer MUST continue preserving hue as far as the sRGB gamut permits. Neon remains a color/vibrance/luminosity parameter; it MUST NOT add blur, glow, bloom, or halo.
+- The inspector and JSON export MUST distinguish baseline progress from overdrive progress and show the total lightness lift.
+
+The 0–300 range and coefficients are canonical V1 defaults. Tests MUST verify exact backwards compatibility at 100%, increasing response above 100%, the 300% ceiling, neutral-role protection, and fixed accessibility pairings.
 
