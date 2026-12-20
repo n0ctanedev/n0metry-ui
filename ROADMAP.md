@@ -195,4 +195,4 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Trace the cause to Astro-scoped selectors not matching dynamically created token rows, names, groups, and swatches.
 - [x] Rebuild the role list styling with explicit global selectors, aligned role/Tint 1/Tint 2 columns, category separators, readable type scale, full-size swatches, selected/hover states, and narrow-screen layouts.
 - [x] Update the Visualizer guide to describe grouped semantic roles and the three-column card structure.
-- [ ] Run CI on `fix/semantic-token-app-styling` and inspect the generated Semantic Tokens preview before marking this correction complete.
+- [x] GitHub Actions run #196 passed 17/17 tests and built 37 pages. Artifact #17371604344 confirms compiled global selectors target dynamic rows and all responsive grid rules are present; the Visualizer JavaScript passes `node --check`. Deploy was skipped.
