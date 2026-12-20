@@ -214,3 +214,14 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Preserve N0ir values, token selection, and search behavior.
 - [x] Update the Visualizer guide.
 - [x] GitHub Actions run #201 passed 17/17 tests and built 37 pages. Artifact #17372887714 confirms the compact three-column grid, no token-list max-height / overflow scrolling, transparent code labels with no chip styling, retained search mount and preview order, and compiled JavaScript syntax validity. Deploy was skipped.
+
+
+## Color Visualizer mobile workspace and navbar anchoring
+
+- [x] Collapse the controls / preview workbench into one column at tablet and mobile widths.
+- [x] Keep controls in the first row and stack Semantic Tokens, File Manager, Notes, and Music previews directly below.
+- [x] Keep the controls panel sticky beneath the Starlight navbar, with a viewport-bounded internal scroll area when necessary.
+- [x] Replace the hardcoded top offset with the Starlight `--sl-nav-height` variable for desktop and mobile sticky positioning.
+- [x] Add a matching anchor scroll margin to the Color Visualizer section so the navbar does not cover the target.
+- [x] Update the Color Visualizer guide with the responsive/sticky behavior.
+- [ ] Run CI on `fix/color-visualizer-mobile-sticky-layout` and inspect the generated CSS to confirm the navbar-aware offset and mobile row order.
