@@ -14,8 +14,9 @@
 - **Latest merged governance PR:** [PR #21 — auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`.
 - **Latest merged Surface decision PR:** [PR #22 — approve dual Surface gradient coordinate modes](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged on 2026-12-20 at `319a78c88830552a657a952dfd8e9446c53cd1c8`.
 - **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged on 2026-12-20 at `03162e20e748169e109c64b36c4d4c067c817e44`.
-- **Current work branch:** `fix/color-visualizer-mobile-sticky-layout`, based on `main` at `03162e20e748169e109c64b36c4d4c067c817e44`.
-- **Current task:** fix the Color Visualizer responsive workspace so mobile/tablet uses one column with controls first and all previews below, keep controls sticky beneath the Starlight navbar, and correct navbar-aware sticky/anchor offsets on all sizes.
+- **Latest merged Visualizer layout PR:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged on 2026-12-20 at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow run #219 succeeded.
+- **Current work branch:** `fix/color-visualizer-mobile-controls`, based on `main` at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`.
+- **Current task:** make the mobile N0ir controls compact, keep them sticky below the Starlight navbar, and repair constrained-height touch/keyboard scrolling in the controls region.
 - PRs #13–#16 contain the historical Color/N0ir implementation sequence; PRs #17–#20 contain the subsequent Visualizer correction sequence. All are merged.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
@@ -157,3 +158,8 @@ No merge or deployment is authorized by this task.
 - Desktop sticky positioning also uses the Starlight nav-height offset. The Color Visualizer section has matching `scroll-margin-top` so an anchor jump does not place it underneath the navbar.
 - Component commit: `fbcf7ffbf04ef3e9cc2cd6118d4fc95008b03864`; guide commit: `22c3c4bbb928b19e67afcb03e23a85d37752ea54`.
 - GitHub Actions run #215 passed all 17 tests and built all 37 Astro pages. Final Pages artifact #17377808016 was inspected: workspace DOM order is controls then previews; compiled CSS places them in grid rows 1 and 2 at <=860px, keeps controls sticky with a Starlight `--sl-nav-height` offset and viewport-bounded internal scrolling, and includes the Visualizer anchor scroll margin. The built site defines nav heights 3.25rem / 3.5rem / 4rem at its responsive breakpoints, confirming the offset follows the real navbar. Deploy was skipped for the PR event.
+
+
+## Current follow-up — compact mobile Color controls
+
+The prior mobile one-column/sticky layout is merged and its post-merge Pages workflow (#219) passed. The current branch `fix/color-visualizer-mobile-controls` refines that work: a compact responsive controls grid keeps provider, appearance, seed, and sliders visible in less vertical space; explanatory helper copy is hidden at mobile/tablet widths; the sticky outer panel has a bounded height while its inner controls section is the independently scrollable, focusable region. The desktop layout and N0ir calculations remain unchanged. CI and artifact verification are pending.
