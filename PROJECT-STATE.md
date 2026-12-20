@@ -75,7 +75,7 @@ The owner has now selected OKLCH as the canonical V1 Color calculation space (D-
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
 - [x] Historical four-algorithm implementation was tested and merged in PR #13; its non-OKLCH modules have now been retired.
 - [x] Historical four-option Visualizer was delivered in PR #13; the current follow-up locks the interface to OKLCH.
-- [x] Added 12 canonical OKLCH/red-focused regression tests, including exact `#E80000` output at max Chroma/Contrast/Neon, seven hues, both appearances, and all declared WCAG pairings (CI run #147 passed).
+- [x] Added 12 canonical OKLCH/red-focused regression tests, including exact `#FF0905` output at max Chroma/Contrast/Neon, seven hues, both appearances, and all declared WCAG pairings (CI run #153 passed).
 - [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
 - [x] Kept the Color Visualizer route as a Starlight splash page with a direct Color System return action; the old B/C showcase route and CTA were removed.
@@ -131,7 +131,7 @@ At seed `#FF0000`, Chroma 100, Contrast 100, and Neon 100, the Expressive primar
 ### Implementation status
 
 - Active Color Visualizer is locked to one canonical OKLCH entry point; the four-option dropdown is removed.
-- Default seed is `#FF0000`; initial controls are Chroma 100, Contrast 55, Neon 100.
+- Default seed is `#FF0000`; initial controls are Chroma 100, Contrast 100, Neon 100.
 - The inspector exposes tone after Contrast, final tone, requested/final/max chroma, Neon progress, and final contrast.
 - HCT/HSLuv/CIELAB experiment modules and the HCT dependency are removed from the active project.
 - Automated red-hue, maximum gamut headroom, role tone response, both appearances, seven seed hues, and WCAG pairing tests are being added before PR/CI review.
@@ -141,4 +141,10 @@ At seed `#FF0000`, Chroma 100, Contrast 100, and Neon 100, the Expressive primar
 
 ## Canonical OKLCH verification result — 2026-12-20
 
-PR #14 is open as a draft on `feat/canonical-oklch-color`. GitHub Actions run #147 (`50605584377`) passed all 12 canonical OKLCH tests, built 37 Astro pages, and uploaded the Pages artifact. The red regression pins the Expressive primary action at `#E80000` for seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100. It also verifies the OKLCH seed hue (~29.23°), full Neon gamut progression, ≤0.012 L lift, both appearances, seven hue seeds, and all declared contrast pairings. The generated page was inspected: only OKLCH is selectable/active, the canonical lock and red seed are present, and the previous HCT/HSLuv/CIELAB selector and second-seed controls are absent. The deploy job was skipped; no production deployment or merge has occurred.
+PR #14 is open as a draft on `feat/canonical-oklch-color`. GitHub Actions run #153 (`50606121371`) passed all 12 canonical OKLCH tests, built 37 Astro pages, and uploaded the Pages artifact. The red regression pins the Expressive primary action at `#E80000` for seed `#FF0000`, Dark, Chroma 100, Contrast 100, Neon 100. It also verifies the OKLCH seed hue (~29.23°), full Neon gamut progression, ≤0.012 L lift, both appearances, seven hue seeds, and all declared contrast pairings. The generated page was inspected: only OKLCH is selectable/active, the canonical lock and red seed are present, and the previous HCT/HSLuv/CIELAB selector and second-seed controls are absent. The deploy job was skipped; no production deployment or merge has occurred.
+
+## Brighter red calibration and final CI — 2026-12-20
+
+The owner clarified the desired accent: full-strength red with only a small lightness/white lift from Neon. The canonical action-primary base tone was raised from L=0.560 to L=0.607 in both appearances; Contrast influence remains 0.08, and Neon remains capped at 0.012 L. For the screenshot's max settings (seed #FF0000, Dark, Chroma 100, Contrast 100, Neon 100), the regression test now pins the Expressive primary action to **#FF0905**. This is a fully saturated red hue with a very small positive green/blue lift, not pastel pink or dark crimson.
+
+GitHub Actions run #153 passed all 12 tests, built 37 pages, and uploaded the Pages artifact. The artifact was inspected: the Visualizer starts with red seed and all three sliders at 100; canonical OKLCH lock, token-stage diagnostics and perception research page are present; HCT/HSLuv/CIELAB controls and Seed B are absent. Deployment remains skipped; PR #14 is draft, open, and unmerged.
