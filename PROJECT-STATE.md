@@ -73,20 +73,20 @@ The owner has now selected OKLCH as the canonical V1 Color calculation space (D-
 - [x] Added the initial Surface and Materials domain draft, preserving the established Geometry/Color/Surface/Effects ownership boundaries.
 - [x] Owner approved the V1 Surface scope: solid paint, transparent/no-fill, translucent paint, and gradients; glass/frosted is deferred (D-093).
 - [x] Expanded the Surface draft into a technical rendering specification with coverage mathematics, shape-local gradient evaluation, premultiplied stop interpolation, sRGB transfer functions, source-over compositing, renderer shader-stage pseudocode, validation, fallback behavior, and conformance tests. Implementation details not explicitly approved remain proposals.
-- [x] Implemented four independent single-seed algorithms with a shared semantic contract and separate calculation/gamut implementations.
-- [x] Updated the Color Visualizer to select among four independent single-seed layers using an Operating Layer dropdown, keeping one seed input, a common semantic inspector, and three isolated application previews.
-- [x] Added 14 cross-layer tests for four single-seed algorithms, both appearances, Chroma/Contrast/Neon response, gamut behavior, seven seed hues, tonal hierarchy, and text/non-text contrast; CI run #142 passed.
+- [x] Historical four-algorithm implementation was tested and merged in PR #13; its non-OKLCH modules have now been retired.
+- [x] Historical four-option Visualizer was delivered in PR #13; the current follow-up locks the interface to OKLCH.
+- [x] Added 14 cross-layer tests for the historical four-model experiment (PR #13, CI run #142). A new canonical OKLCH/red-focused test suite replaces those tests in the current branch.
 - [x] Removed the obsolete Color Mode Comparison route/component and its documentation references.
 - [x] Adopted the owner-supplied N0metry logo across README, Starlight header, homepage, and favicon; transparent outside its rounded gradient tile and opaque inside (D-094).
 - [x] Kept the Color Visualizer route as a Starlight splash page with a direct Color System return action; the old B/C showcase route and CTA were removed.
-- [x] Documented the four-model experimental architecture and added a Color Perception & Readability research page. The current formulas are prototypes, not canonical Color law.
+- [x] Documented the four-model comparison and perceptual research (historical); the canonical OKLCH law now supersedes it.
 
 ## Remaining design work
 
 - Complete semantic token catalogue, serialization, provenance, and deprecation/versioning details. The new Color Visualizer demonstrates prototype token resolution but does not define the canonical token registry.
 - Final provider package/manifest format, Lua runtime/version, exact API schemas, and process-isolation mechanics.
-- Compare OKLCH, HCT, HSLuv, and CIELAB across varied hues, both appearances, all semantic roles, and application previews; select or revise the canonical Color model only after owner review.
-- Finalize each layer's Chroma/Neon curves, role coefficients, gamut tolerances, and accessibility correction behavior. Numeric values remain experimental.
+- Finalize engine-owned token schema/versioning, advanced wide-gamut capability policy, forced-colors mode, and alpha/compositing integration with Surface.
+- Validate the canonical OKLCH curve defaults in the new red-focused suite; future numeric changes require an explicit Color-law revision.
 - Intermediate corner-profile construction, smoothing range/response, exact offset-curve algorithms and numeric topology/approximation tolerances, maximum-inset and shared-group factor calculation, exact typed field/serialization schema, transform matrix serialization and degenerate-transform validation, SVG conversion equivalence/diagnostic schema, stroke-width roles and miter-limit values/fallback behavior, and overall validation tolerances. Frame design remains deferred.
 - Numeric component/accessibility minima, responsive content-fit thresholds, and precision tolerances.
 - Surface: D-093 approves the V1 scope (solid, transparent/no-fill, translucent, gradients; glass/frosted deferred). The technical draft specifies coverage, shape-local paint evaluation, linear-gradient projection, stop interpolation, sRGB transfer, premultiplied alpha, source-over math, shader responsibilities, fill/stroke integration, capability fallback, validation, and conformance tests. Remaining open choices include gradient coordinate/type/interpolation, composite policy, paint layering, fallback schema, stroke subset, record schema, and numeric tolerances.
@@ -136,3 +136,4 @@ At seed `#FF0000`, Chroma 100, Contrast 100, and Neon 100, the Expressive primar
 - HCT/HSLuv/CIELAB experiment modules and the HCT dependency are removed from the active project.
 - Automated red-hue, maximum gamut headroom, role tone response, both appearances, seven seed hues, and WCAG pairing tests are being added before PR/CI review.
 - No PR for this follow-up has been opened yet; no merge or deployment has occurred.
+
