@@ -927,4 +927,47 @@
 @media(prefers-reduced-motion:reduce){
   .semantic-token-list :global(.token-row),.semantic-token-list :global(.token-swatch){transition:none}
 }
+
+/* Mobile workbench and Starlight navbar-aware sticky controls. */
+.color-lab{
+  scroll-margin-top:calc(var(--sl-nav-height, 3.5rem) + .85rem);
+}
+.color-lab .settings-panel{
+  top:calc(var(--sl-nav-height, 3.5rem) + .75rem);
+  max-height:calc(100vh - var(--sl-nav-height, 3.5rem) - 1.5rem);
+  max-height:calc(100dvh - var(--sl-nav-height, 3.5rem) - 1.5rem);
+  z-index:20;
+}
+@media(max-width:860px){
+  .color-lab .lab-workspace{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-auto-flow:row;
+    align-items:start;
+  }
+  .color-lab .settings-panel{
+    grid-column:1;
+    grid-row:1;
+    position:sticky;
+    align-self:start;
+    top:calc(var(--sl-nav-height, 3.5rem) + .5rem);
+    max-height:calc(100vh - var(--sl-nav-height, 3.5rem) - 1rem);
+    max-height:calc(100dvh - var(--sl-nav-height, 3.5rem) - 1rem);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    z-index:30;
+  }
+  .color-lab .preview-stack{
+    grid-column:1;
+    grid-row:2;
+    position:relative;
+    min-width:0;
+    max-height:none;
+  }
+  .color-lab .preview-stack>.preview-panel,
+  .color-lab .preview-stack>.mini-preview-panel{
+    grid-column:1;
+    width:100%;
+  }
+}
 </style>
