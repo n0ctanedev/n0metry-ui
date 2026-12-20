@@ -2489,4 +2489,8 @@ The next owner review requested a more compact Semantic Tokens app with all 21 s
 
 The token IDs and hex labels are semantic labels, not code blocks. Reset inherited global `code` styling in this component (background, padding, border, border radius, and shadow) explicitly. Keep the monospace typeface and text color; preserve the generated hex tile's own color fill, which is the only intended background behind the hex label.
 
-This is a presentation-only correction. N0ir calculations, palette values, contrast-based swatch foregrounds, search matching, role selection, and export behavior must not change. CI and the generated artifact must be inspected before this follow-up is complete.
+This is a presentation-only correction. N0ir calculations, palette values, contrast-based swatch foregrounds, search matching, role selection, and export behavior must not change.
+
+## Verification — GitHub Actions run #201
+
+Run #201 succeeded on the final UI implementation head before the verification-only handover updates: 17/17 Color tests passed, the Astro build completed all 37 pages, and the Pages artifact `17372887714` was inspected. The generated Visualizer stylesheet contains the 3-column category grid, `max-height:none`, `overflow:visible`, and the responsive two-/one-column fallbacks. Its code-label reset compiles to `background:0 0!important`, `padding:0!important`, `border:0!important`, `border-radius:0!important`, and `box-shadow:none!important`. The generated page retains exactly one search input, one token-list mount, and the required Semantic Tokens → File Manager → Notes → Music preview order. Compiled Visualizer JavaScript passes `node --check`. The deploy job was skipped. PR #20 remains open as a draft; no merge or deployment has been performed.
