@@ -3,7 +3,7 @@ title: Color System
 description: The V1 color inputs, semantic roles, derivation, contrast, and light/dark laws of N0metry.
 ---
 
-**Status: Experimental implementation; formulas are not canonical.** The Visualizer now compares four independent single-seed algorithms—OKLCH, CAM16-HCT, HSLuv, and CIELAB—behind one common semantic output contract. Each uses the same Chroma, Contrast, and Neon controls, but has its own color model, gamut strategy, and calculation path. The owner has not selected a winning algorithm.
+**Status: Canonical V1 direction selected by the owner (D-102, 2026-12-20).** The default N0metry Color layer uses OKLCH, a single source seed, appearance-specific semantic tone maps, role-weighted Contrast, Chroma, and Neon, hue-preserving sRGB gamut mapping, and a final accessibility guard. The four-model comparison is complete and historical.
 
 ## 1. Purpose
 
@@ -290,7 +290,7 @@ A conforming Color Provider and consumer:
 
 - MUST publish the canonical semantic role set using typed color values.
 - MUST support both light and dark appearance modes.
-- MUST be selectable as an independent Color layer. The four Visualizer experiments each accept exactly one seed and own their generation mathematics.
+- The default N0metry Color layer MUST use the canonical OKLCH implementation defined in D-102. Third-party Color providers MAY use another model but MUST publish the same semantic output contract and satisfy the declared conformance rules.
 - MUST require fully saturated source seeds and derive all remaining palette values mathematically.
 - MUST keep chroma strength separate from contrast.
 - MUST derive interaction states from shared semantic roles.
@@ -306,17 +306,13 @@ A conforming Color Provider and consumer:
 
 - Final editable source-color list and whether status seeds are user-editable.
 - Exact chroma-strength and contrast control ranges/defaults, plus mode-specific surface treatment controls.
-- Exact semantic role inventory, identifiers, and required pairings.
-- Canonical internal color space and version.
-- The winning algorithm, or whether a fifth/hybrid algorithm should be developed after comparison.
-- Per-layer Chroma/Neon response coefficients and role weights.
-- Whether any accepted Color layer should add a separate gradient-generation contract (gradients remain a Surface responsibility).
-- Contrast correction algorithm and behavior when a seed cannot satisfy a pairing.
-- Gamut-mapping algorithm and wider-gamut capability policy.
-- Alpha/compositing model and the relationship with the Surface Provider.
+- Final engine-owned serialization/versioning schema for the canonical semantic role catalogue and declared foreground/background pairings.
+- Contrast-guard fallback behavior when a required pairing is mathematically unreachable without violating another role constraint.
+- Wider-gamut capability negotiation beyond the V1 sRGB baseline.
+- Alpha/compositing contract with the Surface Provider; contrast must be checked after final compositing when the effective background is known.
 - High-contrast/forced-colors mode behavior.
-- Default palette values for the first official skin.
-- Exact definition of 100% saturation in the seed picker and source-gamut normalization.
+- Per-skin default seed and control values; the Color layer defaults remain the canonical values implemented in code until a skin overrides allowed settings.
+- Exact seed-picker UX/normalization for colors with low chroma; the layer consumes the source hue resolved from OKLCH and derives its own saturation.
 
 ## References
 
