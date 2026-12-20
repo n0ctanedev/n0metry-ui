@@ -318,7 +318,7 @@
     }
 
     function updateSelectedRow() {
-      $("[data-role-id]").forEach((row) => {
+      $$("[data-role-id]").forEach((row) => {
         const selected = row.dataset.roleId === selectedRole;
         row.classList.toggle("selected", selected);
         row.setAttribute("aria-pressed", selected ? "true" : "false");
