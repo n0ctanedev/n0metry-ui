@@ -17,11 +17,13 @@ import ColorVisualizer from '../../../components/ColorVisualizer.astro';
 
 **N0ir is the built-in default Color provider for N0metry V1.** Its calculation space is OKLCH; its provider identity is N0ir. The formulas, tone maps, role weights, variant scales, and Neon response are locked by the Color System law.
 
-The workbench has three areas:
+The workbench keeps its controls and selected-role inspector together in the left rail, with rendered applications in the center and the semantic token catalogue on the right at wide desktop widths:
 
-- **Provider settings:** one seed, Light/Dark appearance, Chroma, Contrast, and Neon. The built-in defaults are `#FF0000`, Dark, Chroma 100, Contrast 100, and Neon 100. Neon 100 is the compatibility baseline; its overdrive range extends to 300.
-- **Live application previews:** File Manager, Notes, and Music Player all consume the same generated N0ir palette. Changing a setting updates all previews.
-- **Semantic output:** the 21 roles are grouped by meaning. Each role has Expressive and Restrained variants. The live palette overview links directly to the selected role; the inspector shows the final hex, OKLCH coordinates, Contrast tone, Chroma target, Neon progress, gamut mapping, and declared contrast result.
+- **Left rail:** provider settings, the five live Canvas/Surface/Text/Icon/Accent overview swatches, and the selected-role snippet inspector. Clicking an overview swatch or a token row updates the same selected role and inspector.
+- **Center previews:** File Manager first, followed by Notes and Music Player in a vertical column. All three consume the same generated N0ir palette; changing a setting updates every preview.
+- **Semantic token catalogue:** the searchable 21-role list, with Expressive and Restrained values. Selecting a row updates the inspector in the left rail, which shows both variants, final hex values, OKLCH coordinates, Contrast tone, Chroma target, Neon progress, gamut mapping, and declared contrast result.
+
+At narrower widths, the token catalogue moves below the preview stack and the workbench collapses to a single column.
 
 Use **Export JSON** to export both appearance palettes for the current seed and control values. The reference snapshot for the built-in default seed and settings is documented in the [N0ir default palette section](/design-laws/color/#n0ir-built-in-default-palette-snapshot).
 
