@@ -141,4 +141,4 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Preserve near-neutral roles and keep artificial glow/bloom outside the Color layer.
 - [x] Add per-token Neon baseline/overdrive diagnostics.
 - [ ] Verify exact compatibility at 100%, progressive overdrive at 200/300%, red hue retention, neutral protection, and WCAG pairings through CI.
-- [x] Inspect the generated Visualizer artifact (17361210925): 0–300 range, 100% default/base label, helper text, and compiled overdrive diagnostics confirmed; update PR/handover records.
+- [x] Inspect the generated Visualizer artifact (17360572857): 0–300 range, 100% default/base label, helper text, and compiled overdrive diagnostics confirmed; update PR/handover records.
