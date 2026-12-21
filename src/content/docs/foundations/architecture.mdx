@@ -53,7 +53,7 @@ The specification defines canonical meaning and conformance. The token system na
 flowchart TD
     SPEC["N0metry Specification<br/>Principles, vocabulary, laws, typed tokens"]
     PACKAGES["Provider Packages<br/>Lua source, metadata, assets, dependencies"]
-    SKIN["Skin Composition<br/>One provider per category"]
+    SKIN["Skin Composition<br/>One category layer per provider category"]
     CONFIG["One Global Configuration<br/>Defaults → system → user"]
     COMPOSE["Central Composition and Compilation<br/>Designed in a later phase"]
     BUNDLE["Validated Resolved Generation<br/>Data and prepared assets"]
@@ -108,10 +108,13 @@ The specification owns canonical meaning. The future engine implements canonical
 | Design specification | Framework-independent source of truth for canonical visual and behavioral laws. |
 | Design token | A named, typed, reusable design value with one documented meaning. |
 | Token contract | The specification-defined identifier, type, unit, role, constraints, ownership, and derivation rules for a token. |
-| Provider / layer | An installable definition for one canonical visual category, including source, settings metadata, and declared resources. |
-| Provider category | One canonical responsibility: Geometry, Surface, Color, Effects, Typography, Iconography, or Motion. |
+| Provider group | A source-level directory grouping related category-layer entry files; it is not itself a provider category or packaging format. |
+| Category layer | An independently addressable implementation of one canonical visual category, rooted at its own Lua entry file. |
+| Provider category | One canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography, or Motion. |
+| Surface role | A fixed, specification-owned, tokenized semantic name for a UI region, shared across providers and applications. |
+| Material definition | A role-addressed paint object with exactly two top-level properties: `fill` and `opacity`. |
 | Skin | A composition selecting one provider per category and its declared defaults/configuration. |
-| Semantic component | A core control or structure assembled from shared tokens, geometry, surfaces, primitives, and interaction rules. |
+| Semantic component | A core control or structure assembled from shared tokens, Surface roles, Geometry, Material, primitives, and interaction rules. |
 | Resolved generation | One validated, coherent snapshot of active provider outputs and effective global configuration. |
 | Renderer | A platform implementation that consumes resolved data and performs normal on-screen rendering. |
 
@@ -125,7 +128,7 @@ Token identifiers and meanings belong to the specification. Providers populate o
 
 The token model defines typed dimensions, colors, scalars, ratios, enums, durations, and validated asset references. Every value has an explicit unit or interpretation. Alias and derivation references must be acyclic, stable, and traceable.
 
-The owner-approved namespace grammar and token layers are documented in [Design Token System](/design-laws/design-tokens/). The exact serialized form and complete catalogue remain open.
+The owner-approved namespace grammar and token layers are documented in [Design Token System](/design-laws/design-tokens/). The [Surface Roles](/design-laws/surfaces/) catalogue is a fixed specification-owned token vocabulary, not a provider category. Its full inventory and coverage rules remain open.
 
 ## 7. Provider categories
 
@@ -133,8 +136,8 @@ The canonical provider categories are:
 
 | Category | Responsibility |
 |---|---|
-| Geometry | Renderer-independent vector shapes/paths, contours, edges, corners, transitions, and spacing-aware geometry. |
-| Surface | Surface construction, fills, opacity, materials, and gradients. |
+| Geometry | Renderer-independent vector shapes/paths, contours, edges, corners, transitions, and role-addressed regions. |
+| Material | Role-addressed paint expressions, fill, opacity, Color references, and material composition. |
 | Color | Independently selectable Color layers, their source inputs and calculations, semantic roles, and light/dark palettes. N0ir accepts one seed; Prism accepts two. |
 | Effects | Blur, shadows, glow, lighting, and related effect-quality values. |
 | Typography | Font selection, text roles, hierarchy, and text metrics. |
@@ -143,17 +146,37 @@ The canonical provider categories are:
 
 There is no Component Style Provider category. Component construction belongs to N0metry's shared component and primitive architecture.
 
-A resolved skin MUST select exactly one active provider per category. The provider categories and canonical output contracts are governed by the N0metry specification.
+A resolved skin MUST select exactly one active category layer per provider category. A provider group may contain multiple category-layer entry files, and a layer may also be authored or distributed independently; the source structure does not decide the later packaging/install process. The Surface role catalogue is not selected by a skin. The provider categories and canonical output contracts are governed by the N0metry specification.
 
-## 8. Provider package and scripting boundary
+## 8. Provider source layout and scripting boundary
 
-A provider is an installable, inspectable package rather than an assumed single Lua file. Its conceptual contents include a manifest, Lua source modules, machine-readable settings metadata, assets, dependency declarations, and capability declarations. This high-level package anatomy is owner-approved; exact filenames and schemas remain open.
+A provider group is a source-level directory that may contain several independently addressable category-layer entry files. The agreed source convention is:
 
-Lua is the accepted layer-definition language direction. Providers may use functions, tables, loops, modules, and private calculations. The provider's output MUST use only engine-owned canonical fields and types.
+```text
+<provider-group>/
+  geometry.lua
+  geometry.d/
+    background.lua
+    overlay.lua
+    frame.lua
+  material.lua
+  material.d/
+    background.lua
+    overlay.lua
+    frame.lua
+  colors.lua
+  effects.lua
+```
 
-Lua runs only within the central compilation boundary. Renderers MUST NOT execute provider scripts. Compiled output contains validated data and prepared assets, not closures or executable provider functions.
+Each root-level `<layer>.lua` file is the entry point for that category layer. Its sibling `<layer>.d/` directory contains optional private modules used by that entry. A simple layer MAY keep metadata and all definitions in one entry file. A complex Geometry or Material layer SHOULD split role definitions into modules and compose them in its entry file. The Color layer MAY remain a single file. A generic `main.lua` package entry is not used.
 
-The package, dependency, scripting, and security boundaries are expanded in [Layers, Providers and Scripting](/foundations/layers-and-scripting/).
+This source layout supports provider groups containing several layers and independently addressable category-layer entries. It does not define archive format, manifest, installation, updates, signatures, or package distribution; those procedures remain deferred to a separate packaging discussion.
+
+Lua is the accepted layer-definition language direction. Providers may use functions, tables, loops, declared modules, and private calculations inside the restricted central compiler. Root entry files own metadata and module orchestration; modules contribute definitions to one category table. The provider's published output MUST use only engine-owned canonical fields and types.
+
+Material paint constructors such as `solid(...)` create typed declarative expressions. The central compiler validates and compiles them into renderer-independent data; renderer adapters lower that data into native styling/drawing operations. Lua runs only within the central compilation boundary. Renderers MUST NOT execute provider scripts. Compiled output contains validated data and prepared assets, not closures or executable provider functions.
+
+The source layout, dependency, scripting, and security boundaries are expanded in [Layers, Providers and Scripting](/foundations/layers-and-scripting/).
 
 ## 9. Layer dependency and ownership
 
@@ -161,18 +184,20 @@ Providers may consume another category's published output only through a declare
 
 The dependency graph should be acyclic so compilation, invalidation, and diagnostics have an unambiguous order. The owner-approved initial dependency direction is:
 
-- Canonical tokens are available to every provider category.
-- Surface consumes Geometry and Color outputs.
-- Effects may consume Geometry, Color, and Surface outputs.
-- Other categories consume only the shared token and category contracts they declare.
+- The canonical Surface role registry is available as shared specification vocabulary; it is not a provider output.
+- Geometry definitions reference canonical Surface role identifiers and publish typed regions.
+- Material definitions reference the same Surface role identifiers and publish one `{ fill, opacity }` object per definition.
+- Material fill expressions may consume Color outputs through canonical semantic Color tokens or validated typed literal Color values.
+- Effects may consume declared Geometry, Material, and Color outputs where the effect contract requires them.
+- Other categories consume only the shared token and category contracts they explicitly declare.
 
-This initial dependency direction is owner-approved. Additional dependencies require explicit versioned declarations, must consume published outputs only, and must keep the graph acyclic.
+This role-join and dependency direction is owner-approved. Geometry and Material are associated by shared Surface role IDs; the Material definition does not import Geometry's private implementation. Additional dependencies require explicit versioned declarations, must consume published outputs only, and must keep the graph acyclic.
 
 ## 10. Skins and customization
 
 A skin is a combination of selected providers and their configuration. It is not a renderer, component library, or separate visual implementation.
 
-Users may install multiple skins and switch between them. Each resolved skin selects one provider per category. Users may customize supported global provider settings without rewriting components.
+Users may install multiple skins and switch between them. Each resolved skin selects one category layer per provider category. A provider group may offer multiple category layers, but the skin resolves the selected layer for each category independently. Users may customize supported global provider settings without rewriting components.
 
 A skin MUST NOT bypass provider contracts, add a second appearance configuration scope, or silently redefine shared token semantics.
 
