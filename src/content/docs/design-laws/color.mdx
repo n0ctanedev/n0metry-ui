@@ -129,7 +129,7 @@ Role chroma weights are:
 - Primary action 1.00; focus ring 0.92.
 - Status: success/warning/info 0.82; danger 0.86.
 
-This is why the background is not supposed to become a flat red canvas. Surfaces stay near-neutral with a small seed tint; icons, focus, actions, and important states carry the stronger color.
+This is why the background is not supposed to become a flat red canvas. Materials stay near-neutral with a small seed tint; icons, focus, actions, and important states carry the stronger color.
 
 
 ### 3.4.1 Frozen role weights and hue ownership
@@ -292,7 +292,7 @@ The following role families are proposed. Their final identifiers belong to the 
 | Role family | Examples of intended meaning |
 |---|---|
 | Background | Desktop/window canvas and the deepest app background. |
-| Surface | Base, raised, overlay, sunken, and selected surfaces. |
+| Material | Base, raised, overlay, sunken, and selected surfaces. |
 | Text | Primary, secondary, subdued, inverse, and disabled text. |
 | Icon | Primary, secondary, subdued, and inverse icon foregrounds. |
 | Border | Strong, subtle, separator, and selected outlines. |
@@ -356,7 +356,7 @@ State colors MUST derive from the same semantic vocabulary. Components MUST NOT 
 
 Transparency is a compositing instruction, not a guaranteed final visible color. Contrast MUST be assessed against the final effective background after the defined layers are composited. A provider MUST NOT claim a contrast guarantee for an indeterminate background that it cannot know.
 
-Surface and Effects providers may consume semantic colors and alpha values, but MUST NOT redefine the Color Provider's semantic role meanings. Under D-108, Surface materials SHOULD reference the canonical semantic Color tokens when a token expresses the intended meaning. Surface MAY use explicit typed literal Color values for intentional bespoke paint, but literals MUST NOT shadow or redefine semantic tokens.
+Material and Effects providers may consume semantic colors and alpha values, but MUST NOT redefine the Color Provider's semantic role meanings. Under D-108, Material definitions SHOULD reference the canonical semantic Color tokens when a token expresses the intended meaning. Material MAY use explicit typed literal Color values for intentional bespoke paint, but literals MUST NOT shadow or redefine semantic tokens.
 
 ## 8. Accessibility and contrast
 
@@ -424,7 +424,7 @@ A conforming Color Provider and consumer:
 - Final engine-owned serialization/versioning schema for the canonical semantic role catalogue and declared foreground/background pairings.
 - Contrast-guard fallback behavior when a required pairing is mathematically unreachable without violating another role constraint.
 - Wider-gamut capability negotiation beyond the V1 sRGB baseline.
-- Alpha/compositing contract with the Surface Provider; contrast must be checked after final compositing when the effective background is known.
+- Alpha/compositing contract with the Material Provider; contrast must be checked after final compositing when the effective background is known.
 - High-contrast/forced-colors mode behavior.
 - Per-skin default seed and control values; the Color layer defaults remain the canonical values implemented in code until a skin overrides allowed settings.
 - Exact seed-picker UX/normalization for colors with low chroma; the layer consumes the source hue resolved from OKLCH and derives its own saturation.
