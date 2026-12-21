@@ -14,12 +14,12 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 
 ## Phase 1 — Base architecture specification
 
-The token system, vocabulary, provider/layer scripting model, and color architecture are designed together before Engine architecture begins.
+The token system, fixed Surface role vocabulary, category-layer source/module model, typed Material authoring DSL, and Color architecture are designed together before Engine architecture begins.
 
 - [x] Expand the architecture overview with design-authority, token, provider, component, and renderer boundaries.
 - [x] Draft the shared typed Design Token System.
 - [x] Expand the core vocabulary and terminology.
-- [x] Draft the provider/layer package anatomy and Lua scripting boundary.
+- [x] Define the category-layer source layout: root `<group>/<layer>.lua` entry files with optional sibling `<layer>.d/` modules; packaging procedure remains deferred.
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
 - [x] Prototype independent N0ir and Prism Color layers (historical; superseded by the later four-model experiment).
@@ -36,8 +36,12 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 
 - [x] Record cross-domain architecture flaws and failure risks.
 - [x] Review and approve the shared vocabulary and token taxonomy.
+- [x] Establish Surface as the fixed specification-owned, tokenized semantic role vocabulary, not a provider category (D-109).
+- [x] Define role-addressed Geometry and Material outputs joined by canonical Surface role identifiers (D-109).
+- [x] Define root category-layer Lua entry files, sibling `.d/` modules, and one composed definition table per category layer (D-110).
+- [x] Define the two-property Material object and typed paint-constructor/compiler architecture (D-111).
 - [x] Approve token identifier grammar, types, aliases, ownership, and resolution rules.
-- [x] Review and approve provider/layer package, script, metadata, dependency, and security contracts.
+- [x] Approve the provider-group/category-layer source structure, entry-file responsibilities, modular definition tables, Lua compiler boundary, and declared dependency direction; defer package/archive/install/distribution procedure.
 - [x] Review and approve the V1 color inputs, semantic roles, color space, contrast, alpha, and gamut behavior.
 - [x] Reconcile D-032 through D-035 with the token model and the other design laws.
 - [ ] Resolve or explicitly defer every remaining Critical/High architecture risk after detailed provider, token, color, and generation-failure contracts are complete.
@@ -55,7 +59,8 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 - [ ] Review and finalize Dimensions and Spacing.
 - [ ] Finalize Geometry contracts: exact typed path field schema/serialization/versioning; intermediate-profile construction for linear corner power; smoothing range/response and G2 validation; numerical true-parallel-offset construction and adaptive approximation strategy/tolerances; region topology and largest-inset/common-factor calculations; transform matrix serialization and degenerate-transform validation; SVG conversion equivalence/diagnostics; stroke-width roles and miter-limit values/fallback; and global shape validation tolerances. Owner-approved laws D-043/D-047–D-092 include: exact cut/round endpoints and shared radius/extent; linear power; join-only smoothing; explicit typed Move/Line/Bezier/Arc/Close records with absolute compiled coordinates; preserved transform groups with column-vector parent × local composition, reflection/winding normalization, post-transform bounds normalization; explicit Close for filled contours; full elliptical arcs and zero-radius-to-Line/negative-radius-invalid behavior; non-zero compound fill with arbitrary alternating nesting; true inward offsets toward filled space with exact analytic forms where possible and adaptive bounded approximation otherwise; split/classify/reconstruct self-intersections; preserve disconnected filled components and remove holes only when the offset closes them; proportional valid-inset/shared-group constraints; Geometry-owned path/cap/join/alignment and Surface-owned stroke paint/material; butt/square/round caps; miter/bevel/round stroke joins with bounded miter; geometry-only SVG import/export with structured ignored-style diagnostics and rejection of unsupported geometry when no reliable conversion exists; and atomic invalid-output rejection. D-043's scalar clamp is historical only. Frame is separate and deferred; notches are not Geometry features.
 - [x] Select and document OKLCH as the canonical V1 Color space, including seed conversion, role tones, Contrast, Chroma, Neon, gamut mapping, and contrast validation (D-102).
-- [ ] Finalize Surfaces and Materials: D-093 approves solid, transparent/no-fill, translucent, and gradient paint for V1; glass/frosted is deferred. D-105 approves the one-provider / typed closed-world output boundary. D-106 establishes a component-supplied Surface orientation policy: local orientation is the default; viewport-aligned orientation keeps spatial paint aligned to viewport axes while Geometry rotates as the clipping skeleton. This policy belongs to the owning component, not to individual gradient paints. V1 linear-gradient placement and sampling remain component-relative. D-107 approves linear-light RGB interpolation by default plus explicitly selectable OKLab interpolation. D-108 requires Surface paints to support semantic Color token references (preferred when a matching token exists) and typed literal Color values. Continue the component-to-Surface orientation handoff against Geometry transforms, gradient spread/stop rules, source-over and opacity semantics, paint composition, stroke-paint binding, opaque fallbacks, color-space/conversion precision, schemas, and conformance tolerances.
+- [ ] Finalize the canonical Surface role catalogue: identifier grammar, role families, initial role inventory, Geometry/Material coverage requirements, and compatibility/deprecation policy (D-109).
+- [ ] Finalize Materials: D-093 and D-105–D-108 now apply to the Material category. Complete component-supplied Material orientation handoff, gradient types/parameters, stop/spread rules, compositing, opacity evaluation, typed fill-expression schemas, renderer capability/fallback behavior, working color space, conversion precision, and conformance tolerances. Material definitions retain exactly `fill` and `opacity` at top level (D-111); the compiler/renderer contract must not add renderer code to provider output.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
 - [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
 - [ ] Define iconography rules and icon-provider requirements.
@@ -69,11 +74,12 @@ The token system, vocabulary, provider/layer scripting model, and color architec
 
 ## Phase 3 — Provider and skin contracts
 
-- [ ] Finalize provider categories and package/manifest structure.
+- [x] Finalize the provider category vocabulary and category-layer source entry/module layout.
+- [ ] Define the separate provider-group/category-layer packaging, archive/manifest, installation, update/removal, discovery, and distribution procedure (explicitly deferred by owner).
 - [ ] Define provider identity, versioning, compatibility, and dependency declarations.
 - [ ] Pin the Lua runtime version and supported standard-library subset.
-- [ ] Define provider settings metadata and supported control types.
-- [ ] Define engine-owned N0metry API namespaces and typed category output contracts.
+- [ ] Define category-layer entry metadata and settings schema, including supported control types.
+- [ ] Define Engine-owned N0metry API namespaces, typed category output contracts, and typed paint/geometry constructor signatures.
 - [ ] Define provider validation, capability declarations, and asset handling.
 - [ ] Define skin composition, provider selection, compatibility, and lifecycle.
 - [ ] Define trust, sandbox, isolation, and resource-limit requirements.
@@ -156,17 +162,16 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Add an exact default palette regression snapshot for all 21 roles, both appearances and both variants.
 - [x] Pass initial CI and inspect the generated N0ir workbench and Color documentation artifact (run #175: 17/17 tests, 37 pages, artifact `17362376235`; subsequent consistency edits require a final run).
 
-## Active design domain — Surface
+## Current architecture domain — Surface roles, Material and modular category layers
 
-- [x] Confirm D-093's V1 paint scope and D-105's typed, closed-world provider/compiler boundary.
-- [x] Record D-106: the owning component supplies the Surface orientation policy; local orientation is the default and viewport alignment is explicitly selectable. Geometry remains the shape/mask; V1 linear-gradient placement and sampling stay component-relative.
-- [x] Record D-107: linear-light RGB is the default gradient interpolation space; OKLab is explicitly selectable.
-- [x] Record D-108: Surface solid paints and gradient stops support canonical semantic Color token references and typed literal Color values; semantic tokens SHOULD be preferred when they express the intended meaning.
-- [ ] Define the exact component-supplied Surface orientation field and renderer handoff against Geometry transforms. Keep the owning component's final name open; do not move this policy into individual gradient records.
-- [ ] Decide gradient spread and duplicate-stop / hard-transition behavior.
-- [ ] Define exact token-reference/literal input records and how appearance/Expressive-Restrained variant context is carried through resolution.
-- [ ] Continue the remaining Surface decisions: compositing operator, opacity ownership, fill/stroke paint parity, paint expression/layer model, opaque fallbacks, working color space/precision, schemas, and conformance tolerances.
-- [ ] Review and finalize the Surfaces and Materials specification after the open owner decisions are resolved.
+- [x] Record D-109: Surface is a fixed, specification-owned, tokenized semantic role vocabulary, not a provider category.
+- [x] Record D-110: provider groups contain root category-layer entry files at `<group>/<layer>.lua`; optional modules live in the matching `<group>/<layer>.d/` directory. Entries own metadata and compose one category definition table. Packaging procedure remains deferred.
+- [x] Record D-111: each Material definition has exactly `fill` and `opacity` as top-level properties; the fill uses typed Engine-provided paint constructors and compiles to renderer-independent output.
+- [x] Geometry and Material definitions associate through the same canonical Surface role identifiers. Color references are nested inside Material fill expressions.
+- [ ] Finalize the canonical Surface role catalogue and required role coverage.
+- [ ] Complete Material rendering laws: paint constructor inventory, gradient types/parameters, orientation handoff, spread/stops, compositing, alpha/opacity, fallback, working color space, schema and conformance requirements.
+- [ ] Complete the typed DSL/compiler and renderer-lowering API contracts before implementation.
+- [ ] Discuss provider-group and category-layer package/install/distribution procedure as a separate later task.
 
 
 ## N0ir Visualizer layout and interaction correction — PR #17
@@ -179,16 +184,17 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Verify run #183: 17/17 Node color tests passed, all 37 Astro pages built, and artifact #17364011826 was inspected; the deploy job was skipped.
 - [ ] Review PR #17 before any merge or deployment.
 
-## Surface compiler boundary
+## Material compiler boundary
 
-- [x] Record D-105: one active Surface provider may privately perform paint composition/stacking, while the Engine consumes one typed, declarative output from that provider.
-- [x] Require closed-world validation; reject unknown Surface fields/materials and arbitrary renderer-native code with diagnostics rather than compiling or passing through unsupported input.
-- [ ] Continue the owner-led Surface design discussion for the still-open paint taxonomy, schema, gradients, alpha/compositing, fallbacks, and Effects relationship.
+- [x] Record D-105: one active Material category layer publishes one typed, declarative, renderer-independent output.
+- [x] Require closed-world validation; reject unknown Material fields/paint types and arbitrary renderer-native code with diagnostics rather than compiling or passing through unsupported input.
+- [x] Record D-111's two-property Material object and typed paint-expression compiler path.
+- [ ] Complete the remaining Material rendering/paint taxonomy and schema decisions.
 
 
 ## Semantic Tokens app and Surface KaTeX correction
 
-- [x] Normalize Surfaces and Materials math to Markdown inline/display delimiters and remove formulas from code spans.
+- [x] Normalize Materials math to Markdown inline/display delimiters and remove formulas from code spans.
 - [x] Replace the old palette snapshot and standalone semantic output with a dedicated Semantic Tokens app preview.
 - [x] Add search across semantic role labels, identifiers, groups, and both Tint 1 / Tint 2 hex values.
 - [x] Render each semantic role as a card with its name at left and two contrast-readable color-filled hex tiles at right.

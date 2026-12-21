@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**V1 design-law specification.** Geometry has a substantial owner-approved baseline with detailed contracts still being completed. Color is locked for V1 through the built-in **N0ir** provider. **Surface is the active design domain**; D-093 and D-105–D-108 settle its initial paint scope, typed provider boundary, component-supplied Surface orientation behavior, stop-color interpolation modes, and tokenized Color input policy.
+**Base architecture revision and V1 design-law specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The current architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-111 define the Surface role system, the modular category-layer Lua source layout, and the two-property Material object/typed paint compiler direction. Package installation and distribution procedure remain deferred.
 
 ## Active workstream
 
@@ -16,8 +16,9 @@
 - **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged on 2026-12-20 at `03162e20e748169e109c64b36c4d4c067c817e44`.
 - **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
 - **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
-- **Current work branch:** none; the Visualizer mobile-controls follow-up is complete.
-- **Next owner-led design task:** continue the Surface law from the corrected ownership model: Geometry defines the skeleton, Surface paints its coverage, Color supplies values, and the owning visual component supplies Surface orientation behavior. Resolve the exact component-to-Surface orientation handoff and remaining paint/compositing contracts without assigning a final name to the component abstraction.
+- **Current work branch:** `architecture/surface-roles-modular-layer-packages` — Surface role / Material category / modular provider architecture revision.
+- **Current task:** synchronize the public architecture, role/Material specifications, decisions, roadmap, state, and handover with D-109–D-111; review CI and merge when all required checks pass.
+- **Next owner-led design task after this architecture revision:** complete the canonical Surface role catalogue and then continue the Material paint/rendering laws. Keep package installation/distribution as a separate later discussion.
 - PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
@@ -29,13 +30,13 @@
 - **D-043, D-047–D-092:** Geometry's radius/extent, corner power, smoothing, typed path records, affine-transform handling, filled contour semantics, true inward offsets, self-intersection reconstruction, inset constraints, stroke ownership, SVG conversion rules, and atomic validation direction are recorded in the decision register. Detailed schemas/tolerances remain in progress.
 - **D-094:** Owner-supplied N0metry SVG is canonical for brand placements; outer canvas transparent, tile background retained.
 
-### Surface
+### Surface roles and Materials
 
-- **D-093:** V1 Surface scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
-- **D-105:** one active Surface provider may privately compose/stack paint operations but MUST publish one typed, declarative, renderer-independent output. The compiler uses closed-world validation and rejects unknown fields/materials and arbitrary native code with diagnostics; supported renderer adapters perform native translation.
-- **D-106:** the owning visual component supplies the Surface orientation policy. Local orientation is the default; viewport-aligned orientation keeps spatial paint aligned to viewport axes while Geometry rotates as the clipping skeleton. This is a component-level policy, not a per-gradient field. For V1 linear-gradient paint, start-anchor placement, sample coordinates, sampling domain, and interpolation parameter remain component-relative.
+- **D-093:** V1 Material scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
+- **D-105:** one active Material category layer may compose its role definitions internally but MUST publish one typed, declarative, renderer-independent output. The compiler uses closed-world validation and rejects unknown fields/paint types and arbitrary native code with diagnostics; supported renderer adapters perform native translation.
+- **D-106:** the owning visual component supplies the Material paint-orientation policy. Local orientation is the default; viewport-aligned orientation keeps spatial paint aligned to viewport axes while Geometry rotates as the clipping skeleton. This is a component-level policy, not a per-gradient field. For V1 linear-gradient paint, start-anchor placement, sample coordinates, sampling domain, and interpolation parameter remain component-relative.
 - **D-107:** V1 linear gradients MUST support linear-light RGB interpolation (default) and explicitly selected OKLab interpolation. The interpolation mode is declared per gradient; it does not change N0ir's internal OKLCH palette calculation.
-- **D-108:** Surface solid paints and individual gradient stops MUST support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred when a semantic token expresses the intended meaning; literals are allowed for intentional bespoke colors and MUST NOT create or override tokens.
+- **D-108:** Material solid paints and individual gradient stops MUST support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred when a semantic token expresses the intended meaning; literals are allowed for intentional bespoke colors and MUST NOT create or override tokens.
 - Remaining Surface details include the exact component-supplied orientation field/serialization and renderer handoff against Geometry's full transform stack, exact Surface record schema, gradient subtype, interpolation conversion precision, spread/stop rules, token-reference/appearance-variant binding fields, compositing policy, opacity ownership, paint composition, stroke-paint binding, fallback metadata, working color space, GPU/CPU precision, and conformance tolerances.
 - Surface remains the active design domain. Continue owner-led decisions; do not begin implementation or silently finalize the remaining open details.
 
@@ -76,9 +77,9 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 - [x] Run initial CI and inspect the generated Astro artifact for the N0ir workbench and docs (run #173, 17/17, 37 pages; final consistency edits are re-running CI).
 - [x] Record PR #16 as merged and verify the Visualizer correction in PR #17; run #183 passed 17/17 tests, built 37 pages, and the generated artifact was inspected.
 
-## Current design domain: Surface
+## Current architecture focus: Surface roles, Materials and modular layer definitions
 
-Surface remains active. D-106 settles component-supplied Surface orientation behavior; D-107 settles linear-light RGB as the default gradient-stop interpolation space with explicit OKLab support; D-108 requires Surface to support semantic Color token references and typed literal Color inputs, with tokens preferred where a shared semantic meaning exists. Continue with the component-to-Surface orientation handoff, gradient spread/stop rules, compositing/opacity, material composition, stroke/fill parity, fallbacks, and typed schemas. Keep proposals distinct from approved decisions and update the public law, decision register, master plan, and roadmap together.
+Surface is now the fixed semantic role vocabulary; Material is the provider category that paints those roles. D-106 governs component-supplied Material paint orientation; D-107 governs linear-gradient interpolation; D-108 governs Color token/literal inputs inside Material fill. D-109–D-111 approve the Surface role architecture, modular Lua layer entries, and two-property Material/compiler model. Continue with the role catalogue and detailed Material rendering laws; keep package installation/distribution separate.
 
 ## Governance reminders
 
@@ -100,7 +101,7 @@ PR #16 is merged at `498205756b4daeb59905b494c4ada3589f7b4fc4`. The current foll
 - [x] Stack File Manager, Notes, and Music Player previews vertically in the center column.
 - [x] Fix the broken overview/token collection iteration by using the multi-element query helper.
 - [x] Unify swatch and token-row selection so the left-rail inspector and selected-state indicators stay in sync.
-- [x] Update the Visualizer guide and record D-105's closed-world Surface compiler boundary.
+- [x] Update the Visualizer guide and record D-105's closed-world Material compiler boundary.
 - [x] Run #183 passed 17/17 Color tests and the 37-page Astro build; artifact #17364011826 confirms the left-rail inspector, vertical previews, live swatch/token event path, and valid compiled JavaScript.
 
 PR #18 merge state was rechecked on GitHub after the merge; this follow-up does not authorize additional deployment. Surface design continues after this correction is reviewed.
@@ -109,13 +110,13 @@ PR #18 merge state was rechecked on GitHub after the merge; this follow-up does 
 ## Current follow-up — Semantic Tokens app and Surface KaTeX correction (2026-12-20)
 
 - [x] Start from current main after PR #17 was merged.
-- [x] Normalize the full Surfaces and Materials page to Markdown math delimiters: inline `$...$` and display `$$...$$`; repair formulas that had been placed in code spans.
+- [x] Normalize the full Materials page to Markdown math delimiters: inline `$...$` and display `$$...$$`; repair formulas that had been placed in code spans.
 - [x] Replace the palette-snapshot panel and remove the old standalone semantic-output and snippet-inspector panels.
 - [x] Rebuild the Visualizer as a two-column workbench: controls on the left, app previews on the right.
 - [x] Add the Semantic Tokens application preview with in-app search and one card per role.
 - [x] Render Tint 1 (Expressive) and Tint 2 (Restrained) as color-filled hex tiles with contrast-aware foreground text.
 - [x] Stack Semantic Tokens, File Manager, Notes, and Music Player vertically in that order.
-- [x] Verify Actions run #191: 17/17 Color tests passed, all 37 Astro pages built, and artifact #17365661172 was inspected. The generated Surface page contains 49 inline KaTeX nodes and 21 display-math blocks; the Visualizer contains Semantic Tokens, File Manager, Notes, and Music Player in the requested order, with the old panels absent. The deploy job was skipped.
+- [x] Verify Actions run #191: 17/17 Color tests passed, all 37 Astro pages built, and artifact #17365661172 was inspected. The generated Surface Roles page contains 49 inline KaTeX nodes and 21 display-math blocks; the Visualizer contains Semantic Tokens, File Manager, Notes, and Music Player in the requested order, with the old panels absent. The deploy job was skipped.
 - [x] Inspect final generated Pages artifact #17365661172 and update PR #18 with verification results. PR #18 was subsequently merged on 2026-12-20; a screenshot-driven styling correction is tracked separately.
 
 No merge or deployment is authorized by this task.
@@ -142,13 +143,13 @@ No merge or deployment is authorized by this task.
 - GitHub Actions run #201 passed all 17 Color tests and built all 37 Astro pages. Final artifact #17372887714 was inspected: the Semantic Tokens list compiles to a three-column category grid with no max-height or overflow scrolling; generated token ID / hex `code` styling compiles with transparent background and no padding, border, radius, or shadow. Search mount and app preview order remain intact; compiled Visualizer JS passes `node --check`. PR #20 was subsequently merged on 2026-12-20; the Pages deployment succeeded.
 
 
-## Current Surface decisions — D-107 and D-108
+## Current Material decisions — D-107 and D-108
 
 - Owner selected **C** for gradient interpolation: support both linear-light RGB (default) and explicitly selected OKLab interpolation.
-- Owner clarified that Surface materials and paint layers should consume the shared tokenized Color system for UI uniformity. Canonical semantic Color token references are the preferred input whenever a matching token exists.
+- Owner clarified that Material definitions and paint expressions should consume the shared tokenized Color system for UI uniformity. Canonical semantic Color token references are the preferred input whenever a matching token exists.
 - Explicit typed literal Color values remain permitted for bespoke or otherwise unrepresented colors. Literals must declare color-space/alpha interpretation, pass Color validation, and must not create or override semantic tokens.
-- Solid paints and each gradient stop support either input form. Token references resolve through the active Color provider and current appearance/variant context; Surface does not copy provider-specific palette hex values or recalculate colors.
-- Implementation remains deferred until the Surface design and provider contracts are complete. The component-supplied Surface orientation field and renderer handoff against Geometry transforms remain open; V1 linear-gradient position and sampling stay component-relative.
+- Solid paints and each gradient stop support either input form. Token references resolve through the active Color provider and current appearance/variant context; Material does not copy provider-specific palette hex values or recalculate colors.
+- Implementation remains deferred until the Surface design and provider contracts are complete. The component-supplied Material orientation field and renderer handoff against Geometry transforms remain open; V1 linear-gradient position and sampling stay component-relative.
 
 
 ## Color Visualizer mobile and navbar anchoring follow-up
@@ -169,6 +170,6 @@ No merge or deployment is authorized by this task.
 - PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact `17389125906` was inspected: one focusable controls region remains before the previews; the wrapper is sticky and does not own overflow; the inner region has a viewport-derived max-height and vertical overflow; touch momentum/overscroll, 860px and 460px responsive control grids, and the navbar offset are present.
 - Post-merge Pages workflow run #222 completed successfully. The desktop layout, N0ir calculations, semantic role values, and export behavior remain unchanged.
 
-## Next Surface task
+## Next architecture/design task
 
-Owner clarification on 2026-12-21 reframed D-106 at the Surface/component boundary: the owning visual component selects whether Surface paint orientation follows the component locally or stays aligned to viewport orientation. Geometry remains the moving/clipping skeleton; Surface remains associated with the component. Linear-gradient placement and sampling remain component-relative. The component abstraction's final name is intentionally unspecified; its exact orientation field and renderer handoff against Geometry transforms remain open.
+The current Surface role and Material provider architecture is recorded in D-109–D-111. Finish the Surface role catalogue, then continue the Material rendering laws and compiler contract. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; Geometry remains the moving/clipping region and Material remains associated with the Surface role. The owning component's final name is intentionally unspecified.

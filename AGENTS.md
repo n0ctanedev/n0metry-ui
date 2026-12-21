@@ -30,9 +30,13 @@ This repository is the design/documentation repository. It is not currently the 
 - Preserve functional clarity, accessibility, system-wide uniformity, and performance alongside the futuristic visual identity.
 - There is one global N0metry UI configuration. Do not introduce application-scoped N0metry appearance configuration.
 - Configuration precedence is layer-defined defaults → system configuration under /etc/n0metry/ → user configuration under $XDG_CONFIG_HOME/n0metry/ (default ~/.config/n0metry/).
-- Skins are provider compositions, not monolithic renderer or component implementations.
-- Exactly one provider is active per provider category in a resolved skin.
-- Provider categories: Geometry, Surface, Color, Effects, Typography, Iconography, Motion. There is no Component Style Provider.
+- Skins are compositions of category layers, not monolithic renderer or component implementations.
+- Surface roles are canonical, tokenized nomenclature owned by the N0metry specification. Providers reference those roles; they MUST NOT redefine the vocabulary or create private synonyms.
+- Geometry and Material final definition tables SHOULD be keyed by the same canonical Surface role identifiers; each map value is the category payload for that role. Material definitions have exactly two top-level properties: `fill` and `opacity`; Color tokens/literals are inputs inside `fill`, not a third property.
+- A provider group directory may contain several independent category-layer entry files. Each `<group>/<layer>.lua` is an entry point; its optional modules live in the sibling `<group>/<layer>.d/` directory. Do not invent a `main.lua` package entry or a packaging/install procedure unless the owner asks for that separate work.
+- Lua paint constructors are typed authoring DSL nodes. The central compiler validates and compiles them into renderer-independent style data; renderer adapters lower that data into platform styling/drawing operations. Arbitrary renderer code is never a provider output.
+- Exactly one category layer is active per provider category in a resolved skin.
+- Provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Surface is not a provider category: it is the fixed, specification-owned semantic role vocabulary for UI regions. There is no Surface Provider and no Component Style Provider.
 - Lua provider source is executed by the central compiler only. Qt/Quickshell renderers do not execute provider Lua.
 - The engine owns canonical API namespaces, output variables, fields, types, units, and semantics. Providers set values and may perform private calculations; they do not redefine canonical output contracts.
 - Compiled bundles contain resolved data/assets, not executable Lua functions or closures.
@@ -66,7 +70,9 @@ This repository is the design/documentation repository. It is not currently the 
 ## Contribution workflow
 
 - Check N0METRY-MASTER-PLAN.md and ROADMAP.md before selecting work.
-- Prefer coherent, substantial batches of related work when the owner asks to sprint or complete a broader architecture/documentation scope. Update the relevant checklists and state as part of that batch; do not artificially split the requested work into one-item checkpoints.
+- **Default to substantial, coherent work batches.** When the owner gives a goal or broader task, inspect all related requirements and dependencies, collect the necessary decisions together, and complete the full coherent scope in one working branch/PR. Do not turn the task into a sequence of micro-PRs, tiny commits, one-checklist-item checkpoints, or repeated approval requests.
+- **Ask consolidated questions once.** Before implementation, identify all genuinely blocking ambiguities across the requested scope and ask them together in one message. Do not ask one question per message or pause after each small step. Do not ask about details already supplied by the owner. Use clearly labelled, non-binding defaults only for non-blocking details; never silently decide a canonical contract.
+- Work across every affected specification, decision record, roadmap, project-state, master-plan, and agent-guidance file in the same coherent change. Keep the documents synchronized rather than fixing only the file directly mentioned.
 - Use one-item-at-a-time execution only when the owner explicitly requests that workflow for the current task.
 - **Never commit directly to `main` or another default/protected branch by default.** Every task MUST start or continue on a dedicated working branch and be delivered through a pull request.
 - Direct changes to `main` are permitted only when the project owner explicitly instructs the agent to work directly on `main` for that specific task. A general request to fix, implement, or continue work is NOT permission to bypass the branch-and-PR workflow.

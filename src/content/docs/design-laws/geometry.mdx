@@ -3,7 +3,7 @@ title: Geometry
 description: The vector shape, edge, corner, smoothing, coordinate, and path laws of N0metry.
 ---
 
-**Status: Owner-approved Geometry direction (D-043/D-047–D-092, 2026-12-17).** Corner power follows one canonical linear cut-to-round morph across all Geometry Providers, from an exact 45-degree chamfer to an exact circular arc, using one radius/extent parameter. Smoothing affects joins only. The canonical path model supports shape-local `nu` coordinates, normalized outer bounds, SVG-like commands including full elliptical arcs, affine transforms, compound contours with non-zero winding and arbitrary valid nesting. Inner geometry is built from true inward parallel offsets; offset intersections are trimmed, concave topology is resolved where possible, and oversized insets are proportionally constrained. Geometry owns path and stroke alignment; Surface owns stroke paint/material. Invalid geometry fails the candidate generation atomically. Frame is separate and deferred; notches are not Geometry features. Exact typed schemas, numerical algorithms and validation tolerances remain open. This specification is renderer-independent.
+**Status: Owner-approved Geometry direction (D-043/D-047–D-092, 2026-12-17).** Geometry definitions are associated with the fixed, specification-owned Surface role vocabulary; the selected Material layer paints those role-addressed regions. Corner power follows one canonical linear cut-to-round morph across all Geometry Providers, from an exact 45-degree chamfer to an exact circular arc, using one radius/extent parameter. Smoothing affects joins only. The canonical path model supports shape-local `nu` coordinates, normalized outer bounds, SVG-like commands including full elliptical arcs, affine transforms, compound contours with non-zero winding and arbitrary valid nesting. Inner geometry is built from true inward parallel offsets; offset intersections are trimmed, concave topology is resolved where possible, and oversized insets are proportionally constrained. Geometry owns path and stroke alignment; Material paints Geometry-defined regions. Invalid geometry fails the candidate generation atomically. Frame is separate and deferred; notches are not Geometry features. Exact typed schemas, numerical algorithms and validation tolerances remain open. This specification is renderer-independent.
 
 ## 1. Purpose
 
@@ -229,7 +229,7 @@ The exact vector construction, geometry-token assignments, and how content-fit c
 
 ### 9.1 Stroke responsibility split
 
-Geometry owns stroke geometry: cap construction, join construction, stroke alignment, and the path/boundary to which the stroke applies. Surface owns stroke paint and material semantics. A Geometry Provider MUST NOT define stroke colors, gradients, textures, or other Surface material properties.
+Geometry owns all shape/region construction, including the actual area used for a frame, border, or stroke-like treatment. Material paints the Geometry coverage associated with the same canonical Surface role. A Geometry Provider MUST NOT define colors, fills, gradients, or other Material paint properties.
 
 V1 line caps MUST include butt, square, and round. V1 stroke joins MUST include miter, bevel, and round. Miter joins MUST use a finite bounded miter limit and MUST NOT generate unbounded spikes. The numeric limit, its configurable range, and exact over-limit fallback behavior remain open. These cap/join styles apply to strokes only; they MUST NOT be reused as a substitute for mathematically true offset-curve intersection and trimming.
 
@@ -276,7 +276,7 @@ A conforming geometry result:
 - MUST remove a hole only when the mathematical offset closes it and proportionally constrain oversized insets to the largest valid value.
 - MUST apply one common reduction factor to the smallest affected shared geometry group, preserving relative proportions and shared values.
 - MUST retain D-043 only as historical context; its scalar clamp is not an active Geometry rule.
-- MUST own stroke cap/join geometry and alignment; support butt/square/round caps and miter/bevel/round joins with a bounded miter limit. Surface owns stroke paint and material semantics. Centered alignment is the default; canonical semantic roles MAY explicitly request inside or outside alignment.
+- MUST own stroke cap/join geometry and alignment; support butt/square/round caps and miter/bevel/round joins with a bounded miter limit. Material paints Geometry-defined regions. Centered alignment is the default; canonical semantic roles MAY explicitly request inside or outside alignment.
 - MUST reject invalid shape geometry as a candidate-generation validation failure. No invalid shape or partial provider result may be published; the last-known-good generation remains active.
 - MAY define custom shape profiles only when they conform to every canonical geometry contract.
 - MUST use the fixed 45-degree angle for canonical chamfer/slant treatments.
