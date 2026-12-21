@@ -621,13 +621,13 @@ Geometry-only SVG import MUST ignore paint, material, and styling attributes. Th
 
 **Status:** Accepted (owner approval: 2026-12-17); equivalence criteria and diagnostic schema open
 
-An unsupported SVG geometry element or command MAY be converted only when equivalence to the canonical Geometry model is reliable. Otherwise, the import MUST be rejected with a clear diagnostic. Unsupported geometry MUST NOT be silently skipped or approximated without an approved equivalence-preserving conversion, and a partial import MUST NOT be published.
-## D-093 — V1 Surface material scope
+An unsupported SVG geometry element or command MAY be converted only when equivalence to the canonical Geometry model is reliable. Otherwise, the import MUST be rejected with a clear diagnostic. Unsupported geometry MUST NOT be silently skipped or approximated without an approved equivalence-preserving conversion, and a partial import MUST NOT be published.## D-093 — V1 Material paint scope
 
-**Status:** Accepted (owner approval: 2026-12-17)
+**Status:** Accepted (owner approval: 2026-12-17); category terminology updated by D-109
 
-The V1 Surface system MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. These are the required V1 paint/material capabilities. Glass/frosted materials are deferred and MUST NOT be treated as a V1 requirement. This decision approves the scope only; it does not approve a particular material record schema, gradient subtype, interpolation color space, opacity ownership, compositing operator, paint-layer composition model, shader implementation, capability record, or numeric precision/tolerance.
+The V1 Material category MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred and MUST NOT be treated as a V1 requirement.
 
+This decision approves the required Material paint capabilities only. It does not approve a particular Material record schema, gradient subtype, interpolation color space, opacity ownership, compositing operator, paint-expression composition model, shader implementation, capability record, or numeric precision/tolerance. Surface is the separate, fixed semantic role vocabulary defined by D-109; it is not a provider category.
 
 ## D-094 — Owner-supplied N0metry logo artwork and transparent outer canvas
 
@@ -764,67 +764,118 @@ The canonical default palette snapshot MUST remain deterministic for the same N0
 
 Third-party Color providers MAY replace N0ir, but must preserve the engine-owned semantic output contract and applicable accessibility/failure reporting.
 
+## D-105 — Material output is typed, renderer-independent, and closed-world
 
-## D-105 — Surface output is typed, renderer-independent, and closed-world
+**Status:** Accepted direction (owner clarification: 2026-12-20); terminology aligned by D-109
 
-**Status:** Accepted direction (owner clarification: 2026-12-20)
+A resolved skin has exactly one active Material category layer, consistent with the one-layer-per-category rule. That layer MAY perform private calculations and compose its role definitions internally. The Engine consumes one Material category output from the selected layer.
 
-A resolved skin has exactly one active Surface provider, consistent with the one-provider-per-category rule. That provider MAY perform private composition, including ordered or stacked paint operations, internally. The Engine consumes the output of that one active provider; it does not activate or combine multiple Surface providers to create one result.
-
-The provider MUST publish a renderer-independent, declarative Surface result through an Engine-owned, typed output contract. The output MAY describe an ordered composition of supported paint operations, but every operation, field, value, and reference MUST be part of the versioned Surface contract.
+The Material layer MUST publish renderer-independent, declarative Material definitions through an Engine-owned, typed output contract. Each definition is associated with a canonical Surface role identifier and contains a Material object whose top-level fields are governed by D-111.
 
 The compiler MUST use a closed-world validation model:
 
-- Only explicitly supported Surface record types and fields are accepted.
-- V1 paint capabilities are limited to D-093: solid paint, transparent/no-fill, translucent paint, and gradient paint.
-- Unknown fields, unknown paint/material types, arbitrary selectors, arbitrary style strings, and undeclared references MUST be rejected with structured diagnostics. They MUST NOT be passed through or guessed into a renderer output.
-- Providers MUST NOT publish arbitrary QSS, QML, CSS, JavaScript, Lua, shader source, executable callbacks, closures, or other renderer-native code as Surface output.
+- Only explicitly supported Material record types and fields are accepted.
+- Paint expressions MUST be typed values created through supported Engine-owned constructors.
+- Unknown fields, unknown paint/material types, arbitrary selectors, arbitrary style strings, and undeclared references MUST be rejected with structured diagnostics. They MUST NOT be passed through or guessed into renderer output.
+- Providers MUST NOT publish arbitrary QSS, QML, CSS, JavaScript, Lua, shader source, executable callbacks, closures, or other renderer-native code as Material output.
 - The compiler MUST NOT turn unrecognized provider data into "best effort" native code. A new capability requires an explicit contract/schema revision and supported renderer handling.
 
-Platform renderer adapters MAY translate validated Surface records into the native Qt/Qt Quick/Quickshell representation supported by that renderer. Native translation is a renderer responsibility; it is not arbitrary provider-code compilation. Exact record fields, composition semantics, renderer capability mapping, and diagnostics remain open for the Surface design review.
+Platform renderer adapters MAY translate validated Material records into native Qt/Qt Quick/Quickshell styling and drawing operations. Native translation is a renderer responsibility; it is not arbitrary provider-code compilation. Exact record fields, paint-expression schemas, renderer capability mapping, and diagnostics remain part of the Material/Engine design review.
+## D-106 — Material paint orientation is selected by the owning component
 
-This decision constrains the execution boundary only. It does not finalize the Surface schema, gradient behavior, alpha/compositing ownership, paint taxonomy, or Effects interaction.
+**Status:** Accepted direction (explicit owner selection: 2026-12-20; component-ownership clarification: 2026-12-21); terminology aligned by D-109
 
+The owning visual component associates a canonical Surface role's Geometry region with its Material definition and supplies the Material paint-orientation context. The component abstraction's final name and the exact field carrying this context are intentionally open.
 
-## D-106 — Surface orientation is selected by the owning component
+- **Local orientation is the default.** Spatial Material paint orientation follows the owning component's local orientation. Rotating the component rotates its Geometry region and the orientation of spatially varying Material paint together.
+- **Viewport-aligned orientation is explicitly selectable.** When selected, rotating the Geometry region MUST NOT rotate the Material paint orientation relative to the shared viewport axes. Geometry still rotates and acts as the shape/mask that clips the Material paint.
+- **Material remains associated with the Surface role and component.** It is not an independently positioned object or a stationary viewport-sized field. The component's movement carries the Material association with it; the selected mode changes orientation behavior, not role identity or shape coverage.
+- **This is a component-level policy, not a per-gradient setting.** There is no separate Gradient layer/provider/object. A linear gradient is one Material paint mode. Under the current baseline, orientation policy is observable for linear-gradient direction; solid paint and transparent/no-fill have no visible orientation difference.
+- For linear-gradient paint, its start anchor, sample coordinates, sampling domain, and normalized interpolation parameter remain component-relative in both modes. Viewport alignment changes only the direction's orientation reference; the renderer resolves that direction into the component-local sampling basis for evaluation.
+- The orientation rule defined here concerns rotation. It does not silently define how scale, shear, reflection, or other non-rotational transforms affect Material paint orientation.
 
-**Status:** Accepted direction (explicit owner selection: 2026-12-20; component-ownership clarification: 2026-12-21)
+The renderer handoff must receive the component-supplied Material orientation context and Geometry transform context without Material independently applying or mutating the Geometry transform stack. The exact typed field/serialization and conversion against the complete Geometry transform model remain open. Renderers MUST NOT silently substitute one orientation mode for the other.
+## D-107 — V1 linear gradients support linear-light RGB and OKLab interpolation
 
-The owning visual component associates its Geometry skeleton with its Surface and supplies the Surface orientation policy. The component abstraction's final name and the exact field carrying this policy are intentionally open.
+**Status:** Accepted (explicit owner selection: 2026-12-20); terminology aligned by D-109
 
-- **Local orientation is the default.** The Surface's paint orientation follows the owning component's local orientation. Rotating the component rotates its Geometry skeleton and the orientation of spatially varying Surface paint together.
-- **Viewport-aligned orientation is explicitly selectable.** When selected, rotating the Geometry skeleton MUST NOT rotate the Surface paint orientation relative to the shared viewport axes. Geometry still rotates and acts as the shape/mask that clips the Surface.
-- **Surface remains attached to the component.** The Surface is not an independently positioned object or a stationary viewport-sized field. The component's movement carries the Surface association with it; the selected mode changes orientation behavior, not ownership or shape coverage.
-- **This is a component-level policy, not a per-gradient setting.** There is no separate Gradient layer/provider/object. A linear gradient is one V1 paint mode inside Surface. Under V1, the orientation policy is observable for linear-gradient direction; solid paint and transparent/no-fill have no visible orientation difference.
-- For V1 linear-gradient paint, its start anchor, sample coordinates, sampling domain, and normalized interpolation parameter remain component-relative in both modes. Viewport alignment changes only the direction's orientation reference; the renderer resolves that direction into the component-local sampling basis for evaluation.
-- The orientation rule defined here concerns rotation. It does not silently define how scale, shear, reflection, or other non-rotational transforms affect Surface orientation.
+V1 linear-gradient paint MUST support both linear-light RGB and OKLab stop-color interpolation.
 
-The renderer handoff must receive the component-supplied orientation policy and Geometry transform context without Surface independently applying or mutating the Geometry transform stack. The exact typed field/serialization and conversion against the complete Geometry transform model remain open. Renderers MUST NOT silently substitute one orientation mode for the other.
-
-## D-107 — V1 gradients support linear-light RGB and OKLab interpolation
-
-**Status:** Accepted (explicit owner selection: 2026-12-20)
-
-V1 linear gradients MUST support both linear-light RGB and OKLab stop-color interpolation.
-
-- **Linear-light RGB is the default.** A gradient with no explicit interpolation-space selection MUST interpolate its resolved stop colors in linear-light RGB.
-- **OKLab is an explicit option.** A gradient MAY select OKLab interpolation when a perceptually oriented transition is desired. The selection applies to that gradient and MUST be explicit in its declared behavior.
+- **Linear-light RGB is the default.** A linear gradient with no explicit interpolation-space selection MUST interpolate its resolved stop colors in linear-light RGB.
+- **OKLab is an explicit option.** A linear gradient MAY select OKLab interpolation when a perceptually oriented transition is desired. The selection applies to that gradient and MUST be explicit in its declared behavior.
 - Stop Color inputs MUST be resolved and validated before interpolation. The inputs may be semantic Color token references or typed literal Color values as allowed by D-108.
 - Alpha MUST be interpolated consistently with the chosen color space. For premultiplied interpolation, premultiplication and unpremultiplication MUST occur in the selected interpolation space. The unassociated result MUST then be converted to the compositor's linear-light working RGB before compositing.
 - Renderers MUST NOT silently select different interpolation spaces. Supported renderer paths MUST produce equivalent results within the declared conformance tolerance.
 
-OKLab interpolation is a Surface gradient operation only. It does not replace or modify N0ir's locked OKLCH palette-generation calculation. Exact conversion precision and numerical conformance tolerance remain open.
+OKLab interpolation here is a Material gradient operation only. It does not replace or modify N0ir's locked OKLCH palette-generation calculation. Exact conversion precision and numerical conformance tolerance remain open. This decision does not limit the Material authoring DSL to linear gradients; the supported paint catalogue is governed separately.
+## D-108 — Material paints use semantic Color tokens by preference and support typed literals
 
-## D-108 — Surface paints use semantic Color tokens by preference and support typed literals
+**Status:** Accepted (explicit owner clarification: 2026-12-20); terminology aligned by D-109
 
-**Status:** Accepted (explicit owner clarification: 2026-12-20)
+Material definitions MUST support both canonical semantic Color token references and explicit typed literal Color values inside their `fill` paint expression.
 
-Surface materials and paint layers MUST support both canonical semantic Color token references and explicit typed literal Color values for solid paints and individual gradient stops.
-
-- **Token references are preferred.** Surface materials and paint layers SHOULD reference an existing semantic Color token whenever that token expresses the intended meaning. This is the normal path for shared UI colors and preserves uniformity across compatible applications, skins, and renderers.
-- A token reference MUST resolve through the canonical token system and the active Color provider. It MUST use the applicable appearance and Color-variant resolution context. Surface MUST consume the resolved value; it MUST NOT copy provider-specific hex values into a competing local palette, recalculate the palette, or redefine token meaning.
+- **Token references are preferred.** Material definitions SHOULD reference an existing semantic Color token whenever that token expresses the intended meaning. This is the normal path for shared UI paint and preserves uniformity across compatible applications, skins, and renderers.
+- A token reference MUST resolve through the canonical Color token system and the active Color provider. It MUST use the applicable appearance and Color-variant resolution context. Material MUST consume the resolved value; it MUST NOT copy provider-specific hex values into a competing local palette, recalculate the palette, or redefine token meaning.
 - **Typed literals are permitted.** A provider MAY specify an explicit literal Color value when a bespoke color is intentional or no suitable semantic token exists. The literal MUST declare its color-space and alpha interpretation and pass the canonical Color type validation/conversion rules.
 - A literal value is a paint input, not a semantic token. It MUST NOT create, override, shadow, or redefine a canonical token. Repeated values with shared semantic meaning SHOULD use a token rather than duplicated literals.
-- Both input forms MUST be accepted by solid paints and by each gradient stop. The exact reference/value record shape and serialization remain part of the open Surface/provider contract.
+- Both input forms MUST be accepted by solid paint and by supported gradient stops. Color references and literal values are nested inside the `fill` expression; they are not additional top-level Material properties.
 
 This decision preserves intentional provider creativity while keeping semantic UI colors tokenized and replaceable through the active Color layer.
+
+
+
+## D-109 — Surface is a fixed, specification-owned semantic role vocabulary
+
+**Status:** Accepted (explicit owner clarification: 2026-12-21)
+
+Surface is the canonical, fixed, tokenized nomenclature system for the semantic roles of UI regions in N0metry. It is part of the design specification and is shared uniformly across compatible applications, skins, providers, and renderers.
+
+Surface is NOT a provider category, provider, layer, package, paint model, or renderer feature. There is no Surface Provider. Surface roles describe the semantic purpose of a region (for example backgrounds, overlays, interactive surfaces, and frames); they do not define geometry, paint, Color values, opacity, or effects.
+
+The canonical Surface role registry owns stable identifiers and semantic meanings. Providers MUST reference those identifiers and MUST NOT redefine their meaning, create private aliases for canonical roles, or mutate the shared registry. Canonical role additions, changes, and deprecations require specification review and compatibility handling.
+
+Geometry and Material category layers MUST associate their respective definitions with the same canonical Surface role identifier. The Engine joins those independent category outputs by the identifier, not by file/module name, array position, or provider-private convention. The exact initial role catalogue, identifier grammar, and required category coverage remain open.
+
+## D-110 — Category layers use root Lua entry files and sibling .d modules
+
+**Status:** Accepted (explicit owner instruction: 2026-12-21); packaging procedure deferred
+
+A provider group is a source-level directory that may contain several independently addressable category-layer entry files. The canonical source convention is:
+
+```text
+<provider-group>/
+  geometry.lua
+  geometry.d/
+    <module>.lua
+  material.lua
+  material.d/
+    <module>.lua
+  colors.lua
+  effects.lua
+  ...
+```
+
+Each root `<provider-group>/<layer>.lua` file is the entry point for that category layer. Its optional private modules live in the matching sibling `<provider-group>/<layer>.d/<module>.lua` directory. A generic `main.lua` package entry is not part of this convention.
+
+Each entry file owns its category-layer metadata and module orchestration. It may define the complete category data inline or compose its definition table from modules. Complex Geometry and Material layers SHOULD use focused modules for individual Surface-role definitions or tightly related definitions. A simple layer, including Color, MAY remain one file. Modules are private to the parent layer and do not become separate category outputs automatically.
+
+This layout supports both grouped provider source and independently addressable category-layer source. It defines source organization only. Archive/package manifests, installation, discovery, grouping, dependency download, updates/removal, signing, and distribution are deliberately deferred to a separate packaging discussion.
+
+The exact entry metadata schema, module import syntax, module export shape, and Lua runtime remain open for the later provider/Engine contract.
+
+## D-111 — Material definitions use a two-property object and typed paint DSL
+
+**Status:** Accepted (explicit owner instruction: 2026-12-21); exact API and paint catalogue open
+
+Every Material definition associated with a Surface role MUST expose exactly two top-level properties:
+
+1. `fill` — one typed paint expression.
+2. `opacity` — one scalar in the closed interval `[0, 1]`.
+
+The fill expression may represent a solid paint, a supported gradient, or another paint operation introduced through a versioned Material contract. Its internal typed arguments may include canonical Color token references, explicit typed literal Color values, gradient stops, coordinates, and other supported parameters. Color values are part of the fill expression, not a third Material property.
+
+The Lua authoring surface uses Engine-provided typed constructors (illustrative names include `solid(...)`, `linear_gradient(...)`, and `radial_gradient(...)`). Constructors create typed declarative values/expressions; they MUST NOT return style strings, arbitrary QSS/QML/CSS, shaders, executable callbacks, closures, or renderer-specific instructions.
+
+The central compiler loads the layer entry and its declared modules, validates and compiles the typed expressions into renderer-independent style/material data, and publishes the resolved output. Platform renderer adapters lower the validated output into native styling/drawing operations for their platform. Renderers MUST NOT execute Lua or reinterpret provider-private constructors.
+
+The owning visual component supplies any Material orientation context outside the two-property Material object. Geometry defines the region to be painted. Exact constructor names/signatures, paint-expression schemas, the supported paint catalogue, and renderer lowering remain open for later Material and Engine design.
