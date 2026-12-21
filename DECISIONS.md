@@ -37,13 +37,13 @@ V1 focuses on Linux desktop, with Qt / Qt Quick and Quickshell as initial target
 
 **Status:** Accepted
 
-The provider categories are Geometry, Surface, Color, Effects, Typography, Iconography, and Motion. There is no Component Style Provider. One provider per category is active in a resolved skin.
+The provider categories are Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Surface is the fixed, specification-owned semantic role vocabulary, not a provider category. There is no Surface Provider or Component Style Provider. Exactly one category layer per provider category is active in a resolved skin.
 
 ## D-006 — Skins are layer compositions
 
 **Status:** Accepted
 
-A skin is a combination of selected providers/layers and their configurations. It is not a separate rendering engine or component library. Users may install multiple skins and switch between them.
+A skin is a composition of one selected category layer per provider category and their configurations. It is not a separate rendering engine or component library. The canonical Surface role vocabulary is shared and is not selected by the skin. Users may install multiple skins and switch between them.
 
 ## D-007 — Provider source language
 
@@ -69,7 +69,7 @@ Compiled output contains resolved data and assets, not executable functions or c
 
 **Status:** Accepted
 
-The initial composition compiles every active provider required by the selected skin. Changes to active provider source, declared dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged and inactive providers are not unnecessarily compiled.
+The initial composition compiles every active category layer required by the selected skin. Changes to active layer source, declared modules, dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged and inactive layers are not unnecessarily compiled.
 
 Dependency-aware invalidation and content hashing are the intended design direction.
 
@@ -502,7 +502,7 @@ The canonical Geometry model MUST support renderer-independent affine transforms
 
 Elliptical-arc path commands MUST expose X and Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are outside the Geometry interchange contract. SVG path strings remain an interchange format, not the canonical internal representation.
 
-## D-073 — Geometry and Surface stroke responsibility split
+## D-073 — Geometry and Material stroke responsibility split
 
 **Status:** Accepted and refined by D-088–D-090 (owner approval: 2026-12-17); stroke-width token and role catalogue open
 
@@ -615,7 +615,7 @@ V1 Geometry MUST support miter, bevel, and round stroke joins. Miter joins MUST 
 
 **Status:** Accepted (owner approval: 2026-12-17); diagnostic schema open
 
-Geometry-only SVG import MUST ignore paint, material, and styling attributes. The importer MUST emit structured diagnostics identifying ignored non-geometry data. Such attributes MUST NOT become opaque Geometry metadata or be imported as Surface values through the Geometry contract.
+Geometry-only SVG import MUST ignore paint, material, and styling attributes. The importer MUST emit structured diagnostics identifying ignored non-geometry data. Such attributes MUST NOT become opaque Geometry metadata or be imported as Material paint or Surface-role values through the Geometry contract.
 
 ## D-092 — Reject SVG imports with unsupported geometry when conversion is not equivalent
 
