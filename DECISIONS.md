@@ -285,13 +285,13 @@ The owner approved stable, semantic, domain-namespaced token identifiers, with e
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact schema/runtime open
 
-The owner approved treating a provider as an inspectable package that may contain a manifest, multiple Lua source modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; provider source is build-time description executed only within the central compilation boundary. Provider output is typed, declarative, category-scoped data; renderers never execute Lua. Exact package anatomy and schemas remain open.
+The owner approved treating each category-layer implementation as an inspectable source unit that may use multiple Lua modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; source is build-time description executed only within the central compilation boundary. Category-layer output is typed, declarative, and category-scoped; renderers never execute Lua. D-110 later fixes the root entry-file and sibling `.d/` module convention. The archive/manifest, provider-group packaging, individual-layer installation/distribution, and lifecycle procedure remain deliberately deferred; this decision does not select them.
 
 ## D-039 — Explicit acyclic provider dependencies
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-The owner approved that every cross-category dependency be declared, versioned, and consumed only through the upstream provider's published engine-owned output contract. Providers must not import another provider's private source or hidden state. The composition graph MUST be acyclic. The approved initial dependency direction is Tokens → provider categories; Geometry + Color → Surface; Geometry + Color + Surface → Effects. Additional edges require explicit versioned declarations and review.
+The owner approved that every cross-category-layer dependency be declared, versioned, and consumed only through the upstream category layer's published engine-owned output contract. Layers must not import another category layer's private source or hidden state. The composition graph MUST be acyclic. The current initial direction is: specification-owned Surface role vocabulary is available as shared meaning; Geometry defines role regions; Material joins those roles and may consume Color output; Effects may consume declared Geometry, Material, and Color outputs. Additional edges require explicit versioned declarations and review. Surface itself is not a provider category.
 
 ## D-040 — V1 semantic color derivation model
 
@@ -506,7 +506,7 @@ Elliptical-arc path commands MUST expose X and Y radii, axis rotation, large-arc
 
 **Status:** Accepted and refined by D-088–D-090 (owner approval: 2026-12-17); stroke-width token and role catalogue open
 
-Geometry owns the canonical shape boundary/path, cap and join geometry, and stroke-alignment contract. Centered alignment is the default, with inside/outside alignment available only through explicit semantic roles. Surface owns the stroke's paint and material semantics; Geometry MUST NOT define stroke colors, gradients, textures, or other Surface material properties.
+Geometry owns the canonical shape boundary/path, cap and join geometry, frame/border/stroke-like regions, and stroke-alignment contract. Centered alignment is the default, with inside/outside alignment available only through explicit semantic roles. Material supplies paint for the Geometry coverage associated with the same canonical Surface role; Geometry MUST NOT define Color values, fills, gradients, textures, or other Material properties.
 
 ## D-074 — Shared proportional constraints use one common reduction factor
 
@@ -597,7 +597,7 @@ If a valid inset produces multiple disconnected, non-empty filled components, ev
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Geometry owns stroke cap and join shape construction, alignment, and the path boundary to which the stroke applies. Surface owns stroke paint and material semantics.
+Geometry owns stroke cap and join shape construction, alignment, and the path/region boundary to which paint applies. Material supplies paint for the corresponding Geometry region associated with its canonical Surface role.
 
 ## D-089 — V1 line-cap styles
 
