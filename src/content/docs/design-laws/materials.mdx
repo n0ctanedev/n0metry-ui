@@ -275,7 +275,7 @@ This separates authoring flexibility from output uniformity: providers may organ
 
 The complete supported paint catalogue—including which gradient families are available in a particular contract version—is a Material design-law decision. This architecture does not impose a linear-only authoring language, but it also does not make every imaginable paint operator automatically valid.
 
-## 10. Renderer shader stages
+## 11. Renderer shader stages
 
 The following is GLSL-like pseudocode to make the contract executable in principle. It is not a promised shader language, renderer ABI, provider API, or final field schema. `MaterialOrientationContext` is a descriptive placeholder for the component-supplied orientation input, not a finalized type or API field.
 
@@ -326,7 +326,7 @@ A conforming implementation pipeline therefore has a strict order:
 
 The Material Provider supplies data for these stages. The renderer owns their implementation and MUST produce equivalent semantics on GPU and CPU fallback paths within the eventual conformance tolerances.
 
-## 11. Geometry regions and Material evaluation
+## 12. Geometry regions and Material evaluation
 
 A Geometry definition is associated with a canonical Surface role and produces the exact paintable region for that role. Material applies its `fill` expression over the Geometry coverage. A Material record does not choose a `fill` or `stroke` target: Geometry has already defined the shape/region that the Material paints.
 
@@ -334,7 +334,7 @@ A frame, border, or outline that needs visible thickness MUST be represented by 
 
 Geometry and Material definitions are matched by their canonical Surface role identifiers, never by array index, file order, or an inferred naming convention. Their category-specific records remain separate and are joined by the Engine during composition.
 
-## 12. Material composition and ordering
+## 13. Material composition and ordering
 
 Each Material definition has exactly two top-level properties: `fill` and `opacity`. The `fill` value is one typed paint expression produced by the Material authoring DSL; `opacity` is the independent material-opacity scalar. Neither property may be replaced by an untyped string or renderer-native instruction.
 
@@ -342,7 +342,7 @@ A Material definition MUST NOT contain a private array of arbitrary paint layers
 
 The fill expression may itself be a structured, nested typed paint value when its declared constructor requires parameters or multiple stops. That internal structure does not add extra top-level Material properties.
 
-## 13. Capability and fallback behavior
+## 14. Capability and fallback behavior
 
 Solid paint and no-fill are baseline operations. Linear gradients and source-over translucency are V1 requirements under D-093. A renderer that cannot execute the GPU path MUST provide a conforming CPU/raster fallback; it MUST NOT silently replace a requested gradient with a different color or change source-over math.
 
@@ -354,7 +354,7 @@ Glass/frosted material is not a V1 fallback and MUST NOT be simulated by Materia
 
 The exact capability vocabulary and fallback policy belong to the Engine/renderer capability contract and remain open. Fallback metadata is not a third Material property.
 
-## 14. Validation and atomic publication
+## 15. Validation and atomic publication
 
 A candidate Material output MUST be rejected before publication when:
 
@@ -369,7 +369,7 @@ Validation MUST be atomic under D-042: no partial provider/material generation m
 
 The final canonical stop ordering, duplicate-stop rules, gradient parameter epsilon, numerical precision, gamut conversion tolerance, and CPU/GPU parity tolerance must be specified before implementation conformance can be frozen.
 
-## 15. Required mathematical conformance tests
+## 16. Required mathematical conformance tests
 
 The implementation test suite SHOULD verify the equations rather than compare a handful of hand-picked screenshots alone.
 
@@ -387,7 +387,7 @@ For Geometry integration, the Material result MUST preserve holes and compound c
 
 For determinism, identical resolved inputs and contract versions SHOULD produce equivalent paint samples and composite output across supported renderers. Any allowed numeric tolerance must be explicit and versioned.
 
-## 16. Still-open Material contract decisions
+## 17. Still-open Material contract decisions
 
 D-093 settles the V1 material scope, not every low-level implementation choice. The following must remain open until reviewed:
 
@@ -404,7 +404,7 @@ D-093 settles the V1 material scope, not every low-level implementation choice. 
 
 These questions must not block writing the mathematics that is already well-defined, but none may be silently frozen as a compatibility guarantee by the current draft.
 
-## 17. Relationship to adjacent domains
+## 18. Relationship to adjacent domains
 
 - [Geometry](/design-laws/geometry/) owns canonical shape coverage, compound topology, transforms, and stroke geometry.
 - [Color System](/design-laws/color/) owns color generation, semantic roles, color-space identity, and contrast meaning.
