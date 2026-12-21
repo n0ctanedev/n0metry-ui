@@ -621,7 +621,9 @@ Geometry-only SVG import MUST ignore paint, material, and styling attributes. Th
 
 **Status:** Accepted (owner approval: 2026-12-17); equivalence criteria and diagnostic schema open
 
-An unsupported SVG geometry element or command MAY be converted only when equivalence to the canonical Geometry model is reliable. Otherwise, the import MUST be rejected with a clear diagnostic. Unsupported geometry MUST NOT be silently skipped or approximated without an approved equivalence-preserving conversion, and a partial import MUST NOT be published.## D-093 — V1 Material paint scope
+An unsupported SVG geometry element or command MAY be converted only when equivalence to the canonical Geometry model is reliable. Otherwise, the import MUST be rejected with a clear diagnostic. Unsupported geometry MUST NOT be silently skipped or approximated without an approved equivalence-preserving conversion, and a partial import MUST NOT be published.
+
+## D-093 — V1 Material paint scope
 
 **Status:** Accepted (owner approval: 2026-12-17); category terminology updated by D-109
 
@@ -781,6 +783,7 @@ The compiler MUST use a closed-world validation model:
 - The compiler MUST NOT turn unrecognized provider data into "best effort" native code. A new capability requires an explicit contract/schema revision and supported renderer handling.
 
 Platform renderer adapters MAY translate validated Material records into native Qt/Qt Quick/Quickshell styling and drawing operations. Native translation is a renderer responsibility; it is not arbitrary provider-code compilation. Exact record fields, paint-expression schemas, renderer capability mapping, and diagnostics remain part of the Material/Engine design review.
+
 ## D-106 — Material paint orientation is selected by the owning component
 
 **Status:** Accepted direction (explicit owner selection: 2026-12-20; component-ownership clarification: 2026-12-21); terminology aligned by D-109
@@ -795,6 +798,7 @@ The owning visual component associates a canonical Surface role's Geometry regio
 - The orientation rule defined here concerns rotation. It does not silently define how scale, shear, reflection, or other non-rotational transforms affect Material paint orientation.
 
 The renderer handoff must receive the component-supplied Material orientation context and Geometry transform context without Material independently applying or mutating the Geometry transform stack. The exact typed field/serialization and conversion against the complete Geometry transform model remain open. Renderers MUST NOT silently substitute one orientation mode for the other.
+
 ## D-107 — V1 linear gradients support linear-light RGB and OKLab interpolation
 
 **Status:** Accepted (explicit owner selection: 2026-12-20); terminology aligned by D-109
@@ -808,6 +812,7 @@ V1 linear-gradient paint MUST support both linear-light RGB and OKLab stop-color
 - Renderers MUST NOT silently select different interpolation spaces. Supported renderer paths MUST produce equivalent results within the declared conformance tolerance.
 
 OKLab interpolation here is a Material gradient operation only. It does not replace or modify N0ir's locked OKLCH palette-generation calculation. Exact conversion precision and numerical conformance tolerance remain open. This decision does not limit the Material authoring DSL to linear gradients; the supported paint catalogue is governed separately.
+
 ## D-108 — Material paints use semantic Color tokens by preference and support typed literals
 
 **Status:** Accepted (explicit owner clarification: 2026-12-20); terminology aligned by D-109
