@@ -27,6 +27,10 @@ description: Shared terms used throughout the N0metry architecture and design sp
 | **Resolved value** | A typed value produced after defaults, global configuration, aliases, and domain-owned derivations are resolved. |
 | **Token registry** | The specification-defined catalogue of canonical token identifiers, types, meanings, and constraints. It is not a framework-specific runtime object. |
 | **Semantic role** | A stable meaning consumed by components regardless of the selected provider or light/dark mode. |
+| **Surface role** | A fixed, specification-owned, tokenized semantic name for a UI region (for example a background, overlay, interactive surface, or frame). It is not a provider or paint definition. |
+| **Surface role registry** | The canonical catalogue of Surface role identifiers and meanings shared by compatible applications and every selected provider. |
+| **Material definition** | The role-addressed paint object for a Surface role. It has exactly two top-level properties: `fill` and `opacity`. |
+| **Paint expression** | A typed declarative value created by an Engine-provided constructor such as `solid(...)` or a supported gradient constructor. |
 | **Resolved generation** | One validated snapshot of active provider outputs and effective global configuration. |
 
 The proposed token model and identifier grammar are documented in [Design Token System](/design-laws/design-tokens/). The exact schema remains under review.
@@ -35,10 +39,11 @@ The proposed token model and identifier grammar are documented in [Design Token 
 
 | Term | Meaning |
 |---|---|
-| **Provider** | An installable implementation of one N0metry visual category. |
-| **Layer** | The provider definition and its exposed structural data, calculations, and configuration. The terms provider and layer refer to the same composable visual unit in the current architecture. |
-| **Provider category** | A canonical responsibility such as Geometry, Surface, Color, Effects, Typography, Iconography, or Motion. |
-| **Provider package** | An inspectable installable unit containing provider identity, source, settings metadata, resources, and dependency declarations. Its exact file layout is not yet fixed. |
+| **Provider group** | A source-level directory grouping related category-layer entry files, such as `n0ir/`; this term does not define an archive or installation format. |
+| **Category layer / provider layer** | An independently addressable implementation of one canonical provider category, rooted at its own `<group>/<layer>.lua` entry file. |
+| **Provider category** | A canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography, or Motion. |
+| **Layer entry file** | The root `<group>/<layer>.lua` file that declares metadata, imports modules, composes definitions, and publishes one category output. |
+| **Layer module** | A private module under the sibling `<group>/<layer>.d/` directory, imported and composed by its parent layer entry file. |
 | **Provider output** | The validated declarative data published through one category's engine-owned contract. |
 | **Provider dependency** | A declared dependency on another provider's published, versioned output; it is not access to that provider's private source. |
 | **Dependency graph** | The directed graph of declared token and provider dependencies. The proposed contract requires it to be acyclic. |
@@ -53,9 +58,10 @@ The proposed token model and identifier grammar are documented in [Design Token 
 |---|---|
 | **N0metry Engine** | The central system that loads, validates, resolves, composes, and compiles active providers. |
 | **Layer definition language** | Lua, used to describe a provider and perform provider-owned calculations in the compiler environment. |
-| **N0metry API** | Engine-owned namespaces and operations through which providers construct and submit values using canonical contracts. |
-| **Compile entry point** | The provider function invoked by the central compiler with the N0metry API facade and effective provider configuration. |
-| **Compilation** | Loading and executing active provider definitions, validating their outputs, resolving dependencies, and producing a composed result. |
+| **N0metry API** | Engine-owned namespaces, typed constructors, and operations through which category layers construct and submit values using canonical contracts. |
+| **Layer entry point** | The root `<group>/<layer>.lua` file invoked by the central compiler; it declares metadata and composes that layer's private modules into one category definition table. |
+| **Typed authoring DSL** | The Engine-provided constructor vocabulary used within Lua to create typed Geometry, Material, and Color-reference values. |
+| **Compilation** | Loading category-layer entry files and their declared modules, validating definitions, resolving role/token/dependency references, and producing renderer-independent output. |
 | **Incremental compilation** | Recompiling only providers and downstream outputs invalidated by relevant source, dependency, version, configuration, or contract changes. |
 | **Compiled bundle** | The resolved data and prepared assets published by the engine for platform renderers. It contains no executable provider functions or Lua closures. |
 
@@ -92,7 +98,7 @@ N0metry has one global UI configuration. There is no per-application N0metry con
 |---|---|
 | **Source color** | A fully saturated user-supplied seed hue from which the Color Provider derives a palette mathematically. |
 | **Derived palette** | The generated set of tonal/chromatic values calculated from source inputs. |
-| **Semantic color token** | A typed color value with a stable meaning, such as text.primary, surface.canvas, action.primary, or focus.ring. |
+| **Semantic color token** | A typed color value with a stable meaning, such as text.primary, surface.base, action.primary, or focus.ring. It is distinct from a Surface role identifier. |
 | **Color pairing** | A declared foreground/background relationship used for readability and contrast validation. |
 | **Gamut mapping** | The controlled conversion of a color into a target output gamut while minimizing undesirable visual change. |
 | **Chroma-black** | A black or near-black color with a controlled chromatic tint derived from one or more source seeds. |
@@ -102,7 +108,7 @@ N0metry has one global UI configuration. There is no per-application N0metry con
 | **Contrast stage** | The Color pipeline stage that establishes a semantic role's neutral/base lightness and tonal separation before seed chroma is introduced. |
 | **Neon vibrance** | A Color pipeline stage that pushes colored outputs beyond Chroma's normal saturation target and adds a positive lightness lift weighted by the chroma present. |
 
-The [Color System](/design-laws/color/) defines source inputs, semantic roles, light/dark derivation, compositing, contrast, and output gamut rules.
+The [Surface Roles](/design-laws/surfaces/) page defines the fixed UI-region vocabulary. The [Materials](/design-laws/materials/) and [Color System](/design-laws/color/) pages define how those roles receive paint and semantic Color values.
 
 ## Dimensional system
 
