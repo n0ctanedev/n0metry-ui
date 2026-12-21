@@ -859,6 +859,8 @@ Each root `<provider-group>/<layer>.lua` file is the entry point for that catego
 
 Each entry file owns its category-layer metadata and module orchestration. It may define the complete category data inline or compose its definition table from modules. Complex Geometry and Material layers SHOULD use focused modules for individual Surface-role definitions or tightly related definitions. A simple layer, including Color, MAY remain one file. Modules are private to the parent layer and do not become separate category outputs automatically.
 
+For role-addressed categories such as Geometry and Material, the final composed definitions table SHOULD be keyed by canonical Surface role IDs. Each map value is the category-specific payload for that role; the role ID is the join identity and need not be duplicated inside the payload. Geometry and Material tables MUST use the same role keys. Composition MUST NOT depend on array positions, file names, or module names. Other categories use their own canonical token/object identifiers where Surface roles are not their natural key. Exact serialized representation remains open.
+
 This layout supports both grouped provider source and independently addressable category-layer source. It defines source organization only. Archive/package manifests, installation, discovery, grouping, dependency download, updates/removal, signing, and distribution are deliberately deferred to a separate packaging discussion.
 
 The exact entry metadata schema, module import syntax, module export shape, and Lua runtime remain open for the later provider/Engine contract.
