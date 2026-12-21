@@ -110,13 +110,13 @@ PR #18 merge state was rechecked on GitHub after the merge; this follow-up does 
 ## Current follow-up — Semantic Tokens app and Surface KaTeX correction (2026-12-20)
 
 - [x] Start from current main after PR #17 was merged.
-- [x] Normalize the full Surfaces and Materials page to Markdown math delimiters: inline `$...$` and display `$$...$$`; repair formulas that had been placed in code spans.
+- [x] Normalize the full Materials page to Markdown math delimiters: inline `$...$` and display `$$...$$`; repair formulas that had been placed in code spans.
 - [x] Replace the palette-snapshot panel and remove the old standalone semantic-output and snippet-inspector panels.
 - [x] Rebuild the Visualizer as a two-column workbench: controls on the left, app previews on the right.
 - [x] Add the Semantic Tokens application preview with in-app search and one card per role.
 - [x] Render Tint 1 (Expressive) and Tint 2 (Restrained) as color-filled hex tiles with contrast-aware foreground text.
 - [x] Stack Semantic Tokens, File Manager, Notes, and Music Player vertically in that order.
-- [x] Verify Actions run #191: 17/17 Color tests passed, all 37 Astro pages built, and artifact #17365661172 was inspected. The generated Surface page contains 49 inline KaTeX nodes and 21 display-math blocks; the Visualizer contains Semantic Tokens, File Manager, Notes, and Music Player in the requested order, with the old panels absent. The deploy job was skipped.
+- [x] Verify Actions run #191: 17/17 Color tests passed, all 37 Astro pages built, and artifact #17365661172 was inspected. The generated Surface Roles page contains 49 inline KaTeX nodes and 21 display-math blocks; the Visualizer contains Semantic Tokens, File Manager, Notes, and Music Player in the requested order, with the old panels absent. The deploy job was skipped.
 - [x] Inspect final generated Pages artifact #17365661172 and update PR #18 with verification results. PR #18 was subsequently merged on 2026-12-20; a screenshot-driven styling correction is tracked separately.
 
 No merge or deployment is authorized by this task.
@@ -143,13 +143,13 @@ No merge or deployment is authorized by this task.
 - GitHub Actions run #201 passed all 17 Color tests and built all 37 Astro pages. Final artifact #17372887714 was inspected: the Semantic Tokens list compiles to a three-column category grid with no max-height or overflow scrolling; generated token ID / hex `code` styling compiles with transparent background and no padding, border, radius, or shadow. Search mount and app preview order remain intact; compiled Visualizer JS passes `node --check`. PR #20 was subsequently merged on 2026-12-20; the Pages deployment succeeded.
 
 
-## Current Surface decisions — D-107 and D-108
+## Current Material decisions — D-107 and D-108
 
 - Owner selected **C** for gradient interpolation: support both linear-light RGB (default) and explicitly selected OKLab interpolation.
-- Owner clarified that Surface materials and paint layers should consume the shared tokenized Color system for UI uniformity. Canonical semantic Color token references are the preferred input whenever a matching token exists.
+- Owner clarified that Material definitions and paint expressions should consume the shared tokenized Color system for UI uniformity. Canonical semantic Color token references are the preferred input whenever a matching token exists.
 - Explicit typed literal Color values remain permitted for bespoke or otherwise unrepresented colors. Literals must declare color-space/alpha interpretation, pass Color validation, and must not create or override semantic tokens.
-- Solid paints and each gradient stop support either input form. Token references resolve through the active Color provider and current appearance/variant context; Surface does not copy provider-specific palette hex values or recalculate colors.
-- Implementation remains deferred until the Surface design and provider contracts are complete. The component-supplied Surface orientation field and renderer handoff against Geometry transforms remain open; V1 linear-gradient position and sampling stay component-relative.
+- Solid paints and each gradient stop support either input form. Token references resolve through the active Color provider and current appearance/variant context; Material does not copy provider-specific palette hex values or recalculate colors.
+- Implementation remains deferred until the Surface design and provider contracts are complete. The component-supplied Material orientation field and renderer handoff against Geometry transforms remain open; V1 linear-gradient position and sampling stay component-relative.
 
 
 ## Color Visualizer mobile and navbar anchoring follow-up
