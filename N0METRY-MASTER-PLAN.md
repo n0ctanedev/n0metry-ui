@@ -561,7 +561,7 @@ Geometry and Material are separate provider categories. Their definition tables 
 - **Color Provider:** supplies semantic Color tokens and calculations. Material fill expressions reference those tokens where they express the intended meaning, or use validated typed literal Color values when appropriate (D-108).
 - **Effects Provider:** supplies shadows, glow, blur, lighting, and effect quality through its own category contract.
 
-The Engine joins Geometry and Material definitions by canonical Surface role ID, not by array index, file path, filename, or provider-private convention. A missing, duplicate, or incompatible role definition must produce a diagnostic rather than silently matching unrelated definitions.
+The final Geometry and Material definitions tables SHOULD be keyed by canonical Surface role IDs; each value is the category-specific payload for that role. The Engine joins them by key, not by array index, file path, filename, or provider-private convention. A missing, duplicate, or incompatible role definition must produce a diagnostic rather than silently matching unrelated definitions.
 
 The initial dependency direction is: the Surface role registry is shared specification vocabulary; Geometry defines role regions; Material associates paint with those same roles and may consume Color output; Effects may consume declared Geometry, Material, and Color outputs where its contract requires them. The dependency graph remains explicit, versioned, and acyclic.
 
@@ -908,7 +908,7 @@ A layer has one root entry file named for the category, such as `geometry.lua`, 
 
 ### 22.1 Structural definitions and calculations
 
-Each category layer publishes one category-scoped table/array of definitions. The entry file may author the complete table inline or compose it from explicitly imported modules.
+Each category layer publishes one category-scoped definitions table. The entry file may author the complete table inline or compose it from explicitly imported modules. For Surface-addressed categories, this final table SHOULD be keyed by canonical Surface role IDs, with the value holding only the category-specific payload. Other categories use their own canonical identifiers.
 
 Examples:
 - **Geometry:** one or more role-addressed shape/region definitions, SVG-compatible path data, ordered edges, corners, cuts, inner geometry, and stroke/frame/border regions.
@@ -919,7 +919,7 @@ Examples:
 - **Iconography:** icon references and rendering metadata.
 - **Motion:** timing, easing, and transition definitions.
 
-Geometry and Material definitions for a given Surface role MUST use the same canonical Surface role identifier. The Engine joins their outputs by that identifier. Modules may return one object or a coherent array/table of objects; the parent entry composes them into its category output. The exact permitted export shape remains open.
+Geometry and Material final definition tables SHOULD be keyed by the same canonical Surface role identifiers. Each key identifies one Surface role and its value contains only that category's payload. The Engine joins their outputs by key. Modules may return one role-keyed entry or a small map/table of entries; the parent entry composes these deterministically into the category output. The exact serialized map and module export shape remain open.
 
 Complex Geometry and Material layers SHOULD split their role definitions into focused modules. Simpler layers MAY remain a single entry file. The module/file organization MUST NOT change the meaning of the canonical Surface role or the category output.
 
