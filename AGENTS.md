@@ -35,7 +35,7 @@ This repository is the design/documentation repository. It is not currently the 
 - Geometry and Material final definition tables SHOULD be keyed by the same canonical Surface role identifiers; each map value is the category payload for that role. Material definitions have exactly two top-level properties: `fill` and `opacity`; Color tokens/literals are inputs inside `fill`, not a third property.
 - A provider group directory may contain several independent category-layer entry files. Each `<group>/<layer>.lua` is an entry point; its optional modules live in the sibling `<group>/<layer>.d/` directory. Do not invent a `main.lua` package entry or a packaging/install procedure unless the owner asks for that separate work.
 - Lua paint constructors are typed authoring DSL nodes. The central compiler validates and compiles them into renderer-independent style data; renderer adapters lower that data into platform styling/drawing operations. Arbitrary renderer code is never a provider output.
-- Exactly one provider is active per provider category in a resolved skin.
+- Exactly one category layer is active per provider category in a resolved skin.
 - Provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Surface is not a provider category: it is the fixed, specification-owned semantic role vocabulary for UI regions. There is no Surface Provider and no Component Style Provider.
 - Lua provider source is executed by the central compiler only. Qt/Quickshell renderers do not execute provider Lua.
 - The engine owns canonical API namespaces, output variables, fields, types, units, and semantics. Providers set values and may perform private calculations; they do not redefine canonical output contracts.
