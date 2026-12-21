@@ -112,7 +112,7 @@ N0metry is intended to include:
 4. Installable skins composed from providers.
 5. A central engine that validates, calculates, combines, and compiles providers.
 6. One global N0metry UI configuration and a central configuration-management system.
-7. A settings application that discovers active provider options from metadata.
+7. A settings application that discovers active category-layer options from metadata.
 8. Reusable visual primitives and semantic components.
 9. Platform renderers, initially Qt / Qt Quick and Quickshell.
 10. A community extension ecosystem governed by stable contracts.
@@ -163,7 +163,7 @@ The exact visual reference image is inspiration, not a final specification. Desi
 
 Appearance must not be hardwired into all components.
 
-The same semantic component should be able to adopt different geometry, surface, color, and effect treatments by changing the active providers and their configuration.
+The same semantic component should be able to adopt different Geometry, Material, Color, and Effects treatments by changing the active category layers and their configuration.
 
 Potential visual directions include:
 
@@ -188,7 +188,7 @@ The Color Provider must produce coherent semantic values for both modes. Materia
 
 ### 3.5 User customization
 
-Users should be able to adjust global properties exposed by the active providers, including:
+Users should be able to adjust global properties exposed by the active category layers, including:
 
 - Selected skin.
 - Selected provider for each category.
@@ -968,7 +968,7 @@ The owner explicitly wants:
 - The provider's compile function submits its final values through the standardized N0metry API.
 - A layer must not invent a new canonical field or redefine the meaning of an engine field.
 
-The desired pattern is a compile entry point receiving the N0metry API and configuration, performing provider-owned calculations, and returning values through engine-defined operations/typed output structures.
+The desired pattern is a compile entry point receiving the N0metry API and configuration, performing category-layer-owned calculations, and returning values through engine-defined operations/typed output structures.
 
 Conceptual pseudocode:
 
@@ -1080,7 +1080,7 @@ The N0metry Engine is a central composition and compilation system.
 
 It is responsible for:
 - Loading the selected skin.
-- Identifying active providers.
+- Identifying active category layers.
 - Loading provider source and package dependencies.
 - Supplying the engine-owned N0metry API and effective configuration to providers.
 - Executing provider compile functions.
@@ -1104,7 +1104,7 @@ The intended pipeline:
 
 1. Provider source files and package dependencies are loaded by the central engine.
 2. The engine resolves the selected skin and effective global configuration.
-3. The engine executes the active providers' Lua compile functions.
+3. The engine executes the active category-layer Lua entry files and their declared modules.
 4. Each provider calculates its data and submits values through engine-owned contracts.
 5. The engine validates and composes outputs.
 6. The engine creates a compiled N0metry bundle containing ready-to-consume data and prepared assets.
@@ -1130,7 +1130,7 @@ The distinction is that **provider interpretation and composition happen in the 
 
 ## 29. Initial and incremental compilation
 
-Initial composition compiles every active provider needed by the selected skin.
+Initial composition compiles every active category layer needed by the selected skin.
 
 An installed provider that is not selected/active does not need to compile.
 
@@ -1159,7 +1159,7 @@ Content hashes are the intended basis for reliable cache validity. Modification 
 
 A change should invalidate the provider output and its affected downstream dependants, not every provider in the ecosystem.
 
-Unchanged outputs are reused. Installed but inactive providers are not compiled.
+Unchanged outputs are reused. Installed but inactive category layers are not compiled.
 
 The exact dependency graph, build scheduling, cache key design, and invalidation semantics remain open.
 
@@ -1176,7 +1176,7 @@ It contains resolved outputs, for example:
 - Icon assets/references.
 - Motion definitions/parameters.
 - Semantic component/primitive data where appropriate.
-- Settings metadata for the active provider options.
+- Settings metadata for active category-layer options.
 - Version/compatibility information.
 
 The bundle MUST NOT contain executable Lua functions, closures, or provider source that the renderer has to run.
@@ -1316,7 +1316,7 @@ The central manager should:
 - Load system configuration.
 - Load user configuration.
 - Resolve the effective global configuration.
-- Validate values against active provider metadata and canonical contracts.
+- Validate values against active category-layer metadata and canonical contracts.
 - Handle schema versions.
 - Migrate configuration between versions.
 - Watch for relevant changes.
@@ -1343,7 +1343,7 @@ The update mechanism, transaction boundary, and behavior on compilation failure 
 
 ## 38. Settings Application and provider metadata
 
-The Settings Application should dynamically discover settings exposed by the active providers.
+The Settings Application should dynamically discover settings exposed by the active category layers.
 
 Every layer exposes machine-readable configuration metadata. The manager/settings app can read it and generate appropriate controls.
 
@@ -1538,7 +1538,7 @@ The Surface role registry is specification-owned and is not selected by the skin
 
 ## 51. Engine composition happens once per generation
 
-The engine combines the selected provider outputs into one effective result and compiles that result into data/assets.
+The engine combines the selected category-layer outputs into one effective result and compiles that result into data/assets.
 
 The intent is not to have every application load every layer and compile them itself. All compatible applications consume the same resolved global system and compiled generation.
 
@@ -1593,7 +1593,7 @@ Equivalent provider inputs, effective configuration, dependencies, and contract 
 
 ## 61. Incremental Compilation Principle
 
-Changes to an active provider's source, dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged providers SHOULD reuse valid cached outputs. Inactive providers SHOULD NOT be compiled.
+Changes to an active category layer's entry, declared modules, dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged category layers SHOULD reuse valid cached outputs. Inactive category layers SHOULD NOT be compiled.
 
 ## 62. Safe Extensibility Principle
 
@@ -1953,7 +1953,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 # Part XV — The project in one paragraph
 
-N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. Lua category layers define structural data, settings, and provider-owned calculations while submitting only engine-defined values through canonical n0.* contracts. Skins select one active category layer per provider category. A central engine resolves the single global configuration (layer defaults → /etc/n0metry → user XDG config), compiles active providers incrementally, and publishes one ready-to-use visual bundle. Qt / Qt Quick and Quickshell renderers consume that bundle without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
+N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. Lua category layers define structural data, settings, and category-layer-owned calculations while submitting only engine-defined values through canonical n0.* contracts. Skins select one active category layer per provider category. A central engine resolves the single global configuration (layer defaults → /etc/n0metry → user XDG config), compiles active category layers incrementally, and publishes one ready-to-use visual bundle. Qt / Qt Quick and Quickshell renderers consume that bundle without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
 
 ---
 
@@ -2091,7 +2091,7 @@ This section supersedes the previous four-model comparison addendum and any olde
 - The merged four-model PR #13 is historical. The active implementation branch is `feat/canonical-oklch-color`, based on main SHA `64ddefb0e0c277e0de4092d17e1ee75b548a9b31`.
 - Do not keep the four-way dropdown. The active Color Visualizer MUST expose only the canonical OKLCH layer.
 - The active Visualizer defaults to a pure red seed `#FF0000`, Chroma 100, Contrast 100, Neon 100, Dark appearance.
-- HCT, HSLuv, and CIELAB prototype modules and the Material HCT package dependency have been removed from the active project. The color-space research remains documented as background, not as active providers.
+- HCT, HSLuv, and CIELAB prototype modules and the Material HCT package dependency have been removed from the active project. The color-space research remains documented as background, not as active category layers.
 
 ## Root cause of the washed-out red
 
