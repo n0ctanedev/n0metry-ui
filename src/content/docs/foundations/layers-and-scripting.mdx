@@ -1,247 +1,316 @@
 ---
 title: Layers, Providers and Scripting
-description: The package, ownership, Lua scripting, dependency, and output rules for N0metry visual providers.
+description: The category-layer source layout, Lua module model, role-addressed definitions, typed authoring DSL, and compiler boundary of N0metry.
 ---
 
-**Status: Owner-approved provider architecture direction (D-038, D-039, D-042, 2026-12-17).** The package anatomy, central-only Lua execution boundary, machine-readable settings, explicit acyclic dependencies, restricted execution requirements, and atomic last-known-good publication behavior are approved. Exact package/manifest schemas, Lua runtime/version, API signatures, and process-isolation implementation remain open. This is not an Engine implementation guide.
+**Status: Owner-approved architecture direction.** The category-layer entry-file layout, sibling `.d/` module convention, modular definition-table model, fixed Surface role vocabulary, and typed compiler authoring boundary are approved. Package installation/distribution procedure, exact schemas, Lua runtime, and final API signatures remain separate open work.
 
-## 1. Purpose
+## 1. Purpose and shared vocabulary
 
-N0metry uses installable, replaceable visual providers so that a skin can change a visual domain without replacing semantic components or rewriting applications.
+N0metry is built from independently selectable visual category layers. A layer supplies definitions for one canonical provider category. A provider group is a source-level directory that may group several related category layers, but it is not itself a category provider.
 
-The terms **provider** and **layer** currently describe the same composable visual unit. This document uses *provider* for formal architecture and *layer* when discussing the visual composition model.
-
-A provider is responsible for one canonical category. A resolved skin MUST select exactly one active provider for each category:
+The canonical provider categories are:
 
 1. Geometry
-2. Surface
+2. Material
 3. Color
 4. Effects
 5. Typography
 6. Iconography
 7. Motion
 
-There is no Component Style Provider. Components and primitives are part of N0metry's shared core architecture.
+A resolved skin selects exactly one active category layer for each provider category. Category layers may be grouped together in one source directory or addressed independently. The file layout supports both shapes; the installer, archive, dependency distribution, and package-management procedure are deliberately not specified here.
 
-## 2. Responsibility boundary
+**Surface is not a provider category.** Surface is the fixed, specification-owned, tokenized semantic vocabulary that identifies UI regions such as backgrounds, overlays, interactive surfaces, and frames. It supplies the role IDs used to associate Geometry and Material definitions. See [Surface Roles](/design-laws/surfaces/).
 
-A provider may define:
+## 2. Category ownership
 
-- Structural data for its category.
-- Calculations required to produce that category's output.
-- Provider-specific, user-configurable settings.
-- Machine-readable metadata for those settings.
-- Declared resources, dependencies, and capability requirements.
+A category layer may define:
+- Metadata and user-configurable settings for its category.
+- A table/array of definitions for individual canonical Surface roles where that category is role-addressed.
+- Internal calculations and reusable helpers needed to produce those definitions.
+- Declared module imports and assets.
+- Required dependencies on published outputs from other categories.
 
-A provider MUST NOT:
+A category layer MUST:
+- Publish only its own category's engine-owned output contract.
+- Associate role-addressed definitions with canonical Surface role identifiers.
+- Use stable, deterministic definition composition.
+- Expose machine-readable settings metadata.
+- Remain independent of renderer-specific code.
 
-- Redefine canonical design laws, token meanings, data types, or engine-owned output fields.
-- Produce unrelated categories as a way to bypass the one-provider-per-category model.
-- Replace or script core semantic components.
-- Add application-specific N0metry appearance configuration.
-- Require another provider to import its private implementation details.
-- Depend on a renderer executing provider code.
-- Use arbitrary undeclared fields as a hidden extension API.
+A category layer MUST NOT:
+- Redefine Surface role names or semantic meanings.
+- Redefine canonical tokens, types, units, or output fields.
+- Read another category layer's private source/modules or hidden state.
+- Publish arbitrary undeclared fields as a private extension interface.
+- Require a renderer to execute Lua or interpret private provider modules.
 
-The provider supplies values. The N0metry specification and engine-owned contracts define what those values mean.
+## 3. Source directory layout
 
-## 3. Conceptual provider package
+The agreed source convention is:
 
-A provider may need more than one source file. Its package should therefore be treated as a small, inspectable unit rather than an assumed single Lua script.
+```text
+<provider-group>/
+  geometry.lua
+  geometry.d/
+    background.lua
+    overlay.lua
+    frame.lua
 
-The following is a conceptual anatomy only. The filenames, manifest syntax, folder names, and metadata schema are not selected:
+  material.lua
+  material.d/
+    background.lua
+    overlay.lua
+    frame.lua
 
-~~~text
-provider-package/
-  provider manifest
-  source/
-    entry module
-    helper modules
-  settings metadata
-  assets/
-  dependency declarations
-  capability declarations
-  validation fixtures
-~~~
+  colors.lua
+  effects.lua
+  typography.lua
+  iconography.lua
+  motion.lua
+```
 
-The manifest should identify at least the provider identity, category, version, compatibility range, entry point, and declared dependencies. Settings metadata and assets should be independently inspectable where practical.
+The names above are examples. The important rules are:
 
-Exact package format, provider ID grammar, versioning rules, asset rules, and signature/trust model remain part of the later provider-contract and Engine design.
+- `<provider-group>/<layer>.lua` is the root entry file for one category layer.
+- `<provider-group>/<layer>.d/` is the optional module directory belonging to that entry.
+- The root entry file is the entry point. A generic `main.lua` is not required or used.
+- A provider group can contain several category-layer entry files, such as Geometry, Material, Color, and Effects.
+- An individual category layer can be handled independently of the other entries in the group.
+- A simple layer MAY keep its metadata and complete definition table in the entry file.
+- A complex layer SHOULD split role definitions into small modules and compose them in its entry file.
+- A Color layer MAY remain a single file when that keeps its calculation and output easier to understand.
+- Modules remain private implementation parts of their parent layer. They are not automatically separate category layers.
 
-## 4. Provider source and scripting model
+This is a source-organization decision only. It does not decide archive formats, package manifests, signatures, installation boundaries, dependency download, update/removal operations, repositories, or how grouped and individual source layers are distributed. Those packaging procedures will be discussed separately.
 
-Lua is the selected provider-definition language direction. Provider source is executable build-time description, not a passive theme file and not renderer-side application code.
+## 4. Entry-file responsibilities
 
-The provider language may use normal supported Lua constructs:
+Each root entry file is the layer's metadata and orchestration point. It is responsible for:
 
-- Functions and local helper functions.
-- Tables and structured intermediate values.
-- Loops and conditional logic.
-- Reusable modules/imports declared by the provider package.
-- Internal mathematical and data transformations.
-- Provider-owned constants and intermediate data.
+1. Declaring the layer's identity, category, version/contract compatibility metadata, and settings metadata through the eventual canonical schema.
+2. Declaring required category-output dependencies.
+3. Importing its own modules explicitly and deterministically.
+4. Composing the module outputs into one category definition table.
+5. Publishing that category table through the Engine-owned category contract.
 
-This flexibility applies inside the provider's implementation. It does not extend the canonical output vocabulary.
+The entry file MAY also define all category data itself. It MUST NOT require a separate manifest file merely to describe its own source organization unless the later packaging procedure establishes a separate archive manifest for distribution.
 
-### 4.1 Compile boundary
+The exact metadata field names, API calls, import syntax, and versioning schema remain open. No illustrative snippet in this document is a frozen Lua API.
 
-The conceptual lifecycle is:
+## 5. Modular definition tables
 
-1. The central compilation environment loads an active provider.
-2. The environment supplies the engine-owned N0metry API and validated effective provider settings.
-3. The provider performs its private calculations.
-4. The provider submits one category-conforming result through the supported API.
-5. The result is validated against the canonical category contract.
-6. Only validated declarative data and required assets are eligible for the resolved output.
+Each category layer publishes one table/array of definitions. Each definition represents one object/role contribution in that category. The entry file may define the table inline or compose it from imported modules.
 
-Illustrative pseudocode only; the exact function name, signature, namespace, constructors, and fields are not finalized:
+Best practice is to modularize complex definition sets:
+- Prefer one small module per Surface role or one tightly related group of role definitions.
+- Keep each module focused on its category's data.
+- Let the category entry file own metadata, import order, and final composition.
+- Keep cross-role helpers in private helper modules rather than duplicating calculations.
+- Use one-file definitions when the category is naturally small or cohesive.
 
-~~~lua
-local function build_private_geometry(settings)
-    -- Private helper calculations are allowed.
-    return make_vectors(settings.corner_radius, settings.corner_power)
-end
+For Geometry and Material, each role-addressed definition MUST refer to the same canonical Surface role identifier. The Engine joins the independent category outputs using that identifier, not file names, module paths, array positions, or provider-specific conventions.
 
-function compile(n0, settings)
-    local vectors = build_private_geometry(settings)
+A module may return one object or a small array/table of objects. The parent entry collects them into the category's single published definitions table. The compiler MUST detect duplicate role definitions, missing required role matches, malformed data, and conflicting declarations before publishing a generation.
 
-    -- This illustrates the boundary, not a frozen public API.
-    return n0.geometry.output({
-        shapes = vectors
-    })
-end
-~~~
+A simple illustrative organization is:
 
-The function may use private helpers, but its published result MUST use engine-owned fields, types, units, and meanings. The renderer never receives or executes this Lua function.
+```text
+geometry.lua
+  metadata
+  definitions = {
+    background-module definitions,
+    overlay-module definitions,
+    frame-module definitions
+  }
 
-### 4.2 No executable provider behavior in renderers
+geometry.d/
+  background.lua   -> one or more Geometry definitions
+  overlay.lua      -> one or more Geometry definitions
+  frame.lua        -> one or more Geometry definitions
+```
 
-Provider Lua MUST execute only within the central compilation boundary. Qt, Qt Quick, Quickshell, and any future renderer MUST NOT load provider source, execute provider functions, interpret provider modules, or independently recalculate provider outputs.
+The Material layer follows the same organization, but its per-role object conforms to the Material contract. The Color layer is not forced into a one-module-per-role structure; it may publish all Color data from one entry file or use modules where its implementation benefits from them.
 
-The compiled result contains data and prepared assets, not provider source, closures, or callable Lua functions.
+Module discovery and import order MUST be explicit and deterministic. The compiler MUST NOT scan a directory and execute every file it happens to find. The actual import resolver must understand the agreed sibling `.d/` convention; standard Lua dotted-name resolution MUST NOT be assumed to map that directory name correctly without a defined loader.
 
-Renderers remain responsible for normal on-screen drawing, layout, user input, interaction, and approved runtime animation/effect work.
+## 6. Surface role association
 
-## 5. Settings metadata
+Surface roles are fixed tokens in the N0metry specification, not package data and not a provider output. They establish the shared semantic naming system used by every compatible provider and application.
 
-Provider settings MUST be machine-readable so the global Settings Application can discover and present them consistently.
+A role-addressed Geometry definition supplies the shape/region for a Surface role. A role-addressed Material definition supplies the paint for that same role. Color tokens referenced inside Material fill expressions resolve from the selected Color layer. The selected Effects layer may add its own role-associated output through its own category contract.
 
-Metadata should describe, at minimum, the stable setting identifier, type, default, permitted range or values, unit where applicable, display label, description, and grouping. Visibility, advanced/help text, and conditional availability may be considered if required by real use cases.
+Conceptually:
 
-The settings schema MUST be separate from arbitrary executable UI code. A provider MUST NOT ship a custom settings interface that bypasses global validation or creates an application-scoped configuration.
+```text
+Surface role registry (fixed N0metry specification)
+                 │
+       ┌─────────┴──────────┐
+       │                    │
+Geometry layer        Material layer
+role -> geometry      role -> { fill, opacity }
+       │                    │
+       └─────────┬──────────┘
+                 │
+        Engine role composition
+                 │
+       Resolved semantic component data
+                 │
+              Renderer
+```
 
-The settings metadata is part of the provider's compatibility contract. Changes to identifiers, types, or meanings require migration/deprecation rules rather than silent replacement.
+The same role vocabulary is shared by every provider group. A provider MAY omit a role only where the category contract explicitly permits that omission. The required role coverage and compatibility matrix belong to the relevant category/Surface specifications.
 
-Settings metadata MUST be machine-readable and declarative. Whether metadata must be statically inspectable before provider execution, and the exact schema, remain open.
+## 7. Material object and Color references
 
-## 6. Dependency and composition model
+A Material definition has exactly two top-level properties:
 
-A provider may depend on the published output of another category when its result genuinely requires it. Such dependencies MUST be explicit and declared. A provider MUST NOT reach into another provider's private Lua modules, settings, or hidden intermediate state.
+- `fill`: one typed paint expression.
+- `opacity`: one scalar in `[0, 1]`.
 
-Dependencies should form a directed acyclic graph. Circular category dependencies are invalid because they make output order, caching, and failure behavior ambiguous.
+The fill expression may be constructed with Engine-provided typed operations. Illustrative names include:
 
-Owner-approved initial dependency direction (D-039):
+```lua
+fill = solid(colors.surface.base)
+fill = solid(hex("ff0000"))
+fill = linear_gradient(...)
+fill = radial_gradient(...)
+```
 
-~~~mermaid
-flowchart TD
-    TOKENS["Canonical token contracts"]
-    GEOM["Geometry provider"]
-    COLOR["Color provider"]
-    TYPE["Typography provider"]
-    ICON["Iconography provider"]
-    MOTION["Motion provider"]
-    SURFACE["Surface provider"]
-    EFFECTS["Effects provider"]
-    TOKENS --> GEOM
-    TOKENS --> COLOR
-    TOKENS --> TYPE
-    TOKENS --> ICON
-    TOKENS --> MOTION
-    GEOM --> SURFACE
-    COLOR --> SURFACE
-    GEOM --> EFFECTS
-    COLOR --> EFFECTS
-    SURFACE --> EFFECTS
-~~~
+These examples communicate the intended authoring style, not final API names/signatures or an exhaustive V1 paint catalogue.
 
-The initial dependency direction is owner-approved: Geometry and Color feed Surface; Geometry, Color, and Surface feed Effects; all other cross-category dependencies must be explicitly declared and versioned. The complete graph may be extended only through review and MUST remain acyclic.
+The `fill` expression may reference:
+- A canonical semantic Color token from the active Color layer.
+- A validated, explicitly typed literal Color value.
+- Other typed paint arguments supported by the Material contract, such as gradient stops and coordinate data.
 
-All cross-provider consumption occurs through versioned, engine-owned published outputs. The system MUST be able to determine which downstream outputs depend on a changed input.
+Color token references SHOULD be preferred where a canonical semantic Color token expresses the intended meaning. A literal Color remains available for intentional bespoke values or where no suitable semantic token exists. A literal MUST NOT create, shadow, or redefine a canonical Color token.
 
-## 7. Provider output laws
+Geometry is not embedded as a Material property. The Geometry layer supplies the paintable region for the same Surface role. Material has no separate `stroke`, `target`, `orientation`, `fallback`, or renderer field. Orientation context is supplied by the owning component; capability fallbacks belong to the Engine/renderer contract.
 
-Every provider output:
+## 8. Typed authoring DSL and compiler
 
-- MUST belong to its declared category.
-- MUST use the category's engine-owned output contract.
-- MUST declare and satisfy its required dependencies.
-- MUST use canonical units and typed values.
-- MUST contain only permitted data and asset references.
-- MUST be valid independently of the renderer that consumes it.
-- MUST be suitable for deterministic validation and composition.
-- MUST NOT contain executable functions, closures, or renderer-specific instructions.
+Lua is an authoring and calculation language for category layers. Engine-provided constructors such as `solid(...)` create typed declarative values rather than strings containing style code.
 
-Unknown fields, invalid types, missing required values, invalid references, and out-of-range values MUST be rejected by the future validation contract. The validator must not silently reinterpret unknown values.
+The intended compilation path is:
 
-## 8. Determinism, trust, and failure
+1. The central compiler loads a selected category-layer entry file.
+2. It supplies the Engine-owned API, validated configuration, and declared category-output dependencies.
+3. The entry file imports its explicitly declared private modules and composes the definition table.
+4. Typed constructors build typed paint/geometry/token-reference values.
+5. The compiler validates identifiers, types, ranges, references, category ownership, and contract versions.
+6. The compiler resolves Color references, compiles the definitions into renderer-independent output, and publishes them as part of the validated generation.
+7. The platform renderer adapter lowers the validated output into the native style properties, drawing operations, or equivalent renderer representation supported by that platform.
 
-Provider output SHOULD be deterministic for the same source, declared dependencies, effective settings, and contract versions.
+A typed constructor MUST NOT return arbitrary QSS, QML, CSS, JavaScript, GLSL, SPIR-V, shader source, executable callbacks, closures, or native renderer snippets. Unknown constructors and unsupported types MUST fail validation with diagnostics; they MUST NOT be treated as best-effort strings.
 
-The scripting environment SHOULD prohibit hidden nondeterministic inputs such as ambient clock access, uncontrolled randomness, undeclared environment variables, or network responses. A provider that needs external data must declare a stable input/resource contract rather than fetch it during compilation.
+The DSL is intended to be expressive and extensible through canonical typed operations. Adding a new paint/geometry operation requires a versioned contract and supported compiler/renderer handling. This does not mean arbitrary user-defined source code becomes part of the renderer ABI.
 
-Third-party provider source MUST be treated as untrusted. The eventual Engine architecture must define:
+The final Engine API namespaces, constructor names, expression trees, validation schema, renderer lowering format, and specialization strategy remain open for the later Engine and Material design phases.
 
-- A restricted Lua environment and approved libraries.
+## 9. Lua execution and renderer boundary
+
+Lua is executed only by the central compilation environment. Qt, Qt Quick, Quickshell, and future renderers MUST NOT:
+- Load provider source files.
+- Execute provider Lua or module functions.
+- Resolve provider package imports.
+- Recalculate provider outputs.
+- Interpret provider-private data structures.
+
+The compiled generation contains validated declarative data and prepared assets, not executable Lua functions or closures. Renderers receive a stable representation with canonical semantics and perform normal on-screen rendering.
+
+## 10. Settings metadata
+
+Every category layer that exposes user-configurable options MUST publish machine-readable metadata through the canonical schema.
+
+Metadata should describe:
+- Stable setting identifier and category-layer owner.
+- Type and unit.
+- Default value.
+- Permitted range or values.
+- Display label and description.
+- Grouping and advanced/help information where needed.
+
+Settings metadata MUST remain declarative. A category layer MUST NOT ship an arbitrary settings UI or create an application-scoped N0metry appearance configuration.
+
+The global configuration manager resolves layer defaults, system configuration, and user configuration in the established precedence order. Metadata/schema changes require explicit compatibility and migration rules.
+
+## 11. Dependencies and composition
+
+A category layer may consume another category's published output only through an explicit, versioned dependency contract. It MUST NOT import another category layer's private modules or hidden state.
+
+The initial dependency model is:
+- The specification-owned Surface role registry is available as canonical vocabulary; it is not an output dependency.
+- Geometry references canonical Surface role IDs and publishes typed regions.
+- Material references the same Surface role IDs and consumes Color output through semantic Color tokens when needed.
+- Effects may consume declared Geometry, Material, and Color outputs according to the Effects contract.
+- Other categories consume only shared tokens and category outputs they explicitly declare.
+
+The dependency graph MUST remain acyclic. The Engine must be able to determine which outputs become invalid when a layer source, declared module, dependency, setting, asset, or contract version changes.
+
+## 12. Determinism, trust, and failure
+
+Provider group source and category layers MUST be treated as untrusted input. The Engine architecture must define:
+- A restricted Lua environment and approved standard libraries.
 - No unrestricted filesystem, network, process, operating-system, or renderer access.
-- Execution, memory, and output-size limits.
-- Explicit package/import resolution.
-- Validation before publication.
-- Clear provider-specific diagnostics.
-- Failure isolation so an invalid provider cannot corrupt a valid resolved generation.
+- Execution, memory, recursion, and output-size limits.
+- A deterministic package-local module resolver.
+- Validation and diagnostics before publication.
+- Failure isolation and last-known-good generation behavior.
 
-A Lua sandbox alone MUST NOT be assumed to provide complete security isolation. A restricted worker/process boundary MUST be evaluated during Engine design. Its exact implementation is intentionally not chosen here.
+A Lua sandbox alone MUST NOT be assumed to provide complete security isolation. A restricted worker/process boundary must be evaluated during Engine design.
 
-The architecture MUST preserve the last known-good generation when a new composition fails validation or compilation. A new generation becomes visible only after all required active-provider outputs and cross-domain constraints pass validation. Exact rollback, notification, and recovery mechanics belong to the Engine contract.
+Definition composition MUST be deterministic for the same source, declared dependencies, settings, assets, and contract versions. The compiler MUST NOT depend on filesystem enumeration order, ambient time, uncontrolled randomness, undeclared environment variables, or network responses.
 
-## 9. Skin composition
+A failed layer or composition MUST NOT publish a partial generation. The previous last-known-good generation remains available until a complete replacement passes validation.
 
-A skin is a composition of one selected provider per category plus the composition's declared defaults and configuration. It is not a renderer, component library, or arbitrary script bundle.
+## 13. Skin composition
 
-A skin MUST NOT bypass provider contracts or introduce another hidden configuration-precedence layer. Provider-specific settings remain part of the single global N0metry configuration and follow the established layer-default → system → user precedence.
+A skin selects one active category layer for each canonical provider category plus its declared defaults/configuration. A provider group may provide several such category layers, but the group itself does not replace the per-category selection and validation model.
 
-Provider compatibility must be checked before a skin is considered valid. Missing or incompatible providers require an explicit documented fallback or a composition error; silent substitution is not acceptable.
+The skin does not select, replace, rename, or redefine the canonical Surface role vocabulary.
 
-## 10. Approved conformance direction
+Missing or incompatible required category layers MUST produce an explicit composition error or a separately approved fallback. Silent substitution is not acceptable.
 
-- A resolved skin MUST contain exactly one active provider per canonical category.
-- A provider MUST implement one category contract and MUST NOT redefine another category's responsibility.
-- Lua MUST run only within the central compilation boundary.
-- Provider source MUST publish declarative, typed, validated output.
-- All dependencies MUST be explicit, versioned, and acyclic.
-- Settings metadata MUST be machine-readable and subject to canonical validation.
-- Renderers MUST consume compiled results and MUST NOT execute provider source.
-- Provider failure MUST NOT partially publish a mixed or invalid visual generation.
-- A failed composition MUST leave the last-known-good resolved generation available.
+The exact skin manifest, package acquisition, provider-group installation, individual layer installation, update/removal, signatures, and dependency distribution process are not defined here. They remain separate packaging work for later discussion.
 
-## 11. Open decisions before Engine design
+## 14. Conformance requirements
 
-- Provider package layout and manifest format.
-- Provider identity and semantic versioning.
-- Dependency and compatibility declaration syntax.
-- Exact Lua runtime version and standard-library subset.
-- Static metadata format and supported setting controls.
-- Exact N0metry API namespaces, signatures, and category output schemas.
-- Process isolation, instruction/time/memory limits, and filesystem/network policy.
-- Asset types, references, packaging, and validation.
-- Provider trust, signing, installation, and update model.
-- Output provenance, diagnostics, rollback, and last-known-good semantics.
-- Dependency graph compatibility across versions.
+- A resolved skin MUST select exactly one active category layer per provider category.
+- Surface role IDs MUST come from the canonical specification-owned vocabulary.
+- Geometry and Material definitions for the same role MUST use the same Surface role identifier.
+- Material definitions MUST expose exactly `fill` and `opacity` as top-level properties.
+- Color references and literals MUST be typed and validated inside the Material fill expression.
+- A category entry file MUST own metadata, explicit module orchestration, and one category definition table.
+- Module composition MUST be explicit, ordered, deterministic, and private to the parent category layer.
+- Lua MUST execute only inside the central compiler.
+- Compiler outputs MUST be typed, renderer-independent, validated, and free of executable provider code.
+- Renderer adapters MUST lower canonical data into platform-native styling/drawing without redefining its semantics.
+- Packaging and installation behavior MUST NOT be inferred from the source directory convention.
 
-These questions are intentionally left open for the later provider-contract and Engine phases. This page defines the architecture boundary, not the implementation.
+## 15. Open decisions before Engine/package implementation
+
+- Exact root-entry metadata fields and category-layer identity/version rules.
+- Exact module import syntax and the secure resolver for sibling `.d/` directories.
+- Whether module exports are always object arrays or may also be keyed maps, and how deterministic composition order is represented.
+- Exact typed Geometry and Material definition schemas.
+- Exact Surface role inventory, coverage requirements, and role identifier grammar.
+- Complete Material paint constructor catalogue and per-constructor parameter schemas.
+- Exact N0metry DSL namespaces, constructors, expression trees, and compiler validation diagnostics.
+- Lua runtime/version, permitted standard library, and process isolation.
+- Asset paths, packaging, resource declarations, and validation.
+- Provider group and individual category-layer archive/install/update/remove procedures.
+- Skin format, dependency distribution, compatibility, and signing/trust model.
+- Renderer lowering format, capability negotiation, and compiled bundle versioning.
+
+These details remain open. They MUST be resolved before implementation; they MUST NOT block the agreed architecture model from being documented.
 
 ## References
 
-- [Core terminology](/foundations/terminology/)
-- [Design Token System](/design-laws/design-tokens/)
 - [Architecture and Ecosystem Overview](/foundations/architecture/)
-- [N0metry Design Principles](/design-laws/principles/)
+- [Core terminology](/foundations/terminology/)
+- [Surface Roles](/design-laws/surfaces/)
+- [Materials](/design-laws/materials/)
+- [Geometry](/design-laws/geometry/)
+- [Color System](/design-laws/color/)
