@@ -3,13 +3,13 @@ title: Surfaces and Materials
 description: The renderer-independent Surface Provider contract, including paint evaluation, gradient mathematics, alpha coverage, premultiplied compositing, shader responsibilities, and capability fallbacks.
 ---
 
-**Status: Technical working specification.** The owner approved the V1 material scope in D-093: solid paint, transparent/no-fill, translucent paint, and gradients. Glass/frosted materials are deferred. The equations and execution model below are detailed proposals for owner review; they are not all approved implementation contracts. No provider API, shader dialect, GPU backend, or numeric precision target is frozen here.
+**Status: Technical working specification.** The owner approved the V1 Surface paint scope in D-093: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred. The owning visual component associates its Geometry skeleton with its Surface paint and supplies the Surface orientation behavior; the final name and schema of that component abstraction are not defined here. The equations and execution model below are detailed proposals for owner review; they are not all approved implementation contracts. No provider API, shader dialect, GPU backend, or numeric precision target is frozen here.
 
 ## 1. Surface is a rendering contract, not a material catalogue
 
 The Surface Provider turns semantic color references and material parameters into a paint function over a Geometry-owned region. It does not describe a new shape. It does not own the meaning of a color. It does not execute a shader supplied by a skin.
 
-A Surface is the assignment of a paint function to a prepared Geometry fill or stroke. A Material is the reusable parameter set that defines that function. A Paint is the actual color field evaluated at a point. These definitions are the working vocabulary for this specification.
+A Surface is the paint treatment associated with an owning visual component and applied to the fill or stroke coverage produced by that component's Geometry. A Material is the reusable parameter set that defines the Surface paint behavior. A Paint is the value or spatial color field evaluated by Surface. There is no separate Gradient layer or provider: a linear gradient is one paint mode within Surface, alongside solid paint and transparent/no-fill. These definitions are the working vocabulary for this specification.
 
 The V1 surface path is intentionally narrow:
 
@@ -24,15 +24,15 @@ Glass/frosted material, backdrop capture, blur, arbitrary blend modes, textures,
 
 ## 2. Domain ownership and data flow
 
-Surface consumes prepared Geometry and resolved Color output:
+Surface consumes the owning component's prepared Geometry output, the resolved Color output, and the orientation policy supplied by that component:
 
-**Geometry + Color → Surface**
+**Geometry (skeleton) + Color (values) → Surface (paint applied to Geometry coverage)**
 
 Effects may consume the resolved result of all three:
 
 **Geometry + Color + Surface → Effects**
 
-Geometry remains authoritative for path topology, compound contours, transforms, stroke boundaries, caps, joins, and alignment. Surface MUST NOT redraw, offset, reshape, flatten, or reinterpret those paths. Geometry supplies the coverage domain on which Surface operates.
+Geometry remains authoritative for path topology, compound contours, transforms, stroke boundaries, caps, joins, and alignment. Surface MUST NOT redraw, offset, reshape, flatten, or reinterpret those paths. The owning visual component associates the Geometry skeleton and its Surface; Geometry supplies the shape and coverage domain, while Surface supplies the paint applied to that domain. The component also supplies the Surface orientation policy. Surface MUST NOT detach into an independently positioned or shaped object.
 
 Color remains authoritative for seed handling, palette generation, semantic role meaning, light/dark derivation, and contrast semantics. Surface materials and paint layers SHOULD reference canonical semantic Color tokens whenever an existing token expresses the intended meaning. Token references MUST resolve through the active Color provider and shared token-resolution system; Surface MUST consume the resolved value without copying provider-specific hex values, recalculating the palette, or redefining the token's meaning. This keeps materials uniform across compatible applications and allows a different conforming Color provider to supply the same semantic roles.
 
@@ -44,52 +44,58 @@ The renderer owns execution of the canonical material equations. A provider publ
 
 ## 3. Canonical Surface evaluation model
 
-A material assignment can be represented conceptually as:
+The owning visual component brings its Geometry output and Surface assignment together. Geometry defines the skeleton and the coverage to be painted; Surface defines the paint applied to that coverage; Color supplies the resolved Color values. The association is established by component composition. Surface does not own a second shape or require a separate Gradient object.
+
+Conceptually:
 
 ```text
-SurfaceBinding
-  geometryRef
-  target: fill | stroke
-  paint:
-    none
-    solid(semanticColorToken | typedLiteralColor)
-    linearGradient(stops, start, end)
-  opacity
-  fallbackColorRole
+Owning visual component
+  Geometry output
+  Surface assignment
+    target: fill | stroke
+    paint:
+      none
+      solid(semanticColorToken | typedLiteralColor)
+      linearGradient(stops, start, direction)
+    opacity
+    fallbackColorRole
+  Surface orientation policy: supplied by the owning component
 ```
 
-This is a vocabulary sketch, not the final field schema. The exact typed records, references, serialization, and schema versioning remain open.
+This is an ownership sketch, not a final component name, API, or field schema. The component abstraction's final name is intentionally unspecified. Exact typed records, references, serialization, schema versioning, and the component-to-Surface handoff remain open.
 
 The model separates four independent quantities:
 
 - Geometry coverage: how much of a pixel is covered by the prepared path.
-- Paint color: the unassociated RGB value produced by the solid or gradient evaluator.
-- Paint alpha: alpha carried by the resolved color or gradient stop.
+- Paint color: the unassociated RGB value produced by the selected paint evaluator.
+- Paint alpha: alpha carried by the resolved Color value or gradient stop.
 - Material opacity: the scalar opacity selected by the Surface assignment.
 
 These quantities MUST NOT be collapsed into one ambiguous alpha field. In particular, geometry coverage is not material opacity, and a transparent/no-fill assignment is not represented by a zero-valued color.
 
-## 4. Component-relative gradient evaluation and rotation reference
+## 4. Component-owned Surface attachment and orientation
 
 Geometry's canonical coordinates are shape-local N0metry Units (nu), with top-left origin, positive X to the right, and positive Y downward. The full Geometry transform stack remains attached to shape/path groups and uses the approved parent-by-local composition order.
 
-**Gradient placement, sampling, and parameterization are always component-relative.** Every V1 gradient is evaluated over the final normalized bounds of the component it paints. Its start anchor and each sample point use that component-local normalized frame. D-106 selects only the reference basis used to interpret the gradient's direction/rotation; it does not select a different position, origin, extent, or sampling coordinate frame.
+The owning visual component contains the Geometry skeleton and its associated Surface. Surface is painted only over the Geometry coverage and remains associated with that component. It does not define another shape, move independently, or become a second Geometry system. When the component moves, its Surface remains with the component and continues to paint the Geometry-defined region.
 
-Surface MUST NOT independently apply the Geometry transform stack. The renderer evaluates the gradient using component-relative sample coordinates and receives Geometry coverage separately. It MUST account for the component's rotation when resolving a viewport-relative gradient direction.
+**Surface orientation is selected by the owning component, not independently by a gradient paint.** The component decides whether the Surface's paint orientation follows the component's local orientation or remains aligned to the shared viewport. The component abstraction's final name and the exact property/field carrying this choice are intentionally not specified here.
 
-A gradient binding MUST resolve against exactly one rotation-reference mode. If no mode is specified, the default is component-relative rotation.
+### 4.1 Locally oriented Surface — default
 
-### 4.1 Component-relative rotation — V1 default
+The Surface's paint orientation follows the owning component's local orientation. When the component rotates, its Geometry skeleton and the orientation of spatially varying Surface paint rotate together. For V1 linear-gradient paint, the gradient direction follows the component's local X/Y axes. The paint remains associated with the component and clipped to its Geometry coverage.
 
-The gradient direction is expressed against the component's own local X/Y axes. Rotating the component therefore rotates the gradient direction with it. The gradient's start anchor and sample coordinates remain normalized to the component's final bounds, so moving or scaling the component moves or scales its component-relative paint field with it.
+Solid paint and transparent/no-fill have no visible orientation difference. Translucency changes opacity, not orientation; it inherits the orientation behavior of the underlying paint mode.
 
-### 4.2 Viewport-relative rotation — explicit mode
+### 4.2 Viewport-aligned Surface orientation — explicit mode
 
-A provider or binding MAY explicitly select viewport-relative rotation. In this mode, the gradient direction is expressed against the shared viewport's orientation axes. Rotating the component MUST NOT rotate the gradient direction relative to those viewport axes.
+The owning component MAY select viewport-aligned Surface orientation. In this mode, rotating the Geometry skeleton MUST NOT rotate the orientation of the Surface paint relative to the shared viewport axes. The Geometry still rotates and acts as the shape/mask that clips the Surface paint. The Surface remains associated with the component; this mode does not turn it into a separately positioned viewport-sized paint field.
 
-**Only the direction's rotation reference changes.** The gradient's start anchor, extent, sample points, and normalized interpolation parameter remain component-relative. The renderer MUST resolve the viewport-referenced direction into the component-local sampling basis before evaluating the gradient projection. The gradient remains positioned within and clipped to the component; it MUST NOT become anchored to a viewport position, span the viewport, or behave as a stationary field that shapes move through.
+For V1 linear-gradient paint, only the direction's orientation reference changes. The gradient's start anchor, component-associated sampling domain, sample points, and normalized interpolation parameter remain component-relative. The renderer resolves the viewport-referenced direction into the component-local sampling basis before evaluating the gradient projection. Neither the paint's placement nor Geometry coverage, clipping, topology, or draw order is changed by selecting this orientation mode.
 
-Viewport-relative rotation therefore needs a shared viewport orientation basis and the component's rotation relationship, not a viewport origin, extent, unit scale, or resize mapping. The exact typed field/serialization and renderer handoff for this direction-basis conversion remain open. Selecting viewport-relative rotation MUST NOT change Geometry coverage, clipping, topology, or draw order.
+The component-level choice applies to the Surface rendering context; it MUST NOT be re-declared independently by each gradient paint. Solid paint has no observable orientation difference. Other spatially varying paint types are outside the V1 baseline and require their own explicit Surface-law approval.
+
+Surface MUST NOT independently apply or mutate the Geometry transform stack. The renderer receives Geometry coverage and the component-supplied Surface orientation context, then resolves the paint orientation consistently with the Geometry transform. The exact typed handoff and its interaction with the complete Geometry transform stack remain open. This rotation rule does not silently define scale, shear, reflection, or other non-rotational transform behavior; those interactions must be resolved as part of the shared transform handoff.
 
 ## 5. Geometry coverage and antialiasing
 
@@ -133,7 +139,7 @@ where $C_r$ and $\alpha_r$ are the resolved color and alpha. Surface does not al
 
 The initial V1 gradient proposal is a linear gradient. Radial, conic, mesh, image, and procedural gradients are not part of the initial baseline unless separately approved.
 
-A gradient is evaluated using a component-relative start anchor $p_0$ and a direction vector $d$ resolved into the component-local normalized sampling frame. The sample point $q=(u,v)$ is always expressed in that same component-relative frame. D-106 selects only the basis used to interpret the direction: component axes by default, or viewport orientation axes when viewport-relative rotation is explicitly selected. In the latter case, the renderer resolves the viewport-referenced direction into the component-local frame before computing the projection. Neither $p_0$ nor $q$ is moved into viewport coordinates. Let:
+A linear gradient is one paint mode within Surface, not a separate layer or independently positioned object. It is evaluated using a component-associated start anchor $p_0$ and a direction vector $d$ resolved into the component-local normalized sampling frame. The sample point $q=(u,v)$ is expressed in that same component-associated frame. The owning component's Surface orientation policy selects how the direction is oriented: local orientation by default, or viewport alignment when explicitly selected. In viewport-aligned mode, the renderer resolves the viewport-referenced direction into the component-local frame before computing the projection. Neither $p_0$ nor $q$ is moved into viewport coordinates. Let:
 
 The resolved direction vector $d$ is non-zero and is expressed in component-local normalized coordinates.
 
@@ -276,15 +282,16 @@ V1 does not require multiply, screen, overlay, color-dodge, destination-out, or 
 
 ## 10. Renderer shader stages
 
-The following is GLSL-like pseudocode to make the contract executable in principle. It is not a promised shader language, renderer ABI, provider API, or final field schema.
+The following is GLSL-like pseudocode to make the contract executable in principle. It is not a promised shader language, renderer ABI, provider API, or final field schema. `SurfaceOrientationContext` is a descriptive placeholder for the component-supplied orientation input, not a finalized type or API field.
 
 ```glsl
-// Input position is supplied in the Geometry-owned shape-local frame.
-// Coverage is supplied by the Geometry/rasterization boundary.
+// Sample position and coverage are supplied by the Geometry/rasterization boundary.
+// Surface orientation policy is supplied by the owning visual component.
 vec4 evaluateSurfaceFragment(
     vec2 shapeUV,
     float geometryCoverage,
     PaintData paint,
+    SurfaceOrientationContext componentSurfaceOrientation,
     float materialOpacity
 ) {
     // PAINT_NONE is removed before draw dispatch; it emits no fill pass.
@@ -293,8 +300,9 @@ vec4 evaluateSurfaceFragment(
     }
 
     // Returns unassociated RGB in the declared linear working space.
+    // Spatial paint orientation comes from the owning component, not the paint.
     // Gradient interpolation and Color conversion occur inside this evaluator.
-    PaintSample sample = evaluatePaint(shapeUV, paint);
+    PaintSample sample = evaluatePaint(shapeUV, paint, componentSurfaceOrientation);
 
     float sourceAlpha =
         geometryCoverage *
@@ -312,13 +320,14 @@ The fragment output above is intended for a premultiplied source-over blend stag
 
 A conforming implementation pipeline therefore has a strict order:
 
-1. Geometry resolves canonical paths and transforms, then provides coverage and the local paint coordinate.
-2. Surface resolves the selected paint source at that coordinate.
-3. Color values are converted to the declared linear working space before interpolation/compositing arithmetic.
-4. Geometry coverage, paint alpha, and material opacity produce the effective source alpha.
-5. RGB is premultiplied by that alpha.
-6. Source-over combines the source with the already-composited destination.
-7. The final target is converted to the display/output transfer function and gamut at the renderer boundary.
+1. The owning component associates the Geometry skeleton and Surface assignment, and supplies the Surface orientation policy.
+2. Geometry resolves canonical paths/transforms and provides shape coverage plus the component-associated sample coordinate.
+3. Surface resolves the selected paint source at that coordinate using the component-supplied orientation policy.
+4. Color values are converted to the declared linear working space before interpolation/compositing arithmetic.
+5. Geometry coverage, paint alpha, and material opacity produce the effective source alpha.
+6. RGB is premultiplied by that alpha.
+7. Source-over combines the source with the already-composited destination.
+8. The final target is converted to the display/output transfer function and gamut at the renderer boundary.
 
 The Surface Provider supplies data for these stages. The renderer owns their implementation and MUST produce equivalent semantics on GPU and CPU fallback paths within the eventual conformance tolerances.
 
@@ -328,7 +337,7 @@ A fill and a stroke are separate Geometry-owned regions. Each may bind a Surface
 
 The recommended V1 rule is to reuse the same paint model for fills and strokes: no-fill, solid, or linear gradient, with one material-opacity scalar and source-over composition. This avoids an independent stroke-color language. A future stroke-specific restriction may be added if real rendering constraints justify it; it must not change Geometry's stroke-width, cap, join, or alignment semantics.
 
-Fill and stroke bindings SHOULD use the same selected rotation-reference mode when they are intended to share one paint direction. Component-relative rotation is the default; viewport-relative rotation requires explicit selection and changes only the direction's orientation basis. Both modes keep each binding's start anchor, sampling domain, and interpolation parameter component-relative. A path-length gradient basis would be a separate sampling model and is not part of D-106.
+The owning component supplies the Surface orientation policy; the choice is not repeated independently by each gradient paint. Under the current V1 model, the policy affects the direction of linear-gradient paint, while solid paint has no visible orientation difference. Whether independently assigned fill and stroke Surface treatments may ever override that shared component-level policy remains open. A path-length gradient basis would be a separate sampling model and is not part of D-106.
 
 ## 12. Material composition and ordering
 
@@ -356,9 +365,9 @@ The exact capability vocabulary and fallback role metadata belong to the engine/
 
 A candidate Surface output MUST be rejected before publication when:
 
-- A referenced Geometry object, Color role, or material dependency does not resolve.
+- The owning component's Geometry output, a referenced Color role, or a material dependency does not resolve.
 - Opacity or stop alpha is non-finite or outside $[0,1]$.
-- A gradient has fewer than two stops, non-finite stop positions, out-of-range positions, non-increasing stop order, or coincident endpoints.
+- A gradient has fewer than two stops, non-finite stop positions, out-of-range positions, non-increasing stop order, or a zero-length resolved direction.
 - The gradient interpolation-space or paint kind is unsupported by the declared contract version.
 - Required fallback metadata is absent for a capability-dependent treatment that cannot be guaranteed.
 - The provider attempts to include executable shader code or renderer-specific instructions in the canonical material output.
@@ -389,7 +398,7 @@ For determinism, identical resolved inputs and contract versions SHOULD produce 
 
 D-093 settles the V1 material scope, not every low-level implementation choice. The following must remain open until reviewed:
 
-- The exact typed rotation-reference record and renderer handoff for viewport-relative gradient direction, including its conversion against the component's Geometry rotation / full transform stack. D-106 fixes the semantics: only direction orientation is viewport-relative; start-anchor placement, sample coordinates, and gradient parameterization always remain component-relative.
+- The exact component-supplied Surface orientation contract and renderer handoff against the Geometry transform stack. D-106 fixes the semantics: local orientation is the default; viewport-aligned orientation keeps the Surface paint orientation fixed relative to viewport axes while the Geometry mask rotates. For V1 linear-gradient paint, the start anchor, sampling domain, sample coordinates, and gradient parameterization remain component-relative. The exact behavior under scale, shear, reflection, and other non-rotational transforms is open.
 - Whether V1 gradients are linear-only or also include radial gradients.
 - Exact numerical conversion precision and conformance tolerance for the D-107 interpolation modes.
 - Whether pad is the only V1 spread mode and how duplicate stop positions encode hard transitions.
