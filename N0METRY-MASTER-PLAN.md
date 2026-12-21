@@ -1953,7 +1953,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 # Part XV — The project in one paragraph
 
-N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. Installable Lua-based providers define structural data, settings, and provider-owned calculations while submitting only engine-defined values through canonical n0.* contracts. Skins are compositions of one provider per category. A central engine resolves the single global configuration (layer defaults → /etc/n0metry → user XDG config), compiles active providers incrementally, and publishes one ready-to-use visual bundle. Qt / Qt Quick and Quickshell renderers consume that bundle without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
+N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. Lua category layers define structural data, settings, and provider-owned calculations while submitting only engine-defined values through canonical n0.* contracts. Skins select one active category layer per provider category. A central engine resolves the single global configuration (layer defaults → /etc/n0metry → user XDG config), compiles active providers incrementally, and publishes one ready-to-use visual bundle. Qt / Qt Quick and Quickshell renderers consume that bundle without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
 
 ---
 
@@ -2359,7 +2359,7 @@ The architecture above is accepted, while the following design/specification wor
 - Complete Material's supported typed fill-constructor catalogue, including gradient families, parameters, interpolation, spread/stops, opacity, and compositing.
 - Finish the component-supplied Material orientation contract and its mapping against Geometry's full transform model.
 - Define Material schemas, compiler validation, role/Color reference resolution, capability/fallback metadata, renderer lowering, and conformance requirements.
-- Keep Material object top-level fields strictly limited to `fill` and `opacity`; the interactivity/SFX layer is outside N0metry and belongs elsewhere.
+- Keep Material object top-level fields strictly limited to `fill` and `opacity`.
 
 ## Current verification gate
 
