@@ -28,10 +28,10 @@ description: Shared terms used throughout the N0metry architecture and design sp
 | **Token registry** | The specification-defined catalogue of canonical token identifiers, types, meanings, and constraints. It is not a framework-specific runtime object. |
 | **Semantic role** | A stable meaning consumed by components regardless of the selected provider or light/dark mode. |
 | **Surface role** | A fixed, specification-owned, tokenized semantic name for a UI region (for example a background, overlay, interactive surface, or frame). It is not a provider or paint definition. |
-| **Surface role registry** | The canonical catalogue of Surface role identifiers and meanings shared by compatible applications and every selected provider. |
+| **Surface role registry** | The canonical catalogue of Surface role identifiers and meanings shared by compatible applications and every selected category layer. |
 | **Material definition** | The role-addressed paint object for a Surface role. It has exactly two top-level properties: `fill` and `opacity`. |
 | **Paint expression** | A typed declarative value created by an Engine-provided constructor such as `solid(...)` or a supported gradient constructor. |
-| **Resolved generation** | One validated snapshot of active provider outputs and effective global configuration. |
+| **Resolved generation** | One validated snapshot of active category-layer outputs and effective global configuration. |
 
 The proposed token model and identifier grammar are documented in [Design Token System](/design-laws/design-tokens/). The exact schema remains under review.
 
@@ -45,18 +45,18 @@ The proposed token model and identifier grammar are documented in [Design Token 
 | **Layer entry file** | The root `<group>/<layer>.lua` file that declares metadata, imports modules, composes definitions, and publishes one category output. |
 | **Layer module** | A private module under the sibling `<group>/<layer>.d/` directory, imported and composed by its parent layer entry file. |
 | **Provider output** | The validated declarative data published through one category's engine-owned contract. |
-| **Provider dependency** | A declared dependency on another provider's published, versioned output; it is not access to that provider's private source. |
+| **Provider dependency** | A declared dependency on another category layer's published, versioned output; it is not access to that layer's private source. |
 | **Dependency graph** | The directed graph of declared token and provider dependencies. The proposed contract requires it to be acyclic. |
 | **Provider capability** | A declared rendering or resource feature required or optionally used by a provider's output. |
-| **Skin** | A composition selecting one provider for each provider category, together with the configuration for that composition. A skin is not a separate renderer or component library. |
-| **Active provider** | The selected provider for a category in the current skin composition. Exactly one provider is active per category. |
+| **Skin** | A composition selecting one category layer for each provider category, together with the configuration for that composition. A skin is not a separate renderer or component library. |
+| **Active provider** | The selected category layer for a provider category in the current skin composition. Exactly one category layer is active per provider category. |
 | **Provider contract** | The engine-owned API, fields, types, units, validation rules, and semantics a provider must follow. |
 
 ## Engine and compilation
 
 | Term | Meaning |
 |---|---|
-| **N0metry Engine** | The central system that loads, validates, resolves, composes, and compiles active providers. |
+| **N0metry Engine** | The central system that loads, validates, resolves, composes, and compiles active category layers. |
 | **Layer definition language** | Lua, used to describe a provider and perform provider-owned calculations in the compiler environment. |
 | **N0metry API** | Engine-owned namespaces, typed constructors, and operations through which category layers construct and submit values using canonical contracts. |
 | **Layer entry point** | The root `<group>/<layer>.lua` file invoked by the central compiler; it declares metadata and composes that layer's private modules into one category definition table. |
