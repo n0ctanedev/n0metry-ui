@@ -584,7 +584,7 @@ Invalid alpha, stop data, unresolved Geometry/Color references, degenerate gradi
 
 ### 11.6 Remaining owner review
 
-D-093 settles required V1 material capabilities only. Remaining decisions include: exact rotation-reference field/serialization and how viewport orientation is converted through Geometry's full transform stack; whether radial gradients are V1; gradient interpolation precision and duplicate-stop semantics; whether source-over is the only V1 operator; opacity granularity; whether fill and stroke use exactly the same paint subset; whether one paint expression per binding is sufficient; capability/fallback metadata; canonical color working space and precision; exact schemas; and numeric conformance tolerances. These MUST remain open until reviewed.
+D-093 settles required V1 material capabilities only. Remaining decisions include: exact component-supplied Surface orientation field/serialization and how the orientation policy is handed to the renderer alongside Geometry's full transform stack; how Surface orientation behaves under scale, shear, reflection, and other non-rotational transforms; whether radial gradients are V1; gradient interpolation precision and duplicate-stop semantics; whether source-over is the only V1 operator; opacity granularity; whether fill and stroke use exactly the same paint subset; whether one paint expression per binding is sufficient; capability/fallback metadata; canonical color working space and precision; exact schemas; and numeric conformance tolerances. These MUST remain open until reviewed.
 
 
 ## 12. Effects and rendering quality
@@ -2331,12 +2331,12 @@ The owner selected Surface as the next design domain after the N0ir Color comple
 
 The owner-approved initial Surface decisions are:
 - **D-105:** one active Surface provider may compose paint internally, but publishes one typed, renderer-independent, closed-world validated result.
-- **D-106:** gradient direction is component-relative by default; viewport-relative direction is explicitly selectable. Gradient placement, start anchor, sampling coordinates, and parameterization always remain component-relative.
+- **D-106:** the owning visual component supplies the Surface orientation policy: local orientation is the default and viewport alignment is explicitly selectable. Geometry remains the moving/clipping skeleton; Surface stays associated with the component. For V1 linear-gradient paint, placement, start anchor, sample coordinates, and parameterization remain component-relative. This is a component-level policy, not a per-gradient setting.
 - **D-107:** gradient interpolation supports linear-light RGB (default) and explicitly selected OKLab.
 - **D-108:** Surface paints support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred whenever the shared token registry contains the intended semantic meaning; literals are permitted for bespoke or unrepresented colors and MUST NOT create or override tokens.
 
 The following choices remain open and MUST be discussed before implementation:
-- Exact typed rotation-reference fields and renderer handoff for mapping a viewport-referenced gradient direction into the component-local sampling basis, including interaction with Geometry's full transform stack.
+- Exact component-supplied Surface orientation field and renderer handoff alongside Geometry's full transform stack, including the behavior of scale, shear, reflection, and other non-rotational transforms. The owning component abstraction's final name remains open.
 - Gradient subtype beyond the currently drafted linear gradient.
 - Gradient stop placement, pad/repeat/reflect spread support, duplicate-stop/hard-transition behavior, and numeric tolerances.
 - Source-over compositing policy, opacity ownership/granularity, and effective-background contrast behavior.
