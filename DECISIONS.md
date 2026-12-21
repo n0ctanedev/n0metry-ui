@@ -786,23 +786,20 @@ Platform renderer adapters MAY translate validated Surface records into the nati
 This decision constrains the execution boundary only. It does not finalize the Surface schema, gradient behavior, alpha/compositing ownership, paint taxonomy, or Effects interaction.
 
 
-## D-106 — V1 gradients support component-relative and viewport-relative rotation references
+## D-106 — Surface orientation is selected by the owning component
 
-**Status:** Accepted (explicit owner selection: 2026-12-20; semantic clarification: 2026-12-21)
+**Status:** Accepted direction (explicit owner selection: 2026-12-20; component-ownership clarification: 2026-12-21)
 
-V1 gradients MUST support both component-relative and viewport-relative rotation references.
+The owning visual component associates its Geometry skeleton with its Surface and supplies the Surface orientation policy. The component abstraction's final name and the exact field carrying this policy are intentionally open.
 
-- **Component-relative rotation is the default.** The gradient direction is interpreted against the component's local axes. Rotating the component rotates the gradient direction with it.
-- **Viewport-relative rotation is explicitly selectable.** The gradient direction is interpreted against the shared viewport's orientation axes. Rotating the component MUST NOT rotate the gradient direction relative to those viewport axes.
-- **Gradient placement and sampling are always component-relative.** The gradient's start anchor, extent, sample coordinates, and normalized interpolation parameter remain tied to the component's final normalized bounds in both rotation-reference modes. Viewport-relative rotation MUST NOT anchor the paint field to a viewport position or make shapes move through a stationary viewport-sized field.
-- When viewport-relative rotation is selected, the renderer MUST resolve the viewport-referenced direction into the component-local sampling basis before evaluating the gradient projection. Geometry coverage/clipping and paint evaluation remain unchanged.
-- Every gradient binding MUST resolve exactly one rotation-reference mode. Renderers MUST NOT silently substitute one mode for the other.
+- **Local orientation is the default.** The Surface's paint orientation follows the owning component's local orientation. Rotating the component rotates its Geometry skeleton and the orientation of spatially varying Surface paint together.
+- **Viewport-aligned orientation is explicitly selectable.** When selected, rotating the Geometry skeleton MUST NOT rotate the Surface paint orientation relative to the shared viewport axes. Geometry still rotates and acts as the shape/mask that clips the Surface.
+- **Surface remains attached to the component.** The Surface is not an independently positioned object or a stationary viewport-sized field. The component's movement carries the Surface association with it; the selected mode changes orientation behavior, not ownership or shape coverage.
+- **This is a component-level policy, not a per-gradient setting.** There is no separate Gradient layer/provider/object. A linear gradient is one V1 paint mode inside Surface. Under V1, the orientation policy is observable for linear-gradient direction; solid paint and transparent/no-fill have no visible orientation difference.
+- For V1 linear-gradient paint, its start anchor, sample coordinates, sampling domain, and normalized interpolation parameter remain component-relative in both modes. Viewport alignment changes only the direction's orientation reference; the renderer resolves that direction into the component-local sampling basis for evaluation.
+- The orientation rule defined here concerns rotation. It does not silently define how scale, shear, reflection, or other non-rotational transforms affect Surface orientation.
 
-**Owner clarification (2026-12-21):** “Viewport-relative” refers only to the gradient's direction/rotation reference, not its position or sampling coordinate frame. The earlier wording that described a viewport-anchored paint field and viewport-relative endpoints/sample positions was incorrect and is superseded by this clarification. No viewport origin, extent, unit/normalization, or viewport-resize mapping is implied by this decision.
-
-The exact typed rotation-reference field/serialization and renderer handoff, including interaction with the complete Geometry transform stack, remain open for the Surface/provider contract review.
-
-
+The renderer handoff must receive the component-supplied orientation policy and Geometry transform context without Surface independently applying or mutating the Geometry transform stack. The exact typed field/serialization and conversion against the complete Geometry transform model remain open. Renderers MUST NOT silently substitute one orientation mode for the other.
 
 ## D-107 — V1 gradients support linear-light RGB and OKLab interpolation
 
