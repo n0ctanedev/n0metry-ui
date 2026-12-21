@@ -194,7 +194,7 @@ Implementation starts only after the V1 design specification and required Engine
 
 ## Semantic Tokens app and Surface KaTeX correction
 
-- [x] Normalize Surfaces and Materials math to Markdown inline/display delimiters and remove formulas from code spans.
+- [x] Normalize Materials math to Markdown inline/display delimiters and remove formulas from code spans.
 - [x] Replace the old palette snapshot and standalone semantic output with a dedicated Semantic Tokens app preview.
 - [x] Add search across semantic role labels, identifiers, groups, and both Tint 1 / Tint 2 hex values.
 - [x] Render each semantic role as a card with its name at left and two contrast-readable color-filled hex tiles at right.
