@@ -58,19 +58,18 @@ Canonical Surface role
 
 A Material object has no additional top-level fields. In particular, orientation policy belongs to the owning component/rendering context, not to each Material record or gradient expression. Capability fallback behavior belongs to the Engine/renderer contract, not to the Material object.
 
-Illustrative Lua shape only; exact constructor names and signatures remain part of the N0metry API design:
+Illustrative role-keyed Material module output only; exact constructor names and signatures remain part of the N0metry API design:
 
 ```lua
 return {
-    surface = surfaces.interactive.primary,
-    material = {
+    [surfaces.interactive.primary] = {
         fill = solid(colors.action.primary),
         opacity = 1.0,
     },
 }
 ```
 
-The Surface role reference selects the shared semantic role. The Material payload has exactly `fill` and `opacity`. The Color reference is nested inside `fill`.
+The canonical Surface role ID is the table key. The value is the Material object and has exactly `fill` and `opacity`. The Color reference is nested inside `fill`. The role key is association metadata, not a third Material property.
 
 ## 4. Component-owned Material paint orientation
 
@@ -332,7 +331,7 @@ A Geometry definition is associated with a canonical Surface role and produces t
 
 A frame, border, or outline that needs visible thickness MUST be represented by the corresponding Geometry region/area. The Material system paints that region using the same fill expression model used for other Surface roles. This keeps stroke-like shape construction in Geometry and paint construction in Material.
 
-Geometry and Material definitions are matched by their canonical Surface role identifiers, never by array index, file order, or an inferred naming convention. Their category-specific records remain separate and are joined by the Engine during composition.
+Geometry and Material final definition tables are keyed by their canonical Surface role identifiers, never by array index, file order, or an inferred naming convention. Their category-specific payloads remain separate and are joined by the Engine during composition. The Material value for each key remains exactly the two-property `{ fill, opacity }` object.
 
 ## 13. Material composition and ordering
 
