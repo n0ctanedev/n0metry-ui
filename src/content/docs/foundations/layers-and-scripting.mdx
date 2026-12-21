@@ -101,7 +101,7 @@ The exact metadata field names, API calls, import syntax, and versioning schema 
 
 ## 5. Modular definition tables
 
-Each category layer publishes one table/array of definitions. Each definition represents one object/role contribution in that category. The entry file may define the table inline or compose it from imported modules.
+Each category layer publishes one final definitions table. For role-addressed categories such as Geometry and Material, the final table SHOULD be keyed by canonical Surface role identifiers, with each value containing only that category's typed payload. The key is the stable join identity; the payload does not need a duplicate `surface` field. The entry file may define this table inline or compose it from imported modules. Other categories use their own canonical token/object identifiers where a Surface role is not their natural key.
 
 Best practice is to modularize complex definition sets:
 - Prefer one small module per Surface role or one tightly related group of role definitions.
@@ -110,25 +110,25 @@ Best practice is to modularize complex definition sets:
 - Keep cross-role helpers in private helper modules rather than duplicating calculations.
 - Use one-file definitions when the category is naturally small or cohesive.
 
-For Geometry and Material, each role-addressed definition MUST refer to the same canonical Surface role identifier. The Engine joins the independent category outputs using that identifier, not file names, module paths, array positions, or provider-specific conventions.
+For Geometry and Material, the final definition tables MUST use the same canonical Surface role identifiers as their keys. The Engine joins the independent category outputs by those keys, not by file names, module paths, array positions, or provider-specific conventions.
 
-A module may return one object or a small array/table of objects. The parent entry collects them into the category's single published definitions table. The compiler MUST detect duplicate role definitions, missing required role matches, malformed data, and conflicting declarations before publishing a generation.
+A module MAY return one role-addressed entry or a small map/table of entries. The parent entry merges those module outputs into the category's single final definitions table using a deterministic order. Duplicate role keys and conflicting definitions MUST be diagnosed; the compiler MUST also detect missing required role matches and malformed data before publishing a generation.
 
 A simple illustrative organization is:
 
 ```text
 geometry.lua
   metadata
-  definitions = {
+  definitions = compose(
     background-module definitions,
     overlay-module definitions,
     frame-module definitions
-  }
+  )
 
 geometry.d/
-  background.lua   -> one or more Geometry definitions
-  overlay.lua      -> one or more Geometry definitions
-  frame.lua        -> one or more Geometry definitions
+  background.lua   -> role-keyed Geometry definitions
+  overlay.lua      -> role-keyed Geometry definitions
+  frame.lua        -> role-keyed Geometry definitions
 ```
 
 The Material layer follows the same organization, but its per-role object conforms to the Material contract. The Color layer is not forced into a one-module-per-role structure; it may publish all Color data from one entry file or use modules where its implementation benefits from them.
@@ -148,12 +148,12 @@ Surface role registry (fixed N0metry specification)
                  │
        ┌─────────┴──────────┐
        │                    │
-Geometry layer        Material layer
-role -> geometry      role -> { fill, opacity }
+Geometry definitions  Material definitions
+[role ID] -> geometry [same role ID] -> { fill, opacity }
        │                    │
        └─────────┬──────────┘
                  │
-        Engine role composition
+        Engine joins by role ID
                  │
        Resolved semantic component data
                  │
@@ -172,13 +172,16 @@ A Material definition has exactly two top-level properties:
 The fill expression may be constructed with Engine-provided typed operations. Illustrative names include:
 
 ```lua
-fill = solid(colors.surface.base)
-fill = solid(hex("ff0000"))
-fill = linear_gradient(...)
-fill = radial_gradient(...)
+-- Illustrative Material definition module output:
+return {
+    [surfaces.interactive.primary] = {
+        fill = solid(colors.action.primary),
+        opacity = 1.0,
+    },
+}
 ```
 
-These examples communicate the intended authoring style, not final API names/signatures or an exhaustive V1 paint catalogue.
+This example communicates the intended role-keyed data shape and authoring style, not final API names/signatures or an exhaustive V1 paint catalogue.
 
 The `fill` expression may reference:
 - A canonical semantic Color token from the active Color layer.
