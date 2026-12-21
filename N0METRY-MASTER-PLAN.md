@@ -261,7 +261,7 @@ The public design specification should eventually cover:
 4. Geometry.
 5. Dimensions, spacing, density, and scaling.
 6. Color.
-7. Surfaces and materials.
+7. Surface roles and Materials.
 8. Effects and rendering quality.
 9. Typography.
 10. Iconography.
@@ -422,7 +422,7 @@ Exact pairing and orientation for each semantic component remain to be decided i
 
 ### 8.11 Stroke geometry and material ownership
 
-Geometry owns the canonical stroke boundary, cap and join shape construction, and alignment. Surface owns stroke paint and material semantics. V1 caps are butt, square, and round. V1 joins are miter, bevel, and round; miter joins MUST use a finite bounded miter limit and MUST NOT create unbounded spikes. The numeric miter limit and exact over-limit fallback behavior remain open. Strokes are centered by default; explicit semantic roles MAY request inside or outside alignment. Stroke-join styles MUST NOT be used for true offset-curve intersections.
+Geometry owns the canonical stroke/frame/border region, cap and join shape construction, and alignment. Material paints the Geometry-defined region associated with the same canonical Surface role. V1 caps are butt, square, and round. V1 joins are miter, bevel, and round; miter joins MUST use a finite bounded miter limit and MUST NOT create unbounded spikes. The numeric miter limit and exact over-limit fallback behavior remain open. Strokes are centered by default; explicit semantic roles MAY request inside or outside alignment. Stroke-join styles MUST NOT be used for true offset-curve intersections.
 
 ## 9. Dimensions, spacing, density, and scaling
 
@@ -537,55 +537,62 @@ The documentation project's N0ctane theme is the approved current source for N0m
 
 These colors are the current N0metry brand palette because the owner explicitly requested using the N0ctane theme values from Starlight-N0ct. They are not necessarily the final default color-provider configuration or the only colors users may select.
 
-## 11. Surfaces and materials
+## 11. Surface roles and Materials
 
-**Status: V1 paint scope and initial Surface behavior owner-approved (D-093, D-105–D-108); remaining technical rendering contract is under review.** V1 MUST support solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred. Geometry defines the skeleton; Surface supplies paint for its coverage; Color supplies resolved Color values. The owning visual component associates Geometry and Surface and supplies the Surface orientation policy. D-106 establishes local orientation by default and explicitly selectable viewport alignment; this is a component-level policy, not a per-gradient setting. V1 linear-gradient placement and sampling remain component-relative. D-107 approves linear-light RGB interpolation by default and explicitly selected OKLab interpolation. D-108 requires semantic Color token references and permits explicit typed literal Color values for solid paints and individual gradient stops. Exact schemas, component-to-Surface orientation handoff, stop/spread behavior, compositing, opacity, fallbacks, and numerical tolerances remain open.
+**Status: Architectural ownership approved by D-109–D-111.** Surface is the fixed, specification-owned, tokenized semantic nomenclature for UI regions. It is not a provider category. Material is the provider category that supplies paint for those roles. The previous Surface paint/rendering draft has been moved to [Materials](/design-laws/materials/); the fixed role vocabulary is documented in [Surface Roles](/design-laws/surfaces/).
 
-### 11.1 Domain ownership
+### 11.1 Surface is the shared role vocabulary
 
-The owning visual component associates its Geometry skeleton with its Surface. Geometry supplies canonical paths, compound topology, transforms, stroke boundaries, caps/joins, alignment, and pixel coverage; Surface MUST NOT redraw, mutate, detach from, or define another shape over that Geometry. Surface paints the Geometry-owned fill/stroke coverage. The component supplies the Surface orientation policy, while the renderer resolves that policy with Geometry's transform context. Color supplies resolved semantic Color tokens and their meanings; Surface MUST NOT become a second palette generator. Surface paints SHOULD reference canonical semantic Color tokens whenever an existing token expresses the intended meaning, so compatible applications and skins share the active Color provider's values. Surface MAY also accept an explicit typed literal Color value for intentional bespoke paint or where no suitable token exists; literals MUST declare color-space and alpha interpretation and MUST NOT create or override a semantic token. Surface owns paint binding, paint opacity, and paint composition semantics. A linear gradient is one Surface paint mode, not a separate layer or provider. Effects owns blur, shadows, glow, lighting, and effect quality. Renderers execute the shared equations; providers publish declarative data and MUST NOT supply executable shader programs.
+Surface roles identify what a UI region represents: backgrounds, overlays, interactive regions, frames, and other canonical UI roles. The catalogue is shared across all compatible applications, skins, provider groups, and renderers. It is not selected or replaced by a skin and cannot be redefined by a provider.
 
-The approved dependency graph remains Geometry + Color → Surface, then Geometry + Color + Surface → Effects. Surface does not acquire an Effects dependency for V1.
+Every canonical Surface role has a stable specification-owned identifier and semantic meaning. Providers reference the role IDs; they MUST NOT redefine role meaning, add private aliases for canonical roles, or mutate the role registry. Adding, changing, or deprecating a canonical role is a specification change. The complete role inventory, identifier grammar, grouping, required category coverage, and compatibility/deprecation policy remain open.
 
-### 11.2 Technical execution model
+The Surface role identifier answers **what this region is**. It does not describe the region's Geometry, Material fill, Color value, opacity, or Effects.
 
-The detailed public draft is `src/content/docs/design-laws/surfaces.mdx`. Its proposed data model treats a Surface assignment as part of the owning visual component's composition with Geometry, rather than as an independent object with its own shape. The Surface assignment identifies a fill/stroke target, one paint expression, an opacity scalar, and any explicitly declared fallback semantic role. The paint expression is no-fill, a solid input (canonical semantic Color token reference or typed literal Color), or a linear gradient whose stops support the same two Color input forms. The owning component supplies the Surface orientation policy; the component's final name and exact policy field are intentionally open. Semantic token references are preferred where an existing token expresses the intended meaning. The exact schema and field names remain open.
+### 11.2 Category ownership and role association
 
-Geometry provides area coverage `c_g` in `[0,1]`. Paint evaluation produces unassociated color `C_p` and intrinsic alpha `a_p`. A material opacity `o_m` combines with geometry coverage to produce `a_s = c_g × o_m × a_p`. The sampled color is converted to compositor linear-light RGB (`C_p^L`) after any gradient interpolation. Before compositing, the source is premultiplied as `P_s = a_s × C_p^L`.
+Geometry and Material are separate provider categories. Their definition tables associate objects with the same canonical Surface role identifier:
 
-The detailed draft specifies a linear-gradient paint projection using component-associated start anchor `p_0`, component-associated sample point `q`, and a non-zero direction vector `d`, with `t = ((q - p_0) · d) / (d · d)`. D-106 makes the owning component's Surface orientation policy determine the reference used to orient `d`: component-local by default or viewport-aligned when explicitly selected. A viewport-referenced direction is resolved into the component-local sampling basis before projection. Neither `p_0` nor `q` is viewport-positioned. The component-to-Surface transform handoff remains open, including behavior under non-rotational transforms. Stop-color interpolation is performed on alpha-premultiplied color components in the selected interpolation space. D-107 approves linear-light RGB as the default and explicitly selectable OKLab; after unpremultiplication, the unassociated sample is converted to the compositor's mandatory linear-light working RGB. Zero-size-axis handling remains open.
+**Surface role registry + Geometry definitions + Material definitions + Color values → resolved role appearance**
 
-### 11.3 Color transfer and compositing
+- **Surface specification:** owns the stable semantic role catalogue and meanings. It is not a provider.
+- **Geometry Provider:** supplies the vector shape/region, compound topology, transforms, stroke/frame/border construction, and coverage for a role.
+- **Material Provider:** supplies the paint for that role through one Material object with exactly two top-level properties: `fill` and `opacity` (D-111).
+- **Color Provider:** supplies semantic Color tokens and calculations. Material fill expressions reference those tokens where they express the intended meaning, or use validated typed literal Color values when appropriate (D-108).
+- **Effects Provider:** supplies shadows, glow, blur, lighting, and effect quality through its own category contract.
 
-The Surface shader MUST NOT treat gamma-encoded sRGB as linear light. The detailed draft records both branches of the sRGB decode/encode transfer functions and requires a declared linear-light working space for compositing. Under D-107, gradient stops use linear-light RGB interpolation by default or explicitly selected OKLab interpolation, with conversion to linear-light RGB before blending. V1's minimum interoperability baseline remains sRGB; the canonical working space and wide-gamut mapping remain Color work.
+The Engine joins Geometry and Material definitions by canonical Surface role ID, not by array index, file path, filename, or provider-private convention. A missing, duplicate, or incompatible role definition must produce a diagnostic rather than silently matching unrelated definitions.
 
-The recommended V1 compositor is premultiplied Porter-Duff source-over. For premultiplied source `P_s,a_s` over backdrop `P_b,a_b`, the equations are:
+The initial dependency direction is: the Surface role registry is shared specification vocabulary; Geometry defines role regions; Material associates paint with those same roles and may consume Color output; Effects may consume declared Geometry, Material, and Color outputs where its contract requires them. The dependency graph remains explicit, versioned, and acyclic.
 
-- `P_o = P_s + P_b × (1 - a_s)`
-- `a_o = a_s + a_b × (1 - a_s)`
+### 11.3 Material authoring and compiler boundary
 
-A GPU implementation may emit premultiplied fragments and use equivalent fixed-function blending, or composite explicitly in a shader, but MUST NOT apply both paths. The renderer converts to the display transfer function only at final output. The exact source-over-only policy remains a proposed V1 restriction pending owner review.
+D-093 establishes the V1 Material paint capability scope: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials remain deferred. D-105 requires one active Material category layer to publish one typed, declarative, renderer-independent output using closed-world validation. D-106 makes paint orientation a component-supplied context, not a Material field. Local orientation is the default; viewport alignment is explicitly selectable. D-107 approves linear-light RGB as the default linear-gradient interpolation space and explicitly selected OKLab interpolation. D-108 requires semantic Color token references and typed literal Color inputs inside Material fill expressions.
 
-### 11.4 Gradient, fill, and stroke behavior
+Every Material object has exactly:
+- `fill`: one typed paint expression.
+- `opacity`: one scalar in `[0, 1]`.
 
-Solid paint samples either a canonical semantic Color token reference or an explicit typed literal Color value. Gradient stops support the same two input forms. Token references resolve through the active Color provider and shared token registry in the applicable appearance/variant context; Surface MUST NOT copy provider-specific hex values or recalculate token colors. Typed literals remain allowed for intentional bespoke values and are not promoted into the token registry.
+The `fill` expression may contain constructor-specific arguments such as Color references, typed literal Colors, gradient stops, or coordinates. Those values are nested in the fill expression; they are not additional top-level Material properties. The supported paint catalogue is a separate Material law decision. The authoring model is intentionally not limited to linear gradients; supported constructors must nevertheless have typed schemas and renderer handling.
 
-Transparent/no-fill omits the fill pass rather than emitting a fake transparent color. Translucency is a scalar opacity multiplier, not a separate palette or paint-generation system. A linear gradient is one paint mode within Surface. D-106 makes its direction follow the owning component's Surface orientation policy: local by default or viewport-aligned by explicit component selection; the paint remains associated with the component and clipped to Geometry. The gradient's start anchor and sampling domain remain component-relative in both modes. D-107 approves linear-light RGB interpolation by default with explicitly selectable OKLab interpolation. The current draft provides linear-gradient mathematics and recommends pad spread; radial/conic gradients and duplicate-stop behavior remain open.
+Lua is used to author category-layer definitions and invoke Engine-provided typed constructors such as illustrative `solid(...)`, `linear_gradient(...)`, or `radial_gradient(...)` operations. These constructors produce typed declarative values, not style strings or renderer code. The central compiler validates and compiles them into renderer-independent Material data. Platform renderer adapters lower that data into native styling/drawing operations. Providers MUST NOT emit arbitrary QSS, QML, CSS, shader source, callbacks, or other renderer-native instructions.
 
-Geometry constructs stroke regions; Surface paints their coverage. The recommended V1 model reuses the same paint evaluator for fills and strokes. The recommended composition model is one paint expression per fill/stroke binding, with separate overlays represented as explicit ordered Geometry/Surface contributions rather than hidden material-internal stacks. Those two restrictions remain proposals.
+### 11.4 Component orientation, compositing, and detailed rendering laws
 
-### 11.5 Shader, capability, and validation contract
+The owning visual component associates the Geometry region and Material definition for a Surface role and supplies any Material paint-orientation context. The Material object itself remains limited to `fill` and `opacity`. The orientation context is not a per-gradient property. Local orientation remains the default; explicit viewport alignment changes paint direction orientation while Geometry continues to define the moving/clipping region. Linear-gradient anchors and samples remain component-relative. The exact renderer handoff against Geometry's complete transform stack—including scale, shear, reflection, and other non-rotational transforms—remains open; the component's final name remains intentionally unspecified.
 
-The renderer owns the shader implementation. The public Surface draft includes GLSL-like pseudocode only as an explanatory fragment-stage model: sample paint in the shape-local coordinate frame, combine coverage × material opacity × paint alpha, premultiply linear-light RGB, and emit a source-over source fragment. It is not an agreed shader dialect or renderer ABI. Transparent/no-fill is removed before draw dispatch and does not emit a fragment. GPU and CPU fallback paths must implement equivalent equations.
+The detailed Material draft retains the documented linear-gradient projection math, alpha-premultiplied interpolation in linear-light RGB or explicitly selected OKLab, linear-light composition, coverage × paint alpha × Material opacity, source-over equations as the proposed baseline, no-fill pass omission, and CPU/GPU equivalence requirements. These technical proposals and their conformance cases live in [Materials](/design-laws/materials/); they are not all frozen by the architecture decisions.
 
-Solid and no-fill are baseline operations. Translucency requires a valid destination/backdrop composition path; when unavailable, the draft recommends an explicit opaque semantic fallback role rather than forcing the translucent source color to full opacity. Linear gradients are V1 scope and should fall back to conforming CPU/raster evaluation when a GPU gradient path is unavailable. A separately bound stroke may still render when its fill is no-fill. Glass/frosted and backdrop capture remain deferred.
+Remaining Material-law decisions include:
+- The supported paint constructor/type catalogue and schemas (including the exact V1 role of radial gradients).
+- Gradient parameterization, spread behavior, duplicate stops/hard transitions, and numeric tolerances.
+- Exact component-supplied orientation field and conversion against Geometry's transform context.
+- Compositing operator, effective-background behavior, alpha and opacity evaluation.
+- Opaque/capability fallback behavior and renderer capability mapping.
+- Working color space, precision, GPU/CPU conformance, serialization, and versioning.
+- Required Material coverage for fill-like and frame/border Geometry roles.
 
-Invalid alpha, stop data, unresolved Geometry/Color references, degenerate gradients, unsupported contracts, and provider-supplied executable shader code fail candidate validation. D-042 atomic publication and last-known-good preservation apply. The technical draft defines math-level conformance cases for alpha, coverage, gradients, color transfer, Geometry invariance, and CPU/GPU parity.
-
-### 11.6 Remaining owner review
-
-D-093 settles required V1 material capabilities only. Remaining decisions include: exact component-supplied Surface orientation field/serialization and how the orientation policy is handed to the renderer alongside Geometry's full transform stack; how Surface orientation behaves under scale, shear, reflection, and other non-rotational transforms; whether radial gradients are V1; gradient interpolation precision and duplicate-stop semantics; whether source-over is the only V1 operator; opacity granularity; whether fill and stroke use exactly the same paint subset; whether one paint expression per binding is sufficient; capability/fallback metadata; canonical color working space and precision; exact schemas; and numeric conformance tolerances. These MUST remain open until reviewed.
-
+No Material provider or renderer implementation begins until its complete category contract and relevant design laws are reviewed. The Surface role catalogue remains part of the specification and is not implemented as a layer.
 
 ## 12. Effects and rendering quality
 
@@ -687,13 +694,13 @@ Open topics:
 
 The desired abstraction chain is:
 
-Geometry → Shape → Surface → Primitive → Semantic Component → Composition
+Surface role + Geometry + Material → Primitive → Semantic Component → Composition
 
 The names and precise boundaries can be refined, but deep reuse is mandatory.
 
 - Geometry defines vector shape data and geometry mathematics.
 - Shape construction turns provider geometry into reusable shape results.
-- Surface defines fills/material behavior applied to shapes.
+- The Surface role registry supplies fixed semantic UI-region identifiers; Material defines the fill/paint behavior applied to the Geometry region associated with each role.
 - Primitives combine low-level visual and behavioral building blocks.
 - Semantic components represent recognizable controls and structures (button, input, card, panel, dialog, etc.).
 - Compositions arrange components into application layouts.
@@ -704,7 +711,7 @@ There is **no Component Style Provider** category. Component construction belong
 
 Changing a foundational provider or primitive should change every dependent component's appearance.
 
-For example, changing geometry should not require rewriting every button, card, window, and input. Replacing a surface provider should not require components to implement a new fill independently.
+For example, changing geometry should not require rewriting every button, card, window, and input. Replacing the active Material category layer should not require components to implement a new fill independently.
 
 ### 16.2 Customization boundaries
 
@@ -828,13 +835,13 @@ A design token is a named, typed, reusable value with one documented meaning. Th
 
 Token identifiers, types, units, semantic meanings, ownership, and derivation rules belong to the specification. Providers populate only their engine-defined category outputs. Components consume semantic or role tokens and MUST NOT use provider-private internals as shared design values.
 
-Every token has one type and explicit unit/interpretation. Aliases and derived-token references must be acyclic. Domain transforms have one owner and one point of application: Dimensions owns dimensional scaling; Color owns color derivation and contrast; Geometry owns shape construction; Surface owns materials; Effects owns effect parameters. Renderers do not reapply provider or global transformations.
+Every token has one type and explicit unit/interpretation. Aliases and derived-token references must be acyclic. Domain transforms have one owner and one point of application: Dimensions owns dimensional scaling; Color owns color derivation and contrast; Geometry owns shape/region construction; the specification owns Surface role meaning; Material owns paint definitions; Effects owns effect parameters. Renderers do not reapply provider or global transformations.
 
 The proposed conceptual namespace is documented in the Design Token System page; it is not a frozen API or serialization. See [Design Token System](/design-laws/design-tokens/).
 
 ## 20.3 Shared vocabulary
 
-Use Provider as the formal term for an installable implementation of one visual category. Layer remains a documented synonym for the same composable unit. A Provider Category is the responsibility slot; a Provider Package contains its source, settings metadata, assets, and declarations; Provider Output is the validated declarative result; a Skin selects one Provider per category; and a Resolved Generation is one coherent validated snapshot.
+Use Provider Category for one canonical responsibility and Category Layer for an independently addressable provider implementation of that responsibility. A Provider Group is a source-level directory that may contain several category-layer entry files; it is not itself a provider category or a settled archive/install format. Provider Output is the validated declarative result; a Skin selects one active category layer per provider category; and a Resolved Generation is one coherent validated snapshot. Surface is a specification-owned role vocabulary, not a provider category or provider output.
 
 A Design Token is distinct from a provider output: some provider outputs are token-addressable values, while others are structured vector shapes, assets, or motion data. Semantic tokens describe intent, not the raw color or dimension currently assigned to that intent.
 
@@ -842,11 +849,11 @@ The full working glossary and proposed additions are in [Core terminology](/foun
 
 ## 20.4 Layer and scripting architecture
 
-Lua is the selected provider-definition language direction. Provider code may use functions, tables, loops, helper modules, and internal calculations within a restricted central compilation boundary. It submits only category-scoped values through engine-owned typed contracts. Renderers MUST NOT execute Lua, import provider modules, or recalculate provider outputs. Compiled results contain resolved data and prepared assets, not executable functions or closures.
+Lua is the selected category-layer authoring language. Provider-group source may contain several category-layer entry files. Each root `<provider-group>/<layer>.lua` is an entry point and may explicitly compose private modules from its sibling `<provider-group>/<layer>.d/` directory. The entry owns metadata and one category definition table; it may define all values inline or assemble them from modules. Renderers MUST NOT execute Lua, import provider modules, or recalculate provider outputs. Compiled results contain resolved data and prepared assets, not executable functions or closures.
 
-Cross-provider dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. One provider is active per canonical category in a resolved skin; there is no Component Style Provider. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
+Cross-category-layer dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. Exactly one category layer is active per canonical provider category in a resolved skin. Surface is a specification-owned role vocabulary, not a provider category. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
 
-The exact package/manifest format, Lua runtime, library subset, API signatures, dependency syntax, sandbox, and resource limits remain open for their later provider-contract and Engine phases. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/).
+The source-entry/module convention is fixed by D-110. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, and distribution procedure remains open for a separate owner-led discussion. The Lua runtime, library subset, API signatures, module import syntax, sandbox, and resource limits remain open for their later provider-contract and Engine phases. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/).
 
 ## 20.5 V1 color architecture
 
@@ -881,57 +888,48 @@ Current agreed categories:
 
 | Category | Responsibility |
 |---|---|
-| Geometry | Shapes, vectors, edges, corners, cuts, smoothing, spacing-aware geometry. |
-| Surface | Surface/material construction, SVG fill behavior, opacity, gradients. |
+| Geometry | Shapes, vectors, edges, corners, cuts, smoothing, spacing-aware and role-addressed regions. |
+| Material | Paint expressions, fill, opacity, Color references, and role-addressed material definitions. |
 | Color | Small set of color inputs, calculation of derived semantic colors, light/dark. |
 | Effects | Blur, shadow, glow, lighting, effect-quality definitions. |
 | Typography | Font roles, text styles, hierarchy, sizing. |
 | Iconography | Icon source, style, rendering conventions, alignment. |
 | Motion | Animation, transitions, durations, easing, motion behavior. |
 
-There is no Component Style Provider.
+There is no Surface Provider and no Component Style Provider. Surface is the fixed, specification-owned role vocabulary shared by all providers.
 
-The component system is core architecture and consumes the relevant providers through shared primitives.
+The component system is core architecture and consumes the relevant category layers through shared primitives.
 
-## 22. What a layer/provider is
+## 22. What a category layer is
 
-A layer (also called a provider) is a small, installable definition for one visual responsibility/category.
+A **category layer** is an independently addressable implementation of one canonical provider category. A **provider group** is a source-level directory that may hold multiple category-layer entries. A layer is a text-based Lua definition that may contain metadata, category definitions, functions, tables, calculations, module imports, and declared assets.
 
-A layer is not just a passive configuration file. It is a text-based source definition that can contain data, functions, and calculations.
+A layer has one root entry file named for the category, such as `geometry.lua`, `material.lua`, or `colors.lua`. The optional sibling directory `<layer>.d/` contains the entry's private modules. This is the agreed source layout; it does not define how those files are archived, discovered, installed, distributed, or updated.
 
-Every layer exposes two major things:
+### 22.1 Structural definitions and calculations
 
-### 22.1 Structural definition / calculations
-
-This describes what the layer contributes to the visual system.
+Each category layer publishes one category-scoped table/array of definitions. The entry file may author the complete table inline or compose it from explicitly imported modules.
 
 Examples:
-- Geometry: SVG-compatible vectors, ordered edges, corner data, shape definitions, inner geometry.
-- Color: small input colors and calculation of all derived semantic colors.
-- Surface: descriptions of fills, opacity, gradient/material parameters, and relationships to prepared shapes.
-- Effects: effect definitions and quality parameters.
-- Typography: font roles and text style data.
-- Iconography: icon references and rendering metadata.
-- Motion: timing, easing, transition definitions.
+- **Geometry:** one or more role-addressed shape/region definitions, SVG-compatible path data, ordered edges, corners, cuts, inner geometry, and stroke/frame/border regions.
+- **Material:** one or more definitions keyed by canonical Surface roles; each object contains exactly `fill` and `opacity`. Fill is a typed expression such as solid or supported gradient paint.
+- **Color:** source inputs and calculations that publish the canonical semantic Color token set. A simple Color layer MAY keep its complete system in one file.
+- **Effects:** effect definitions and quality parameters.
+- **Typography:** font roles and text style data.
+- **Iconography:** icon references and rendering metadata.
+- **Motion:** timing, easing, and transition definitions.
 
-### 22.2 Configuration metadata
+Geometry and Material definitions for a given Surface role MUST use the same canonical Surface role identifier. The Engine joins their outputs by that identifier. Modules may return one object or a coherent array/table of objects; the parent entry composes them into its category output. The exact permitted export shape remains open.
 
-This exposes what a user can customize.
+Complex Geometry and Material layers SHOULD split their role definitions into focused modules. Simpler layers MAY remain a single entry file. The module/file organization MUST NOT change the meaning of the canonical Surface role or the category output.
 
-Examples:
-- Number / float.
-- Integer.
-- Boolean.
-- Enum / selection.
-- Dimension.
-- Color.
-- Structured value where explicitly supported.
+### 22.2 Metadata and configuration
 
-Metadata should include enough information for the Settings Application to discover available settings and automatically create controls.
+Each category-layer entry owns its metadata and orchestration. Metadata identifies the layer/category and describes dependencies, settings, and required resources using the eventual engine-owned schema. A layer may expose machine-readable configuration for the global Settings Application.
 
-The Settings Application should not need a hand-written settings page for every provider. The provider describes its options; the settings application renders appropriate controls from that schema.
+Settings metadata should describe stable identifiers, types, defaults, ranges/allowed values, units, display labels, descriptions, and grouping. The Settings Application generates consistent controls from the schema; a layer MUST NOT ship an arbitrary renderer-specific settings UI or create application-scoped N0metry configuration.
 
-Exact schema fields and control types remain open.
+Exact metadata fields and settings control types remain part of the provider/Engine contract.
 
 ## 23. Layer definition language: Lua
 
@@ -1009,22 +1007,41 @@ In other words:
 - Engine vocabulary is authoritative.
 - Components and renderers consume the standardized results, not provider-specific internals.
 
-## 25. Provider package and metadata
+## 25. Category-layer source layout and packaging boundary
 
-Not yet defined:
-- Directory/package layout.
-- Manifest filename and syntax.
-- Provider ID/name/version format.
-- Category declaration.
-- Dependency declarations.
-- Source entry point naming.
-- Settings metadata schema.
-- Resource declarations.
-- Compatibility metadata.
-- Asset packaging.
-- Trust/signature policy.
+The agreed source convention is:
 
-Do not assume one Lua file per provider if the provider may need multiple source files, assets, or dependencies. The provider itself should remain easy to package, inspect, install, and update.
+```text
+<provider-group>/
+  geometry.lua
+  geometry.d/
+    background.lua
+    overlay.lua
+    frame.lua
+  material.lua
+  material.d/
+    background.lua
+    overlay.lua
+    frame.lua
+  colors.lua
+  effects.lua
+  typography.lua
+  iconography.lua
+  motion.lua
+```
+
+The root `<provider-group>/<layer>.lua` file is the entry point for that category layer. The matching `<provider-group>/<layer>.d/` directory holds optional private modules. The entry owns metadata and explicitly orchestrates the modules into one category definition table. A simple category layer MAY keep all data in the root file. Complex Geometry and Material layers SHOULD use modules to define individual Surface-role objects or coherent groups of objects. Color MAY remain one file. A generic `main.lua` package entry is not part of this architecture.
+
+A provider group can include several related category-layer entries (for example Geometry, Material, Colors, and Effects), while a category-layer entry can be addressed independently. This supports grouped and individual layer workflows at the source level.
+
+**Packaging is intentionally deferred.** The source layout does not decide whether grouped/individual source is stored in archives, whether a separate manifest is required, how installation/discovery works, how dependencies are acquired, or how updates/removal/signing/distribution are performed. Those procedures require a separate owner-led packaging discussion.
+
+Still open for the provider/Engine phase:
+- Category-layer identity, version, compatibility, and contract metadata.
+- Exact metadata/settings schema and declared-resource schema.
+- Module import syntax, secure sibling `.d/` resolver, export shape, and explicit composition ordering.
+- Archive/manifest/package format and group-versus-individual installation/distribution rules.
+- Dependency declarations, compatibility, asset packaging, trust/signature policy, and lifecycle.
 
 ## 26. Skins
 
@@ -1038,7 +1055,7 @@ A skin is not:
 
 Users may install multiple skins and switch between them.
 
-A skin selects one provider for each provider category. Exactly one provider per category is active in the resolved composition.
+A skin selects one category layer for each provider category. Exactly one category layer per category is active in the resolved composition. The specification-owned Surface role vocabulary is fixed and is not selected or replaced by a skin.
 
 Users can also customize supported options of the selected providers.
 
@@ -1511,13 +1528,13 @@ The design specification:
 
 The libraries are implementations of the specification. They do not redefine it.
 
-## 50. Providers are modular; skins are compositions
+## 50. Category layers are modular; skins are compositions
 
-A skin selects one provider per category and carries the composition's configuration.
+A skin selects one active category layer per provider category and carries the composition's configuration. A provider group may source several category layers together, while each root entry remains independently addressable.
 
-Providers can be developed separately and installed. A provider should implement a category contract without modifying unrelated providers.
+Category layers can be authored and distributed separately without modifying unrelated categories. The agreed Lua source convention is `<provider-group>/<layer>.lua` plus optional sibling `<provider-group>/<layer>.d/` modules; it does not determine package installation or distribution.
 
-The engine validates provider compatibility and resolves the final combination.
+The Surface role registry is specification-owned and is not selected by the skin. The Engine validates category-layer compatibility and resolves the final combination.
 
 ## 51. Engine composition happens once per generation
 
@@ -1598,14 +1615,14 @@ The following items are intentionally not finalized. Agents must not silently in
 
 ## 65. Architecture and engine
 
-- Exact provider package/directory layout.
-- Provider manifest syntax and fields.
+- Provider-group/category-layer archive, manifest, installation, discovery, update/removal, signing, and distribution procedure (source entry layout is fixed by D-110).
+- Exact module import syntax and secure sibling `.d/` resolver.
 - Provider ID and version rules.
 - Dependency declarations.
 - Provider compatibility constraints.
 - Exact Lua runtime/version pin.
 - Supported Lua standard library.
-- Import/package semantics.
+- Module import/package semantics and deterministic module-composition order.
 - Compiler process isolation.
 - Execution/memory limits.
 - Error handling and rollback.
@@ -1718,7 +1735,7 @@ Tasks:
 
 Goals:
 - Establish the canonical vocabulary and type-safe design-token model.
-- Define provider/layer ownership, source packages, Lua scripting boundaries, dependencies, and output laws.
+- Define Surface role vocabulary, category-layer ownership, root-entry/module source layout, typed Lua authoring, dependencies, and output laws.
 - Define the V1 color input and semantic derivation architecture.
 - Identify and resolve cross-domain flaws before the Engine is designed.
 
@@ -1726,8 +1743,9 @@ Tasks:
 - Review the Architecture and Ecosystem Overview.
 - Approve the shared terminology and provider/layer meanings.
 - Approve token classes, identifier grammar, type system, ownership, aliasing, and resolution.
-- Approve the provider package and Lua scripting boundary.
-- Approve declared provider dependencies and category ownership.
+- Approve the category-layer entry-file and sibling `.d/` module boundary; defer package/install/distribution procedure.
+- Approve the canonical Surface role authority and role-addressed Geometry/Material ownership and dependency contracts.
+- Approve the Material `fill`/`opacity` object and typed paint DSL/compiler boundary (D-109–D-111).
 - Approve V1 source-color controls, semantic roles, light/dark derivation, contrast, compositing, and gamut rules.
 - Review the architecture risk register and close or defer Critical/High risks.
 - Update DECISIONS.md, PROJECT-STATE.md, ROADMAP.md, and the public specifications.
@@ -1742,24 +1760,25 @@ Recommended order:
 2. Dimensions, Spacing, Density, and Scaling, reconciled with the typed token model.
 3. Geometry.
 4. Expand the Color architecture draft into a complete normative V1 Color law.
-5. Surfaces and Materials.
-6. Effects.
-7. Typography.
-8. Iconography.
-9. Motion.
-10. Primitives and Components.
-11. Interaction.
-12. Accessibility.
-13. Performance.
-14. Cross-domain consistency review.
+5. Surface Roles — complete the fixed semantic role catalogue and role coverage rules.
+6. Materials — complete paint expressions, opacity, compositing, gradients, and renderer-neutral Material conformance.
+7. Effects.
+8. Typography.
+9. Iconography.
+10. Motion.
+11. Primitives and Components.
+12. Interaction (generic component behavior and input laws only; not a provider category).
+13. Accessibility.
+14. Performance.
+15. Cross-domain consistency review.
 
 The base architecture phase establishes the vocabulary, token model, provider/layer boundary, and color architecture before these detailed laws are frozen.
 
 Geometry and Dimensions should be coordinated because geometry uses padding, component dimensions, font metrics, and scale.
 
-Color should precede final surface/effect definitions because surfaces and effects consume semantic colors.
+Color should precede final Surface-role and Material/Effects definitions because Material and Effects consume semantic Color values.
 
-Components should be finalized after the primitive, geometry, surface, typography, motion, and interaction rules are stable.
+Components should be finalized after the primitive, Geometry, Surface-role, Material, typography, motion, and generic interaction rules are stable.
 
 Accessibility and performance must be considered during all domains, then given dedicated conformance documents.
 
@@ -1768,15 +1787,15 @@ Each domain is drafted, reviewed, corrected, and only then marked complete. Do n
 ## 73. Phase 3 — Provider and skin specification
 
 Define:
-- Provider package/manifest format.
-- Provider metadata.
+- Category-layer metadata and settings schema (the root-entry source layout is already specified).
+- Provider-group/category-layer packaging and archive/manifest/install/distribution procedure, to be discussed separately.
 - Lua runtime contract.
 - Provider settings schema.
 - Engine-owned n0.* API.
 - Category-specific output contracts.
 - Dependencies and compatibility.
 - Skin manifest/composition.
-- Provider install/update/remove lifecycle.
+- Provider-group/category-layer installation, update/removal, discovery, and distribution lifecycle.
 - Security and trust rules.
 
 Provider specifications should be based on the approved design laws, not invented separately.
@@ -2320,33 +2339,27 @@ JSON export includes both appearances and both variants, including per-stage OKL
 
 The Color Visualizer guide describes N0ir as the built-in default provider. The Color System law documents the default palette snapshot and formula. Perceptual research is background/supporting evidence; it does not supersede the frozen N0ir formula.
 
-## Surface is the active design domain
+## Current architecture focus — Surface roles, Material and category-layer source model
 
-The owner selected Surface as the next design domain after the N0ir Color completion batch. D-093 approves the V1 paint categories:
-- Solid paint.
-- Transparent/no-fill.
-- Translucent paint.
-- Gradient paint.
-- Glass/frosted materials remain deferred.
+Owner direction (2026-12-21) reframes the domain boundary:
 
-The owner-approved initial Surface decisions are:
-- **D-105:** one active Surface provider may compose paint internally, but publishes one typed, renderer-independent, closed-world validated result.
-- **D-106:** the owning visual component supplies the Surface orientation policy: local orientation is the default and viewport alignment is explicitly selectable. Geometry remains the moving/clipping skeleton; Surface stays associated with the component. For V1 linear-gradient paint, placement, start anchor, sample coordinates, and parameterization remain component-relative. This is a component-level policy, not a per-gradient setting.
-- **D-107:** gradient interpolation supports linear-light RGB (default) and explicitly selected OKLab.
-- **D-108:** Surface paints support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred whenever the shared token registry contains the intended semantic meaning; literals are permitted for bespoke or unrepresented colors and MUST NOT create or override tokens.
+- **Surface is a fixed, specification-owned, tokenized semantic role vocabulary**, not a provider. It defines shared names for UI regions such as backgrounds, overlays, interactive surfaces, and frames.
+- **Material is a provider category.** The former Surface paint specification is now the Material specification. Geometry and Material definitions reference the same canonical Surface role identifier.
+- **D-109** records Surface role ownership and the role-ID join between Geometry and Material.
+- **D-110** fixes category-layer source organization: `<provider-group>/<layer>.lua` is each category entry file; optional modules live in the matching `<provider-group>/<layer>.d/` directory. The root entry owns metadata and module orchestration. It may define the complete definitions table inline or compose it from modules. Complex Geometry and Material layers SHOULD use role-focused modules; Color MAY stay one file.
+- **D-111** establishes exactly two top-level fields on a Material definition: `fill` and `opacity`. The fill is a typed Engine-provided paint expression, compiled to renderer-independent output and lowered by a platform renderer adapter.
+- **D-093 and D-105–D-108** now apply to the Material category and its paint behavior, not to a Surface provider.
 
-The following choices remain open and MUST be discussed before implementation:
-- Exact component-supplied Surface orientation field and renderer handoff alongside Geometry's full transform stack, including the behavior of scale, shear, reflection, and other non-rotational transforms. The owning component abstraction's final name remains open.
-- Gradient subtype beyond the currently drafted linear gradient.
-- Gradient stop placement, pad/repeat/reflect spread support, duplicate-stop/hard-transition behavior, and numeric tolerances.
-- Source-over compositing policy, opacity ownership/granularity, and effective-background contrast behavior.
-- Paint-layer ordering and composition semantics.
-- Exact typed representation of semantic token references and literal Color values, including active appearance/Expressive-Restrained variant resolution context.
-- Which Geometry stroke-paint cases V1 must support and how fill/stroke references map to semantic Color tokens.
-- Opaque fallback behavior and metadata for unsupported materials.
-- Working color space, conversion precision, deterministic serialization schema, and numerical/conformance tolerances.
+The source layout is not an archive, installation, update, or distribution decision. The packaging process is deliberately deferred to a separate owner-led discussion. Do not invent or silently define it.
 
-Do not begin Surface provider or renderer implementation until the remaining design choices and required contracts are reviewed. Keep the framework-independent Surface law authoritative and implement it only after its schema and conformance requirements are approved.
+## Detailed Surface-role and Material work
+
+The architecture above is accepted, while the following design/specification work remains:
+- Complete the canonical Surface-role identifier grammar, initial catalogue, groups, required Geometry/Material coverage, and compatibility/deprecation policy.
+- Complete Material's supported typed fill-constructor catalogue, including gradient families, parameters, interpolation, spread/stops, opacity, and compositing.
+- Finish the component-supplied Material orientation contract and its mapping against Geometry's full transform model.
+- Define Material schemas, compiler validation, role/Color reference resolution, capability/fallback metadata, renderer lowering, and conformance requirements.
+- Keep Material object top-level fields strictly limited to `fill` and `opacity`; the interactivity/SFX layer is outside N0metry and belongs elsewhere.
 
 ## Current verification gate
 
@@ -2387,11 +2400,11 @@ GitHub Actions run #175 (`50616619119`) passed on PR #16's then-current head: 17
 
 ---
 
-## Owner clarification — Surface compiler boundary (2026-12-20)
+## Owner clarification — Material compiler boundary (2026-12-20; terminology aligned 2026-12-21)
 
-D-105 records the accepted direction for Surface provider output. The Surface provider is the single active provider for that category and may implement private/ordered paint composition internally. It publishes one renderer-independent declarative result through the Engine-owned Surface contract. The compiler accepts only known, versioned fields and supported paint records; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML translation belongs to supported renderer adapters, not to arbitrary provider output.
+D-105 records the accepted direction for Material category-layer output. One Material category layer is active for the category and may perform private definition composition internally. It publishes one renderer-independent declarative result through the Engine-owned Material contract. The compiler accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML translation belongs to supported renderer adapters, not to arbitrary provider output.
 
-This is deliberately narrower than a complete Surface specification. Paint record schemas, taxonomy, internal composition representation, gradient coordinates/interpolation, alpha/compositing ownership, capability/fallback rules, and the Surface/Effects boundary remain open for the owner-led Surface design discussion.
+This is deliberately narrower than a complete Material specification. Paint record schemas, supported paint catalogue, gradient coordinates/interpolation, alpha/compositing ownership, capability/fallback rules, and the Material/Effects boundary remain subject to design review.
 
 
 ---
@@ -2414,13 +2427,13 @@ PR #16 is merged. Its Visualizer's selected-role inspector had been placed as a 
 
 The Visualizer guide reflects this layout. Source-level structural assertions confirm the inspector appears once inside the settings rail, the previews use a single-column stack, and role selection is unified. GitHub Actions run #183 passed all 17 Color tests and built all 37 Astro pages. Artifact #17364011826 was inspected: the selected-role inspector is inside the settings rail; the center preview stack is a single column; the right token catalogue remains separate; the compiled bundle contains the multi-element collection iteration and delegated click paths for overview swatches and token rows. The compiled Visualizer JavaScript passes `node --check`. The deploy job was skipped.
 
-## Surface compiler boundary — D-105
+## Material compiler boundary — D-105 (terminology aligned 2026-12-21)
 
-The owner clarified that one Surface provider is active at a time and may internally compose/stack paint. The Engine consumes a single output from that provider. That output should be renderer-independent and declarative rather than arbitrary native QSS/QML source.
+The owner clarified that one Material category layer is active at a time and may internally compose its role definitions and typed fill expressions. The Engine consumes one Material category output from that layer. That output is renderer-independent and declarative rather than arbitrary native QSS/QML source.
 
-D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Surface records may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Supported renderer adapters may translate validated records into their own native representation. The Surface provider does not ask the compiler to turn arbitrary provider data into generated platform code.
+D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Material records and paint expressions may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Supported renderer adapters may translate validated records into their own native representation. The Material layer does not ask the compiler to turn arbitrary provider data into generated platform code.
 
-D-105 does **not** freeze the remaining Surface design: record schemas, material taxonomy, private stack representation, gradients, alpha/compositing, fallback/capability handling, and the Surface/Effects boundary remain for the owner-led design discussion.
+D-105 does **not** freeze the remaining Material design: exact schemas, supported paint catalogue, module composition, gradients, alpha/compositing, fallback/capability handling, and the Material/Effects boundary remain open for design review.
 
 
 ---
@@ -2508,47 +2521,47 @@ Run #201 succeeded on the final UI implementation head before the verification-o
 
 ---
 
-# Owner-approved Surface orientation decision — D-106
+# Owner-approved Material paint-orientation decision — D-106
 
 **Date:** 2026-12-20; component-ownership clarification **2026-12-21**  
 **Original decision branch:** `feat/surface-gradient-coordinate-modes`  
 **Clarification:** owner correction recorded in this revision
 
-The owner selected local Surface orientation by default and explicitly selectable viewport alignment. The 2026-12-21 clarification establishes that this is a component-level policy: the owning visual component associates Geometry and Surface and supplies the orientation behavior. The component abstraction's final name is not chosen.
+The owner selected local Material paint orientation by default and explicitly selectable viewport alignment. The 2026-12-21 clarification establishes that this is a component-level policy: the owning visual component associates a canonical Surface role's Geometry region and Material definition and supplies the orientation context. The component abstraction's final name is not chosen.
 
 ## Approved behavior
 
-- The owning visual component contains the Geometry skeleton and its associated Surface. Surface paints Geometry coverage; it is not an independent shape or separately positioned object.
-- **Local orientation is the default.** Surface paint orientation follows the component's local orientation. Rotating the component rotates Geometry and spatially varying Surface paint together.
-- **Viewport-aligned orientation is explicitly selectable.** Geometry continues to rotate and clip the Surface paint, but the Surface paint orientation remains aligned to the shared viewport axes.
-- The Surface remains associated with and moves with the component. Viewport alignment changes orientation behavior only; it does not make Surface a viewport-sized stationary field.
-- This choice is supplied by the component and applies to its Surface context; it is not separately selected on each gradient paint. There is no Gradient layer/provider/object. A linear gradient is one V1 Surface paint mode. Solid paint and no-fill have no visible orientation difference.
-- For V1 linear-gradient paint, start-anchor placement, sample coordinates, sampling domain, and normalized interpolation parameter remain component-relative. Viewport alignment changes the direction's orientation reference only.
-- The approved rotation behavior does not decide how Surface interacts with scale, shear, reflection, or other non-rotational transforms.
+- The owning visual component associates Geometry region coverage and a Material definition through the canonical Surface role. Material paint does not create an independent shape or separately positioned object.
+- **Local orientation is the default.** Material paint orientation follows the component's local orientation. Rotating the component rotates Geometry and spatially varying Material paint together.
+- **Viewport-aligned orientation is explicitly selectable.** Geometry continues to rotate and clip the Material paint, but the Material paint orientation remains aligned to the shared viewport axes.
+- Material remains associated with the Surface role and moves with the component. Viewport alignment changes orientation behavior only; it does not make Material a viewport-sized stationary field.
+- This choice is supplied by the component and applies to its Material rendering context; it is not separately selected on each gradient paint. There is no Gradient layer/provider/object. A linear gradient is one Material paint form. Solid paint and no-fill have no visible orientation difference.
+- For linear-gradient paint, start-anchor placement, sample coordinates, sampling domain, and normalized interpolation parameter remain component-relative. Viewport alignment changes the direction's orientation reference only.
+- The approved rotation behavior does not decide how Material paint interacts with scale, shear, reflection, or other non-rotational transforms.
 
 ## Still open
 
-The exact typed component-to-Surface orientation field and renderer handoff remain open, including conversion against Geometry's complete transform model. The final name of the owning component abstraction is intentionally unspecified. D-107's independent color-stop interpolation choice (linear-light RGB default or explicitly selected OKLab) is unchanged.
+The exact typed component-to-Material orientation context and renderer handoff remain open, including conversion against Geometry's complete transform model. The final name of the owning component abstraction is intentionally unspecified. D-107's independent linear-gradient Color-stop interpolation choice (linear-light RGB default or explicitly selected OKLab) is unchanged.
 
-The current Surface public draft, DECISIONS.md, PROJECT-STATE.md, ROADMAP.md, and this master-plan handover record use this component-owned interpretation.
+The Materials public draft, Surface Roles specification, DECISIONS.md, PROJECT-STATE.md, ROADMAP.md, and this master-plan handover record use this component-owned interpretation.
 
-# Owner-approved Surface decisions — D-107 and D-108
+# Owner-approved Material decisions — D-107 and D-108
 
 **Date:** 2026-12-20  
-**Branch:** `feat/surface-tokenized-paints-and-interpolation`  
-**Base:** `main` at `319a78c88830552a657a952dfd8e9446c53cd1c8`
+**Original branch:** `feat/surface-tokenized-paints-and-interpolation`
 
-## D-107 — two V1 gradient interpolation spaces
+## D-107 — two V1 linear-gradient interpolation spaces
 
-The owner selected C: V1 gradients support both linear-light RGB and OKLab interpolation. Linear-light RGB is the default when no interpolation mode is specified; OKLab is available through explicit per-gradient selection. The renderer MUST use the declared mode rather than choosing independently. Stop colors are resolved first, alpha is premultiplied and unpremultiplied in the selected space, and the unassociated sample is converted to the compositor's linear-light working RGB before source-over composition. This is a Surface sampling choice only and does not alter N0ir's locked OKLCH palette-generation calculation.
+V1 linear-gradient fill supports both linear-light RGB and OKLab interpolation. Linear-light RGB is the default; OKLab is an explicit per-gradient option. The renderer MUST use the declared mode rather than choosing independently. Stop colors are resolved first, alpha is premultiplied and unpremultiplied in the selected space, and the unassociated sample is converted to the compositor's linear-light working RGB before source-over composition. This is a Material sampling choice only and does not alter N0ir's locked OKLCH palette-generation calculation.
 
 ## D-108 — tokenized Color input with typed literal support
 
-Surface materials and paint layers SHOULD reference canonical semantic Color tokens whenever the token expresses the intended meaning. This is the preferred path for shared UI surfaces, borders, text-like paint, actions, focus, selection, and status accents; it lets the active Color provider supply one coherent palette across compatible applications and skins.
+Material definitions SHOULD reference canonical semantic Color tokens inside their `fill` expressions whenever the token expresses the intended meaning. This is the preferred path for shared UI paint and lets the active Color provider supply coherent values across compatible applications and skins.
 
-V1 Surface supports both semantic token references and explicit typed literal Color values for solid paints and for each gradient stop. A token reference resolves through the canonical token registry and active Color provider in the current appearance/variant context; Surface consumes the result without copying N0ir hex output or recalculating the palette. A literal is permitted for intentional bespoke paint or where no semantic token exists. It must declare Color-space and alpha interpretation, pass validation/conversion, and must not create, override, or shadow a canonical semantic token.
+Material fill expressions support both semantic token references and explicit typed literal Color values for solid paint and supported gradient stops. A token reference resolves through the canonical token registry and active Color provider in the current appearance/variant context; Material consumes the resolved value without copying N0ir hex output or recalculating colors. A literal is permitted for intentional bespoke paint or where no semantic token exists. It must declare Color-space and alpha interpretation, pass validation/conversion, and must not create, override, or shadow a canonical semantic token.
 
-The exact Surface record fields and serialization, including how token references select appearance and Expressive/Restrained variants, remain open. Surface implementation is still deferred until the rest of its provider/rendering contracts are approved.
+The exact Material fill-expression fields and serialization, including how token references select appearance and Expressive/Restrained variants, remain open. Material implementation is deferred until the rest of its provider/rendering contracts are approved.
+
 
 
 ---
@@ -2605,6 +2618,6 @@ The controls wrapper stays sticky below the responsive Starlight navigation heig
 
 PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact #17389125906 was inspected: the generated Visualizer markup contains one focusable controls region before the previews, and compiled CSS confirms the sticky navbar offset, wrapper/inner-region scroll separation, inner viewport limit, touch scrolling, and compact 860px / 460px control grids. The merged main workflow run #222 completed successfully, including GitHub Pages deployment.
 
-## Next owner-led Surface decision
+## Next owner-led architecture/design task
 
-Owner clarification (2026-12-21): D-106 is a component-level Surface orientation policy. The owning visual component selects local orientation or viewport alignment; Geometry remains the moving/clipping skeleton and Surface stays associated with the component. V1 linear-gradient placement and sampling remain component-relative. The component abstraction's final name, exact orientation field, and renderer handoff against Geometry transforms remain open.
+The owner has since replaced the previous provider interpretation: Surface is now the fixed semantic role registry, and Material is the provider category for paint. Next, finish the canonical Surface role catalogue and required Geometry/Material role coverage, then proceed with the remaining Material paint/compiler contracts. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; the Material remains associated with its Surface role and Geometry region. Package/install/distribution procedure remains a separate later discussion.
