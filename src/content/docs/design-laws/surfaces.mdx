@@ -26,7 +26,7 @@ Glass/frosted material, backdrop capture, blur, arbitrary blend modes, textures,
 
 Surface consumes the owning component's prepared Geometry output, the resolved Color output, and the orientation policy supplied by that component:
 
-**Owning component (Geometry + Surface) + Color → rendered Surface coverage**
+**Geometry (skeleton) + Color (values) → Surface (paint applied to Geometry coverage)**
 
 Effects may consume the resolved result of all three:
 
@@ -282,7 +282,7 @@ V1 does not require multiply, screen, overlay, color-dodge, destination-out, or 
 
 ## 10. Renderer shader stages
 
-The following is GLSL-like pseudocode to make the contract executable in principle. It is not a promised shader language, renderer ABI, provider API, or final field schema.
+The following is GLSL-like pseudocode to make the contract executable in principle. It is not a promised shader language, renderer ABI, provider API, or final field schema. `SurfaceOrientationContext` is a descriptive placeholder for the component-supplied orientation input, not a finalized type or API field.
 
 ```glsl
 // Sample position and coverage are supplied by the Geometry/rasterization boundary.
@@ -323,11 +323,11 @@ A conforming implementation pipeline therefore has a strict order:
 1. The owning component associates the Geometry skeleton and Surface assignment, and supplies the Surface orientation policy.
 2. Geometry resolves canonical paths/transforms and provides shape coverage plus the component-associated sample coordinate.
 3. Surface resolves the selected paint source at that coordinate using the component-supplied orientation policy.
-3. Color values are converted to the declared linear working space before interpolation/compositing arithmetic.
-4. Geometry coverage, paint alpha, and material opacity produce the effective source alpha.
-5. RGB is premultiplied by that alpha.
-6. Source-over combines the source with the already-composited destination.
-7. The final target is converted to the display/output transfer function and gamut at the renderer boundary.
+4. Color values are converted to the declared linear working space before interpolation/compositing arithmetic.
+5. Geometry coverage, paint alpha, and material opacity produce the effective source alpha.
+6. RGB is premultiplied by that alpha.
+7. Source-over combines the source with the already-composited destination.
+8. The final target is converted to the display/output transfer function and gamut at the renderer boundary.
 
 The Surface Provider supplies data for these stages. The renderer owns their implementation and MUST produce equivalent semantics on GPU and CPU fallback paths within the eventual conformance tolerances.
 
