@@ -18,7 +18,7 @@
 - **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
 - **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
 - **Completed architecture milestone:** canonical Surface and Color registries are synchronized across the public laws, architecture, decisions, roadmap, and handover. D-112–D-114 settle the 25 Surface roles, mandatory role coverage, shared UI-state boundary, and 21 canonical Color tokens.
-- **Next owner-led design task:** continue the Material paint/rendering laws and typed DSL/compiler contract. Keep package installation/distribution as a separate later discussion.
+- **Next owner-led design task:** specify the remaining Engine-facing Material implementation contract: Lua constructors and typed AST, root-entry module declaration/loader schema, serialized output, renderer adapter/capability schema, token-resolution context, and versioned numeric tolerances. Keep package installation/distribution as a separate later discussion.
 - PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
