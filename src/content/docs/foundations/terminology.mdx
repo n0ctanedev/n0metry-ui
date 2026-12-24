@@ -27,8 +27,10 @@ description: Shared terms used throughout the N0metry architecture and design sp
 | **Resolved value** | A typed value produced after defaults, global configuration, aliases, and domain-owned derivations are resolved. |
 | **Token registry** | The specification-defined catalogue of canonical token identifiers, types, meanings, and constraints. It is not a framework-specific runtime object. |
 | **Semantic role** | A stable meaning consumed by components regardless of the selected provider or light/dark mode. |
-| **Surface role** | A fixed, specification-owned, tokenized semantic name for a UI region (for example a background, overlay, interactive surface, or frame). It is not a provider or paint definition. |
-| **Surface role registry** | The canonical catalogue of Surface role identifiers and meanings shared by compatible applications and every selected category layer. |
+| **Surface role** | A fixed, specification-owned, tokenized semantic name for one UI region, using `n0.surface.<family>.<role>`. The canonical V1 catalogue is closed and contains 25 roles. A role is not a provider or paint definition. |
+| **Surface role registry** | The closed canonical catalogue of 25 Surface role identifiers and meanings shared by compatible applications and every selected category layer. |
+| **UI state context** | A component's current behavioral/visual condition (such as hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, or busy/loading). It does not create a new Surface role ID. |
+| **Canonical Color-token registry** | The controlled V1 catalogue of 21 semantic Color identifiers under `n0.color.*`. Providers supply values for those identifiers but do not extend or redefine the catalogue. |
 | **Material definition** | The role-addressed paint object for a Surface role. It has exactly two top-level properties: `fill` and `opacity`. |
 | **Paint expression** | A typed declarative value created by an Engine-provided constructor such as `solid(...)` or a supported gradient constructor. |
 | **Resolved generation** | One validated snapshot of active category-layer outputs and effective global configuration. |
@@ -98,7 +100,7 @@ N0metry has one global UI configuration. There is no per-application N0metry con
 |---|---|
 | **Source color** | A fully saturated user-supplied seed hue from which the Color Provider derives a palette mathematically. |
 | **Derived palette** | The generated set of tonal/chromatic values calculated from source inputs. |
-| **Semantic color token** | A typed color value with a stable meaning, such as text.primary, surface.base, action.primary, or focus.ring. It is distinct from a Surface role identifier. |
+| **Semantic color token** | A typed color value with a stable meaning, such as `n0.color.text.primary`, `n0.color.surface.base`, `n0.color.action.primary`, or `n0.color.focus.ring`. It is distinct from a Surface role identifier. |
 | **Color pairing** | A declared foreground/background relationship used for readability and contrast validation. |
 | **Gamut mapping** | The controlled conversion of a color into a target output gamut while minimizing undesirable visual change. |
 | **Chroma-black** | A black or near-black color with a controlled chromatic tint derived from one or more source seeds. |
@@ -108,7 +110,7 @@ N0metry has one global UI configuration. There is no per-application N0metry con
 | **Contrast stage** | The Color pipeline stage that establishes a semantic role's neutral/base lightness and tonal separation before seed chroma is introduced. |
 | **Neon vibrance** | A Color pipeline stage that pushes colored outputs beyond Chroma's normal saturation target and adds a positive lightness lift weighted by the chroma present. |
 
-The [Surface Roles](/design-laws/surfaces/) page defines the fixed UI-region vocabulary. The [Materials](/design-laws/materials/) and [Color System](/design-laws/color/) pages define how those roles receive paint and semantic Color values.
+The [Surface Roles](/design-laws/surfaces/) page defines the closed 25-role UI-region vocabulary and recommends canonical Color pairings. The [Materials](/design-laws/materials/) and [Color System](/design-laws/color/) pages define how those roles receive paint and semantic Color values.
 
 ## Dimensional system
 
