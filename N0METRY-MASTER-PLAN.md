@@ -577,8 +577,8 @@ D-115 through D-118 now settle the V1 design-level paint/rendering contract:
 - Linear-light sRGB is the V1 compositor working space. Premultiplied-alpha Porter-Duff source-over is the only V1 compositing operator. Material opacity, effective paint alpha, and Geometry coverage remain distinct multiplicands.
 - Local paint orientation follows the complete component affine transform. Viewport-aligned orientation preserves the field direction/axes relative to viewport while the anchor and sample domain remain component-relative; Geometry continues to transform and clip the paint. Singular inverse transforms are diagnosed.
 - Every active Material/Geometry pair covers all 25 canonical Surface roles with identical role keys. The Material record remains exactly { fill, opacity }.
-- Conforming GPU and CPU/raster renderer paths preserve identical semantics. A renderer with no GPU path must provide CPU/raster fallback; if no conforming path exists, the Engine reports unsupported capability rather than silently degrading the requested paint.
-- Root-entry authoring remains provider-defined. The root may assemble module contributions itself or explicitly declare modules for deterministic Engine-managed assembly. The Engine owns final validation and rejects duplicate/conflicting roles, undeclared modules, malformed records, and incomplete/extra coverage.
+- Conforming renderers preserve identical Material semantics regardless of their internal drawing strategy. Unsupported rendering behavior is a renderer conformance issue, not an Engine capability negotiation feature.
+- Each provider root imports and composes its own modules and returns one complete category output. The Engine owns cross-category composition and final validation; it does not load or merge provider-private modules.
 
 The normative rendering formulas and test requirements are documented in the Materials law. The root-entry/module source convention and compiler boundary are documented in Layers, Providers and Scripting.
 
@@ -1589,7 +1589,7 @@ Tasks:
 
 Goals:
 - Establish the canonical vocabulary and type-safe design-token model.
-- Define Surface role vocabulary, category-layer ownership, root-entry/module source layout, typed Lua authoring, dependencies, and output laws.
+- Define Surface role vocabulary, category-layer ownership, host-supplied JavaScript roots, root-owned ESM composition, typed n0 authoring, dependencies, and output laws.
 - Define the V1 color input and semantic derivation architecture.
 - Identify and resolve cross-domain flaws before the Engine is designed.
 
@@ -1641,16 +1641,16 @@ Each domain is drafted, reviewed, corrected, and only then marked complete. Do n
 ## 73. Phase 3 — Provider and skin specification
 
 Define:
-- Category-layer metadata and settings schema (the root-entry source layout is already specified).
-- Provider-group/category-layer packaging and archive/manifest/install/distribution procedure, to be discussed separately.
-- Lua runtime contract.
-- Provider settings schema.
-- Engine-owned n0.* API.
-- Category-specific output contracts.
+- Category-layer metadata/settings schema and root export/invocation contract.
+- Host source-loading and module-resolution interface for roots stored in arbitrary locations.
+- Minimum supported Qt/Quickshell release and JavaScript syntax/built-in compatibility target.
+- TypeScript authoring/build pipeline and single-bundle Engine distribution.
+- Engine-owned n0.* API and category-specific output contracts.
+- One complete compiled JSON schema, versioning, migrations, and asset representation.
 - Dependencies and compatibility.
-- Skin manifest/composition.
-- Provider-group/category-layer installation, update/removal, discovery, and distribution lifecycle.
-- Security and trust rules.
+- Skin selection/composition and host-to-Engine API lifecycle.
+- Provider execution isolation, permissions, resource limits, and actionable diagnostics.
+- Provider-group/category-layer packaging and archive/manifest/install/distribution procedure, to be discussed separately.
 
 Provider specifications should be based on the approved design laws, not invented separately.
 
@@ -2200,8 +2200,8 @@ Owner direction (2026-12-21) reframes the domain boundary:
 - Surface is a fixed, specification-owned, tokenized semantic role vocabulary, not a provider. It defines shared names for UI regions such as backgrounds, overlays, interactive surfaces, and frames.
 - Material is a provider category. The former Surface paint specification is now the Material specification. Geometry and Material definitions reference the same canonical Surface role identifier.
 - D-109–D-114 settle the Surface/Color separation, closed 25-role Surface registry, mandatory Geometry/Material coverage, controlled 21-token Color registry, recommended Surface-to-Color pairings, and stable interaction-state boundary.
-- D-110/D-118 settle category-layer root entries and sibling .d/ modules: the root may compose module contributions itself or declare modules for deterministic Engine-managed assembly. Package installation and distribution remain separate.
-- D-111 fixes exactly two top-level fields on a Material definition: fill and opacity. Fill is a typed paint expression compiled to renderer-independent output and lowered by a platform renderer adapter.
+- D-119/D-120 supersede the old fixed file layout: one JavaScript ESM root per category layer is supplied by the host, and the root owns imports and complete output composition. Package installation and distribution remain separate.
+- D-111 fixes exactly two top-level fields on a Material definition: fill and opacity. The Engine compiles the typed paint data into the single JSON generation; renderers interpret it using their own APIs.
 - D-115–D-117 settle the complete V1 Material paint/rendering semantics: no-fill, solid, linear and elliptical radial gradients; normalized component-local fields; pad spread and duplicate-position hard stops; full-affine local/viewport orientation; linear-sRGB premultiplied source-over; and semantics-preserving CPU/GPU rendering.
 
 The source layout is not an archive, installation, update, or distribution decision. The packaging process is deliberately deferred to a separate owner-led discussion.
@@ -2211,8 +2211,8 @@ The source layout is not an archive, installation, update, or distribution decis
 The canonical Surface and Color registries and V1 Material rendering laws are complete. The remaining Material work is the Engine-facing implementation contract only:
 
 - Exact typed JavaScript n0 paint API/constructor signatures and value schema.
-- Root-entry module declaration/loader/return contracts and compiled output serialization.
-- Renderer adapter ABI and capability/diagnostic schema.
+- Provider root export/invocation and host source-loading contracts; complete JSON schema/versioning.
+- Renderer-specific semantics/conformance guidance (no Engine renderer ABI or graphics capability protocol).
 - Appearance/Color-variant token-resolution context.
 - Versioned numeric precision and conformance tolerances, including the exact duplicated-stop boundary tie rule.
 
@@ -2259,7 +2259,7 @@ GitHub Actions run #175 (`50616619119`) passed on PR #16's then-current head: 17
 
 ## Owner clarification — Material compiler boundary (2026-12-20; terminology aligned 2026-12-21)
 
-D-105 records the accepted direction for Material category-layer output. One Material category layer is active for the category and may perform private definition composition internally. It publishes one renderer-independent declarative result through the Engine-owned Material contract. The compiler accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML translation belongs to supported renderer adapters, not to arbitrary provider output.
+D-105 records the accepted direction for Material category-layer output. One Material category layer is active for the category and may perform private definition composition internally. It publishes one renderer-independent declarative result through the Engine-owned Material contract. The compiler accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML/CSS/shader translation is not performed by the Engine; renderers consume the JSON and implement drawing with their own framework.
 
 This was a historical design checkpoint. D-115–D-118 subsequently finalized the V1 paint catalogue and gradient semantics, full-affine orientation, linear-sRGB source-over, semantics-preserving fallback, and Engine-managed module assembly. Exact API, serialization, capability, and conformance schemas remain implementation-contract work.
 
@@ -2288,9 +2288,9 @@ The Visualizer guide reflects this layout. Source-level structural assertions co
 
 The owner clarified that one Material category layer is active at a time and may internally compose its role definitions and typed fill expressions. The Engine consumes one Material category output from that layer. That output is renderer-independent and declarative rather than arbitrary native QSS/QML source.
 
-D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Material records and paint expressions may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Supported renderer adapters may translate validated records into their own native representation. The Material layer does not ask the compiler to turn arbitrary provider data into generated platform code.
+D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Material records and paint expressions may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Rendering frameworks consume the compiled JSON and implement native drawing themselves; there is no Engine renderer-adapter ABI. The Material layer does not ask the compiler to turn arbitrary provider data into generated platform code.
 
-D-105 established the closed-world Material compiler boundary. D-111 fixed the two-property Material record. D-115–D-118 subsequently settled the V1 paint kinds and gradient behavior, affine orientation semantics, linear-sRGB source-over, semantics-preserving renderer fallback, and provider-selected module assembly. Exact Engine API/serialization, module-loader, capability, and numeric conformance schemas remain open.
+D-105 established the closed-world Material data boundary. D-111 fixed the two-property Material record. D-115–D-117 settled the V1 paint kinds and gradient behavior, affine orientation semantics, and linear-sRGB source-over. D-119–D-123 supersede the earlier language/module/renderer architecture: JavaScript roots compose themselves, the Engine returns one JSON document, and rendering/capability decisions belong to frameworks. Exact API/JSON schemas and numeric conformance remain open.
 
 
 ---
@@ -2417,7 +2417,7 @@ Material definitions SHOULD reference canonical semantic Color tokens inside the
 
 Material fill expressions support both semantic token references and explicit typed literal Color values for solid paint and supported gradient stops. A token reference resolves through the canonical token registry and active Color provider in the current appearance/variant context; Material consumes the resolved value without copying N0ir hex output or recalculating colors. A literal is permitted for intentional bespoke paint or where no semantic token exists. It must declare Color-space and alpha interpretation, pass validation/conversion, and must not create, override, or shadow a canonical semantic token.
 
-D-111 fixes each Material record to exactly fill and opacity. D-115–D-118 now settle the V1 paint-expression kinds, gradient geometry and stop behavior, full-transform orientation, linear-sRGB source-over, renderer fallback principle, and root-entry/module assembly alternatives. Exact Lua constructor/AST shapes, module declaration/loader/return schema, token appearance/variant context fields, compiled serialization, renderer ABI/capability descriptors, and numeric conformance details remain open implementation-contract work.
+D-111 fixes each Material record to exactly fill and opacity. D-115–D-117 settle the V1 paint-expression kinds, gradient geometry and stop behavior, full-transform orientation, and linear-sRGB source-over. D-119–D-123 define the JavaScript Engine, host-supplied roots, root-owned composition, one JSON output, and renderer-owned drawing. Exact JavaScript API/root signatures, host loading, JSON schema, Color context, provider isolation, and numeric conformance remain open.
 
 
 
@@ -2538,8 +2538,8 @@ D-117 sets linear-light sRGB as the canonical V1 Material working/compositing sp
 
 ## Provider source organization and final map assembly
 
-D-118 preserves provider author freedom. The root Material entry may assemble module contributions into the final role-keyed Material map, or explicitly declare modules for deterministic Engine-managed loading and assembly. Module contributions may be one role entry or partial maps under the future module schema. No namespace spelling, constructor naming convention, module-return shape, or authoring pattern is mandated here. The Engine owns module loading/validation and rejects duplicate role keys, undeclared modules, malformed entries, and incomplete/extra Surface coverage. The final map contains exactly one { fill, opacity } record for every canonical Surface role.
+D-118 preserves provider author freedom. The Material root imports and composes its own helper modules and returns the complete role-keyed Material map. The host resolves the root's ESM import graph. The Engine does not scan folders, load provider-private modules, or merge partial maps; it validates the complete root result and rejects duplicate keys, malformed entries, and incomplete/extra Surface coverage. The final map contains exactly one { fill, opacity } record for every canonical Surface role.
 
 ## Remaining implementation contract work
 
-The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, root export and host-loader contract, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine and remain renderer-specific. Package installation/distribution remains a separate later workstream.
+The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, root export/invocation and host-loading contract, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
