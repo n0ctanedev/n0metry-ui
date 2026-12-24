@@ -283,9 +283,10 @@ The owner approved stable, semantic, domain-namespaced token identifiers, with e
 
 ## D-038 — Provider package and source boundary
 
-**Status:** Accepted direction (owner approval: 2026-12-17); exact schema/runtime open
+**Status:** Source-language and file-layout portions superseded by D-119–D-120; packaging remains deferred
 
-The owner approved treating each category-layer implementation as an inspectable source unit that may use multiple Lua modules, machine-readable settings metadata, assets, dependencies, and capability declarations. Lua remains the accepted language direction; source is build-time description executed only within the central compilation boundary. Category-layer output is typed, declarative, and category-scoped; renderers never execute Lua. D-110 later fixes the root entry-file and sibling `.d/` module convention. The archive/manifest, provider-group packaging, individual-layer installation/distribution, and lifecycle procedure remain deliberately deferred; this decision does not select them.
+The owner approved treating each category-layer implementation as an inspectable source unit that may use helper modules, machine-readable settings metadata, assets, and declared category dependencies. The current provider source language is JavaScript ECMAScript modules; provider TypeScript may be transpiled before loading. Source is executed only within the central compilation boundary. Category-layer output is typed, declarative, and category-scoped; renderers never execute provider roots. Archive/manifest, provider grouping, installation/distribution, and lifecycle procedures remain deliberately deferred.
+
 
 ## D-039 — Explicit acyclic provider dependencies
 
@@ -766,23 +767,14 @@ The canonical default palette snapshot MUST remain deterministic for the same N0
 
 Third-party Color providers MAY replace N0ir, but must preserve the engine-owned semantic output contract and applicable accessibility/failure reporting.
 
-## D-105 — Material output is typed, renderer-independent, and closed-world
+## D-105 — Material provider output is typed and renderer-independent
 
-**Status:** Accepted direction (owner clarification: 2026-12-20); terminology aligned by D-109
+**Status:** Accepted; rendering-boundary wording clarified by D-122 (2026-12-24)
 
-A resolved skin has exactly one active Material category layer, consistent with the one-layer-per-category rule. That layer MAY perform private calculations and compose its role definitions internally. The Engine consumes one Material category output from the selected layer.
+One active Material category layer publishes one typed, declarative, renderer-independent output through the Engine-owned Material contract. The Engine accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected rather than passed through as generated renderer code.
 
-The Material layer MUST publish renderer-independent, declarative Material definitions through an Engine-owned, typed output contract. Each definition is associated with a canonical Surface role identifier and contains a Material object whose top-level fields are governed by D-111.
+The Engine combines the validated Material category output with other active category outputs in one complete JSON generation. Rendering frameworks consume that JSON and implement native styling/drawing themselves. The Engine does not generate QSS/QML/CSS, shaders, or platform drawing operations and does not define a renderer adapter ABI. Material remains a data contract; the renderer owns evaluation and drawing.
 
-The compiler MUST use a closed-world validation model:
-
-- Only explicitly supported Material record types and fields are accepted.
-- Paint expressions MUST be typed values created through supported Engine-owned constructors.
-- Unknown fields, unknown paint/material types, arbitrary selectors, arbitrary style strings, and undeclared references MUST be rejected with structured diagnostics. They MUST NOT be passed through or guessed into renderer output.
-- Providers MUST NOT publish arbitrary QSS, QML, CSS, JavaScript, Lua, shader source, executable callbacks, closures, or other renderer-native code as Material output.
-- The compiler MUST NOT turn unrecognized provider data into "best effort" native code. A new capability requires an explicit contract/schema revision and supported renderer handling.
-
-Rendering frameworks consume the complete compiled JSON and implement native styling/drawing themselves. Native translation is a renderer responsibility, not Engine output. Exact Material records and paint-expression schemas remain part of the Material/Engine design review; renderer capability handling is not part of the Engine contract.
 
 ## D-106 — Material paint orientation is selected by the owning component
 
@@ -922,15 +914,16 @@ Each Material record retains exactly the two D-111 top-level properties fill and
 
 The owning visual component supplies one Material paint-orientation policy; orientation is not a Material record property or per-gradient option. Local orientation is the default and spatial paint follows the complete component affine transform with Geometry, including rotation, scale, reflection, and shear. Translation moves the component, Geometry, and associated paint anchor together.
 
-Viewport-aligned orientation keeps the spatial paint direction/axes aligned to viewport axes while Geometry continues to transform and clip the paint. The paint anchor and sample domain remain component-associated and component-relative. The Engine/renderer resolves the viewport-referenced direction/axes into the component-local sampling frame through the inverse linear component transform. A singular transform that prevents this conversion MUST produce a diagnostic; the renderer MUST NOT invent a direction or silently fall back to local orientation. The exact serialized context field remains open.
+Viewport-aligned orientation keeps the spatial paint direction/axes aligned to viewport axes while Geometry continues to transform and clip the paint. The paint anchor and sample domain remain component-associated and component-relative. The rendering framework resolves the viewport-referenced direction/axes into the component-local sampling frame through the inverse linear component transform. A singular transform that prevents this conversion MUST produce a diagnostic; the renderer MUST NOT invent a direction or silently fall back to local orientation. The exact serialized context field remains open.
 
-## D-117 — Linear-sRGB V1 compositing and semantics-preserving renderer fallback
+## D-117 — Linear-sRGB V1 compositing and renderer-owned semantics
 
-**Status:** Accepted (owner clarification: 2026-12-24)
+**Status:** Accepted (owner approval: 2026-12-24); execution ownership clarified by D-122
 
-The canonical Material working/compositing space for V1 is linear-light sRGB. Resolved token-backed and typed literal Color values are converted into the selected gradient interpolation space where applicable, then to linear-light sRGB for compositing. D-107 remains unchanged: linear-light sRGB is the gradient interpolation default and OKLab is an explicit alternative. The only V1 compositing operator is premultiplied-alpha Porter-Duff source-over.
+The canonical V1 Material working/compositing space is linear-light sRGB. The only V1 compositing operator is premultiplied Porter-Duff source-over.
 
-Every conforming renderer MUST preserve the same Geometry coverage, Color resolution, paint sampling, orientation, alpha construction, and source-over semantics. A renderer without a GPU implementation MUST provide a conforming CPU/raster path. If neither path can satisfy the requested semantics, the renderer MUST report that it cannot conform for the requested behavior and MUST NOT silently force opacity, replace the paint, substitute a Color token, or alter orientation. GPU/CPU numeric tolerances remain renderer-conformance details. The Engine does not negotiate graphics capabilities or emit renderer capability diagnostics.
+Every conforming renderer MUST preserve the same Geometry coverage, Color resolution, paint sampling, orientation, alpha construction, and source-over semantics. A renderer without a GPU implementation MUST provide a conforming CPU/raster path. If neither path can satisfy the required semantics, the rendering framework reports that the behavior is unsupported and MUST NOT silently force opacity, replace the paint, substitute a Color token, or alter orientation. GPU/CPU numeric tolerances are renderer-conformance details. The Engine does not negotiate graphics capabilities or emit renderer capability diagnostics.
+
 
 ## D-118 — Provider-selected Material module composition (historical; superseded by D-120)
 
