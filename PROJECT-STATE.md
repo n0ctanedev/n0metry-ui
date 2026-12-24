@@ -175,7 +175,7 @@ No merge or deployment is authorized by this task.
 
 ## Next architecture/design task
 
-The canonical Surface and Color registries and V1 Material paint semantics are owner-approved. The current Engine direction is recorded in D-119–D-123: one portable TypeScript-authored JavaScript bundle; host-supplied provider roots; root-owned ESM imports/composition; direct host API; one complete compiled JSON document; renderers fully own drawing; basic actionable failure logs. Remaining implementation contracts are exact API/root signatures, host module loading, compatibility target, JSON schema/versioning, Color-variant context, provider isolation, and numeric conformance. Package/install/distribution remains separate.
+The canonical Surface and Color registries and V1 Material paint semantics are owner-approved. The current Engine direction is recorded in D-119–D-126: one portable TypeScript-authored JavaScript bundle; host-supplied provider roots; root-owned ESM imports/composition; a default-exported provider descriptor with synchronous compile(context); createEngine()/engine.compile(request); ES2016 ESM baseline; one complete compiled JSON document; renderers fully own drawing; basic actionable failure logs. Remaining contracts are exact n0 signatures/types, metadata/settings/output schemas, host module-loading details, minimum Qt/Quickshell integration matrix, JSON schema/versioning, Color-variant context, provider isolation, and numeric conformance. Package/install/distribution remains separate.
 
 ## Owner-approved Material V1 semantics — D-115 through D-117; provider composition is D-120
 
