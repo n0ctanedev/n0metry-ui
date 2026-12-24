@@ -845,30 +845,12 @@ Geometry and Material category layers MUST associate their respective definition
 
 **Status:** Source-layout details superseded by D-120; root-entry principle retained
 
-A provider group is a source-level directory that may contain several independently addressable category-layer entry files. The canonical source convention is:
+Historical decision: this record originally fixed each root to a <group>/<layer>.lua file and modules to a sibling <layer>.d/ folder. D-120 supersedes that physical layout. The retained principle is one independently addressable root entry per category layer.
 
-```text
-<provider-group>/
-  geometry.lua
-  geometry.d/
-    <module>.lua
-  material.lua
-  material.d/
-    <module>.lua
-  colors.lua
-  effects.lua
-  ...
-```
+Under the current decision, a provider root is one JavaScript ECMAScript module supplied by its host. It may reside anywhere the host's module loader can access. The root uses explicit standard ECMAScript imports, owns its module graph and composition order, and returns one complete category output. There is no required folder, filename, repository, or packaging layout.
 
-Each root `<provider-group>/<layer>.lua` file is the entry point for that category layer. Its optional private modules live in the matching sibling `<provider-group>/<layer>.d/<module>.lua` directory. A generic `main.lua` package entry is not part of this convention.
+The host resolves and loads the root's imports. The Engine MUST NOT scan directories, infer modules, choose import order, or merge partial module contributions. Provider archive/package formats, installation, discovery, signatures, updates/removal, and distribution remain separate.
 
-Each entry file owns its category-layer metadata and module orchestration. It may define the complete category data inline or compose its definition table from modules. Complex Geometry and Material layers SHOULD use focused modules for individual Surface-role definitions or tightly related definitions. A simple layer, including Color, MAY remain one file. The root entry MAY compose module contributions itself or explicitly declare modules for deterministic Engine-managed assembly under D-118. Modules are private to the parent layer and do not become separate category outputs automatically.
-
-For role-addressed categories such as Geometry and Material, the final composed definitions table SHOULD be keyed by canonical Surface role IDs. Each map value is the category-specific payload for that role; the role ID is the join identity and need not be duplicated inside the payload. Geometry and Material tables MUST use the same role keys. Composition MUST NOT depend on array positions, file names, or module names. Other categories use their own canonical token/object identifiers where Surface roles are not their natural key. Exact serialized representation remains open.
-
-This layout supports both grouped provider source and independently addressable category-layer source. It defines source organization only. Archive/package manifests, installation, discovery, grouping, dependency download, updates/removal, signing, and distribution are deliberately deferred to a separate packaging discussion.
-
-D-113 subsequently strengthens the role-addressed Geometry/Material requirement: both final maps MUST cover all 25 canonical roles with identical keys. D-120 replaces Lua imports with standard ECMAScript imports and requires root-owned composition.
 
 ## D-111 — Material definitions use a two-property object and typed paint DSL
 
@@ -948,15 +930,15 @@ Viewport-aligned orientation keeps the spatial paint direction/axes aligned to v
 
 The canonical Material working/compositing space for V1 is linear-light sRGB. Resolved token-backed and typed literal Color values are converted into the selected gradient interpolation space where applicable, then to linear-light sRGB for compositing. D-107 remains unchanged: linear-light sRGB is the gradient interpolation default and OKLab is an explicit alternative. The only V1 compositing operator is premultiplied-alpha Porter-Duff source-over.
 
-Every conforming renderer MUST preserve the same Geometry coverage, Color resolution, paint sampling, orientation, alpha construction, and source-over semantics. A renderer without a GPU implementation MUST provide a conforming CPU/raster path. If neither path can satisfy the requested semantics, the Engine/renderer MUST emit a structured unsupported-capability diagnostic and MUST NOT silently force opacity, replace the paint, substitute a Color token, or alter orientation. GPU/CPU numeric tolerances and capability-schema fields remain versioned implementation-contract details.
+Every conforming renderer MUST preserve the same Geometry coverage, Color resolution, paint sampling, orientation, alpha construction, and source-over semantics. A renderer without a GPU implementation MUST provide a conforming CPU/raster path. If neither path can satisfy the requested semantics, the renderer MUST report that it cannot conform for the requested behavior and MUST NOT silently force opacity, replace the paint, substitute a Color token, or alter orientation. GPU/CPU numeric tolerances remain renderer-conformance details. The Engine does not negotiate graphics capabilities or emit renderer capability diagnostics.
 
-## D-118 — Provider-selected Material module composition with Engine-owned final validation
+## D-118 — Provider-selected Material module composition (historical; superseded by D-120)
 
-**Status:** Accepted (owner clarification: 2026-12-24)
+**Status:** Superseded by D-120 (2026-12-24)
 
-A Material root entry MAY either assemble its modules into the complete role-keyed table itself or explicitly declare the modules for the Engine to load and assemble. Provider authors are free to choose their internal Lua organization; no one module-return shape, constructor namespace, or source authoring style is mandated by this decision.
+Historical decision: the Material root could either compose its modules or declare them for Engine-managed composition. D-120 makes root-owned composition mandatory. A provider root explicitly imports and composes all of its modules, then returns one complete Material map. The Engine never scans folders, chooses module lists, or merges partial module contributions.
 
-Module discovery MUST be explicit and deterministic; directory scanning and filesystem order MUST NOT determine executable module selection or role precedence. Modules MAY contribute a single role entry or partial role maps under the eventual Engine module contract. The Engine owns final composition/validation and MUST reject duplicate role keys, undeclared modules, malformed entries, and incomplete or extra canonical Surface role coverage. The final published Material map has one { fill, opacity } definition for every canonical Surface ID. Exact module declaration, loader, return, and serialization schemas remain open.
+The final Material map still has one { fill, opacity } definition for every canonical Surface ID, and final validation remains Engine-owned.
 
 
 ## D-119 — TypeScript-authored Engine and JavaScript provider runtime
