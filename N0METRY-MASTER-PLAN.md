@@ -569,7 +569,7 @@ The initial dependency direction is: the Surface role registry is shared specifi
 
 D-093 established V1 Material capabilities at a broad level; D-105 established closed-world typed validation and renderer-independent output; D-106–D-108 established component-supplied orientation, two interpolation spaces, and semantic Color token/literal inputs. D-111 fixes exactly two top-level Material properties: fill and opacity.
 
-D-115 through D-118 now settle the V1 design-level paint/rendering contract:
+D-115 through D-117 settle the V1 Material paint and rendering semantics; D-120 separately settles mandatory root-owned provider module composition:
 
 - The closed paint catalogue is none, solid, linear_gradient, and radial_gradient. Radial paint is an ellipse defined by center and positive X/Y radii.
 - Gradients use normalized component-local coordinates, pad spread, at least two ordered Color stops, and non-decreasing stop positions. Duplicate positions are permitted in authored order and represent hard transitions; exact boundary tie behavior is a shared Engine conformance detail.
@@ -2517,10 +2517,10 @@ Color providers MUST publish the same identifiers and meanings. They may calcula
 
 The Surface Roles law publishes recommended Color pairings for every canonical Surface role. These are **SHOULD** guidance rather than an inflexible implementation map: independently authored Material providers MAY make a documented semantically appropriate deviation, but SHOULD follow the recommendation to preserve uniform appearance across provider combinations. Deviations do not create new canonical Color tokens. Typed literal Color values remain permitted under D-108 where the controlled catalogue has no suitable semantic token.
 
-# Owner-approved Material V1 rendering contract — D-115 through D-118
+# Owner-approved Material V1 rendering contract — D-115 through D-117
 
 **Date:** 2026-12-24  
-**Status:** Owner-approved V1 design laws. Exact Engine-facing authoring, loader, serialization, renderer ABI, and numeric conformance schemas remain open.
+**Status:** Owner-approved V1 design laws. Exact JavaScript authoring, host loader, JSON serialization, and numeric conformance schemas remain open. Rendering is framework-owned; there is no Engine renderer ABI.
 
 ## V1 paint catalogue and gradient behavior
 
