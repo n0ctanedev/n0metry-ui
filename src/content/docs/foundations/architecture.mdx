@@ -15,7 +15,7 @@ N0metry is not merely a theme, stylesheet, or widget library. It consists of:
 - A typed design-token system.
 - Replaceable visual providers and installable skins.
 - One global configuration and settings model.
-- A central composition/compilation responsibility, to be designed later.
+- One portable N0metry Engine that validates provider roots and publishes one complete JSON generation.
 - Shared primitives, semantic components, and platform renderers.
 
 V1 targets Linux desktop. The initial rendering targets are Qt / Qt Quick and Quickshell. A web implementation is deferred.
@@ -55,8 +55,8 @@ flowchart TD
     PACKAGES["Provider roots<br/>JavaScript modules, metadata, assets, dependencies"]
     SKIN["Skin Composition<br/>One category layer per provider category"]
     CONFIG["One Global Configuration<br/>Defaults → system → user"]
-    COMPOSE["Central Composition and Compilation<br/>Designed in a later phase"]
-    BUNDLE["Validated Resolved Generation<br/>Data and prepared assets"]
+    COMPOSE["N0metry Engine<br/>root invocation · validation · JSON compilation"]
+    BUNDLE["One complete, versioned JSON document"]
     CORE["Core Primitives and Semantic Components"]
     RENDER["Qt / Qt Quick / Quickshell Renderers"]
     SETTINGS["Global Settings Application"]
@@ -71,7 +71,7 @@ flowchart TD
     CORE --> RENDER
 ~~~
 
-This is a logical responsibility model, not a process diagram. The exact service boundary, transport, bundle format, and runtime lifecycle belong to the later Engine phase.
+This is a logical responsibility model, not a process diagram. The Engine/host boundary and single JSON output are now defined in [Engine and Host Integration](/foundations/engine-and-host-integration/). Exact method signatures, JSON schema, host source-loading contract, and runtime lifecycle remain open.
 
 ## 4. Architectural principles
 
