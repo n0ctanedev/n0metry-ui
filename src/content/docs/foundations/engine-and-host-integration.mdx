@@ -3,7 +3,7 @@ title: Engine and Host Integration
 description: The portable N0metry Engine API, host integration, provider loading, compilation lifecycle, and single JSON output.
 ---
 
-**Status: Owner-approved Engine architecture direction (D-119–D-123, 2026-12-24).** The Engine is a portable JavaScript design-data compiler. It is not a renderer, framework adapter, daemon requirement, or provider package manager. Exact API signatures, the minimum supported Qt version, the JavaScript target, and runtime isolation details remain open.
+**Status: Owner-approved Engine architecture and V1 invocation contract (D-119–D-126, 2026-12-24).** The Engine is a portable JavaScript design-data compiler. It is not a renderer, framework adapter, daemon requirement, or provider package manager. Exact API signatures, the minimum supported Qt version, the JavaScript target, and runtime isolation details remain open.
 
 ## 1. The responsibility split
 
@@ -47,19 +47,31 @@ The Engine is a module that a host imports and calls. It does not need a globall
 
 ## 3. Host-to-Engine API
 
-The host communicates with the Engine directly through its public JavaScript API. The API is expected to cover these operations:
+The host imports the Engine's ESM bundle, creates an independent Engine instance, loads one provider root for each selected category, and submits the active roots with the effective configuration.
 
-| Host operation | Purpose |
-|---|---|
-| Create an Engine instance | Set up one compilation context. |
-| Supply selected provider roots | Give the Engine the root module for each active category. |
-| Supply/update global configuration | Provide the effective skin selection and resolved configuration inputs. |
-| Request compilation | Ask the Engine to compile now, or after an update. |
-| Read compilation state | Determine whether output is current, compiling, or failed. |
-| Retrieve compiled JSON | Obtain the complete serialized JSON document. |
-| Read diagnostics | Show the reason, source location, and suggested correction for a failure. |
+~~~js
+import { createEngine } from "./n0metry-engine.mjs";
 
-These are API responsibilities, not frozen method names. The approved public namespace direction is n0; exact Engine method names, parameter types, async behavior, and event names remain implementation-contract work.
+const engine = createEngine();
+const result = engine.compile({
+  providers: {
+    geometry: geometryModule.default,
+    material: materialModule.default,
+    color: colorModule.default,
+    effects: effectsModule.default,
+    typography: typographyModule.default,
+    iconography: iconographyModule.default,
+    motion: motionModule.default,
+  },
+  configuration: effectiveConfiguration,
+});
+~~~
+
+The host-facing API is:
+- `createEngine()`: create an independent Engine instance.
+- `engine.compile(request)`: synchronously validate and compile one complete candidate generation.
+
+The request supplies exactly one loaded provider descriptor per canonical category and the effective global configuration. The return value is a discriminated success/failure result: success carries the complete serialized JSON document; failure carries actionable diagnostics and no partial document. See [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/) for the canonical TypeScript surface and provider descriptor.
 
 The Engine MAY track changed inputs and identify stale outputs. The host owns platform-specific observation and scheduling. For example, a host may watch files and tell the Engine when a root or configuration has changed. The Engine MUST NOT require its own file watcher or operating-system service.
 
@@ -100,18 +112,28 @@ The host loads the root and its imports before the Engine invokes the root expor
 
 This replaces the old fixed .lua plus sibling .d source convention and the former option for Engine-managed module assembly. A root can use any source layout supported by the host's module loader. File organization and package/distribution policy remain separate concerns.
 
-Illustrative shape only; exact export names and API signatures are not frozen:
+Illustrative provider descriptor; the root export and invocation shape are frozen by D-124:
 
 ~~~js
 import { backgroundRoles } from "./roles/background.mjs";
 import { controlRoles } from "./roles/controls.mjs";
 
-export function defineLayer(n0, config, dependencies) {
-  return {
-    ...backgroundRoles(n0, config),
-    ...controlRoles(n0, config, dependencies),
-  };
-}
+export default {
+  metadata: {
+    id: "example.n0metry.material",
+    category: "material",
+    version: "1.0.0",
+    apiVersion: 1,
+    dependencies: [],
+    settings: {},
+  },
+  compile({ n0, settings, dependencies }) {
+    return {
+      ...backgroundRoles(n0, settings),
+      ...controlRoles(n0, settings, dependencies),
+    };
+  },
+};
 ~~~
 
 For Material, typed helpers may look like n0.material.solid(...), n0.material.linear_gradient(...), n0.material.radial_gradient(...), and n0.material.none(...). Color helpers may look like n0.color.ref(...) and n0.color.literal(...). These examples show the approved namespacing direction only; they do not lock function signatures or object layouts.
@@ -128,9 +150,9 @@ TypeScript is a development and authoring convenience, not a runtime requirement
 - Provider runtime modules MUST use the supported JavaScript module format.
 - A release build bundles the Engine's internal source modules into one JavaScript file.
 
-The Engine build must explicitly select both its JavaScript syntax target and module output. It MUST NOT silently target the newest syntax supported by the developer's local toolchain. The target must be checked against the oldest supported host, especially the selected Qt/QML baseline.
+The Engine build MUST explicitly target ECMAScript 2016 syntax/built-ins and emit one ESM bundle. It MUST NOT silently target the newest syntax supported by the developer's local toolchain. Provider roots and their imported modules MUST use static ESM imports; top-level await and dynamic imports inside provider roots are outside the V1 contract. Provider compile functions MUST be synchronous, deterministic, and free of external I/O, wall-clock, uncontrolled-randomness, and mutable module-global state.
 
-The current research supports a conservative approach: Qt's QML JavaScript host is distinct from browser and Node.js environments, and Qt 6.11 documents an ECMAScript 7 baseline. Qt also supports ECMAScript modules through .mjs resources and QJSEngine::importModule(). The exact minimum Qt release and final emitted syntax target remain open; they must be tested against the project's chosen Qt/Quickshell baseline before being frozen.
+The V1 Engine and provider execution target is ECMAScript 2016 (ECMA-262 7th edition) syntax and standard built-ins, emitted as ESM. Qt 6.11 documents this ECMAScript 7 baseline. Qt's QJSEngine supports ESM imports through local files or Qt resources; the minimum supported Qt/Quickshell release still requires a full integration test and remains open.
 
 ## 7. One complete JSON output
 
@@ -179,7 +201,7 @@ The Engine should report failures in plain, actionable language. A useful failur
 
 When available, source file and line information should be included. Diagnostics should identify the category and Surface role or field path where relevant.
 
-The owner requested basic failure logs, not a large renderer-capability protocol or an elaborate diagnostic framework. Exact log formatting, severity labels, and machine-readable fields remain open.
+The owner requested basic failure logs, not a large renderer-capability protocol or an elaborate diagnostic framework. Provider exceptions and invalid synchronous results are returned by `engine.compile()` as diagnostics. Module-loading/import failures happen before that call and are reported by the host through its provider-loading diagnostic path. Exact log formatting, severity labels, and machine-readable fields remain open.
 
 ## 10. Runtime safety and isolation
 
@@ -195,19 +217,20 @@ Provider exceptions and time/resource failures should be surfaced as actionable 
 
 The following remain open and MUST NOT be silently invented:
 
-- Exact host-facing Engine method names, call signatures, lifecycle, callbacks/events, and sync/async behavior.
-- The root module export contract and how the Engine receives the n0 API, configuration, and declared dependencies.
+- Exact TypeScript declarations for category-specific `n0` namespaces and constructors.
 - The host interface for loading/transpiling/resolving root modules and their import graph from local files, URLs, Qt resources, or other sources.
-- The minimum supported Qt/Quickshell release and final JavaScript syntax/built-in compatibility target.
+- The minimum supported Qt/Quickshell release and end-to-end host compatibility test matrix.
 - The TypeScript compiler/bundler settings, source maps, module IDs, and distribution details for the single Engine bundle.
 - The one-file compiled JSON schema, schema-version/migration policy, asset references/embedding, and output persistence contract.
 - Provider execution isolation, permissions, resource/time limits, cancellation, and trust model.
 - Exact actionable-log format and fields.
+- Provider identity grammar, semantic-versioning policy, dependency-version/range syntax, and compatibility policy.
 - Whether Expressive/Restrained Color variants are selected once for the entire theme or may be selected separately by components. This is still undecided; the Engine should support the approved context without assuming either policy.
 
 ## References
 
 - [Layers, Providers and Scripting](/foundations/layers-and-scripting/)
+- [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/)
 - [Architecture and Ecosystem Overview](/foundations/architecture/)
 - [Materials](/design-laws/materials/)
 - [Qt QML JavaScript Host Environment](https://doc.qt.io/qt-6.11/qtqml-javascript-hostenvironment.html)
