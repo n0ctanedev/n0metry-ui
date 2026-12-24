@@ -940,39 +940,51 @@ Settings metadata should describe stable identifiers, types, defaults, ranges/al
 
 The Engine is authored in TypeScript and distributed as one bundled JavaScript ECMAScript module. Provider roots run as standard JavaScript ECMAScript modules. Provider authors MAY author source in TypeScript, but host runtimes receive JavaScript after transpilation.
 
-This split gives developers TypeScript's authoring and type-checking tools while keeping the runtime language available to browsers, QML/Qt, Quickshell, and compatible JavaScript hosts. The Engine itself MUST NOT depend on browser globals, Node.js modules, QML globals, or framework-specific APIs.
+The V1 Engine bundle and provider roots target ECMAScript 2016 (ECMA-262 7th edition) syntax and standard built-ins. The bundle and provider roots use ESM. The Engine itself MUST NOT depend on browser globals, Node.js modules, QML globals, or framework-specific APIs. Static module imports are the provider composition mechanism; dynamic imports and top-level await are outside the V1 provider contract.
 
-The build MUST explicitly select a JavaScript syntax target and module format. Qt's QML JavaScript host is distinct from browser and Node.js environments; Qt 6.11 documents an ECMAScript 7 baseline and supports ESM through .mjs resources and QJSEngine::importModule(). The minimum Qt release and final compatibility target remain open until the project selects a baseline and tests the complete bundle there.
+Qt's QML JavaScript host is distinct from browser and Node.js environments. Qt 6.11 documents an ECMAScript 7 baseline, and QJSEngine provides ESM module loading. This syntax target is not a declaration of the minimum supported Qt/Quickshell release; the full host compatibility matrix remains open for integration testing.
 
 ## 24. Engine-owned API and provider root contract
 
 The Engine owns canonical identifiers, fields, data types, units, supported operations, validation, and output semantics. Providers supply values through the Engine-defined n0 API; they MUST NOT invent a new canonical field or redefine the meaning of an Engine field.
 
-The Engine provides each invoked root with:
-- The canonical n0 API for typed construction and metadata.
-- Validated effective configuration for the selected category layer.
-- Explicitly declared, versioned dependency outputs from other categories.
+Each category-layer root exposes one default-exported descriptor. Its `metadata` declares provider identity, category, version, provider API version, declared category dependencies, and settings metadata. Its `compile(context)` method is the only Engine entry point.
 
-The root performs provider-private calculations, uses its own statically imported modules, and returns one complete category output. The Engine validates that complete result. Exact root export names, function signatures, argument order, API namespaces/methods, TypeScript declarations, and typed value shapes remain open.
+The Engine invokes the root synchronously with one read-only context object containing:
+- `n0`: the canonical typed authoring API.
+- `settings`: the provider's validated effective settings after the approved defaults → system → user precedence.
+- `dependencies`: only the published, versioned category outputs declared by this root.
 
-Illustrative JavaScript shape only:
+The root performs provider-private calculations, uses its own statically imported modules, and returns one complete category output. The Engine validates that complete result. API namespaces/signatures, constructor declarations, nested metadata/settings schemas, provider ID/version grammar, and category output types are maintained by their respective versioned contracts.
+
+Illustrative JavaScript shape:
 
 ~~~js
 import { roleDefinitions } from "./roles.mjs";
 
-export function defineLayer(n0, config, dependencies) {
-  const definitions = roleDefinitions(n0, config, dependencies);
-  return n0.geometry.output(definitions);
-}
+export default {
+  metadata: {
+    id: "example.n0metry.material",
+    category: "material",
+    version: "1.0.0",
+    apiVersion: 1,
+    dependencies: [],
+    settings: {},
+  },
+  compile({ n0, settings, dependencies }) {
+    return roleDefinitions(n0, settings, dependencies);
+  },
+};
 ~~~
 
-The example does not freeze the entry export name or API signature. The canonical output contract, not provider coding style, provides uniformity.
+The host loads the root and its static import graph first, then supplies the root's default export to the Engine. Provider module top-level code is evaluated during loading, so the host's trust/isolation boundary covers both module evaluation and compile invocation.
 
 ### 24.1 Private calculations versus canonical output
 
 Provider modules may contain helper functions, loops, calculations, and implementation-specific values. These remain private to the provider root and its import graph.
 
-The final root output MUST use Engine-defined types and fields. It MUST be declarative, typed, complete, and serializable as JSON data. Functions, closures, executable callbacks, provider source, renderer objects, platform style strings, and shader code MUST NOT cross the output boundary.
+The final root output MUST use Engine-defined types and fields. It MUST be complete, typed, deterministic, and serializable as JSON data. Functions, closures, Promises, executable callbacks, provider source, renderer objects, platform style strings, and shader code MUST NOT cross the output boundary. Provider modules MUST NOT depend on mutable module-global state, wall-clock time, uncontrolled randomness, or external I/O.
+
 
 ## 25. Provider source location and packaging boundary
 
@@ -1016,20 +1028,26 @@ Open:
 
 ## 27. N0metry Engine responsibilities
 
-The N0metry Engine is one portable JavaScript module bundle, authored in TypeScript. A host imports it and communicates with it directly through its public API. The Engine is a compiler/composer for design data, not a rendering framework or required background service.
+The N0metry Engine is one portable JavaScript module bundle, authored in TypeScript. Its V1 public API exposes a factory and one synchronous compile operation:
 
-It is responsible for:
-- Receiving the active provider root module for each selected category layer.
-- Receiving effective configuration and explicit, versioned category dependencies.
-- Supplying the canonical n0 API to each root.
-- Invoking each root and receiving its complete category output.
-- Validating metadata, identifiers, types, values, role coverage, and dependencies.
+- `createEngine()` creates an independent Engine instance.
+- `engine.compile(request)` validates and compiles one candidate generation.
+
+The request contains exactly one loaded default-exported provider descriptor per canonical provider category plus the effective global configuration. The compile result is either a success containing the complete JSON document or a failure containing actionable diagnostics and no partial document.
+
+The Engine is responsible for:
+- Validating root descriptors, provider API compatibility, canonical category assignment, and effective settings.
+- Resolving the declared acyclic category dependency graph.
+- Supplying each root the canonical n0 API, validated settings, and only its declared dependency outputs.
+- Invoking provider roots synchronously in deterministic dependency order.
+- Validating complete category outputs, identifiers, types, values, role coverage, and references.
 - Combining validated category outputs into one coherent generation.
-- Tracking stale inputs and reusing valid unchanged results where possible.
 - Serializing one complete, versioned JSON document.
-- Exposing compilation state, the JSON result, and basic actionable diagnostics through its public API.
+- Returning basic actionable diagnostics for failures.
 
-The host is responsible for loading provider roots and their imported module graphs, observing source/configuration changes, scheduling compilation requests, and storing or publishing the returned JSON. The Engine MUST NOT require filesystem/network access, directory scanning, a host-specific watcher, a daemon, or mandatory IPC.
+The host is responsible for loading the Engine and provider ESM modules, resolving the full root import graphs, observing source/configuration changes, scheduling compilation/background execution, and storing or publishing successful JSON. The Engine MUST NOT require filesystem/network access, directory scanning, a host-specific watcher, a daemon, or mandatory IPC.
+
+A host that needs non-blocking UI behavior owns the worker/thread/runtime scheduling. Browser hosts may load provider modules asynchronously before compilation; the provider compile entry and the Engine compile operation remain synchronous.
 
 ## 28. Compilation versus rendering
 
@@ -1037,14 +1055,14 @@ The owner requires a strict separation between design-data compilation and on-sc
 
 The compilation flow is:
 
-1. The host selects the active category roots and resolves the effective global configuration.
-2. The host loads each root's standard ESM imports from any host-supported location.
-3. The host supplies the root modules and validated inputs to the Engine.
-4. The Engine supplies n0 and declared category dependencies, then invokes each root.
-5. Each root composes its own modules and returns a complete category output.
-6. The Engine validates and combines the complete outputs.
-7. The Engine returns one complete JSON document for the active generation.
-8. The host stores or provides that JSON to the rendering framework.
+1. The host selects exactly one active root for each category and resolves the effective global configuration.
+2. The host loads the Engine bundle and each provider root's static ESM import graph from any host-supported location.
+3. The host extracts each provider module's default export and passes the descriptors and effective configuration to `engine.compile(request)`.
+4. The Engine validates descriptors and resolves the acyclic category dependency graph.
+5. The Engine invokes each root's synchronous `compile(context)` entry with n0, validated provider settings, and declared dependency outputs.
+6. Each root composes its own helper modules and returns one complete category output.
+7. The Engine validates and combines the complete outputs and returns one complete JSON document.
+8. The host atomically persists/publishes the returned JSON only after successful compilation and provides it to the rendering framework.
 
 The Engine MUST NOT:
 - Render UI or perform layout.
@@ -1055,6 +1073,7 @@ The Engine MUST NOT:
 - Ask renderers to execute provider source or repeat provider calculations.
 
 The rendering framework reads the JSON and performs actual layout/drawing, text/icon display, interaction integration, runtime animation, effects, and any platform-specific implementation. Qt/QML, Quickshell, web, and other renderers may use their own native APIs and techniques, provided they preserve the N0metry semantics represented by the data.
+
 
 ## 29. Initial and incremental compilation
 
@@ -1478,30 +1497,28 @@ The following items are intentionally not finalized. Agents must not silently in
 ## 65. Architecture and engine
 
 - Provider-group/category-layer archive, manifest, installation, discovery, update/removal, signing, and distribution procedure.
-- Exact provider identity, version, compatibility, and dependency declarations.
-- Root module export/invocation contract and host interface for supplying loaded roots.
-- Host module-resolution behavior for imports from local files, URLs, Qt resources, or application-managed sources.
-- Minimum supported Qt/Quickshell release and JavaScript syntax/built-in compatibility target.
-- TypeScript compiler and bundler settings for the single portable Engine bundle.
-- Provider execution isolation, permissions, time/memory/output limits, cancellation, and trust policy.
+- Provider identity grammar, semantic-versioning policy, dependency version/range syntax, and compatibility requirements.
+- Host module-resolution behavior for imports from local files, URLs, Qt resources, or application-managed sources, including module-source trust restrictions.
+- Minimum supported Qt/Quickshell release and full end-to-end compatibility test matrix.
+- TypeScript compiler and bundler settings, source maps, and single portable Engine bundle distribution.
+- Provider execution isolation, permissions, time/memory/output limits, cancellation, and trust policy; isolation must cover imports and top-level module evaluation.
 - Error reporting and last-known-good JSON retention.
 - Dependency graph, cache key/content-hash design, and incremental invalidation.
-- Engine instance lifecycle, concurrency, and compilation scheduling contract.
-- Atomic publication and host persistence/notification mechanism.
+- Host-owned worker/thread scheduling, Engine instance lifetime/concurrency, and cancellation integration.
+- Atomic host publication, persistence, and renderer notification mechanism.
 
 ## 66. Provider API and compiled JSON contracts
 
 - Exact n0 namespaces, constructors, argument signatures, and TypeScript types.
-- Provider root export and invocation contract.
 - Canonical category output fields, data types, units, and validation rules.
-- Metadata/settings schema and supported controls.
-- Cross-category dependency declaration and compatibility fields.
+- Full metadata/settings schema and supported settings controls.
+- Cross-category dependency compatibility/range declarations and provider API compatibility policy.
 - Whole-generation JSON schema, required fields, versioning, and migrations.
 - Color appearance/variant resolution context, including the still-open global-versus-component Expressive/Restrained policy.
 - Numeric representation, deterministic serialization, and asset reference/embedding strategy.
 - Basic actionable-log formatting and source-location details.
 
-Renderer adapter ABI and Engine graphics-capability negotiation are not open Engine decisions; they are outside the Engine boundary and belong to renderer implementations.
+The provider root descriptor, synchronous compile(context) entry, createEngine()/engine.compile(request) host API, and ES2016 ESM baseline are specified in D-124–D-126. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine boundary.
 
 ## 67. Configuration
 
@@ -1641,11 +1658,12 @@ Each domain is drafted, reviewed, corrected, and only then marked complete. Do n
 ## 73. Phase 3 — Provider and skin specification
 
 Define:
-- Category-layer metadata/settings schema and root export/invocation contract.
+- Category-layer metadata/settings schema and category-specific output schemas.
+- Provider identity/version grammar, dependency compatibility/range syntax, and category-layer compatibility policy.
 - Host source-loading and module-resolution interface for roots stored in arbitrary locations.
-- Minimum supported Qt/Quickshell release and JavaScript syntax/built-in compatibility target.
+- Minimum supported Qt/Quickshell release and end-to-end compatibility test matrix.
 - TypeScript authoring/build pipeline and single-bundle Engine distribution.
-- Engine-owned n0.* API and category-specific output contracts.
+- Remaining Engine-owned n0.* constructor signatures and category-specific output contracts.
 - One complete compiled JSON schema, versioning, migrations, and asset representation.
 - Dependencies and compatibility.
 - Skin selection/composition and host-to-Engine API lifecycle.
@@ -1657,19 +1675,15 @@ Provider specifications should be based on the approved design laws, not invente
 ## 74. Phase 4 — Engine architecture specification
 
 Define:
-- Configuration syntax and merge rules.
-- Configuration manager responsibilities.
-- Versioned schema and migration.
-- Compiler lifecycle.
-- Dependency graph and invalidation.
-- Deterministic content hashes.
-- Cache behavior.
-- Compiled bundle format.
-- Atomic publication and renderer updates.
-- Provider sandbox and resource limits.
-- Capability declarations and fallbacks.
-- Settings metadata discovery.
-- Import/export.
+- Configuration syntax, effective setting derivation, and merge rules.
+- Configuration manager responsibilities and provider-settings discovery.
+- Versioned JSON schema and migration.
+- Host module loading, compile scheduling, dependency graph, and invalidation behavior.
+- Deterministic content hashes and cache behavior.
+- Complete JSON serialization and host persistence/publication.
+- Last-known-good retention, atomic publication, rollback, and renderer notification.
+- Provider isolation, resource limits, cancellation, and trust policy.
+- Settings metadata discovery and import/export.
 
 Review and approve this architecture before implementation.
 
