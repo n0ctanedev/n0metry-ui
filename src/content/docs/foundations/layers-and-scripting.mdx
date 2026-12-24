@@ -3,7 +3,7 @@ title: Layers, Providers and Scripting
 description: Provider roots, portable JavaScript modules, root-owned composition, typed category outputs, and the N0metry Engine boundary.
 ---
 
-**Status: Owner-approved JavaScript provider and V1 root contract (D-119–D-126, 2026-12-24).** Provider roots use JavaScript ECMAScript modules. Each root composes its own imports and returns one complete category output. The Engine is distributed as one portable JavaScript bundle. Exact root exports, API signatures, host module-loading interfaces, and runtime compatibility remain open.
+**Status: Owner-approved JavaScript provider and V1 root contract (D-119–D-126, 2026-12-24).** Provider roots use JavaScript ECMAScript modules and default-export one descriptor with metadata and a synchronous compile entry. Each root composes its own imports and returns one complete category output. The Engine is distributed as one portable JavaScript bundle and exposes the synchronous createEngine()/compile(request) API. Exact n0 signatures, metadata/settings schemas, host loader details, and minimum Qt/Quickshell version remain open; ECMAScript 2016 ESM is the V1 language baseline.
 
 ## 1. Provider model
 
