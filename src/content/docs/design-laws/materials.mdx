@@ -90,7 +90,7 @@ The component's complete local-to-viewport affine transform is the canonical tra
 
 A singular transform has no inverse. A viewport-aligned spatial paint under a singular component transform MUST be rejected with a diagnostic rather than assigned an invented direction or silently changed to local orientation. Local mode remains evaluated in the component frame and follows the transform normally, subject to Geometry's own transform-validity rules.
 
-The Material object remains exactly { fill, opacity }. Orientation policy belongs to the owning component/rendering context and is supplied consistently to the renderer. The exact Engine field names and serialized context schema remain open; the two modes and their behavior are normative under D-106 and D-116.
+The Material object remains exactly `{ fill, opacity }`. Orientation policy belongs to the owning component/rendering context and is supplied consistently to the renderer. The exact Engine field names and serialized context schema remain open; the two modes and their behavior are normative under D-106 and D-116.
 
 ## 5. Geometry coverage and antialiasing
 
@@ -317,7 +317,7 @@ Both forms MUST produce the same canonical final Material output. Module contrib
 
 The central compiler executes provider Lua only inside its controlled compilation boundary. It resolves the declared layer entry and its explicitly declared modules, collects the role-addressed definitions, resolves canonical Color-token references and typed literals, validates the complete output against the closed Material and Surface contracts, and compiles it into renderer-independent data. The platform renderer adapter then lowers that validated data into native styling/drawing operations. Qt/Qt Quick/Quickshell renderers MUST NOT execute the original Lua source or reinterpret provider-defined constructors.
 
-The final Material table MUST contain exactly one { fill, opacity } record for every canonical Surface ID in the V1 registry, with no extra or missing role keys. The final Geometry and Material maps MUST have identical Surface-key coverage. An unknown paint kind, unsupported field, invalid token reference, arbitrary native code, or incomplete map MUST fail closed-world validation and MUST NOT become a best-effort style string.
+The final Material table MUST contain exactly one `{ fill, opacity }` record for every canonical Surface ID in the V1 registry, with no extra or missing role keys. The final Geometry and Material maps MUST have identical Surface-key coverage. An unknown paint kind, unsupported field, invalid token reference, arbitrary native code, or incomplete map MUST fail closed-world validation and MUST NOT become a best-effort style string.
 
 The supported paint catalogue is versioned by the Material contract. A future constructor or paint operation becomes valid only when the design law, Engine typed representation, renderer adapters, and conformance tests all support the same versioned behavior.
 
@@ -403,7 +403,7 @@ No-fill omits the fill pass and leaves the destination unchanged. Glass/frosted 
 
 A candidate Material output MUST be rejected before publication when:
 
-- The final definition table does not contain exactly one valid { fill, opacity } record for every canonical Surface role, or Geometry/Material role-key coverage differs.
+- The final definition table does not contain exactly one valid `{ fill, opacity }` record for every canonical Surface role, or Geometry/Material role-key coverage differs.
 - A required Geometry output, referenced canonical Color token, declared module, or other required dependency does not resolve.
 - A record contains an unknown top-level field, a missing fill or opacity, an unsupported paint kind, or renderer-native/executable code.
 - Material opacity, stop alpha multipliers, stop positions, gradient parameters, center coordinates, or radii are non-finite; values with declared ranges fall outside those ranges.
