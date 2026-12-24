@@ -587,12 +587,12 @@ The normative rendering formulas and test requirements are documented in the Mat
 The design semantics are approved; these implementation details remain open and MUST NOT be silently frozen:
 
 - Exact JavaScript n0 constructor names/signatures, typed value representation, and diagnostic representation.
-- Root module export/invocation contract, host-provided ESM module-loading interface, and compiled Material JSON representation/versioning.
+- Host-provided ESM module-loading interface and compiled Material JSON representation/versioning. The root descriptor and synchronous entry are specified by D-124.
 - Whole-generation JSON schema/version policy and asset references; renderer adapter ABI and Engine graphics-capability descriptors are out of scope.
 - Component-to-renderer orientation-context field names and serialized handoff.
 - Appearance and Color-variant context references used during canonical token resolution.
 - Exact duplicate-stop endpoint tie rule, numeric comparison precision, color conversion precision, and GPU/CPU conformance tolerances.
-- Minimum supported Qt/Quickshell release, JavaScript syntax/built-in baseline, host permissions, and provider execution isolation.
+- Minimum supported Qt/Quickshell release, host permissions, and provider execution isolation. D-126 fixes the ES2016 syntax/built-in baseline.
 
 Provider-group packaging, installation, updates, and distribution remain a separate later workstream. No Material or renderer implementation starts until the required V1 specification and Engine contracts have completed review.
 
@@ -2225,7 +2225,7 @@ The source layout is not an archive, installation, update, or distribution decis
 The canonical Surface and Color registries and V1 Material rendering laws are complete. The remaining Material work is the Engine-facing implementation contract only:
 
 - Exact typed JavaScript n0 paint API/constructor signatures and value schema.
-- Provider root export/invocation and host source-loading contracts; complete JSON schema/versioning.
+- Host source-loading integration and complete JSON schema/versioning.
 - Renderer-specific semantics/conformance guidance (no Engine renderer ABI or graphics capability protocol).
 - Appearance/Color-variant token-resolution context.
 - Versioned numeric precision and conformance tolerances, including the exact duplicated-stop boundary tie rule.
@@ -2559,7 +2559,7 @@ D-118 preserves provider author freedom. The Material root imports and composes 
 The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, root export/invocation and host-loading contract, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
 
 
-## Owner-approved Engine and provider architecture — D-119 through D-123
+## Owner-approved Engine and provider architecture — D-119 through D-126
 
 **Date:** 2026-12-24. These decisions supersede the earlier Lua runtime and fixed provider-directory proposals.
 
@@ -2568,5 +2568,8 @@ The remaining implementation decisions are exact JavaScript n0 constructor signa
 - **D-121 — Direct host API:** Web, QML/Qt, Quickshell, CLI, and other supported hosts call the Engine directly. Hosts own provider source loading/module resolution, input-change observation and scheduling, and persistence. No mandatory daemon or IPC boundary is imposed.
 - **D-122 — One complete JSON generation:** Each successful compile returns one complete, versioned JSON document containing all resolved active category data. The Engine does not render, emit framework code, negotiate graphics capabilities, or define a renderer adapter ABI. Rendering frameworks consume JSON and own all drawing and platform implementation.
 - **D-123 — Actionable failures:** Engine failures use basic logs explaining where something failed, what/why it failed, and how the provider author can fix it.
+- **D-124 — Provider root descriptor:** each root default-exports metadata and one synchronous compile(context) entry; the Engine receives n0, validated settings, and declared dependencies.
+- **D-125 — Host compile API:** createEngine() returns an independent instance with synchronous compile(request); success returns one complete JSON document and failure returns diagnostics without partial output.
+- **D-126 — Runtime baseline:** the Engine bundle and transpiled provider roots target ECMAScript 2016 ESM. This does not choose a minimum Qt/Quickshell release.
 
-The following remain open: exact Engine/root API signatures and lifecycle, host module-loader interface, minimum Qt/Quickshell and JavaScript syntax compatibility target, complete JSON schema/versioning and asset strategy, provider execution isolation and resource limits, Color appearance/variant context, and numeric conformance details. Expressive/Restrained selection as global versus per-component is still undecided. Provider packaging/install/distribution remains a separate workstream.
+The following remain open: exact n0 API signatures, metadata/settings/category-output schemas, provider ID/version/dependency compatibility, host module-loader details, minimum Qt/Quickshell and end-to-end compatibility matrix, complete JSON schema/versioning and asset strategy, provider execution isolation and resource limits, Color appearance/variant context, and numeric conformance details. Expressive/Restrained selection as global versus per-component is still undecided. Provider packaging/install/distribution remains a separate workstream.
