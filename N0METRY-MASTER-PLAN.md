@@ -567,28 +567,34 @@ The initial dependency direction is: the Surface role registry is shared specifi
 
 ### 11.3 Material authoring and compiler boundary
 
-D-093 establishes the V1 Material paint capability scope: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials remain deferred. D-105 requires one active Material category layer to publish one typed, declarative, renderer-independent output using closed-world validation. D-106 makes paint orientation a component-supplied context, not a Material field. Local orientation is the default; viewport alignment is explicitly selectable. D-107 approves linear-light RGB as the default linear-gradient interpolation space and explicitly selected OKLab interpolation. D-108 requires semantic Color token references and typed literal Color inputs inside Material fill expressions.
+D-093 established V1 Material capabilities at a broad level; D-105 established closed-world typed validation and renderer-independent output; D-106–D-108 established component-supplied orientation, two interpolation spaces, and semantic Color token/literal inputs. D-111 fixes exactly two top-level Material properties: fill and opacity.
 
-Every Material object has exactly:
-- `fill`: one typed paint expression.
-- `opacity`: one scalar in `[0, 1]`.
+D-115 through D-118 now settle the V1 design-level paint/rendering contract:
 
-The `fill` expression may contain constructor-specific arguments such as Color references, typed literal Colors, gradient stops, or coordinates. Those values are nested in the fill expression; they are not additional top-level Material properties. The supported paint catalogue is a separate Material law decision. The authoring model is intentionally not limited to linear gradients; supported constructors must nevertheless have typed schemas and renderer handling.
+- The closed paint catalogue is none, solid, linear_gradient, and radial_gradient. Radial paint is an ellipse defined by center and positive X/Y radii.
+- Gradients use normalized component-local coordinates, pad spread, at least two ordered Color stops, and non-decreasing stop positions. Duplicate positions are permitted in authored order and represent hard transitions; exact boundary tie behavior is a shared Engine conformance detail.
+- D-107 interpolation remains linear-light sRGB by default or explicitly selected OKLab. Token-backed Color inputs resolve through the active Color Provider and controlled n0.color.* catalogue; typed literal Color values remain allowed under D-108.
+- Linear-light sRGB is the V1 compositor working space. Premultiplied-alpha Porter-Duff source-over is the only V1 compositing operator. Material opacity, effective paint alpha, and Geometry coverage remain distinct multiplicands.
+- Local paint orientation follows the complete component affine transform. Viewport-aligned orientation preserves the field direction/axes relative to viewport while the anchor and sample domain remain component-relative; Geometry continues to transform and clip the paint. Singular inverse transforms are diagnosed.
+- Every active Material/Geometry pair covers all 25 canonical Surface roles with identical role keys. The Material record remains exactly { fill, opacity }.
+- Conforming GPU and CPU/raster renderer paths preserve identical semantics. A renderer with no GPU path must provide CPU/raster fallback; if no conforming path exists, the Engine reports unsupported capability rather than silently degrading the requested paint.
+- Root-entry authoring remains provider-defined. The root may assemble module contributions itself or explicitly declare modules for deterministic Engine-managed assembly. The Engine owns final validation and rejects duplicate/conflicting roles, undeclared modules, malformed records, and incomplete/extra coverage.
 
-Lua is used to author category-layer definitions and invoke Engine-provided typed constructors such as illustrative `solid(...)`, `linear_gradient(...)`, or `radial_gradient(...)` operations. These constructors produce typed declarative values, not style strings or renderer code. The central compiler validates and compiles them into renderer-independent Material data. Platform renderer adapters lower that data into native styling/drawing operations. Providers MUST NOT emit arbitrary QSS, QML, CSS, shader source, callbacks, or other renderer-native instructions.
+The normative rendering formulas and test requirements are documented in the Materials law. The root-entry/module source convention and compiler boundary are documented in Layers, Providers and Scripting.
 
-### 11.4 Component orientation, compositing, and detailed rendering laws
+### 11.4 Remaining Engine implementation-contract work
 
-The owning visual component associates the Geometry region and Material definition for a Surface role and supplies the Material paint-orientation context. The Material object remains limited to `fill` and `opacity`; orientation is not a per-gradient property. D-116 settles local orientation as the default following the complete component affine transform, including scale, shear, and reflection. Viewport-aligned orientation preserves the field direction/axes relative to viewport while Geometry continues to transform and clip the paint; the anchor and sampling domain remain component-relative. Singular transforms that prevent inverse coordinate conversion produce diagnostics. The exact context field/serialization and the owning component's final name remain intentionally open.
+The design semantics are approved; these implementation details remain open and MUST NOT be silently frozen:
 
-The Material law now freezes the V1 paint catalogue (none, solid, linear gradient, elliptical radial gradient), normalized component-local gradient coordinates, pad spread, ordered stops with duplicate-position hard transitions, D-107 interpolation (linear-light sRGB default or explicit OKLab), linear-sRGB compositing, coverage × paint alpha × Material opacity, premultiplied source-over, no-fill pass omission, and CPU/GPU semantic parity under D-115–D-117. The normative formulas and conformance cases live in [Materials](/design-laws/materials/).
+- Exact Lua constructor names/signatures, namespace choice, typed AST node schema, and diagnostic representation.
+- Root-entry module declaration, deterministic loader/import API, accepted module-return forms, and compiled Material serialization/versioning.
+- Renderer adapter ABI, capability descriptor and unsupported-capability diagnostic schema.
+- Component-to-renderer orientation-context field names and serialized handoff.
+- Appearance and Color-variant context references used during canonical token resolution.
+- Exact duplicate-stop endpoint tie rule, numeric comparison precision, color conversion precision, and GPU/CPU conformance tolerances.
+- Lua runtime/version, sandbox permissions, and approved standard-library/module surface.
 
-Remaining Material implementation-contract decisions include exact constructor/typed-AST names and signatures, root-entry module declaration/loader/return schema, compiled serialization/versioning, renderer adapter ABI, appearance/Color-variant token-resolution context, capability descriptors/diagnostics, duplicate-stop exact-boundary tie rule, and numeric conformance tolerances. The V1 design semantics themselves are settled by D-115–D-118.
-- Opaque/capability fallback behavior and renderer capability mapping.
-- Working color space, precision, GPU/CPU conformance, serialization, and versioning.
-- Required Material coverage for fill-like and frame/border Geometry roles.
-
-No Material provider or renderer implementation begins until its complete category contract and relevant design laws are reviewed. The Surface role catalogue remains part of the specification and is not implemented as a layer.
+Provider-group packaging, installation, updates, and distribution remain a separate later workstream. No Material or renderer implementation starts until the required V1 specification and Engine contracts have completed review.
 
 ## 12. Effects and rendering quality
 
