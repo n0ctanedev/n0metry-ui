@@ -165,7 +165,7 @@ Stops are ordered tuples $(s_i,C_i,\alpha_i)$:
 
 - $s_i$ is a finite position in $[0,1]$.
 - $C_i$ is either a canonical semantic Color token reference or an explicit typed literal Color value.
-- $\alpha_i$ is the stop's alpha multiplier in $[0,1]$; resolved Color alpha is preserved and combined with this multiplier.
+- $m_i$ is the stop's alpha multiplier in $[0,1]$. Resolve the Color input first; the effective stop alpha used by the interpolation equations is $\alpha_i=\alpha_{Color_i}\,m_i$, combining the Color value's own alpha with the stop multiplier.
 - At least two stops are required.
 - Stop positions MUST be non-decreasing. Equal positions are permitted and preserve their authored order.
 
@@ -406,7 +406,7 @@ A candidate Material output MUST be rejected before publication when:
 - The final definition table does not contain exactly one valid { fill, opacity } record for every canonical Surface role, or Geometry/Material role-key coverage differs.
 - A required Geometry output, referenced canonical Color token, declared module, or other required dependency does not resolve.
 - A record contains an unknown top-level field, a missing fill or opacity, an unsupported paint kind, or renderer-native/executable code.
-- Material opacity, stop alpha, stop position, gradient parameters, center coordinates, or radii are non-finite or outside their declared ranges.
+- Material opacity, stop alpha multipliers, stop positions, gradient parameters, center coordinates, or radii are non-finite; values with declared ranges fall outside those ranges.
 - A linear gradient has fewer than two stops, decreasing stop positions, an invalid zero/non-finite direction, or an unsupported interpolation mode. Duplicate stop positions are valid hard transitions and MUST retain their declared order.
 - A radial gradient has fewer than two stops, decreasing stop positions, non-finite center/radii, or a zero/negative radius.
 - A viewport-aligned spatial paint is supplied with a singular transform that prevents the required viewport-to-component coordinate conversion.
