@@ -176,3 +176,13 @@ No merge or deployment is authorized by this task.
 ## Next architecture/design task
 
 The canonical Surface and Color registries are defined, and the V1 Material paint/rendering semantics are now owner-approved under D-115–D-118. The next owner-led task is the remaining Engine implementation contract: exact typed Lua API and AST, module declaration/loader/return schema, compiled serialization, renderer ABI and capability diagnostics, appearance/Color-variant token context, and numeric conformance tolerances. Package/install/distribution procedure remains a separate later discussion.
+
+## Owner-approved Material V1 rendering contract — D-115 through D-118
+
+- V1 Material paints are exactly none, solid, linear_gradient, and radial_gradient; radial gradients are elliptical with a center and positive X/Y radii.
+- Both gradient types use normalized component-local coordinates, pad spread, at least two ordered stops, and duplicate stop positions for hard transitions. The exact duplicate-boundary tie rule is a shared versioned Engine conformance detail.
+- Local orientation follows the full component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport axes while the anchor and sampling domain remain component-relative.
+- Linear-light sRGB is the V1 compositor working space. D-107's interpolation choices remain linear-light sRGB by default or explicitly selected OKLab. Premultiplied source-over is the only V1 compositing operator.
+- GPU and CPU/raster paths MUST preserve identical semantics. If no conforming path exists, report unsupported capability; never silently change color, opacity, paint kind, or orientation.
+- Material root entries MAY assemble role definitions or declare modules for Engine-managed assembly. Authoring style remains provider-chosen; the Engine owns deterministic loading, validation, and the complete 25-role final map.
+- Exact Lua/API signatures, module loader/return schemas, serialization, renderer ABI, token context fields, capabilities, and numeric tolerances remain open.
