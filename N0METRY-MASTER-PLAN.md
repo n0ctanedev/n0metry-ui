@@ -426,7 +426,7 @@ Geometry owns the canonical stroke/frame/border region, cap and join shape const
 
 ## 9. Dimensions, spacing, density, and scaling
 
-The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Renderer adapters perform display conversion once.
+The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Rendering frameworks perform display conversion once.
 
 The owner approved the following dimensional model on 2026-12-17 (D-032–D-035):
 
@@ -569,7 +569,7 @@ The initial dependency direction is: the Surface role registry is shared specifi
 
 D-093 established V1 Material capabilities at a broad level; D-105 established closed-world typed validation and renderer-independent output; D-106–D-108 established component-supplied orientation, two interpolation spaces, and semantic Color token/literal inputs. D-111 fixes exactly two top-level Material properties: fill and opacity.
 
-D-115 through D-118 now settle the V1 design-level paint/rendering contract:
+D-115 through D-117 settle the V1 Material paint and rendering semantics; D-120 separately settles mandatory root-owned provider module composition:
 
 - The closed paint catalogue is none, solid, linear_gradient, and radial_gradient. Radial paint is an ellipse defined by center and positive X/Y radii.
 - Gradients use normalized component-local coordinates, pad spread, at least two ordered Color stops, and non-decreasing stop positions. Duplicate positions are permitted in authored order and represent hard transitions; exact boundary tie behavior is a shared Engine conformance detail.
@@ -577,8 +577,8 @@ D-115 through D-118 now settle the V1 design-level paint/rendering contract:
 - Linear-light sRGB is the V1 compositor working space. Premultiplied-alpha Porter-Duff source-over is the only V1 compositing operator. Material opacity, effective paint alpha, and Geometry coverage remain distinct multiplicands.
 - Local paint orientation follows the complete component affine transform. Viewport-aligned orientation preserves the field direction/axes relative to viewport while the anchor and sample domain remain component-relative; Geometry continues to transform and clip the paint. Singular inverse transforms are diagnosed.
 - Every active Material/Geometry pair covers all 25 canonical Surface roles with identical role keys. The Material record remains exactly { fill, opacity }.
-- Conforming GPU and CPU/raster renderer paths preserve identical semantics. A renderer with no GPU path must provide CPU/raster fallback; if no conforming path exists, the Engine reports unsupported capability rather than silently degrading the requested paint.
-- Root-entry authoring remains provider-defined. The root may assemble module contributions itself or explicitly declare modules for deterministic Engine-managed assembly. The Engine owns final validation and rejects duplicate/conflicting roles, undeclared modules, malformed records, and incomplete/extra coverage.
+- Conforming renderers preserve identical Material semantics regardless of their internal drawing strategy. Unsupported rendering behavior is a renderer conformance issue, not an Engine capability negotiation feature.
+- Each provider root imports and composes its own modules and returns one complete category output. The Engine owns cross-category composition and final validation; it does not load or merge provider-private modules.
 
 The normative rendering formulas and test requirements are documented in the Materials law. The root-entry/module source convention and compiler boundary are documented in Layers, Providers and Scripting.
 
@@ -586,13 +586,13 @@ The normative rendering formulas and test requirements are documented in the Mat
 
 The design semantics are approved; these implementation details remain open and MUST NOT be silently frozen:
 
-- Exact Lua constructor names/signatures, namespace choice, typed AST node schema, and diagnostic representation.
-- Root-entry module declaration, deterministic loader/import API, accepted module-return forms, and compiled Material serialization/versioning.
-- Renderer adapter ABI, capability descriptor and unsupported-capability diagnostic schema.
+- Exact JavaScript n0 constructor names/signatures, typed value representation, and diagnostic representation.
+- Root module export/invocation contract, host-provided ESM module-loading interface, and compiled Material JSON representation/versioning.
+- Whole-generation JSON schema/version policy and asset references; renderer adapter ABI and Engine graphics-capability descriptors are out of scope.
 - Component-to-renderer orientation-context field names and serialized handoff.
 - Appearance and Color-variant context references used during canonical token resolution.
 - Exact duplicate-stop endpoint tie rule, numeric comparison precision, color conversion precision, and GPU/CPU conformance tolerances.
-- Lua runtime/version, sandbox permissions, and approved standard-library/module surface.
+- Minimum supported Qt/Quickshell release, JavaScript syntax/built-in baseline, host permissions, and provider execution isolation.
 
 Provider-group packaging, installation, updates, and distribution remain a separate later workstream. No Material or renderer implementation starts until the required V1 specification and Engine contracts have completed review.
 
@@ -851,11 +851,18 @@ The full working glossary and proposed additions are in [Core terminology](/foun
 
 ## 20.4 Layer and scripting architecture
 
-Lua is the selected category-layer authoring language. Provider-group source may contain several category-layer entry files. Each root `<provider-group>/<layer>.lua` is an entry point and owns metadata and module declarations. It may define all values inline, assemble module contributions itself, or explicitly declare modules for deterministic Engine-managed assembly under D-118. Renderers MUST NOT execute Lua, import provider modules, or recalculate provider outputs. Compiled results contain resolved data and prepared assets, not executable functions or closures.
+The Engine source is authored in TypeScript and built into one portable JavaScript ECMAScript-module bundle. The runtime artifact is ordinary JavaScript. Provider category layers use JavaScript ECMAScript modules; provider authors MAY use TypeScript if their source is transpiled to supported JavaScript before loading.
+
+Each category layer has one root module supplied by the host. The root owns metadata, explicit imports, helper modules, private calculations, composition order, and its complete category output. The root may live anywhere supported by the host's module loader. N0metry does not require a fixed provider directory, filename convention, or sibling module folder.
+
+The host resolves and loads the root's full ESM import graph, then supplies the root module and effective validated configuration to the Engine. The Engine provides the canonical n0 API and declared category dependencies, invokes the root, validates its complete output, combines active category outputs, and serializes one full JSON generation. The Engine MUST NOT scan directories, infer modules, choose module order, or merge partial contributions.
+
+The host calls the Engine API directly, owns file observation/scheduling and output persistence, and requests recompilation when inputs change. The Engine MUST remain independent of browser, Node.js, and Qt/QML-specific globals. Renderers consume the compiled JSON; they MUST NOT execute provider source or recalculate provider outputs.
 
 Cross-category-layer dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. Exactly one category layer is active per canonical provider category in a resolved skin. Surface is a specification-owned role vocabulary, not a provider category. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
 
-The source-entry/module convention is fixed by D-110. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, and distribution procedure remains open for a separate owner-led discussion. The Lua runtime, library subset, API signatures, module import syntax, sandbox, and resource limits remain open for their later provider-contract and Engine phases. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/).
+Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. The minimum supported Qt/Quickshell version, emitted JavaScript target, host module-loading interface, runtime isolation, API signatures, and JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/) and [Engine and Host Integration](/foundations/engine-and-host-integration/).
+
 
 ## 20.5 V1 color architecture
 
@@ -873,7 +880,7 @@ The first cross-domain review identified the following high-priority gaps:
 
 - No previously defined typed token registry, creating value drift and duplicate meanings.
 - No formal provider dependency graph, allowing hidden dependencies or cycles.
-- Unspecified Lua runtime restrictions and isolation for untrusted provider source.
+- Unspecified JavaScript-provider isolation, host capabilities, and resource limits for untrusted provider source.
 - Unclear ownership of dimensional/color transformations, creating double-application risk.
 - Incomplete semantic color pairings and alpha-aware contrast validation.
 - No finalized token/provider/API versioning and deprecation policy.
@@ -904,146 +911,77 @@ The component system is core architecture and consumes the relevant category lay
 
 ## 22. What a category layer is
 
-A **category layer** is an independently addressable implementation of one canonical provider category. A **provider group** is a source-level directory that may hold multiple category-layer entries. A layer is a text-based Lua definition that may contain metadata, category definitions, functions, tables, calculations, module imports, and declared assets.
+A **category layer** is an independently addressable implementation of one canonical provider category. It has one root JavaScript ECMAScript module supplied by the host. The root may import any number of private helper modules and may be stored anywhere supported by the host's module loader.
 
-A layer has one root entry file named for the category, such as `geometry.lua`, `material.lua`, or `colors.lua`. The optional sibling directory `<layer>.d/` contains the entry's private modules. This is the agreed source layout; it does not define how those files are archived, discovered, installed, distributed, or updated.
+A root uses ordinary ECMAScript imports, owns all module orchestration and composition, and returns one complete category-scoped output. N0metry does not prescribe a provider-group directory, filename convention, sibling module folder, or package layout.
 
 ### 22.1 Structural definitions and calculations
 
-Each category layer publishes one complete category-scoped definitions table. The root entry may author it inline, assemble contributions from its explicitly declared modules, or declare those modules for deterministic Engine-managed assembly under D-118. For Surface-addressed categories, the final Geometry and Material maps MUST use identical canonical Surface role keys and full 25-role coverage under D-113; each value contains only its category-specific payload. Other categories use their own canonical identifiers.
+Each category root returns one complete category output. For Surface-addressed categories, the final Geometry and Material maps MUST use identical canonical Surface role keys and full 25-role coverage under D-113; each value contains only its category-specific payload. Other categories use their own canonical identifiers.
 
 Examples:
-- **Geometry:** one or more role-addressed shape/region definitions, SVG-compatible path data, ordered edges, corners, cuts, inner geometry, and stroke/frame/border regions.
-- **Material:** one or more definitions keyed by canonical Surface roles; each object contains exactly `fill` and `opacity`. Fill is one typed V1 paint expression: no-fill, solid, linear gradient, or elliptical radial gradient.
-- **Color:** source inputs and calculations that publish the canonical semantic Color token set. A simple Color layer MAY keep its complete system in one file.
-- **Effects:** effect definitions and quality parameters.
+- **Geometry:** role-addressed shape/region definitions, vector/path data, ordered edges, corners, cuts, inner geometry, and stroke/frame/border regions.
+- **Material:** definitions keyed by canonical Surface roles; each object contains exactly fill and opacity. Fill is one typed V1 paint expression: no-fill, solid, linear gradient, or elliptical radial gradient.
+- **Color:** source inputs and calculations that publish the canonical semantic Color token set.
+- **Effects:** effect definitions, enabled state, and quality/parameter values.
 - **Typography:** font roles and text style data.
-- **Iconography:** icon references and rendering metadata.
+- **Iconography:** icon references and metadata.
 - **Motion:** timing, easing, and transition definitions.
 
-Geometry and Material final definition tables MUST be keyed by the same canonical Surface role identifiers and MUST provide identical coverage of all 25 roles under D-113. Each key identifies one Surface role and its value contains only that category's payload. The Engine joins their outputs by key. Under D-118, a root entry may compose one-role/partial-map module contributions itself or declare the module set for deterministic Engine-managed assembly. The exact module declaration, return, and serialized map schemas remain open.
-
-Complex Geometry and Material layers SHOULD split their role definitions into focused modules. Simpler layers MAY remain a single entry file. The module/file organization MUST NOT change the meaning of the canonical Surface role or the category output.
+The root MUST compose imported module contributions into the complete category map itself. The Engine joins independently validated Geometry and Material outputs through canonical Surface IDs; it does not merge module fragments or determine role precedence. The root's module/file organization MUST NOT change canonical meanings, role keys, or output schema.
 
 ### 22.2 Metadata and configuration
 
-Each category-layer entry owns its metadata and orchestration. Metadata identifies the layer/category and describes dependencies, settings, and required resources using the eventual engine-owned schema. A layer may expose machine-readable configuration for the global Settings Application.
+Each category root owns its metadata and orchestration. Metadata identifies the layer/category and describes dependencies, settings, and required resources using the Engine-owned schema. A layer may expose machine-readable configuration for the global Settings Application.
 
 Settings metadata should describe stable identifiers, types, defaults, ranges/allowed values, units, display labels, descriptions, and grouping. The Settings Application generates consistent controls from the schema; a layer MUST NOT ship an arbitrary renderer-specific settings UI or create application-scoped N0metry configuration.
 
-Exact metadata fields and settings control types remain part of the provider/Engine contract.
+## 23. Provider language and module format
 
-## 23. Layer definition language: Lua
+The Engine is authored in TypeScript and distributed as one bundled JavaScript ECMAScript module. Provider roots run as standard JavaScript ECMAScript modules. Provider authors MAY author source in TypeScript, but host runtimes receive JavaScript after transpilation.
 
-Lua is the selected direction for layer/provider source definitions.
+This split gives developers TypeScript's authoring and type-checking tools while keeping the runtime language available to browsers, QML/Qt, Quickshell, and compatible JavaScript hosts. The Engine itself MUST NOT depend on browser globals, Node.js modules, QML globals, or framework-specific APIs.
 
-Why it fits the desired model:
-- Small, relatively simple language.
-- Tables/maps and functions are natural.
-- Can express calculations and reusable helpers.
-- Can be embedded into a central C/C++ engine.
-- Can be restricted to a controlled execution environment.
-- Avoids tying the provider language to Qt/QML.
-- Does not require application renderers to execute provider code.
+The build MUST explicitly select a JavaScript syntax target and module format. Qt's QML JavaScript host is distinct from browser and Node.js environments; Qt 6.11 documents an ECMAScript 7 baseline and supports ESM through .mjs resources and QJSEngine::importModule(). The minimum Qt release and final compatibility target remain open until the project selects a baseline and tests the complete bundle there.
 
-The exact Lua runtime version is **not finalized**. Lua 5.5 was discussed as a candidate, but must be validated against the engine's embedding and packaging needs before it becomes a compatibility contract.
+## 24. Engine-owned API and provider root contract
 
-The project owner approved:
-- Normal Lua functions.
-- Tables and objects.
-- Loops.
-- Local helper functions.
-- Imports/dependencies within the supported provider package model.
-- Internal calculations and custom helper logic.
+The Engine owns canonical identifiers, fields, data types, units, supported operations, validation, and output semantics. Providers supply values through the Engine-defined n0 API; they MUST NOT invent a new canonical field or redefine the meaning of an Engine field.
 
-The provider language is intentionally flexible. The engine API and output contract provide uniformity.
+The Engine provides each invoked root with:
+- The canonical n0 API for typed construction and metadata.
+- Validated effective configuration for the selected category layer.
+- Explicitly declared, versioned dependency outputs from other categories.
 
-## 24. The engine owns the vocabulary; layers set the values
+The root performs provider-private calculations, uses its own statically imported modules, and returns one complete category output. The Engine validates that complete result. Exact root export names, function signatures, argument order, API namespaces/methods, TypeScript declarations, and typed value shapes remain open.
 
-This is one of the most important architecture rules.
+Illustrative JavaScript shape only:
 
-The owner explicitly wants:
-- The engine defines canonical variables, types, output fields, semantics, and supported operations.
-- Layers set the values for those engine-defined variables.
-- These values can be colors, SVG/vector arrays, integers, dimensions, or other defined data types.
-- Layers may use internal Lua calculations to derive those values.
-- The provider's compile function submits its final values through the standardized N0metry API.
-- A layer must not invent a new canonical field or redefine the meaning of an engine field.
+~~~js
+import { roleDefinitions } from "./roles.mjs";
 
-The desired pattern is a compile entry point receiving the N0metry API and configuration, performing category-layer-owned calculations, and returning values through engine-defined operations/typed output structures.
-
-Conceptual pseudocode:
-
-~~~lua
-local function calculate_internal_value(config)
-    -- Arbitrary private calculations are allowed here.
-    return config.base_value * config.scale
-end
-
-function compile(n0, config)
-    local result = calculate_internal_value(config)
-
-    -- Illustrative only. Exact API namespaces and signatures are open.
-    return n0.geometry.output({
-        -- Only fields defined by the Geometry contract.
-        shapes = n0.geometry.vector_array(config.vectors),
-        corner_power = config.corner_power,
-        corner_radius = config.corner_radius
-    })
-end
+export function defineLayer(n0, config, dependencies) {
+  const definitions = roleDefinitions(n0, config, dependencies);
+  return n0.geometry.output(definitions);
+}
 ~~~
 
-Do not copy this pseudocode into an implementation as if it were the final API.
+The example does not freeze the entry export name or API signature. The canonical output contract, not provider coding style, provides uniformity.
 
-The exact API namespaces, constructors, fields, schemas, and signatures have not been designed yet.
+### 24.1 Private calculations versus canonical output
 
-### 24.1 Private Lua calculations versus canonical output
+Provider modules may contain helper functions, loops, calculations, and implementation-specific values. These remain private to the provider root and its import graph.
 
-The layer may implement calculations in its own Lua code. Those helper functions and internal variables are private to the provider.
+The final root output MUST use Engine-defined types and fields. It MUST be declarative, typed, complete, and serializable as JSON data. Functions, closures, executable callbacks, provider source, renderer objects, platform style strings, and shader code MUST NOT cross the output boundary.
 
-The final output MUST conform to the engine-defined provider contract. The engine validates output types, values, ranges, and canonical fields.
+## 25. Provider source location and packaging boundary
 
-In other words:
-- Provider implementation may be flexible.
-- Provider output must be standardized.
-- Engine vocabulary is authoritative.
-- Components and renderers consume the standardized results, not provider-specific internals.
+A provider root and its imported modules may be stored anywhere the host can load them. Examples include local files, URL-based modules, Qt resources, or an application-provided source/module registry. The host resolves the complete import graph and supplies the root module to the Engine.
 
-## 25. Category-layer source layout and packaging boundary
+The Engine does not choose the provider's location, scan directories, infer its private module list, or resolve imports through a N0metry-specific folder convention. The root owns its imports and composition order.
 
-The agreed source convention is:
+**Packaging is intentionally deferred.** This source model does not decide whether grouped or individual providers are stored in archives, whether package manifests are required, how installation/discovery works, how dependencies are acquired, or how updates/removal/signing/distribution are performed. Those procedures require a separate owner-led packaging discussion.
 
-```text
-<provider-group>/
-  geometry.lua
-  geometry.d/
-    background.lua
-    overlay.lua
-    frame.lua
-  material.lua
-  material.d/
-    background.lua
-    overlay.lua
-    frame.lua
-  colors.lua
-  effects.lua
-  typography.lua
-  iconography.lua
-  motion.lua
-```
-
-The root `<provider-group>/<layer>.lua` file is the entry point for that category layer. The matching `<provider-group>/<layer>.d/` directory holds optional private modules. The entry owns metadata and explicitly declares module organization. A simple category layer MAY keep all data in the root file. Complex Geometry and Material layers SHOULD use modules to define individual Surface-role objects or coherent groups. The root may assemble the definitions itself or declare its modules for Engine-managed assembly under D-118. Color MAY remain one file. A generic `main.lua` package entry is not part of this architecture.
-
-A provider group can include several related category-layer entries (for example Geometry, Material, Colors, and Effects), while a category-layer entry can be addressed independently. This supports grouped and individual layer workflows at the source level.
-
-**Packaging is intentionally deferred.** The source layout does not decide whether grouped/individual source is stored in archives, whether a separate manifest is required, how installation/discovery works, how dependencies are acquired, or how updates/removal/signing/distribution are performed. Those procedures require a separate owner-led packaging discussion.
-
-Still open for the provider/Engine phase:
-- Category-layer identity, version, compatibility, and contract metadata.
-- Exact metadata/settings schema and declared-resource schema.
-- Module import syntax, secure sibling `.d/` resolver, export shape, and explicit composition ordering.
-- Archive/manifest/package format and group-versus-individual installation/distribution rules.
-- Dependency declarations, compatibility, asset packaging, trust/signature policy, and lifecycle.
 
 ## 26. Skins
 
@@ -1078,172 +1016,106 @@ Open:
 
 ## 27. N0metry Engine responsibilities
 
-The N0metry Engine is a central composition and compilation system.
+The N0metry Engine is one portable JavaScript module bundle, authored in TypeScript. A host imports it and communicates with it directly through its public API. The Engine is a compiler/composer for design data, not a rendering framework or required background service.
 
 It is responsible for:
-- Loading the selected skin.
-- Identifying active category layers.
-- Loading provider source and package dependencies.
-- Supplying the engine-owned N0metry API and effective configuration to providers.
-- Executing provider compile functions.
-- Resolving provider dependencies.
-- Validating provider metadata and outputs.
-- Combining outputs into one effective visual system.
-- Caching unchanged outputs.
-- Invalidating only affected results after updates.
-- Generating a ready-to-use compiled bundle.
-- Publishing the output atomically.
-- Notifying renderers/settings consumers of changes.
-- Managing compatibility and schema migrations where applicable.
+- Receiving the active provider root module for each selected category layer.
+- Receiving effective configuration and explicit, versioned category dependencies.
+- Supplying the canonical n0 API to each root.
+- Invoking each root and receiving its complete category output.
+- Validating metadata, identifiers, types, values, role coverage, and dependencies.
+- Combining validated category outputs into one coherent generation.
+- Tracking stale inputs and reusing valid unchanged results where possible.
+- Serializing one complete, versioned JSON document.
+- Exposing compilation state, the JSON result, and basic actionable diagnostics through its public API.
 
-The engine must centralize as much of the ecosystem as practical. Compatible applications should not each implement their own provider interpreter or configuration resolver.
+The host is responsible for loading provider roots and their imported module graphs, observing source/configuration changes, scheduling compilation requests, and storing or publishing the returned JSON. The Engine MUST NOT require filesystem/network access, directory scanning, a host-specific watcher, a daemon, or mandatory IPC.
 
 ## 28. Compilation versus rendering
 
-The owner strongly emphasized that Qt should not compile layers at runtime.
+The owner requires a strict separation between design-data compilation and on-screen rendering.
 
-The intended pipeline:
+The compilation flow is:
 
-1. Provider source files and package dependencies are loaded by the central engine.
-2. The engine resolves the selected skin and effective global configuration.
-3. The engine executes the active category-layer Lua entry files and their declared modules.
-4. Each provider calculates its data and submits values through engine-owned contracts.
-5. The engine validates and composes outputs.
-6. The engine creates a compiled N0metry bundle containing ready-to-consume data and prepared assets.
-7. Qt / Qt Quick / Quickshell consume the compiled bundle and render the interface.
+1. The host selects the active category roots and resolves the effective global configuration.
+2. The host loads each root's standard ESM imports from any host-supported location.
+3. The host supplies the root modules and validated inputs to the Engine.
+4. The Engine supplies n0 and declared category dependencies, then invokes each root.
+5. Each root composes its own modules and returns a complete category output.
+6. The Engine validates and combines the complete outputs.
+7. The Engine returns one complete JSON document for the active generation.
+8. The host stores or provides that JSON to the rendering framework.
 
-Qt must not:
-- Interpret individual provider definitions.
-- Execute provider Lua.
-- Recalculate provider-owned geometry.
-- Recalculate the color graph.
-- Independently compose all providers.
-- Recreate provider-specific shape logic.
+The Engine MUST NOT:
+- Render UI or perform layout.
+- Generate QSS, QML, CSS, HTML, JavaScript drawing code, GLSL, or SPIR-V.
+- Construct Qt/QML/DOM/renderer-native objects.
+- Choose GPU versus CPU rendering.
+- Negotiate graphics capabilities or define a renderer adapter ABI.
+- Ask renderers to execute provider source or repeat provider calculations.
 
-Qt still performs normal rendering:
-- Draw prepared shapes/assets.
-- Lay out content.
-- Render text and icons.
-- Handle input and interaction.
-- Run supported runtime animations.
-- Render effects through the available backend, using resolved parameters/assets.
-
-The distinction is that **provider interpretation and composition happen in the central engine; on-screen drawing remains a renderer responsibility.**
+The rendering framework reads the JSON and performs actual layout/drawing, text/icon display, interaction integration, runtime animation, effects, and any platform-specific implementation. Qt/QML, Quickshell, web, and other renderers may use their own native APIs and techniques, provided they preserve the N0metry semantics represented by the data.
 
 ## 29. Initial and incremental compilation
 
-Initial composition compiles every active category layer needed by the selected skin.
+Initial composition compiles each active category root required by the selected skin. An installed but inactive provider does not need to compile.
 
-An installed provider that is not selected/active does not need to compile.
+The host tells the Engine when relevant roots, configuration, dependencies, assets, or contract inputs have changed. The Engine may then invalidate affected cached results and recompute the affected downstream outputs. The host owns file watching, URL refresh, and update scheduling; the Engine owns validation and compilation.
 
-The owner explicitly approved this update behavior:
-- If a provider's source file changes, run its compile.
-- If a dependency changes, invalidate the affected result.
-- If its version is bumped, re-evaluate/recompile it.
-- If relevant configuration changes, recompile affected output.
-- Unchanged providers do not need to compile again.
-
-Dependency-aware compilation is required.
-
-### 29.1 Invalidation inputs
-
-At minimum, provider output validity must account for:
-- Provider source content.
-- Provider version.
-- Declared dependency versions and content.
+At minimum, cache validity should account for:
+- Provider root and imported module content.
+- Provider identity, version, and compatibility.
+- Declared dependency versions/content.
 - Relevant effective configuration.
-- Engine API / contract version.
+- Engine API and contract versions.
 - Other declared compile inputs.
 
-Content hashes are the intended basis for reliable cache validity. Modification timestamps alone are insufficient.
+Content hashes are preferred to timestamps alone. Incremental compilation is an internal optimization: every successful publication remains one complete JSON generation. Partial category updates MUST NOT be exposed as a partially compiled global document.
 
-### 29.2 Incremental behavior
+## 30. Compiled JSON document
 
-A change should invalidate the provider output and its affected downstream dependants, not every provider in the ecosystem.
+The Engine MUST produce one complete, versioned JSON document for the active N0metry generation. The document is the portable boundary between the Engine and every renderer. It is not a directory tree of provider files and is not renderer-specific.
 
-Unchanged outputs are reused. Installed but inactive category layers are not compiled.
+The full document is expected to contain all resolved data required by compatible applications, including:
+- Schema, compatibility, and active provider identity/version information.
+- Active skin selection and relevant effective global configuration.
+- Resolved semantic Color values, appearances, variants, and Color token identifiers.
+- Canonical Surface roles and resolved Surface-to-Color pairings.
+- Complete Geometry definitions and region/path data.
+- Complete Material definitions, typed paint values, and opacity.
+- Effects enabled/disabled state and each enabled effect's resolved parameters.
+- Typography roles and text-style values.
+- Icon references/assets metadata.
+- Motion definitions and parameters.
+- Other fields explicitly defined by canonical provider contracts.
 
-The exact dependency graph, build scheduling, cache key design, and invalidation semantics remain open.
+Every emitted value MUST be JSON-compatible. The document MUST NOT contain TypeScript/JavaScript source, functions, closures, executable callbacks, shaders, QSS/QML/CSS/HTML, renderer-native objects, or framework-specific drawing instructions.
 
-## 30. Compiled bundle
+The complete schema, schema-version/migration policy, numeric encoding, asset embedding/reference strategy, and host persistence protocol remain open. These decisions MUST preserve one complete document as the successful output.
 
-The engine should produce a native N0metry bundle that is immediately usable by renderers.
+## 31. Renderer implementation and semantic conformance
 
-It contains resolved outputs, for example:
-- Prepared vector/shape data.
-- Resolved semantic colors.
-- Material/surface parameters.
-- Effect parameters and prepared assets.
-- Typography styles and references.
-- Icon assets/references.
-- Motion definitions/parameters.
-- Semantic component/primitive data where appropriate.
-- Settings metadata for active category-layer options.
-- Version/compatibility information.
+The Engine does not declare renderer capabilities, negotiate them, select fallbacks, or lower data through an adapter ABI.
 
-The bundle MUST NOT contain executable Lua functions, closures, or provider source that the renderer has to run.
+Each rendering framework owns its own implementation of the compiled JSON data. It chooses how to perform layout and drawing using its native environment. It also owns graphics backend selection, GPU/CPU strategy, resource management, runtime motion/effects, and any platform-specific fallback.
 
-The exact bundle format, file organization, data encoding, versioning, and atomic publication rules remain open.
+The framework MUST preserve the design semantics required by the canonical JSON and the domain laws. For Material, this includes paint kinds, gradient coordinates/interpolation, Color resolution, alpha/opacity, component-supplied orientation, Geometry coverage, and linear-sRGB premultiplied source-over under D-115–D-117. A renderer that cannot preserve a required semantic is not conforming for that behavior; the Engine does not need a graphics capability protocol to enforce it.
 
-A possible conceptual organization is:
+## 32. Provider runtime safety and trust
 
-~~~text
-compiled/
-  manifest
-  geometry/
-  colors/
-  surfaces/
-  effects/
-  typography/
-  iconography/
-  motion/
-  components/
-  settings/
-~~~
+Provider roots and helper modules are executable JavaScript and MUST be treated as untrusted input when they come from third parties.
 
-This is a concept, not a finalized directory layout or format.
+The host/Engine integration must evaluate:
+- A restricted JavaScript execution context for provider code. The isolation boundary must cover module loading and top-level import evaluation, not only the later provider entry-function invocation.
+- No ambient browser DOM, Node.js filesystem/network/process, Qt object, or renderer access by default.
+- Explicitly supplied n0 APIs and declared dependency data only.
+- Execution time, memory, recursion, and output-size limits.
+- Cancellation and failure isolation.
+- Validation of root output before publication.
+- A safe way to retain the previous last-known-good JSON generation after a failed compile.
 
-## 31. Renderer capability and fallback model
+A restricted API surface alone MUST NOT be assumed to provide complete security isolation. A separate restricted JavaScript context or worker/process boundary should be evaluated. Exact isolation, supported host features, resource limits, and trust/signature policy remain open implementation decisions.
 
-Providers may require different rendering capabilities.
-
-A provider/compiled result should be able to declare capabilities or resource requirements. Examples:
-- Background blur support.
-- Transparency.
-- Effect quality levels.
-- Required sampling or compositing behavior.
-- Vector features.
-- Animation support.
-
-The engine/renderer boundary must determine how unsupported or too-expensive features degrade gracefully.
-
-The design specification defines the intended visual meaning/result. The platform implementation decides how to achieve it while preserving the specification.
-
-Fallbacks must preserve readability, interaction, and meaning even if the appearance is simplified.
-
-Exact capability declaration and fallback contracts are open.
-
-## 32. Security and trust
-
-Community provider files contain executable Lua and must be treated as untrusted input.
-
-The engine design must include:
-- Restricted execution environment.
-- Execution time / instruction limits.
-- Memory/resource limits.
-- No unrestricted filesystem access.
-- No unrestricted network access.
-- No unrestricted operating-system access.
-- No arbitrary access to Qt or renderer objects.
-- Validated package/import behavior.
-- Strict validation of returned data.
-- Clear errors and failed-build rollback behavior.
-
-A restricted scripting environment alone should not be assumed to be a complete security boundary. A separate restricted compiler process/worker should be evaluated.
-
-The exact isolation boundary is open and belongs in engine architecture, not the visual design laws.
-
----
 
 # Part VII — Global configuration and settings system
 
@@ -1507,16 +1379,14 @@ When a decision changes, update the master plan and decision register. Update PR
 The logical architecture is:
 
 Design Specification
-→ Provider Categories / Layer Contracts
-→ Selected Skin (provider composition)
-→ Global Configuration Resolution
-→ N0metry Engine (provider load, validation, calculations, composition, compilation)
-→ Compiled N0metry Bundle
-→ Platform Renderers (Qt / Qt Quick / Quickshell)
+→ Provider Category / Layer Contracts
+→ Selected Skin and effective global configuration
+→ Host loads provider root ESM modules and declared imports
+→ N0metry Engine API (invocation, validation, composition, compilation)
+→ One complete, versioned JSON document
+→ Platform renderers (Qt/QML, Quickshell, Web, other compatible hosts)
 
-The settings system reads provider metadata and global configuration and communicates with the central configuration/engine services.
-
-These are logical responsibilities, not finalized process boundaries or binaries.
+The host calls the Engine directly, supplies active roots/configuration, requests compilation, and retrieves the JSON. It is responsible for source/module loading, observation/scheduling, and persistence. The Engine does not require a service process or IPC protocol.
 
 ## 49. The specification is authoritative
 
@@ -1532,34 +1402,24 @@ The libraries are implementations of the specification. They do not redefine it.
 
 ## 50. Category layers are modular; skins are compositions
 
-A skin selects one active category layer per provider category and carries the composition's configuration. A provider group may source several category layers together, while each root entry remains independently addressable.
+A skin selects one active category layer per provider category and carries the composition's configuration. Each selected category layer has one root JavaScript ESM module supplied by the host. Its root owns its explicit imports and composition, regardless of where the root and helpers are stored.
 
-Category layers can be authored and distributed separately without modifying unrelated categories. The agreed Lua source convention is `<provider-group>/<layer>.lua` plus optional sibling `<provider-group>/<layer>.d/` modules; it does not determine package installation or distribution.
+The source layout does not prescribe package installation or distribution. The host resolves and loads each root's imports before supplying that root to the Engine. The Engine validates complete category outputs and composes the active categories.
 
-The Surface role registry is specification-owned and is not selected by the skin. The Engine validates category-layer compatibility and resolves the final combination.
+The Surface role registry is specification-owned and is not selected by the skin.
 
 ## 51. Engine composition happens once per generation
 
-The engine combines the selected category-layer outputs into one effective result and compiles that result into data/assets.
+The Engine invokes each selected root, receives its complete category output, validates it, combines the active category outputs, and serializes one complete JSON generation.
 
-The intent is not to have every application load every layer and compile them itself. All compatible applications consume the same resolved global system and compiled generation.
+The root owns module-level composition; the Engine owns cross-category composition and final validation. The host triggers compilation when inputs change and stores/publishes the resulting JSON. The Engine may use incremental compilation internally, but it never publishes an incomplete global generation.
 
-The exact runtime service, compiled bundle location, IPC, and publication protocol remain open.
+## 52. Renderers consume JSON; they own rendering
 
-## 52. Renderers consume; they do not interpret providers
+Qt/QML, Quickshell, web, and other rendering frameworks consume the compiled JSON and render the interface using their own implementation choices.
 
-Qt/Quickshell renderers load the prepared results and render UI.
+They do not execute provider roots or helper modules, re-run provider calculations, or create a competing N0metry provider/token system. The Engine does not emit framework-native instructions or negotiate graphics capabilities. Rendering, layout, GPU/CPU strategy, and platform fallback remain renderer responsibilities.
 
-They do not:
-- Interpret Lua provider files.
-- Run provider compile functions.
-- Recalculate provider outputs.
-- Maintain a separate provider system.
-- Define a separate N0metry visual configuration.
-
----
-
-# Part XI — Non-negotiable architectural principles
 
 ## 53. Design Authority Principle
 
@@ -1587,7 +1447,7 @@ The engine defines canonical output variables, fields, types, units, and meaning
 
 ## 59. Precompilation Principle
 
-Provider calculations and composition MUST occur in the central engine. Platform renderers MUST NOT execute provider Lua or independently compile providers.
+The Engine invokes provider roots and validates their complete outputs before publication. Each root composes its own imported modules. Platform renderers MUST NOT execute provider code, recompose provider modules, or independently compile category outputs.
 
 ## 60. Determinism Principle
 
@@ -1595,7 +1455,7 @@ Equivalent provider inputs, effective configuration, dependencies, and contract 
 
 ## 61. Incremental Compilation Principle
 
-Changes to an active category layer's entry, declared modules, dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged category layers SHOULD reuse valid cached outputs. Inactive category layers SHOULD NOT be compiled.
+The host notifies the Engine when an active root, its imported module graph, dependencies, relevant configuration, or contract inputs change. The Engine invalidates affected results and MAY reuse valid unchanged outputs. Inactive category layers SHOULD NOT be compiled. Every successful publication remains one complete JSON document.
 
 ## 62. Safe Extensibility Principle
 
@@ -1617,39 +1477,31 @@ The following items are intentionally not finalized. Agents must not silently in
 
 ## 65. Architecture and engine
 
-- Provider-group/category-layer archive, manifest, installation, discovery, update/removal, signing, and distribution procedure (source entry layout is fixed by D-110).
-- Exact module import syntax and secure sibling `.d/` resolver.
-- Provider ID and version rules.
-- Dependency declarations.
-- Provider compatibility constraints.
-- Exact Lua runtime/version pin.
-- Supported Lua standard library.
-- Module import/package semantics and deterministic module-composition order.
-- Compiler process isolation.
-- Execution/memory limits.
-- Error handling and rollback.
-- Compiler lifecycle and concurrency.
-- Dependency graph format.
-- Cache key and content-hash design.
-- Compiled bundle format and versioning.
-- Atomic publication.
-- Renderer notification mechanism.
-- Runtime service/process boundary.
+- Provider-group/category-layer archive, manifest, installation, discovery, update/removal, signing, and distribution procedure.
+- Exact provider identity, version, compatibility, and dependency declarations.
+- Root module export/invocation contract and host interface for supplying loaded roots.
+- Host module-resolution behavior for imports from local files, URLs, Qt resources, or application-managed sources.
+- Minimum supported Qt/Quickshell release and JavaScript syntax/built-in compatibility target.
+- TypeScript compiler and bundler settings for the single portable Engine bundle.
+- Provider execution isolation, permissions, time/memory/output limits, cancellation, and trust policy.
+- Error reporting and last-known-good JSON retention.
+- Dependency graph, cache key/content-hash design, and incremental invalidation.
+- Engine instance lifecycle, concurrency, and compilation scheduling contract.
+- Atomic publication and host persistence/notification mechanism.
 
-## 66. Provider API contracts
+## 66. Provider API and compiled JSON contracts
 
-- Exact n0.* namespaces.
-- API constructors and helper methods.
-- Canonical category output fields.
-- Data types and units.
-- Typed vectors/arrays.
-- Color representation and color-space semantics.
-- Dimension representation.
-- Validation errors.
-- Output extension/versioning policy.
-- Configuration metadata schema.
-- Settings control types.
-- Capability declaration format.
+- Exact n0 namespaces, constructors, argument signatures, and TypeScript types.
+- Provider root export and invocation contract.
+- Canonical category output fields, data types, units, and validation rules.
+- Metadata/settings schema and supported controls.
+- Cross-category dependency declaration and compatibility fields.
+- Whole-generation JSON schema, required fields, versioning, and migrations.
+- Color appearance/variant resolution context, including the still-open global-versus-component Expressive/Restrained policy.
+- Numeric representation, deterministic serialization, and asset reference/embedding strategy.
+- Basic actionable-log formatting and source-location details.
+
+Renderer adapter ABI and Engine graphics-capability negotiation are not open Engine decisions; they are outside the Engine boundary and belong to renderer implementations.
 
 ## 67. Configuration
 
@@ -1737,7 +1589,7 @@ Tasks:
 
 Goals:
 - Establish the canonical vocabulary and type-safe design-token model.
-- Define Surface role vocabulary, category-layer ownership, root-entry/module source layout, typed Lua authoring, dependencies, and output laws.
+- Define Surface role vocabulary, category-layer ownership, host-supplied JavaScript roots, root-owned ESM composition, typed n0 authoring, dependencies, and output laws.
 - Define the V1 color input and semantic derivation architecture.
 - Identify and resolve cross-domain flaws before the Engine is designed.
 
@@ -1745,7 +1597,7 @@ Tasks:
 - Review the Architecture and Ecosystem Overview.
 - Approve the shared terminology and provider/layer meanings.
 - Approve token classes, identifier grammar, type system, ownership, aliasing, and resolution.
-- Approve the category-layer entry-file and sibling `.d/` module boundary; defer package/install/distribution procedure.
+- Approve one host-supplied JavaScript ESM root per category layer, with root-owned imports and composition; defer package/install/distribution procedure.
 - Approve the canonical Surface role authority and role-addressed Geometry/Material ownership and dependency contracts.
 - Approve the Material `fill`/`opacity` object and typed paint DSL/compiler boundary (D-109–D-111).
 - Approve V1 source-color controls, semantic roles, light/dark derivation, contrast, compositing, and gamut rules.
@@ -1789,16 +1641,16 @@ Each domain is drafted, reviewed, corrected, and only then marked complete. Do n
 ## 73. Phase 3 — Provider and skin specification
 
 Define:
-- Category-layer metadata and settings schema (the root-entry source layout is already specified).
-- Provider-group/category-layer packaging and archive/manifest/install/distribution procedure, to be discussed separately.
-- Lua runtime contract.
-- Provider settings schema.
-- Engine-owned n0.* API.
-- Category-specific output contracts.
+- Category-layer metadata/settings schema and root export/invocation contract.
+- Host source-loading and module-resolution interface for roots stored in arbitrary locations.
+- Minimum supported Qt/Quickshell release and JavaScript syntax/built-in compatibility target.
+- TypeScript authoring/build pipeline and single-bundle Engine distribution.
+- Engine-owned n0.* API and category-specific output contracts.
+- One complete compiled JSON schema, versioning, migrations, and asset representation.
 - Dependencies and compatibility.
-- Skin manifest/composition.
-- Provider-group/category-layer installation, update/removal, discovery, and distribution lifecycle.
-- Security and trust rules.
+- Skin selection/composition and host-to-Engine API lifecycle.
+- Provider execution isolation, permissions, resource limits, and actionable diagnostics.
+- Provider-group/category-layer packaging and archive/manifest/install/distribution procedure, to be discussed separately.
 
 Provider specifications should be based on the approved design laws, not invented separately.
 
@@ -1955,7 +1807,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 # Part XV — The project in one paragraph
 
-N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. Lua category layers define structural data, settings, and category-layer-owned calculations while submitting only engine-defined values through canonical n0.* contracts. Skins select one active category layer per provider category. A central engine resolves the single global configuration (layer defaults → /etc/n0metry → user XDG config), compiles active category layers incrementally, and publishes one ready-to-use visual bundle. Qt / Qt Quick and Quickshell renderers consume that bundle without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
+N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. JavaScript ECMAScript-module category roots define structural data, settings, and category-layer-owned calculations while submitting only Engine-defined values through canonical n0.* contracts. Each root composes its own imports. Skins select one active category layer per provider category. A portable TypeScript-authored Engine bundle receives the roots and effective global configuration, compiles active categories incrementally, and publishes one complete JSON document. Qt / Qt Quick, Quickshell, web, and other compatible renderers consume that JSON without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
 
 ---
 
@@ -2348,8 +2200,8 @@ Owner direction (2026-12-21) reframes the domain boundary:
 - Surface is a fixed, specification-owned, tokenized semantic role vocabulary, not a provider. It defines shared names for UI regions such as backgrounds, overlays, interactive surfaces, and frames.
 - Material is a provider category. The former Surface paint specification is now the Material specification. Geometry and Material definitions reference the same canonical Surface role identifier.
 - D-109–D-114 settle the Surface/Color separation, closed 25-role Surface registry, mandatory Geometry/Material coverage, controlled 21-token Color registry, recommended Surface-to-Color pairings, and stable interaction-state boundary.
-- D-110/D-118 settle category-layer root entries and sibling .d/ modules: the root may compose module contributions itself or declare modules for deterministic Engine-managed assembly. Package installation and distribution remain separate.
-- D-111 fixes exactly two top-level fields on a Material definition: fill and opacity. Fill is a typed paint expression compiled to renderer-independent output and lowered by a platform renderer adapter.
+- D-119/D-120 supersede the old fixed file layout: one JavaScript ESM root per category layer is supplied by the host, and the root owns imports and complete output composition. Package installation and distribution remain separate.
+- D-111 fixes exactly two top-level fields on a Material definition: fill and opacity. The Engine compiles the typed paint data into the single JSON generation; renderers interpret it using their own APIs.
 - D-115–D-117 settle the complete V1 Material paint/rendering semantics: no-fill, solid, linear and elliptical radial gradients; normalized component-local fields; pad spread and duplicate-position hard stops; full-affine local/viewport orientation; linear-sRGB premultiplied source-over; and semantics-preserving CPU/GPU rendering.
 
 The source layout is not an archive, installation, update, or distribution decision. The packaging process is deliberately deferred to a separate owner-led discussion.
@@ -2358,9 +2210,9 @@ The source layout is not an archive, installation, update, or distribution decis
 
 The canonical Surface and Color registries and V1 Material rendering laws are complete. The remaining Material work is the Engine-facing implementation contract only:
 
-- Exact typed Lua paint API/constructor signatures, namespace choice, and AST schema.
-- Root-entry module declaration/loader/return contracts and compiled output serialization.
-- Renderer adapter ABI and capability/diagnostic schema.
+- Exact typed JavaScript n0 paint API/constructor signatures and value schema.
+- Provider root export/invocation and host source-loading contracts; complete JSON schema/versioning.
+- Renderer-specific semantics/conformance guidance (no Engine renderer ABI or graphics capability protocol).
 - Appearance/Color-variant token-resolution context.
 - Versioned numeric precision and conformance tolerances, including the exact duplicated-stop boundary tie rule.
 
@@ -2407,9 +2259,9 @@ GitHub Actions run #175 (`50616619119`) passed on PR #16's then-current head: 17
 
 ## Owner clarification — Material compiler boundary (2026-12-20; terminology aligned 2026-12-21)
 
-D-105 records the accepted direction for Material category-layer output. One Material category layer is active for the category and may perform private definition composition internally. It publishes one renderer-independent declarative result through the Engine-owned Material contract. The compiler accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML translation belongs to supported renderer adapters, not to arbitrary provider output.
+D-105 records the accepted direction for Material category-layer output. One Material category layer is active for the category and may perform private definition composition internally. It publishes one renderer-independent declarative result through the Engine-owned Material contract. The compiler accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML/CSS/shader translation is not performed by the Engine; renderers consume the JSON and implement drawing with their own framework.
 
-This was a historical design checkpoint. D-115–D-118 subsequently finalized the V1 paint catalogue and gradient semantics, full-affine orientation, linear-sRGB source-over, semantics-preserving fallback, and Engine-managed module assembly. Exact API, serialization, capability, and conformance schemas remain implementation-contract work.
+This was a historical design checkpoint. D-115–D-117 subsequently finalized the V1 paint catalogue and gradient semantics, full-affine orientation, and linear-sRGB source-over. D-119–D-123 then replaced the old provider/runtime and Engine/rendering direction with the JavaScript-root, direct-host, JSON-only architecture. Exact API, source-loading, JSON schema, isolation, Color-variant context, and numeric conformance details remain implementation-contract work.
 
 
 ---
@@ -2436,9 +2288,9 @@ The Visualizer guide reflects this layout. Source-level structural assertions co
 
 The owner clarified that one Material category layer is active at a time and may internally compose its role definitions and typed fill expressions. The Engine consumes one Material category output from that layer. That output is renderer-independent and declarative rather than arbitrary native QSS/QML source.
 
-D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Material records and paint expressions may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Supported renderer adapters may translate validated records into their own native representation. The Material layer does not ask the compiler to turn arbitrary provider data into generated platform code.
+D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Material records and paint expressions may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Rendering frameworks consume the compiled JSON and implement native drawing themselves; there is no Engine renderer-adapter ABI. The Material layer does not ask the compiler to turn arbitrary provider data into generated platform code.
 
-D-105 established the closed-world Material compiler boundary. D-111 fixed the two-property Material record. D-115–D-118 subsequently settled the V1 paint kinds and gradient behavior, affine orientation semantics, linear-sRGB source-over, semantics-preserving renderer fallback, and provider-selected module assembly. Exact Engine API/serialization, module-loader, capability, and numeric conformance schemas remain open.
+D-105 established the closed-world Material data boundary. D-111 fixed the two-property Material record. D-115–D-117 settled the V1 paint kinds and gradient behavior, affine orientation semantics, and linear-sRGB source-over. D-119–D-123 supersede the earlier language/module/renderer architecture: JavaScript roots compose themselves, the Engine returns one JSON document, and rendering/capability decisions belong to frameworks. Exact API/JSON schemas and numeric conformance remain open.
 
 
 ---
@@ -2565,7 +2417,7 @@ Material definitions SHOULD reference canonical semantic Color tokens inside the
 
 Material fill expressions support both semantic token references and explicit typed literal Color values for solid paint and supported gradient stops. A token reference resolves through the canonical token registry and active Color provider in the current appearance/variant context; Material consumes the resolved value without copying N0ir hex output or recalculating colors. A literal is permitted for intentional bespoke paint or where no semantic token exists. It must declare Color-space and alpha interpretation, pass validation/conversion, and must not create, override, or shadow a canonical semantic token.
 
-D-111 fixes each Material record to exactly fill and opacity. D-115–D-118 now settle the V1 paint-expression kinds, gradient geometry and stop behavior, full-transform orientation, linear-sRGB source-over, renderer fallback principle, and root-entry/module assembly alternatives. Exact Lua constructor/AST shapes, module declaration/loader/return schema, token appearance/variant context fields, compiled serialization, renderer ABI/capability descriptors, and numeric conformance details remain open implementation-contract work.
+D-111 fixes each Material record to exactly fill and opacity. D-115–D-117 settle the V1 paint-expression kinds, gradient geometry and stop behavior, full-transform orientation, and linear-sRGB source-over. D-119–D-123 define the JavaScript Engine, host-supplied roots, root-owned composition, one JSON output, and renderer-owned drawing. Exact JavaScript API/root signatures, host loading, JSON schema, Color context, provider isolation, and numeric conformance remain open.
 
 
 
@@ -2627,7 +2479,7 @@ PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact 
 
 The canonical Surface and Color registries are complete: 25 Surface roles, mandatory Geometry/Material definitions for every role, stable Surface identity across UI states, and 21 controlled Color tokens with recommended pairings. D-106/D-116 define component-supplied orientation: local by default following the complete affine transform, or viewport-aligned with component-relative anchoring while Geometry remains the clipping region.
 
-The V1 Material paint/rendering design laws are now owner-approved under D-115–D-118. The next owner-led task is the remaining Engine implementation contract: exact typed Lua API and AST, root-entry module declaration/loader/return schema, compiled serialization, renderer adapter/capability descriptors, appearance/Color-variant token context, and versioned numeric tolerances. Package installation/distribution remains a separate later discussion.
+The V1 Material paint/rendering design laws are now owner-approved under D-115–D-118. The current owner-approved Engine direction is D-119–D-123: one portable TypeScript-authored JavaScript bundle, host-supplied provider roots, root-owned ESM composition, a direct host API, one complete JSON output, renderer-owned drawing, and basic actionable logs. Remaining implementation work includes exact API/root signatures, host module loading, compatibility target, JSON schema, Color-variant context, isolation, and numeric conformance. Package installation/distribution remains separate.
 
 ---
 
@@ -2665,10 +2517,10 @@ Color providers MUST publish the same identifiers and meanings. They may calcula
 
 The Surface Roles law publishes recommended Color pairings for every canonical Surface role. These are **SHOULD** guidance rather than an inflexible implementation map: independently authored Material providers MAY make a documented semantically appropriate deviation, but SHOULD follow the recommendation to preserve uniform appearance across provider combinations. Deviations do not create new canonical Color tokens. Typed literal Color values remain permitted under D-108 where the controlled catalogue has no suitable semantic token.
 
-# Owner-approved Material V1 rendering contract — D-115 through D-118
+# Owner-approved Material V1 rendering contract — D-115 through D-117
 
 **Date:** 2026-12-24  
-**Status:** Owner-approved V1 design laws. Exact Engine-facing authoring, loader, serialization, renderer ABI, and numeric conformance schemas remain open.
+**Status:** Owner-approved V1 design laws. Exact JavaScript authoring, host loader, JSON serialization, and numeric conformance schemas remain open. Rendering is framework-owned; there is no Engine renderer ABI.
 
 ## V1 paint catalogue and gradient behavior
 
@@ -2682,12 +2534,25 @@ D-106/D-116 settle local orientation as the default: spatial Material paint foll
 
 ## Linear-sRGB compositing and renderer fallback
 
-D-117 sets linear-light sRGB as the canonical V1 Material working/compositing space and premultiplied Porter-Duff source-over as the only V1 compositing operator. Every conforming renderer preserves Color resolution, paint evaluation, Geometry coverage, orientation, opacity/alpha, and source-over semantics. A CPU/raster path is required when GPU execution is unavailable. If no conforming execution path exists, report unsupported capability; do not silently force opacity, replace a gradient, substitute a Color, or change orientation. Exact GPU/CPU numeric tolerances and capability diagnostics remain versioned Engine details.
+D-117 sets linear-light sRGB as the canonical V1 Material working/compositing space and premultiplied Porter-Duff source-over as the only V1 compositing operator. Every conforming renderer preserves Color resolution, paint evaluation, Geometry coverage, orientation, opacity/alpha, and source-over semantics. A CPU/raster path is required when GPU execution is unavailable. If no conforming execution path exists, the renderer reports that it cannot satisfy the required behavior and must not silently force opacity, replace a gradient, substitute a Color, or change orientation. Exact GPU/CPU numeric tolerances remain renderer-conformance details; the Engine does not negotiate capabilities or report renderer capability failures.
 
 ## Provider source organization and final map assembly
 
-D-118 preserves provider author freedom. The root Material entry may assemble module contributions into the final role-keyed Material map, or explicitly declare modules for deterministic Engine-managed loading and assembly. Module contributions may be one role entry or partial maps under the future module schema. No namespace spelling, constructor naming convention, module-return shape, or authoring pattern is mandated here. The Engine owns module loading/validation and rejects duplicate role keys, undeclared modules, malformed entries, and incomplete/extra Surface coverage. The final map contains exactly one { fill, opacity } record for every canonical Surface role.
+D-118 preserves provider author freedom. The Material root imports and composes its own helper modules and returns the complete role-keyed Material map. The host resolves the root's ESM import graph. The Engine does not scan folders, load provider-private modules, or merge partial maps; it validates the complete root result and rejects duplicate keys, malformed entries, and incomplete/extra Surface coverage. The final map contains exactly one { fill, opacity } record for every canonical Surface role.
 
 ## Remaining implementation contract work
 
-The remaining owner-led implementation decisions are exact Lua constructor names/signatures and typed AST nodes, module declaration/loader/return schema, compiled serialization/versioning, renderer adapter ABI, appearance/Color-variant token-resolution context fields, capability descriptors/diagnostics, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. Package installation/distribution remains a separate later workstream.
+The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, root export/invocation and host-loading contract, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
+
+
+## Owner-approved Engine and provider architecture — D-119 through D-123
+
+**Date:** 2026-12-24. These decisions supersede the earlier Lua runtime and fixed provider-directory proposals.
+
+- **D-119 — JavaScript Engine:** The Engine is authored in TypeScript and distributed as one portable JavaScript ESM bundle. Provider roots use JavaScript ESM; provider TypeScript must be transpiled first. The Engine has no browser-, Node.js-, or QML-specific global dependencies.
+- **D-120 — Root-owned composition:** The host loads one root module per selected category layer from any host-supported location. The root imports, organizes, and composes its own helper modules and returns one complete category output. No fixed provider directory, filename, sibling module folder, directory scan, or Engine-side partial-module merge is required.
+- **D-121 — Direct host API:** Web, QML/Qt, Quickshell, CLI, and other supported hosts call the Engine directly. Hosts own provider source loading/module resolution, input-change observation and scheduling, and persistence. No mandatory daemon or IPC boundary is imposed.
+- **D-122 — One complete JSON generation:** Each successful compile returns one complete, versioned JSON document containing all resolved active category data. The Engine does not render, emit framework code, negotiate graphics capabilities, or define a renderer adapter ABI. Rendering frameworks consume JSON and own all drawing and platform implementation.
+- **D-123 — Actionable failures:** Engine failures use basic logs explaining where something failed, what/why it failed, and how the provider author can fix it.
+
+The following remain open: exact Engine/root API signatures and lifecycle, host module-loader interface, minimum Qt/Quickshell and JavaScript syntax compatibility target, complete JSON schema/versioning and asset strategy, provider execution isolation and resource limits, Color appearance/variant context, and numeric conformance details. Expressive/Restrained selection as global versus per-component is still undecided. Provider packaging/install/distribution remains a separate workstream.

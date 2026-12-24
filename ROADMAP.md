@@ -14,12 +14,12 @@ This roadmap tracks the order of work. A milestone is complete only when its del
 
 ## Phase 1 — Base architecture specification
 
-The token system, fixed Surface role vocabulary, category-layer source/module model, typed Material authoring DSL, and Color architecture are designed together before Engine architecture begins.
+The token system, fixed Surface role vocabulary, root-owned JavaScript module model, typed Material authoring API, and Color architecture are designed together with the Engine/host boundary.
 
 - [x] Expand the architecture overview with design-authority, token, provider, component, and renderer boundaries.
 - [x] Draft the shared typed Design Token System.
 - [x] Expand the core vocabulary and terminology.
-- [x] Define the category-layer source layout: root `<group>/<layer>.lua` entry files with optional sibling `<layer>.d/` modules; packaging procedure remains deferred.
+- [x] Define one JavaScript ESM root per category layer, with host-supplied module loading and root-owned composition; fixed filesystem layout and package procedure remain deferred (D-119–D-120).
 - [x] Draft provider ownership, output validation, and declared dependency rules.
 - [x] Draft the V1 Color System, including semantic roles and light/dark derivation.
 - [x] Prototype independent N0ir and Prism Color layers (historical; superseded by the later four-model experiment).
@@ -38,10 +38,10 @@ The token system, fixed Surface role vocabulary, category-layer source/module mo
 - [x] Review and approve the shared vocabulary and token taxonomy.
 - [x] Establish Surface as the fixed specification-owned, tokenized semantic role vocabulary, not a provider category (D-109).
 - [x] Define role-addressed Geometry and Material outputs joined by canonical Surface role identifiers (D-109).
-- [x] Define root category-layer Lua entry files, sibling `.d/` modules, and one complete category output per layer; the root may compose modules or delegate declared-module assembly to the Engine (D-110/D-118).
+- [x] Define one host-supplied JavaScript root per category layer; the root explicitly imports and composes its own modules and returns one complete category output (D-119/D-120).
 - [x] Define the two-property Material object and typed paint-constructor/compiler architecture (D-111).
 - [x] Approve token identifier grammar, types, aliases, ownership, and resolution rules.
-- [x] Approve the provider-group/category-layer source structure, entry-file responsibilities, modular definition tables, Lua compiler boundary, and declared dependency direction; defer package/archive/install/distribution procedure.
+- [x] Approve the provider-root boundary, JavaScript module execution, root-owned composition, typed category outputs, and declared dependency direction; defer package/archive/install/distribution procedure.
 - [x] Review and approve the V1 color inputs, semantic roles, color space, contrast, alpha, and gamut behavior.
 - [x] Reconcile D-032 through D-035 with the token model and the other design laws.
 - [ ] Resolve or explicitly defer every remaining Critical/High architecture risk after detailed provider, token, color, and generation-failure contracts are complete.
@@ -60,7 +60,8 @@ The token system, fixed Surface role vocabulary, category-layer source/module mo
 - [ ] Finalize Geometry contracts: exact typed path field schema/serialization/versioning; intermediate-profile construction for linear corner power; smoothing range/response and G2 validation; numerical true-parallel-offset construction and adaptive approximation strategy/tolerances; region topology and largest-inset/common-factor calculations; transform matrix serialization and degenerate-transform validation; SVG conversion equivalence/diagnostics; stroke-width roles and miter-limit values/fallback; and global shape validation tolerances. Owner-approved laws D-043/D-047–D-092 include: exact cut/round endpoints and shared radius/extent; linear power; join-only smoothing; explicit typed Move/Line/Bezier/Arc/Close records with absolute compiled coordinates; preserved transform groups with column-vector parent × local composition, reflection/winding normalization, post-transform bounds normalization; explicit Close for filled contours; full elliptical arcs and zero-radius-to-Line/negative-radius-invalid behavior; non-zero compound fill with arbitrary alternating nesting; true inward offsets toward filled space with exact analytic forms where possible and adaptive bounded approximation otherwise; split/classify/reconstruct self-intersections; preserve disconnected filled components and remove holes only when the offset closes them; proportional valid-inset/shared-group constraints; Geometry-owned path/cap/join/alignment and Material-owned paint for Geometry-defined stroke regions; butt/square/round caps; miter/bevel/round stroke joins with bounded miter; geometry-only SVG import/export with structured ignored-style diagnostics and rejection of unsupported geometry when no reliable conversion exists; and atomic invalid-output rejection. D-043's scalar clamp is historical only. Frame is separate and deferred; notches are not Geometry features.
 - [x] Select and document OKLCH as the canonical V1 Color space, including seed conversion, role tones, Contrast, Chroma, Neon, gamut mapping, and contrast validation (D-102).
 - [ ] Finalize the canonical Surface role catalogue: identifier grammar, role families, initial role inventory, Geometry/Material coverage requirements, and compatibility/deprecation policy (D-109).
-- [ ] Finalize Materials: D-093 and D-105–D-108 now apply to the Material category. Complete component-supplied Material orientation handoff, gradient types/parameters, stop/spread rules, compositing, opacity evaluation, typed fill-expression schemas, renderer capability/fallback behavior, working color space, conversion precision, and conformance tolerances. Material definitions retain exactly `fill` and `opacity` at top level (D-111); the compiler/renderer contract must not add renderer code to provider output.
+- [x] Finalize the V1 Material semantics: component-supplied orientation, gradient types/parameters, stop/spread rules, compositing, opacity evaluation, typed fill-expression laws, working color space, and renderer semantic conformance (D-105–D-117). Material definitions retain exactly fill and opacity at top level (D-111); provider JSON contains no renderer code.
+- [ ] Complete the remaining Engine-facing Material implementation contract: exact n0 signatures/typed values, root export/invocation, complete JSON schema/versioning, appearance/Color-variant context, and numeric conformance tolerances. Renderer capability/fallback implementation belongs to rendering frameworks, not the Engine.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
 - [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
 - [ ] Define iconography rules and icon-provider requirements.
@@ -77,10 +78,10 @@ The token system, fixed Surface role vocabulary, category-layer source/module mo
 - [x] Finalize the provider category vocabulary and category-layer source entry/module layout.
 - [ ] Define the separate provider-group/category-layer packaging, archive/manifest, installation, update/removal, discovery, and distribution procedure (explicitly deferred by owner).
 - [ ] Define provider identity, versioning, compatibility, and dependency declarations.
-- [ ] Pin the Lua runtime version and supported standard-library subset.
+- [ ] Select the minimum supported JavaScript runtime/Qt baseline, emitted syntax target, and allowed host-provided capabilities.
 - [ ] Define category-layer entry metadata and settings schema, including supported control types.
-- [ ] Define Engine-owned N0metry API namespaces, typed category output contracts, and typed paint/geometry constructor signatures.
-- [ ] Define provider validation, capability declarations, and asset handling.
+- [ ] Define Engine-owned n0 API namespaces/signatures, provider-root export/invocation contract, and typed category output contracts.
+- [ ] Define provider validation, asset references/handling, and actionable failure reporting. Renderer capability negotiation remains outside the Engine.
 - [ ] Define skin composition, provider selection, compatibility, and lifecycle.
 - [ ] Define trust, sandbox, isolation, and resource-limit requirements.
 
@@ -91,9 +92,9 @@ This phase begins only after the base architecture, V1 design laws, and provider
 - [ ] Define configuration syntax, discovery, merging, and migration.
 - [ ] Define compiler lifecycle, process boundary, scheduling, and dependency graph behavior.
 - [ ] Define deterministic cache keys and incremental invalidation.
-- [ ] Define compiled bundle structure, format, and compatibility/version policy.
+- [ ] Define the single complete JSON document schema, versioning/migration policy, and host persistence contract.
 - [ ] Define validation failure, last-known-good, atomic publication, and rollback behavior.
-- [ ] Define renderer capability negotiation and fallback contracts.
+- [ ] Define renderer conformance responsibilities in renderer-specific specifications; do not add renderer ABI or graphics capability negotiation to the Engine.
 - [ ] Define live update, notifications, and application consumption.
 - [ ] Define Settings Application and central configuration-manager interfaces.
 - [ ] Define build, test, conformance, compatibility, and release requirements.
@@ -165,7 +166,7 @@ Implementation starts only after the V1 design specification and required Engine
 ## Current architecture domain — Surface roles, Material and modular category layers
 
 - [x] Record D-109: Surface is a fixed, specification-owned, tokenized semantic role vocabulary, not a provider category.
-- [x] Record D-110: provider groups contain root category-layer entry files at `<group>/<layer>.lua`; optional modules live in the matching `<group>/<layer>.d/` directory. Entries own metadata and either compose one category definition table or explicitly delegate deterministic module assembly to the Engine. Packaging procedure remains deferred.
+- [x] Record the current provider-root model (D-119/D-120): one JavaScript ESM root per category layer, host-supplied from any supported location; the root imports and composes its own modules and returns one complete category output. The old fixed .lua/.d layout is superseded; packaging remains deferred.
 - [x] Record D-111: each Material definition has exactly `fill` and `opacity` as top-level properties; the fill uses typed Engine-provided paint constructors and compiles to renderer-independent output.
 - [x] Geometry and Material definitions associate through the same canonical Surface role identifiers. Color references are nested inside Material fill expressions.
 - [x] Finalize the closed 25-role Surface catalogue and canonical `n0.surface.<family>.<role>` identifiers (D-112).
@@ -174,9 +175,9 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Lock the V1 Material paint catalogue: none, solid, linear gradient, and elliptical radial gradient; normalized component-local coordinates; pad spread; ordered stops with duplicate-position hard transitions (D-115).
 - [x] Lock complete-transform local orientation and viewport-aligned paint orientation with component-relative anchoring (D-116).
 - [x] Lock linear-sRGB compositing, premultiplied source-over, and semantics-preserving GPU/CPU fallback behavior (D-117).
-- [x] Allow either root-entry assembly or explicit Engine-managed module assembly while keeping final role-map validation Engine-owned (D-118).
-- [ ] Specify exact Lua constructor signatures, root-entry module declaration/loader schema, module return shape, typed AST and compiled Material serialization.
-- [ ] Specify the renderer adapter ABI, capability descriptor/diagnostic schema, appearance/variant token-resolution context, and versioned numeric conformance tolerances.
+- [x] Require provider-root-owned ESM import and composition; Engine validates only the complete root result (D-120).
+- [ ] Specify exact JavaScript n0 constructor signatures, root-entry export/invocation contract, host module-loading interface, typed values and compiled JSON schema/versioning.
+- [ ] Specify appearance/variant token-resolution context, provider execution isolation, and versioned numeric conformance tolerances. Renderer adapter ABI and capability negotiation are not Engine work.
 - [ ] Discuss provider-group and category-layer package/install/distribution procedure as a separate later task.
 
 

@@ -1,0 +1,218 @@
+---
+title: Engine and Host Integration
+description: The portable N0metry Engine API, host integration, provider loading, compilation lifecycle, and single JSON output.
+---
+
+**Status: Owner-approved Engine architecture direction (D-119–D-123, 2026-12-24).** The Engine is a portable JavaScript design-data compiler. It is not a renderer, framework adapter, daemon requirement, or provider package manager. Exact API signatures, the minimum supported Qt version, the JavaScript target, and runtime isolation details remain open.
+
+## 1. The responsibility split
+
+N0metry has three distinct parts:
+
+1. **Provider roots** describe one category's data. A root imports and organizes its own helper modules, performs its private calculations, and returns one complete category output through the Engine-owned API.
+2. **The Engine** receives the selected roots and effective configuration, invokes the roots, validates their results, combines the category outputs, and produces one complete JSON document.
+3. **The host and renderer** provide platform-specific access to modules, configuration, scheduling, persistence, and actual UI rendering. They consume the JSON and implement drawing in whatever way suits their framework.
+
+The Engine's responsibility ends at the compiled JSON boundary.
+
+~~~mermaid
+flowchart TD
+    HOST["Host application<br/>Web · QML · CLI · other"]
+    ROOTS["Provider root modules<br/>Each root composes its own imports"]
+    ENGINE["One portable N0metry Engine<br/>API · validation · composition · compilation"]
+    JSON["One complete compiled JSON document"]
+    RENDERER["Rendering framework<br/>Qt/QML · Quickshell · Web · other"]
+    HOST -->|"supplies roots and config"| ENGINE
+    ROOTS -->|"root owns its module graph"| ENGINE
+    ENGINE -->|"returns JSON"| HOST
+    HOST -->|"stores or supplies JSON"| JSON
+    JSON --> RENDERER
+~~~
+
+This is a responsibility model. It does not require the Engine to run as a separate process or service.
+
+## 2. One portable Engine bundle
+
+The Engine is authored in TypeScript and built into **one JavaScript ECMAScript-module bundle**. The release bundle includes the Engine's own implementation and bundled dependencies. Provider roots and their helper modules remain separate inputs: they are not baked into the Engine bundle and are loaded by the host as an external module graph. The distributed/runtime Engine artifact is ordinary JavaScript; browsers and QML do not execute TypeScript source directly.
+
+The same Engine bundle SHOULD be usable from:
+- A browser-based tool or website.
+- A Qt/QML application.
+- Quickshell.
+- A command-line tool or another compatible JavaScript host.
+
+The Engine MUST NOT depend on browser globals such as window or the DOM, Node.js APIs such as fs or process, or Qt/QML-specific globals. It MUST use only the portable JavaScript language features and built-ins selected by the Engine compatibility target.
+
+The Engine is a module that a host imports and calls. It does not need a globally injected singleton, a browser window, or a particular application framework.
+
+## 3. Host-to-Engine API
+
+The host communicates with the Engine directly through its public JavaScript API. The API is expected to cover these operations:
+
+| Host operation | Purpose |
+|---|---|
+| Create an Engine instance | Set up one compilation context. |
+| Supply selected provider roots | Give the Engine the root module for each active category. |
+| Supply/update global configuration | Provide the effective skin selection and resolved configuration inputs. |
+| Request compilation | Ask the Engine to compile now, or after an update. |
+| Read compilation state | Determine whether output is current, compiling, or failed. |
+| Retrieve compiled JSON | Obtain the complete serialized JSON document. |
+| Read diagnostics | Show the reason, source location, and suggested correction for a failure. |
+
+These are API responsibilities, not frozen method names. The approved public namespace direction is n0; exact Engine method names, parameter types, async behavior, and event names remain implementation-contract work.
+
+The Engine MAY track changed inputs and identify stale outputs. The host owns platform-specific observation and scheduling. For example, a host may watch files and tell the Engine when a root or configuration has changed. The Engine MUST NOT require its own file watcher or operating-system service.
+
+A host may write the returned JSON to disk, publish it, or keep it in memory. The portable Engine itself does not choose a storage path or require filesystem access.
+
+## 4. Providers can live anywhere
+
+A provider root is supplied to the Engine by the host. The Engine does not require a fixed provider directory, a central repository, a package archive, a manifest location, or a group/layer naming convention.
+
+A provider root may be sourced from any location that the host can load and make available, such as:
+- A local file path.
+- A URL or web-hosted module, after the host fetches or maps it into its module-loading environment.
+- A Qt resource.
+- An application-provided module registry or equivalent host source.
+
+The exact source-loading mechanism belongs to the host integration. The host resolves and loads the provider's JavaScript module graph, then supplies the loaded root module/namespace to the Engine. The Engine should work with the supplied root interface rather than accessing the host filesystem or network itself. Module resolution is host-specific: for example, Qt's QJSEngine imports ECMAScript modules from local files or Qt resources; a URL-based provider source therefore requires host-side fetching/mapping or another explicit loader rather than assuming Qt natively imports remote URLs.
+
+The host MUST ensure that the root's declared imports are resolvable and that the full module graph belongs to the intended provider source. An arbitrary root location does not mean arbitrary ambient permissions.
+
+## 5. The root owns its modules
+
+Every category layer has one root entry module. That root is the composition boundary for the layer.
+
+The root:
+1. Imports the helper/role modules it needs using standard ECMAScript module imports.
+2. Chooses which imports participate in its output.
+3. Combines their values in the provider's own code.
+4. Performs provider-private calculations.
+5. Returns one complete category output through the Engine-owned contract.
+
+The host loads the root and its imports before the Engine invokes the root export. Importing an ECMAScript module evaluates its top-level code, so any provider trust/isolation boundary MUST cover module loading and evaluation as well as the later entry-function call. The Engine invokes the loaded root export and validates the complete result. It MUST NOT:
+- Scan folders to discover modules.
+- Guess which files belong to a provider.
+- Load every file found in a directory.
+- Choose the provider's module composition order.
+- Merge partial module contributions on the provider's behalf.
+- Resolve provider-private imports using a N0metry-specific directory convention.
+
+This replaces the old fixed .lua plus sibling .d source convention and the former option for Engine-managed module assembly. A root can use any source layout supported by the host's module loader. File organization and package/distribution policy remain separate concerns.
+
+Illustrative shape only; exact export names and API signatures are not frozen:
+
+~~~js
+import { backgroundRoles } from "./roles/background.mjs";
+import { controlRoles } from "./roles/controls.mjs";
+
+export function defineLayer(n0, config, dependencies) {
+  return {
+    ...backgroundRoles(n0, config),
+    ...controlRoles(n0, config, dependencies),
+  };
+}
+~~~
+
+For Material, typed helpers may look like n0.material.solid(...), n0.material.linear_gradient(...), n0.material.radial_gradient(...), and n0.material.none(...). Color helpers may look like n0.color.ref(...) and n0.color.literal(...). These examples show the approved namespacing direction only; they do not lock function signatures or object layouts.
+
+A root MUST return a complete valid category output. For Geometry and Material, their final maps MUST use the same 25 canonical Surface IDs with identical key coverage. The root's internal module count and layout do not change those requirements.
+
+## 6. TypeScript authoring and JavaScript execution
+
+TypeScript is a development and authoring convenience, not a runtime requirement.
+
+- The Engine source MAY be split into TypeScript modules while being developed.
+- Provider authors MAY write providers in TypeScript when their toolchain supports it.
+- TypeScript provider code MUST be transpiled to standard JavaScript before the host loads it.
+- Provider runtime modules MUST use the supported JavaScript module format.
+- A release build bundles the Engine's internal source modules into one JavaScript file.
+
+The Engine build must explicitly select both its JavaScript syntax target and module output. It MUST NOT silently target the newest syntax supported by the developer's local toolchain. The target must be checked against the oldest supported host, especially the selected Qt/QML baseline.
+
+The current research supports a conservative approach: Qt's QML JavaScript host is distinct from browser and Node.js environments, and Qt 6.11 documents an ECMAScript 7 baseline. Qt also supports ECMAScript modules through .mjs resources and QJSEngine::importModule(). The exact minimum Qt release and final emitted syntax target remain open; they must be tested against the project's chosen Qt/Quickshell baseline before being frozen.
+
+## 7. One complete JSON output
+
+A successful compile produces **one complete, versioned JSON document** for the active N0metry generation. It is not a directory of independent provider outputs and is not a renderer-specific bundle.
+
+The document is expected to include the resolved data needed by compatible renderers, including:
+- Schema and compatibility versions.
+- Active skin and selected category-layer identities/versions.
+- Relevant resolved global configuration and appearance context.
+- Canonical Color token values and resolved variants.
+- Canonical Surface roles and resolved Surface-to-Color pairings.
+- Geometry definitions and region/path data.
+- Material definitions, typed paint data, and opacity.
+- Effects that are enabled/disabled and their resolved parameters.
+- Typography roles, icon references/assets metadata, and Motion definitions.
+- Other canonical values required by the approved provider contracts.
+
+All values emitted into the JSON document MUST be JSON-compatible data. The compiled output MUST NOT contain functions, closures, provider source, executable callbacks, shader source, arbitrary renderer code, or framework-specific instructions. Serialization MUST be deterministic for equivalent inputs and contract versions.
+
+The output is one full snapshot: consumers should not need to execute providers, merge provider fragments, or recalculate provider-owned values. Incremental compilation and caching are Engine internals; they do not change the single-document publication contract.
+
+The exact JSON field schema, schema-version policy, numeric representation, asset embedding/reference strategy, and migration rules remain open. They must be designed around the already approved category laws rather than inventing new renderer-owned fields inside provider data.
+
+## 8. The renderer owns rendering
+
+The Engine does not render. It does not generate QSS, QML, CSS, HTML, JavaScript drawing code, GLSL, SPIR-V, or native renderer objects.
+
+A rendering framework reads the compiled JSON and decides how to implement the visual result using its own APIs:
+- Qt/QML can map data into QML items, scene graph objects, and its rendering facilities.
+- Quickshell can consume the same resolved data through its QtQuick/QML application.
+- A web renderer can map it to DOM, CSS, Canvas, SVG, or WebGL as its implementation requires.
+- Another framework can implement the same specification with its own drawing model.
+
+The renderer MUST preserve the approved N0metry semantics. It owns actual layout/drawing, backend selection, GPU/CPU strategy, and any platform-specific implementation details. The Engine does not negotiate graphics capabilities or lower provider outputs into renderer APIs.
+
+D-115–D-117 remain the authoritative Material laws: the paint kinds, coordinates, interpolation, alpha, orientation, and compositing meanings do not change. Their implementation belongs to the rendering framework. A renderer that cannot preserve a required semantic is not conforming for that behavior; this does not turn renderer capability negotiation into an Engine feature.
+
+## 9. Errors and diagnostics
+
+The Engine should report failures in plain, actionable language. A useful failure report answers:
+
+- **Where?** The provider root, imported module, setting/configuration path, canonical role, or output field involved.
+- **What failed?** For example, a missing role, invalid paint value, unknown token, invalid number, incompatible dependency, or provider exception.
+- **Why?** Explain the violated requirement or the failed operation.
+- **How to fix it?** Suggest the missing value, correct type/range, valid identifier, dependency, or source location that should be reviewed.
+
+When available, source file and line information should be included. Diagnostics should identify the category and Surface role or field path where relevant.
+
+The owner requested basic failure logs, not a large renderer-capability protocol or an elaborate diagnostic framework. Exact log formatting, severity labels, and machine-readable fields remain open.
+
+## 10. Runtime safety and isolation
+
+Provider modules are executable JavaScript and MUST be treated as untrusted input when they come from third parties.
+
+The Engine/provider contract MUST NOT grant provider code ambient browser, Node.js, filesystem, network, process, Qt object, or renderer access by default. Providers should receive only the Engine API, their validated configuration, and declared dependency outputs.
+
+The host integration must decide how provider execution is isolated and resource-limited. Isolation must begin before provider imports are evaluated, not only before the root function is invoked. A separate restricted JavaScript context or worker/process boundary should be evaluated for untrusted providers. A restricted API surface alone is not proof of a secure sandbox. Exact isolation, time/memory limits, cancellation, and trusted-provider policy remain open Engine implementation work.
+
+Provider exceptions and time/resource failures should be surfaced as actionable diagnostics. A failed compile MUST NOT replace a valid compiled generation with partial output; the last-known-good JSON snapshot should remain available under the atomic publication rule (D-042).
+
+## 11. Current open implementation decisions
+
+The following remain open and MUST NOT be silently invented:
+
+- Exact host-facing Engine method names, call signatures, lifecycle, callbacks/events, and sync/async behavior.
+- The root module export contract and how the Engine receives the n0 API, configuration, and declared dependencies.
+- The host interface for loading/transpiling/resolving root modules and their import graph from local files, URLs, Qt resources, or other sources.
+- The minimum supported Qt/Quickshell release and final JavaScript syntax/built-in compatibility target.
+- The TypeScript compiler/bundler settings, source maps, module IDs, and distribution details for the single Engine bundle.
+- The one-file compiled JSON schema, schema-version/migration policy, asset references/embedding, and output persistence contract.
+- Provider execution isolation, permissions, resource/time limits, cancellation, and trust model.
+- Exact actionable-log format and fields.
+- Whether Expressive/Restrained Color variants are selected once for the entire theme or may be selected separately by components. This is still undecided; the Engine should support the approved context without assuming either policy.
+
+## References
+
+- [Layers, Providers and Scripting](/foundations/layers-and-scripting/)
+- [Architecture and Ecosystem Overview](/foundations/architecture/)
+- [Materials](/design-laws/materials/)
+- [Qt QML JavaScript Host Environment](https://doc.qt.io/qt-6.11/qtqml-javascript-hostenvironment.html)
+- [Qt QJSEngine](https://doc.qt.io/qt-6.11/qjsengine.html)
+- [Importing JavaScript Resources in QML](https://doc.qt.io/qt-6/qtqml-javascript-imports.html)
+- [TypeScript: Modules](https://www.typescriptlang.org/docs/handbook/2/modules.html)
+- [TypeScript: target](https://www.typescriptlang.org/tsconfig/target.html)
+- [esbuild: API and bundling](https://esbuild.github.io/api/)

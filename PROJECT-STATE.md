@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Base architecture revision and V1 design-law specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The current architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-118 define the complete Surface/Color registries, mandatory role coverage, module-source architecture, two-property Material object, V1 paint catalogue/gradient semantics, full-transform orientation behavior, linear-sRGB source-over, and provider-selected module assembly with Engine-owned validation. Package installation and distribution remain deferred.
+**Base architecture and Engine-contract specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-118 define the Surface/Color registries and Material V1 semantics. New owner-approved decisions D-119–D-123 replace Lua with a TypeScript-authored, single-bundle JavaScript Engine; require JavaScript provider roots with root-owned module composition; define direct host-to-Engine communication; require one complete JSON output; and establish basic actionable failure logs. Rendering remains entirely the framework's responsibility. Provider packaging/install/distribution remain deferred.
 
 ## Active workstream
 
@@ -18,7 +18,7 @@
 - **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
 - **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
 - **Completed architecture milestone:** canonical Surface and Color registries are synchronized across the public laws, architecture, decisions, roadmap, and handover. D-112–D-114 settle the 25 Surface roles, mandatory role coverage, shared UI-state boundary, and 21 canonical Color tokens.
-- **Next owner-led design task:** specify the remaining Engine-facing Material implementation contract: Lua constructors and typed AST, root-entry module declaration/loader schema, serialized output, renderer adapter/capability schema, token-resolution context, and versioned numeric tolerances. Keep package installation/distribution as a separate later discussion.
+- **Current workstream:** synchronize the Engine/host/provider architecture across the master plan, decision register, and public docs. Exact API signatures, root exports, host source-loading contract, Qt/JavaScript compatibility target, JSON schema, variant-selection context, and execution isolation remain open. Do not design a renderer adapter ABI or Engine-side graphics-capability protocol.
 - PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
@@ -26,14 +26,14 @@
 
 ### Architecture and Geometry
 
-- **D-030–D-039:** Design Principles baseline, canonical N0metry Unit, spacing/density/scale direction, typed token taxonomy, provider/Lua boundary, and acyclic provider dependencies are approved. Some serialization and runtime schemas remain open.
+- **D-030–D-039:** Design Principles baseline, canonical N0metry Unit, spacing/density/scale direction, typed token taxonomy, provider boundary, and acyclic provider dependencies are approved. The historical Lua language portion is superseded by D-119; D-120 defines the current provider-root structure.
 - **D-043, D-047–D-092:** Geometry's radius/extent, corner power, smoothing, typed path records, affine-transform handling, filled contour semantics, true inward offsets, self-intersection reconstruction, inset constraints, stroke ownership, SVG conversion rules, and atomic validation direction are recorded in the decision register. Detailed schemas/tolerances remain in progress.
 - **D-094:** Owner-supplied N0metry SVG is canonical for brand placements; outer canvas transparent, tile background retained.
 
 ### Surface roles and Materials
 
 - **D-093:** V1 Material scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
-- **D-105:** one active Material category layer may compose its role definitions internally but MUST publish one typed, declarative, renderer-independent output. The compiler uses closed-world validation and rejects unknown fields/paint types and arbitrary native code with diagnostics; supported renderer adapters perform native translation.
+- **D-105:** one active Material category layer publishes one typed, declarative, renderer-independent output. The Engine uses closed-world validation and rejects unknown fields/paint types and arbitrary native code; renderers consume the JSON and implement native translation themselves.
 - **D-106/D-116:** the owning visual component supplies the Material paint-orientation policy. Local orientation is the default and follows the complete component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport while Geometry continues to transform and clip. The anchor and sample domain remain component-relative. Singular inverse transforms are diagnosed; exact context field/serialization remains open.
 - **D-107:** V1 linear gradients MUST support linear-light RGB interpolation (default) and explicitly selected OKLab interpolation. The interpolation mode is declared per gradient; it does not change N0ir's internal OKLCH palette calculation.
 - **D-108:** Material solid paints and individual gradient stops MUST support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred when a semantic token expresses the intended meaning; literals are allowed for intentional bespoke colors and MUST NOT create or override tokens.
@@ -41,7 +41,7 @@
 - **D-113:** Every canonical Surface role requires one Geometry and one Material definition with identical map-key coverage. UI state context does not create new Surface IDs; Interaction remains a specification domain, not a provider. Surface `frame.*` roles do not finalize the deferred Geometry Frame concept.
 - **D-114:** The closed V1 Color registry contains 21 canonical `n0.color.*` identifiers. The Surface law defines recommended Color pairings; providers may document appropriate deviations but SHOULD follow them for consistency.
 - The Surface role inventory, identifier grammar, required Geometry/Material coverage, state relationship, and recommended Color pairings are settled by D-112–D-114.
-- D-115–D-118 now settle the V1 paint catalogue and gradient behavior, full-transform local/viewport orientation semantics, linear-sRGB premultiplied source-over, semantics-preserving renderer fallback, and the root-entry/module assembly alternatives. Remaining Material implementation work is limited to exact constructor/typed-AST signatures, module declaration/loader/return schema, compiled serialization and renderer ABI, appearance/Color-variant token-resolution context fields, capability diagnostics, and versioned numeric precision/tolerances. UI-state-to-paint resolution remains a shared component/Interaction and Engine contract; it is not a provider category or extra Material field.
+- D-115–D-118 settle the V1 paint catalogue and gradient behavior, full-transform local/viewport orientation semantics, and linear-sRGB premultiplied source-over. D-119–D-123 now establish the JavaScript Engine, root-owned ESM composition, direct host API, single JSON output, and basic actionable logs. Remaining Material/Engine details include exact n0 signatures, root export contract, compiled JSON schema, host loading interface, Color-variant context, and numeric conformance. There is no Engine renderer ABI or graphics capability negotiation. UI-state-to-paint resolution remains a shared component/Interaction concern, not a provider category or extra Material field.
 
 ### Color / N0ir
 
@@ -82,7 +82,7 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 
 ## Current architecture focus: Surface roles, Materials and modular layer definitions
 
-Surface is now the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106–D-118 settle component-supplied orientation, interpolation and Color inputs, source/module organization, the two-property Material record, closed Surface/Color catalogues, V1 paint/rendering behavior, and final module assembly/validation. Continue with the remaining Engine-facing API, serialization, renderer ABI, capability and conformance schemas; keep package installation/distribution separate.
+Surface is the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106–D-118 settle component-supplied orientation, interpolation and Color inputs, the two-property Material record, closed Surface/Color catalogues, and V1 paint/compositing semantics. D-119–D-123 establish the current JavaScript provider/Engine architecture and JSON-only rendering boundary. Continue with exact APIs, host integration, runtime compatibility, JSON schema, isolation, and numeric conformance; keep package installation/distribution separate.
 
 ## Governance reminders
 
@@ -175,14 +175,26 @@ No merge or deployment is authorized by this task.
 
 ## Next architecture/design task
 
-The canonical Surface and Color registries are defined, and the V1 Material paint/rendering semantics are now owner-approved under D-115–D-118. The next owner-led task is the remaining Engine implementation contract: exact typed Lua API and AST, module declaration/loader/return schema, compiled serialization, renderer ABI and capability diagnostics, appearance/Color-variant token context, and numeric conformance tolerances. Package/install/distribution procedure remains a separate later discussion.
+The canonical Surface and Color registries and V1 Material paint semantics are owner-approved. The current Engine direction is recorded in D-119–D-123: one portable TypeScript-authored JavaScript bundle; host-supplied provider roots; root-owned ESM imports/composition; direct host API; one complete compiled JSON document; renderers fully own drawing; basic actionable failure logs. Remaining implementation contracts are exact API/root signatures, host module loading, compatibility target, JSON schema/versioning, Color-variant context, provider isolation, and numeric conformance. Package/install/distribution remains separate.
 
-## Owner-approved Material V1 rendering contract — D-115 through D-118
+## Owner-approved Material V1 semantics — D-115 through D-117; provider composition is D-120
 
 - V1 Material paints are exactly none, solid, linear_gradient, and radial_gradient; radial gradients are elliptical with a center and positive X/Y radii.
-- Both gradient types use normalized component-local coordinates, pad spread, at least two ordered stops, and duplicate stop positions for hard transitions. The exact duplicate-boundary tie rule is a shared versioned Engine conformance detail.
+- Both gradient types use normalized component-local coordinates, pad spread, at least two ordered stops, and duplicate stop positions for hard transitions. The exact duplicate-boundary tie rule remains a shared, versioned Material/renderer conformance detail.
 - Local orientation follows the full component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport axes while the anchor and sampling domain remain component-relative.
 - Linear-light sRGB is the V1 compositor working space. D-107's interpolation choices remain linear-light sRGB by default or explicitly selected OKLab. Premultiplied source-over is the only V1 compositing operator.
-- GPU and CPU/raster paths MUST preserve identical semantics. If no conforming path exists, report unsupported capability; never silently change color, opacity, paint kind, or orientation.
-- Material root entries MAY assemble role definitions or declare modules for Engine-managed assembly. Authoring style remains provider-chosen; the Engine owns deterministic loading, validation, and the complete 25-role final map.
-- Exact Lua/API signatures, module loader/return schemas, serialization, renderer ABI, token context fields, capabilities, and numeric tolerances remain open.
+- Rendering frameworks MUST preserve the same semantics across their available drawing paths. If a framework cannot provide the required behavior, it must report that limitation rather than silently changing color, opacity, paint kind, or orientation. This is not an Engine capability-negotiation task.
+- Material roots explicitly import and compose their own helper modules, then return the complete 25-role final map. The host loads the import graph; the Engine validates the complete result (D-120; supersedes D-118's Engine-assembly alternative).
+- Exact JavaScript n0 API/root signatures, host module-loading interface, JSON schema/versioning, token context fields, provider isolation, and numeric tolerances remain open. Renderer ABI and graphics capability negotiation are not Engine work.
+
+
+## Owner-approved JavaScript Engine architecture — D-119 through D-123 (2026-12-24)
+
+- The Engine is authored in TypeScript and distributed as one portable JavaScript ECMAScript-module bundle. Provider roots use JavaScript ESM; provider TypeScript is permitted after transpilation.
+- Each category layer has one root module supplied by the host. The root imports, organizes, and composes its own modules and returns one complete category output. The Engine never scans folders, selects private modules, or merges fragments.
+- Web, QML/Qt, Quickshell, CLI, and other supported hosts call the Engine API directly. The host owns module loading/resolution, file observation/scheduling, and persistence; no daemon or IPC requirement is imposed.
+- A successful compile emits one complete, versioned JSON document with all active category data: Color tokens, Surface-to-Color pairings, Geometry, Material, Effects enablement/parameters, Typography, Iconography metadata/references, Motion, and required configuration/compatibility data.
+- The Engine does not render, emit framework code, negotiate graphics capabilities, or provide a renderer adapter ABI. Rendering frameworks consume JSON and implement drawing/layout/backend behavior themselves while preserving N0metry semantics.
+- Engine failures use basic actionable logs: where the failure occurred, what/why it failed, and how the provider author can fix it.
+- Still open: exact Engine/root signatures, host loader interface, minimum Qt/Quickshell and JavaScript compatibility target, full JSON schema/versioning and asset strategy, provider runtime isolation, appearance/Color-variant selection context, and numeric conformance.
+- Expressive/Restrained Color variant policy remains open: whether one variant applies to the whole theme or components may select separately has not been decided.

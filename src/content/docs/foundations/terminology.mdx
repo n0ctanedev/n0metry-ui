@@ -41,15 +41,15 @@ The proposed token model and identifier grammar are documented in [Design Token 
 
 | Term | Meaning |
 |---|---|
-| **Provider group** | A source-level directory grouping related category-layer entry files, such as `n0ir/`; this term does not define an archive or installation format. |
-| **Category layer / provider layer** | An independently addressable implementation of one canonical provider category, rooted at its own `<group>/<layer>.lua` entry file. |
+| **Provider group** | A conceptual grouping of related provider roots. It is not a required physical directory, archive, or installation format. |
+| **Category layer / provider layer** | An independently addressable implementation of one canonical provider category, with one JavaScript ECMAScript-module root supplied by the host. |
 | **Provider category** | A canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography, or Motion. |
-| **Layer entry file** | The root `<group>/<layer>.lua` file that declares metadata, imports modules, composes definitions, and publishes one category output. |
-| **Layer module** | A private module under the sibling `<group>/<layer>.d/` directory, imported and composed by its parent layer entry file. |
+| **Provider root** | The JavaScript ECMAScript-module entry point for one category layer. The host loads the root and its imports, then supplies the loaded root to the Engine. |
+| **Provider helper module** | A private JavaScript module imported by a provider root. Its location and filename are chosen by the provider author; it is not independently selectable unless exposed as another category root. |
 | **Provider output** | The validated declarative data published through one category's engine-owned contract. |
 | **Provider dependency** | A declared dependency on another category layer's published, versioned output; it is not access to that layer's private source. |
 | **Dependency graph** | The directed graph of declared token and provider dependencies. The proposed contract requires it to be acyclic. |
-| **Provider capability** | A declared rendering or resource feature required or optionally used by a provider's output. |
+| **Renderer capability** | A feature supported by a particular rendering framework. Capability detection and fallback decisions belong to that renderer, not to the Engine. |
 | **Skin** | A composition selecting one category layer for each provider category, together with the configuration for that composition. A skin is not a separate renderer or component library. |
 | **Active provider** | The selected category layer for a provider category in the current skin composition. Exactly one category layer is active per provider category. |
 | **Provider contract** | The engine-owned API, fields, types, units, validation rules, and semantics a provider must follow. |
@@ -59,13 +59,13 @@ The proposed token model and identifier grammar are documented in [Design Token 
 | Term | Meaning |
 |---|---|
 | **N0metry Engine** | The central system that loads, validates, resolves, composes, and compiles active category layers. |
-| **Layer definition language** | Lua, used to describe a provider and perform provider-owned calculations in the compiler environment. |
+| **Provider runtime language** | JavaScript ECMAScript modules. Provider source MAY be authored in TypeScript when transpiled to JavaScript before loading. |
 | **N0metry API** | Engine-owned namespaces, typed constructors, and operations through which category layers construct and submit values using canonical contracts. |
-| **Layer entry point** | The root `<group>/<layer>.lua` file invoked by the central compiler; it declares metadata and composes that layer's private modules into one category definition table. |
-| **Typed authoring DSL** | The Engine-provided constructor vocabulary used within Lua to create typed Geometry, Material, and Color-reference values. |
-| **Compilation** | Loading category-layer entry files and their declared modules, validating definitions, resolving role/token/dependency references, and producing renderer-independent output. |
+| **Layer entry point** | The provider root module invoked by the Engine. It imports and composes its own helper modules and returns one complete category output. |
+| **Typed authoring API** | The Engine-provided `n0` JavaScript API used by provider roots to create typed Geometry, Material, Color-reference, and other canonical values. |
+| **Compilation** | Invoking loaded provider roots, validating each complete category output, resolving role/token/dependency references, combining active categories, and producing one complete JSON document. The host loads and resolves provider modules. |
 | **Incremental compilation** | Recompiling only providers and downstream outputs invalidated by relevant source, dependency, version, configuration, or contract changes. |
-| **Compiled bundle** | The resolved data and prepared assets published by the engine for platform renderers. It contains no executable provider functions or Lua closures. |
+| **Compiled JSON generation** | One complete, versioned JSON document containing the resolved active category data and asset references required by renderers. It contains no provider source, functions, closures, or renderer code. |
 
 ## UI construction and rendering
 
@@ -73,7 +73,7 @@ The proposed token model and identifier grammar are documented in [Design Token 
 |---|---|
 | **Primitive** | A reusable low-level visual construction or behavior used to build higher-level UI components. |
 | **Semantic component** | A recognizable UI control or structure, such as a button, input, panel, or dialog, assembled from shared abstractions. |
-| **Renderer** | A platform implementation that consumes the compiled bundle and draws the interface. |
+| **Host application** | A web, QML/Qt, Quickshell, CLI, or other compatible program that loads the Engine, supplies provider roots/configuration, requests compilation, and obtains the JSON output. |\n| **Renderer** | A platform implementation that consumes the compiled JSON and draws the interface using its own framework APIs. |
 | **Runtime rendering** | Normal on-screen drawing, layout, interaction, animation, and supported effects performed by a renderer. It is distinct from provider compilation. |
 
 ## Configuration

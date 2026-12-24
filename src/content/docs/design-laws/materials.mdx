@@ -3,7 +3,7 @@ title: Materials
 description: Typed Material definitions, paint expressions, opacity, color resolution, and renderer compilation for canonical Surface roles.
 ---
 
-**Status: Owner-approved V1 Material paint/rendering laws. Exact Lua API signatures, module declaration schema, serialized representation, renderer ABI, and numeric conformance tolerances remain implementation-contract work.** This document contains the paint/material technical draft previously named “Surfaces and Materials”. The semantic Surface role catalogue is now a separate, specification-owned system documented in [Surface Roles](/design-laws/surfaces/). Material is a provider category; it is not the Surface role system.
+**Status: Owner-approved V1 Material paint/rendering laws. Provider authoring now uses JavaScript ECMAScript modules, and the Engine publishes one complete JSON generation. Exact n0 API signatures, provider-root export contract, compiled JSON schema, and numeric conformance tolerances remain implementation-contract work.** This document contains the paint/material technical draft previously named “Surfaces and Materials”. The semantic Surface role catalogue is now a separate, specification-owned system documented in [Surface Roles](/design-laws/surfaces/). Material is a provider category; it is not the Surface role system.
 
 ## 1. Material is the paint contract
 
@@ -40,7 +40,7 @@ Effects owns shadows, glow, blur, lighting, and quality controls. Material MUST 
 
 The owning component supplies the applicable N0metry UI state context (for example hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, or busy/loading) under the shared Interaction and component laws. The Surface role ID remains stable across those states; state variants do not create additional Surface registry entries or provider categories. The state context may affect the resolved Material/Color appearance, but it MUST NOT add top-level properties to the two-field Material object. The exact typed state-to-paint resolution schema remains part of the later Engine/Material contract.
 
-The renderer owns execution of the canonical paint and composition equations. A provider publishes declarative Material data; it MUST NOT publish executable GLSL, SPIR-V, shader closures, renderer snippets, or an alternate compositor.
+The rendering framework owns execution of the canonical paint and composition equations. A provider publishes declarative Material data; it MUST NOT publish executable GLSL, SPIR-V, shader closures, renderer snippets, or an alternate compositor.
 
 ## 3. Canonical Material evaluation model
 
@@ -64,17 +64,17 @@ Canonical Surface role
   Component-supplied Material paint orientation context
 ```
 
-A Material object has no additional top-level fields. In particular, orientation policy belongs to the owning component/rendering context, not to each Material record or gradient expression. Capability fallback behavior belongs to the Engine/renderer contract, not to the Material object.
+A Material object has no additional top-level fields. In particular, orientation policy belongs to the owning component/rendering context, not to each Material record or gradient expression. Rendering capability and fallback behavior belong to the rendering framework, not to the Engine or Material object.
 
-Illustrative role-keyed Material module output only; exact constructor names and signatures remain part of the N0metry API design:
+Illustrative role-keyed Material root/module output only; exact constructor names and signatures remain part of the N0metry API design:
 
-```lua
-return {
-    ["n0.surface.interactive.primary"] = {
-        fill = solid(colors.action.primary), -- canonical Color token: n0.color.action.primary
-        opacity = 1.0,
-    },
-}
+```js
+export const definitions = {
+  "n0.surface.interactive.primary": {
+    fill: n0.material.solid(n0.color.ref("n0.color.action.primary")),
+    opacity: 1.0,
+  },
+};
 ```
 
 The canonical Surface role ID is the table key. The value is the Material object and has exactly `fill` and `opacity`. The Color reference is nested inside `fill`. The role key is association metadata, not a third Material property.
@@ -88,7 +88,7 @@ V1 supports two modes:
 - **Local (default):** the paint field is defined in the component's normalized local coordinate frame and follows the complete component affine transform together with Geometry. Rotation, uniform and non-uniform scale, reflection, and shear affect the spatial paint in the same transformed frame as the Geometry region. Translation moves the component, its Geometry, and the associated paint anchor together; it does not independently change the field direction.
 - **Viewport-aligned:** the paint's spatial orientation remains aligned to the shared viewport axes while Geometry continues to move, transform, and clip the paint. The paint anchor and sample domain remain component-associated and component-relative; viewport alignment changes the field orientation, not its association or placement.
 
-The component's complete local-to-viewport affine transform is the canonical transform boundary. In viewport-aligned mode, the Engine/renderer resolves the viewport-referenced field direction or axes back into the component-local sampling frame using the inverse linear transform. This preserves viewport alignment while keeping the sample coordinate and Geometry mask in the same component-associated frame. The same rule applies to linear direction vectors and the local axes of an elliptical radial field.
+The component's complete local-to-viewport affine transform is the canonical transform boundary. In viewport-aligned mode, the renderer resolves the viewport-referenced field direction or axes back into the component-local sampling frame using the inverse linear transform. This preserves viewport alignment while keeping the sample coordinate and Geometry mask in the same component-associated frame. The same rule applies to linear direction vectors and the local axes of an elliptical radial field.
 
 A singular transform has no inverse. A viewport-aligned spatial paint under a singular component transform MUST be rejected with a diagnostic rather than assigned an invented direction or silently changed to local orientation. Local mode remains evaluated in the component frame and follows the transform normally, subject to Geometry's own transform-validity rules.
 
@@ -260,7 +260,7 @@ $$
 
 The transfer function applies only to RGB channels, not alpha. The V1 interoperable output baseline is sRGB. V1 does not require wide-gamut output support or permit renderer-specific working spaces to change canonical results. A future wide-gamut target may be handled by a versioned Color/renderer conversion contract; it MUST NOT change the linear-sRGB source-over result defined here.
 
-Color owns palette derivation, semantic token meaning, and its declared output values. Material owns typed spatial paint evaluation. The compositor owns the common linear-sRGB source-over operation. These are related stages and MUST NOT be collapsed into provider-private calculations.
+Color owns palette derivation, semantic token meaning, and its declared output values. Material defines typed spatial paint semantics. The rendering framework evaluates that paint, and applies the common linear-sRGB source-over operation defined by this law. These are related stages and MUST NOT be collapsed into provider-private calculations.
 
 ## 8. Opacity and alpha construction
 
@@ -304,74 +304,25 @@ The composition target SHOULD remain premultiplied and linear-sRGB until the fin
 
 A conforming implementation MUST preserve these equations on GPU and CPU/raster paths. A renderer MUST NOT substitute multiply, screen, overlay, color-dodge, destination-out, or another operator when source-over is required.
 
-## 10. Typed Lua paint authoring and compilation
+## 10. Typed JavaScript paint authoring and compilation
 
-Material providers author the fill value through Engine-provided typed paint expressions. The V1 semantic kinds are none, solid, linear_gradient, and radial_gradient. Illustrative helper spellings such as none(), solid(...), linear_gradient(...), and radial_gradient(...) describe typed operations only; they do not freeze global function names, a namespace, argument order, table layout, or serialization schema.
+Material roots use Engine-provided typed JavaScript operations. The V1 semantic paint kinds are none, solid, linear_gradient, and radial_gradient. Illustrative helper names include n0.material.none(...), n0.material.solid(...), n0.material.linear_gradient(...), and n0.material.radial_gradient(...). They communicate the approved n0 namespace direction; exact signatures and argument shapes remain API-contract work.
 
-The owner has not mandated one provider-authoring style. A provider author MAY use any supported private Lua organization, helper functions, naming convention, table-building pattern, or module structure. The Engine-owned contract fixes the resulting typed values and final category output, not the developer's preferred source-code style. A constructor or helper MUST produce a typed declarative paint value/abstract syntax tree; it MUST NOT produce style strings, arbitrary QSS/QML/CSS, GLSL/SPIR-V, shader closures, renderer snippets, or executable renderer instructions.
+A provider root may use ordinary JavaScript, TypeScript-transpiled modules, helper functions, or any other supported internal module organization. The root imports and composes its own modules and returns the complete role-keyed Material output. The Engine does not scan directories, load a provider's files, choose its module list, or merge partial module contributions.
 
-The root category-layer entry file remains the single metadata/orchestration boundary. It MAY either:
+Typed constructors MUST produce declarative values that can be validated and serialized as JSON. They MUST NOT produce CSS/QSS/QML strings, HTML, JavaScript drawing callbacks, GLSL/SPIR-V, shader closures, renderer snippets, or executable renderer instructions.
 
-1. Import its declared modules and combine their contributions into the complete final role-keyed Material table itself; or
-2. Declare the exact module set and deterministic composition information for the Engine to load and assemble under the Engine-owned module loader.
+The Engine invokes the root with its n0 API, validated configuration, and declared category dependencies. It validates the complete Material map against the fixed Surface and Material contracts, resolves canonical Color references, combines it with the other validated category outputs, and publishes one complete JSON document. Renderers receive that JSON; they do not execute the root or its helper modules.
 
-Both forms MUST produce the same canonical final Material output. Module contributions MAY represent one role entry or a partial role-keyed map, provided they satisfy the eventual Engine module contract. Module discovery MUST be explicit and deterministic: the Engine MUST NOT scan a directory and execute every file it happens to find. Duplicate role contributions, conflicting definitions, undeclared modules, missing roles, or malformed values MUST be diagnosed rather than resolved by filesystem order or silent override. The exact module-declaration, loader, and module-return schemas remain open.
+The final Material map MUST contain exactly one `{ fill, opacity }` record for every canonical Surface ID in the V1 registry, with no extra or missing role keys. The final Geometry and Material maps MUST have identical Surface-key coverage. Unknown paint kinds, unsupported fields, invalid token references, arbitrary native code, or incomplete maps MUST fail validation.
 
-The central compiler executes provider Lua only inside its controlled compilation boundary. It resolves the declared layer entry and its explicitly declared modules, collects the role-addressed definitions, resolves canonical Color-token references and typed literals, validates the complete output against the closed Material and Surface contracts, and compiles it into renderer-independent data. The platform renderer adapter then lowers that validated data into native styling/drawing operations. Qt/Qt Quick/Quickshell renderers MUST NOT execute the original Lua source or reinterpret provider-defined constructors.
+## 11. Rendering belongs to the framework
 
-The final Material table MUST contain exactly one `{ fill, opacity }` record for every canonical Surface ID in the V1 registry, with no extra or missing role keys. The final Geometry and Material maps MUST have identical Surface-key coverage. An unknown paint kind, unsupported field, invalid token reference, arbitrary native code, or incomplete map MUST fail closed-world validation and MUST NOT become a best-effort style string.
+The Engine does not evaluate paint on screen, generate a shader, or lower Material data into framework-native objects. It publishes the typed paint data and its canonical semantics in the compiled JSON document.
 
-The supported paint catalogue is versioned by the Material contract. A future constructor or paint operation becomes valid only when the design law, Engine typed representation, renderer adapters, and conformance tests all support the same versioned behavior.
+The rendering framework consumes the JSON and implements the approved behavior using its own rendering model. It may use QML items, Qt Quick scene graph facilities, custom painting, shaders, rasterization, browser technologies, or another appropriate mechanism. These are renderer implementation choices, not provider or Engine API contracts.
 
-## 11. Renderer shader stages
-
-The following is GLSL-like pseudocode to make the contract executable in principle. It is not a promised shader language, renderer ABI, provider API, or final field schema. `MaterialOrientationContext` is a descriptive placeholder for the component-supplied orientation input, not a finalized type or API field.
-
-```glsl
-// Sample position and coverage are supplied by the Geometry/rasterization boundary.
-// Material paint orientation policy is supplied by the owning visual component.
-vec4 evaluateMaterialFragment(
-    vec2 shapeUV,
-    float geometryCoverage,
-    PaintData paint,
-    MaterialOrientationContext componentMaterialOrientation,
-    float materialOpacity
-) {
-    // PAINT_NONE is removed before draw dispatch; it emits no fill pass.
-    if (geometryCoverage <= 0.0) {
-        return vec4(0.0);
-    }
-
-    // Returns unassociated RGB in linear-light sRGB.
-    // Token resolution, interpolation, and orientation are governed by
-    // the canonical Material/Color contracts.
-    PaintSample sample = evaluatePaint(shapeUV, paint, componentMaterialOrientation);
-
-    // Inputs have passed finite/range validation before publication.
-    float sourceAlpha =
-        geometryCoverage *
-        materialOpacity *
-        sample.alpha;
-
-    // Premultiplied linear-sRGB output for exactly one source-over stage.
-    return vec4(sample.linearSRGB * sourceAlpha, sourceAlpha);
-}
-```
-
-The fragment output above is intended for a premultiplied source-over blend stage. It is not already composited with the destination. If the implementation performs destination composition manually in the shader, it MUST use the explicit source-over equations in Section 9 instead of enabling a second blend stage.
-
-A conforming implementation pipeline therefore has a strict order:
-
-1. The owning component associates the Geometry skeleton and Material binding, and supplies the Material paint orientation policy.
-2. Geometry resolves canonical paths/transforms and provides shape coverage plus the component-associated sample coordinate.
-3. Material resolves the selected paint source at that coordinate using the component-supplied orientation policy.
-4. Color token references are resolved through the active Color Provider; token/literal values are converted into the selected interpolation space, and the unassociated paint sample is converted to linear-light sRGB before compositing.
-5. Geometry coverage, paint alpha, and material opacity produce the effective source alpha.
-6. RGB is premultiplied by that alpha.
-7. Source-over combines the source with the already-composited destination.
-8. The final linear-sRGB result is encoded for the V1 sRGB output baseline at the renderer boundary.
-
-The Material Provider supplies data for these stages. The renderer owns their implementation and MUST produce equivalent semantics on GPU and CPU fallback paths within the eventual conformance tolerances.
+A conforming renderer MUST preserve the Material laws defined in this document: paint kind, gradient coordinates and interpolation, Color resolution, alpha/opacity, component-supplied orientation, Geometry coverage, and linear-sRGB source-over compositing. If a renderer cannot preserve the required behavior, it is not conforming for that behavior. The Engine does not negotiate GPU/CPU capabilities or select a renderer fallback.
 
 ## 12. Geometry regions and Material evaluation
 
@@ -395,11 +346,11 @@ Every conforming V1 renderer MUST preserve the canonical semantics for all four 
 
 A renderer that cannot execute a GPU path MUST provide a CPU/raster path with equivalent behavior. GPU availability is an implementation choice; it MUST NOT change the Material result.
 
-If neither GPU nor CPU/raster execution can provide the required semantics for a requested Material expression and composition target, the Engine/renderer MUST return a structured unsupported-capability diagnostic and MUST NOT publish or render a silently degraded result. It MUST NOT force opacity to one, replace a requested gradient with a solid color, choose a different Color token, convert the request to another paint kind, or switch the selected orientation policy without an explicit higher-level decision. The system MAY retain the previous last-known-good rendered generation under the atomic-publication rules.
+If the rendering framework cannot provide the required semantics for a requested Material expression and composition target, it MUST report that the requested behavior is unsupported rather than silently degrade the result. It MUST NOT force opacity to one, replace a requested gradient with a solid color, choose a different Color token, convert the request to another paint kind, or switch the selected orientation policy without an explicit higher-level decision. Any renderer-specific recovery or fallback is owned by that renderer and must preserve the required result.
 
 A target without a separately addressable alpha channel is not automatically non-conforming if the implementation can still evaluate the required source-over result against its destination (for example, through a conforming raster/composition path). The requirement is semantic equivalence, not one specific framebuffer format.
 
-No-fill omits the fill pass and leaves the destination unchanged. Glass/frosted Material is not a V1 fallback and MUST NOT be simulated by Material with a blur approximation. Backdrop acquisition, blur execution, and quality controls remain Effects/capability work. Capability descriptions and diagnostic schemas are Engine contract work; they are not additional Material record fields.
+No-fill omits the fill pass and leaves the destination unchanged. Glass/frosted Material is not a V1 fallback and MUST NOT be simulated by Material with a blur approximation. Backdrop acquisition, blur execution, and quality controls remain Effects and renderer implementation work. Renderer capability descriptions and diagnostics are not Engine contract fields and are not additional Material record properties.
 
 ## 15. Validation and atomic publication
 
@@ -413,11 +364,10 @@ A candidate Material output MUST be rejected before publication when:
 - A radial gradient has fewer than two stops, decreasing stop positions, non-finite center/radii, or a zero/negative radius.
 - A viewport-aligned spatial paint is supplied with a singular transform that prevents the required viewport-to-component coordinate conversion.
 - A token or literal Color fails type, source-space, alpha, or conversion validation.
-- A requested render path has no conforming V1 capability path.
 
 Validation MUST be atomic under D-042: no partial provider/material generation may be published. The previous last-known-good generation remains active on failure. Invalid numeric inputs MUST be rejected; silently clamping NaN, infinity, invalid radii, or out-of-range configuration is not permitted.
 
-The exact endpoint-side tie rule for duplicate-position hard stops, stop-position comparison tolerance, conversion precision, GPU/CPU numeric tolerance, output conversion details, and diagnostic field schema remain versioned Engine conformance details. They MUST be identical across conforming renderers for a given contract version.
+The exact endpoint-side tie rule for duplicate-position hard stops, stop-position comparison tolerance, conversion precision, and cross-renderer numeric tolerance remain versioned Material conformance details. They MUST be identical across conforming renderers for a given contract version. The Engine reports provider/data validation failures; it does not report renderer capability failures.
 
 ## 16. Required mathematical conformance tests
 
@@ -432,7 +382,7 @@ The implementation test suite MUST verify the equations and shared semantics rat
 - **Orientation:** test local and viewport-aligned fields under translation, rotation, uniform/non-uniform scale, reflection, and shear. Verify that Geometry remains the clipping region and that viewport alignment preserves the viewport-referenced direction. Singular-transform viewport-aligned requests MUST fail with a diagnostic.
 - **Color transfer:** confirm sRGB decoding before linear-light arithmetic and encoding only at final output. Alpha MUST NOT pass through the RGB transfer function.
 - **Geometry integration:** preserve holes and compound contours exactly as Geometry supplied them. Changing Material MUST NOT change path coordinates, bounds, winding, stroke alignment, cap/join geometry, or offsets.
-- **Module assembly and validation:** test both root-entry assembly and Engine-assembled declared modules; verify deterministic imports, duplicate-key rejection, exact 25-role coverage, and atomic rejection of incomplete or conflicting output.
+- **Root composition and validation:** test that provider roots compose explicitly imported modules deterministically, return complete outputs, reject duplicate role keys and incomplete coverage, and fail atomically.
 
 A numeric source-over fixture SHOULD be included. With $c_g=0.75$, $o_m=0.4$, and $a_p=1$, the effective source alpha is $a_s=0.3$. For linear-sRGB source color $C_p=(0.8,0.2,0.1)$, the premultiplied source is $P_s=(0.24,0.06,0.03)$. Over an opaque backdrop $P_b=(0.05,0.06,0.08)$, source-over produces $P_o=(0.275,0.102,0.086)$ and $a_o=1$. This fixture catches incorrect alpha multiplication and straight-alpha blend factors.
 
@@ -440,19 +390,20 @@ Identical resolved inputs and contract versions MUST produce equivalent paint sa
 
 ## 17. Still-open Material contract decisions
 
-The V1 paint semantics, orientation behavior, working/compositing space, source-over equations, fallback principle, role coverage, and provider freedom described above are owner-approved. The following implementation-contract details remain open and MUST NOT be invented as frozen public API:
+The V1 paint semantics, orientation behavior, working/compositing space, source-over equations, role coverage, and root-owned provider composition are owner-approved. The following implementation-contract details remain open and MUST NOT be invented as frozen public API:
 
-- Exact Lua constructor spellings, namespace, argument signatures, typed AST node schema, and error/diagnostic representation.
-- Exact root-entry module declaration schema, loader/import API, accepted module-return forms, and serialization of the fully assembled Material map.
-- The canonical compiled Material record/paint representation, bundle schema/versioning, and renderer adapter ABI.
-- The exact component-to-renderer orientation-context field names and serialized handoff shape; the local and viewport-aligned semantics themselves are fixed by D-106/D-116.
-- The exact appearance and Color-variant context reference passed into token resolution; token references MUST resolve through the active Color Provider and fixed Color registry.
+- Exact JavaScript n0 constructor names/signatures, argument shapes, typed value representation, and TypeScript declarations.
+- Exact root module export/invocation contract and the host's method for supplying its imported module graph.
+- The canonical compiled Material JSON representation and whole-generation JSON schema/versioning.
+- The exact component-to-renderer orientation-context field names and JSON handoff shape; the local and viewport-aligned semantics themselves are fixed by D-106/D-116.
+- The exact appearance and Color-variant context used during token resolution; token references MUST resolve through the active Color Provider and fixed Color registry.
 - The endpoint-side tie rule and numeric comparison tolerance at a duplicated hard-stop position.
-- Numeric precision, conversion implementation details, GPU/CPU parity tolerance, and any renderer diagnostic fields.
-- The exact Engine capability descriptor and structured unsupported-capability diagnostic schema.
-- Runtime version, sandbox permissions, and approved Lua library surface, which belong to the wider scripting/compiler contract.
+- Numeric precision, conversion implementation details, and cross-renderer parity tolerance.
+- Provider execution isolation and the minimum JavaScript/Qt runtime compatibility target.
 
-These open items do not reopen the owner-approved V1 paint catalogue or equations. Package installation and distribution remain a separate workstream.
+Renderer-native APIs, shader formats, GPU/CPU selection, and framework fallback mechanisms are not Engine contract fields. They remain the responsibility of each rendering framework, which must preserve the approved Material semantics.
+
+These open items do not reopen the owner-approved V1 paint catalogue or equations. Provider installation and distribution remain a separate workstream.
 
 ## 18. Relationship to adjacent domains
 

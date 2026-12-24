@@ -3,7 +3,7 @@ title: Architecture and Ecosystem Overview
 description: The framework-independent architecture, token vocabulary, provider model, global configuration, and renderer boundary of N0metry.
 ---
 
-**Status: Owner-approved base-architecture direction with implementation contracts open (2026-12-17).** The token model, provider/Lua boundary, dependency direction, and V1 color-generation modes have been reviewed and approved at the design-law level. This document remains specification-first; it does not define the Engine implementation, Qt/QML API, serialized package format, or compiled-bundle schema.
+**Status: Owner-approved base architecture and Engine direction (2026-12-24).** Provider roots use JavaScript ECMAScript modules, the TypeScript-authored Engine ships as one portable JavaScript bundle, and compilation produces one complete JSON document. Exact APIs, schemas, compatibility targets, and host integration details remain open.
 
 ## 1. Purpose and scope
 
@@ -15,7 +15,7 @@ N0metry is not merely a theme, stylesheet, or widget library. It consists of:
 - A typed design-token system.
 - Replaceable visual providers and installable skins.
 - One global configuration and settings model.
-- A central composition/compilation responsibility, to be designed later.
+- One portable N0metry Engine that validates provider roots and publishes one complete JSON generation.
 - Shared primitives, semantic components, and platform renderers.
 
 V1 targets Linux desktop. The initial rendering targets are Qt / Qt Quick and Quickshell. A web implementation is deferred.
@@ -52,11 +52,11 @@ The specification defines canonical meaning and conformance. The token system na
 ~~~mermaid
 flowchart TD
     SPEC["N0metry Specification<br/>Principles, vocabulary, laws, typed tokens"]
-    PACKAGES["Provider Packages<br/>Lua source, metadata, assets, dependencies"]
+    PACKAGES["Provider roots<br/>JavaScript modules, metadata, assets, dependencies"]
     SKIN["Skin Composition<br/>One category layer per provider category"]
     CONFIG["One Global Configuration<br/>Defaults → system → user"]
-    COMPOSE["Central Composition and Compilation<br/>Designed in a later phase"]
-    BUNDLE["Validated Resolved Generation<br/>Data and prepared assets"]
+    COMPOSE["N0metry Engine<br/>root invocation · validation · JSON compilation"]
+    BUNDLE["One complete, versioned JSON document"]
     CORE["Core Primitives and Semantic Components"]
     RENDER["Qt / Qt Quick / Quickshell Renderers"]
     SETTINGS["Global Settings Application"]
@@ -71,7 +71,7 @@ flowchart TD
     CORE --> RENDER
 ~~~
 
-This is a logical responsibility model, not a process diagram. The exact service boundary, transport, bundle format, and runtime lifecycle belong to the later Engine phase.
+This is a logical responsibility model, not a process diagram. The Engine/host boundary and single JSON output are now defined in [Engine and Host Integration](/foundations/engine-and-host-integration/). Exact method signatures, JSON schema, host source-loading contract, and runtime lifecycle remain open.
 
 ## 4. Architectural principles
 
@@ -109,7 +109,7 @@ The specification owns canonical meaning. The future engine implements canonical
 | Design token | A named, typed, reusable design value with one documented meaning. |
 | Token contract | The specification-defined identifier, type, unit, role, constraints, ownership, and derivation rules for a token. |
 | Provider group | A source-level directory grouping related category-layer entry files; it is not itself a provider category or packaging format. |
-| Category layer | An independently addressable implementation of one canonical visual category, rooted at its own Lua entry file. |
+| Category layer | An independently addressable implementation of one canonical visual category, rooted at its own JavaScript ECMAScript module. |
 | Provider category | One canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography, or Motion. |
 | Surface role | A fixed, specification-owned, tokenized semantic name for a UI region, shared across providers and applications. |
 | Material definition | A role-addressed paint object with exactly two top-level properties: `fill` and `opacity`. |
@@ -148,35 +148,17 @@ There is no Component Style Provider category. Component construction belongs to
 
 A resolved skin MUST select exactly one active category layer per provider category. A provider group may contain multiple category-layer entry files, and a layer may also be authored or distributed independently; the source structure does not decide the later packaging/install process. The Surface role catalogue is not selected by a skin. The provider categories and canonical output contracts are governed by the N0metry specification.
 
-## 8. Provider source layout and scripting boundary
+## 8. Provider roots and scripting boundary
 
-A provider group is a source-level directory that may contain several independently addressable category-layer entry files. The agreed source convention is:
+Each category layer has one root JavaScript ECMAScript module. The host supplies this root to the Engine. The root and its helper modules may live anywhere accessible to the host's module loader; N0metry does not require a fixed folder layout, filename convention, or sibling module directory.
 
-```text
-<provider-group>/
-  geometry.lua
-  geometry.d/
-    background.lua
-    overlay.lua
-    frame.lua
-  material.lua
-  material.d/
-    background.lua
-    overlay.lua
-    frame.lua
-  colors.lua
-  effects.lua
-```
+The root uses standard ECMAScript imports to load and compose its own modules. It owns its module list, import relationships, composition order, and complete category output. The Engine invokes the root and validates the result. It MUST NOT scan folders, discover modules by filesystem order, or merge partial module contributions.
 
-Each root-level `<layer>.lua` file is the entry point for that category layer. Its sibling `<layer>.d/` directory contains optional private modules used by that entry. A simple layer MAY keep metadata and all definitions in one entry file. A complex Geometry or Material layer SHOULD split role definitions into modules and compose them in its entry file. The Color layer MAY remain a single file. A generic `main.lua` package entry is not used.
+The Engine is authored in TypeScript and built into one portable JavaScript module bundle. Provider sources MAY also be authored in TypeScript, but must be transpiled to JavaScript before the host loads them. The Engine runtime does not depend on browser, Node.js, or Qt/QML-specific globals.
 
-This source layout supports provider groups containing several layers and independently addressable category-layer entries. It does not define archive format, manifest, installation, updates, signatures, or package distribution; those procedures remain deferred to a separate packaging discussion.
+The host communicates directly with the Engine API, supplies provider roots and effective configuration, requests compilation, and retrieves the complete compiled JSON. The Engine validates and composes provider data; it does not render or generate QSS, QML, CSS, HTML, shaders, or native renderer objects.
 
-Lua is the accepted layer-definition language direction. Providers may use functions, tables, loops, declared modules, and private calculations inside the restricted central compiler. Root entry files own metadata and module orchestration; modules contribute definitions to one category table. The provider's published output MUST use only engine-owned canonical fields and types.
-
-Material paint constructors such as `solid(...)` create typed declarative expressions. The central compiler validates and compiles them into renderer-independent data; renderer adapters lower that data into native styling/drawing operations. Lua runs only within the central compilation boundary. Renderers MUST NOT execute provider scripts. Compiled output contains validated data and prepared assets, not closures or executable provider functions.
-
-The source layout, dependency, scripting, and security boundaries are expanded in [Layers, Providers and Scripting](/foundations/layers-and-scripting/).
+The source-loading mechanism is host-owned. The host resolves provider root imports from local files, application resources, URLs, or other supported sources before supplying the root module. Provider packaging, installation, update, and distribution remain a separate workstream.
 
 ## 9. Layer dependency and ownership
 
@@ -223,13 +205,11 @@ The exact metadata schema and control inventory remain open.
 
 ## 13. Composition and rendering boundary
 
-The central composition/compilation responsibility resolves the selected skin, provider dependencies, and effective configuration into one coherent generation.
+The host calls the portable Engine API directly. The host supplies the active provider roots and effective global configuration, requests compilation when relevant inputs change, and retrieves one complete JSON document. The Engine validates each root's complete category output and composes the active categories into one coherent, versioned JSON generation.
 
-The generation contains validated values and prepared assets. It does not contain executable provider code.
+The Engine does not render and does not translate provider data into framework-specific instructions. Qt/QML, Quickshell, web, and other rendering frameworks consume the JSON and implement the approved visual semantics using their own APIs. They own layout, drawing, backend selection, GPU/CPU strategy, and platform-specific rendering details.
 
-Platform renderers perform layout, normal drawing, input handling, interaction, and supported runtime motion/effects. They MUST NOT interpret provider source, execute Lua, recalculate provider outputs, or independently compose a second token/provider system.
-
-This separation is an architectural requirement; the compiler's process model, cache, bundle format, publication protocol, and notifications are deferred to the Engine phase.
+A renderer MUST NOT execute provider source, repeat provider calculations, or maintain a competing N0metry token/provider configuration. The Engine does not negotiate renderer capabilities or expose a renderer adapter ABI.
 
 ## 14. Color architecture
 
@@ -247,19 +227,19 @@ Color MUST NOT be the only signal for essential state. Unsupported or expensive 
 
 ## 16. Status and unresolved contracts
 
-The following are architecture drafts, not implementation contracts:
+Owner-approved architecture decisions are recorded in D-119–D-123. Remaining work includes:
 
-- Token identifier grammar, complete token inventory, metadata, and deprecation policy.
-- Provider manifest and package layout.
-- Exact Lua runtime and standard-library subset.
-- Provider dependency declarations and final acyclic graph.
-- Exact N0metry API namespaces and category schemas.
-- Color seeds, equations, perceptual model, tonal ramps, and gamut mapping.
-- Bundle format, cache, process boundary, publication, and update notifications.
-- Provider trust, sandbox isolation, and resource limits.
+- Exact Engine method names, lifecycle, callbacks/events, and sync/async behavior.
+- Exact provider-root export/invocation contract and n0 API signatures.
+- Host interface for loading root modules and their import graphs from arbitrary locations.
+- Minimum Qt/Quickshell version and explicit JavaScript syntax/built-in compatibility target.
+- TypeScript build settings and single-bundle distribution details.
+- Complete JSON output schema, versioning/migrations, asset references, and persistence.
+- Provider execution isolation, permissions, resource/time limits, and trust model.
+- Basic actionable-log format and source-location details.
+- Whether Expressive/Restrained Color variants are selected globally for the full theme or individually by components.
 
-No Engine, Qt/QML library, or Quickshell integration is implemented by this documentation. The V1 design specification and provider contracts must be reviewed before implementation begins.
-
+No Engine implementation, Qt/QML library, or Quickshell integration is implemented by this documentation. The specification and implementation contracts must be reviewed before implementation begins.
 ## References
 
 - [Design Token System](/design-laws/design-tokens/)

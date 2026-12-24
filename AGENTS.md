@@ -36,13 +36,13 @@ This repository is the design/documentation repository. It is not currently the 
 - Geometry and Material final definition tables MUST be keyed by the same canonical Surface role identifiers and MUST provide identical coverage of all 25 roles. Each map value is the category payload for that role; the role ID is the join key and need not be duplicated inside the payload. Material definitions have exactly two top-level properties: `fill` and `opacity`; Color tokens/literals are inputs inside `fill`, not a third property. The closed V1 paint kinds are none, solid, linear_gradient, and elliptical radial_gradient; gradients use normalized component-local coordinates, pad spread, ordered stops, and duplicate positions for hard transitions. D-115–D-117 define full-transform local/viewport orientation, linear-sRGB premultiplied source-over, and semantics-preserving CPU/GPU fallback. Typed no-fill is valid where appropriate, but a Material record is still required.
 - The canonical Surface-to-Color pairings in the Surface Roles law are strong recommendations. Provider authors SHOULD follow them across independent Material/Color combinations; a documented deviation is permitted when it remains semantically appropriate and accessible.
 - N0metry retains shared UI interaction/state specifications (hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, busy/loading, as applicable). State context does not create new Surface role IDs and is not a provider category. Do not add an Interactivity provider or sound-effect/SFX category to N0metry.
-- A provider group directory may contain several independent category-layer entry files. Each `<group>/<layer>.lua` is an entry point; its optional modules live in the sibling `<group>/<layer>.d/` directory. Do not invent a `main.lua` package entry or a packaging/install procedure unless the owner asks for that separate work.
-- Lua paint constructors are typed authoring DSL nodes. Provider authors choose their internal source organization; the root entry may assemble modules or explicitly declare them for deterministic Engine-managed assembly. The central compiler validates the complete role-keyed output and compiles it into renderer-independent style data; renderer adapters lower that data into platform styling/drawing operations. Arbitrary renderer code is never a provider output.
+- Each category layer has one JavaScript ECMAScript-module root supplied by the host. Roots and helper modules may live anywhere the host can load them; each root owns its explicit imports and composition. Do not invent a fixed provider directory, filename convention, Engine-side directory scan, or package/install procedure unless the owner asks for that separate work.
+- JavaScript n0 constructors are typed authoring operations. Each provider root imports and composes its own modules and returns one complete category output. The Engine validates and combines category outputs into one complete, versioned JSON document. The Engine does not render, generate platform styling, or define a renderer adapter ABI. Arbitrary renderer code is never provider output.
 - Exactly one category layer is active per provider category in a resolved skin.
 - Provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Surface is not a provider category: it is the fixed, specification-owned semantic role vocabulary for UI regions. There is no Surface Provider and no Component Style Provider.
-- Lua provider source is executed by the central compiler only. Qt/Quickshell renderers do not execute provider Lua.
+- Provider JavaScript is executed only within the Engine's controlled compilation boundary. Rendering frameworks do not execute provider roots or helper modules.
 - The engine owns canonical API namespaces, output variables, fields, types, units, and semantics. Providers set values and may perform private calculations; they do not redefine canonical output contracts.
-- Compiled bundles contain resolved data/assets, not executable Lua functions or closures.
+- The compiled generation is one complete JSON document containing resolved data and asset references as defined by the eventual schema; it never contains executable JavaScript functions, closures, or provider source.
 - Only active providers needed by the selected skin are compiled. Unchanged outputs should be reused; relevant source, dependency, version, configuration, or contract changes invalidate affected outputs.
 - Reuse existing abstractions. New canonical primitives/contracts require a PR and specification review.
 
@@ -59,16 +59,20 @@ This repository is the design/documentation repository. It is not currently the 
 - Update PROJECT-STATE.md and ROADMAP.md when current tasks or status change.
 - Keep architecture, design laws, platform implementation guidance, and guides separate.
 
-## Lua/provider rules
+## JavaScript/provider rules
 
-- Lua is the selected layer-definition language direction; the exact runtime version and permitted libraries remain open.
-- Providers may use functions, tables, loops, helpers, imports, and internal calculations within the eventual restricted compiler environment.
-- The engine defines the canonical n0.* API and provider output contracts.
-- Providers must submit final output only through supported engine-owned contracts.
-- Provider configuration metadata must be machine-readable for Settings Application discovery.
-- Provider output must be validated before publication.
-- Provider Lua must never execute in Qt/Quickshell renderers.
-- Never fabricate final API names, constructors, schemas, bundle formats, or runtime versions from illustrative pseudocode.
+- The Engine is authored in TypeScript and distributed as one portable JavaScript ECMAScript-module bundle.
+- Provider roots use JavaScript ECMAScript modules. Provider TypeScript is permitted only when transpiled to supported JavaScript before loading.
+- Each category layer has one root module. The host supplies the root and resolves its imported module graph.
+- A root owns its own imports, helpers, module composition, calculations, and complete category output.
+- The Engine MUST NOT scan provider directories, infer modules, choose module order, or merge partial module contributions.
+- The Engine supplies the canonical n0 API, validated configuration, and declared dependency outputs; it validates the complete root result.
+- The Engine combines active category outputs and publishes one complete, versioned JSON document.
+- The Engine MUST NOT render or emit QSS, QML, CSS, HTML, shader code, or renderer-native objects. Renderers consume JSON and implement rendering themselves.
+- The Engine must not depend on browser, Node.js, or Qt/QML-specific globals. Host integrations supply source loading, scheduling, and persistence.
+- Provider execution is untrusted code. Do not claim a restricted API is a complete sandbox; keep isolation and resource-limit decisions explicit.
+- Failure logs should explain where a provider failed, what/why it failed, and how its author can fix it.
+- Do not freeze exact method signatures, root exports, JSON fields, runtime baseline, or diagnostic schema unless an owner-approved decision records them.
 
 ## Contribution workflow
 
