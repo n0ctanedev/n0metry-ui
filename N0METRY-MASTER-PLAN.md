@@ -2433,7 +2433,7 @@ The owner clarified that one Material category layer is active at a time and may
 
 D-105 therefore requires closed-world, typed validation: only explicitly supported, versioned Material records and paint expressions may be emitted. Unknown fields/material types, arbitrary selectors/style strings, undeclared references, executable closures, shader source, and renderer-native code are rejected with structured diagnostics. Supported renderer adapters may translate validated records into their own native representation. The Material layer does not ask the compiler to turn arbitrary provider data into generated platform code.
 
-D-105 does **not** freeze the remaining Material design: exact schemas, supported paint catalogue, module composition, gradients, alpha/compositing, fallback/capability handling, and the Material/Effects boundary remain open for design review.
+D-105 established the closed-world Material compiler boundary. D-111 fixed the two-property Material record. D-115–D-118 subsequently settled the V1 paint kinds and gradient behavior, affine orientation semantics, linear-sRGB source-over, semantics-preserving renderer fallback, and provider-selected module assembly. Exact Engine API/serialization, module-loader, capability, and numeric conformance schemas remain open.
 
 
 ---
