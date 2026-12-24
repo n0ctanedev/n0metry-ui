@@ -3,7 +3,7 @@ title: Layers, Providers and Scripting
 description: Provider roots, portable JavaScript modules, root-owned composition, typed category outputs, and the N0metry Engine boundary.
 ---
 
-**Status: Owner-approved JavaScript provider direction (D-119–D-123, 2026-12-24).** Provider roots use JavaScript ECMAScript modules. Each root composes its own imports and returns one complete category output. The Engine is distributed as one portable JavaScript bundle. Exact root exports, API signatures, host module-loading interfaces, and runtime compatibility remain open.
+**Status: Owner-approved JavaScript provider and V1 root contract (D-119–D-126, 2026-12-24).** Provider roots use JavaScript ECMAScript modules. Each root composes its own imports and returns one complete category output. The Engine is distributed as one portable JavaScript bundle. Exact root exports, API signatures, host module-loading interfaces, and runtime compatibility remain open.
 
 ## 1. Provider model
 
@@ -25,7 +25,7 @@ This is a source/runtime convention only. Provider archives, manifests, discover
 
 ## 3. The root owns module composition
 
-The root entry module is the sole orchestration boundary for its category. It imports the helper/role modules it needs, chooses which imports participate, combines their values, performs private calculations, and returns one complete category output.
+The root entry module is the sole orchestration boundary for its category. It MUST expose a default-exported descriptor with declarative metadata and a synchronous `compile(context)` function. It imports the helper/role modules it needs using static ESM imports, chooses which imports participate, combines their values, performs private calculations, and returns one complete category output.
 
 The Engine invokes the root with the canonical N0metry API, validated configuration, and declared category dependencies. It validates the complete result. The Engine MUST NOT scan directories, guess module membership, load every file in a folder, choose the root's module list or composition order, merge partial contributions, or impose a N0metry-specific directory convention.
 
@@ -37,15 +37,25 @@ Illustrative shape only; exact export names and method signatures are not frozen
 import { backgroundRoles } from "./roles/background.mjs";
 import { controlRoles } from "./roles/controls.mjs";
 
-export function defineLayer(n0, config, dependencies) {
-  return {
-    ...backgroundRoles(n0, config),
-    ...controlRoles(n0, config, dependencies),
-  };
-}
+export default {
+  metadata: {
+    id: "example.n0metry.material",
+    category: "material",
+    version: "1.0.0",
+    apiVersion: 1,
+    dependencies: [],
+    settings: {},
+  },
+  compile({ n0, settings, dependencies }) {
+    return {
+      ...backgroundRoles(n0, settings),
+      ...controlRoles(n0, settings, dependencies),
+    };
+  },
+};
 ~~~
 
-The Engine receives the root module and invokes its agreed entry export. It does not need to know how many helper modules the root uses or where they are stored.
+The host loads the root and its transitive imports, then passes the root's default-exported descriptor to the Engine. The Engine validates descriptor metadata and invokes its `compile(context)` method. It does not need to know how many helper modules the root uses or where they are stored.
 
 ## 4. Typed provider API
 
@@ -73,11 +83,11 @@ The Engine source is authored in TypeScript and built into one portable JavaScri
 
 Provider authors MAY write providers in TypeScript when their toolchain supports it. Provider TypeScript MUST be transpiled to standard JavaScript before the host loads the root and its imports. Runtime provider modules use the supported ECMAScript module format.
 
-The Engine and provider runtime must use an explicit JavaScript compatibility target. They MUST NOT silently rely on the newest syntax or built-ins available in a developer's local browser or Node installation. The lowest supported Qt/QML version is particularly important because QML's JavaScript host differs from browser and Node.js environments.
+The Engine and provider runtime target ECMAScript 2016 (ECMA-262 7th edition) syntax and standard built-ins for V1, emitted as ESM. They MUST NOT silently rely on newer syntax or built-ins available in a developer's local browser or Node installation. Provider roots use static imports only; top-level await and dynamic imports are not part of V1. Provider compile functions are synchronous, deterministic, and must not depend on I/O, wall-clock time, uncontrolled randomness, or mutable module-global state. The lowest supported Qt/QML version remains open because QML's JavaScript host differs from browser and Node.js environments.
 
 ## 7. Engine execution and validation
 
-For each active category layer, the Engine receives the root module from the host, supplies the canonical n0 API, effective validated configuration, and declared dependency outputs, invokes the root's agreed entry function, and receives its complete category output.
+For each active category layer, the host supplies the root descriptor's default export. The Engine supplies the canonical n0 API, validated provider settings, and only the outputs of declared dependencies to its synchronous `compile(context)` entry function, then receives its complete category output.
 
 It validates category ownership, canonical identifiers, required role coverage, types, units, ranges, references, and contract compatibility. It then combines validated category outputs into the complete resolved generation and serializes it as one versioned JSON document.
 
@@ -122,7 +132,7 @@ Missing roles, unknown tokens, malformed paint, invalid numbers, dependency mism
 - Provider roots MUST publish complete category outputs through Engine-owned contracts.
 - Geometry and Material MUST use identical canonical Surface role coverage.
 - Material definitions MUST expose exactly fill and opacity as top-level properties.
-- Provider execution MUST occur only inside the central Engine compilation boundary.
+- Provider root module loading and compile execution MUST occur within the host's controlled provider execution boundary and central Engine compilation flow.
 - The compiled generation MUST be one complete, versioned JSON document.
 - JSON output MUST be declarative, typed, deterministic, and renderer-independent.
 - Renderers MUST NOT execute provider source or recalculate provider outputs.
@@ -130,10 +140,10 @@ Missing roles, unknown tokens, malformed paint, invalid numbers, dependency mism
 
 ## 13. Open decisions
 
-- Exact root module export and invocation shape.
-- Exact n0 API signatures, TypeScript definitions, metadata/settings schema, and category output schemas.
-- Host interface for loading roots and their import graphs from different locations.
-- Minimum supported Qt/Quickshell version and JavaScript compatibility target.
+- Exact n0 API signatures and TypeScript declarations for each category.
+- Exact metadata/settings schema fields, provider ID/version grammar, dependency version/range syntax, and category output schemas.
+- Host interface details for loading roots from all supported sources and enforcing the provider trust boundary.
+- Minimum supported Qt/Quickshell version and end-to-end compatibility test matrix.
 - Provider execution isolation, permissions, time/memory limits, and trust model.
 - Full compiled JSON schema, schema versioning, asset reference/embedding, and migrations.
 - Exact basic log format and optional machine-readable fields.
@@ -142,6 +152,7 @@ Missing roles, unknown tokens, malformed paint, invalid numbers, dependency mism
 ## References
 
 - [Engine and Host Integration](/foundations/engine-and-host-integration/)
+- [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/)
 - [Architecture and Ecosystem Overview](/foundations/architecture/)
 - [Design Token System](/design-laws/design-tokens/)
 - [Materials](/design-laws/materials/)
