@@ -795,9 +795,9 @@ The owning visual component associates a canonical Surface role's Geometry regio
 - **Material remains associated with the Surface role and component.** It is not an independently positioned object or a stationary viewport-sized field. The component's movement carries the Material association with it; the selected mode changes orientation behavior, not role identity or shape coverage.
 - **This is a component-level policy, not a per-gradient setting.** There is no separate Gradient layer/provider/object. A linear gradient is one Material paint mode. Under the current baseline, orientation policy is observable for linear-gradient direction; solid paint and transparent/no-fill have no visible orientation difference.
 - For linear-gradient paint, its start anchor, sample coordinates, sampling domain, and normalized interpolation parameter remain component-relative in both modes. Viewport alignment changes only the direction's orientation reference; the renderer resolves that direction into the component-local sampling basis for evaluation.
-- The orientation rule defined here concerns rotation. It does not silently define how scale, shear, reflection, or other non-rotational transforms affect Material paint orientation.
+- D-116 later settles the complete-transform rule: Local orientation follows the component's full affine transform, including scale, shear, and reflection; viewport-aligned orientation preserves viewport-referenced field direction/axes while retaining component-relative anchoring. A singular transform that prevents the required inverse conversion produces a diagnostic. Exact typed context fields and serialization remain open.
 
-The renderer handoff must receive the component-supplied Material orientation context and Geometry transform context without Material independently applying or mutating the Geometry transform stack. The exact typed field/serialization and conversion against the complete Geometry transform model remain open. Renderers MUST NOT silently substitute one orientation mode for the other.
+The renderer handoff must receive the component-supplied Material orientation context and Geometry transform context without Material independently applying or mutating the Geometry transform stack. D-116 now fixes the full-affine semantics and singular-transform behavior; only the exact typed field/serialization remains open. Renderers MUST NOT silently substitute one orientation mode for the other.
 
 ## D-107 — V1 linear gradients support linear-light RGB and OKLab interpolation
 
@@ -811,7 +811,7 @@ V1 linear-gradient paint MUST support both linear-light RGB and OKLab stop-color
 - Alpha MUST be interpolated consistently with the chosen color space. For premultiplied interpolation, premultiplication and unpremultiplication MUST occur in the selected interpolation space. The unassociated result MUST then be converted to the compositor's linear-light working RGB before compositing.
 - Renderers MUST NOT silently select different interpolation spaces. Supported renderer paths MUST produce equivalent results within the declared conformance tolerance.
 
-OKLab interpolation here is a Material gradient operation only. It does not replace or modify N0ir's locked OKLCH palette-generation calculation. Exact conversion precision and numerical conformance tolerance remain open. This decision does not limit the Material authoring DSL to linear gradients; the supported paint catalogue is governed separately.
+OKLab interpolation here is a Material gradient operation only. It does not replace or modify N0ir's locked OKLCH palette-generation calculation. Exact conversion precision and numerical conformance tolerance remain open. This decision does not limit the Material authoring DSL to linear gradients; D-115 later fixes the V1 paint catalogue, including elliptical radial gradients.
 
 ## D-108 — Material paints use semantic Color tokens by preference and support typed literals
 
@@ -862,7 +862,7 @@ A provider group is a source-level directory that may contain several independen
 
 Each root `<provider-group>/<layer>.lua` file is the entry point for that category layer. Its optional private modules live in the matching sibling `<provider-group>/<layer>.d/<module>.lua` directory. A generic `main.lua` package entry is not part of this convention.
 
-Each entry file owns its category-layer metadata and module orchestration. It may define the complete category data inline or compose its definition table from modules. Complex Geometry and Material layers SHOULD use focused modules for individual Surface-role definitions or tightly related definitions. A simple layer, including Color, MAY remain one file. Modules are private to the parent layer and do not become separate category outputs automatically.
+Each entry file owns its category-layer metadata and module orchestration. It may define the complete category data inline or compose its definition table from modules. Complex Geometry and Material layers SHOULD use focused modules for individual Surface-role definitions or tightly related definitions. A simple layer, including Color, MAY remain one file. The root entry MAY compose module contributions itself or explicitly declare modules for deterministic Engine-managed assembly under D-118. Modules are private to the parent layer and do not become separate category outputs automatically.
 
 For role-addressed categories such as Geometry and Material, the final composed definitions table SHOULD be keyed by canonical Surface role IDs. Each map value is the category-specific payload for that role; the role ID is the join identity and need not be duplicated inside the payload. Geometry and Material tables MUST use the same role keys. Composition MUST NOT depend on array positions, file names, or module names. Other categories use their own canonical token/object identifiers where Surface roles are not their natural key. Exact serialized representation remains open.
 
@@ -872,7 +872,7 @@ D-113 subsequently strengthens the role-addressed Geometry/Material requirement:
 
 ## D-111 — Material definitions use a two-property object and typed paint DSL
 
-**Status:** Accepted (explicit owner instruction: 2026-12-21); exact API and paint catalogue open
+**Status:** Accepted (explicit owner instruction: 2026-12-21); exact API schema remains open, with the V1 paint catalogue later fixed by D-115
 
 Every Material definition associated with a Surface role MUST expose exactly two top-level properties:
 
@@ -883,9 +883,9 @@ The fill expression may represent a solid paint, a supported gradient, or anothe
 
 The Lua authoring surface uses Engine-provided typed constructors (illustrative names include `solid(...)`, `linear_gradient(...)`, and `radial_gradient(...)`). Constructors create typed declarative values/expressions; they MUST NOT return style strings, arbitrary QSS/QML/CSS, shaders, executable callbacks, closures, or renderer-specific instructions.
 
-The central compiler loads the layer entry and its declared modules, validates and compiles the typed expressions into renderer-independent style/material data, and publishes the resolved output. Platform renderer adapters lower the validated output into native styling/drawing operations for their platform. Renderers MUST NOT execute Lua or reinterpret provider-private constructors.
+The central compiler loads the layer entry and its explicitly declared modules. The root entry may assemble module contributions itself or delegate deterministic assembly to the Engine under D-118. The compiler validates and compiles the resulting complete typed output into renderer-independent style/material data, then publishes the resolved output. Platform renderer adapters lower the validated output into native styling/drawing operations for their platform. Renderers MUST NOT execute Lua or reinterpret provider-private constructors.
 
-The owning visual component supplies any Material orientation context outside the two-property Material object. Geometry defines the region to be painted. Exact constructor names/signatures, paint-expression schemas, the supported paint catalogue, and renderer lowering remain open for later Material and Engine design.
+The owning visual component supplies any Material orientation context outside the two-property Material object. Geometry defines the region to be painted. D-115 now fixes the V1 paint catalogue and D-116 fixes orientation semantics. Exact constructor names/signatures, paint-expression schemas, compiled serialization, renderer lowering, and Engine handoff fields remain open for later Material and Engine design.
 
 ## D-112 — Canonical Surface role IDs and closed V1 catalogue
 
@@ -922,3 +922,38 @@ Color providers MUST publish the same canonical identifiers and meanings. They m
 
 The Surface Roles law publishes a recommended Color pairing for every canonical Surface role. Those pairings are **SHOULD** guidance rather than an inflexible implementation map: independent Material providers MAY make a documented semantically appropriate deviation, but SHOULD follow the recommendation to preserve a uniform result across different provider combinations. Such deviations do not create new canonical Color tokens. Typed literal Color values remain permitted under D-108 where the controlled catalogue has no suitable semantic token.
 
+## D-115 — Closed V1 Material paint catalogue and gradient semantics
+
+**Status:** Accepted (owner clarification: 2026-12-24)
+
+The canonical V1 Material paint-expression catalogue contains none, solid, linear_gradient, and radial_gradient. None is a typed no-fill expression; solid consumes one Color value; linear gradient defines a linear field in the component-associated normalized sampling frame; radial gradient defines an elliptical radial field in that same frame. Unknown or unapproved paint kinds MUST fail closed-world validation. Conic/sweep gradients, image/texture paints, procedural/noise paints, arbitrary layered paint stacks, alternative blend-mode paints, and glass/frosted Material are outside V1.
+
+V1 gradient fields use normalized component-local coordinates. Linear gradients use a start anchor and non-zero direction (or equivalent endpoints). Radial gradients use a center and positive X/Y radii defining an ellipse; focal-point and advanced radial modes are deferred. Both gradient types use the same ordered Color-stop model and the two D-107 interpolation spaces: linear-light sRGB by default and explicitly selected OKLab.
+
+The only V1 spread mode is pad: samples before/after the stop domain extend the first/last stop color. Repeat and reflect are deferred. A gradient MUST have at least two stops with finite positions in [0,1]. Stop positions are non-decreasing; equal positions are permitted, retain authored order, and represent a hard transition. Exact-boundary ownership for a duplicated position is a shared versioned Engine conformance rule, not a renderer-local choice.
+
+Each Material record retains exactly the two D-111 top-level properties fill and opacity. Paint constructors, parameter names, signatures, AST shape, and serialized representation remain Engine API work.
+
+## D-116 — Complete-transform local and viewport-aligned Material orientation
+
+**Status:** Accepted (owner clarification: 2026-12-24)
+
+The owning visual component supplies one Material paint-orientation policy; orientation is not a Material record property or per-gradient option. Local orientation is the default and spatial paint follows the complete component affine transform with Geometry, including rotation, scale, reflection, and shear. Translation moves the component, Geometry, and associated paint anchor together.
+
+Viewport-aligned orientation keeps the spatial paint direction/axes aligned to viewport axes while Geometry continues to transform and clip the paint. The paint anchor and sample domain remain component-associated and component-relative. The Engine/renderer resolves the viewport-referenced direction/axes into the component-local sampling frame through the inverse linear component transform. A singular transform that prevents this conversion MUST produce a diagnostic; the renderer MUST NOT invent a direction or silently fall back to local orientation. The exact serialized context field remains open.
+
+## D-117 — Linear-sRGB V1 compositing and semantics-preserving renderer fallback
+
+**Status:** Accepted (owner clarification: 2026-12-24)
+
+The canonical Material working/compositing space for V1 is linear-light sRGB. Resolved token-backed and typed literal Color values are converted into the selected gradient interpolation space where applicable, then to linear-light sRGB for compositing. D-107 remains unchanged: linear-light sRGB is the gradient interpolation default and OKLab is an explicit alternative. The only V1 compositing operator is premultiplied-alpha Porter-Duff source-over.
+
+Every conforming renderer MUST preserve the same Geometry coverage, Color resolution, paint sampling, orientation, alpha construction, and source-over semantics. A renderer without a GPU implementation MUST provide a conforming CPU/raster path. If neither path can satisfy the requested semantics, the Engine/renderer MUST emit a structured unsupported-capability diagnostic and MUST NOT silently force opacity, replace the paint, substitute a Color token, or alter orientation. GPU/CPU numeric tolerances and capability-schema fields remain versioned implementation-contract details.
+
+## D-118 — Provider-selected Material module composition with Engine-owned final validation
+
+**Status:** Accepted (owner clarification: 2026-12-24)
+
+A Material root entry MAY either assemble its modules into the complete role-keyed table itself or explicitly declare the modules for the Engine to load and assemble. Provider authors are free to choose their internal Lua organization; no one module-return shape, constructor namespace, or source authoring style is mandated by this decision.
+
+Module discovery MUST be explicit and deterministic; directory scanning and filesystem order MUST NOT determine executable module selection or role precedence. Modules MAY contribute a single role entry or partial role maps under the eventual Engine module contract. The Engine owns final composition/validation and MUST reject duplicate role keys, undeclared modules, malformed entries, and incomplete or extra canonical Surface role coverage. The final published Material map has one { fill, opacity } definition for every canonical Surface ID. Exact module declaration, loader, return, and serialization schemas remain open.

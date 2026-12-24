@@ -38,7 +38,7 @@ The token system, fixed Surface role vocabulary, category-layer source/module mo
 - [x] Review and approve the shared vocabulary and token taxonomy.
 - [x] Establish Surface as the fixed specification-owned, tokenized semantic role vocabulary, not a provider category (D-109).
 - [x] Define role-addressed Geometry and Material outputs joined by canonical Surface role identifiers (D-109).
-- [x] Define root category-layer Lua entry files, sibling `.d/` modules, and one composed definition table per category layer (D-110).
+- [x] Define root category-layer Lua entry files, sibling `.d/` modules, and one complete category output per layer; the root may compose modules or delegate declared-module assembly to the Engine (D-110/D-118).
 - [x] Define the two-property Material object and typed paint-constructor/compiler architecture (D-111).
 - [x] Approve token identifier grammar, types, aliases, ownership, and resolution rules.
 - [x] Approve the provider-group/category-layer source structure, entry-file responsibilities, modular definition tables, Lua compiler boundary, and declared dependency direction; defer package/archive/install/distribution procedure.
@@ -165,14 +165,18 @@ Implementation starts only after the V1 design specification and required Engine
 ## Current architecture domain — Surface roles, Material and modular category layers
 
 - [x] Record D-109: Surface is a fixed, specification-owned, tokenized semantic role vocabulary, not a provider category.
-- [x] Record D-110: provider groups contain root category-layer entry files at `<group>/<layer>.lua`; optional modules live in the matching `<group>/<layer>.d/` directory. Entries own metadata and compose one category definition table. Packaging procedure remains deferred.
+- [x] Record D-110: provider groups contain root category-layer entry files at `<group>/<layer>.lua`; optional modules live in the matching `<group>/<layer>.d/` directory. Entries own metadata and either compose one category definition table or explicitly delegate deterministic module assembly to the Engine. Packaging procedure remains deferred.
 - [x] Record D-111: each Material definition has exactly `fill` and `opacity` as top-level properties; the fill uses typed Engine-provided paint constructors and compiles to renderer-independent output.
 - [x] Geometry and Material definitions associate through the same canonical Surface role identifiers. Color references are nested inside Material fill expressions.
 - [x] Finalize the closed 25-role Surface catalogue and canonical `n0.surface.<family>.<role>` identifiers (D-112).
 - [x] Require identical, mandatory Geometry and Material definition coverage for all 25 roles; keep UI state context stable on the Surface role and keep Geometry Frame separately deferred (D-113).
 - [x] Lock the controlled 21-token V1 Color registry and publish recommended Surface-to-Color pairings, with documented provider deviations permitted but discouraged (D-114).
-- [ ] Complete Material rendering laws: paint constructor inventory, gradient types/parameters, orientation handoff, spread/stops, compositing, alpha/opacity, fallback, working color space, schema and conformance requirements.
-- [ ] Complete the typed DSL/compiler and renderer-lowering API contracts before implementation.
+- [x] Lock the V1 Material paint catalogue: none, solid, linear gradient, and elliptical radial gradient; normalized component-local coordinates; pad spread; ordered stops with duplicate-position hard transitions (D-115).
+- [x] Lock complete-transform local orientation and viewport-aligned paint orientation with component-relative anchoring (D-116).
+- [x] Lock linear-sRGB compositing, premultiplied source-over, and semantics-preserving GPU/CPU fallback behavior (D-117).
+- [x] Allow either root-entry assembly or explicit Engine-managed module assembly while keeping final role-map validation Engine-owned (D-118).
+- [ ] Specify exact Lua constructor signatures, root-entry module declaration/loader schema, module return shape, typed AST and compiled Material serialization.
+- [ ] Specify the renderer adapter ABI, capability descriptor/diagnostic schema, appearance/variant token-resolution context, and versioned numeric conformance tolerances.
 - [ ] Discuss provider-group and category-layer package/install/distribution procedure as a separate later task.
 
 
@@ -245,4 +249,4 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] GitHub Actions run #221 passed 17/17 Color tests and built all 37 pages. Artifact #17389125906 was inspected: the focusable inner controls region has an explicit `100dvh`-based max-height and `overflow-y:auto`; the sticky wrapper stays below the navbar and does not own scrolling; compact six-/four-column control grids and touch momentum/overscroll are present.
 - [x] Merge PR #25 at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; post-merge Pages workflow run #222 completed successfully.
 
-Owner clarification (2026-12-21): D-106 is a component-level Surface orientation policy. The owning visual component chooses local orientation or viewport alignment; Geometry remains the moving/clipping skeleton and Surface stays associated with the component. V1 linear-gradient placement and sampling remain component-relative. The component abstraction's final name, orientation field, and renderer handoff against Geometry transforms remain open.
+Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a component-level Material orientation policy. Local orientation follows the full component affine transform; viewport-aligned orientation preserves field direction/axes relative to viewport while Geometry remains the transformed clipping region. Paint anchor and sampling stay component-relative. The component abstraction's final name and exact orientation-context fields/serialization remain open.

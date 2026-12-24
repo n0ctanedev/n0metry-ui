@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Base architecture revision and V1 design-law specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The current architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-114 define the complete 25-role Surface registry, mandatory Geometry/Material coverage, the controlled 21-token Color registry and recommended pairings, the modular category-layer Lua source layout, and the two-property Material object/typed paint compiler direction. Package installation and distribution procedure remain deferred.
+**Base architecture revision and V1 design-law specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The current architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-118 define the complete Surface/Color registries, mandatory role coverage, module-source architecture, two-property Material object, V1 paint catalogue/gradient semantics, full-transform orientation behavior, linear-sRGB source-over, and provider-selected module assembly with Engine-owned validation. Package installation and distribution remain deferred.
 
 ## Active workstream
 
@@ -18,7 +18,7 @@
 - **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
 - **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
 - **Completed architecture milestone:** canonical Surface and Color registries are synchronized across the public laws, architecture, decisions, roadmap, and handover. D-112–D-114 settle the 25 Surface roles, mandatory role coverage, shared UI-state boundary, and 21 canonical Color tokens.
-- **Next owner-led design task:** continue the Material paint/rendering laws and typed DSL/compiler contract. Keep package installation/distribution as a separate later discussion.
+- **Next owner-led design task:** specify the remaining Engine-facing Material implementation contract: Lua constructors and typed AST, root-entry module declaration/loader schema, serialized output, renderer adapter/capability schema, token-resolution context, and versioned numeric tolerances. Keep package installation/distribution as a separate later discussion.
 - PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
@@ -34,14 +34,14 @@
 
 - **D-093:** V1 Material scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
 - **D-105:** one active Material category layer may compose its role definitions internally but MUST publish one typed, declarative, renderer-independent output. The compiler uses closed-world validation and rejects unknown fields/paint types and arbitrary native code with diagnostics; supported renderer adapters perform native translation.
-- **D-106:** the owning visual component supplies the Material paint-orientation policy. Local orientation is the default; viewport-aligned orientation keeps spatial paint aligned to viewport axes while Geometry rotates as the clipping skeleton. This is a component-level policy, not a per-gradient field. For V1 linear-gradient paint, start-anchor placement, sample coordinates, sampling domain, and interpolation parameter remain component-relative.
+- **D-106/D-116:** the owning visual component supplies the Material paint-orientation policy. Local orientation is the default and follows the complete component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport while Geometry continues to transform and clip. The anchor and sample domain remain component-relative. Singular inverse transforms are diagnosed; exact context field/serialization remains open.
 - **D-107:** V1 linear gradients MUST support linear-light RGB interpolation (default) and explicitly selected OKLab interpolation. The interpolation mode is declared per gradient; it does not change N0ir's internal OKLCH palette calculation.
 - **D-108:** Material solid paints and individual gradient stops MUST support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred when a semantic token expresses the intended meaning; literals are allowed for intentional bespoke colors and MUST NOT create or override tokens.
 - **D-112:** The closed V1 Surface registry contains 25 roles across background, overlay, interactive, frame, feedback, and selection families. Its exact identifiers use `n0.surface.<family>.<role>`.
 - **D-113:** Every canonical Surface role requires one Geometry and one Material definition with identical map-key coverage. UI state context does not create new Surface IDs; Interaction remains a specification domain, not a provider. Surface `frame.*` roles do not finalize the deferred Geometry Frame concept.
 - **D-114:** The closed V1 Color registry contains 21 canonical `n0.color.*` identifiers. The Surface law defines recommended Color pairings; providers may document appropriate deviations but SHOULD follow them for consistency.
 - The Surface role inventory, identifier grammar, required Geometry/Material coverage, state relationship, and recommended Color pairings are settled by D-112–D-114.
-- Remaining Material work includes the component-supplied orientation field/serialization and renderer handoff against Geometry's full transform stack, gradient subtypes, interpolation conversion precision, spread/stop rules, token-reference/appearance-variant binding fields, compositing policy, opacity ownership, paint composition, stroke-paint binding, fallback metadata, working color space, GPU/CPU precision, and conformance tolerances.
+- D-115–D-118 now settle the V1 paint catalogue and gradient behavior, full-transform local/viewport orientation semantics, linear-sRGB premultiplied source-over, semantics-preserving renderer fallback, and the root-entry/module assembly alternatives. Remaining Material implementation work is limited to exact constructor/typed-AST signatures, module declaration/loader/return schema, compiled serialization and renderer ABI, appearance/Color-variant token-resolution context fields, capability diagnostics, and versioned numeric precision/tolerances. UI-state-to-paint resolution remains a shared component/Interaction and Engine contract; it is not a provider category or extra Material field.
 
 ### Color / N0ir
 
@@ -82,7 +82,7 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 
 ## Current architecture focus: Surface roles, Materials and modular layer definitions
 
-Surface is now the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106 governs component-supplied Material paint orientation; D-107 governs linear-gradient interpolation; D-108 governs Color token/literal inputs inside Material fill; D-109–D-114 govern the role registry, source layout, Material object, catalogue, UI-state relationship, mandatory coverage, and controlled Color pairings. Continue with detailed Material rendering laws; keep package installation/distribution separate.
+Surface is now the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106–D-118 settle component-supplied orientation, interpolation and Color inputs, source/module organization, the two-property Material record, closed Surface/Color catalogues, V1 paint/rendering behavior, and final module assembly/validation. Continue with the remaining Engine-facing API, serialization, renderer ABI, capability and conformance schemas; keep package installation/distribution separate.
 
 ## Governance reminders
 
@@ -152,7 +152,7 @@ No merge or deployment is authorized by this task.
 - Owner clarified that Material definitions and paint expressions should consume the shared tokenized Color system for UI uniformity. Canonical semantic Color token references are the preferred input whenever a matching token exists.
 - Explicit typed literal Color values remain permitted for bespoke or otherwise unrepresented colors. Literals must declare color-space/alpha interpretation, pass Color validation, and must not create or override semantic tokens.
 - Solid paints and each gradient stop support either input form. Token references resolve through the active Color provider and current appearance/variant context; Material does not copy provider-specific palette hex values or recalculate colors.
-- Implementation remains deferred until the Surface design and provider contracts are complete. The component-supplied Material orientation field and renderer handoff against Geometry transforms remain open; V1 linear-gradient position and sampling stay component-relative.
+- The Surface and Color registries are now complete (D-112–D-114). D-115–D-118 finalize the V1 paint kinds/gradient rules, complete-transform local and viewport-aligned orientation, linear-sRGB source-over, and provider-selected module assembly. Implementation remains deferred only for the exact Engine-facing API, schemas, renderer ABI, capabilities, and numeric tolerances.
 
 
 ## Color Visualizer mobile and navbar anchoring follow-up
@@ -175,6 +175,14 @@ No merge or deployment is authorized by this task.
 
 ## Next architecture/design task
 
-The canonical Surface and Color registries are now defined: 25 Surface roles, mandatory Geometry/Material definitions for every role, stable Surface identity across UI states, and 21 controlled Color tokens with recommended Surface pairings. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; Geometry remains the moving/clipping region and Material remains associated with the Surface role.
+The canonical Surface and Color registries are defined, and the V1 Material paint/rendering semantics are now owner-approved under D-115–D-118. The next owner-led task is the remaining Engine implementation contract: exact typed Lua API and AST, module declaration/loader/return schema, compiled serialization, renderer ABI and capability diagnostics, appearance/Color-variant token context, and numeric conformance tolerances. Package/install/distribution procedure remains a separate later discussion.
 
-The next owner-led domain is the remaining Material paint/rendering and typed compiler contract. Package/install/distribution procedure remains a separate later discussion.
+## Owner-approved Material V1 rendering contract — D-115 through D-118
+
+- V1 Material paints are exactly none, solid, linear_gradient, and radial_gradient; radial gradients are elliptical with a center and positive X/Y radii.
+- Both gradient types use normalized component-local coordinates, pad spread, at least two ordered stops, and duplicate stop positions for hard transitions. The exact duplicate-boundary tie rule is a shared versioned Engine conformance detail.
+- Local orientation follows the full component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport axes while the anchor and sampling domain remain component-relative.
+- Linear-light sRGB is the V1 compositor working space. D-107's interpolation choices remain linear-light sRGB by default or explicitly selected OKLab. Premultiplied source-over is the only V1 compositing operator.
+- GPU and CPU/raster paths MUST preserve identical semantics. If no conforming path exists, report unsupported capability; never silently change color, opacity, paint kind, or orientation.
+- Material root entries MAY assemble role definitions or declare modules for Engine-managed assembly. Authoring style remains provider-chosen; the Engine owns deterministic loading, validation, and the complete 25-role final map.
+- Exact Lua/API signatures, module loader/return schemas, serialization, renderer ABI, token context fields, capabilities, and numeric tolerances remain open.
