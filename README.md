@@ -14,8 +14,11 @@ N0metry is in its **design-specification and architecture phase**. The architect
 
 - V1 target: Linux desktop.
 - Initial renderer targets: Qt / Qt Quick and Quickshell.
-- Layer-definition language: Lua, with an engine-defined API and output contracts.
-- Web implementation: deferred to a future version.
+- Engine: TypeScript-authored, distributed as one portable JavaScript bundle.
+- Provider roots: JavaScript ECMAScript modules; TypeScript provider source is allowed after transpilation.
+- Compilation output: one complete, versioned JSON document consumed by platform renderers.
+- Rendering: Qt/QML, Quickshell, web, and other compatible frameworks own all drawing and platform-specific behavior.
+- Web renderer: a future implementation target; the Engine itself is designed to be host-neutral.
 - Qt libraries and runtime implementation: not started.
 
 The design specification is authoritative and must remain independent of Qt or any other rendering framework.
