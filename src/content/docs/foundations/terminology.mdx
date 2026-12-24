@@ -46,7 +46,9 @@ The proposed token model and identifier grammar are documented in [Design Token 
 | **Provider category** | A canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography, or Motion. |
 | **Provider root** | The JavaScript ECMAScript-module entry point for one category layer. The host loads the root and its static imports, then supplies its default-exported provider descriptor to the Engine. |
 | **Provider helper module** | A private JavaScript module imported by a provider root. Its location and filename are chosen by the provider author; it is not independently selectable unless exposed as another category root. |
-| **Provider descriptor** | The root module's default-exported object containing provider metadata and its synchronous `compile(context)` entry function. |\n| **Provider compile context** | The read-only input supplied by the Engine: the `n0` typed API, validated provider settings, and only the declared category dependency outputs. |\n| **Provider output** | The validated declarative data published through one category's engine-owned contract. |
+| **Provider descriptor** | The root module's default-exported object containing provider metadata and its synchronous `compile(context)` entry function. |
+| **Provider compile context** | The read-only input supplied by the Engine: the `n0` typed API, validated provider settings, and only the declared category dependency outputs. |
+| **Provider output** | The validated declarative data published through one category's engine-owned contract. |
 | **Provider dependency** | A declared dependency on another category layer's published, versioned output; it is not access to that layer's private source. |
 | **Dependency graph** | The directed graph of declared token and provider dependencies. The provider dependency graph MUST be acyclic. |
 | **Renderer capability** | A feature supported by a particular rendering framework. Capability detection and fallback decisions belong to that renderer, not to the Engine. |
@@ -63,7 +65,9 @@ The proposed token model and identifier grammar are documented in [Design Token 
 | **N0metry API** | Engine-owned namespaces, typed constructors, and operations through which category layers construct and submit values using canonical contracts. |
 | **Layer entry point** | The provider root module invoked by the Engine. It imports and composes its own helper modules and returns one complete category output. |
 | **Typed authoring API** | The Engine-provided `n0` JavaScript API used by provider roots to create typed Geometry, Material, Color-reference, and other canonical values. |
-| **Engine instance** | An independent object created with `createEngine()`; its synchronous `compile(request)` method produces one candidate generation. |\n| **Compile result** | The tagged success/failure returned by `engine.compile(request)`: success contains the complete JSON document; failure contains diagnostics and no partial output. |\n| **Compilation** | Invoking loaded provider descriptors synchronously in declared dependency order, validating each complete category output, resolving role/token/dependency references, combining active categories, and producing one complete JSON document. The host loads and resolves provider modules. |
+| **Engine instance** | An independent object created with `createEngine()`; its synchronous `compile(request)` method produces one candidate generation. |
+| **Compile result** | The tagged success/failure returned by `engine.compile(request)`: success contains the complete JSON document; failure contains diagnostics and no partial output. |
+| **Compilation** | Invoking loaded provider descriptors synchronously in declared dependency order, validating each complete category output, resolving role/token/dependency references, combining active categories, and producing one complete JSON document. The host loads and resolves provider modules. |
 | **Incremental compilation** | Recompiling only providers and downstream outputs invalidated by relevant source, dependency, version, configuration, or contract changes. |
 | **Compiled JSON generation** | One complete, versioned JSON document containing the resolved active category data and asset references required by renderers. It contains no provider source, functions, closures, or renderer code. |
 
@@ -73,7 +77,8 @@ The proposed token model and identifier grammar are documented in [Design Token 
 |---|---|
 | **Primitive** | A reusable low-level visual construction or behavior used to build higher-level UI components. |
 | **Semantic component** | A recognizable UI control or structure, such as a button, input, panel, or dialog, assembled from shared abstractions. |
-| **Host application** | A web, QML/Qt, Quickshell, CLI, or other compatible program that loads the Engine, supplies provider roots/configuration, requests compilation, and obtains the JSON output. |\n| **Renderer** | A platform implementation that consumes the compiled JSON and draws the interface using its own framework APIs. |
+| **Host application** | A web, QML/Qt, Quickshell, CLI, or other compatible program that loads the Engine, supplies provider roots/configuration, requests compilation, and obtains the JSON output. |
+| **Renderer** | A platform implementation that consumes the compiled JSON and draws the interface using its own framework APIs. |
 | **Runtime rendering** | Normal on-screen drawing, layout, interaction, animation, and supported effects performed by a renderer. It is distinct from provider compilation. |
 
 ## Configuration
