@@ -1,98 +1,199 @@
 ---
 title: Surface Roles
-description: The canonical, tokenized semantic vocabulary for the regions and purposes of N0metry UI surfaces.
+description: The closed, specification-owned vocabulary for semantic UI regions, their provider coverage, state context, and recommended Color pairings.
 ---
 
-**Status: Owner-approved architectural foundation.** Surface is a specification-owned semantic role system, not a provider, layer, package, paint model, or renderer feature. Its role vocabulary is the shared base rule for uniform UI design across compatible N0metry applications.
+**Status: Canonical V1 catalogue approved (D-109, D-112–D-114).** Surface is a closed, specification-owned semantic role registry. It is not a provider, category layer, package, paint model, or renderer feature. Its identifiers and meanings are shared by compatible applications, skins, providers, and renderers.
 
 ## 1. What a Surface means
 
-A **Surface** identifies a semantic UI role: what region or visual responsibility an area of the interface represents. Examples of role families include:
+A **Surface role** names the semantic purpose of a visual UI region: what the region represents and how it participates in the interface. It does not specify the region's shape, color, paint, opacity, or effect.
 
-- Backgrounds and canvases.
-- Overlays and modal layers.
-- Interactive control surfaces.
-- Frames, borders, and structural regions.
-- Other shared UI regions defined by the canonical catalogue.
+A Surface role answers **what this region is for**. The provider categories supply the corresponding visual data:
 
-A Surface role describes *what this region is for*. It does not specify the region's shape, color, paint, opacity, or effect. Those values are supplied by the relevant provider categories.
+- Geometry defines the region and its coverage.
+- Material paints that Geometry-defined region using a typed `fill` expression and `opacity`.
+- Color supplies the semantic Color values referenced by Material.
+- Effects may add separately specified effects without redefining the role or its paint.
 
 The word **Surface** MUST NOT be used as the name of a provider category. There is no Surface Provider.
 
-## 2. A fixed, specification-owned vocabulary
+## 2. Canonical identifier grammar
 
-The Surface role catalogue is part of the N0metry specification and is shared by every compatible application, provider, skin, and renderer.
+Every Surface role uses this exact identifier form:
 
-Each role has a canonical, typed, tokenized identifier and one stable semantic meaning. The catalogue is not selected or replaced by a skin. Providers reference its identifiers; they MUST NOT redefine an existing role's meaning, silently rename it, or introduce private aliases that claim the same canonical meaning.
+```text
+n0.surface.<family>.<role>
+```
 
-Adding, deprecating, or changing a canonical Surface role is a specification change and requires review, compatibility handling, and a documented decision. A provider MUST NOT mutate the shared catalogue at runtime.
+The family and role segments are lowercase semantic identifiers. For example, `n0.surface.background.canvas` and `n0.surface.interactive.primary`.
 
-Illustrative identifiers only (not a frozen initial catalogue):
+Surface role identifiers are stable across light/dark appearance, selected Color providers, skins, components, and UI states. A state transition does not create a new Surface role ID. State context belongs to the shared UI interaction/component laws described in Section 6.
 
-| Example identifier | Intended semantic meaning |
+## 3. Closed canonical V1 role catalogue
+
+The following 25 identifiers are the complete canonical V1 Surface catalogue. Every listed role has one stable meaning. Compatible providers MUST support the same identifiers and MUST NOT rename, redefine, alias, extend, or silently omit them.
+
+### 3.1 Background
+
+| Canonical identifier | Meaning |
 |---|---|
-| `surface.background.canvas` | The primary application/window canvas region. |
-| `surface.overlay.modal` | A modal overlay region. |
-| `surface.interactive.primary` | The primary interactive control surface. |
-| `surface.frame.default` | A standard structural frame region. |
+| `n0.surface.background.canvas` | The application or window's primary canvas and deepest common background region. |
+| `n0.surface.background.content` | The principal content plane on which an application's primary information is presented. |
+| `n0.surface.background.panel` | A contained panel grouping related content or controls within a larger canvas. |
+| `n0.surface.background.raised` | An elevated plane visually separated from the surrounding content plane. |
+| `n0.surface.background.sunken` | A recessed or inset plane, commonly used for wells, input interiors, and inset content regions. |
 
-The complete identifier grammar, initial role inventory, grouping hierarchy, required coverage, and deprecation policy remain part of the canonical token/specification review. These examples establish the shape of the vocabulary, not additional approved tokens.
+### 3.2 Overlay
 
-## 3. Surface roles are not Color tokens
+| Canonical identifier | Meaning |
+|---|---|
+| `n0.surface.overlay.scrim` | A viewport- or region-covering backdrop used to visually subordinate content behind an active overlay. |
+| `n0.surface.overlay.modal` | The primary visual region of a modal dialog or blocking transient interface. |
+| `n0.surface.overlay.popover` | A floating contextual region anchored to a control or content item. |
+| `n0.surface.overlay.tooltip` | A compact, transient explanatory region associated with a target. |
+| `n0.surface.overlay.notification` | A non-modal notification region used to communicate a transient system or application message. |
+
+### 3.3 Interactive
+
+| Canonical identifier | Meaning |
+|---|---|
+| `n0.surface.interactive.primary` | The principal action or control surface in a local interaction hierarchy. |
+| `n0.surface.interactive.secondary` | A supporting action or control surface with lower emphasis than the primary role. |
+| `n0.surface.interactive.quiet` | A low-emphasis control surface that may have no persistent fill in its resting state. |
+| `n0.surface.interactive.destructive` | A control surface whose action may remove, overwrite, or irreversibly alter user data or system state. |
+
+### 3.4 Frame
+
+| Canonical identifier | Meaning |
+|---|---|
+| `n0.surface.frame.subtle` | A low-emphasis structural boundary, separator, or outline region. |
+| `n0.surface.frame.default` | The standard structural boundary or outline region. |
+| `n0.surface.frame.strong` | A high-emphasis structural boundary used when stronger separation is required. |
+| `n0.surface.frame.focus` | A visible focus-indicator region associated with the currently focused component or control. |
+
+The `frame.*` entries are Surface semantics only. They do not finalize or imply the separate Geometry **Frame** concept, which remains deferred. Existing approved Geometry region and stroke capabilities are used where applicable; this catalogue does not introduce notch geometry or new frame-construction rules.
+
+### 3.5 Feedback
+
+| Canonical identifier | Meaning |
+|---|---|
+| `n0.surface.feedback.success` | A region communicating successful completion, confirmation, or valid state. |
+| `n0.surface.feedback.warning` | A region communicating caution, attention, or a condition that may require review. |
+| `n0.surface.feedback.danger` | A region communicating an error, failure, or potentially destructive condition. |
+| `n0.surface.feedback.information` | A region communicating neutral or explanatory information. |
+
+### 3.6 Selection
+
+| Canonical identifier | Meaning |
+|---|---|
+| `n0.surface.selection.selected` | The region representing an item or control that is currently selected. |
+| `n0.surface.selection.highlighted` | A temporarily emphasized region, such as a search match or navigation highlight, that is not necessarily selected. |
+| `n0.surface.selection.range` | The region representing a contiguous multi-item selection or selection range. |
+
+## 4. A closed, specification-owned registry
+
+The canonical V1 catalogue is fixed and hard-coded by the N0metry specification. It is not loaded from a provider, skin, application, user configuration, or runtime extension.
+
+- Providers MUST use the exact canonical identifiers and meanings in Section 3.
+- Providers MUST NOT add private roles under the reserved `n0.surface.*` namespace.
+- Providers MUST NOT replace a missing role with a private synonym or alias.
+- A provider MAY use private internal helper data, but that data MUST NOT be presented as a canonical Surface role or shared token.
+- Adding, renaming, deprecating, or changing a canonical role requires an explicit specification change, a documented decision, compatibility handling, and review of every affected provider category.
+
+This is a closed catalogue, not an extension point. Provider creativity belongs in the values and internal calculations supplied for the canonical roles, not in competing role vocabularies.
+
+## 5. Mandatory Geometry and Material coverage
+
+Every canonical Surface role in Section 3 represents a visual region and MUST have both a Geometry definition and a Material definition in every conforming active provider composition.
+
+The active Geometry and Material category layers MUST publish final definition tables keyed by the exact same canonical Surface identifiers:
+
+```text
+Surface registry
+  ├─ Geometry definitions
+  │    └─ one region/coverage definition per canonical role
+  └─ Material definitions
+       ├─ fill: one typed paint expression per canonical role
+       └─ opacity: scalar in [0, 1] per canonical role
+```
+
+The definitions are joined by the canonical ID, never by array order, filenames, module names, or provider-private conventions. Geometry and Material tables MUST have identical canonical role-key coverage. The role ID is the map key and MUST NOT be redundantly copied into the category payload.
+
+A Material definition continues to have exactly two top-level properties: `fill` and `opacity`. A typed transparent/no-fill expression is valid where a role or state has no visible fill; it does not remove the requirement for a Material definition. The opacity remains within `[0, 1]`. The Geometry definition is still required because it defines the region, hit-independent visual coverage, or outline to which the role applies.
+
+Missing, duplicate, unknown, or incompatible definitions MUST be rejected with an actionable diagnostic. The Engine MUST NOT silently publish a partially covered catalogue or pair unrelated definitions.
+
+## 6. UI states do not create new Surface roles
+
+N0metry retains its internal UI state specifications. Hover, pressed/active, focus-visible, disabled, selected, checked, expanded, invalid, and busy/loading are examples of state contexts whose applicability is defined by the relevant interaction and semantic-component laws.
+
+A state changes the current visual/behavioral context of a component; it does not change the semantic identity of the region. For example, a primary button remains `n0.surface.interactive.primary` while idle, hovered, pressed, focused, or disabled. The Surface registry MUST NOT grow one canonical role for every component-state combination.
+
+The shared Interaction and component specifications own state meaning, applicability, combinations, precedence, keyboard behavior, and non-color cues. Color and Material laws define how the resolved context affects appearance. This does not introduce an Interaction/Interactivity provider category. N0metry UI state behavior remains in scope; unrelated sound-effect behavior is not part of the N0metry provider model.
+
+## 7. Recommended canonical Color pairings
 
 A Surface role and a Color token answer different questions:
 
-- A Surface role identifies the semantic UI region being defined.
-- A Color token identifies a semantic color value that can be used to paint that region.
+- A Surface role identifies the semantic UI region.
+- A Color token identifies a semantic Color value that may paint the region or provide its foreground, icon, or boundary color.
 
-For example, a Material definition may use a Color token from the active Color provider inside its `fill` expression. The Surface role does not contain or calculate that color, and the Color token does not replace the Surface role.
+The following pairings are the canonical V1 recommendation. They are **SHOULD** guidance, not a hard implementation mapping: Material developers may choose another semantically suitable pairing when a provider has a documented reason. However, compatible provider sets SHOULD follow this table. Independent, undocumented mappings SHOULD be avoided because they make the same Surface role look unrelated across different Material/Color provider combinations.
 
-This distinction MUST be preserved in provider data, compiler types, diagnostics, and documentation. A Surface identifier MUST NOT be accepted where a Color value is required, or vice versa.
+The `n0.color.*` identifiers below refer to the controlled 21-token V1 Color catalogue in [Color System](/design-laws/color/). They name semantic values, not fixed hex values.
 
-## 4. Role assembly across providers
+| Surface role | Recommended Material fill / treatment | Recommended foreground and boundary tokens |
+|---|---|---|
+| `n0.surface.background.canvas` | `n0.color.background.canvas` | `n0.color.text.primary`, `n0.color.text.secondary`; boundary `n0.color.border.subtle` |
+| `n0.surface.background.content` | `n0.color.surface.base` | `n0.color.text.primary`, `n0.color.text.secondary`, `n0.color.icon.primary`; boundary `n0.color.border.subtle` |
+| `n0.surface.background.panel` | `n0.color.surface.base` | `n0.color.text.primary`, `n0.color.text.secondary`, `n0.color.icon.secondary`; boundary `n0.color.border.subtle` |
+| `n0.surface.background.raised` | `n0.color.surface.raised` | `n0.color.text.primary`, `n0.color.text.secondary`, `n0.color.icon.primary`; boundary `n0.color.border.subtle` |
+| `n0.surface.background.sunken` | `n0.color.surface.sunken` | `n0.color.text.primary`, `n0.color.text.secondary`; boundary `n0.color.border.subtle` |
+| `n0.surface.overlay.scrim` | A typed neutral scrim color with role/component-defined Material opacity. The V1 Color catalogue has no dedicated scrim token; do not mislabel `surface.overlay` as scrim. | No content foreground is normally attached to the scrim region. |
+| `n0.surface.overlay.modal` | `n0.color.surface.overlay` | `n0.color.text.primary`, `n0.color.text.secondary`, `n0.color.icon.primary`; boundary `n0.color.border.strong` |
+| `n0.surface.overlay.popover` | `n0.color.surface.raised` or `n0.color.surface.overlay` | `n0.color.text.primary`, `n0.color.text.secondary`; boundary `n0.color.border.subtle` |
+| `n0.surface.overlay.tooltip` | `n0.color.surface.raised` | `n0.color.text.primary`, `n0.color.text.secondary`; boundary `n0.color.border.strong` where needed |
+| `n0.surface.overlay.notification` | `n0.color.surface.overlay` | `n0.color.text.primary`, `n0.color.text.secondary`; boundary `n0.color.border.subtle` |
+| `n0.surface.interactive.primary` | `n0.color.action.primary` | Start with `n0.color.text.primary` and `n0.color.icon.primary`; the active Color provider MUST declare/validate a readable pairing for the actual fill. |
+| `n0.surface.interactive.secondary` | `n0.color.surface.raised` | `n0.color.text.primary`, `n0.color.icon.primary`; boundary `n0.color.border.subtle` |
+| `n0.surface.interactive.quiet` | Transparent/no-fill at rest; use the relevant background/surface token only when the state calls for a visible treatment. | `n0.color.text.primary`, `n0.color.icon.primary`; use `n0.color.focus.ring` for visible focus. |
+| `n0.surface.interactive.destructive` | `n0.color.status.danger` when used as a filled destructive action; a neutral fill with danger foreground/boundary is also valid where contrast requires it. | `n0.color.text.primary` and `n0.color.icon.primary` only when the Color provider validates contrast; otherwise use `n0.color.status.danger` as foreground/boundary on a neutral fill. |
+| `n0.surface.frame.subtle` | Geometry-owned boundary region; Material fill may be no-fill where the renderer uses the Geometry stroke region. | `n0.color.border.subtle` |
+| `n0.surface.frame.default` | Geometry-owned boundary region; Material fill may be no-fill where the renderer uses the Geometry stroke region. | `n0.color.border.subtle` |
+| `n0.surface.frame.strong` | Geometry-owned boundary region; Material fill may be no-fill where the renderer uses the Geometry stroke region. | `n0.color.border.strong` |
+| `n0.surface.frame.focus` | Geometry-owned focus-indicator region; Material fill may be no-fill for a stroke-only treatment. | `n0.color.focus.ring`; contrast against adjacent regions is required. |
+| `n0.surface.feedback.success` | `n0.color.status.success` as an accent/fill, or a neutral surface with status accent where appropriate. | `n0.color.text.primary`, `n0.color.icon.primary`; status accent `n0.color.status.success` |
+| `n0.surface.feedback.warning` | `n0.color.status.warning` as an accent/fill, or a neutral surface with status accent where appropriate. | `n0.color.text.primary`, `n0.color.icon.primary`; status accent `n0.color.status.warning` |
+| `n0.surface.feedback.danger` | `n0.color.status.danger` as an accent/fill, or a neutral surface with status accent where appropriate. | `n0.color.text.primary`, `n0.color.icon.primary`; status accent `n0.color.status.danger` |
+| `n0.surface.feedback.information` | `n0.color.status.info` as an accent/fill, or a neutral surface with status accent where appropriate. | `n0.color.text.primary`, `n0.color.icon.primary`; status accent `n0.color.status.info` |
+| `n0.surface.selection.selected` | `n0.color.selection.background` | `n0.color.selection.foreground`; use `n0.color.focus.ring` when selected and keyboard-focused. |
+| `n0.surface.selection.highlighted` | `n0.color.selection.background` with a reduced/otherwise state-appropriate treatment | `n0.color.selection.foreground` where text sits on the highlight; otherwise preserve the underlying text role. |
+| `n0.surface.selection.range` | `n0.color.selection.background` with a consistent range treatment | `n0.color.selection.foreground` for content on the selected region; use `n0.color.focus.ring` for keyboard focus. |
 
-A Surface role is the stable join key for its visual definitions. The selected Geometry and Material category layers publish definitions that reference the same canonical Surface role.
+These recommendations do not authorize a Material provider to invent new canonical Color tokens. The active Color layer remains responsible for supplying readable values for the canonical Color roles and validating applicable pairings. Material may use an explicit typed literal where the catalogue has no suitable semantic token, as permitted by D-108; such a literal does not become a new shared token.
 
-Conceptually:
+## 8. Accessibility and state requirements
 
-```text
-Canonical Surface role
-  ├─ Geometry definition
-  │    └─ Typed shape / region data
-  └─ Material definition
-       ├─ fill: typed paint expression
-       │    └─ Color token reference or typed literal Color
-       └─ opacity: scalar in [0, 1]
-```
+A Color pairing is valid only when it remains legible after the complete Material opacity and compositing behavior is applied. Providers MUST NOT assume that a pre-composite contrast measurement is sufficient.
 
-The Engine resolves and validates the definitions by their Surface role identifiers. Geometry owns the region and coverage. Material paints that region. Color supplies semantic Color values referenced by the Material expression. Effects may provide additional role-associated effects through their own category contract.
+Focus, selected, disabled, invalid, destructive, and feedback states MUST use more than color alone when that state is important to understanding or operation. Shape, iconography, text, pattern, or another suitable non-color cue MUST reinforce the state where applicable.
 
-Each active role requiring a visual region MUST resolve to one compatible Geometry definition and one Material definition from the selected category layers. Missing, duplicate, or incompatible definitions MUST be diagnosed; the Engine MUST NOT silently pair unrelated definitions by array position, file name, or provider-private convention.
+A focus indicator MUST remain visible against adjacent regions and MUST NOT be reduced to a color change that fails the applicable non-text contrast requirement. State-specific treatments MUST use the shared UI state model; components MUST NOT invent unrelated per-application state palettes.
 
-The same Surface role vocabulary is used whether definitions are authored in one Lua file or composed from multiple modules. File organization MUST NOT change the meaning of a role.
+## 9. Responsibilities and change control
 
-## 5. Responsibilities and non-responsibilities
+The Surface registry is specification-owned and closed. The Color token registry is also specification-owned and closed for V1. Neither registry is a provider extension point.
 
-The Surface role system:
+A new canonical Surface role or Color token requires an explicit design-specification change, an accepted decision, compatibility review, and updates to all affected provider contracts. Private aliases or extension namespaces that claim universal N0metry meaning are not permitted.
 
-- MUST provide shared, stable semantic names for UI regions.
-- MUST remain independent of Lua, Qt, QML, Quickshell, and renderer implementation.
-- MUST be common across compatible applications and skins.
-- MUST be versioned and governed by the N0metry specification.
-- MUST be the key used to associate Geometry and Material definitions.
-- MUST NOT calculate Geometry, generate Color values, define Material paint expressions, or execute provider code.
-- MUST NOT become an installable provider or a provider-selected visual layer.
+Geometry, Material, and Color implementations may be independently authored and selected, but their canonical identifiers and semantic responsibilities remain fixed. The recommended pairings in Section 7 SHOULD be followed to preserve a coherent appearance across combinations of independently selected layers.
 
-Geometry, Material, Color, and Effects contracts define how values are supplied for a role. Their package structure and Lua authoring model are specified in [Layers, Providers and Scripting](/foundations/layers-and-scripting/), while paint behavior belongs to [Materials](/design-laws/materials/).
+## References
 
-## 6. Remaining catalogue work
-
-The architectural ownership of Surface is settled. The detailed role catalogue still requires its own review:
-
-- Canonical identifier grammar and namespace.
-- Complete initial role inventory and grouping hierarchy.
-- Required/optional Geometry and Material coverage for each role.
-- Role-specific accessibility and foreground/background pairing relationships where applicable.
-- Deprecation, compatibility, and extension policy.
-
-These catalogue questions MUST be resolved in the Surface Roles / Design Token specification. They MUST NOT be used to reintroduce Surface as a provider category.
+- [Design Token System](/design-laws/design-tokens/)
+- [Materials](/design-laws/materials/)
+- [Geometry](/design-laws/geometry/)
+- [Color System](/design-laws/color/)
+- [Design Principles](/design-laws/principles/)
+- [Core Terminology](/foundations/terminology/)
