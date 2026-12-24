@@ -260,7 +260,7 @@ $$
 
 The transfer function applies only to RGB channels, not alpha. The V1 interoperable output baseline is sRGB. V1 does not require wide-gamut output support or permit renderer-specific working spaces to change canonical results. A future wide-gamut target may be handled by a versioned Color/renderer conversion contract; it MUST NOT change the linear-sRGB source-over result defined here.
 
-Color owns palette derivation, semantic token meaning, and its declared output values. Material owns typed spatial paint evaluation. The compositor owns the common linear-sRGB source-over operation. These are related stages and MUST NOT be collapsed into provider-private calculations.
+Color owns palette derivation, semantic token meaning, and its declared output values. Material defines typed spatial paint semantics. The rendering framework evaluates that paint, and applies the common linear-sRGB source-over operation defined by this law. These are related stages and MUST NOT be collapsed into provider-private calculations.
 
 ## 8. Opacity and alpha construction
 
