@@ -281,7 +281,7 @@ The owner approved one specification-owned, typed token vocabulary across all N0
 
 The owner approved stable, semantic, domain-namespaced token identifiers, with explicit types and units. The identifier form is n0.<domain>.<family>.<role>[.<state>]; numeric scale entries may retain concise forms such as space-16. The approved resolution chain is layer defaults → system configuration → user configuration, followed by typed validation, alias/derived-value resolution, domain-owned transforms, cross-token/accessibility validation, and publication of one immutable resolved generation. The exact spelling, serialization, and provenance fields remain open.
 
-## D-038 — Provider package and Lua source boundary
+## D-038 — Provider package and source boundary
 
 **Status:** Accepted direction (owner approval: 2026-12-17); exact schema/runtime open
 
@@ -782,7 +782,7 @@ The compiler MUST use a closed-world validation model:
 - Providers MUST NOT publish arbitrary QSS, QML, CSS, JavaScript, Lua, shader source, executable callbacks, closures, or other renderer-native code as Material output.
 - The compiler MUST NOT turn unrecognized provider data into "best effort" native code. A new capability requires an explicit contract/schema revision and supported renderer handling.
 
-Platform renderer adapters MAY translate validated Material records into native Qt/Qt Quick/Quickshell styling and drawing operations. Native translation is a renderer responsibility; it is not arbitrary provider-code compilation. Exact record fields, paint-expression schemas, renderer capability mapping, and diagnostics remain part of the Material/Engine design review.
+Rendering frameworks consume the complete compiled JSON and implement native styling/drawing themselves. Native translation is a renderer responsibility, not Engine output. Exact Material records and paint-expression schemas remain part of the Material/Engine design review; renderer capability handling is not part of the Engine contract.
 
 ## D-106 — Material paint orientation is selected by the owning component
 
