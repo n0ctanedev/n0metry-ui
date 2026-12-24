@@ -185,7 +185,7 @@ The canonical Surface and Color registries and V1 Material paint semantics are o
 - Linear-light sRGB is the V1 compositor working space. D-107's interpolation choices remain linear-light sRGB by default or explicitly selected OKLab. Premultiplied source-over is the only V1 compositing operator.
 - Rendering frameworks MUST preserve the same semantics across their available drawing paths. If a framework cannot provide the required behavior, it must report that limitation rather than silently changing color, opacity, paint kind, or orientation. This is not an Engine capability-negotiation task.
 - Material roots explicitly import and compose their own helper modules, then return the complete 25-role final map. The host loads the import graph; the Engine validates the complete result (D-120; supersedes D-118's Engine-assembly alternative).
-- Exact JavaScript n0 API/root signatures, host module-loading interface, JSON schema/versioning, token context fields, provider isolation, and numeric tolerances remain open. Renderer ABI and graphics capability negotiation are not Engine work.
+- Exact JavaScript n0 signatures, host module-loading interface, metadata/settings/output schemas, JSON schema/versioning, token context fields, provider isolation, and numeric tolerances remain open. The provider descriptor, synchronous compile entry, Engine host API, and ES2016 ESM baseline are fixed by D-124–D-126. Renderer ABI and graphics capability negotiation are not Engine work.
 
 
 ## Owner-approved JavaScript Engine architecture — D-119 through D-126 (2026-12-24)
