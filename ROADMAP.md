@@ -171,8 +171,12 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Finalize the closed 25-role Surface catalogue and canonical `n0.surface.<family>.<role>` identifiers (D-112).
 - [x] Require identical, mandatory Geometry and Material definition coverage for all 25 roles; keep UI state context stable on the Surface role and keep Geometry Frame separately deferred (D-113).
 - [x] Lock the controlled 21-token V1 Color registry and publish recommended Surface-to-Color pairings, with documented provider deviations permitted but discouraged (D-114).
-- [ ] Complete Material rendering laws: paint constructor inventory, gradient types/parameters, orientation handoff, spread/stops, compositing, alpha/opacity, fallback, working color space, schema and conformance requirements.
-- [ ] Complete the typed DSL/compiler and renderer-lowering API contracts before implementation.
+- [x] Lock the V1 Material paint catalogue: none, solid, linear gradient, and elliptical radial gradient; normalized component-local coordinates; pad spread; ordered stops with duplicate-position hard transitions (D-115).
+- [x] Lock complete-transform local orientation and viewport-aligned paint orientation with component-relative anchoring (D-116).
+- [x] Lock linear-sRGB compositing, premultiplied source-over, and semantics-preserving GPU/CPU fallback behavior (D-117).
+- [x] Allow either root-entry assembly or explicit Engine-managed module assembly while keeping final role-map validation Engine-owned (D-118).
+- [ ] Specify exact Lua constructor signatures, root-entry module declaration/loader schema, module return shape, typed AST and compiled Material serialization.
+- [ ] Specify the renderer adapter ABI, capability descriptor/diagnostic schema, appearance/variant token-resolution context, and versioned numeric conformance tolerances.
 - [ ] Discuss provider-group and category-layer package/install/distribution procedure as a separate later task.
 
 
