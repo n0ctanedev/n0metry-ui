@@ -184,8 +184,8 @@ The canonical Surface and Color registries and V1 Material paint semantics are o
 - Local orientation follows the full component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport axes while the anchor and sampling domain remain component-relative.
 - Linear-light sRGB is the V1 compositor working space. D-107's interpolation choices remain linear-light sRGB by default or explicitly selected OKLab. Premultiplied source-over is the only V1 compositing operator.
 - GPU and CPU/raster paths MUST preserve identical semantics. If no conforming path exists, report unsupported capability; never silently change color, opacity, paint kind, or orientation.
-- Material root entries MAY assemble role definitions or declare modules for Engine-managed assembly. Authoring style remains provider-chosen; the Engine owns deterministic loading, validation, and the complete 25-role final map.
-- Exact Lua/API signatures, module loader/return schemas, serialization, renderer ABI, token context fields, capabilities, and numeric tolerances remain open.
+- Material roots explicitly import and compose their own helper modules, then return the complete 25-role final map. The host loads the import graph; the Engine validates the complete result.
+- Exact JavaScript n0 API/root signatures, host module-loading interface, JSON schema/versioning, token context fields, provider isolation, and numeric tolerances remain open. Renderer ABI and graphics capability negotiation are not Engine work.
 
 
 ## Owner-approved JavaScript Engine architecture — D-119 through D-123 (2026-12-24)
