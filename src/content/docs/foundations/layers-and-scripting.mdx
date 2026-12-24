@@ -87,17 +87,17 @@ This is a source-organization decision only. It does not decide archive formats,
 
 ## 4. Entry-file responsibilities
 
-Each root entry file is the layer's metadata and orchestration point. It is responsible for:
+Each root entry file is the single metadata and orchestration boundary for its category layer. It is responsible for:
 
 1. Declaring the layer's identity, category, version/contract compatibility metadata, and settings metadata through the eventual canonical schema.
 2. Declaring required category-output dependencies.
-3. Importing its own modules explicitly and deterministically.
-4. Composing the module outputs into one category definition table.
-5. Publishing that category table through the Engine-owned category contract.
+3. Declaring its module set and composition path explicitly and deterministically when it uses modules.
+4. Either composing module contributions into the complete category definition table itself, or telling the Engine which declared modules to load and have it assemble under the Engine-owned module loader.
+5. Publishing one complete category output through the Engine-owned category contract.
 
-The entry file MAY also define all category data itself. It MUST NOT require a separate manifest file merely to describe its own source organization unless the later packaging procedure establishes a separate archive manifest for distribution.
+A root entry MAY keep all metadata and definitions inline. It MAY instead compose the final table itself, or delegate the deterministic module-loading/assembly step to the Engine through an explicit module declaration. Both approaches MUST produce the same complete, validated category output. The provider author chooses the source organization; the Engine owns module loading, validation, canonical output shape, and compilation semantics.
 
-The exact metadata field names, API calls, import syntax, and versioning schema remain open. No illustrative snippet in this document is a frozen Lua API.
+The exact metadata field names, module declaration format, API calls, import syntax, and versioning schema remain open. No illustrative snippet in this document is a frozen Lua API. A root entry MUST NOT depend on arbitrary directory scanning or filesystem order to discover executable modules.
 
 ## 5. Modular definition tables
 
@@ -112,7 +112,7 @@ Best practice is to modularize complex definition sets:
 
 For Geometry and Material, the final definition tables MUST use the same canonical Surface role identifiers as their keys. The Engine joins the independent category outputs by those keys, not by file names, module paths, array positions, or provider-specific conventions.
 
-A module MAY return one role-addressed entry or a small map/table of entries. The parent entry merges those module outputs into the category's single final definitions table using a deterministic order. Duplicate role keys and conflicting definitions MUST be diagnosed; the compiler MUST also detect missing required role matches and malformed data before publishing a generation.
+A module MAY contribute one role-addressed entry or a partial map/table of entries, subject to the eventual Engine module contract. The root entry MAY merge those contributions itself or declare the module set for Engine-managed assembly. Duplicate role keys and conflicting definitions MUST be diagnosed; the compiler MUST also detect undeclared modules, missing required role matches, and malformed data before publishing a generation. The exact module-return and loader schemas remain open, so providers are not required to adopt one authoring pattern before that Engine API is specified.
 
 A simple illustrative organization is:
 
