@@ -21,8 +21,8 @@ description: The framework-independent visual and behavioral rules of N0metry.
 |---|---|---|
 | [Geometry](/design-laws/geometry/) | Shapes, edges, corners, cuts, slants, smoothing, and geometric scaling. | Draft |
 | [Dimensions and Spacing](/design-laws/dimensions-and-spacing/) | Canonical nu unit, dimensional tokens, spacing scale, density, sizing constraints, responsive behavior, and global scaling. | Expanded draft; nu approved, remaining proposals under review |
-| [Color System](/design-laws/color/) | Seed inputs, derived semantic roles, light/dark palettes, contrast, compositing, and gamut handling. | V1 generation direction approved; detailed formulas open |
-| [Surface Roles](/design-laws/surfaces/) | Fixed, specification-owned tokenized nomenclature for UI regions such as backgrounds, overlays, interactive surfaces, and frames. | Architecture approved; complete role catalogue under review |
+| [Color System](/design-laws/color/) | Controlled 21-token V1 semantic Color registry, seed inputs, light/dark palettes, contrast, compositing, and gamut handling. | Canonical token catalogue and N0ir V1 calculation locked; remaining integration contracts open |
+| [Surface Roles](/design-laws/surfaces/) | Closed 25-role, specification-owned token vocabulary for backgrounds, overlays, interactive surfaces, frames, feedback, and selection, with mandatory Geometry/Material coverage and recommended Color pairings. | Canonical V1 catalogue approved |
 | [Materials](/design-laws/materials/) | Role-addressed paint definitions, typed fill expressions, Color resolution, opacity, and material compilation. | Architecture approved; rendering-law details under review |
 | Effects | Shadows, glow, blur, lighting, and quality controls. | Planned |
 | Typography | Font roles, hierarchy, metrics, sizing, and user customization. | Planned |
@@ -33,7 +33,7 @@ description: The framework-independent visual and behavioral rules of N0metry.
 | Accessibility | Contrast, keyboard behavior, scaling, assistive technology, and accessibility preferences. | Planned |
 | Performance | Rendering quality, resource limits, effect fallbacks, and performance controls. | Planned |
 
-Each domain document MUST define terminology, normative requirements, constraints, exceptions, and examples. Surface Roles is a fixed design-specification vocabulary, not a provider category. It MUST NOT introduce framework-specific implementation instructions into the canonical design laws.
+Each domain document MUST define terminology, normative requirements, constraints, exceptions, and examples. Surface Roles is a fixed design-specification vocabulary, not a provider category. The Interaction domain remains responsible for shared UI state semantics and behavior; it is not a provider category. N0metry UI state specifications remain in scope, while sound-effect behavior is outside the N0metry provider model. Surface Roles MUST NOT introduce framework-specific implementation instructions into the canonical design laws.
 
 ## Interactive tools
 
