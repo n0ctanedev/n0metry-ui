@@ -914,7 +914,7 @@ Each category layer publishes one complete category-scoped definitions table. Th
 
 Examples:
 - **Geometry:** one or more role-addressed shape/region definitions, SVG-compatible path data, ordered edges, corners, cuts, inner geometry, and stroke/frame/border regions.
-- **Material:** one or more definitions keyed by canonical Surface roles; each object contains exactly `fill` and `opacity`. Fill is a typed expression such as solid or supported gradient paint.
+- **Material:** one or more definitions keyed by canonical Surface roles; each object contains exactly `fill` and `opacity`. Fill is one typed V1 paint expression: no-fill, solid, linear gradient, or elliptical radial gradient.
 - **Color:** source inputs and calculations that publish the canonical semantic Color token set. A simple Color layer MAY keep its complete system in one file.
 - **Effects:** effect definitions and quality parameters.
 - **Typography:** font roles and text style data.
