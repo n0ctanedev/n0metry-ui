@@ -11,7 +11,7 @@ A design token is a named, typed, reusable value with one documented meaning. To
 
 N0metry MUST have one authoritative token vocabulary. Components and platform renderers MUST consume the same semantic values rather than maintaining parallel collections of local constants.
 
-The token system is a specification-level contract. It is not a CSS-variable system, a QML singleton, a Lua table, or a particular storage format.
+The token system is a specification-level contract. It is not a CSS-variable system, a QML singleton, a JavaScript object, or a particular storage format.
 
 ## 2. Authority and ownership
 
@@ -75,7 +75,7 @@ The initial type vocabulary should include:
 - **Duration:** a time quantity with a declared unit.
 - **Reference:** a validated reference to a font, icon, asset, easing definition, or other canonical object.
 
-Raw untyped strings, arbitrary tables, and unitless numbers MUST NOT cross provider boundaries as canonical output. Private Lua calculations may use ordinary internal values, but the provider MUST convert them into the engine-defined types at its output boundary.
+Raw untyped strings, arbitrary tables, and unitless numbers MUST NOT cross provider boundaries as canonical output. Provider JavaScript calculations may use ordinary internal values, but the root MUST convert them into Engine-defined types at its output boundary. Provider TypeScript, when used, is transpiled to JavaScript before execution.
 
 The exact serialized representations and numeric precision belong to the later provider/API contract.
 
