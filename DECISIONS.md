@@ -47,9 +47,9 @@ A skin is a composition of one selected category layer per provider category and
 
 ## D-007 — Provider source language
 
-**Status:** Accepted direction; version pin open
+**Status:** Superseded by D-119 (2026-12-24)
 
-Lua is the layer-definition language direction. Layer files are executable descriptions that may contain functions, tables, loops, helpers, imports, and internal calculations. The exact runtime version and permitted standard library must be pinned during engine design.
+Historical decision: Lua was previously selected as the layer-definition language direction. The owner later selected a TypeScript-authored, portable JavaScript Engine and JavaScript ECMAScript modules for provider roots. No Lua runtime is part of the current provider architecture.
 
 ## D-008 — Engine-owned contracts
 
@@ -153,11 +153,11 @@ The web implementation and wallpaper-driven color extraction/advanced dynamic co
 
 ## D-021 — Provider compile output uses engine-owned API contracts
 
-**Status:** Accepted direction; exact API signatures open
+**Status:** Accepted base principle; source-language wording superseded by D-119
 
-Provider source files use Lua and may contain helper functions, loops, tables, imports, and private calculations. The central compiler supplies an engine-owned N0metry API and effective provider configuration. A provider's compile entry point performs its internal calculations and returns values using only the engine-defined category output contracts and supported API types.
+A provider root receives the Engine-owned N0metry API and effective validated configuration. It performs its own internal calculations and returns values using only Engine-defined category output contracts and supported typed values. D-119–D-123 define the current JavaScript runtime, root-composition, host, and JSON-output direction.
 
-The engine owns canonical variable names, fields, types, units, and semantics. Providers set values; they do not add or redefine canonical output variables. Exact namespaces, constructors, schemas, and signatures remain to be specified.
+The Engine owns canonical variable names, fields, types, units, and semantics. Providers set values; they do not add or redefine canonical output variables. Exact namespaces, constructors, schemas, and signatures remain to be specified.
 
 ## D-022 — Provider invalidation is dependency-aware
 
@@ -841,9 +841,9 @@ The canonical Surface role registry owns stable identifiers and semantic meaning
 
 Geometry and Material category layers MUST associate their respective definitions with the same canonical Surface role identifier. The Engine joins those independent category outputs by the identifier, not by file/module name, array position, or provider-private convention. At the time D-109 was accepted, the initial role catalogue, identifier grammar, and required coverage were still open; D-112 and D-113 subsequently settle them.
 
-## D-110 — Category layers use root Lua entry files and sibling .d modules
+## D-110 — Category-layer root source boundary (historical path convention superseded)
 
-**Status:** Accepted (explicit owner instruction: 2026-12-21); packaging procedure deferred
+**Status:** Source-layout details superseded by D-120; root-entry principle retained
 
 A provider group is a source-level directory that may contain several independently addressable category-layer entry files. The canonical source convention is:
 
@@ -868,7 +868,7 @@ For role-addressed categories such as Geometry and Material, the final composed 
 
 This layout supports both grouped provider source and independently addressable category-layer source. It defines source organization only. Archive/package manifests, installation, discovery, grouping, dependency download, updates/removal, signing, and distribution are deliberately deferred to a separate packaging discussion.
 
-D-113 subsequently strengthens the role-addressed Geometry/Material requirement: both final maps MUST cover all 25 canonical roles with identical keys. The exact entry metadata schema, module import syntax, module export shape, and Lua runtime remain open for the later provider/Engine contract.
+D-113 subsequently strengthens the role-addressed Geometry/Material requirement: both final maps MUST cover all 25 canonical roles with identical keys. D-120 replaces Lua imports with standard ECMAScript imports and requires root-owned composition.
 
 ## D-111 — Material definitions use a two-property object and typed paint DSL
 
@@ -881,11 +881,11 @@ Every Material definition associated with a Surface role MUST expose exactly two
 
 The fill expression may represent a solid paint, a supported gradient, or another paint operation introduced through a versioned Material contract. Its internal typed arguments may include canonical Color token references, explicit typed literal Color values, gradient stops, coordinates, and other supported parameters. Color values are part of the fill expression, not a third Material property.
 
-The Lua authoring surface uses Engine-provided typed constructors (illustrative names include `solid(...)`, `linear_gradient(...)`, and `radial_gradient(...)`). Constructors create typed declarative values/expressions; they MUST NOT return style strings, arbitrary QSS/QML/CSS, shaders, executable callbacks, closures, or renderer-specific instructions.
+The JavaScript authoring surface uses Engine-provided typed constructors under the n0 namespace (illustrative names include `n0.material.solid(...)`, `n0.material.linear_gradient(...)`, and `n0.material.radial_gradient(...)`). Constructors create typed declarative values/expressions; they MUST NOT return style strings, arbitrary QSS/QML/CSS, shaders, executable callbacks, closures, or renderer-specific instructions.
 
-The central compiler loads the layer entry and its explicitly declared modules. The root entry may assemble module contributions itself or delegate deterministic assembly to the Engine under D-118. The compiler validates and compiles the resulting complete typed output into renderer-independent style/material data, then publishes the resolved output. Platform renderer adapters lower the validated output into native styling/drawing operations for their platform. Renderers MUST NOT execute Lua or reinterpret provider-private constructors.
+The host loads the root and its explicitly imported modules. The root composes its complete category output. The Engine invokes the root, validates the complete typed result, combines active category outputs, and publishes one complete JSON document. Renderers consume that JSON and implement platform-native styling/drawing themselves.
 
-The owning visual component supplies any Material orientation context outside the two-property Material object. Geometry defines the region to be painted. D-115 now fixes the V1 paint catalogue and D-116 fixes orientation semantics. Exact constructor names/signatures, paint-expression schemas, compiled serialization, renderer lowering, and Engine handoff fields remain open for later Material and Engine design.
+The owning visual component supplies any Material orientation context outside the two-property Material object. Geometry defines the region to be painted. D-115 fixes the V1 paint catalogue and D-116 fixes orientation semantics. Exact constructor names/signatures, paint-expression schemas, JSON serialization, and host-to-renderer handoff fields remain open for later Engine design.
 
 ## D-112 — Canonical Surface role IDs and closed V1 catalogue
 
@@ -957,3 +957,48 @@ Every conforming renderer MUST preserve the same Geometry coverage, Color resolu
 A Material root entry MAY either assemble its modules into the complete role-keyed table itself or explicitly declare the modules for the Engine to load and assemble. Provider authors are free to choose their internal Lua organization; no one module-return shape, constructor namespace, or source authoring style is mandated by this decision.
 
 Module discovery MUST be explicit and deterministic; directory scanning and filesystem order MUST NOT determine executable module selection or role precedence. Modules MAY contribute a single role entry or partial role maps under the eventual Engine module contract. The Engine owns final composition/validation and MUST reject duplicate role keys, undeclared modules, malformed entries, and incomplete or extra canonical Surface role coverage. The final published Material map has one { fill, opacity } definition for every canonical Surface ID. Exact module declaration, loader, return, and serialization schemas remain open.
+
+
+## D-119 — TypeScript-authored Engine and JavaScript provider runtime
+
+**Status:** Accepted (explicit owner direction: 2026-12-24)
+
+The N0metry Engine is authored in TypeScript and distributed as one portable JavaScript ECMAScript-module bundle. The runtime artifact is ordinary JavaScript. Browser, QML, and other JavaScript hosts do not execute TypeScript source directly. Provider roots use JavaScript ECMAScript modules; provider authors MAY use TypeScript if it is transpiled to supported JavaScript before the host loads it.
+
+The Engine MUST remain host-neutral: it MUST NOT depend on browser globals/DOM, Node.js APIs, or Qt/QML-specific globals. Its emitted JavaScript syntax and built-ins must use an explicit compatibility target validated against the oldest supported host. The minimum Qt/Quickshell release and final target remain open. This decision supersedes D-007's Lua selection and the language portions of D-021/D-038.
+
+## D-120 — Provider roots own module loading and composition
+
+**Status:** Accepted (explicit owner direction: 2026-12-24)
+
+Each category layer has one root JavaScript ECMAScript module. The host loads the root and its standard ECMAScript import graph from any host-supported location, then supplies the root module to the Engine. A root may live in a local file, application resource, URL, or other location supported by the host; N0metry imposes no fixed folder, filename, sibling-module directory, or provider-group layout.
+
+The root owns its explicit imports, helper modules, module composition, order, internal calculations, and complete category output. The Engine invokes the root with the canonical n0 API, validated configuration, and declared category dependencies, then validates the complete result. The Engine MUST NOT scan directories, infer module membership, pick module order, or merge partial module contributions.
+
+This decision supersedes D-110's fixed .lua/.d source layout and D-118's Engine-managed assembly option. It retains the root-entry principle, canonical category outputs, explicit cross-category dependencies, and Engine-owned final validation. Provider packaging, installation, discovery, and distribution remain separate.
+
+## D-121 — Direct host API and host-owned source loading
+
+**Status:** Accepted direction (explicit owner architecture: 2026-12-24); exact API contract open
+
+Web, QML/Qt, Quickshell, CLI tools, and other supported hosts communicate directly with the portable Engine module through its public JavaScript API. The host supplies selected provider roots and effective global configuration, requests compilation when relevant inputs change, reads compilation state and actionable diagnostics, and retrieves the compiled JSON.
+
+The host owns platform-specific source loading/module resolution, file watching or update scheduling, and persistence of the returned JSON. The Engine MUST NOT require filesystem or network access, a background daemon, or a mandatory IPC protocol. It MAY track stale inputs and expose an API for the host to request recompilation. Exact method names, lifecycle, event model, and synchronous/asynchronous behavior remain open.
+
+## D-122 — One complete renderer-independent JSON generation
+
+**Status:** Accepted (explicit owner direction: 2026-12-24)
+
+Every successful Engine compilation produces one complete, versioned JSON document for the active N0metry generation. It combines all active category outputs and resolved data, including canonical Color values, Surface-to-Color pairings, Geometry, Material, Effects enablement and parameters, Typography, Iconography references/metadata, Motion, and required configuration/compatibility information.
+
+The compiled document is a full snapshot, not a directory tree of category outputs. Values MUST be declarative and JSON-compatible. The output MUST NOT contain provider source, functions, closures, executable callbacks, shader source, QSS/QML/CSS/HTML, renderer-native objects, or framework-specific drawing instructions.
+
+The Engine does not render, lower values into platform APIs, choose GPU/CPU paths, or negotiate renderer capabilities. Qt/QML, Quickshell, web, and other renderers consume the JSON and implement rendering themselves while preserving the canonical design semantics. The exact JSON schema/versioning, asset representation, and host persistence mechanism remain open.
+
+## D-123 — Basic actionable provider failure logs
+
+**Status:** Accepted (explicit owner direction: 2026-12-24); exact format open
+
+Engine failures should be reported as basic, understandable, actionable logs. Where available, a log identifies where the error occurred (provider root/module, line/expression, setting, role, or output field), what failed and why, and what the provider author should inspect or change.
+
+A large structured renderer-capability protocol is not required. Renderer implementation/capability failures belong to the rendering framework, not to the Engine. The exact log formatting, severity, and optional machine-readable fields remain open.
