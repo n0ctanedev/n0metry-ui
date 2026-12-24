@@ -11,7 +11,7 @@ The Material Provider supplies paint for a region already identified by a canoni
 
 A Material definition has exactly two top-level properties:
 
-- `fill`: one typed paint expression, such as a solid or a supported gradient expression.
+- `fill`: one typed V1 paint expression: no-fill, solid, linear gradient, or elliptical radial gradient.
 - `opacity`: one scalar in the closed interval `[0, 1]`.
 
 The `fill` expression may reference a canonical Color token supplied by the active Color Provider or an explicit typed literal Color value. Color references and literal values live inside the typed paint expression; they are not additional Material properties.
