@@ -2345,23 +2345,26 @@ The Color Visualizer guide describes N0ir as the built-in default provider. The 
 
 Owner direction (2026-12-21) reframes the domain boundary:
 
-- **Surface is a fixed, specification-owned, tokenized semantic role vocabulary**, not a provider. It defines shared names for UI regions such as backgrounds, overlays, interactive surfaces, and frames.
-- **Material is a provider category.** The former Surface paint specification is now the Material specification. Geometry and Material definitions reference the same canonical Surface role identifier.
-- **D-109** records Surface role ownership and the role-ID join between Geometry and Material.
-- **D-110** fixes category-layer source organization: `<provider-group>/<layer>.lua` is each category entry file; optional modules live in the matching `<provider-group>/<layer>.d/` directory. The root entry owns metadata and module orchestration. It may define the complete definitions table inline or compose it from modules. Complex Geometry and Material layers SHOULD use role-focused modules; Color MAY stay one file.
-- **D-111** establishes exactly two top-level fields on a Material definition: `fill` and `opacity`. The fill is a typed Engine-provided paint expression, compiled to renderer-independent output and lowered by a platform renderer adapter.
-- **D-093 and D-105–D-108** now apply to the Material category and its paint behavior, not to a Surface provider.
+- Surface is a fixed, specification-owned, tokenized semantic role vocabulary, not a provider. It defines shared names for UI regions such as backgrounds, overlays, interactive surfaces, and frames.
+- Material is a provider category. The former Surface paint specification is now the Material specification. Geometry and Material definitions reference the same canonical Surface role identifier.
+- D-109–D-114 settle the Surface/Color separation, closed 25-role Surface registry, mandatory Geometry/Material coverage, controlled 21-token Color registry, recommended Surface-to-Color pairings, and stable interaction-state boundary.
+- D-110/D-118 settle category-layer root entries and sibling .d/ modules: the root may compose module contributions itself or declare modules for deterministic Engine-managed assembly. Package installation and distribution remain separate.
+- D-111 fixes exactly two top-level fields on a Material definition: fill and opacity. Fill is a typed paint expression compiled to renderer-independent output and lowered by a platform renderer adapter.
+- D-115–D-117 settle the complete V1 Material paint/rendering semantics: no-fill, solid, linear and elliptical radial gradients; normalized component-local fields; pad spread and duplicate-position hard stops; full-affine local/viewport orientation; linear-sRGB premultiplied source-over; and semantics-preserving CPU/GPU rendering.
 
-The source layout is not an archive, installation, update, or distribution decision. The packaging process is deliberately deferred to a separate owner-led discussion. Do not invent or silently define it.
+The source layout is not an archive, installation, update, or distribution decision. The packaging process is deliberately deferred to a separate owner-led discussion.
 
 ## Detailed Surface-role and Material work
 
-The architecture above is accepted, while the following design/specification work remains:
-- Complete the canonical Surface-role identifier grammar, initial catalogue, groups, required Geometry/Material coverage, and compatibility/deprecation policy.
-- Complete Material's supported typed fill-constructor catalogue, including gradient families, parameters, interpolation, spread/stops, opacity, and compositing.
-- Finish the component-supplied Material orientation contract and its mapping against Geometry's full transform model.
-- Define Material schemas, compiler validation, role/Color reference resolution, capability/fallback metadata, renderer lowering, and conformance requirements.
-- Keep Material object top-level fields strictly limited to `fill` and `opacity`.
+The canonical Surface and Color registries and V1 Material rendering laws are complete. The remaining Material work is the Engine-facing implementation contract only:
+
+- Exact typed Lua paint API/constructor signatures, namespace choice, and AST schema.
+- Root-entry module declaration/loader/return contracts and compiled output serialization.
+- Renderer adapter ABI and capability/diagnostic schema.
+- Appearance/Color-variant token-resolution context.
+- Versioned numeric precision and conformance tolerances, including the exact duplicated-stop boundary tie rule.
+
+Keep these open implementation contracts distinct from the approved V1 semantic laws. No provider package/install/distribution procedure is implied.
 
 ## Current verification gate
 
