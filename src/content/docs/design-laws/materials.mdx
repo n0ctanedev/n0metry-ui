@@ -314,7 +314,7 @@ Typed constructors MUST produce declarative values that can be validated and ser
 
 The Engine invokes the root with its n0 API, validated configuration, and declared category dependencies. It validates the complete Material map against the fixed Surface and Material contracts, resolves canonical Color references, combines it with the other validated category outputs, and publishes one complete JSON document. Renderers receive that JSON; they do not execute the root or its helper modules.
 
-The final Material map MUST contain exactly one { fill, opacity } record for every canonical Surface ID in the V1 registry, with no extra or missing role keys. The final Geometry and Material maps MUST have identical Surface-key coverage. Unknown paint kinds, unsupported fields, invalid token references, arbitrary native code, or incomplete maps MUST fail validation.
+The final Material map MUST contain exactly one `{ fill, opacity }` record for every canonical Surface ID in the V1 registry, with no extra or missing role keys. The final Geometry and Material maps MUST have identical Surface-key coverage. Unknown paint kinds, unsupported fields, invalid token references, arbitrary native code, or incomplete maps MUST fail validation.
 
 ## 11. Rendering belongs to the framework
 
