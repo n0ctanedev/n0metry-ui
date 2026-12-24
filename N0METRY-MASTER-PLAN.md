@@ -426,7 +426,7 @@ Geometry owns the canonical stroke/frame/border region, cap and join shape const
 
 ## 9. Dimensions, spacing, density, and scaling
 
-The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Renderer adapters perform display conversion once.
+The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Rendering frameworks perform display conversion once.
 
 The owner approved the following dimensional model on 2026-12-17 (D-032–D-035):
 
@@ -2534,7 +2534,7 @@ D-106/D-116 settle local orientation as the default: spatial Material paint foll
 
 ## Linear-sRGB compositing and renderer fallback
 
-D-117 sets linear-light sRGB as the canonical V1 Material working/compositing space and premultiplied Porter-Duff source-over as the only V1 compositing operator. Every conforming renderer preserves Color resolution, paint evaluation, Geometry coverage, orientation, opacity/alpha, and source-over semantics. A CPU/raster path is required when GPU execution is unavailable. If no conforming execution path exists, report unsupported capability; do not silently force opacity, replace a gradient, substitute a Color, or change orientation. Exact GPU/CPU numeric tolerances and capability diagnostics remain versioned Engine details.
+D-117 sets linear-light sRGB as the canonical V1 Material working/compositing space and premultiplied Porter-Duff source-over as the only V1 compositing operator. Every conforming renderer preserves Color resolution, paint evaluation, Geometry coverage, orientation, opacity/alpha, and source-over semantics. A CPU/raster path is required when GPU execution is unavailable. If no conforming execution path exists, the renderer reports that it cannot satisfy the required behavior and must not silently force opacity, replace a gradient, substitute a Color, or change orientation. Exact GPU/CPU numeric tolerances remain renderer-conformance details; the Engine does not negotiate capabilities or report renderer capability failures.
 
 ## Provider source organization and final map assembly
 
