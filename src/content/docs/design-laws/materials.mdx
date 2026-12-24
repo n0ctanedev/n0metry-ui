@@ -68,8 +68,8 @@ Illustrative role-keyed Material module output only; exact constructor names and
 
 ```lua
 return {
-    [surfaces.interactive.primary] = {
-        fill = solid(colors.action.primary),
+    ["n0.surface.interactive.primary"] = {
+        fill = solid(colors.action.primary), -- canonical Color token: n0.color.action.primary
         opacity = 1.0,
     },
 }
