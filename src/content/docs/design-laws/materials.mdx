@@ -150,7 +150,7 @@ A linear gradient is one typed paint expression, not a separate layer or indepen
 The unbounded gradient parameter is:
 
 $$
-t=\frac{(q-p_0)\cdot d}{d\cdot d}
+t=((q-p_0)\cdot d)/(d\cdot d)
 $$
 
 The denominator MUST be finite and non-zero. A zero-length or non-finite resolved direction makes the candidate Material output invalid; the provider or renderer MUST NOT invent a direction. The orientation policy from Section 4 determines whether the spatial direction follows the complete component transform or remains viewport-aligned.
@@ -174,7 +174,7 @@ Two or more consecutive stops at the same position define a **hard transition**:
 For adjacent stops with distinct positions (where each later stop has a greater position than the preceding stop), the interpolation parameter is:
 
 $$
-\lambda=\frac{t_c-s_i}{s_j-s_i}
+\lambda=(t_c-s_i)/(s_j-s_i)
 $$
 
 V1 MUST support both stop-interpolation spaces approved by D-107:
@@ -195,7 +195,7 @@ P(t)=(1-\lambda)(\alpha_i C_i)+\lambda(\alpha_j C_j)
 $$
 
 $$
-C(t)=\frac{P(t)}{\alpha(t)}
+C(t)=P(t)/\alpha(t)
 $$
 
 Unpremultiplication occurs only when $\alpha(t)>0$ and MUST occur in the same space in which interpolation was performed. When alpha is zero, the canonical sampled color is the zero vector in the selected interpolation space. The unassociated interpolated sample is then converted to the compositor's linear-light sRGB working space. This prevents hidden RGB values in fully transparent stops from producing colored fringes.
@@ -217,7 +217,7 @@ V1 radial gradients are elliptical and use the same component-associated normali
 For sample point $q=(u,v)$, the normalized radial parameter is:
 
 $$
-t=\sqrt{\left(\frac{u-c_x}{r_x}\right)^2+\left(\frac{v-c_y}{r_y}\right)^2}
+t=\sqrt{((u-c_x)/r_x)^2+((v-c_y)/r_y)^2}
 $$
 
 The center has $t=0$; the ellipse described by the two radii has $t=1$. The same ordered color stops, interpolation modes, stop-alpha rules, and pad spread behavior as Section 6.2 apply. The radii MUST be finite and strictly positive. A zero, negative, or non-finite radius makes the candidate output invalid.
@@ -235,13 +235,13 @@ For the default linear-gradient interpolation mode, “linear-light RGB” means
 For an sRGB-encoded channel $C_s\in[0,1]$, decode to linear light using:
 
 $$
-C_l=\frac{C_s}{12.92}
+C_l=C_s/12.92
 $$
 
 when $C_s\leq0.04045$. Otherwise:
 
 $$
-C_l=\left(\frac{C_s+0.055}{1.055}\right)^{2.4}
+C_l=((C_s+0.055)/1.055)^{2.4}
 $$
 
 Encode a linear-light channel $C_l$ back to sRGB using:
