@@ -171,7 +171,7 @@ Stops are ordered tuples $(s_i,C_i,\alpha_i)$:
 
 Two or more consecutive stops at the same position define a **hard transition**: the field transitions between the colors on either side without interpolating through the zero-width interval. A renderer MUST use the same deterministic endpoint/tie rule at the exact duplicated position as every other conforming renderer. The exact endpoint-side tie rule and its numeric comparison tolerance are versioned Engine conformance details; renderer-local choices are not permitted.
 
-For adjacent stops with distinct positions, $s_i \lt s_j$, and $j=i+1$, the interpolation parameter is:
+For adjacent stops with distinct positions (where each later stop has a greater position than the preceding stop), the interpolation parameter is:
 
 $$
 \lambda=\frac{t_c-s_i}{s_j-s_i}
