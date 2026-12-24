@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Base architecture revision and V1 design-law specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The current architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-111 define the Surface role system, the modular category-layer Lua source layout, and the two-property Material object/typed paint compiler direction. Package installation and distribution procedure remain deferred.
+**Base architecture revision and V1 design-law specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The current architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-114 define the complete 25-role Surface registry, mandatory Geometry/Material coverage, the controlled 21-token Color registry and recommended pairings, the modular category-layer Lua source layout, and the two-property Material object/typed paint compiler direction. Package installation and distribution procedure remain deferred.
 
 ## Active workstream
 
@@ -16,9 +16,8 @@
 - **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged on 2026-12-20 at `03162e20e748169e109c64b36c4d4c067c817e44`.
 - **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
 - **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
-- **Current work branch:** `architecture/surface-roles-modular-layer-packages` — Surface role / Material category / modular provider architecture revision.
-- **Current task:** synchronize the public architecture, role/Material specifications, decisions, roadmap, state, and handover with D-109–D-111; review CI and merge when all required checks pass.
-- **Next owner-led design task after this architecture revision:** complete the canonical Surface role catalogue and then continue the Material paint/rendering laws. Keep package installation/distribution as a separate later discussion.
+- **Completed architecture milestone:** canonical Surface and Color registries are synchronized across the public laws, architecture, decisions, roadmap, and handover. D-112–D-114 settle the 25 Surface roles, mandatory role coverage, shared UI-state boundary, and 21 canonical Color tokens.
+- **Next owner-led design task:** continue the Material paint/rendering laws and typed DSL/compiler contract. Keep package installation/distribution as a separate later discussion.
 - PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
@@ -37,8 +36,8 @@
 - **D-106:** the owning visual component supplies the Material paint-orientation policy. Local orientation is the default; viewport-aligned orientation keeps spatial paint aligned to viewport axes while Geometry rotates as the clipping skeleton. This is a component-level policy, not a per-gradient field. For V1 linear-gradient paint, start-anchor placement, sample coordinates, sampling domain, and interpolation parameter remain component-relative.
 - **D-107:** V1 linear gradients MUST support linear-light RGB interpolation (default) and explicitly selected OKLab interpolation. The interpolation mode is declared per gradient; it does not change N0ir's internal OKLCH palette calculation.
 - **D-108:** Material solid paints and individual gradient stops MUST support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred when a semantic token expresses the intended meaning; literals are allowed for intentional bespoke colors and MUST NOT create or override tokens.
-- Remaining Surface details include the exact component-supplied orientation field/serialization and renderer handoff against Geometry's full transform stack, exact Surface record schema, gradient subtype, interpolation conversion precision, spread/stop rules, token-reference/appearance-variant binding fields, compositing policy, opacity ownership, paint composition, stroke-paint binding, fallback metadata, working color space, GPU/CPU precision, and conformance tolerances.
-- Surface remains the active design domain. Continue owner-led decisions; do not begin implementation or silently finalize the remaining open details.
+- The Surface role inventory, identifier grammar, required Geometry/Material coverage, state relationship, and recommended Color pairings are settled by D-112–D-114.
+- Remaining Material work includes the component-supplied orientation field/serialization and renderer handoff against Geometry's full transform stack, gradient subtypes, interpolation conversion precision, spread/stop rules, token-reference/appearance-variant binding fields, compositing policy, opacity ownership, paint composition, stroke-paint binding, fallback metadata, working color space, GPU/CPU precision, and conformance tolerances.
 
 ### Color / N0ir
 
@@ -79,7 +78,7 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 
 ## Current architecture focus: Surface roles, Materials and modular layer definitions
 
-Surface is now the fixed semantic role vocabulary; Material is the provider category that paints those roles. D-106 governs component-supplied Material paint orientation; D-107 governs linear-gradient interpolation; D-108 governs Color token/literal inputs inside Material fill. D-109–D-111 approve the Surface role architecture, modular Lua layer entries, and two-property Material/compiler model. Continue with the role catalogue and detailed Material rendering laws; keep package installation/distribution separate.
+Surface is now the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106 governs component-supplied Material paint orientation; D-107 governs linear-gradient interpolation; D-108 governs Color token/literal inputs inside Material fill; D-109–D-114 govern the role registry, source layout, Material object, catalogue, UI-state relationship, mandatory coverage, and controlled Color pairings. Continue with detailed Material rendering laws; keep package installation/distribution separate.
 
 ## Governance reminders
 
@@ -172,4 +171,6 @@ No merge or deployment is authorized by this task.
 
 ## Next architecture/design task
 
-The current Surface role and Material provider architecture is recorded in D-109–D-111. Finish the Surface role catalogue, then continue the Material rendering laws and compiler contract. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; Geometry remains the moving/clipping region and Material remains associated with the Surface role. The owning component's final name is intentionally unspecified.
+The canonical Surface and Color registries are now defined: 25 Surface roles, mandatory Geometry/Material definitions for every role, stable Surface identity across UI states, and 21 controlled Color tokens with recommended Surface pairings. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; Geometry remains the moving/clipping region and Material remains associated with the Surface role.
+
+The next owner-led domain is the remaining Material paint/rendering and typed compiler contract. Package/install/distribution procedure remains a separate later discussion.
