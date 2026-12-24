@@ -177,14 +177,14 @@ No merge or deployment is authorized by this task.
 
 The canonical Surface and Color registries and V1 Material paint semantics are owner-approved. The current Engine direction is recorded in D-119–D-123: one portable TypeScript-authored JavaScript bundle; host-supplied provider roots; root-owned ESM imports/composition; direct host API; one complete compiled JSON document; renderers fully own drawing; basic actionable failure logs. Remaining implementation contracts are exact API/root signatures, host module loading, compatibility target, JSON schema/versioning, Color-variant context, provider isolation, and numeric conformance. Package/install/distribution remains separate.
 
-## Owner-approved Material V1 rendering contract — D-115 through D-118
+## Owner-approved Material V1 semantics — D-115 through D-117; provider composition is D-120
 
 - V1 Material paints are exactly none, solid, linear_gradient, and radial_gradient; radial gradients are elliptical with a center and positive X/Y radii.
-- Both gradient types use normalized component-local coordinates, pad spread, at least two ordered stops, and duplicate stop positions for hard transitions. The exact duplicate-boundary tie rule is a shared versioned Engine conformance detail.
+- Both gradient types use normalized component-local coordinates, pad spread, at least two ordered stops, and duplicate stop positions for hard transitions. The exact duplicate-boundary tie rule remains a shared, versioned Material/renderer conformance detail.
 - Local orientation follows the full component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport axes while the anchor and sampling domain remain component-relative.
 - Linear-light sRGB is the V1 compositor working space. D-107's interpolation choices remain linear-light sRGB by default or explicitly selected OKLab. Premultiplied source-over is the only V1 compositing operator.
-- GPU and CPU/raster paths MUST preserve identical semantics. If no conforming path exists, report unsupported capability; never silently change color, opacity, paint kind, or orientation.
-- Material roots explicitly import and compose their own helper modules, then return the complete 25-role final map. The host loads the import graph; the Engine validates the complete result.
+- Rendering frameworks MUST preserve the same semantics across their available drawing paths. If a framework cannot provide the required behavior, it must report that limitation rather than silently changing color, opacity, paint kind, or orientation. This is not an Engine capability-negotiation task.
+- Material roots explicitly import and compose their own helper modules, then return the complete 25-role final map. The host loads the import graph; the Engine validates the complete result (D-120; supersedes D-118's Engine-assembly alternative).
 - Exact JavaScript n0 API/root signatures, host module-loading interface, JSON schema/versioning, token context fields, provider isolation, and numeric tolerances remain open. Renderer ABI and graphics capability negotiation are not Engine work.
 
 
