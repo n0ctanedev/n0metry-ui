@@ -11,17 +11,17 @@ description: Cross-domain flaws, contradictions, and unresolved risks to close b
 |---|---|---|---|
 | Critical | No authoritative typed token registry was previously defined. | Components, providers, and renderers can create duplicate or incompatible meanings for the same value. | Define one canonical token vocabulary, types, ownership, aliases, and resolution rules. |
 | Critical | Provider dependencies and role joins are not yet fully formalized. | Hidden cross-provider access, ambiguous Surface-role matching, or cycles make composition order and invalidation ambiguous. | Require explicit versioned dependencies, canonical Surface role IDs, deterministic joins, and an acyclic graph. |
-| High | Typed paint constructors could leak renderer-specific assumptions. | Providers may emit strings/native style code or renderer behavior may diverge. | Make constructors produce typed expressions, compile them to renderer-independent output, and lower them only in renderer adapters. |
-| Critical | Executable Lua is supplied by extensible providers. | Untrusted source could access host resources or exhaust the compiler. | Define a restricted execution model, quotas, validation, and evaluate process isolation. |
+| High | Typed paint constructors could leak renderer-specific assumptions. | Providers may emit strings/native style code or renderer behavior may diverge. | Make constructors produce typed expressions, compile them to one complete renderer-independent JSON document, and leave interpretation/drawing to each rendering framework. |
+| Critical | Extensible providers are executable JavaScript ECMAScript modules. | Importing a root can execute top-level code before the Engine invokes its entry export; untrusted code could access host resources or exhaust the compiler. | Define a host-compatible isolation boundary that covers module loading and execution, deny ambient host APIs by default, enforce resource limits, and validate the complete output before publication. |
 | High | Token transform ownership is unclear across domains. | UI scale, density, text scale, color derivation, or display conversion may be applied twice. | Give each transform one authoritative domain and one point of application. |
 | High | Color inputs, semantic roles, and contrast pairings are incomplete. | A visually attractive seed palette may produce unreadable states or drift between light and dark modes. | Define semantic roles, foreground/background pairings, compositing, contrast validation, and independent light/dark derivation. |
 | High | Color alpha and surface composition are not fully specified. | Colors may pass contrast checks before blending but fail after transparency is applied. | Validate final effective pairings after the declared compositing process. |
 | Medium | Independently selected Material and Color layers may use inconsistent Surface-to-Color pairings. | The same canonical Surface role can look unrelated across otherwise compatible provider combinations. | Publish recommended canonical pairings and require providers to document justified deviations; preserve the closed Surface and Color registries. |
 | High | Provider/API/schema versioning is open. | A skin or setting may silently break after a provider or token contract changes. | Define contract versions, compatibility ranges, deprecation, and migrations before implementation. |
 | High | Failure and publication semantics are not defined. | A failed provider update may leave applications with a partial or mixed generation. | Require validation before publication and specify last-known-good/rollback behavior. |
-| Medium | Provider group, category layer, entry file, and module can be conflated. | Contributors may assume a source group is itself a category layer or assume every module is independently selectable. | Define the group/entry/module hierarchy and state that only root category entry files publish category outputs. |
+| Medium | Provider root, helper module, and category layer can be conflated. | Contributors may assume every imported file is independently selectable or that providers require a fixed directory layout. | Define one host-supplied root per category layer; let that root own explicit imports and composition, with no required provider folder convention. |
 | Medium | Brand colors and product semantic colors can be conflated. | The project logo palette may become incorrectly hardwired into every skin or UI role. | Keep brand identity inputs distinct from the selected Color Provider's semantic palette. |
-| Medium | Renderer capabilities are not yet modeled. | Unsupported blur, transparency, vector features, or animation may produce inconsistent applications. | Define capability declarations and fallbacks that preserve meaning and accessibility. |
+| Medium | Renderer implementations may interpret shared JSON data differently. | Unsupported blur, transparency, vector features, or animation may produce inconsistent applications. | Define framework-specific conformance and fallback behavior that preserves the canonical semantics and accessibility. Keep graphics capability negotiation outside the Engine. |
 | Medium | Component-level overrides are not bounded. | Applications may fork the global appearance system while claiming compatibility. | Define core component extension points and forbid private N0metry appearance scopes. |
 
 ## 2. Cross-domain ownership matrix
@@ -40,7 +40,7 @@ description: Cross-domain flaws, contradictions, and unresolved risks to close b
 | Material/fill composition | Material Provider | Components or Color Provider |
 | Effects and quality parameters | Effects | Components or application-specific theme code |
 | Shared control behavior and composition | Core components/interaction laws | A Component Style Provider (which does not exist) |
-| Platform drawing and device conversion | Renderer | Provider scripts |
+| Platform drawing, runtime interpretation, and device conversion | Rendering framework | Provider scripts and the Engine |
 
 This matrix is proposed as the architecture ownership baseline. It must be reconciled with every later domain contract.
 
@@ -65,7 +65,7 @@ Before the architecture can be frozen, verify:
 |---|---|
 | Vocabulary freeze | Provider, layer, token, skin, semantic component, generation, and renderer terms have one meaning. |
 | Token-system freeze | Types, identifiers, ownership, resolution, aliasing, transforms, and deprecation rules are reviewed. |
-| Provider/layer freeze | Root entry layout, `.d/` module convention, role-addressed definition composition, script boundary, dependencies, output rules, metadata, and trust requirements are reviewed. |
+| Provider/layer freeze | One host-supplied JavaScript ESM root per category layer, root-owned imports/composition, role-addressed outputs, dependencies, metadata, host loading, and trust requirements are reviewed. |
 | Color-system freeze | Seeds, semantic role catalogue, light/dark generation, color spaces, compositing, contrast, and gamut behavior are reviewed. |
 | Engine-design readiness | The prior gates and remaining V1 design laws are approved; the engine can be designed against stable inputs rather than unresolved assumptions. |
 
@@ -75,11 +75,11 @@ The risk register does not silently decide:
 
 - Remaining token inventories outside the closed V1 Surface and Color registries, plus exact serialized representation and provenance fields.
 - Exact density and scaling numbers in D-032 through D-035.
-- Exact package/install/distribution procedure, manifest/archive format, and runtime version.
-- Lua module resolver, standard-library subset, typed DSL schema, and isolation mechanics.
+- Exact provider package/install/distribution procedure, manifest/archive format, minimum Qt/Quickshell host, and JavaScript compatibility target.
+- Host ESM module-loading interface, TypeScript transpilation/build settings, typed n0 schema, and provider isolation mechanics.
 - Material-to-Color recommended pairing deviations and their provider-specific justification; the canonical Surface-to-Color baseline is now defined in the Surface Roles law.
 - Final dependency edges and provider compatibility rules.
 - Color seed list, exact control count, algorithms, and high-contrast mode.
 - Exact bundle, compiler, cache, rollback, and renderer update mechanisms.
 
-See the [Design Token System](/design-laws/design-tokens/), [Layers, Providers and Scripting](/foundations/layers-and-scripting/), and [Color System](/design-laws/color/) drafts for their respective details.
+See [Engine and Host Integration](/foundations/engine-and-host-integration/), [Layers, Providers and Scripting](/foundations/layers-and-scripting/), the [Design Token System](/design-laws/design-tokens/), and the [Color System](/design-laws/color/) for the current contracts.
