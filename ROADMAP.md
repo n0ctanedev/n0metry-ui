@@ -168,7 +168,9 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Record D-110: provider groups contain root category-layer entry files at `<group>/<layer>.lua`; optional modules live in the matching `<group>/<layer>.d/` directory. Entries own metadata and compose one category definition table. Packaging procedure remains deferred.
 - [x] Record D-111: each Material definition has exactly `fill` and `opacity` as top-level properties; the fill uses typed Engine-provided paint constructors and compiles to renderer-independent output.
 - [x] Geometry and Material definitions associate through the same canonical Surface role identifiers. Color references are nested inside Material fill expressions.
-- [ ] Finalize the canonical Surface role catalogue and required role coverage.
+- [x] Finalize the closed 25-role Surface catalogue and canonical `n0.surface.<family>.<role>` identifiers (D-112).
+- [x] Require identical, mandatory Geometry and Material definition coverage for all 25 roles; keep UI state context stable on the Surface role and keep Geometry Frame separately deferred (D-113).
+- [x] Lock the controlled 21-token V1 Color registry and publish recommended Surface-to-Color pairings, with documented provider deviations permitted but discouraged (D-114).
 - [ ] Complete Material rendering laws: paint constructor inventory, gradient types/parameters, orientation handoff, spread/stops, compositing, alpha/opacity, fallback, working color space, schema and conformance requirements.
 - [ ] Complete the typed DSL/compiler and renderer-lowering API contracts before implementation.
 - [ ] Discuss provider-group and category-layer package/install/distribution procedure as a separate later task.
