@@ -54,8 +54,10 @@ Canonical Surface role
     typed region / path coverage
   Material definition
     fill: typedPaintExpression
+      none
       solid(Color token | typed literal Color)
-      supportedGradient(...)
+      linear_gradient(field + ordered Color stops + interpolation)
+      radial_gradient(center + X/Y radii + ordered Color stops + interpolation)
     opacity: [0, 1]
   Color values
     resolved by the active Color Provider
