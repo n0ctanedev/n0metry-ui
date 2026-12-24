@@ -79,11 +79,18 @@ The canonical Surface role ID is the table key. The value is the Material object
 
 ## 4. Component-owned Material paint orientation
 
-The owning visual component supplies the Material paint-orientation context. It associates the Geometry region and Material fill and decides whether spatial paint follows local orientation or uses the explicit viewport-aligned behavior already recorded in D-106.
+The owning visual component supplies the Material paint-orientation policy. The policy is component-level context: it is not a third Material property and MUST NOT be duplicated on individual paint expressions or gradient records. It applies to spatial paints; solid and no-fill paints have no visible orientation difference.
 
-The Material object MUST NOT grow an orientation property. The component-level policy applies to its associated Material rendering context; it MUST NOT be re-declared independently by individual gradient records. Solid paint has no visible orientation difference. For linear gradients, the existing D-106 behavior remains: local orientation is the default, viewport alignment is explicitly selectable, and the paint remains associated with and clipped to the component's Geometry region.
+V1 supports two modes:
 
-The exact typed component-supplied orientation context and its handoff against Geometry's full transform stack remain open, including scale, shear, reflection, and non-rotational transforms. The owning component's final name remains intentionally unspecified.
+- **Local (default):** the paint field is defined in the component's normalized local coordinate frame and follows the complete component affine transform together with Geometry. Rotation, uniform and non-uniform scale, reflection, and shear affect the spatial paint in the same transformed frame as the Geometry region. Translation moves the component, its Geometry, and the associated paint anchor together; it does not independently change the field direction.
+- **Viewport-aligned:** the paint's spatial orientation remains aligned to the shared viewport axes while Geometry continues to move, transform, and clip the paint. The paint anchor and sample domain remain component-associated and component-relative; viewport alignment changes the field orientation, not its association or placement.
+
+The component's complete local-to-viewport affine transform is the canonical transform boundary. In viewport-aligned mode, the Engine/renderer resolves the viewport-referenced field direction or axes back into the component-local sampling frame using the inverse linear transform. This preserves viewport alignment while keeping the sample coordinate and Geometry mask in the same component-associated frame. The same rule applies to linear direction vectors and the local axes of an elliptical radial field.
+
+A singular transform has no inverse. A viewport-aligned spatial paint under a singular component transform MUST be rejected with a diagnostic rather than assigned an invented direction or silently changed to local orientation. Local mode remains evaluated in the component frame and follows the transform normally, subject to Geometry's own transform-validity rules.
+
+The Material object remains exactly { fill, opacity }. Orientation policy belongs to the owning component/rendering context and is supplied consistently to the renderer. The exact Engine field names and serialized context schema remain open; the two modes and their behavior are normative under D-106 and D-116.
 
 ## 5. Geometry coverage and antialiasing
 
@@ -109,90 +116,113 @@ Coverage represents partial pixel ownership at an edge. Material opacity represe
 
 ## 6. Paint evaluation
 
-### 6.1 Solid paint
+The closed V1 Material paint catalogue contains exactly four paint kinds:
 
-A solid paint accepts either a canonical semantic Color token reference or an explicit typed literal Color value. A token reference MUST resolve through the active Color provider and shared token registry in the current appearance and applicable Color variant context. Material MUST NOT substitute a provider-private palette value or duplicate the token's resolved hex as a new local definition.
+| Paint kind | Meaning | V1 status |
+|---|---|---|
+| **none** | Typed no-fill expression. The fill pass is omitted and the destination is unchanged. | Required |
+| **solid** | One resolved Color input, either a canonical Color token reference or a typed literal Color value. | Required |
+| **linear_gradient** | A two-dimensional linear field evaluated over the component-associated normalized sampling frame. | Required |
+| **radial_gradient** | An elliptical radial field evaluated over the same normalized sampling frame. | Required |
 
-A literal Color value MUST declare its color-space and alpha interpretation, and MUST pass Color type/range validation before evaluation. It is permitted for intentional bespoke paint but SHOULD NOT replace an existing semantic token when the token already expresses the intended role.
+These are paint-expression kinds inside the fill property. They do not create Material sub-layers, provider categories, or additional top-level Material fields. An unrecognized paint kind MUST fail closed-world validation. Conic/sweep gradients, image or texture paints, procedural/noise paints, arbitrary layered paint stacks, blend-mode paints, and glass/frosted treatments are outside the V1 Material catalogue. Glass/frosted appearance remains Effects/capability work and MUST NOT be approximated by a private Material blur.
 
-At every sample point $p$, after resolving the selected input to a concrete Color value:
+### 6.1 No-fill and solid paint
 
-$
-C_p(p)=C_r, \qquad \alpha_p(p)=\alpha_r
-$
+A none expression emits no fill contribution and leaves the destination unchanged. The canonical Material record and its Geometry definition are still required for the associated Surface role; no-fill does not waive role coverage.
 
-where $C_r$ and $\alpha_r$ are the resolved color and alpha. Material does not alter a semantic token's intended meaning. A solid fill defaults to full material opacity; translucency is applied by the separate material-opacity multiplier.
+A solid paint accepts either a canonical semantic Color token reference or an explicit typed literal Color value. A token reference MUST resolve through the active Color Provider and the fixed Color registry in the applicable appearance and Color-variant context. Material MUST NOT substitute provider-private palette values, copy resolved hex values into a local competing palette, recalculate a semantic token, or redefine its meaning.
+
+The Surface Roles specification publishes recommended Color-token pairings. Material providers SHOULD use the recommended token whenever it expresses the intended semantic meaning. A documented, semantically appropriate deviation is permitted under D-114. An explicit typed literal MAY be used for intentional bespoke paint or where no canonical token expresses the intended value. Literals MUST declare their color-space and alpha interpretation and pass the same validation and conversion rules as token-backed values. A literal MUST NOT create, override, shadow, or alias a canonical n0.color.* token.
+
+At every sample point $p$, after Color resolution and conversion into the Material evaluation space:
+
+$$
+C_p(p)=C_r,\qquad \alpha_p(p)=\alpha_r
+$$
+
+where $C_r$ and $\alpha_r$ are the resolved color and alpha. Material opacity remains the independent multiplier applied later in the alpha-construction stage.
 
 ### 6.2 Linear-gradient paint
 
-The documented linear-gradient equations describe one supported paint form. The authoring/compiler architecture is not linear-only: radial and other gradient constructors may be specified as typed paint operations when their parameters, validation, and renderer support are defined. The exact supported paint catalogue is not frozen by this architecture decision.
+A linear gradient is one typed paint expression, not a separate layer or independently positioned object. Its field is evaluated in the component-associated normalized coordinate frame. A sample point is $q=(u,v)$; the field has a start anchor $p_0$ and non-zero direction vector $d$. The direction may equivalently be authored through two endpoints, with $d=p_1-p_0$. The exact constructor argument names and shape remain part of the Engine API contract.
 
-A linear gradient is one paint mode within Material, not a separate layer or independently positioned object. It is evaluated using a component-associated start anchor $p_0$ and a direction vector $d$ resolved into the component-local normalized sampling frame. The sample point $q=(u,v)$ is expressed in that same component-associated frame. The owning component's Material paint orientation policy selects how the direction is oriented: local orientation by default, or viewport alignment when explicitly selected. In viewport-aligned mode, the renderer resolves the viewport-referenced direction into the component-local frame before computing the projection. Neither $p_0$ nor $q$ is moved into viewport coordinates. Let:
-
-The resolved direction vector $d$ is non-zero and is expressed in component-local normalized coordinates.
-
-The unbounded gradient parameter at normalized fragment coordinate $q=(u,v)$ is:
+The unbounded gradient parameter is:
 
 $$
-t=((q-p_0)·d)/(d·d)
+t=\frac{(q-p_0)\cdot d}{d\cdot d}
 $$
 
-The denominator MUST be non-zero. A zero-length resolved direction makes the gradient invalid; the Provider MUST NOT silently invent a direction.
+The denominator MUST be finite and non-zero. A zero-length or non-finite resolved direction makes the candidate Material output invalid; the provider or renderer MUST NOT invent a direction. The orientation policy from Section 4 determines whether the spatial direction follows the complete component transform or remains viewport-aligned.
 
-The proposed V1 spread mode is pad: values before the first stop use the first stop, and values after the last stop use the last stop. Repeat and reflect spread modes are deferred. The bounded parameter is:
+The only V1 spread mode is **pad**. Parameter values before the first stop use the first stop color; values after the last stop use the last stop color. Repeat and reflect spread modes are deferred. For the normalized stop domain, the padded parameter is bounded by:
 
 $$
 t_c=\min(1,\max(0,t))
 $$
 
-Stops are ordered tuples $(s_i,C_i,\alpha_i)$, where $s_i\in[0,1]$, $C_i$ is either a canonical semantic Color token reference or an explicit typed literal Color value, and $\alpha_i\in[0,1]$ is the stop alpha. Token references MUST resolve through the active Color provider and shared token registry before interpolation. Literal stop colors MUST declare their color-space and alpha interpretation and pass Color validation. Semantic tokens SHOULD be preferred when they express the intended meaning; literal stops MAY be used for intentionally bespoke gradient colors.
+Stops are ordered tuples $(s_i,C_i,\alpha_i)$:
 
-At least two valid stops are required. Stop positions MUST be finite and strictly increasing. Duplicate-position hard stops are invalid under this proposed baseline; whether hard stops are needed in V1 remains open.
+- $s_i$ is a finite position in $[0,1]$.
+- $C_i$ is either a canonical semantic Color token reference or an explicit typed literal Color value.
+- $\alpha_i$ is the stop's alpha multiplier in $[0,1]$; resolved Color alpha is preserved and combined with this multiplier.
+- At least two stops are required.
+- Stop positions MUST be non-decreasing. Equal positions are permitted and preserve their authored order.
 
-Let $j=i+1$. For the interval $s_i \leq t_c \leq s_j$, the interpolation parameter is:
+Two or more consecutive stops at the same position define a **hard transition**: the field transitions between the colors on either side without interpolating through the zero-width interval. A renderer MUST use the same deterministic endpoint/tie rule at the exact duplicated position as every other conforming renderer. The exact endpoint-side tie rule and its numeric comparison tolerance are versioned Engine conformance details; renderer-local choices are not permitted.
+
+For adjacent stops with distinct positions, $s_i < s_j$, and $j=i+1$, the interpolation parameter is:
 
 $$
-λ=(t_c-s_i)/(s_j-s_i)
+\lambda=\frac{t_c-s_i}{s_j-s_i}
 $$
 
-V1 MUST support two gradient-stop interpolation spaces, as approved by D-107:
+V1 MUST support both stop-interpolation spaces approved by D-107:
 
-- **Linear-light RGB — default.** If a gradient does not explicitly select an interpolation space, its stop colors MUST be interpolated in linear-light RGB.
-- **OKLab — explicitly selected.** A gradient MAY select OKLab interpolation when a perceptually oriented transition is desired. This choice applies to that gradient's stops; it does not change the active Color provider's palette-generation model.
+- **Linear-light sRGB — default.** A gradient that does not explicitly select another approved interpolation space MUST interpolate in linear-light sRGB.
+- **OKLab — explicit.** A gradient MAY select OKLab interpolation for a perceptually oriented transition. This changes only interpolation of that gradient's stops; it does not change the active Color Provider's palette-generation model.
 
-Each gradient MUST resolve to exactly one interpolation space. The selected space is part of the material's declared, versioned behavior and MUST NOT be chosen implicitly by an individual renderer. Both modes MUST produce equivalent results across conforming renderer paths within the declared numeric tolerance.
+Each gradient resolves to exactly one interpolation space. The selected space is declared behavior and MUST NOT be chosen independently by a renderer. Token references are resolved through the active Color Provider before interpolation; typed literals are validated and converted into the selected interpolation space.
 
-The Color inputs are resolved first: semantic token references are resolved through the active Color provider and typed literal values are validated. The resulting concrete colors are converted into the selected interpolation space. After interpolation and unpremultiplication, the unassociated sample is converted to the compositor's linear-light working RGB before opacity and source-over compositing are evaluated.
+For either interpolation mode, stop alpha is interpolated and color components are premultiplied by their associated alpha before interpolation:
+
+$$
+\alpha(t)=(1-\lambda)\alpha_i+\lambda\alpha_j
+$$
+
+$$
+P(t)=(1-\lambda)(\alpha_i C_i)+\lambda(\alpha_j C_j)
+$$
+
+$$
+C(t)=\frac{P(t)}{\alpha(t)}
+$$
+
+Unpremultiplication occurs only when $\alpha(t)>0$ and MUST occur in the same space in which interpolation was performed. When alpha is zero, the canonical sampled color is the zero vector in the selected interpolation space. The unassociated interpolated sample is then converted to the compositor's linear-light sRGB working space. This prevents hidden RGB values in fully transparent stops from producing colored fringes.
 
 OKLab here is a Material gradient-interpolation space only. It MUST NOT be confused with N0ir's locked OKLCH palette calculation or used to recalculate semantic Color tokens.
 
-For a chosen interpolation space, interpolate alpha-premultiplied stop components:
+For the approved Prism direction, the top-left-to-bottom-right linear field can be represented by:
 
 $$
-α(t)=(1-λ)α_i+λα_j
+p_0=(0,0),\qquad p_1=(1,1)
 $$
 
-$$
-P(t)=(1-λ)(α_i C_i)+λ(α_j C_j)
-$$
+At $q=(0.25,0.75)$, the projection parameter is $t=0.5$. The Material Provider supplies the field geometry; Color supplies the resolved stop colors and the Color specification continues to govern Prism's palette and chroma progression.
+
+### 6.3 Radial-gradient paint
+
+V1 radial gradients are elliptical and use the same component-associated normalized coordinate frame as linear gradients. A radial field is defined by a center $c=(c_x,c_y)$ and two positive radii $r_x$ and $r_y$ along the selected field axes. The exact authoring constructor signature remains an Engine API detail.
+
+For sample point $q=(u,v)$, the normalized radial parameter is:
 
 $$
-C(t)=P(t)/\alpha(t)
+t=\sqrt{\left(\frac{u-c_x}{r_x}\right)^2+\left(\frac{v-c_y}{r_y}\right)^2}
 $$
 
-This unpremultiplication is performed only when the interpolated alpha is greater than zero. When alpha is zero, the canonical sampled color is the zero vector in the selected interpolation space. Unpremultiplication MUST occur in the same space in which interpolation was performed; the resulting unassociated color is then converted to the compositor's linear-light RGB space. Premultiplication prevents hidden RGB values in fully transparent stops from producing colored fringes during interpolation.
+The center has $t=0$; the ellipse described by the two radii has $t=1$. The same ordered color stops, interpolation modes, stop-alpha rules, and pad spread behavior as Section 6.2 apply. The radii MUST be finite and strictly positive. A zero, negative, or non-finite radius makes the candidate output invalid.
 
-D-107 approves both linear-light RGB and OKLab interpolation, with linear-light RGB as the default. The exact conversion precision and numerical conformance tolerance remain open.
-
-For the approved Prism direction, the existing top-left-to-bottom-right gradient can be represented by:
-
-$$
-p_0=(0,0), \qquad p_1=(1,1)
-$$
-
-For example, at $q=(0.25,0.75)$, this diagonal has $t=0.5$. The sample is therefore taken halfway between the two endpoint projections, before stop lookup and color interpolation.
-
-The Material Provider supplies the field geometry; Color supplies the resolved stop colors. Prism's exact stop placement and chroma progression remain governed by the Color specification.
+V1 radial gradients do not require a focal point, off-center focal geometry, multiple radial centers, repeat/reflect spread, conic conversion, or arbitrary affine paint matrices. Their axes follow the Section 4 local/viewport-aligned policy. Implementations MUST NOT silently reinterpret an unsupported radial expression as a linear gradient or solid fill.
 
 ## 7. Color transfer and working values
 
