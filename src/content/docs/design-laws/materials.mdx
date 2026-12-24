@@ -165,7 +165,7 @@ Stops are ordered tuples $(s_i,C_i,\alpha_i)$:
 
 - $s_i$ is a finite position in $[0,1]$.
 - $C_i$ is either a canonical semantic Color token reference or an explicit typed literal Color value.
-- $m_i$ is the stop's alpha multiplier in $[0,1]$. Resolve the Color input first; the effective stop alpha used by the interpolation equations is $\alpha_i=\alpha_{Color_i}\,m_i$, combining the Color value's own alpha with the stop multiplier.
+- `m_i` is the stop's alpha multiplier in `[0,1]`. Resolve the Color input first; the effective stop alpha used by the interpolation equations is the resolved Color alpha multiplied by `m_i` (that effective value is denoted `α_i` in the equations).
 - At least two stops are required.
 - Stop positions MUST be non-decreasing. Equal positions are permitted and preserve their authored order.
 
