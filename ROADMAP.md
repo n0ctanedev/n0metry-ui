@@ -165,7 +165,7 @@ Implementation starts only after the V1 design specification and required Engine
 ## Current architecture domain — Surface roles, Material and modular category layers
 
 - [x] Record D-109: Surface is a fixed, specification-owned, tokenized semantic role vocabulary, not a provider category.
-- [x] Record D-110: provider groups contain root category-layer entry files at `<group>/<layer>.lua`; optional modules live in the matching `<group>/<layer>.d/` directory. Entries own metadata and compose one category definition table. Packaging procedure remains deferred.
+- [x] Record D-110: provider groups contain root category-layer entry files at `<group>/<layer>.lua`; optional modules live in the matching `<group>/<layer>.d/` directory. Entries own metadata and either compose one category definition table or explicitly delegate deterministic module assembly to the Engine. Packaging procedure remains deferred.
 - [x] Record D-111: each Material definition has exactly `fill` and `opacity` as top-level properties; the fill uses typed Engine-provided paint constructors and compiles to renderer-independent output.
 - [x] Geometry and Material definitions associate through the same canonical Surface role identifiers. Color references are nested inside Material fill expressions.
 - [x] Finalize the closed 25-role Surface catalogue and canonical `n0.surface.<family>.<role>` identifiers (D-112).
