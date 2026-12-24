@@ -61,7 +61,7 @@ The token system, fixed Surface role vocabulary, root-owned JavaScript module mo
 - [x] Select and document OKLCH as the canonical V1 Color space, including seed conversion, role tones, Contrast, Chroma, Neon, gamut mapping, and contrast validation (D-102).
 - [ ] Finalize the canonical Surface role catalogue: identifier grammar, role families, initial role inventory, Geometry/Material coverage requirements, and compatibility/deprecation policy (D-109).
 - [x] Finalize the V1 Material semantics: component-supplied orientation, gradient types/parameters, stop/spread rules, compositing, opacity evaluation, typed fill-expression laws, working color space, and renderer semantic conformance (D-105–D-117). Material definitions retain exactly fill and opacity at top level (D-111); provider JSON contains no renderer code.
-- [ ] Complete the remaining Engine-facing Material implementation contract: exact n0 signatures/typed values, root export/invocation, complete JSON schema/versioning, appearance/Color-variant context, and numeric conformance tolerances. Renderer capability/fallback implementation belongs to rendering frameworks, not the Engine.
+- [ ] Complete the remaining Engine-facing Material implementation contract: exact n0 signatures/typed values, category settings/output schema, complete JSON schema/versioning, appearance/Color-variant context, and numeric conformance tolerances. The root/host invocation API is complete under D-124–D-126. Renderer capability/fallback implementation belongs to rendering frameworks, not the Engine.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
 - [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
 - [ ] Define iconography rules and icon-provider requirements.
@@ -78,10 +78,13 @@ The token system, fixed Surface role vocabulary, root-owned JavaScript module mo
 - [x] Finalize the provider category vocabulary and category-layer source entry/module layout.
 - [ ] Define the separate provider-group/category-layer packaging, archive/manifest, installation, update/removal, discovery, and distribution procedure (explicitly deferred by owner).
 - [ ] Define provider identity, versioning, compatibility, and dependency declarations.
-- [ ] Select the minimum supported JavaScript runtime/Qt baseline, emitted syntax target, and allowed host-provided capabilities.
+- [x] Set the ES2016 ESM syntax/built-in target; [ ] select minimum supported Qt/Quickshell runtime and host integration matrix; [ ] define allowed host-provided capabilities.
 - [ ] Define category-layer entry metadata and settings schema, including supported control types.
-- [ ] Define Engine-owned n0 API namespaces/signatures, provider-root export/invocation contract, and typed category output contracts.
-- [ ] Define provider validation, asset references/handling, and actionable failure reporting. Renderer capability negotiation remains outside the Engine.
+- [x] Define the V1 provider-root descriptor and synchronous `compile(context)` invocation shape (D-124).
+- [x] Define the direct `createEngine()` / `engine.compile(request)` host API and success/failure result boundary (D-125).
+- [x] Set the ECMAScript 2016 ESM compatibility baseline without claiming a minimum Qt/Quickshell version (D-126).
+- [ ] Define remaining n0 constructor signatures, provider metadata/settings schemas, and typed category output contracts.
+- [ ] Define category-specific provider validation, asset references/handling, and remaining actionable-log fields. Renderer capability negotiation remains outside the Engine.
 - [ ] Define skin composition, provider selection, compatibility, and lifecycle.
 - [ ] Define trust, sandbox, isolation, and resource-limit requirements.
 
@@ -90,7 +93,8 @@ The token system, fixed Surface role vocabulary, root-owned JavaScript module mo
 This phase begins only after the base architecture, V1 design laws, and provider contracts are approved.
 
 - [ ] Define configuration syntax, discovery, merging, and migration.
-- [ ] Define compiler lifecycle, process boundary, scheduling, and dependency graph behavior.
+- [x] Define the synchronous provider/Engine compile invocation and dependency-respecting execution order.
+- [ ] Define the host-owned worker/thread scheduling and process/isolation boundary.
 - [ ] Define deterministic cache keys and incremental invalidation.
 - [ ] Define the single complete JSON document schema, versioning/migration policy, and host persistence contract.
 - [ ] Define validation failure, last-known-good, atomic publication, and rollback behavior.
@@ -176,7 +180,8 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Lock complete-transform local orientation and viewport-aligned paint orientation with component-relative anchoring (D-116).
 - [x] Lock linear-sRGB compositing, premultiplied source-over, and semantics-preserving GPU/CPU fallback behavior (D-117).
 - [x] Require provider-root-owned ESM import and composition; Engine validates only the complete root result (D-120).
-- [ ] Specify exact JavaScript n0 constructor signatures, root-entry export/invocation contract, host module-loading interface, typed values and compiled JSON schema/versioning.
+- [x] Specify provider root export/invocation and host compile API (D-124/D-125).
+- [ ] Specify exact JavaScript n0 constructor signatures, host module-loading integration, typed category outputs, and compiled JSON schema/versioning.
 - [ ] Specify appearance/variant token-resolution context, provider execution isolation, and versioned numeric conformance tolerances. Renderer adapter ABI and capability negotiation are not Engine work.
 - [ ] Discuss provider-group and category-layer package/install/distribution procedure as a separate later task.
 

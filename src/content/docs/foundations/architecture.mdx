@@ -205,7 +205,7 @@ The exact metadata schema and control inventory remain open.
 
 ## 13. Composition and rendering boundary
 
-The host calls the portable Engine API directly. The host supplies the active provider roots and effective global configuration, requests compilation when relevant inputs change, and retrieves one complete JSON document. The Engine validates each root's complete category output and composes the active categories into one coherent, versioned JSON generation.
+The host loads the Engine and each provider root's ESM import graph, extracts the default-exported provider descriptors, and calls `createEngine()` followed by synchronous `engine.compile(request)`. The request supplies one descriptor per canonical category and the effective global configuration. Each root exposes a synchronous `compile(context)` entry; the Engine validates complete category outputs, resolves declared dependencies in deterministic order, and returns one complete JSON generation. See [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/).
 
 The Engine does not render and does not translate provider data into framework-specific instructions. Qt/QML, Quickshell, web, and other rendering frameworks consume the JSON and implement the approved visual semantics using their own APIs. They own layout, drawing, backend selection, GPU/CPU strategy, and platform-specific rendering details.
 
@@ -227,13 +227,13 @@ Color MUST NOT be the only signal for essential state. Unsupported or expensive 
 
 ## 16. Status and unresolved contracts
 
-Owner-approved architecture decisions are recorded in D-119–D-123. Remaining work includes:
+Owner-approved architecture decisions are recorded in D-119–D-126. Remaining work includes:
 
-- Exact Engine method names, lifecycle, callbacks/events, and sync/async behavior.
-- Exact provider-root export/invocation contract and n0 API signatures.
-- Host interface for loading root modules and their import graphs from arbitrary locations.
-- Minimum Qt/Quickshell version and explicit JavaScript syntax/built-in compatibility target.
-- TypeScript build settings and single-bundle distribution details.
+- Exact n0 constructor signatures and TypeScript declarations for each category.
+- Complete provider metadata/settings schemas, identity/version grammar, and dependency compatibility.
+- Host interface details for loading root modules and their import graphs from arbitrary locations.
+- Minimum Qt/Quickshell release and end-to-end compatibility test matrix.
+- TypeScript build settings, source maps, and single-bundle distribution details.
 - Complete JSON output schema, versioning/migrations, asset references, and persistence.
 - Provider execution isolation, permissions, resource/time limits, and trust model.
 - Basic actionable-log format and source-location details.

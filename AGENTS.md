@@ -40,7 +40,7 @@ This repository is the design/documentation repository. It is not currently the 
 - JavaScript n0 constructors are typed authoring operations. Each provider root imports and composes its own modules and returns one complete category output. The Engine validates and combines category outputs into one complete, versioned JSON document. The Engine does not render, generate platform styling, or define a renderer adapter ABI. Arbitrary renderer code is never provider output.
 - Exactly one category layer is active per provider category in a resolved skin.
 - Provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Surface is not a provider category: it is the fixed, specification-owned semantic role vocabulary for UI regions. There is no Surface Provider and no Component Style Provider.
-- Provider JavaScript is executed only within the Engine's controlled compilation boundary. Rendering frameworks do not execute provider roots or helper modules.
+- The host loads/evaluates provider ESM modules inside its controlled provider trust/isolation boundary; the provider `compile(context)` entry is invoked only through the Engine. Rendering frameworks do not execute provider roots or helper modules.
 - The engine owns canonical API namespaces, output variables, fields, types, units, and semantics. Providers set values and may perform private calculations; they do not redefine canonical output contracts.
 - The compiled generation is one complete JSON document containing resolved data and asset references as defined by the eventual schema; it never contains executable JavaScript functions, closures, or provider source.
 - Only active providers needed by the selected skin are compiled. Unchanged outputs should be reused; relevant source, dependency, version, configuration, or contract changes invalidate affected outputs.
@@ -67,10 +67,14 @@ This repository is the design/documentation repository. It is not currently the 
 - A root owns its own imports, helpers, module composition, calculations, and complete category output.
 - The Engine MUST NOT scan provider directories, infer modules, choose module order, or merge partial module contributions.
 - The Engine supplies the canonical n0 API, validated configuration, and declared dependency outputs; it validates the complete root result.
+- Provider roots default-export one descriptor with metadata and a synchronous `compile({ n0, settings, dependencies })` entry. Provider module initialization and imports must be deterministic and side-effect-free.
+- The host loads provider ESM graphs before calling `createEngine().compile(request)`; the Engine compile API and provider compile entry are synchronous. The host owns background scheduling, module loading, persistence, and publication.
+- Engine and provider modules target ECMAScript 2016 ESM for V1. Do not use dynamic imports or top-level await in provider roots.
+- Provider module evaluation is executable code and belongs inside the host's provider trust/isolation boundary.
 - The Engine combines active category outputs and publishes one complete, versioned JSON document.
 - The Engine MUST NOT render or emit QSS, QML, CSS, HTML, shader code, or renderer-native objects. Renderers consume JSON and implement rendering themselves.
 - The Engine must not depend on browser, Node.js, or Qt/QML-specific globals. Host integrations supply source loading, scheduling, and persistence.
-- Provider execution is untrusted code. Do not claim a restricted API is a complete sandbox; keep isolation and resource-limit decisions explicit.
+- Provider loading/evaluation and compile execution are untrusted code. The host isolation boundary must cover static imports and module top-level code as well as the Engine-invoked entry. Do not claim a restricted API is a complete sandbox; keep isolation and resource-limit decisions explicit.
 - Failure logs should explain where a provider failed, what/why it failed, and how its author can fix it.
 - Do not freeze exact method signatures, root exports, JSON fields, runtime baseline, or diagnostic schema unless an owner-approved decision records them.
 

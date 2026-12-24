@@ -936,11 +936,11 @@ The final Material map still has one { fill, opacity } definition for every cano
 
 ## D-119 — TypeScript-authored Engine and JavaScript provider runtime
 
-**Status:** Accepted (explicit owner direction: 2026-12-24)
+**Status:** Accepted (explicit owner direction: 2026-12-24); compatibility target specified by D-126
 
 The N0metry Engine is authored in TypeScript and distributed as one portable JavaScript ECMAScript-module bundle. The runtime artifact is ordinary JavaScript. Browser, QML, and other JavaScript hosts do not execute TypeScript source directly. Provider roots use JavaScript ECMAScript modules; provider authors MAY use TypeScript if it is transpiled to supported JavaScript before the host loads it.
 
-The Engine MUST remain host-neutral: it MUST NOT depend on browser globals/DOM, Node.js APIs, or Qt/QML-specific globals. Its emitted JavaScript syntax and built-ins must use an explicit compatibility target validated against the oldest supported host. The minimum Qt/Quickshell release and final target remain open. This decision supersedes D-007's Lua selection and the language portions of D-021/D-038.
+The Engine MUST remain host-neutral: it MUST NOT depend on browser globals/DOM, Node.js APIs, or Qt/QML-specific globals. D-126 specifies ECMAScript 2016 syntax/built-ins as the V1 baseline; the minimum Qt/Quickshell release and integration matrix remain open. This decision supersedes D-007's Lua selection and the language portions of D-021/D-038.
 
 ## D-120 — Provider roots own module loading and composition
 
@@ -948,17 +948,17 @@ The Engine MUST remain host-neutral: it MUST NOT depend on browser globals/DOM, 
 
 Each category layer has one root JavaScript ECMAScript module. The host loads the root and its standard ECMAScript import graph from any host-supported location, then supplies the root module to the Engine. A root may live in a local file, application resource, URL, or other location supported by the host; N0metry imposes no fixed folder, filename, sibling-module directory, or provider-group layout.
 
-The root owns its explicit imports, helper modules, module composition, order, internal calculations, and complete category output. The Engine invokes the root with the canonical n0 API, validated configuration, and declared category dependencies, then validates the complete result. The Engine MUST NOT scan directories, infer module membership, pick module order, or merge partial module contributions.
+The root owns its explicit imports, helper modules, module composition, order, internal calculations, and complete category output. D-124 specifies one default-exported descriptor with metadata and a synchronous compile(context) entry. The Engine invokes that entry with the canonical n0 API, validated provider settings, and declared category dependencies, then validates the complete result. The Engine MUST NOT scan directories, infer module membership, pick module order, or merge partial module contributions.
 
 This decision supersedes D-110's fixed .lua/.d source layout and D-118's Engine-managed assembly option. It retains the root-entry principle, canonical category outputs, explicit cross-category dependencies, and Engine-owned final validation. Provider packaging, installation, discovery, and distribution remain separate.
 
 ## D-121 — Direct host API and host-owned source loading
 
-**Status:** Accepted direction (explicit owner architecture: 2026-12-24); exact API contract open
+**Status:** Accepted; V1 API shape specified by D-125 (2026-12-24)
 
-Web, QML/Qt, Quickshell, CLI tools, and other supported hosts communicate directly with the portable Engine module through its public JavaScript API. The host supplies selected provider roots and effective global configuration, requests compilation when relevant inputs change, reads compilation state and actionable diagnostics, and retrieves the compiled JSON.
+Web, QML/Qt, Quickshell, CLI tools, and other supported hosts communicate directly with the portable Engine module through its public JavaScript API. The host supplies selected provider roots and effective global configuration, requests compilation when relevant inputs change, reads actionable diagnostics, and retrieves the compiled JSON.
 
-The host owns platform-specific source loading/module resolution, file watching or update scheduling, and persistence of the returned JSON. The Engine MUST NOT require filesystem or network access, a background daemon, or a mandatory IPC protocol. It MAY track stale inputs and expose an API for the host to request recompilation. Exact method names, lifecycle, event model, and synchronous/asynchronous behavior remain open.
+The host owns platform-specific source loading/module resolution, file watching or update scheduling, and persistence of the returned JSON. The Engine MUST NOT require filesystem or network access, a background daemon, or a mandatory IPC protocol. D-125 fixes the V1 surface as `createEngine()` plus synchronous `engine.compile(request)`; root loading remains host-owned, and host background scheduling remains outside the API.
 
 ## D-122 — One complete renderer-independent JSON generation
 
@@ -977,3 +977,42 @@ The Engine does not render, lower values into platform APIs, choose GPU/CPU path
 Engine failures should be reported as basic, understandable, actionable logs. Where available, a log identifies where the error occurred (provider root/module, line/expression, setting, role, or output field), what failed and why, and what the provider author should inspect or change.
 
 A large structured renderer-capability protocol is not required. Renderer implementation/capability failures belong to the rendering framework, not to the Engine. The exact log formatting, severity, and optional machine-readable fields remain open.
+
+
+## D-124 — Default-exported provider descriptor and synchronous root entry
+
+**Status:** Accepted V1 provider-root contract (2026-12-24)
+
+Each category-layer root MUST expose one default-exported descriptor object. The descriptor contains:
+- `metadata`: stable provider ID, category, provider version, `apiVersion`, declared dependencies, and settings metadata.
+- `compile(context)`: the synchronous entry function that returns the complete category output.
+
+The Engine reads the default export only. Named exports MAY exist for internal helpers/tests, but are not additional provider entry points. The compile context contains the Engine-owned `n0` typed API, validated effective provider `settings`, and a read-only `dependencies` map containing only declared dependency outputs.
+
+Provider roots and their static ESM import graphs MUST be deterministic and side-effect-free at module initialization. The root MUST NOT use dynamic imports, top-level await, external I/O, wall-clock time, uncontrolled randomness, mutable module-global state, or host-specific globals. The compile entry MUST return synchronously; Promises/thenables are invalid provider output. Module loading and top-level evaluation remain host responsibilities and are inside the provider trust boundary.
+
+This decision fixes the root export and invocation shape, not the full settings schema, provider ID grammar, semantic-versioning policy, dependency-range syntax, category-specific output schemas, or the exact n0 constructor declarations.
+
+## D-125 — Direct synchronous Engine compilation API
+
+**Status:** Accepted V1 host-facing API (2026-12-24)
+
+The Engine bundle exposes `createEngine()`, which creates an independent Engine instance. The instance exposes `compile(request)`, a synchronous operation that accepts:
+- `providers`: exactly one loaded default-exported provider descriptor for each canonical provider category.
+- `configuration`: the effective global configuration after the approved layer-defaults → system → user precedence.
+
+The Engine validates root descriptors, resolves the declared acyclic category dependency graph, invokes roots in deterministic dependency order, supplies each root only the outputs it declared, validates complete category outputs, and returns one `CompileResult`.
+
+A successful result contains `ok: true` and one complete serialized JSON document. A failed result contains `ok: false` and actionable diagnostics, with no partial JSON document. The host publishes/persists only successful JSON and retains its last-known-good generation on failure. The host remains responsible for loading modules, observing changes, scheduling/background execution, persistence, and notifying renderers. The Engine does not expose file-watch, network, storage, daemon, or IPC APIs.
+
+Provider execution is synchronous to keep one invocation model across supported hosts. Browser hosts may load ESM modules asynchronously before compilation; that loading is outside `engine.compile()`. Hosts that need non-blocking UI behavior own the worker/thread/runtime scheduling.
+
+## D-126 — ECMAScript 2016 V1 compatibility baseline
+
+**Status:** Accepted V1 language baseline (2026-12-24)
+
+The Engine's single ESM bundle and transpiled provider roots target ECMAScript 2016 (ECMA-262 7th edition) syntax and standard built-ins. The Engine and provider roots MUST use ESM and MUST NOT rely on browser, Node.js, Qt/QML, or Quickshell globals.
+
+Provider roots use static imports only. Dynamic imports and top-level await are outside the V1 provider contract. The host resolves and loads the full import graph before handing the default-exported root descriptor to the Engine. The Engine remains authored in TypeScript; its release build explicitly targets ES2016 and emits one ESM bundle. Provider TypeScript, when used, MUST be transpiled to JavaScript compatible with this same baseline.
+
+This is a JavaScript language/module target, not a declaration of the minimum supported Qt/Quickshell release. The minimum host version and end-to-end compatibility matrix remain open and MUST be tested before implementation release.
