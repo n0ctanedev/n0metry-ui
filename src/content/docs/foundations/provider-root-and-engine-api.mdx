@@ -1,0 +1,242 @@
+---
+title: Provider Root and Engine API Contract
+description: The V1 JavaScript provider-root descriptor, synchronous Engine invocation API, host handoff, and deterministic compilation lifecycle.
+---
+
+**Status: Owner-approved V1 interface direction (D-124–D-126, 2026-12-24).** This page freezes the provider-root shape, the direct host invocation surface, and the JavaScript compatibility baseline. It does not freeze every category output schema, settings-schema field, dependency-version grammar, or the final JSON document schema.
+
+## 1. Contract boundary
+
+The host loads the Engine bundle and the active provider root modules. It resolves each root's static import graph, then supplies the root's default export and effective configuration to the Engine.
+
+The Engine validates provider descriptors, invokes roots in dependency order, validates complete category outputs, composes the active categories, and returns one complete JSON document. It does not load provider files, watch for changes, perform network requests, or publish the result into a renderer.
+
+~~~mermaid
+flowchart TD
+    HOST["Host loads modules and effective config"]
+    ROOT["Provider root default export"]
+    ENGINE["Engine: createEngine()"]
+    COMPILE["engine.compile(request)"]
+    RESULT["CompileResult"]
+    JSON["One complete JSON document"]
+    HOST --> ROOT
+    HOST --> ENGINE
+    ROOT -->|"provider descriptor"| COMPILE
+    ENGINE --> COMPILE
+    COMPILE --> RESULT
+    RESULT -->|"success only"| JSON
+~~~
+
+The provider root is executable JavaScript, not a JSON manifest. Its returned category output is declarative JSON-compatible data.
+
+## 2. Provider root module
+
+Every category layer MUST expose one default-exported provider descriptor. A root MAY export additional named helpers for its own static imports or tests, but the Engine reads only the default export.
+
+The descriptor has two responsibilities:
+- `metadata`: declarative provider identity, category, API compatibility, and declared dependencies/settings.
+- `compile`: the one synchronous function invoked by the Engine to produce the complete category output.
+
+Illustrative contract shape:
+
+~~~js
+import { roleDefinitions } from "./roles.mjs";
+
+export default {
+  metadata: {
+    id: "example.n0metry.material",
+    category: "material",
+    version: "1.0.0",
+    apiVersion: 1,
+    dependencies: [
+      { category: "color", contractVersion: 1 }
+    ],
+    settings: {}
+  },
+
+  compile({ n0, settings, dependencies }) {
+    return roleDefinitions(n0, settings, dependencies);
+  }
+};
+~~~
+
+The example fixes the descriptor and entry-function shape, not the final provider-ID grammar, semantic-version policy, dependency-range syntax, or settings-schema vocabulary.
+
+### 2.1 Required metadata
+
+Every descriptor MUST provide:
+- `id`: stable provider identity, represented as a non-empty string.
+- `category`: exactly one canonical provider category.
+- `version`: the provider's own release/version string.
+- `apiVersion`: the supported N0metry provider API major version.
+- `dependencies`: explicit declarations for any other category outputs the root consumes; use an empty list when it has none.
+- `settings`: declarative settings metadata for settings exposed by the provider; use an empty object when it exposes none.
+
+The Engine validates the descriptor before calling `compile`. The descriptor's category MUST match the category slot in the host's request. The same provider identity MUST NOT be supplied for multiple categories as a way to bypass category ownership.
+
+The precise ID grammar, version syntax, dependency compatibility/range format, and settings-schema fields remain separately versioned provider-contract work.
+
+## 3. Provider compile context
+
+The Engine invokes the descriptor's `compile` function with one context object:
+
+| Property | Meaning |
+|---|---|
+| `n0` | The Engine-owned, category-aware typed API. It provides the approved namespaces and constructors, including the Material and Color operations as they become finalized. |
+| `settings` | The provider's validated effective settings after defaults and global configuration precedence have been applied. |
+| `dependencies` | Read-only outputs for only the category dependencies declared in the provider metadata. |
+
+A provider MUST NOT receive another provider's private source, helper modules, or hidden state. Dependencies are the published category outputs, not imports of another root's private code.
+
+The context and values supplied by the Engine are read-only for the duration of invocation. A provider MUST NOT mutate them, retain them as mutable cross-compilation state, or change the meaning of canonical values.
+
+## 4. Synchronous, deterministic provider execution
+
+The provider's `compile(context)` function MUST return its complete category output synchronously. It MUST NOT return a Promise/thenable, perform network or filesystem I/O, depend on the wall clock, use uncontrolled randomness, or rely on hidden host globals.
+
+A provider root and its imported helper modules MUST use static ECMAScript imports. Dynamic imports and top-level await are not part of the V1 provider contract. Module-level initialization MUST be side-effect-free and deterministic; reusable module-level constants and function declarations are permitted, but mutable module-level state is not.
+
+These rules are deliberate:
+- QML's JavaScript host implements ECMAScript 7 and is not a browser or Node.js environment.
+- Qt's `QJSEngine::importModule()` returns a module namespace object. The first import evaluates the ESM module, and subsequent imports of that module in the same engine return the same module instance.
+- Qt's `QJSValue::call()` invokes a JavaScript function and returns its value directly. A synchronous provider entry avoids requiring a host-specific Promise/event-loop bridge inside the shared provider contract.
+- Browser hosts may still load ESM modules asynchronously. That loading happens before the host calls the Engine; it does not make provider compilation asynchronous.
+
+For equivalent provider source, metadata, validated settings, declared dependency outputs, and API version, a conforming provider MUST return equivalent output. The Engine rejects an asynchronous result, an exception, or a malformed output as a failed compilation.
+
+A synchronous compile call can consume time on its calling thread. The Engine does not create workers or choose a thread. A host that needs non-blocking UI behavior owns the scheduling/execution context and may run the Engine in a suitable worker or separate JavaScript runtime.
+
+## 5. Host-facing Engine API
+
+The Engine bundle exposes a named `createEngine()` factory. A host creates an Engine instance and calls its synchronous `compile(request)` method.
+
+Illustrative TypeScript surface:
+
+~~~ts
+type ProviderCategory =
+  | "geometry"
+  | "material"
+  | "color"
+  | "effects"
+  | "typography"
+  | "iconography"
+  | "motion";
+
+type ProviderRoot = {
+  metadata: {
+    id: string;
+    category: ProviderCategory;
+    version: string;
+    apiVersion: number;
+    dependencies: readonly unknown[];
+    settings: object;
+  };
+  compile(context: ProviderCompileContext): CategoryOutput;
+};
+
+type CompileRequest = {
+  providers: Record<ProviderCategory, ProviderRoot>;
+  configuration: EffectiveConfiguration;
+};
+
+type CompileResult =
+  | { ok: true; json: string }
+  | { ok: false; diagnostics: readonly Diagnostic[] };
+
+type Engine = {
+  compile(request: CompileRequest): CompileResult;
+};
+
+export function createEngine(): Engine;
+~~~
+
+This is the V1 public shape. The types for `ProviderCompileContext`, `CategoryOutput`, `EffectiveConfiguration`, `Diagnostic`, and the nested metadata schemas are defined by their relevant contracts; the illustrative `unknown[]` and `object` placeholders above are not permission to pass arbitrary values.
+
+The request contains:
+- Exactly one loaded provider descriptor for each of the seven canonical categories.
+- The effective global configuration after the approved precedence: layer defaults, system configuration, then user configuration.
+
+The Engine validates the selected roots and derives each provider's own validated `settings` input from the effective configuration and provider metadata. The host does not pass renderer objects, QObject references, DOM nodes, Node.js objects, functions, or other non-data values as configuration.
+
+A call to `compile` is one candidate generation. It does not mutate a renderer or write files. On success, `json` is the complete serialized JSON document. On failure, the result contains diagnostics and MUST NOT contain a partial JSON document.
+
+## 6. Compilation order and category composition
+
+The host supplies one root for each selected provider category. Each root returns its own complete category output.
+
+The Engine owns cross-category dependency ordering:
+1. Validate every root descriptor and its declared category.
+2. Validate dependency declarations and reject missing, incompatible, or cyclic dependencies.
+3. Invoke roots in a deterministic dependency-respecting order.
+4. Pass each root only the outputs of dependencies it declared.
+5. Validate each complete category output against its category contract.
+6. Combine all validated outputs into one complete generation.
+7. Serialize that generation as one JSON document.
+
+When two categories have no dependency relationship, their outputs MUST NOT depend on which one the Engine invokes first. The canonical category ordering is only a deterministic tie-breaker, not a way to create implicit dependencies.
+
+The Engine MUST NOT scan provider directories, load provider helper modules itself, or merge partial role maps returned by helper modules. The root performs its private composition before it returns.
+
+## 7. Result handling and atomic publication
+
+The host owns publication and persistence. It MUST publish or swap to a newly returned JSON document only when `result.ok === true`.
+
+When compilation fails:
+- The Engine returns diagnostics and no partial JSON document.
+- The host retains the last-known-good JSON generation.
+- The host may log/display the diagnostic and decide when to retry.
+- No renderer receives a partially compiled mixture of old and new category outputs.
+
+The Engine may implement internal caches, but a cache hit MUST preserve the same complete-document result contract. Host-side file watching, update scheduling, storage location, and live renderer notification remain host responsibilities.
+
+## 8. Module loading across hosts
+
+The host loads both the Engine module and provider modules using the module system available in its runtime.
+
+### Browser or another native ESM host
+
+A web host may load modules with native ESM import. Since host module loading can be asynchronous, it first awaits all required imports, extracts each module's `default` provider descriptor, and only then calls the synchronous Engine API.
+
+### Qt/QML
+
+Qt's `QJSEngine::importModule(fileName)` returns an ESM module namespace object. The host reads the namespace's `default` property and supplies that descriptor to the Engine. The Qt documentation describes module loading from local files and the Qt resource system; a URL-based provider therefore requires host-side fetching/mapping or an explicit host loader rather than assuming `importModule()` loads remote URLs directly.
+
+Qt caches imported modules as instances for the lifetime of the JavaScript engine. Provider roots and helper modules therefore MUST NOT depend on being re-evaluated for each compile.
+
+A host MUST ensure the provider's full transitive import graph belongs to the intended provider source and is available before invocation. Import/evaluation failures occur in the host-loading phase, before `engine.compile()`; the host reports those failures through its normal provider diagnostics/logging path.
+
+## 9. Compatibility baseline
+
+The portable Engine bundle and transpiled provider roots target **ECMAScript 2016 (ECMA-262 7th edition)** syntax and standard built-ins for V1. They use ECMAScript modules. The Engine and provider roots MUST NOT depend on browser, Node.js, QML, or Quickshell globals.
+
+This is a language-syntax/built-in baseline, not a declaration of the minimum supported Qt or Quickshell release. The actual minimum host release still requires an integration test against the complete bundle, module-loading behavior, and the selected built-ins.
+
+The Engine source remains TypeScript. Its build MUST select an explicit JavaScript target and ESM module output. For a bundler-based build, TypeScript's bundler module-resolution mode is appropriate; the exact compiler/bundler settings, source maps, and release packaging remain implementation-build details.
+
+## 10. Security and trust boundary
+
+Importing a provider module evaluates its top-level code before its `compile` function is called. The host's trust/isolation boundary MUST therefore cover the entire module-loading graph as well as the root invocation.
+
+The V1 contract restricts what the Engine passes to a provider, but this API shape alone is not a secure sandbox. The host MUST NOT expose ambient QObject, filesystem, network, process, DOM, or renderer capabilities through the provider context. Third-party provider isolation, module-source restrictions, memory/time limits, cancellation, and trust/signature policy remain separate security implementation work.
+
+## 11. Still open
+
+The V1 root and host invocation shapes are settled. The following are intentionally separate:
+- Exact category-specific output schemas and typed `n0` constructor signatures.
+- The complete settings metadata/schema and validation vocabulary.
+- Provider identity grammar, semantic versioning, dependency version/range syntax, and compatibility policy.
+- Complete JSON document fields, schema-versioning/migration, asset reference/embedding, and serialization canonicalization.
+- Minimum Qt/Quickshell host release and end-to-end compatibility test matrix.
+- Provider isolation implementation, module-source policy, memory/time limits, cancellation, and trust policy.
+- Diagnostic codes/fields beyond the basic actionable-log requirement.
+- Expressive/Restrained Color selection: global theme-wide versus per-component remains undecided.
+
+## References
+
+- [Engine and Host Integration](/foundations/engine-and-host-integration/)
+- [Layers, Providers and Scripting](/foundations/layers-and-scripting/)
+- [Qt QML JavaScript Host Environment](https://doc.qt.io/qt-6.11/qtqml-javascript-hostenvironment.html)
+- [Qt QJSEngine](https://doc.qt.io/qt-6.11/qjsengine.html)
+- [Qt QJSValue](https://doc.qt.io/qt-6.12/qjsvalue.html)
+- [TypeScript module resolution](https://www.typescriptlang.org/tsconfig/moduleResolution.html)
+- [TypeScript ESM / module reference](https://www.typescriptlang.org/docs/handbook/esm-node.html)
