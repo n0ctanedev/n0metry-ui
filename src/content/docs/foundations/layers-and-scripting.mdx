@@ -79,7 +79,7 @@ The names above are examples. The important rules are:
 - A provider group can contain several category-layer entry files, such as Geometry, Material, Color, and Effects.
 - An individual category layer can be handled independently of the other entries in the group.
 - A simple layer MAY keep its metadata and complete definition table in the entry file.
-- A complex layer SHOULD split role definitions into small modules and compose them in its entry file.
+- A complex layer SHOULD split role definitions into focused modules. Its root entry MAY compose them into the final table or explicitly declare them for deterministic Engine-managed assembly.
 - A Color layer MAY remain a single file when that keeps its calculation and output easier to understand.
 - Modules remain private implementation parts of their parent layer. They are not automatically separate category layers.
 
@@ -106,7 +106,7 @@ Each category layer publishes one final definitions table. For role-addressed ca
 Best practice is to modularize complex definition sets:
 - Prefer one small module per Surface role or one tightly related group of role definitions.
 - Keep each module focused on its category's data.
-- Let the category entry file own metadata, import order, and final composition.
+- Let the category entry own metadata and deterministic module declarations; it may perform final composition itself or delegate declared-module assembly to the Engine.
 - Keep cross-role helpers in private helper modules rather than duplicating calculations.
 - Use one-file definitions when the category is naturally small or cohesive.
 
@@ -200,7 +200,7 @@ The intended compilation path is:
 
 1. The central compiler loads a selected category-layer entry file.
 2. It supplies the Engine-owned API, validated configuration, and declared category-output dependencies.
-3. The entry file imports its explicitly declared private modules and composes the definition table.
+3. The root entry either composes its inline/module contributions itself or declares the module set for deterministic Engine-managed assembly.
 4. Typed constructors build typed paint/geometry/token-reference values.
 5. The compiler validates identifiers, types, ranges, references, category ownership, and contract versions.
 6. The compiler resolves Color references, compiles the definitions into renderer-independent output, and publishes them as part of the validated generation.
@@ -208,7 +208,7 @@ The intended compilation path is:
 
 A typed constructor MUST NOT return arbitrary QSS, QML, CSS, JavaScript, GLSL, SPIR-V, shader source, executable callbacks, closures, or native renderer snippets. Unknown constructors and unsupported types MUST fail validation with diagnostics; they MUST NOT be treated as best-effort strings.
 
-The DSL is intended to be expressive and extensible through canonical typed operations. Adding a new paint/geometry operation requires a versioned contract and supported compiler/renderer handling. This does not mean arbitrary user-defined source code becomes part of the renderer ABI.
+The DSL is intended to be expressive and extensible through canonical typed operations. Material V1's closed paint catalogue is defined in [Materials](/design-laws/materials/); adding another paint/geometry operation requires a versioned contract and supported compiler/renderer handling. This does not mean arbitrary user-defined source code becomes part of the renderer ABI.
 
 The final Engine API namespaces, constructor names, expression trees, validation schema, renderer lowering format, and specialization strategy remain open for the later Engine and Material design phases.
 
