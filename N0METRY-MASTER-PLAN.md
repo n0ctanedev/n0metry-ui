@@ -2552,11 +2552,11 @@ D-117 sets linear-light sRGB as the canonical V1 Material working/compositing sp
 
 ## Provider source organization and final map assembly
 
-D-118 preserves provider author freedom. The Material root imports and composes its own helper modules and returns the complete role-keyed Material map. The host resolves the root's ESM import graph. The Engine does not scan folders, load provider-private modules, or merge partial maps; it validates the complete root result and rejects duplicate keys, malformed entries, and incomplete/extra Surface coverage. The final map contains exactly one { fill, opacity } record for every canonical Surface role.
+D-118 is a historical decision, superseded by D-120. The current rule requires the Material root to import and compose its own helper modules and return the complete role-keyed Material map. The host resolves the root's ESM import graph. The Engine does not scan folders, load provider-private modules, or merge partial maps; it validates the complete root result and rejects duplicate keys, malformed entries, and incomplete/extra Surface coverage. The final map contains exactly one { fill, opacity } record for every canonical Surface role.
 
 ## Remaining implementation contract work
 
-The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, root export/invocation and host-loading contract, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
+The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, category metadata/settings/output schemas, host-loading integration details, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. The root descriptor and synchronous host compile API are fixed by D-124–D-125. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
 
 
 ## Owner-approved Engine and provider architecture — D-119 through D-126
