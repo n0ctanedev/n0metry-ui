@@ -2261,7 +2261,7 @@ GitHub Actions run #175 (`50616619119`) passed on PR #16's then-current head: 17
 
 D-105 records the accepted direction for Material category-layer output. One Material category layer is active for the category and may perform private definition composition internally. It publishes one renderer-independent declarative result through the Engine-owned Material contract. The compiler accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML/CSS/shader translation is not performed by the Engine; renderers consume the JSON and implement drawing with their own framework.
 
-This was a historical design checkpoint. D-115–D-118 subsequently finalized the V1 paint catalogue and gradient semantics, full-affine orientation, linear-sRGB source-over, semantics-preserving fallback, and Engine-managed module assembly. Exact API, serialization, capability, and conformance schemas remain implementation-contract work.
+This was a historical design checkpoint. D-115–D-117 subsequently finalized the V1 paint catalogue and gradient semantics, full-affine orientation, and linear-sRGB source-over. D-119–D-123 then replaced the old provider/runtime and Engine/rendering direction with the JavaScript-root, direct-host, JSON-only architecture. Exact API, source-loading, JSON schema, isolation, Color-variant context, and numeric conformance details remain implementation-contract work.
 
 
 ---
