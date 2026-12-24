@@ -1106,7 +1106,7 @@ The framework MUST preserve the design semantics required by the canonical JSON 
 Provider roots and helper modules are executable JavaScript and MUST be treated as untrusted input when they come from third parties.
 
 The host/Engine integration must evaluate:
-- A restricted JavaScript execution context for provider code.
+- A restricted JavaScript execution context for provider code. The isolation boundary must cover module loading and top-level import evaluation, not only the later provider entry-function invocation.
 - No ambient browser DOM, Node.js filesystem/network/process, Qt object, or renderer access by default.
 - Explicitly supplied n0 APIs and declared dependency data only.
 - Execution time, memory, recursion, and output-size limits.
@@ -1597,7 +1597,7 @@ Tasks:
 - Review the Architecture and Ecosystem Overview.
 - Approve the shared terminology and provider/layer meanings.
 - Approve token classes, identifier grammar, type system, ownership, aliasing, and resolution.
-- Approve the category-layer entry-file and sibling `.d/` module boundary; defer package/install/distribution procedure.
+- Approve one host-supplied JavaScript ESM root per category layer, with root-owned imports and composition; defer package/install/distribution procedure.
 - Approve the canonical Surface role authority and role-addressed Geometry/Material ownership and dependency contracts.
 - Approve the Material `fill`/`opacity` object and typed paint DSL/compiler boundary (D-109–D-111).
 - Approve V1 source-color controls, semantic roles, light/dark derivation, contrast, compositing, and gamut rules.
@@ -2543,3 +2543,16 @@ D-118 preserves provider author freedom. The Material root imports and composes 
 ## Remaining implementation contract work
 
 The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, root export/invocation and host-loading contract, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
+
+
+## Owner-approved Engine and provider architecture — D-119 through D-123
+
+**Date:** 2026-12-24. These decisions supersede the earlier Lua runtime and fixed provider-directory proposals.
+
+- **D-119 — JavaScript Engine:** The Engine is authored in TypeScript and distributed as one portable JavaScript ESM bundle. Provider roots use JavaScript ESM; provider TypeScript must be transpiled first. The Engine has no browser-, Node.js-, or QML-specific global dependencies.
+- **D-120 — Root-owned composition:** The host loads one root module per selected category layer from any host-supported location. The root imports, organizes, and composes its own helper modules and returns one complete category output. No fixed provider directory, filename, sibling module folder, directory scan, or Engine-side partial-module merge is required.
+- **D-121 — Direct host API:** Web, QML/Qt, Quickshell, CLI, and other supported hosts call the Engine directly. Hosts own provider source loading/module resolution, input-change observation and scheduling, and persistence. No mandatory daemon or IPC boundary is imposed.
+- **D-122 — One complete JSON generation:** Each successful compile returns one complete, versioned JSON document containing all resolved active category data. The Engine does not render, emit framework code, negotiate graphics capabilities, or define a renderer adapter ABI. Rendering frameworks consume JSON and own all drawing and platform implementation.
+- **D-123 — Actionable failures:** Engine failures use basic logs explaining where something failed, what/why it failed, and how the provider author can fix it.
+
+The following remain open: exact Engine/root API signatures and lifecycle, host module-loader interface, minimum Qt/Quickshell and JavaScript syntax compatibility target, complete JSON schema/versioning and asset strategy, provider execution isolation and resource limits, Color appearance/variant context, and numeric conformance details. Expressive/Restrained selection as global versus per-component is still undecided. Provider packaging/install/distribution remains a separate workstream.
