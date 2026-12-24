@@ -4,7 +4,7 @@
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-21  
+> **Last consolidated:** 2026-12-24  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
@@ -2560,7 +2560,7 @@ Material definitions SHOULD reference canonical semantic Color tokens inside the
 
 Material fill expressions support both semantic token references and explicit typed literal Color values for solid paint and supported gradient stops. A token reference resolves through the canonical token registry and active Color provider in the current appearance/variant context; Material consumes the resolved value without copying N0ir hex output or recalculating colors. A literal is permitted for intentional bespoke paint or where no semantic token exists. It must declare Color-space and alpha interpretation, pass validation/conversion, and must not create, override, or shadow a canonical semantic token.
 
-The exact Material fill-expression fields and serialization, including how token references select appearance and Expressive/Restrained variants, remain open. Material implementation is deferred until the rest of its provider/rendering contracts are approved.
+D-111 fixes each Material record to exactly fill and opacity. D-115–D-118 now settle the V1 paint-expression kinds, gradient geometry and stop behavior, full-transform orientation, linear-sRGB source-over, renderer fallback principle, and root-entry/module assembly alternatives. Exact Lua constructor/AST shapes, module declaration/loader/return schema, token appearance/variant context fields, compiled serialization, renderer ABI/capability descriptors, and numeric conformance details remain open implementation-contract work.
 
 
 
@@ -2622,7 +2622,7 @@ PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact 
 
 The canonical Surface and Color registries are now defined: 25 Surface roles, mandatory Geometry/Material definitions for every role, stable Surface identity across UI states, and 21 controlled Color tokens with recommended Surface pairings. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; the Material remains associated with its Surface role and Geometry region.
 
-The next owner-led domain is the remaining Material paint/rendering and typed compiler contract. Package/install/distribution procedure remains a separate later discussion.
+The V1 Material paint/rendering design laws are now owner-approved under D-115–D-118. The next owner-led task is the remaining Engine implementation contract: exact typed Lua API and AST, root-entry module declaration/loader/return schema, compiled serialization, renderer adapter/capability descriptors, appearance/Color-variant token context, and versioned numeric tolerances. Package installation/distribution remains a separate later discussion.
 
 ---
 
@@ -2660,3 +2660,29 @@ Color providers MUST publish the same identifiers and meanings. They may calcula
 
 The Surface Roles law publishes recommended Color pairings for every canonical Surface role. These are **SHOULD** guidance rather than an inflexible implementation map: independently authored Material providers MAY make a documented semantically appropriate deviation, but SHOULD follow the recommendation to preserve uniform appearance across provider combinations. Deviations do not create new canonical Color tokens. Typed literal Color values remain permitted under D-108 where the controlled catalogue has no suitable semantic token.
 
+# Owner-approved Material V1 rendering contract — D-115 through D-118
+
+**Date:** 2026-12-24  
+**Status:** Owner-approved V1 design laws. Exact Engine-facing authoring, loader, serialization, renderer ABI, and numeric conformance schemas remain open.
+
+## V1 paint catalogue and gradient behavior
+
+Material V1 has four typed paint-expression kinds: none, solid, linear_gradient, and radial_gradient. Radial gradients are elliptical, defined by a center and positive X/Y radii. Gradient coordinates use the normalized component-local sampling frame. Pad is the only V1 spread mode. Gradients require at least two stops; stop positions are non-decreasing, and duplicate positions are allowed in authored order to define hard transitions. Repeat/reflect spread, focal radial gradients, conic/sweep, image/texture, procedural/noise, arbitrary layered paints, alternative blend modes, and glass/frosted Material are deferred or out of V1.
+
+D-107 remains in force: linear-light sRGB is the default stop-interpolation space and OKLab may be explicitly selected. Both modes resolve Color tokens/literals before interpolation, use alpha-premultiplied stop interpolation, and produce the unassociated paint sample that is converted to linear-light sRGB for compositing.
+
+## Component-supplied orientation and affine transforms
+
+D-106/D-116 settle local orientation as the default: spatial Material paint follows the complete component affine transform alongside Geometry, including rotation, scale, reflection, and shear. Viewport-aligned orientation holds the field direction/axes to viewport axes while Geometry continues to transform and clip it. The field's anchor and sampling domain remain component-relative. A singular transform that prevents viewport-to-component coordinate conversion produces a diagnostic rather than an invented direction or silent mode switch. The exact serialized context field remains open.
+
+## Linear-sRGB compositing and renderer fallback
+
+D-117 sets linear-light sRGB as the canonical V1 Material working/compositing space and premultiplied Porter-Duff source-over as the only V1 compositing operator. Every conforming renderer preserves Color resolution, paint evaluation, Geometry coverage, orientation, opacity/alpha, and source-over semantics. A CPU/raster path is required when GPU execution is unavailable. If no conforming execution path exists, report unsupported capability; do not silently force opacity, replace a gradient, substitute a Color, or change orientation. Exact GPU/CPU numeric tolerances and capability diagnostics remain versioned Engine details.
+
+## Provider source organization and final map assembly
+
+D-118 preserves provider author freedom. The root Material entry may assemble module contributions into the final role-keyed Material map, or explicitly declare modules for deterministic Engine-managed loading and assembly. Module contributions may be one role entry or partial maps under the future module schema. No namespace spelling, constructor naming convention, module-return shape, or authoring pattern is mandated here. The Engine owns module loading/validation and rejects duplicate role keys, undeclared modules, malformed entries, and incomplete/extra Surface coverage. The final map contains exactly one { fill, opacity } record for every canonical Surface role.
+
+## Remaining implementation contract work
+
+The remaining owner-led implementation decisions are exact Lua constructor names/signatures and typed AST nodes, module declaration/loader/return schema, compiled serialization/versioning, renderer adapter ABI, appearance/Color-variant token-resolution context fields, capability descriptors/diagnostics, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. Package installation/distribution remains a separate later workstream.
