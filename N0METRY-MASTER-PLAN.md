@@ -910,7 +910,7 @@ A layer has one root entry file named for the category, such as `geometry.lua`, 
 
 ### 22.1 Structural definitions and calculations
 
-Each category layer publishes one category-scoped definitions table. The entry file may author the complete table inline or compose it from explicitly imported modules. For Surface-addressed categories, this final table SHOULD be keyed by canonical Surface role IDs, with the value holding only the category-specific payload. Other categories use their own canonical identifiers.
+Each category layer publishes one complete category-scoped definitions table. The root entry may author it inline, assemble contributions from its explicitly declared modules, or declare those modules for deterministic Engine-managed assembly under D-118. For Surface-addressed categories, the final Geometry and Material maps MUST use identical canonical Surface role keys and full 25-role coverage under D-113; each value contains only its category-specific payload. Other categories use their own canonical identifiers.
 
 Examples:
 - **Geometry:** one or more role-addressed shape/region definitions, SVG-compatible path data, ordered edges, corners, cuts, inner geometry, and stroke/frame/border regions.
@@ -1032,7 +1032,7 @@ The agreed source convention is:
   motion.lua
 ```
 
-The root `<provider-group>/<layer>.lua` file is the entry point for that category layer. The matching `<provider-group>/<layer>.d/` directory holds optional private modules. The entry owns metadata and explicitly orchestrates the modules into one category definition table. A simple category layer MAY keep all data in the root file. Complex Geometry and Material layers SHOULD use modules to define individual Surface-role objects or coherent groups of objects. Color MAY remain one file. A generic `main.lua` package entry is not part of this architecture.
+The root `<provider-group>/<layer>.lua` file is the entry point for that category layer. The matching `<provider-group>/<layer>.d/` directory holds optional private modules. The entry owns metadata and explicitly declares module organization. A simple category layer MAY keep all data in the root file. Complex Geometry and Material layers SHOULD use modules to define individual Surface-role objects or coherent groups. The root may assemble the definitions itself or declare its modules for Engine-managed assembly under D-118. Color MAY remain one file. A generic `main.lua` package entry is not part of this architecture.
 
 A provider group can include several related category-layer entries (for example Geometry, Material, Colors, and Effects), while a category-layer entry can be addressed independently. This supports grouped and individual layer workflows at the source level.
 
@@ -2409,7 +2409,7 @@ GitHub Actions run #175 (`50616619119`) passed on PR #16's then-current head: 17
 
 D-105 records the accepted direction for Material category-layer output. One Material category layer is active for the category and may perform private definition composition internally. It publishes one renderer-independent declarative result through the Engine-owned Material contract. The compiler accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected with diagnostics, never passed through as generated renderer code. QSS/QML translation belongs to supported renderer adapters, not to arbitrary provider output.
 
-This is deliberately narrower than a complete Material specification. Paint record schemas, supported paint catalogue, gradient coordinates/interpolation, alpha/compositing ownership, capability/fallback rules, and the Material/Effects boundary remain subject to design review.
+This was a historical design checkpoint. D-115–D-118 subsequently finalized the V1 paint catalogue and gradient semantics, full-affine orientation, linear-sRGB source-over, semantics-preserving fallback, and Engine-managed module assembly. Exact API, serialization, capability, and conformance schemas remain implementation-contract work.
 
 
 ---
@@ -2625,7 +2625,7 @@ PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact 
 
 ## Next owner-led architecture/design task
 
-The canonical Surface and Color registries are now defined: 25 Surface roles, mandatory Geometry/Material definitions for every role, stable Surface identity across UI states, and 21 controlled Color tokens with recommended Surface pairings. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; the Material remains associated with its Surface role and Geometry region.
+The canonical Surface and Color registries are complete: 25 Surface roles, mandatory Geometry/Material definitions for every role, stable Surface identity across UI states, and 21 controlled Color tokens with recommended pairings. D-106/D-116 define component-supplied orientation: local by default following the complete affine transform, or viewport-aligned with component-relative anchoring while Geometry remains the clipping region.
 
 The V1 Material paint/rendering design laws are now owner-approved under D-115–D-118. The next owner-led task is the remaining Engine implementation contract: exact typed Lua API and AST, root-entry module declaration/loader/return schema, compiled serialization, renderer adapter/capability descriptors, appearance/Color-variant token context, and versioned numeric tolerances. Package installation/distribution remains a separate later discussion.
 
