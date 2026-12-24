@@ -2620,4 +2620,43 @@ PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact 
 
 ## Next owner-led architecture/design task
 
-The owner has since replaced the previous provider interpretation: Surface is now the fixed semantic role registry, and Material is the provider category for paint. Next, finish the canonical Surface role catalogue and required Geometry/Material role coverage, then proceed with the remaining Material paint/compiler contracts. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; the Material remains associated with its Surface role and Geometry region. Package/install/distribution procedure remains a separate later discussion.
+The canonical Surface and Color registries are now defined: 25 Surface roles, mandatory Geometry/Material definitions for every role, stable Surface identity across UI states, and 21 controlled Color tokens with recommended Surface pairings. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; the Material remains associated with its Surface role and Geometry region.
+
+The next owner-led domain is the remaining Material paint/rendering and typed compiler contract. Package/install/distribution procedure remains a separate later discussion.
+
+---
+
+# Owner-approved Surface and Color catalogue decisions — D-112 through D-114
+
+**Date:** 2026-12-24  
+**Status:** Owner-approved and implemented in the public design laws.
+
+## D-112 — Canonical Surface role identifiers and closed V1 catalogue
+
+The exact Surface role identifier grammar is `n0.surface.<family>.<role>`. The canonical V1 registry is closed at 25 roles:
+
+- **background:** canvas, content, panel, raised, sunken
+- **overlay:** scrim, modal, popover, tooltip, notification
+- **interactive:** primary, secondary, quiet, destructive
+- **frame:** subtle, default, strong, focus
+- **feedback:** success, warning, danger, information
+- **selection:** selected, highlighted, range
+
+The complete identifiers and semantic meanings are in `src/content/docs/design-laws/surfaces.mdx`. This is the complete V1 catalogue, not a provider extension point. Providers MUST NOT add, rename, redefine, omit, or privately alias canonical `n0.surface.*` roles. Any change requires a specification revision and compatibility review.
+
+## D-113 — Mandatory visual coverage, stable state identity, and Geometry Frame boundary
+
+Every one of the 25 canonical Surface roles represents a visual region and MUST have one compatible Geometry definition and one Material definition in every conforming active composition. Geometry and Material definition tables MUST have identical key coverage and MUST use the exact canonical Surface IDs as their join keys. A Material object remains exactly `fill` and `opacity`; a typed transparent/no-fill expression is valid but does not waive the Material record or Geometry definition.
+
+N0metry retains internal UI state specifications. Hover, pressed/active, focus-visible, disabled, selected, checked, expanded, invalid, and busy/loading are examples of component state contexts; their applicability, combinations, precedence, keyboard behavior, and non-color cues belong to shared Interaction and component laws. State does not create a new Surface role ID. Interaction remains a specification domain, not a provider category. This decision does not introduce an Interactivity provider or sound-effect/SFX behavior into N0metry.
+
+The `frame.*` Surface family is included now as semantic structural/focus vocabulary. It does not finalize Geometry's separately deferred Frame concept. Existing approved Geometry region/stroke capabilities remain in use; no notch semantics are introduced.
+
+## D-114 — Closed V1 Color-token registry and recommended Surface pairings
+
+The canonical V1 Color registry is closed at the existing 21 semantic roles, using `n0.color.<family>.<role>`: `background.canvas`; `surface.base`, `surface.raised`, `surface.sunken`, `surface.overlay`; `text.primary`, `text.secondary`, `text.muted`; `icon.primary`, `icon.secondary`, `icon.muted`; `border.subtle`, `border.strong`; `selection.background`, `selection.foreground`; `action.primary`; `focus.ring`; and `status.success`, `status.warning`, `status.danger`, `status.info`.
+
+Color providers MUST publish the same identifiers and meanings. They may calculate different values, but MUST NOT add, remove, rename, redefine, or privately alias canonical `n0.color.*` tokens. New tokens require an explicit Color-law change, compatibility review, and an accepted decision.
+
+The Surface Roles law publishes recommended Color pairings for every canonical Surface role. These are **SHOULD** guidance rather than an inflexible implementation map: independently authored Material providers MAY make a documented semantically appropriate deviation, but SHOULD follow the recommendation to preserve uniform appearance across provider combinations. Deviations do not create new canonical Color tokens. Typed literal Color values remain permitted under D-108 where the controlled catalogue has no suitable semantic token.
+

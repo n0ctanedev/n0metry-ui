@@ -3,7 +3,7 @@ title: Design Token System
 description: The shared vocabulary, typing, ownership, and resolution rules for N0metry design values.
 ---
 
-**Status: Owner-approved token architecture direction (D-036/D-037, 2026-12-17).** Token classes, core types, domain ownership, identifier grammar, acyclic aliasing, resolution order, and one-time transform ownership are approved. The serialized schema, complete catalogue, provenance fields, versioning details, and engine API remain open.
+**Status: Owner-approved token architecture direction (D-036/D-037, 2026-12-17), with closed V1 Surface and Color registries (D-112–D-114).** Token classes, core types, domain ownership, identifier grammar, acyclic aliasing, resolution order, and one-time transform ownership are approved. The serialized schema, the remaining token catalogues outside the fixed 25-role Surface and 21-token Color registries, provenance fields, versioning details, and engine API remain open.
 
 ## 1. Purpose
 
@@ -49,16 +49,16 @@ The initial token-domain families are:
 | Family | Typical value types | Owns |
 |---|---|---|
 | Dimensions | Dimension, ratio, scalar | Spacing, sizes, insets, constraints, alignment. |
-| Geometry | Dimension, normalized scalar, vector/shape reference | Cut depth, radius, smoothing and geometry parameters. |
-| Color | Color, color-space reference, alpha | Source colors and semantic color roles. |
-| Surface | Color reference, opacity, gradient/material reference | Surface relationships and material parameters. |
+| Geometry | Dimension, normalized scalar, vector/shape reference | Cut depth, radius, smoothing and Geometry parameters. |
+| Surface | Canonical semantic role identifier | The fixed Surface role registry: family, role ID, and meaning for UI regions. It is specification-owned, not a provider category and not a paint contract. |
+| Color | Color, color-space reference, alpha | Source colors and the closed canonical semantic Color-token catalogue. |
 | Effects | Dimension, scalar, capability/quality value | Shadow, glow, blur and lighting parameters. |
 | Typography | Font reference, dimension, weight, line metric | Text roles and font metrics. |
 | Iconography | Asset reference, dimension, scalar | Icon source, size and presentation metadata. |
 | Motion | Duration, easing reference, scalar | Transition and animation roles. |
-| Interaction | Dimension, duration, semantic state reference | Focus, target, feedback and state-related measurements. |
+| Interaction | State identifier, dimension, duration, semantic behavior reference | Shared UI state semantics, focus/target/feedback meaning, and related measurements. This is a specification/token domain, not a provider category. |
 
-A token family identifies its domain; it does not add a new provider category. The existing seven provider categories remain authoritative. Component construction remains core architecture, not a provider.
+A token family identifies a specification domain; it does not add a provider category. The canonical provider categories remain Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Surface roles are registry entries, while UI interaction/state laws remain part of the specification and component architecture.
 
 ## 4. Types and units
 
@@ -94,15 +94,16 @@ Illustrative identifiers:
 ~~~text
 n0.dimension.space.16
 n0.dimension.inset.control
+n0.surface.background.canvas
+n0.surface.interactive.primary
 n0.color.text.primary
-n0.color.surface.canvas
-n0.color.action.primary.hover
+n0.color.action.primary
 n0.geometry.corner.radius.control
 n0.typography.body.size
 n0.motion.interaction.duration
 ~~~
 
-The identifier grammar and compact numeric spacing form (such as `space-16`) are owner-approved. The serialized representation and complete catalogue remain open. Semantic aliases use role names and resolve to a typed foundation token or derived value.
+The identifier grammar and compact numeric spacing form (such as `space-16`) are owner-approved. Surface role IDs use the exact `n0.surface.<family>.<role>` form and are the closed V1 catalogue in [Surface Roles](/design-laws/surfaces/). Canonical Color IDs use `n0.color.<family>.<role>` and the controlled V1 catalogue in [Color System](/design-laws/color/). These two catalogues are not provider extension points. The remaining token domains and serialized representation continue to evolve through specification review. Semantic aliases use role names and resolve to a typed foundation token or derived value.
 
 Rules:
 
@@ -149,9 +150,11 @@ Examples:
 
 - The Dimensions and Spacing domain owns global UI scale, density eligibility, text scale, and renderer-boundary dimensional conversion.
 - The Color domain owns palette derivation, contrast correction, and color-space/gamut handling.
-- Geometry owns shape construction, not a second dimensional multiplier.
-- Surface owns material composition, not a second color-palette derivation.
-- Effects own effect parameters and quality, not independent copies of color or geometry semantics.
+- Geometry owns shape and region construction, not a second dimensional multiplier.
+- Surface owns only its canonical role identifiers and meanings. It does not own shape construction, Material paint, opacity, or Color derivation.
+- Material owns typed fill expressions and Material opacity for Geometry-defined regions.
+- Color owns the canonical Color-token meanings, palette derivation, contrast, and gamut handling.
+- Effects own effect parameters and quality, not independent copies of Color or Geometry semantics.
 
 A renderer MUST consume resolved values and MUST NOT reapply provider calculations or global transforms that have already been resolved.
 
@@ -173,7 +176,7 @@ The token specification defines the names and semantics. Provider contracts defi
 
 A token is not necessarily a complete provider output. For example, Geometry may publish vector/shape structures that are not scalar design tokens, while Color publishes semantic color values that are token-addressable. Both remain subject to their category contracts.
 
-Surface materials and paint layers SHOULD reference canonical semantic Color tokens whenever the token expresses the intended meaning. This lets the active Color provider supply a coherent palette across unrelated applications and skins. Surface MAY also use an explicit typed literal Color value for an intentional bespoke color or where no suitable semantic token exists; a literal is a paint input, not a new token, and MUST NOT shadow or redefine the canonical catalogue. Literal colors remain subject to the Color type's explicit color-space/alpha interpretation and validation rules (D-108).
+Material definitions SHOULD use the canonical Surface-to-Color pairings documented in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). This is recommended rather than a mandatory hard mapping, but independent providers SHOULD avoid undocumented deviations so compatible Geometry/Material/Color layer combinations retain a coherent appearance. Material MAY use an explicit typed literal Color value where the closed Color catalogue has no suitable semantic token or where bespoke paint is intentional; a literal is a paint input, not a new token, and MUST NOT shadow, extend, or redefine the canonical catalogue. Literal colors remain subject to the Color type's explicit color-space/alpha interpretation and validation rules (D-108).
 
 No renderer-specific token catalogue is permitted. A platform may adapt representation, but it MUST preserve the canonical value and meaning.
 
@@ -195,8 +198,8 @@ A conforming N0metry implementation:
 
 The following remain open and are not frozen by this draft:
 
-- Final token identifier grammar and exact domain namespaces.
-- Complete token inventory and the boundary between foundation, semantic, and role tokens.
+- Complete inventory of token domains other than the closed V1 Surface-role and Color-token catalogues.
+- The boundary between foundation, semantic, and role tokens for the remaining domains.
 - Exact type serialization and numeric precision.
 - Whether any additional value types are needed for gradients, paths, or structured typography.
 - Token deprecation and compatibility policy.

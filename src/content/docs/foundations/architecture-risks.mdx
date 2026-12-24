@@ -16,6 +16,7 @@ description: Cross-domain flaws, contradictions, and unresolved risks to close b
 | High | Token transform ownership is unclear across domains. | UI scale, density, text scale, color derivation, or display conversion may be applied twice. | Give each transform one authoritative domain and one point of application. |
 | High | Color inputs, semantic roles, and contrast pairings are incomplete. | A visually attractive seed palette may produce unreadable states or drift between light and dark modes. | Define semantic roles, foreground/background pairings, compositing, contrast validation, and independent light/dark derivation. |
 | High | Color alpha and surface composition are not fully specified. | Colors may pass contrast checks before blending but fail after transparency is applied. | Validate final effective pairings after the declared compositing process. |
+| Medium | Independently selected Material and Color layers may use inconsistent Surface-to-Color pairings. | The same canonical Surface role can look unrelated across otherwise compatible provider combinations. | Publish recommended canonical pairings and require providers to document justified deviations; preserve the closed Surface and Color registries. |
 | High | Provider/API/schema versioning is open. | A skin or setting may silently break after a provider or token contract changes. | Define contract versions, compatibility ranges, deprecation, and migrations before implementation. |
 | High | Failure and publication semantics are not defined. | A failed provider update may leave applications with a partial or mixed generation. | Require validation before publication and specify last-known-good/rollback behavior. |
 | Medium | Provider group, category layer, entry file, and module can be conflated. | Contributors may assume a source group is itself a category layer or assume every module is independently selectable. | Define the group/entry/module hierarchy and state that only root category entry files publish category outputs. |
@@ -33,7 +34,9 @@ description: Cross-domain flaws, contradictions, and unresolved risks to close b
 | UI/density/text dimensional transforms | Dimensions and Spacing | Geometry provider or renderer |
 | Semantic color derivation and contrast pairings | Color System / Color Provider | Components, Material Provider |
 | Shape construction and vector output | Geometry | Individual controls or renderer adapters |
-| Surface role names and meanings | Canonical Surface role specification | Providers, components, renderers |
+| Surface role names and meanings | Closed canonical Surface role specification | Providers, components, renderers |
+| Canonical Color-token names and meanings | Closed canonical Color-token specification | Color providers, Material providers, components |
+| State meaning and applicability | Shared Interaction/component laws | Provider-private state vocabularies or application-only behavior |
 | Material/fill composition | Material Provider | Components or Color Provider |
 | Effects and quality parameters | Effects | Components or application-specific theme code |
 | Shared control behavior and composition | Core components/interaction laws | A Component Style Provider (which does not exist) |
@@ -70,11 +73,11 @@ Before the architecture can be frozen, verify:
 
 The risk register does not silently decide:
 
-- Token identifier grammar and complete token inventory.
+- Remaining token inventories outside the closed V1 Surface and Color registries, plus exact serialized representation and provenance fields.
 - Exact density and scaling numbers in D-032 through D-035.
 - Exact package/install/distribution procedure, manifest/archive format, and runtime version.
 - Lua module resolver, standard-library subset, typed DSL schema, and isolation mechanics.
-- Complete canonical Surface role catalogue and role coverage matrix.
+- Material-to-Color recommended pairing deviations and their provider-specific justification; the canonical Surface-to-Color baseline is now defined in the Surface Roles law.
 - Final dependency edges and provider compatibility rules.
 - Color seed list, exact control count, algorithms, and high-contrast mode.
 - Exact bundle, compiler, cache, rollback, and renderer update mechanisms.

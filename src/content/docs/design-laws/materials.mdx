@@ -16,15 +16,17 @@ A Material definition has exactly two top-level properties:
 
 The `fill` expression may reference a canonical Color token supplied by the active Color Provider or an explicit typed literal Color value. Color references and literal values live inside the typed paint expression; they are not additional Material properties.
 
-The same Material object model applies to every Surface role. Geometry defines the region; Material paints it; Color resolves semantic values used by the paint. A frame or border is represented by its Geometry region and does not need a separate Material `stroke` property.
+The same Material object model applies to every Surface role. Geometry defines the region; Material paints it; Color resolves semantic values used by the paint. A frame or border is represented by its Geometry region and does not need a separate Material `stroke` property. The Surface `frame.*` family is semantic vocabulary only; it does not finalize Geometry's separately deferred Frame concept or introduce notch construction.
 
 ## 2. Domain ownership and data flow
 
 The canonical Surface role registry belongs to the N0metry specification. It is not a provider and is not selected by a skin.
 
-The active Geometry and Material category layers each publish definition tables keyed by the same canonical Surface role identifiers:
+The active Geometry and Material category layers each publish definition tables keyed by the same canonical Surface role identifiers. Their final maps MUST have identical key coverage for the complete canonical V1 catalogue; every role in [Surface Roles](/design-laws/surfaces/) requires one Geometry definition and one Material definition.
 
 **Surface role registry + Geometry definitions + Material definitions + Color values → resolved role appearance**
+
+The role ID is the map key and the join identity; it is not duplicated inside the Geometry or Material payload. File names, module names, and array positions MUST NOT determine the association. A typed transparent/no-fill expression is a valid Material `fill` when a role or state has no visible fill, but the Material record is still required and retains exactly `fill` and `opacity`.
 
 Geometry remains authoritative for path topology, compound contours, transforms, coverage, frame/border regions, and stroke geometry. Material MUST NOT redraw, offset, reshape, flatten, or reinterpret those regions. It supplies the paint applied to Geometry-owned coverage.
 
@@ -33,6 +35,10 @@ Color remains authoritative for seed handling, palette generation, semantic role
 Material MAY use an explicit typed literal Color value where a bespoke color is intentional or no suitable semantic token exists. Literal colors MUST declare their Color type's color-space and alpha interpretation and pass the same validation/conversion rules as other Color inputs. A literal MUST NOT override, shadow, or create a competing definition for a canonical semantic Color token.
 
 Effects owns shadows, glow, blur, lighting, and quality controls. Material MUST NOT implement a second blur or shadow system.
+
+### Canonical state context
+
+The owning component supplies the applicable N0metry UI state context (for example hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, or busy/loading) under the shared Interaction and component laws. The Surface role ID remains stable across those states; state variants do not create additional Surface registry entries or provider categories. The state context may affect the resolved Material/Color appearance, but it MUST NOT add top-level properties to the two-field Material object. The exact typed state-to-paint resolution schema remains part of the later Engine/Material contract.
 
 The renderer owns execution of the canonical paint and composition equations. A provider publishes declarative Material data; it MUST NOT publish executable GLSL, SPIR-V, shader closures, renderer snippets, or an alternate compositor.
 
@@ -62,8 +68,8 @@ Illustrative role-keyed Material module output only; exact constructor names and
 
 ```lua
 return {
-    [surfaces.interactive.primary] = {
-        fill = solid(colors.action.primary),
+    ["n0.surface.interactive.primary"] = {
+        fill = solid(colors.action.primary), -- canonical Color token: n0.color.action.primary
         opacity = 1.0,
     },
 }
