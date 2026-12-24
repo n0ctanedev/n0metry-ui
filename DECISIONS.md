@@ -839,7 +839,7 @@ Surface is NOT a provider category, provider, layer, package, paint model, or re
 
 The canonical Surface role registry owns stable identifiers and semantic meanings. Providers MUST reference those identifiers and MUST NOT redefine their meaning, create private aliases for canonical roles, or mutate the shared registry. Canonical role additions, changes, and deprecations require specification review and compatibility handling.
 
-Geometry and Material category layers MUST associate their respective definitions with the same canonical Surface role identifier. The Engine joins those independent category outputs by the identifier, not by file/module name, array position, or provider-private convention. The exact initial role catalogue, identifier grammar, and required category coverage remain open.
+Geometry and Material category layers MUST associate their respective definitions with the same canonical Surface role identifier. The Engine joins those independent category outputs by the identifier, not by file/module name, array position, or provider-private convention. At the time D-109 was accepted, the initial role catalogue, identifier grammar, and required coverage were still open; D-112 and D-113 subsequently settle them.
 
 ## D-110 — Category layers use root Lua entry files and sibling .d modules
 
@@ -868,7 +868,7 @@ For role-addressed categories such as Geometry and Material, the final composed 
 
 This layout supports both grouped provider source and independently addressable category-layer source. It defines source organization only. Archive/package manifests, installation, discovery, grouping, dependency download, updates/removal, signing, and distribution are deliberately deferred to a separate packaging discussion.
 
-The exact entry metadata schema, module import syntax, module export shape, and Lua runtime remain open for the later provider/Engine contract.
+D-113 subsequently strengthens the role-addressed Geometry/Material requirement: both final maps MUST cover all 25 canonical roles with identical keys. The exact entry metadata schema, module import syntax, module export shape, and Lua runtime remain open for the later provider/Engine contract.
 
 ## D-111 — Material definitions use a two-property object and typed paint DSL
 
