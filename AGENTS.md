@@ -67,6 +67,10 @@ This repository is the design/documentation repository. It is not currently the 
 - A root owns its own imports, helpers, module composition, calculations, and complete category output.
 - The Engine MUST NOT scan provider directories, infer modules, choose module order, or merge partial module contributions.
 - The Engine supplies the canonical n0 API, validated configuration, and declared dependency outputs; it validates the complete root result.
+- Provider roots default-export one descriptor with metadata and a synchronous `compile({ n0, settings, dependencies })` entry. Provider module initialization and imports must be deterministic and side-effect-free.
+- The host loads provider ESM graphs before calling `createEngine().compile(request)`; the Engine compile API and provider compile entry are synchronous. The host owns background scheduling, module loading, persistence, and publication.
+- Engine and provider modules target ECMAScript 2016 ESM for V1. Do not use dynamic imports or top-level await in provider roots.
+- Provider module evaluation is executable code and belongs inside the host's provider trust/isolation boundary.
 - The Engine combines active category outputs and publishes one complete, versioned JSON document.
 - The Engine MUST NOT render or emit QSS, QML, CSS, HTML, shader code, or renderer-native objects. Renderers consume JSON and implement rendering themselves.
 - The Engine must not depend on browser, Node.js, or Qt/QML-specific globals. Host integrations supply source loading, scheduling, and persistence.
