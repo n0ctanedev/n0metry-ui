@@ -33,7 +33,7 @@ This is a responsibility model. It does not require the Engine to run as a separ
 
 ## 2. One portable Engine bundle
 
-The Engine is authored in TypeScript and built into **one JavaScript ECMAScript-module bundle**. The distributed/runtime artifact is ordinary JavaScript; browsers and QML do not execute TypeScript source directly.
+The Engine is authored in TypeScript and built into **one JavaScript ECMAScript-module bundle**. The release bundle includes the Engine's own implementation and bundled dependencies. Provider roots and their helper modules remain separate inputs: they are not baked into the Engine bundle and are loaded by the host as an external module graph. The distributed/runtime Engine artifact is ordinary JavaScript; browsers and QML do not execute TypeScript source directly.
 
 The same Engine bundle SHOULD be usable from:
 - A browser-based tool or website.
@@ -70,12 +70,12 @@ A host may write the returned JSON to disk, publish it, or keep it in memory. Th
 A provider root is supplied to the Engine by the host. The Engine does not require a fixed provider directory, a central repository, a package archive, a manifest location, or a group/layer naming convention.
 
 A provider root may be sourced from any location that the host can load and make available, such as:
-- A file path.
-- A URL or web-hosted module.
+- A local file path.
+- A URL or web-hosted module, after the host fetches or maps it into its module-loading environment.
 - A Qt resource.
 - An application-provided module registry or equivalent host source.
 
-The exact source-loading mechanism belongs to the host integration. The host resolves and loads the provider's JavaScript module graph, then supplies the root module to the Engine. The Engine should work with the supplied module/root interface rather than accessing the host filesystem or network itself.
+The exact source-loading mechanism belongs to the host integration. The host resolves and loads the provider's JavaScript module graph, then supplies the loaded root module/namespace to the Engine. The Engine should work with the supplied root interface rather than accessing the host filesystem or network itself. Module resolution is host-specific: for example, Qt's QJSEngine imports ECMAScript modules from local files or Qt resources; a URL-based provider source therefore requires host-side fetching/mapping or another explicit loader rather than assuming Qt natively imports remote URLs.
 
 The host MUST ensure that the root's declared imports are resolvable and that the full module graph belongs to the intended provider source. An arbitrary root location does not mean arbitrary ambient permissions.
 
@@ -90,7 +90,7 @@ The root:
 4. Performs provider-private calculations.
 5. Returns one complete category output through the Engine-owned contract.
 
-The Engine MUST invoke the root and validate the complete result. It MUST NOT:
+The host loads the root and its imports before the Engine invokes the root export. Importing an ECMAScript module evaluates its top-level code, so any provider trust/isolation boundary MUST cover module loading and evaluation as well as the later entry-function call. The Engine invokes the loaded root export and validates the complete result. It MUST NOT:
 - Scan folders to discover modules.
 - Guess which files belong to a provider.
 - Load every file found in a directory.
@@ -187,7 +187,7 @@ Provider modules are executable JavaScript and MUST be treated as untrusted inpu
 
 The Engine/provider contract MUST NOT grant provider code ambient browser, Node.js, filesystem, network, process, Qt object, or renderer access by default. Providers should receive only the Engine API, their validated configuration, and declared dependency outputs.
 
-The host integration must decide how provider execution is isolated and resource-limited. A separate restricted JavaScript context or worker/process boundary should be evaluated for untrusted providers. A restricted API surface alone is not proof of a secure sandbox. Exact isolation, time/memory limits, cancellation, and trusted-provider policy remain open Engine implementation work.
+The host integration must decide how provider execution is isolated and resource-limited. Isolation must begin before provider imports are evaluated, not only before the root function is invoked. A separate restricted JavaScript context or worker/process boundary should be evaluated for untrusted providers. A restricted API surface alone is not proof of a secure sandbox. Exact isolation, time/memory limits, cancellation, and trusted-provider policy remain open Engine implementation work.
 
 Provider exceptions and time/resource failures should be surfaced as actionable diagnostics. A failed compile MUST NOT replace a valid compiled generation with partial output; the last-known-good JSON snapshot should remain available under the atomic publication rule (D-042).
 
