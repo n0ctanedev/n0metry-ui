@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Base architecture revision and V1 design-law specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The current architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-114 define the complete 25-role Surface registry, mandatory Geometry/Material coverage, the controlled 21-token Color registry and recommended pairings, the modular category-layer Lua source layout, and the two-property Material object/typed paint compiler direction. Package installation and distribution procedure remain deferred.
+**Base architecture revision and V1 design-law specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The current architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-118 define the complete Surface/Color registries, mandatory role coverage, module-source architecture, two-property Material object, V1 paint catalogue/gradient semantics, full-transform orientation behavior, linear-sRGB source-over, and provider-selected module assembly with Engine-owned validation. Package installation and distribution remain deferred.
 
 ## Active workstream
 
