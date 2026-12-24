@@ -34,7 +34,7 @@
 
 - **D-093:** V1 Material scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
 - **D-105:** one active Material category layer may compose its role definitions internally but MUST publish one typed, declarative, renderer-independent output. The compiler uses closed-world validation and rejects unknown fields/paint types and arbitrary native code with diagnostics; supported renderer adapters perform native translation.
-- **D-106:** the owning visual component supplies the Material paint-orientation policy. Local orientation is the default; viewport-aligned orientation keeps spatial paint aligned to viewport axes while Geometry rotates as the clipping skeleton. This is a component-level policy, not a per-gradient field. For V1 linear-gradient paint, start-anchor placement, sample coordinates, sampling domain, and interpolation parameter remain component-relative.
+- **D-106/D-116:** the owning visual component supplies the Material paint-orientation policy. Local orientation is the default and follows the complete component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport while Geometry continues to transform and clip. The anchor and sample domain remain component-relative. Singular inverse transforms are diagnosed; exact context field/serialization remains open.
 - **D-107:** V1 linear gradients MUST support linear-light RGB interpolation (default) and explicitly selected OKLab interpolation. The interpolation mode is declared per gradient; it does not change N0ir's internal OKLCH palette calculation.
 - **D-108:** Material solid paints and individual gradient stops MUST support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred when a semantic token expresses the intended meaning; literals are allowed for intentional bespoke colors and MUST NOT create or override tokens.
 - **D-112:** The closed V1 Surface registry contains 25 roles across background, overlay, interactive, frame, feedback, and selection families. Its exact identifiers use `n0.surface.<family>.<role>`.
@@ -82,7 +82,7 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 
 ## Current architecture focus: Surface roles, Materials and modular layer definitions
 
-Surface is now the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106 governs component-supplied Material paint orientation; D-107 governs linear-gradient interpolation; D-108 governs Color token/literal inputs inside Material fill; D-109–D-114 govern the role registry, source layout, Material object, catalogue, UI-state relationship, mandatory coverage, and controlled Color pairings. Continue with detailed Material rendering laws; keep package installation/distribution separate.
+Surface is now the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106–D-118 settle component-supplied orientation, interpolation and Color inputs, source/module organization, the two-property Material record, closed Surface/Color catalogues, V1 paint/rendering behavior, and final module assembly/validation. Continue with the remaining Engine-facing API, serialization, renderer ABI, capability and conformance schemas; keep package installation/distribution separate.
 
 ## Governance reminders
 
