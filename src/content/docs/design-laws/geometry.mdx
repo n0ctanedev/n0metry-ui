@@ -3,7 +3,7 @@ title: Geometry
 description: The vector shape, edge, corner, smoothing, coordinate, and path laws of N0metry.
 ---
 
-**Status: Owner-approved Geometry direction (D-043/D-047–D-092, 2026-12-17).** Geometry definitions are associated with the fixed, specification-owned Surface role vocabulary; the selected Material layer paints those role-addressed regions. Corner power follows one canonical linear cut-to-round morph across all Geometry Providers, from an exact 45-degree chamfer to an exact circular arc, using one radius/extent parameter. Smoothing affects joins only. The canonical path model supports shape-local `nu` coordinates, normalized outer bounds, SVG-like commands including full elliptical arcs, affine transforms, compound contours with non-zero winding and arbitrary valid nesting. Inner geometry is built from true inward parallel offsets; offset intersections are trimmed, concave topology is resolved where possible, and oversized insets are proportionally constrained. Geometry owns path and stroke alignment; Material paints Geometry-defined regions. Invalid geometry fails the candidate generation atomically. Frame is separate and deferred; notches are not Geometry features. Exact typed schemas, numerical algorithms and validation tolerances remain open. This specification is renderer-independent.
+**Status: Owner-approved Geometry direction (D-043/D-047–D-092, 2026-12-17).** Geometry definitions are associated with the fixed, specification-owned Surface role vocabulary; the selected Material layer paints those role-addressed regions. Corner power follows one canonical linear cut-to-round morph across all Geometry Providers, from an exact 45-degree chamfer to an exact circular arc, using one radius/extent parameter. Smoothing affects joins only. The canonical path model supports shape-local `nu` coordinates, normalized outer bounds, SVG-like commands including full elliptical arcs, affine transforms, compound contours with non-zero winding and arbitrary valid nesting. Inner geometry is built from true inward parallel offsets; offset intersections are trimmed, concave topology is resolved where possible, and oversized insets are proportionally constrained. Geometry owns path and stroke alignment; Material paints Geometry-defined regions. Invalid geometry fails the candidate generation atomically. The Surface catalogue now includes a semantic `frame.*` family, but this does not finalize Geometry's separate Frame concept, which remains deferred; notches are not Geometry features. Exact typed schemas, numerical algorithms and validation tolerances remain open. This specification is renderer-independent.
 
 ## 1. Purpose
 
@@ -79,7 +79,7 @@ This pattern is intended for buttons, handles, toggles, and compact controls.
 
 A pair of opposing edges is slanted. The orientation may be left/right or top/bottom. This pattern is intended for tabs, banners, and selected surface or navigation shapes.
 
-Notches are not defined as Geometry edge or path features in this specification. The earlier notch proposal has been withdrawn; the project owner has reserved Frame for a separate design concept to be discussed later. This Geometry law MUST NOT invent notch semantics or assume what Frame contains.
+Notches are not defined as Geometry edge or path features in this specification. The earlier notch proposal has been withdrawn. The canonical Surface `frame.*` roles name structural/focus regions only; they do not define or approve the deferred Geometry Frame concept. This Geometry law MUST NOT invent notch semantics or assume what Geometry Frame contains.
 
 These patterns are selectable geometry roles. They do not require separate component implementations.
 
@@ -96,7 +96,7 @@ The canonical chamfer/slant angle is **45 degrees**. This angle is fixed and is 
 
 The engine-owned shape/path contract determines how an edge is represented. The Geometry Provider supplies the feature data through that representation, MUST preserve its declared direction, and MUST produce a valid shape outline.
 
-Frame is outside this Geometry contract and remains deferred for separate owner-led design.
+The Geometry Frame concept remains outside this contract and deferred for separate owner-led design. The existence of Surface `frame.*` roles does not change that status; those roles use only already-approved Geometry region/stroke capabilities until a separate Frame design is approved.
 
 ## 5. Corner laws
 
