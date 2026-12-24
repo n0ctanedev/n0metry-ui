@@ -152,7 +152,7 @@ No merge or deployment is authorized by this task.
 - Owner clarified that Material definitions and paint expressions should consume the shared tokenized Color system for UI uniformity. Canonical semantic Color token references are the preferred input whenever a matching token exists.
 - Explicit typed literal Color values remain permitted for bespoke or otherwise unrepresented colors. Literals must declare color-space/alpha interpretation, pass Color validation, and must not create or override semantic tokens.
 - Solid paints and each gradient stop support either input form. Token references resolve through the active Color provider and current appearance/variant context; Material does not copy provider-specific palette hex values or recalculate colors.
-- Implementation remains deferred until the Surface design and provider contracts are complete. The component-supplied Material orientation field and renderer handoff against Geometry transforms remain open; V1 linear-gradient position and sampling stay component-relative.
+- The Surface and Color registries are now complete (D-112–D-114). D-115–D-118 finalize the V1 paint kinds/gradient rules, complete-transform local and viewport-aligned orientation, linear-sRGB source-over, and provider-selected module assembly. Implementation remains deferred only for the exact Engine-facing API, schemas, renderer ABI, capabilities, and numeric tolerances.
 
 
 ## Color Visualizer mobile and navbar anchoring follow-up
@@ -175,6 +175,4 @@ No merge or deployment is authorized by this task.
 
 ## Next architecture/design task
 
-The canonical Surface and Color registries are now defined: 25 Surface roles, mandatory Geometry/Material definitions for every role, stable Surface identity across UI states, and 21 controlled Color tokens with recommended Surface pairings. D-106 remains a component-supplied Material paint-orientation policy: local by default or explicitly viewport-aligned; Geometry remains the moving/clipping region and Material remains associated with the Surface role.
-
-The next owner-led domain is the remaining Material paint/rendering and typed compiler contract. Package/install/distribution procedure remains a separate later discussion.
+The canonical Surface and Color registries are defined, and the V1 Material paint/rendering semantics are now owner-approved under D-115–D-118. The next owner-led task is the remaining Engine implementation contract: exact typed Lua API and AST, module declaration/loader/return schema, compiled serialization, renderer ABI and capability diagnostics, appearance/Color-variant token context, and numeric conformance tolerances. Package/install/distribution procedure remains a separate later discussion.
