@@ -36,12 +36,13 @@ Visual construction MUST follow reusable abstractions rather than one-off compon
 The intended abstraction chain is:
 
 ```text
-Geometry → Shape → Surface → Primitive → Semantic Component → Composition
+Surface role + Geometry region + Material fill/opacity + Color values
+    → Primitive → Semantic Component → Composition
 ```
 
 Components MUST reuse existing tokens, shapes, surfaces, primitives, and semantic components whenever those abstractions already provide the required behavior.
 
-A component MUST NOT independently recreate shared geometry, corners, borders, fills, effects, or other visual behavior. Changing a foundational provider or primitive SHOULD update every component that consumes it without requiring individual component rewrites.
+A component MUST NOT independently recreate shared geometry, corners, borders, fills, effects, or other visual behavior. The Surface role names the region's semantic responsibility; Geometry constructs its region; Material paints it using Color values. Changing a foundational provider or primitive SHOULD update every component that consumes it without requiring individual component rewrites.
 
 ## 5. Appearance is modular and composable
 
@@ -50,12 +51,14 @@ The appearance system MUST be built from replaceable visual providers.
 A skin MUST be a composition of selected providers and their configuration, not a monolithic component library or renderer. A resolved skin MUST have exactly one active provider for each provider category:
 
 - Geometry
-- Surface
+- Material
 - Color
 - Effects
 - Typography
 - Iconography
 - Motion
+
+The Surface role registry and canonical Color-token registry are specification-owned closed catalogues; neither is selected or replaced by a skin. UI interaction states remain part of N0metry's shared behavioral/component specifications, but Interaction is not a provider category.
 
 Users MAY install multiple skins, switch between them, and customize supported options exposed by the active providers.
 
