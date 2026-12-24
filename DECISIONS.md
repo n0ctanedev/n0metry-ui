@@ -886,3 +886,39 @@ The Lua authoring surface uses Engine-provided typed constructors (illustrative 
 The central compiler loads the layer entry and its declared modules, validates and compiles the typed expressions into renderer-independent style/material data, and publishes the resolved output. Platform renderer adapters lower the validated output into native styling/drawing operations for their platform. Renderers MUST NOT execute Lua or reinterpret provider-private constructors.
 
 The owning visual component supplies any Material orientation context outside the two-property Material object. Geometry defines the region to be painted. Exact constructor names/signatures, paint-expression schemas, the supported paint catalogue, and renderer lowering remain open for later Material and Engine design.
+
+## D-112 — Canonical Surface role IDs and closed V1 catalogue
+
+**Status:** Accepted (explicit owner approval: 2026-12-24)
+
+Every canonical Surface role identifier uses the exact grammar `n0.surface.<family>.<role>`. The canonical V1 registry is a closed, specification-owned catalogue of 25 roles across six families:
+
+- **background:** `canvas`, `content`, `panel`, `raised`, `sunken`
+- **overlay:** `scrim`, `modal`, `popover`, `tooltip`, `notification`
+- **interactive:** `primary`, `secondary`, `quiet`, `destructive`
+- **frame:** `subtle`, `default`, `strong`, `focus`
+- **feedback:** `success`, `warning`, `danger`, `information`
+- **selection:** `selected`, `highlighted`, `range`
+
+The complete identifiers and semantic definitions are in `src/content/docs/design-laws/surfaces.mdx`. This is the complete V1 catalogue, not an extension point. Providers MUST NOT add, rename, redefine, omit, or privately alias canonical `n0.surface.*` roles. A change requires an explicit specification revision, compatibility review, and a new accepted decision.
+
+## D-113 — Complete role coverage, shared UI state context, and Geometry Frame boundary
+
+**Status:** Accepted (explicit owner approval: 2026-12-24)
+
+Every one of the 25 canonical Surface roles represents a visual region and MUST have exactly one compatible Geometry definition and one Material definition in every conforming active composition. Geometry and Material definition tables MUST have identical key coverage across the canonical Surface registry and MUST use the exact canonical IDs as their join keys. A Material record remains exactly `fill` and `opacity`; typed transparent/no-fill is valid but does not waive the record or Geometry coverage.
+
+N0metry retains internal UI state specifications. Hover, pressed/active, focus-visible, disabled, selected, checked, expanded, invalid, and busy/loading are examples of component state contexts; their applicability, combinations, precedence, keyboard behavior, and non-color cues belong to shared Interaction and component laws. State does not create a new Surface role ID. Interaction remains a specification domain, not a provider category. This decision does not introduce an Interactivity provider or sound-effect/SFX behavior into N0metry.
+
+The `frame.*` Surface family is included in the canonical registry now. It names semantic structural/focus regions only and does not finalize Geometry's separately deferred Frame concept. Existing approved Geometry region/stroke capabilities remain in use; no notch semantics are introduced.
+
+## D-114 — Closed V1 Color-token registry and recommended Surface pairings
+
+**Status:** Accepted (explicit owner approval: 2026-12-24)
+
+The canonical V1 Color registry is closed at the existing 21 semantic roles, using `n0.color.<family>.<role>`: `background.canvas`; `surface.base`, `surface.raised`, `surface.sunken`, `surface.overlay`; `text.primary`, `text.secondary`, `text.muted`; `icon.primary`, `icon.secondary`, `icon.muted`; `border.subtle`, `border.strong`; `selection.background`, `selection.foreground`; `action.primary`; `focus.ring`; and `status.success`, `status.warning`, `status.danger`, `status.info`.
+
+Color providers MUST publish the same canonical identifiers and meanings. They may calculate different values, but MUST NOT add, remove, rename, redefine, or privately alias canonical `n0.color.*` tokens. New tokens require an explicit Color-law specification change, compatibility review, and an accepted decision.
+
+The Surface Roles law publishes a recommended Color pairing for every canonical Surface role. Those pairings are **SHOULD** guidance rather than an inflexible implementation map: independent Material providers MAY make a documented semantically appropriate deviation, but SHOULD follow the recommendation to preserve a uniform result across different provider combinations. Such deviations do not create new canonical Color tokens. Typed literal Color values remain permitted under D-108 where the controlled catalogue has no suitable semantic token.
+
