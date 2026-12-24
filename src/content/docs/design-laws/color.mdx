@@ -285,26 +285,43 @@ These values are the default palette snapshot for N0ir V1. Changing the seed or 
 
 The calculation constants, role weights, role-tone maps, variant scales, Neon curve, gamut mapping, and fixed accessibility targets are locked for V1. Changes require a new Color-law decision, regression updates, and a versioned provider change.
 
-## 4. Semantic color vocabulary
+## 4. Canonical Color-token vocabulary
 
-The following role families are proposed. Their final identifiers belong to the canonical token vocabulary.
+The canonical V1 Color registry contains exactly **21 semantic Color tokens**. Their identifiers, meanings, and types are specification-owned and shared across compatible Color providers, Material layers, applications, and renderers.
 
-| Role family | Examples of intended meaning |
+The canonical identifier form is `n0.color.<family>.<role>`.
+
+| Canonical Color token ID | Meaning |
 |---|---|
-| Background | Desktop/window canvas and the deepest app background. |
-| Surface colors | Base, raised, overlay, sunken, and selected surface-region colors. These are Color values, distinct from the specification-owned Surface role identifiers. |
-| Text | Primary, secondary, subdued, inverse, and disabled text. |
-| Icon | Primary, secondary, subdued, and inverse icon foregrounds. |
-| Border | Strong, subtle, separator, and selected outlines. |
-| Action | Primary, secondary, accent, and destructive actions. |
-| Focus | Keyboard focus indicator and focus-visible outline. |
-| Selection | Selected item background and selected content foreground. |
-| Status | Success, warning, danger, and informational states. |
-| Overlay | Scrim, modal dimming, and controlled translucent layers. |
+| `n0.color.background.canvas` | Application/window canvas color. |
+| `n0.color.surface.base` | Base content-surface color. |
+| `n0.color.surface.raised` | Raised/elevated surface color. |
+| `n0.color.surface.sunken` | Recessed/inset surface color. |
+| `n0.color.surface.overlay` | Overlay/modal content-surface color; not a scrim-specific token. |
+| `n0.color.text.primary` | Principal readable text foreground. |
+| `n0.color.text.secondary` | Secondary readable text foreground. |
+| `n0.color.text.muted` | Lower-emphasis readable text foreground. |
+| `n0.color.icon.primary` | Principal icon foreground. |
+| `n0.color.icon.secondary` | Secondary icon foreground. |
+| `n0.color.icon.muted` | Lower-emphasis icon foreground. |
+| `n0.color.border.subtle` | Low-emphasis boundary/separator color. |
+| `n0.color.border.strong` | High-emphasis boundary/outline color. |
+| `n0.color.selection.background` | Selected/highlighted region background color. |
+| `n0.color.selection.foreground` | Foreground color for content displayed over the selection background. |
+| `n0.color.action.primary` | Primary action/accent color. |
+| `n0.color.focus.ring` | Visible focus-indicator color. |
+| `n0.color.status.success` | Positive/success feedback color. |
+| `n0.color.status.warning` | Warning/caution feedback color. |
+| `n0.color.status.danger` | Error/danger/destructive feedback color. |
+| `n0.color.status.info` | Informational feedback color. |
 
-The distinction between roles is semantic, not merely a difference in hex values. For example, text.primary means the principal readable text on its declared surface pairing; it is not a synonym for the primary brand seed.
+Every conforming Color provider MUST publish all 21 canonical identifiers with their stable meanings and the required output variants. A provider MAY calculate different values, but MUST NOT rename, redefine, omit, alias, or add canonical tokens under the reserved `n0.color.*` namespace. Provider-private helper values are permitted internally but MUST NOT be presented as universal N0metry Color tokens.
 
-A semantic role MUST have a documented intended foreground/background pairing where contrast is relevant.
+This catalogue is intentionally controlled. Names such as `text.inverse`, `text.disabled`, `action.secondary`, `action.destructive`, `border.separator`, or a dedicated `overlay.scrim` token are not part of the canonical V1 registry. Adding any token requires an explicit Color-law change, an accepted decision, compatibility review, and provider updates. A Material provider may use a typed literal Color under D-108 where no canonical token expresses the required meaning; that literal does not extend the registry.
+
+The distinction between roles is semantic, not merely a difference in hex values. For example, `n0.color.text.primary` means the principal readable text on its declared background pairing; it is not a synonym for the primary brand seed.
+
+A semantic Color role MUST have a documented intended foreground/background pairing where contrast is relevant. The recommended Surface-to-Color pairings are listed in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). They are strong consistency guidance, not a prohibition on a documented provider-specific implementation choice.
 
 ## 5. Canonical calculation pipeline
 
@@ -352,7 +369,7 @@ The Visualizer must test both modes in all three application previews. A palette
 
 Color is one part of a state, not the only signal. A selected, focused, disabled, invalid, or destructive state MUST also have a suitable non-color cue when that state is important to understanding or operation. The cue may be shape, icon, text, pattern, or interaction feedback as appropriate.
 
-State colors MUST derive from the same semantic vocabulary. Components MUST NOT invent unrelated hover/focus colors.
+State colors MUST derive from the same controlled semantic vocabulary. The canonical 21-token V1 catalogue does not gain a new token automatically for each UI state. Components MUST NOT invent unrelated hover/focus colors or publish private values as canonical Color tokens. The shared Interaction/component specifications define the state context; the Color provider resolves the existing canonical semantic roles for that context.
 
 Transparency is a compositing instruction, not a guaranteed final visible color. Contrast MUST be assessed against the final effective background after the defined layers are composited. A provider MUST NOT claim a contrast guarantee for an indeterminate background that it cannot know.
 
