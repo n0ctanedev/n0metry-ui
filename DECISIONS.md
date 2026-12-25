@@ -1016,3 +1016,46 @@ The Engine's single ESM bundle and transpiled provider roots target ECMAScript 2
 Provider roots use static imports only. Dynamic imports and top-level await are outside the V1 provider contract. The host resolves and loads the full import graph before handing the default-exported root descriptor to the Engine. The Engine remains authored in TypeScript; its release build explicitly targets ES2016 and emits one ESM bundle. Provider TypeScript, when used, MUST be transpiled to JavaScript compatible with this same baseline.
 
 This is a JavaScript language/module target, not a declaration of the minimum supported Qt/Quickshell release. The minimum host version and end-to-end compatibility matrix remain open and MUST be tested before implementation release.
+
+
+## D-127 — V1 typed Material and Color authoring APIs and category output schemas
+
+**Status:** Accepted as the category-level V1 contract under the owner-directed API-design workstream (2026-12-25). The contract is specified in [Material and Color Provider API V1](/reference/material-color-api-v1/). It extends D-105, D-108, D-111, D-112–D-117, and D-124–D-126 without changing the Engine/host API or renderer responsibility split.
+
+### Canonical Color authoring and output
+
+The Engine-provided Color namespace exposes:
+
+- n0.color.ref(tokenId) for one of the exact 21 canonical ColorTokenId values. It returns a symbolic, JSON-compatible token reference; it does not choose Light/Dark or Expressive/Restrained.
+- n0.color.literal(input) for an explicitly typed sRGB literal with normalized encoded RGB channels and straight alpha. V1 literal inputs use space "srgb", alphaMode "straight", finite red, green, and blue channels in [0,1], and optional alpha in [0,1] defaulting to 1. The serialized literal contains an explicit alpha.
+
+The Color provider returns a direct object with exactly the 21 canonical token IDs as own keys. Each role contains both light and dark; each appearance contains both expressive and restrained; each leaf is a typed sRGB/straight-alpha Color literal. Provider output MUST NOT include token references, aliases, additional canonical roles, wrappers, or calculation diagnostics. N0ir publishes its locked Expressive 1.00 and Restrained 0.62 variants. The Color algorithm remains provider-owned.
+
+The global-versus-component selection policy for Expressive/Restrained remains open. Both variants MUST be preserved in the compiled category output; the Color reference constructor accepts no variant selector.
+
+### Canonical Material authoring and output
+
+The Engine-provided Material namespace exposes the closed V1 operations:
+
+- n0.material.none()
+- n0.material.solid(color)
+- n0.material.linear_gradient(options)
+- n0.material.radial_gradient(options)
+
+The operations return a Material paint discriminated union. Color inputs are either canonical token references or typed sRGB literals. Gradient options contain normalized component-local anchors/center, ordered stop arrays, optional interpolation (linear_srgb by default or explicit oklab), and the relevant radii/direction endpoints. The only spread value is serialized as pad; callers cannot select another spread mode. A gradient stop has a finite normalized position, a Color input, and an optional alphaMultiplier defaulting to 1.
+
+Each Material role record MUST contain exactly the two properties fill and opacity; the provider output is a direct map with exactly all 25 canonical Surface role IDs. Geometry and Material continue to share that exact Surface key set. Orientation remains component-supplied and is not added to Material or gradient data.
+
+### Validation, failure, and serialization
+
+Constructors validate synchronously and return plain JSON-compatible tagged data. They reject wrong arity/types, unknown fields/IDs/enums, non-finite numbers, invalid ranges, malformed or unordered stops, degenerate linear directions, and non-positive radial radii. Type/shape errors throw TypeError; numeric/range/geometry errors throw RangeError. Constructors copy input records/arrays into returned data rather than retaining caller-owned objects.
+
+The Engine repeats closed-world validation against the complete category output, including manually constructed or mutated JavaScript values. A Material token reference requires a declared Color dependency and is validated against the active Color provider's complete 21-token, four-value table. The compiled category data retains the symbolic reference and Color table; it does not copy a provider-specific hex value or recalculate Color. Invalid output follows the D-123 diagnostic path and D-125 failure result; no partial JSON is produced and the host retains last-known-good output.
+
+Serialized category values contain only JSON objects, arrays, strings, finite numbers, booleans, and null where defined. TypeScript annotations and constructors do not appear in JSON. Validation MUST reject non-JSON values instead of relying on JSON.stringify coercion. Gradient stop array order is semantic and MUST be preserved.
+
+### Rationale and preserved open questions
+
+Discriminated tagged records make the four allowed paint kinds and the two Color-input forms explicit to TypeScript authors while remaining ordinary JavaScript values at runtime. A closed token-ID union and complete role-keyed maps prevent provider-specific vocabulary drift. Explicit sRGB encoding/straight-alpha semantics make literal values independently interpretable by renderers; Material converts them under the existing D-107/D-117 interpolation/compositing laws. Category-level JSON forms do not imply a particular outer compiled-document schema.
+
+This decision does **not** settle the Expressive/Restrained selection context, whole-generation JSON schema/versioning/asset strategy, component orientation-context field serialization, duplicate-position gradient-stop endpoint/tie rule, numeric conformance tolerances, other category APIs, provider metadata/settings schemas, provider identity/dependency compatibility, minimum Qt/Quickshell versions, provider isolation/resource limits/cancellation, or provider packaging/distribution.

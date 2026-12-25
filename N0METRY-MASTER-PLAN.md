@@ -1508,8 +1508,8 @@ The following items are intentionally not finalized. Agents must not silently in
 
 ## 66. Provider API and compiled JSON contracts
 
-- Exact n0 namespaces, constructors, argument signatures, and TypeScript types.
-- Canonical category output fields, data types, units, and validation rules.
+- Exact n0 namespaces, constructors, argument signatures, and TypeScript types for Geometry, Effects, Typography, Iconography, and Motion; Material and Color category contracts are specified by D-127.
+- Remaining canonical category output fields, data types, units, and validation rules for Geometry, Effects, Typography, Iconography, and Motion; Material and Color output schemas are specified by D-127.
 - Full metadata/settings schema and supported settings controls.
 - Cross-category dependency compatibility/range declarations and provider API compatibility policy.
 - Whole-generation JSON schema, required fields, versioning, and migrations.
@@ -1517,7 +1517,7 @@ The following items are intentionally not finalized. Agents must not silently in
 - Numeric representation, deterministic serialization, and asset reference/embedding strategy.
 - Basic actionable-log formatting and source-location details.
 
-The provider root descriptor, synchronous compile(context) entry, createEngine()/engine.compile(request) host API, and ES2016 ESM baseline are specified in D-124–D-126. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine boundary.
+The provider root descriptor, synchronous compile(context) entry, createEngine()/engine.compile(request) host API, and ES2016 ESM baseline are specified in D-124–D-126. Material and Color category API signatures/types and JSON representations are specified in D-127. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine boundary.
 
 ## 67. Configuration
 
