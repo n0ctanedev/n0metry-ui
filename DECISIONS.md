@@ -1083,3 +1083,22 @@ The envelope keeps category payloads nested and category-owned. It reuses D-127'
 The proposal does not freeze category payload schemas beyond D-127. Geometry's exact typed shape/path/transform records remain open; Effects, Typography, Iconography, and Motion require their design laws before their APIs can be defined. Asset representation, JSON canonicalization, numeric representation, and migration policy also remain open.
 
 **Remaining owner decision:** whether the eventual document should reserve a top-level asset manifest or keep asset references entirely inside category-owned payloads. D-128 MUST remain proposed until this is decided and the decision register is updated.
+
+
+## D-129 — Skin packs, editable compositions, and provider settings
+
+**Status:** Owner-confirmed architecture direction; detailed package/configuration/API contracts remain open (2026-12-26).
+
+The owner clarified that users must be able to install and apply a complete skin as one selectable package (for example, N0ir), while also being able to deconstruct that selection into its individual category-layer providers and customize those providers through the UI.
+
+- Keep exactly the seven canonical provider categories from D-005. A **category-layer provider** implements one category. A **skin pack** is a higher-level installable bundle/preset whose manifest groups or references category-layer providers; it is not an eighth category and does not bypass the seven category-root contracts.
+- A skin pack is applied as one choice. The Engine resolves its manifest into the explicit mapping of one selected category-layer provider per category. That mapping is the actual composition and remains authoritative even when it originated from a named pack.
+- The Engine MUST expose N0metry-specific composition operations to the UI: resolve/apply a skin pack, inspect/deconstruct the resolved provider mapping, validate provider replacements/settings, and compile the resulting composition. Exact API names and custom-composition persistence format remain open.
+- Deconstruction exposes the package's provider mapping for edits; it does not mutate or fork the installed source package. A customized composition may be saved separately and may retain source-pack provenance. The effective provider mapping records every replacement.
+- Preserve the portable Engine boundary: the host/package mechanism installs, updates, removes, locates, and loads files/modules, and reads/writes persistent configuration. The Engine consumes supplied manifests/descriptors and owns portable resolution, validation, composition, and compilation; it MUST NOT gain filesystem, network, or package-manager dependencies.
+- Settings belong to installed category-layer provider identities and MUST be retained for all installed providers, active or inactive. Provider packages SHOULD ship their defaults and settings metadata alongside their root. Mutable system and user overrides are stored separately in per-provider directories under the existing global roots, keyed by stable provider ID. The Engine/configuration manager resolves provider defaults → system override → user override and exposes metadata/settings to the UI.
+- Do not write user overrides into package-owned provider directories; package directories may be read-only and package-manager-owned. Exact filenames, path encoding, settings schema, migrations, and any future per-skin overrides remain open.
+- A provider uses its stored settings wherever it is selected. Per-skin overrides are not implied and would require a separately approved precedence rule.
+- Skin-pack manifest format, install/distribution lifecycle, bundled-versus-external provider references, partial-pack behavior, and asset ownership/representation remain open.
+
+D-129 clarifies the logical model and responsibility boundary. It does not finalize package archives, installation mechanics, Engine method signatures, storage filenames, or asset serialization.

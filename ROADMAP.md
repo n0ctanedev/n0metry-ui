@@ -281,3 +281,16 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 - [x] Owner confirmed complete provenance direction: each provider root's ID/version/API, declared dependency provenance, and producing Engine identity/build/API.
 - [ ] Owner decision: top-level asset manifest versus asset references inside category-owned payloads.
 - [ ] After the asset decision, finalize D-128's outer schema and record the remaining nested provenance/configuration contracts without inventing unresolved category payloads.
+
+
+## Skin packs, editable compositions, and provider settings — D-129
+
+- [x] Clarify the distinction between seven category-layer providers and an installable skin pack that groups/references those providers.
+- [x] Define one-click skin-pack application as resolution into an explicit seven-category provider mapping.
+- [x] Define Engine-exposed composition operations for inspect/deconstruct/edit/validate, with the host retaining OS package installation and module loading responsibilities.
+- [x] Define persistent provider settings for all installed category providers, active or inactive.
+- [x] Preserve provider-owned defaults in package directories and use separate provider-ID-keyed system/user override directories.
+- [ ] Finalize skin-pack manifest, package lifecycle, and Engine composition API contracts.
+- [ ] Finalize settings schemas, version migration, and exact per-provider path/filename contract.
+- [ ] Decide whether per-skin overrides are needed; do not add them implicitly.
+- [ ] Resolve asset ownership, identity, distribution, and compiled-document representation with the owner.

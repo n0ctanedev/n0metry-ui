@@ -967,35 +967,20 @@ A provider root and its imported modules may be stored anywhere the host can loa
 
 The Engine does not choose the provider's location, scan directories, infer its private module list, or resolve imports through a N0metry-specific folder convention. The root owns its imports and composition order.
 
-**Packaging is intentionally deferred.** This source model does not decide whether grouped or individual providers are stored in archives, whether package manifests are required, how installation/discovery works, how dependencies are acquired, or how updates/removal/signing/distribution are performed. Those procedures require a separate owner-led packaging discussion.
+**Skin-pack grouping is now an owner-confirmed architecture direction (D-129).** A skin pack is a higher-level installable bundle/preset whose manifest groups or references category-layer providers; it is not a provider category and does not replace the seven category roots. It can be selected as one skin, then resolved by the Engine into an explicit category-provider mapping that the UI can inspect and edit. A customized composition does not mutate the installed pack. Exact manifest, archive, provider acquisition, installation/discovery, signatures, update/removal, and distribution procedures remain open. The host performs OS/package-manager and module-loading work; the portable Engine owns N0metry-specific resolution, editing/validation, and composition.
 
 
 ## 26. Skins
 
-A skin is **only a combination of selected layers/providers and their configuration**.
+A **skin composition** is the effective selection of exactly one category-layer provider for each of the seven canonical categories, together with the applicable settings. It remains a composition, not a renderer, component library, or monolithic style implementation.
 
-A skin is not:
-- A separate renderer.
-- A component library.
-- An independent copy of every component.
-- A monolithic style implementation that bypasses providers.
+A **skin pack** is an installable, selectable bundle/preset (for example, N0ir). Its manifest groups or references the category-layer providers that form a complete skin. The UI can apply the pack as one choice; users do not need to select seven providers manually. The skin pack is not an eighth provider category and does not bypass the root/descriptor contract for each selected category.
 
-Users may install multiple skins and switch between them.
+The Engine resolves the pack into the explicit seven-provider mapping. It also exposes the resolved providers, metadata, dependencies, and settings to the UI so users can inspect/deconstruct the composition and replace individual providers or adjust settings. The effective provider mapping remains authoritative; a skin-pack name is not a substitute for the mapping. Editing a composition does not rewrite the installed pack. The customized result can be saved separately and may retain source-pack provenance.
 
-A skin selects one category layer for each provider category. Exactly one category layer per category is active in the resolved composition. The specification-owned Surface role vocabulary is fixed and is not selected or replaced by a skin.
+Users may also build an explicit/custom composition directly from installed category-layer providers. Both paths converge on the same seven-category composition and compilation pipeline.
 
-Users can also customize supported options of the selected providers.
-
-Theme/skin packages may bundle provider selections and defaults, but the skin remains a composition manifest, not a separate rendering system.
-
-Open:
-- Skin manifest schema.
-- Missing-category behavior.
-- Default provider selection.
-- Provider compatibility checking.
-- Installation/upgrade/removal.
-- Skin-specific default configuration.
-- Whether a skin can pin provider versions or ranges.
+The Engine owns N0metry-specific pack-manifest validation, composition resolution, deconstruction/edit validation, and compilation. The host owns package-manager/filesystem installation, module loading, persistence, scheduling, and publication. Exact manifest, package lifecycle, custom-composition format, missing-category behavior, version pinning/ranges, and partial-pack support remain open.
 
 ---
 
@@ -1011,6 +996,8 @@ The N0metry Engine is one portable JavaScript module bundle, authored in TypeScr
 The request contains exactly one loaded default-exported provider descriptor per canonical provider category plus the effective global configuration. The compile result is either a success containing the complete JSON document or a failure containing actionable diagnostics and no partial document.
 
 The Engine is responsible for:
+- Validating supplied skin-pack manifests/descriptors and resolving a pack into the explicit seven-category provider mapping.
+- Exposing portable composition-management operations to the UI/host for applying a pack, inspecting/deconstructing its resolved mapping, and validating provider replacements and settings. Exact public method names remain open.
 - Validating root descriptors, provider API compatibility, canonical category assignment, and effective settings.
 - Resolving the declared acyclic category dependency graph.
 - Supplying each root the canonical n0 API, validated settings, and only its declared dependency outputs.
@@ -1127,13 +1114,15 @@ The N0metry configuration is global, centralized, and consumed by all compatible
 
 The exact agreed precedence:
 
-1. Layer-defined defaults.
-2. System-wide configuration under /etc/n0metry/.
-3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
+1. Provider/layer package defaults.
+2. System-wide overrides under /etc/n0metry/.
+3. User overrides under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
 
-The later source overrides earlier values for the same setting.
+The later source overrides earlier values for the same setting. Provider-specific system and user overrides SHOULD be organized in per-provider directories keyed by stable provider identity, for example `providers/<provider-id>/settings.json` under each global configuration root. Exact filenames and ID-to-path encoding remain open.
 
-The owner described the configuration as having two actual configuration locations (system and user) plus defaults supplied by the selected layers.
+Settings are retained for all installed category-layer providers, including inactive ones. A provider's stored settings apply wherever that provider is selected. Per-skin overrides are not implied; they would require a new explicit precedence rule.
+
+Provider defaults and settings metadata SHOULD ship with the provider package. Package-owned directories may be read-only and package-manager-managed, so user/system overrides MUST NOT be written into the installed provider package directory.
 
 Do not introduce a special precedence exception for accessibility categories. The owner explicitly rejected the previous proposed exception; use one consistent resolution flow.
 
@@ -1177,9 +1166,20 @@ This is an example only. The owner has approved modular files, not this exact li
 
 The system should support partial overrides, sensible defaults, validation, and clear diagnostics for invalid values.
 
+For category-layer providers, use provider-ID-keyed subdirectories rather than one shared settings file. Illustrative shape (not a frozen filename/path contract):
+
+~~~text
+/etc/n0metry/providers/<provider-id>/settings.json
+~/.config/n0metry/providers/<provider-id>/settings.json
+~~~
+
+Provider packages may ship `defaults.json` and settings metadata alongside their roots. These files are package-owned defaults/schema; mutable user or administrator settings stay in the global system/user configuration roots. The manager retains settings for every installed provider whether active or inactive.
+
 ## 36. Central configuration manager
 
 The central manager should:
+- Discover installed category-layer providers and their package-owned defaults/settings metadata.
+- Retain and load system/user overrides for every installed provider, including currently inactive providers.
 - Load layer-defined defaults.
 - Load system configuration.
 - Load user configuration.
@@ -1211,9 +1211,9 @@ The update mechanism, transaction boundary, and behavior on compilation failure 
 
 ## 38. Settings Application and provider metadata
 
-The Settings Application should dynamically discover settings exposed by the active category layers.
+The Settings Application should dynamically discover settings exposed by installed category-layer providers, not only the currently active providers. It may organize the UI into active providers and other installed providers; inactive-provider settings remain saved and available for later use.
 
-Every layer exposes machine-readable configuration metadata. The manager/settings app can read it and generate appropriate controls.
+Every layer exposes machine-readable configuration metadata. The manager/settings app can read it and generate appropriate controls. Skin-pack application/deconstruction should expose the resolved provider map through the Engine so the UI does not parse pack internals itself.
 
 This means:
 - Provider developers define the supported settings and their schema.

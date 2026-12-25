@@ -52,8 +52,12 @@ The token model and identifier grammar are documented in [Design Token System](/
 | **Provider dependency** | A declared dependency on another category layer's published, versioned output; it is not access to that layer's private source. |
 | **Dependency graph** | The directed graph of declared token and provider dependencies. The provider dependency graph MUST be acyclic. |
 | **Renderer capability** | A feature supported by a particular rendering framework. Capability detection and fallback decisions belong to that renderer, not to the Engine. |
-| **Skin** | A composition selecting one category layer for each provider category, together with the configuration for that composition. A skin is not a separate renderer or component library. |
-| **Active provider** | The selected category layer for a provider category in the current skin composition. Exactly one category layer is active per provider category. |
+| **Skin** | A composition selecting one category-layer provider for each provider category, together with the applicable provider settings. |
+| **Skin pack** | An installable, selectable bundle/preset whose manifest groups or references category-layer providers and resolves to a complete skin composition. It is not an eighth provider category. |
+| **Skin composition** | The effective mapping from each of the seven canonical categories to exactly one selected category-layer provider, plus the applicable settings. |
+| **Explicit/custom composition** | A skin composition assembled directly by selecting category-layer providers instead of applying a named skin pack. |
+| **Deconstructed composition** | A skin pack after the Engine resolves it into the explicit provider mapping and exposes that mapping for inspection and editing. |
+| **Active provider** | The selected category-layer provider for a category in the current skin composition. Exactly one category-layer provider is active per category. |
 | **Provider contract** | The engine-owned API, fields, types, units, validation rules, and semantics a provider must follow. |
 
 ## Engine and compilation
@@ -85,15 +89,17 @@ The token model and identifier grammar are documented in [Design Token System](/
 
 | Term | Meaning |
 |---|---|
+| **Provider package defaults** | The default setting values shipped with a category-layer provider package, alongside its root and settings metadata. The package-owned directory is not a place for mutable user overrides. |
+| **Provider settings override** | A mutable system- or user-level settings file keyed by the stable identity of an installed category-layer provider. Settings persist even while that provider is inactive. |
 | **Layer-defined defaults** | The default values declared by a provider for its exposed settings. |
-| **System configuration** | Administrator- or distribution-provided configuration under /etc/n0metry/. |
-| **User configuration** | User preferences under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/. |
+| **System configuration** | Administrator- or distribution-provided configuration under /etc/n0metry/, including per-provider override directories. |
+| **User configuration** | User preferences under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/, including per-provider override directories. |
 | **Effective configuration** | The resolved result after applying layer defaults, system configuration, and user configuration in that order. |
 | **Settings metadata** | Machine-readable descriptions of provider options that allow the settings application to generate controls. |
 
 The canonical configuration precedence is:
 
-1. Layer-defined defaults.
+1. Provider/layer package defaults.
 2. System configuration.
 3. User configuration.
 
