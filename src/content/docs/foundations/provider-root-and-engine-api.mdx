@@ -3,7 +3,7 @@ title: Provider Root and Engine API Contract
 description: The V1 JavaScript provider-root descriptor, synchronous Engine invocation API, host handoff, and deterministic compilation lifecycle.
 ---
 
-**Status: Owner-approved V1 interface direction (D-124–D-126, 2026-12-24).** This page freezes the provider-root shape, the direct host invocation surface, and the JavaScript compatibility baseline. It does not freeze every category output schema, settings-schema field, dependency-version grammar, or the final JSON document schema.
+**Status: Owner-approved V1 provider-root/host interface (D-124–D-126) and Material/Color category APIs (D-127).** This page freezes the provider-root shape, the direct host invocation surface, and the JavaScript compatibility baseline. The Material and Color `n0` operations and category output shapes are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/). Other category APIs, settings-schema fields, dependency-version grammar, and the final JSON document schema remain open.
 
 ## 1. Contract boundary
 
@@ -82,7 +82,7 @@ The Engine invokes the descriptor's `compile` function with one context object:
 
 | Property | Meaning |
 |---|---|
-| `n0` | The Engine-owned, category-aware typed API. It provides the approved namespaces and constructors, including the Material and Color operations as they become finalized. |
+| `n0` | The Engine-owned, category-aware typed API. V1 Material and Color operations are specified by D-127; the other provider-category namespaces remain to be defined. |
 | `settings` | The provider's validated effective settings after defaults and global configuration precedence have been applied. |
 | `dependencies` | Read-only outputs for only the category dependencies declared in the provider metadata. |
 
@@ -222,7 +222,7 @@ The V1 contract restricts what the Engine passes to a provider, but this API sha
 ## 11. Still open
 
 The V1 root and host invocation shapes are settled. The following are intentionally separate:
-- Exact category-specific output schemas and typed `n0` constructor signatures.
+- Exact `n0` constructors and category output schemas for Geometry, Effects, Typography, Iconography, and Motion.
 - The complete settings metadata/schema and validation vocabulary.
 - Provider identity grammar, semantic versioning, dependency version/range syntax, and compatibility policy.
 - Complete JSON document fields, schema-versioning/migration, asset reference/embedding, and serialization canonicalization.
@@ -234,6 +234,7 @@ The V1 root and host invocation shapes are settled. The following are intentiona
 ## References
 
 - [Engine and Host Integration](/foundations/engine-and-host-integration/)
+- [Material and Color Provider API V1](/reference/material-color-api-v1/)
 - [Layers, Providers and Scripting](/foundations/layers-and-scripting/)
 - [Qt QML JavaScript Host Environment](https://doc.qt.io/qt-6.11/qtqml-javascript-hostenvironment.html)
 - [Qt QJSEngine](https://doc.qt.io/qt-6.11/qjsengine.html)

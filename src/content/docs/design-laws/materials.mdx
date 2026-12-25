@@ -3,7 +3,7 @@ title: Materials
 description: Typed Material definitions, paint expressions, opacity, color resolution, and renderer compilation for canonical Surface roles.
 ---
 
-**Status: Owner-approved V1 Material paint/rendering laws. Provider authoring now uses JavaScript ECMAScript modules, and the Engine publishes one complete JSON generation. Exact n0 API signatures, provider-root export contract, compiled JSON schema, and numeric conformance tolerances remain implementation-contract work.** This document contains the paint/material technical draft previously named “Surfaces and Materials”. The semantic Surface role catalogue is now a separate, specification-owned system documented in [Surface Roles](/design-laws/surfaces/). Material is a provider category; it is not the Surface role system.
+**Status: Owner-approved V1 Material paint/rendering laws and Material/Color typed category APIs (D-127).** The provider-root and synchronous Engine invocation boundary is defined by D-124–D-126. The Material and Color constructor signatures, category output schemas, validation rules, and JSON payload representations are specified in [Material and Color Provider API V1](/reference/material-color-api-v1/). The whole-generation JSON schema/versioning, component orientation-context serialization, Color appearance/variant selection policy, duplicate-stop boundary rule, and numeric conformance tolerances remain open. This document contains the paint/material technical draft previously named “Surfaces and Materials”. The semantic Surface role catalogue is now a separate, specification-owned system documented in [Surface Roles](/design-laws/surfaces/). Material is a provider category; it is not the Surface role system.
 
 ## 1. Material is the paint contract
 
@@ -66,7 +66,7 @@ Canonical Surface role
 
 A Material object has no additional top-level fields. In particular, orientation policy belongs to the owning component/rendering context, not to each Material record or gradient expression. Rendering capability and fallback behavior belong to the rendering framework, not to the Engine or Material object.
 
-Illustrative role-keyed Material root/module output only; exact constructor names and signatures remain part of the N0metry API design:
+Role-keyed Material provider output using the exact V1 constructors and typed values defined in [Material and Color Provider API V1](/reference/material-color-api-v1/):
 
 ```js
 export const definitions = {
@@ -147,7 +147,7 @@ where $C_r$ and $\alpha_r$ are the resolved color and alpha. Material opacity re
 
 ### 6.2 Linear-gradient paint
 
-A linear gradient is one typed paint expression, not a separate layer or independently positioned object. Its field is evaluated in the component-associated normalized coordinate frame. A sample point is $q=(u,v)$; the field has a start anchor $p_0$ and non-zero direction vector $d$. The direction may equivalently be authored through two endpoints, with $d=p_1-p_0$. The exact constructor argument names and shape remain part of the Engine API contract.
+A linear gradient is one typed paint expression, not a separate layer or independently positioned object. Its field is evaluated in the component-associated normalized coordinate frame. A sample point is $q=(u,v)$; the field has a start anchor $p_0$ and non-zero direction vector $d$. The direction may equivalently be authored through two endpoints, with $d=p_1-p_0$. The exact constructor arguments are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
 The unbounded gradient parameter is:
 
@@ -167,7 +167,7 @@ Stops are ordered tuples $(s_i,C_i,\alpha_i)$:
 
 - $s_i$ is a finite position in $[0,1]$.
 - $C_i$ is either a canonical semantic Color token reference or an explicit typed literal Color value.
-- `m_i` is the stop's alpha multiplier in `[0,1]`. Resolve the Color input first; the effective stop alpha used by the interpolation equations is the resolved Color alpha multiplied by `m_i` (that effective value is denoted `α_i` in the equations).
+- `alphaMultiplier` is the stop's alpha multiplier in `[0,1]`; it defaults to `1` when omitted in authoring input. Resolve the Color input first; the effective stop alpha used by the interpolation equations is the resolved Color alpha multiplied by `alphaMultiplier` (that effective value is denoted `α_i` in the equations).
 - At least two stops are required.
 - Stop positions MUST be non-decreasing. Equal positions are permitted and preserve their authored order.
 
@@ -204,17 +204,17 @@ Unpremultiplication occurs only when $\alpha(t)>0$ and MUST occur in the same sp
 
 OKLab here is a Material gradient-interpolation space only. It MUST NOT be confused with N0ir's locked OKLCH palette calculation or used to recalculate semantic Color tokens.
 
-For the approved Prism direction, the top-left-to-bottom-right linear field can be represented by:
+A diagonal linear field can be represented by:
 
 $$
 p_0=(0,0),\qquad p_1=(1,1)
 $$
 
-At $q=(0.25,0.75)$, the projection parameter is $t=0.5$. The Material Provider supplies the field geometry; Color supplies the resolved stop colors and the Color specification continues to govern Prism's palette and chroma progression.
+At $q=(0.25,0.75)$, the projection parameter is $t=0.5$. The Material Provider supplies the field geometry; Color supplies the resolved stop colors and retains ownership of their semantic values and derivation.
 
 ### 6.3 Radial-gradient paint
 
-V1 radial gradients are elliptical and use the same component-associated normalized coordinate frame as linear gradients. A radial field is defined by a center $c=(c_x,c_y)$ and two positive radii $r_x$ and $r_y$ along the selected field axes. The exact authoring constructor signature remains an Engine API detail.
+V1 radial gradients are elliptical and use the same component-associated normalized coordinate frame as linear gradients. A radial field is defined by a center $c=(c_x,c_y)$ and two positive radii $r_x$ and $r_y$ along the selected field axes. The exact authoring constructor is defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
 For sample point $q=(u,v)$, the normalized radial parameter is:
 
@@ -306,13 +306,13 @@ A conforming implementation MUST preserve these equations on GPU and CPU/raster 
 
 ## 10. Typed JavaScript paint authoring and compilation
 
-Material roots use Engine-provided typed JavaScript operations. The V1 semantic paint kinds are none, solid, linear_gradient, and radial_gradient. Illustrative helper names include n0.material.none(...), n0.material.solid(...), n0.material.linear_gradient(...), and n0.material.radial_gradient(...). They communicate the approved n0 namespace direction; exact signatures and argument shapes remain API-contract work.
+Material roots use the exact Engine-provided operations and TypeScript-facing signatures in [Material and Color Provider API V1](/reference/material-color-api-v1/): `n0.material.none()`, `n0.material.solid(color)`, `n0.material.linear_gradient(options)`, and `n0.material.radial_gradient(options)`. The returned paint values use the closed V1 discriminated union; gradient interpolation and pad spread are explicit in the serialized form.
 
 A provider root may use ordinary JavaScript, TypeScript-transpiled modules, helper functions, or any other supported internal module organization. The root imports and composes its own modules and returns the complete role-keyed Material output. The Engine does not scan directories, load a provider's files, choose its module list, or merge partial module contributions.
 
-Typed constructors MUST produce declarative values that can be validated and serialized as JSON. They MUST NOT produce CSS/QSS/QML strings, HTML, JavaScript drawing callbacks, GLSL/SPIR-V, shader closures, renderer snippets, or executable renderer instructions.
+Typed constructors MUST produce fresh, declarative, JSON-compatible data values. They MUST NOT produce CSS/QSS/QML strings, HTML, JavaScript drawing callbacks, GLSL/SPIR-V, shader closures, renderer snippets, or executable renderer instructions. The API validates arguments synchronously; the Engine independently validates the complete output and MUST NOT rely on TypeScript's compile-time types as runtime validation.
 
-The Engine invokes the root with its n0 API, validated configuration, and declared category dependencies. It validates the complete Material map against the fixed Surface and Material contracts, resolves canonical Color references, combines it with the other validated category outputs, and publishes one complete JSON document. Renderers receive that JSON; they do not execute the root or its helper modules.
+A Material provider that uses `n0.color.ref(...)` MUST declare its Color category dependency. The Engine validates and binds each token reference against the active Color provider's complete canonical output. Because both appearances and both variants are retained, the compiled JSON preserves the canonical token reference and complete precomputed token table; the appearance/variant selection context is not chosen by this API. The Engine does not recalculate Color values.
 
 The final Material map MUST contain exactly one `{ fill, opacity }` record for every canonical Surface ID in the V1 registry, with no extra or missing role keys. The final Geometry and Material maps MUST have identical Surface-key coverage. Unknown paint kinds, unsupported fields, invalid token references, arbitrary native code, or incomplete maps MUST fail validation.
 
@@ -375,7 +375,7 @@ The implementation test suite MUST verify the equations and shared semantics rat
 
 - **Source-over:** include zero source alpha, full source alpha, half source alpha over opaque and translucent destinations, and repeated composition of at least three ordered layers. GPU and CPU/raster paths MUST agree within the versioned conformance tolerance.
 - **Alpha and coverage:** verify $c_g=1$ for fully covered samples, $c_g=0$ for uncovered samples, fractional edge coverage, zero Material opacity, zero paint alpha, and that Geometry coverage is applied exactly once.
-- **Linear gradients:** verify projection along the direction axis, endpoint stops, pad behavior before/after the stop domain, multiple stops, reversed direction, a diagonal Prism-style field, and transparent-stop interpolation.
+- **Linear gradients:** verify projection along the direction axis, endpoint stops, pad behavior before/after the stop domain, multiple stops, reversed direction, a diagonal field, and transparent-stop interpolation.
 - **Hard stops:** include adjacent stops at one shared position, verify the transition on both sides, and verify identical exact-boundary behavior across renderers.
 - **Radial gradients:** verify the center ($t=0$), elliptical boundary ($t=1$), points on both radii, pad behavior outside the ellipse, and rejection of zero/negative radii.
 - **Color resolution:** test canonical n0.color.* references in solid and gradient paints, both approved gradient interpolation modes, typed literal colors with explicit source spaces, and applicable appearance/Color-variant resolution.
@@ -390,20 +390,16 @@ Identical resolved inputs and contract versions MUST produce equivalent paint sa
 
 ## 17. Still-open Material contract decisions
 
-The V1 paint semantics, orientation behavior, working/compositing space, source-over equations, role coverage, and root-owned provider composition are owner-approved. The following implementation-contract details remain open and MUST NOT be invented as frozen public API:
+The V1 paint semantics, orientation behavior, working/compositing space, source-over equations, role coverage, root-owned provider composition, and typed Material/Color category schemas are specified. The following remain open and MUST NOT be silently frozen:
 
-- Exact JavaScript n0 constructor names/signatures, argument shapes, typed value representation, and TypeScript declarations.
-- Exact root module export/invocation contract and the host's method for supplying its imported module graph.
-- The canonical compiled Material JSON representation and whole-generation JSON schema/versioning.
 - The exact component-to-renderer orientation-context field names and JSON handoff shape; the local and viewport-aligned semantics themselves are fixed by D-106/D-116.
-- The exact appearance and Color-variant context used during token resolution; token references MUST resolve through the active Color Provider and fixed Color registry.
+- The global-versus-component Expressive/Restrained selection context used when a canonical Color reference is consumed. The token reference and four precomputed values are fixed; selection policy is not.
 - The endpoint-side tie rule and numeric comparison tolerance at a duplicated hard-stop position.
 - Numeric precision, conversion implementation details, and cross-renderer parity tolerance.
+- The whole-generation JSON schema/versioning and asset reference/embedding strategy.
 - Provider execution isolation and the minimum JavaScript/Qt runtime compatibility target.
 
 Renderer-native APIs, shader formats, GPU/CPU selection, and framework fallback mechanisms are not Engine contract fields. They remain the responsibility of each rendering framework, which must preserve the approved Material semantics.
-
-These open items do not reopen the owner-approved V1 paint catalogue or equations. Provider installation and distribution remain a separate workstream.
 
 ## 18. Relationship to adjacent domains
 
@@ -419,5 +415,6 @@ These open items do not reopen the owner-approved V1 paint catalogue or equation
 - [W3C CSS Color Module Level 4](https://www.w3.org/TR/css-color-4/) — color interpolation spaces, premultiplied gradient interpolation, and the distinction between linear-light and perceptually uniform interpolation.
 - [Geometry](/design-laws/geometry/)
 - [Color System](/design-laws/color/)
+- [Material and Color Provider API V1](/reference/material-color-api-v1/)
 - [Design Principles](/design-laws/principles/)
 - [Layers, Providers and Scripting](/foundations/layers-and-scripting/)

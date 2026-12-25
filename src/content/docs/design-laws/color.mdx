@@ -3,7 +3,7 @@ title: Color System
 description: The V1 color inputs, semantic roles, derivation, contrast, and light/dark laws of N0metry.
 ---
 
-**Status: Locked for N0metry V1 (D-102–D-104, 2026-12-20).** **N0ir** is the built-in default Color provider. It uses OKLCH internally, one fully saturated source seed, independent Light/Dark semantic tone maps, role-weighted Contrast and Chroma, Neon 0–300% with 100% as the baseline, hue-preserving sRGB gamut mapping, and a final accessibility guard. The formulas, role coefficients, defaults, and palette snapshot below are the frozen V1 definition.
+**Status: N0ir calculation locked for N0metry V1 (D-102–D-104, 2026-12-20); typed Color authoring/output contract specified by D-127.** **N0ir** is the built-in default Color provider. It uses OKLCH internally, one fully saturated source seed, independent Light/Dark semantic tone maps, role-weighted Contrast and Chroma, Neon 0–300% with 100% as the baseline, hue-preserving sRGB gamut mapping, and a final accessibility guard. The formulas, role coefficients, defaults, and palette snapshot below are the frozen N0ir V1 definition. Exact Color token and literal types, the 21-role provider output shape, and `n0.color.ref(...)` / `n0.color.literal(...)` are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
 ## 1. Purpose
 
@@ -233,9 +233,9 @@ The control is a vibrance/luminosity response, not a global exposure slider. It 
 
 ### 3.6 Gamut mapping and publication
 
-The requested `(L, C, h)` is converted back through OKLab to linear sRGB. If any channel lies outside the sRGB gamut, the layer binary-searches downward on chroma while retaining the requested lightness and hue. It then encodes sRGB and publishes the resulting hex value and diagnostics.
+The requested `(L, C, h)` is converted back through OKLab to linear sRGB. If any channel lies outside the sRGB gamut, the layer binary-searches downward on chroma while retaining the requested lightness and hue. It then encodes sRGB. The Color provider's canonical category output uses typed `ColorLiteral` records with normalized encoded sRGB channels; a visualization/debugging surface may display the corresponding hex values.
 
-Each result records:
+The N0ir implementation and its development/visualization diagnostics may record:
 - Source hue and the final OKLCH `L / C / h`.
 - Tone after Contrast and final tone after Neon.
 - Normal Chroma target, final Neon chroma, and the available maximum.
@@ -322,6 +322,14 @@ This catalogue is intentionally controlled. Names such as `text.inverse`, `text.
 The distinction between roles is semantic, not merely a difference in hex values. For example, `n0.color.text.primary` means the principal readable text on its declared background pairing; it is not a synonym for the primary brand seed.
 
 A semantic Color role MUST have a documented intended foreground/background pairing where contrast is relevant. The recommended Surface-to-Color pairings are listed in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). They are strong consistency guidance, not a prohibition on a documented provider-specific implementation choice.
+
+### 4.1 Typed Color values and provider output
+
+The active Color provider returns a complete role-keyed output for the exact 21 IDs above. Every token contains both `light` and `dark` appearance records, and each appearance contains `expressive` and `restrained` Color values. Each leaf is a typed, straight-alpha sRGB literal; providers MUST NOT return hex/CSS strings or token references as Color output leaves. N0ir's two variants retain the locked scales 1.00 and 0.62. The Color provider may use another internal algorithm, but it MUST publish this same typed output shape and stable role meanings.
+
+The exact `ColorTokenId`, literal/reference value types, constructor signatures, and `ColorProviderOutput` declaration are normative in [Material and Color Provider API V1](/reference/material-color-api-v1/). The Engine validates all 21 keys and all four appearance/variant leaves for every role. It does not select Expressive or Restrained on behalf of the component: whether one variant is selected globally or per component remains open. Both precomputed variants remain available in the compiled JSON.
+
+Color calculation diagnostics may be exposed by a provider-specific development/visualization tool, but they are not additional fields in the canonical 21-token category output.
 
 ## 5. Canonical calculation pipeline
 
@@ -420,7 +428,8 @@ V1 excludes wallpaper extraction and advanced wallpaper-driven dynamic color gen
 
 A conforming Color Provider and consumer:
 
-- MUST publish the canonical semantic role set using typed color values.
+- MUST publish the canonical 21 semantic roles using the typed sRGB literal output defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
+- MUST publish both light and dark appearances and both Expressive and Restrained values for every role.
 - MUST support both light and dark appearance modes.
 - The built-in default provider MUST be N0ir and MUST use the locked OKLCH calculation defined in D-102–D-104. Third-party Color providers MAY use another calculation model but MUST publish the same semantic output contract and satisfy the declared conformance rules.
 - MUST require fully saturated source seeds and derive all remaining palette values mathematically.
@@ -438,10 +447,10 @@ A conforming Color Provider and consumer:
 
 - Final editable source-color list and whether status seeds are user-editable.
 - Additional seed slots or user-selectable status hues are not part of the N0ir V1 default. Any future change to the frozen source/control surface requires a Color-law revision.
-- Final engine-owned serialization/versioning schema for the canonical semantic role catalogue and declared foreground/background pairings.
+- Global-versus-component selection context for Expressive/Restrained variants; the category output preserves both variants until this is decided.
+- Whole-generation JSON schema/versioning, asset references, and migration policy; the Material/Color category output structures are defined by D-127.
 - Contrast-guard fallback behavior when a required pairing is mathematically unreachable without violating another role constraint.
 - Wider-gamut capability negotiation beyond the V1 sRGB baseline.
-- Alpha/compositing contract with the Material Provider; contrast must be checked after final compositing when the effective background is known.
 - High-contrast/forced-colors mode behavior.
 - Per-skin default seed and control values; the Color layer defaults remain the canonical values implemented in code until a skin overrides allowed settings.
 - Exact seed-picker UX/normalization for colors with low chroma; the layer consumes the source hue resolved from OKLCH and derives its own saturation.
@@ -455,4 +464,5 @@ A conforming Color Provider and consumer:
 - [WCAG 2.2: Contrast (Minimum), SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
 - [WCAG 2.2: Non-text Contrast, SC 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast).
 - [Design Token System](/design-laws/design-tokens/)
+- [Material and Color Provider API V1](/reference/material-color-api-v1/)
 - [Core Terminology](/foundations/terminology/)

@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Base architecture and Engine-contract specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-118 define the Surface/Color registries and Material V1 semantics. New owner-approved decisions D-119–D-126 replace Lua with a TypeScript-authored, single-bundle JavaScript Engine; require JavaScript provider roots with root-owned module composition; define the default-exported provider descriptor, synchronous compile(context), createEngine()/engine.compile(request) API, ES2016 ESM baseline, direct host-to-Engine communication, one complete JSON output, and basic actionable failure logs. Rendering remains entirely the framework's responsibility. Provider packaging/install/distribution remain deferred.
+**Base architecture and Engine-contract specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-118 define the Surface/Color registries and Material V1 semantics; D-119–D-126 define the portable TypeScript-authored JavaScript Engine, root-owned ESM composition, default-exported provider descriptor, synchronous compile(context), createEngine()/engine.compile(request), ES2016 ESM baseline, and JSON-only renderer boundary. D-127 now specifies the typed Material and Color category APIs and their complete output schemas. Remaining work covers other category APIs, provider metadata/settings and dependency compatibility, whole-generation JSON schema/versioning, Color-variant selection context, host integration, isolation, and numeric conformance. Rendering remains the framework's responsibility. Provider packaging/install/distribution remain deferred.
 
 ## Active workstream
 
@@ -12,13 +12,15 @@
 - **Base branch:** `main` (read-only for routine work).
 - **Latest merged Visualizer UI PR:** [PR #20 — compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded.
 - **Latest merged governance PR:** [PR #21 — auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`.
+- **Latest merged Engine architecture PR:** [PR #33 — define V1 provider root and Engine invocation API](https://github.com/n0ctanedev/n0metry-ui/pull/33), merged at `1c27bbbf3297410ab6f4cb76335f82066c9487f4`; post-merge documentation deployment run #51616269678 succeeded.
+- **Current D-127 workstream:** [PR #34 — specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. CI/build and merge/deployment verification are pending for the latest PR head.
 - **Latest merged Surface decision PR:** [PR #22 — approve dual Surface gradient modes (clarified as rotation references)](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged on 2026-12-20 at `319a78c88830552a657a952dfd8e9446c53cd1c8`.
 - **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged on 2026-12-20 at `03162e20e748169e109c64b36c4d4c067c817e44`.
 - **Latest merged Surface/Material architecture PR:** [PR #29 — define Surface roles and modular Material layers](https://github.com/n0ctanedev/n0metry-ui/pull/29), merged on 2026-12-21 at `cc8c76694dc067c819de31fd969d095c92f565d8`; CI and post-merge Pages deployment succeeded.
 - **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
 - **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
 - **Completed architecture milestone:** canonical Surface and Color registries are synchronized across the public laws, architecture, decisions, roadmap, and handover. D-112–D-114 settle the 25 Surface roles, mandatory role coverage, shared UI-state boundary, and 21 canonical Color tokens.
-- **Current workstream:** complete category-specific n0 constructors/settings/output schemas, provider identity/dependency compatibility, complete JSON schema/versioning, Color appearance/variant context, runtime isolation, and numeric conformance. The V1 provider descriptor, synchronous invocation, host compile API, and ES2016 ESM baseline are recorded in D-124–D-126. Do not design a renderer adapter ABI or Engine-side graphics-capability protocol.
+- **Current workstream:** Material and Color typed n0 constructors, category output schemas, runtime validation, and portable JSON representations are specified by D-127. Continue with Geometry/Effects/Typography/Iconography/Motion APIs, provider metadata/settings and dependency compatibility, whole-generation JSON schema/versioning, Color appearance/variant context, runtime isolation, host compatibility, and numeric conformance. D-124–D-126 remain the authoritative provider-root and host invocation contract. Do not design a renderer adapter ABI or Engine-side graphics-capability protocol.
 - PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
 - The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
 
@@ -175,7 +177,7 @@ No merge or deployment is authorized by this task.
 
 ## Next architecture/design task
 
-The canonical Surface and Color registries and V1 Material paint semantics are owner-approved. The current Engine direction is recorded in D-119–D-126: one portable TypeScript-authored JavaScript bundle; host-supplied provider roots; root-owned ESM imports/composition; a default-exported provider descriptor with synchronous compile(context); createEngine()/engine.compile(request); ES2016 ESM baseline; one complete compiled JSON document; renderers fully own drawing; basic actionable failure logs. Remaining contracts are exact n0 signatures/types, metadata/settings/output schemas, host module-loading details, minimum Qt/Quickshell integration matrix, JSON schema/versioning, Color-variant context, provider isolation, and numeric conformance. Package/install/distribution remains separate.
+The canonical Surface and Color registries and V1 Material paint semantics are owner-approved. D-119–D-126 define the Engine and provider-root invocation contract. D-127 now specifies the Material and Color n0 namespaces, types, constructor signatures, category output schemas, synchronous validation, and JSON payload representation. Remaining contracts are Geometry/Effects/Typography/Iconography/Motion APIs, provider metadata/settings and dependency compatibility, host module loading, minimum Qt/Quickshell integration matrix, the whole-generation JSON schema/versioning, Color-variant context, component orientation-context fields, provider isolation, and numeric conformance. Package/install/distribution remains separate.
 
 ## Owner-approved Material V1 semantics — D-115 through D-117; provider composition is D-120
 
@@ -196,7 +198,7 @@ The canonical Surface and Color registries and V1 Material paint semantics are o
 - A successful compile emits one complete, versioned JSON document with all active category data: Color tokens, Surface-to-Color pairings, Geometry, Material, Effects enablement/parameters, Typography, Iconography metadata/references, Motion, and required configuration/compatibility data.
 - The Engine does not render, emit framework code, negotiate graphics capabilities, or provide a renderer adapter ABI. Rendering frameworks consume JSON and implement drawing/layout/backend behavior themselves while preserving N0metry semantics.
 - Engine failures use basic actionable logs: where the failure occurred, what/why it failed, and how the provider author can fix it.
-- Still open: category n0 signatures/types, metadata/settings/output schemas, provider ID/version/dependency compatibility, host loader details, minimum Qt/Quickshell and compatibility test matrix, full JSON schema/versioning and asset strategy, provider runtime isolation, appearance/Color-variant selection context, and numeric conformance.
+- Still open: Geometry/Effects/Typography/Iconography/Motion n0 signatures/types, metadata/settings/output schemas, provider ID/version/dependency compatibility, host loader details, minimum Qt/Quickshell and compatibility test matrix, full JSON schema/versioning and asset strategy, provider runtime isolation, Color appearance/variant selection context, component orientation-context fields, and numeric conformance. Material/Color category APIs are specified by D-127.
 - Expressive/Restrained Color variant policy remains open: whether one variant applies to the whole theme or components may select separately has not been decided.
 
 
@@ -208,4 +210,16 @@ The canonical Surface and Color registries and V1 Material paint semantics are o
 - The Engine exports `createEngine()`; each instance exposes synchronous `engine.compile(request)`. The request supplies one descriptor per canonical provider category plus effective global configuration.
 - Successful compilation returns one complete serialized JSON document. Failure returns diagnostics and no partial JSON. The host publishes only success and retains its last-known-good generation.
 - V1 targets ECMAScript 2016 (ECMA-262 7th edition) syntax/built-ins and ESM. This does not declare the minimum Qt/Quickshell release.
-- Still open: exact n0 category signatures, settings metadata/output schemas, provider ID/version/dependency compatibility, host-loader integration, minimum host matrix, full JSON schema/versioning/assets, isolation/resource limits, Color appearance/variant context, and numeric conformance.
+- Still open: Geometry/Effects/Typography/Iconography/Motion n0 category schemas, settings metadata, provider ID/version/dependency compatibility, host-loader integration, minimum host matrix, full JSON schema/versioning/assets, isolation/resource limits, Color appearance/variant context, component orientation-context fields, and numeric conformance. Material/Color category signatures and outputs are specified by D-127.
+
+
+## Material and Color typed category contract — D-127 (2026-12-25)
+
+- [x] Define the canonical 21-ID ColorTokenId union.
+- [x] Define Color literals as encoded sRGB with straight alpha and a default alpha of 1; define symbolic canonical token references.
+- [x] Define the complete Color provider category map: 21 token keys, Light/Dark appearances, Expressive/Restrained values.
+- [x] Define the four Material constructors and the closed tagged paint union with typed linear/elliptical radial gradient fields.
+- [x] Define all 25 Surface IDs in the Material output type and preserve exactly two properties, fill and opacity, per role.
+- [x] Specify synchronous constructor validation, TypeError/RangeError behavior, complete Engine validation, Color dependency/reference checking, and portable JSON payloads.
+- [x] Preserve open questions: global-versus-component variant selection, whole-generation JSON schema, orientation-context serialization, duplicate-stop tie rule, numeric tolerances, other categories, metadata/dependency schemas, runtime support/isolation.
+- The change is documentation only; no Engine runtime or provider implementation is claimed.

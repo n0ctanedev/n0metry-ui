@@ -59,9 +59,10 @@ The token system, fixed Surface role vocabulary, root-owned JavaScript module mo
 - [ ] Review and finalize Dimensions and Spacing.
 - [ ] Finalize Geometry contracts: exact typed path field schema/serialization/versioning; intermediate-profile construction for linear corner power; smoothing range/response and G2 validation; numerical true-parallel-offset construction and adaptive approximation strategy/tolerances; region topology and largest-inset/common-factor calculations; transform matrix serialization and degenerate-transform validation; SVG conversion equivalence/diagnostics; stroke-width roles and miter-limit values/fallback; and global shape validation tolerances. Owner-approved laws D-043/D-047–D-092 include: exact cut/round endpoints and shared radius/extent; linear power; join-only smoothing; explicit typed Move/Line/Bezier/Arc/Close records with absolute compiled coordinates; preserved transform groups with column-vector parent × local composition, reflection/winding normalization, post-transform bounds normalization; explicit Close for filled contours; full elliptical arcs and zero-radius-to-Line/negative-radius-invalid behavior; non-zero compound fill with arbitrary alternating nesting; true inward offsets toward filled space with exact analytic forms where possible and adaptive bounded approximation otherwise; split/classify/reconstruct self-intersections; preserve disconnected filled components and remove holes only when the offset closes them; proportional valid-inset/shared-group constraints; Geometry-owned path/cap/join/alignment and Material-owned paint for Geometry-defined stroke regions; butt/square/round caps; miter/bevel/round stroke joins with bounded miter; geometry-only SVG import/export with structured ignored-style diagnostics and rejection of unsupported geometry when no reliable conversion exists; and atomic invalid-output rejection. D-043's scalar clamp is historical only. Frame is separate and deferred; notches are not Geometry features.
 - [x] Select and document OKLCH as the canonical V1 Color space, including seed conversion, role tones, Contrast, Chroma, Neon, gamut mapping, and contrast validation (D-102).
-- [ ] Finalize the canonical Surface role catalogue: identifier grammar, role families, initial role inventory, Geometry/Material coverage requirements, and compatibility/deprecation policy (D-109).
+- [x] Finalize the canonical Surface role catalogue: exact 25 role IDs/meanings, required Geometry/Material key coverage, shared state identity, and recommended Color pairings (D-112–D-114).
 - [x] Finalize the V1 Material semantics: component-supplied orientation, gradient types/parameters, stop/spread rules, compositing, opacity evaluation, typed fill-expression laws, working color space, and renderer semantic conformance (D-105–D-117). Material definitions retain exactly fill and opacity at top level (D-111); provider JSON contains no renderer code.
-- [ ] Complete the remaining Engine-facing Material implementation contract: exact n0 signatures/typed values, category settings/output schema, complete JSON schema/versioning, appearance/Color-variant context, and numeric conformance tolerances. The root/host invocation API is complete under D-124–D-126. Renderer capability/fallback implementation belongs to rendering frameworks, not the Engine.
+- [x] Specify the V1 Material and Color `n0` constructors, typed values, category output maps, validation/error behavior, and JSON payload forms (D-127).
+- [ ] Complete the remaining Engine/category contracts: Geometry/Effects/Typography/Iconography/Motion APIs, provider metadata/settings and dependency compatibility, complete JSON schema/versioning, Expressive/Restrained selection context, component orientation-context serialization, and numeric conformance. The root/host invocation API is complete under D-124–D-126. Renderer capability/fallback implementation belongs to rendering frameworks, not the Engine.
 - [ ] Define effects, shadows, glow, blur, and direct rendering-quality controls.
 - [ ] Define typography, font roles, metrics, hierarchy, and text behavior.
 - [ ] Define iconography rules and icon-provider requirements.
@@ -83,7 +84,8 @@ The token system, fixed Surface role vocabulary, root-owned JavaScript module mo
 - [x] Define the V1 provider-root descriptor and synchronous `compile(context)` invocation shape (D-124).
 - [x] Define the direct `createEngine()` / `engine.compile(request)` host API and success/failure result boundary (D-125).
 - [x] Set the ECMAScript 2016 ESM compatibility baseline without claiming a minimum Qt/Quickshell version (D-126).
-- [ ] Define remaining n0 constructor signatures, provider metadata/settings schemas, and typed category output contracts.
+- [x] Define Material and Color n0 constructor signatures, typed values, and complete category output contracts (D-127).
+- [ ] Define Geometry, Effects, Typography, Iconography, and Motion n0 APIs/output contracts, plus provider metadata/settings schemas and dependency compatibility.
 - [ ] Define category-specific provider validation, asset references/handling, and remaining actionable-log fields. Renderer capability negotiation remains outside the Engine.
 - [ ] Define skin composition, provider selection, compatibility, and lifecycle.
 - [ ] Define trust, sandbox, isolation, and resource-limit requirements.
@@ -256,3 +258,13 @@ Implementation starts only after the V1 design specification and required Engine
 - [x] Merge PR #25 at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; post-merge Pages workflow run #222 completed successfully.
 
 Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a component-level Material orientation policy. Local orientation follows the full component affine transform; viewport-aligned orientation preserves field direction/axes relative to viewport while Geometry remains the transformed clipping region. Paint anchor and sampling stay component-relative. The component abstraction's final name and exact orientation-context fields/serialization remain open.
+
+
+## Material and Color typed category contract — D-127
+
+- [x] Define `n0.color.ref(tokenId)` and `n0.color.literal(input)` with the closed 21-token registry and sRGB/straight-alpha literal representation.
+- [x] Define the direct 21-role Color output map with both appearances and both precomputed variants.
+- [x] Define `n0.material.none()`, `solid(color)`, `linear_gradient(options)`, and `radial_gradient(options)`.
+- [x] Define all 25 canonical Surface IDs in the Material output type and preserve exactly `fill` and `opacity` on every record.
+- [x] Define synchronous argument validation, closed-world Engine validation, error mapping, Color dependency/reference checks, and portable JSON values.
+- [ ] Complete branch review, repository CI, PR merge, and post-merge documentation deployment.

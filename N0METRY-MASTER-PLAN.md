@@ -4,7 +4,7 @@
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-24  
+> **Last consolidated:** 2026-12-25  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
@@ -455,36 +455,17 @@ Remaining dimensional details:
 
 ## 10. Color system
 
-### 10.1 V1 color direction
+### 10.1 V1 Color direction
 
-The owner approved two mathematically derived, independent Color layers on 2026-12-17:
+**Current V1 authority:** N0ir is the built-in default Color provider. It accepts one fully saturated sRGB seed and publishes the 21 canonical semantic Color roles under the locked OKLCH calculation in D-102–D-104. Light and Dark palettes are independently authored; each role publishes Expressive (scale 1.00) and Restrained (scale 0.62) values.
 
-**N0ir** is an independently selectable Color layer that accepts one fully saturated accent seed. The accent remains the true, full-strength color. Its dark neutral/surface family is derived from black and near-black chroma-black values: near-black tones carrying a controllable chromatic tint from that accent. The same semantic roles receive independently derived light-appearance counterparts.
+The N0ir calculation pipeline and exact constants, role weights, tone maps, gamut mapping, accessibility guard, defaults, and regression palette are defined in [Color System](/design-laws/color/). The engine-facing Color value type and output shape are specified by D-127 in [Material and Color Provider API V1](/reference/material-color-api-v1/): every role contains Light/Dark and Expressive/Restrained typed sRGB/straight-alpha literals.
 
-**Prism** is a separate, independently selectable Color layer that accepts two fully saturated source seeds and retains the same broad black/chroma-black neutral and surface foundation as N0ir. The Color Provider mathematically derives coordinated component colors from both seeds and generates mild top-left-to-bottom-right gradients for eligible surfaces/components. The shared gradient relationship transitions from the first seed's chromatic tint through a chroma-black intermediate toward the second seed's chromatic tint. Component variations are stable and derived from semantic/component roles, not random or per-app hand-picked colors.
+Color calculations belong to the active Color provider, not the Engine. A third-party provider MAY use a different internal calculation model, but it MUST publish the same 21 canonical token IDs and four-value-per-role category shape. Components consume semantic token references rather than provider-private palette values. Material MAY use explicit typed sRGB literals for intentional bespoke paint, subject to the same validation and conversion rules.
 
-All source seeds are 100% saturation. They are chromatic anchors, not final component colors. Every remaining semantic color, neutral, gradient, foreground, and interaction state is derived mathematically.
+The global-versus-component policy for selecting Expressive or Restrained remains open. D-127 preserves all four values and does not add a variant parameter to the Color reference API. Wallpaper extraction and advanced wallpaper-driven dynamic Color generation remain V2.
 
-The three calculation controls have distinct, ordered responsibilities:
-- **Contrast** establishes the semantic role's base lightness and tonal separation first.
-- **Chroma** interpolates from that neutral shade toward the layer's normal seed-hued saturation target at the same lightness.
-- **Neon** expands chroma beyond Chroma's normal target toward the usable output-gamut limit and adds a positive lightness lift weighted by the chroma already present.
-
-A final accessibility guard checks the completed pairings and corrects lightness only where a required contrast ratio would otherwise fail. Neon adds vibrance and luminosity, not glow/bloom; those belong to Effects.
-
-The shared semantic families cover background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately **10–15 user-facing inputs/calculation controls at most**.
-
-Both light and dark appearance palettes remain mandatory and are generated independently inside whichever Color layer is selected. N0ir and Prism are provider/layer choices, not modes inside one provider.
-
-Exact open topics:
-- The seed-picker saturation model and hue-preserving in-gamut normalization.
-- Numeric Chroma saturation headroom, Neon chroma-expansion and luminosity response curves, and any layer-specific role coefficients.
-- The canonical perceptual color space/version and conversion tolerances.
-- Exact N0ir chroma-black formula and Prism interpolation/gradient-stop curves.
-- Chroma-strength and contrast ranges/defaults.
-- Semantic identifiers and required pairings.
-- Contrast correction, alpha/compositing, and gamut-mapping algorithms.
-- High-contrast/forced-colors mode and initial official-skin defaults.
+**Historical context:** The 2026-12-17 N0ir/Prism proposal and its two-layer Visualizer experiment are retained in this master plan and the decision record for traceability. The dual-seed Prism prototype is not a current built-in V1 provider requirement. The later four-model experiment selected OKLCH/N0ir; D-100 and D-102–D-104 supersede the early Color proposal where it conflicts with the current V1 contract.
 
 ### 10.2 V2 dynamic color engine
 
@@ -494,16 +475,11 @@ Wallpaper-color extraction and advanced dynamic wallpaper palette generation are
 
 ### 10.2.1 Interactive Color Visualizer
 
-The documentation site includes an interactive Color Visualizer at `/design-laws/color-visualizer/`, implemented by `src/components/ColorVisualizer.astro` and linked from the Color System law.
+The documentation site includes an interactive [Color Visualizer](/design-laws/color-visualizer/) as a development and inspection companion for the built-in N0ir Color provider. It presents the N0ir controls, semantic role values, both appearances, and both Expressive/Restrained variants, with application previews and token inspection.
 
-The tool runs two independent executable Color layers: `src/lib/n0ir-color-layer.js` and `src/lib/prism-color-layer.js`. Their low-level math and semantic-role composer live in `src/lib/color-layer-calculation.js`. N0ir accepts one hue-normalized 100%-saturation seed; Prism accepts two. Both provide Light/Dark appearance, Chroma, Contrast, Neon, a shared two-variant semantic output shape, token inspection, measured contrast pairs, JSON export, and isolated file-manager, notes, and music-player previews. The controls are integrated into the tool UI rather than occupying a separate documentation sidebar. The preview palette is fully isolated from the Starlight/N0ctane documentation theme.
+The current N0ir implementation and its calculation tests live in the repository's Color-layer source files. The Visualizer is not a provider runtime and does not change the Engine contract. Its development diagnostics are not fields in the canonical Color provider category output; that output is the closed 21-token map specified by D-127.
 
-The independent layer implementations use HSL hue normalization to a 100%-saturation / 50%-lightness source anchor, OKLab/OKLCH conversions, appearance-aware role-base tones, sRGB gamut mapping by chroma reduction, WCAG relative-luminance contrast measurement, and a final lightness correction guard. The agreed rendering order is role base shade → Contrast → Chroma → Neon → final accessibility guard. Contrast establishes each role's lightness first. Chroma interpolates from that exact neutral shade toward its seed-hued saturation target without changing lightness. Neon can move beyond Chroma's normal target toward the available sRGB gamut limit and adds a positive lightness lift weighted by the chroma already present. N0ir uses one seed at two tint strengths; Prism maps its two independent seeds to the two variants. Numeric coefficients and the reserved saturation headroom remain provisional.
-
-**These are implemented N0ir and Prism layer drafts, not the final canonical Color algorithms.** The formulas are real and deterministic, but role coefficients, seed normalization details, OKLab/OKLCH selection/version, dark/light tone curves, contrast correction, gamut behavior, numeric Neon response, semantic token identifiers, and tolerances still require Color-law review. Developers MAY replace either provider with an independent Color layer. The Engine owns the shared Color output contract, validation, and publication; it MUST NOT own or silently replace a layer's calculation algorithm. The page retains Starlight's splash template and a direct Color System return action.
-
-The previous concept-only Color Mode Comparison page and component were removed at the owner's request. Do not restore that showcase or its links unless the owner explicitly asks for it.
-
+The earlier N0ir/Prism comparison implementation, including the dual-seed Prism draft, is historical. The active V1 built-in provider is N0ir, and the Color System law is authoritative for its calculation and output semantics. Do not describe Prism as an active built-in Color provider or revive the old two-provider Visualizer lineup unless the owner explicitly requests a separate future experiment.
 
 ### 10.3 Existing N0ctane brand palette
 
@@ -861,18 +837,17 @@ The host calls the Engine API directly, owns file observation/scheduling and out
 
 Cross-category-layer dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. Exactly one category layer is active per canonical provider category in a resolved skin. Surface is a specification-owned role vocabulary, not a provider category. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
 
-Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. The minimum supported Qt/Quickshell version, emitted JavaScript target, host module-loading interface, runtime isolation, API signatures, and JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/) and [Engine and Host Integration](/foundations/engine-and-host-integration/).
+Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. Material and Color category API signatures/types/output schemas are specified by D-127. The exact API contracts for Geometry, Effects, Typography, Iconography, and Motion, provider metadata/settings and dependency compatibility, minimum supported Qt/Quickshell version, host module-loading interface, runtime isolation, and whole-generation JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/), [Engine and Host Integration](/foundations/engine-and-host-integration/), and [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
 
 ## 20.5 V1 color architecture
 
-V1 uses the owner-approved N0ir and Prism generation modes, fully saturated seed inputs, and mathematically derived semantic colors. Chroma strength and contrast are independent controls. The target remains approximately 10–15 user-facing inputs/calculation controls at most. Semantic role families cover background, surface, text, icon, border, action, focus, selection, status, and overlay.
+The built-in default V1 Color provider is **N0ir**, using one fully saturated sRGB seed and the locked OKLCH calculation under D-102–D-104. Historical N0ir/Prism experiments are retained in the decision record, but Prism's earlier dual-seed prototype is not a current built-in provider requirement. Color derivation belongs to the selected Color layer, not to the Engine; third-party Color providers MAY use another algorithm while publishing the same canonical semantic contract.
 
-Light and dark are first-class palettes generated from the same semantic vocabulary but with independently tuned relationships. Components consume semantic color roles, not raw provider hex values. The Color System must validate applicable contrast pairings and meaningful non-text contrast, account for transparency after compositing, define output color-space/gamut behavior, and use non-color cues for essential state. Wallpaper extraction and advanced dynamic palette generation remain V2.
+The canonical Color registry contains 21 IDs. D-127 defines the complete category output shape: every role contains Light and Dark appearances, and each appearance contains Expressive and Restrained typed sRGB/straight-alpha literals. N0ir retains the locked Expressive 1.00 and Restrained 0.62 scales. The API preserves all four values and does not decide whether Expressive/Restrained selection is global or component-specific; that context remains open.
 
-Color calculation is owned by the selected Color layer, not by the Engine. The default Color Calculation layer is one replaceable implementation; a custom layer may use a different internal algorithm while publishing the same engine-defined semantic roles and typed outputs. The default layer emits two variants per semantic role: N0ir uses two tint strengths from the same seed, while Prism maps its two seeds to the respective variants. Chroma controls tint amount; Contrast controls the grey-to-black/white tonal range and must preserve applicable accessibility contrast requirements.
+Components consume semantic Color roles rather than provider-private hex values. Material uses canonical Color references or typed literal Color inputs inside its fill expression. The Color System continues to own token meaning, N0ir calculations, gamut mapping, contrast, and accessibility checks. Material owns paint sampling and its established alpha/compositing rules. Wallpaper extraction and advanced wallpaper-driven dynamic color generation remain V2. See [Color System](/design-laws/color/) and [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
-The use of OKLab/OKLCH in the current documentation-side default-layer draft is a concrete working implementation, not yet a canonical color-space/version decision. Exact role coefficients, tone curves, contrast correction, gamut mapping, and numeric tolerances remain open. See [Color System](/design-laws/color/) and its W3C/WCAG references.
 
 ## 20.6 Architecture gaps and risks
 
@@ -1509,8 +1484,8 @@ The following items are intentionally not finalized. Agents must not silently in
 
 ## 66. Provider API and compiled JSON contracts
 
-- Exact n0 namespaces, constructors, argument signatures, and TypeScript types.
-- Canonical category output fields, data types, units, and validation rules.
+- Exact n0 namespaces, constructors, argument signatures, and TypeScript types for Geometry, Effects, Typography, Iconography, and Motion; Material and Color category contracts are specified by D-127.
+- Remaining canonical category output fields, data types, units, and validation rules for Geometry, Effects, Typography, Iconography, and Motion; Material and Color output schemas are specified by D-127.
 - Full metadata/settings schema and supported settings controls.
 - Cross-category dependency compatibility/range declarations and provider API compatibility policy.
 - Whole-generation JSON schema, required fields, versioning, and migrations.
@@ -1518,7 +1493,7 @@ The following items are intentionally not finalized. Agents must not silently in
 - Numeric representation, deterministic serialization, and asset reference/embedding strategy.
 - Basic actionable-log formatting and source-location details.
 
-The provider root descriptor, synchronous compile(context) entry, createEngine()/engine.compile(request) host API, and ES2016 ESM baseline are specified in D-124–D-126. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine boundary.
+The provider root descriptor, synchronous compile(context) entry, createEngine()/engine.compile(request) host API, and ES2016 ESM baseline are specified in D-124–D-126. Material and Color category API signatures/types and JSON representations are specified in D-127. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine boundary.
 
 ## 67. Configuration
 
@@ -1745,7 +1720,7 @@ Deferred/future:
 
 PR #2 through PR #8 are historical and merged into `main`. PR #8 (`docs: technical Surface spec and live Color Visualizer`) was merged on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`.
 
-PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. PR #10 implemented the initial executable color math and isolated visualizer, and PR #11 added Neon, semantic icon roles, and multi-app previews; both are merged and historical. The active follow-up is [PR #12 — feat: split N0ir and Prism into independent Color layers](https://github.com/n0ctanedev/n0metry-ui/pull/12), on `feat/independent-color-layers-rendering`. It separates layer identities/input contracts and implements the owner-agreed Contrast → Chroma → Neon pipeline. Numeric curves remain a working draft, not canonical Color law.
+PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. PR #10 and PR #11 implemented the historical N0ir/Prism experiments, Neon, semantic icon roles, and multi-app previews; both are merged. PR #12 completed the independent N0ir/Prism prototype, but that lineup was later superseded by the four-model experiment and the locked N0ir V1 default in D-100 and D-102–D-104. It is historical, not an active follow-up or current built-in provider requirement. PR #33 — [docs: define V1 provider root and Engine invocation API](https://github.com/n0ctanedev/n0metry-ui/pull/33) — is merged at `1c27bbbf3297410ab6f4cb76335f82066c9487f4`; its post-merge documentation deployment succeeded (Actions run #51616269678). PR #34 — [docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34) — is the current D-127 workstream; check its latest CI and deployment before reporting it complete.
 
 The owner's standing instruction is:
 
@@ -1755,25 +1730,19 @@ The owner's standing instruction is:
 - A general request to continue, fix, or implement something is NOT permission to bypass the branch-and-PR workflow.
 - Before creating a branch, fetch the latest base-branch head and branch from that exact commit.
 - When the owner says to continue working on an existing PR, continue on that PR's branch rather than opening a replacement.
-- Agents MUST NOT merge or close a PR without explicit owner approval.
+- Under the repository's owner-approved automatic CI merge policy, a contributor MUST squash-merge a mergeable PR once the latest head has all required checks successful and any repository-required approvals are present. Do not merge while checks are pending/failing, conflicts exist, or an explicit owner hold requires the PR to remain open. Do not wait for a separate merge confirmation after all required gates pass.
 
-## 80. Existing document drafts
+## 80. Existing public documentation and reference contracts
 
-Current human-facing drafts include:
-- src/content/docs/foundations/architecture.mdx.
-- src/content/docs/foundations/architecture-risks.mdx.
-- src/content/docs/foundations/layers-and-scripting.mdx.
-- src/content/docs/foundations/terminology.mdx.
-- src/content/docs/design-laws/design-tokens.mdx.
-- src/content/docs/design-laws/color.mdx.
-- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro, backed by src/lib/n0ir-color-layer.js, src/lib/prism-color-layer.js, src/lib/color-layer-calculation.js, and their Node tests (independent Color-layer drafts with paired semantic variants, in-app controls, isolated app previews, and a Color System return action).
-- src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
-- src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
-- src/content/docs/design-laws/geometry.mdx.
-- src/content/docs/design-laws/surfaces.mdx (initial Surface/Materials draft; owner review pending).
-- src/content/docs/design-laws/index.mdx.
+Current human-facing content under `src/content/docs/` includes:
 
-These should eventually be edited into clean, human-friendly, precise documents. For the current phase, preserve the detailed source context in this master plan first.
+- Foundations: architecture, architecture risks, Engine/host integration, provider-root/Engine API, layers/providers/scripting, terminology, and their cross-references.
+- Design laws: Design Principles, Dimensions and Spacing, Geometry, the locked N0ir Color System, Color Perception, the Color Visualizer guide, the canonical 25-role Surface registry, the Materials V1 paint/rendering law, and the typed Design Token System.
+- Reference: [Material and Color Provider API V1](/reference/material-color-api-v1/), which specifies D-127's TypeScript-facing authoring operations, complete category outputs, validation/error behavior, and portable JSON payloads.
+
+The canonical Surface and Color registries are approved and closed. The Color provider's built-in V1 default is N0ir; older Prism and multi-model experiments remain historical rather than active built-in V1 options. Material/Color authoring and category output schemas are specified by D-127. The exact APIs for other provider categories, whole-generation JSON schema/versioning, provider metadata/settings/compatibility, host integration matrix, runtime isolation, and numeric conformance remain open.
+
+The interactive [Color Visualizer](/design-laws/color-visualizer/) is a development companion for the N0ir provider. Its current implementation uses the N0ir/OKLCH calculation; the former two-layer N0ir/Prism Visualizer lineup is historical. Development diagnostics do not become canonical category-output fields.
 
 ## 81. Logo state
 
@@ -1808,16 +1777,11 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 ## 83. Immediate next actions for the next agent
 
-1. Read this entire file.
-2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
-3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
-4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
-5. Continue [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12) on `feat/independent-color-layers-rendering`; verify CI and inspect the visualizer build artifact before requesting owner review.
-6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. This item is a historical handover snapshot from the earlier D-032–D-099 phase. Its Material questions were subsequently resolved by D-105–D-118: V1 paint kinds and gradient semantics, component orientation, source-over working space, fallback behavior, and provider module assembly are now specified. Continue only with the remaining Engine implementation-contract items recorded in D-115–D-118 and the current PROJECT-STATE.md. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. Do not silently freeze those open choices as canonical.
-8. Complete the remaining token catalogue, provider contracts, and numeric N0ir/Prism/Neon formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
+The current D-127 workstream is [PR #34 — docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. Its specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
+Before changing that contract, read the current Material, Color, Surface, token, provider-root, Engine/host, and decision-register documents. Preserve D-124–D-126 and the renderer boundary. Material must retain its four V1 paint kinds and exactly `{ fill, opacity }`; Color must retain the closed 21-token output with both appearances and both variants. Do not add a Color variant selector while global-versus-component selection remains unresolved.
 
+The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; complete JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented API is not a shipped runtime.
 
 # Part XV — The project in one paragraph
 
@@ -1835,11 +1799,13 @@ The visualizer exposes three distinct controls: Contrast (role-base lightness an
 
 The previous Color Visualizer follow-up was [PR #11](https://github.com/n0ctanedev/n0metry-ui/pull/11), merged into `main`. Its latest verified head was `ccc6a1dabdbb6d5bea7179b025490c59b4f787fd`; Actions run #118 passed and the Pages artifact was inspected. The deployment job was skipped for the pull-request event.
 
-### Independent Color layers and final rendering pipeline — current work
+### Historical Color-layer proposal — independent N0ir and Prism prototypes (superseded)
 
-The prior Color Visualizer refinement is historical in merged PR #11. The current follow-up is on `feat/independent-color-layers-rendering`.
+**Historical snapshot:** this section records the 2026-12-19 N0ir/Prism prototype and the early two-provider architecture. That proposal was subsequently superseded by the four-model comparison and the owner's OKLCH/N0ir V1 selection (D-100 and D-102–D-104). Prism's dual-seed implementation is not a current built-in V1 provider requirement. Do not use this section to infer the current provider lineup; [Color System](/design-laws/color/) and the latest D-127 category API are authoritative.
 
-The owner clarified that N0ir and Prism are independent, separately selectable Color layers, not a mode switch inside one provider. N0ir accepts one seed and derives two tint variants; Prism accepts two seeds and maps one to each variant. Both publish the same semantic role output shape. Shared low-level math and output-composition utilities are permitted, but must not collapse the two provider identities or input contracts.
+The prior Color Visualizer refinement is historical in merged PR #11. The old follow-up was on `feat/independent-color-layers-rendering`.
+
+The 2026-12-19 owner clarification treated N0ir and Prism as independent, separately selectable Color layers rather than a mode switch inside one provider. N0ir accepted one seed and derived two tint variants; Prism accepted two seeds and mapped one to each variant. Both used a shared semantic-role output shape. This is preserved as historical design context, not as the active V1 provider or authoring contract.
 
 The owner-agreed pipeline is:
 
@@ -2556,7 +2522,7 @@ D-118 is a historical decision, superseded by D-120. The current rule requires t
 
 ## Remaining implementation contract work
 
-The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, category metadata/settings/output schemas, host-loading integration details, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. The root descriptor and synchronous host compile API are fixed by D-124–D-125. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
+That 2026-12-24 update preceded D-127. Material and Color constructor signatures, typed category outputs, category-level JSON records, and validation are now specified by D-127. Remaining implementation decisions are the other category APIs, provider metadata/settings and dependency compatibility schemas, host-loading integration details, whole-generation JSON schema/versioning, appearance/Color-variant context, component orientation-context fields, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. The root descriptor and synchronous host compile API are fixed by D-124–D-125. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
 
 
 ## Owner-approved Engine and provider architecture — D-119 through D-126

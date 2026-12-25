@@ -38,6 +38,7 @@ This repository is the design/documentation repository. It is not currently the 
 - N0metry retains shared UI interaction/state specifications (hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, busy/loading, as applicable). State context does not create new Surface role IDs and is not a provider category. Do not add an Interactivity provider or sound-effect/SFX category to N0metry.
 - Each category layer has one JavaScript ECMAScript-module root supplied by the host. Roots and helper modules may live anywhere the host can load them; each root owns its explicit imports and composition. Do not invent a fixed provider directory, filename convention, Engine-side directory scan, or package/install procedure unless the owner asks for that separate work.
 - JavaScript n0 constructors are typed authoring operations. Each provider root imports and composes its own modules and returns one complete category output. The Engine validates and combines category outputs into one complete, versioned JSON document. The Engine does not render, generate platform styling, or define a renderer adapter ABI. Arbitrary renderer code is never provider output.
+- Material and Color V1 category APIs are specified in `src/content/docs/reference/material-color-api-v1.mdx` under D-127. Preserve the 21-token Color output shape (Light/Dark × Expressive/Restrained typed sRGB literals), the 25-key Material map, exact `{ fill, opacity }` records, the four closed paint kinds, and the symbolic Color reference model. Do not add a variant selector: global-versus-component selection remains open.
 - Exactly one category layer is active per provider category in a resolved skin.
 - Provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Surface is not a provider category: it is the fixed, specification-owned semantic role vocabulary for UI regions. There is no Surface Provider and no Component Style Provider.
 - The host loads/evaluates provider ESM modules inside its controlled provider trust/isolation boundary; the provider `compile(context)` entry is invoked only through the Engine. Rendering frameworks do not execute provider roots or helper modules.
@@ -76,7 +77,8 @@ This repository is the design/documentation repository. It is not currently the 
 - The Engine must not depend on browser, Node.js, or Qt/QML-specific globals. Host integrations supply source loading, scheduling, and persistence.
 - Provider loading/evaluation and compile execution are untrusted code. The host isolation boundary must cover static imports and module top-level code as well as the Engine-invoked entry. Do not claim a restricted API is a complete sandbox; keep isolation and resource-limit decisions explicit.
 - Failure logs should explain where a provider failed, what/why it failed, and how its author can fix it.
-- Do not freeze exact method signatures, root exports, JSON fields, runtime baseline, or diagnostic schema unless an owner-approved decision records them.
+- Do not freeze signatures or output schemas for categories other than Material/Color until a further owner-approved contract records them. D-127 now owns the Material/Color constructor, category payload, validation, and JSON representation; it does not freeze the whole-generation JSON document or rendering implementation.
+- Do not freeze exact root exports, remaining category JSON fields, runtime baseline, or diagnostic schema unless an owner-approved decision records them.
 
 ## Contribution workflow
 
