@@ -1063,17 +1063,23 @@ This decision does **not** settle the Expressive/Restrained selection context, w
 
 ## D-128 — Compiled-generation JSON envelope proposal
 
-**Status:** Proposed only; owner confirmation required (2026-12-26). This is not an accepted or implementation-ready contract. The review draft is [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/).
+**Status:** Proposed; outer-envelope direction confirmed by the owner (2026-12-26). D-128 is not yet an accepted or implementation-ready complete-document schema. The review draft is [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/).
 
-The proposal recommends one versioned JSON document with four top-level sections:
+The owner confirmed one versioned, renderer-independent JSON document with exactly four top-level sections:
 
 - `schema`: stable format identifier and document schema version, distinct from provider API versions.
-- `selection`: the optional skin identity and a complete provider provenance map for the seven canonical categories.
-- `configuration`: effective renderer-relevant global configuration, after the approved defaults → system → user precedence.
+- `selection`: optional named-skin identity metadata, producing Engine identity, and complete provenance for all seven selected provider roots.
+- `configuration`: only effective global configuration relevant to the generated visual output, after defaults → system → user precedence.
 - `categories`: one complete validated output for Geometry, Material, Color, Effects, Typography, Iconography, and Motion.
 
-The candidate keeps category payloads nested and category-owned. It reuses D-127's Material and Color payloads without copying Color values or introducing a second resolved-color table. It adds no Surface provider, renderer-specific fields, provider source/module paths, timestamps, random generation IDs, or partial outputs.
+The owner also confirmed these composition/provenance rules:
 
-The proposal does not freeze category payload schemas beyond D-127. Geometry's exact typed shape/path/transform records remain open; Effects, Typography, Iconography, and Motion require their design laws before their APIs can be defined. It also leaves provider/dependency provenance, skin identity, configuration scope, Engine identity, asset references, JSON canonicalization, numeric representation, and migration policy open.
+- A skin remains a composition of provider layers and their configurations (D-006). A named-skin identity may be serialized when one exists; an unnamed custom composition uses no skin identity. The seven-provider map is always the authoritative composition and MUST NOT be inferred from a skin name.
+- Each provider root is identified by provider ID, version, and API version. Its declared dependency provenance is included, and the compiled document identifies the producing Engine by its identity/build and API identity. The exact dependency-edge and version/build record shapes remain governed by the later provider metadata/compatibility contracts.
+- The configuration section is not a dump of all user preferences or raw source files. It contains only effective global settings relevant to the generated visual output. Its exact fields and the compile-time versus renderer-runtime split remain open.
 
-**Owner confirmation required:** approve or revise the outer layout; decide whether a skin has a separately serialized identity; choose full effective configuration versus renderer-relevant configuration; decide which dependency/Engine provenance belongs in the document; and decide whether assets need a top-level manifest. Until those choices are made, D-128 MUST remain proposed and MUST NOT be treated as an accepted output schema.
+The envelope keeps category payloads nested and category-owned. It reuses D-127's Material and Color payloads without copying Color values or introducing a second resolved-color table. It adds no Surface provider, renderer-specific fields, provider source/module paths, timestamps, random generation IDs, or partial outputs.
+
+The proposal does not freeze category payload schemas beyond D-127. Geometry's exact typed shape/path/transform records remain open; Effects, Typography, Iconography, and Motion require their design laws before their APIs can be defined. Asset representation, JSON canonicalization, numeric representation, and migration policy also remain open.
+
+**Remaining owner decision:** whether the eventual document should reserve a top-level asset manifest or keep asset references entirely inside category-owned payloads. D-128 MUST remain proposed until this is decided and the decision register is updated.

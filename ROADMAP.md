@@ -274,6 +274,10 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 
 - [x] Audit the existing complete-document requirements in D-119–D-127 and the seven canonical provider categories.
 - [x] Draft an outer envelope proposal with separate schema identity, composition/provider provenance, effective global configuration, and the seven category payloads.
-- [x] Keep the proposal open: category payloads remain governed by their own laws/contracts; no missing Geometry/Effects/Typography/Iconography/Motion schemas are invented.
-- [ ] Owner approval of top-level envelope structure, skin identity, configuration scope, provider/dependency/Engine provenance, and asset handling.
-- [ ] After approval, accept D-128 and finalize the complete JSON schema/versioning and migration boundary.
+- [x] Preserve category-owned payloads; do not invent the missing Geometry/Effects/Typography/Iconography/Motion schemas.
+- [x] Owner confirmed the four top-level sections: `schema`, `selection`, `configuration`, and `categories`.
+- [x] Owner confirmed optional named-skin identity metadata; the complete seven-provider selection remains authoritative, including for unnamed custom compositions.
+- [x] Owner confirmed that `configuration` contains only effective global settings relevant to the generated visual output, after defaults → system → user precedence.
+- [x] Owner confirmed complete provenance direction: each provider root's ID/version/API, declared dependency provenance, and producing Engine identity/build/API.
+- [ ] Owner decision: top-level asset manifest versus asset references inside category-owned payloads.
+- [ ] After the asset decision, finalize D-128's outer schema and record the remaining nested provenance/configuration contracts without inventing unresolved category payloads.
