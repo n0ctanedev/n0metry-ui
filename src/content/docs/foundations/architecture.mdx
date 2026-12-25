@@ -3,7 +3,7 @@ title: Architecture and Ecosystem Overview
 description: The framework-independent architecture, token vocabulary, provider model, global configuration, and renderer boundary of N0metry.
 ---
 
-**Status: Owner-approved base architecture and Engine direction (2026-12-24).** Provider roots use JavaScript ECMAScript modules, the TypeScript-authored Engine ships as one portable JavaScript bundle, and compilation produces one complete JSON document. Exact APIs, schemas, compatibility targets, and host integration details remain open.
+**Status: Owner-approved base architecture and Engine direction (D-119–D-126), with Material and Color category contracts specified by D-127.** Provider roots use JavaScript ECMAScript modules, the TypeScript-authored Engine ships as one portable JavaScript bundle, and compilation produces one complete JSON document. Other category APIs, provider metadata/settings, compatibility targets, and whole-generation JSON schema remain open.
 
 ## 1. Purpose and scope
 
@@ -138,7 +138,7 @@ The canonical provider categories are:
 |---|---|
 | Geometry | Renderer-independent vector shapes/paths, contours, edges, corners, transitions, and role-addressed regions. |
 | Material | Role-addressed paint expressions, fill, opacity, Color references, and material composition. |
-| Color | Independently selectable Color layers, their source inputs and calculations, semantic roles, and light/dark palettes. N0ir accepts one seed; Prism accepts two. |
+| Color | The active Color provider's source inputs and calculations, the closed 21-token semantic role registry, and Light/Dark × Expressive/Restrained values for every role. N0ir is the built-in V1 provider and uses one seed with the locked OKLCH calculation. |
 | Effects | Blur, shadows, glow, lighting, and related effect-quality values. |
 | Typography | Font selection, text roles, hierarchy, and text metrics. |
 | Iconography | Icon assets, style conventions, sizing, and alignment. |
@@ -213,11 +213,9 @@ A renderer MUST NOT execute provider source, repeat provider calculations, or ma
 
 ## 14. Color architecture
 
-The V1 Color Provider exposes two owner-approved generation modes: N0ir (one fully saturated accent seed and mathematically derived black/chroma-black neutrals) and Prism (two fully saturated seeds with coordinated component colors and mild top-left-to-bottom-right gradients). Chroma strength controls color tint in chroma-black/gradients; contrast independently controls tonal separation. The owner-established target is approximately 10–15 user-facing inputs/calculation controls at most.
+N0ir is the built-in V1 Color provider. It accepts one fully saturated sRGB seed and uses the locked OKLCH calculation defined by D-102–D-104. The active Color category output contains all 21 canonical semantic token IDs with Light and Dark appearances and Expressive and Restrained typed Color values for every role. N0ir retains its locked variant scales of 1.00 and 0.62. The earlier dual-seed Prism prototype is historical, not a current built-in V1 provider.
 
-Light and dark modes are first-class. Semantic roles include surfaces, text, borders, actions, focus, selection, and statuses. Components consume semantic roles rather than raw hex values.
-
-The proposed derivation pipeline, typed output, contrast validation, and color-space considerations are specified in [Color System](/design-laws/color/). Wallpaper extraction and advanced wallpaper-driven dynamic color remain V2 scope.
+The Color provider owns palette derivation, semantic role values, gamut handling, and applicable accessibility validation; the Engine validates and publishes the category output. Material consumes canonical Color token references or typed literal Color values. Whether Expressive/Restrained is selected globally or per component remains open; the API preserves both without selecting a context. The calculation is specified in [Color System](/design-laws/color/), and the category-level types/output/JSON forms are specified in [Material and Color Provider API V1](/reference/material-color-api-v1/). Wallpaper extraction and advanced wallpaper-driven dynamic color remain V2 scope.
 
 ## 15. Accessibility, performance, and fallback
 

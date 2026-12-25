@@ -455,36 +455,17 @@ Remaining dimensional details:
 
 ## 10. Color system
 
-### 10.1 V1 color direction
+### 10.1 V1 Color direction
 
-The owner approved two mathematically derived, independent Color layers on 2026-12-17:
+**Current V1 authority:** N0ir is the built-in default Color provider. It accepts one fully saturated sRGB seed and publishes the 21 canonical semantic Color roles under the locked OKLCH calculation in D-102–D-104. Light and Dark palettes are independently authored; each role publishes Expressive (scale 1.00) and Restrained (scale 0.62) values.
 
-**N0ir** is an independently selectable Color layer that accepts one fully saturated accent seed. The accent remains the true, full-strength color. Its dark neutral/surface family is derived from black and near-black chroma-black values: near-black tones carrying a controllable chromatic tint from that accent. The same semantic roles receive independently derived light-appearance counterparts.
+The N0ir calculation pipeline and exact constants, role weights, tone maps, gamut mapping, accessibility guard, defaults, and regression palette are defined in [Color System](/design-laws/color/). The engine-facing Color value type and output shape are specified by D-127 in [Material and Color Provider API V1](/reference/material-color-api-v1/): every role contains Light/Dark and Expressive/Restrained typed sRGB/straight-alpha literals.
 
-**Prism** is a separate, independently selectable Color layer that accepts two fully saturated source seeds and retains the same broad black/chroma-black neutral and surface foundation as N0ir. The Color Provider mathematically derives coordinated component colors from both seeds and generates mild top-left-to-bottom-right gradients for eligible surfaces/components. The shared gradient relationship transitions from the first seed's chromatic tint through a chroma-black intermediate toward the second seed's chromatic tint. Component variations are stable and derived from semantic/component roles, not random or per-app hand-picked colors.
+Color calculations belong to the active Color provider, not the Engine. A third-party provider MAY use a different internal calculation model, but it MUST publish the same 21 canonical token IDs and four-value-per-role category shape. Components consume semantic token references rather than provider-private palette values. Material MAY use explicit typed sRGB literals for intentional bespoke paint, subject to the same validation and conversion rules.
 
-All source seeds are 100% saturation. They are chromatic anchors, not final component colors. Every remaining semantic color, neutral, gradient, foreground, and interaction state is derived mathematically.
+The global-versus-component policy for selecting Expressive or Restrained remains open. D-127 preserves all four values and does not add a variant parameter to the Color reference API. Wallpaper extraction and advanced wallpaper-driven dynamic Color generation remain V2.
 
-The three calculation controls have distinct, ordered responsibilities:
-- **Contrast** establishes the semantic role's base lightness and tonal separation first.
-- **Chroma** interpolates from that neutral shade toward the layer's normal seed-hued saturation target at the same lightness.
-- **Neon** expands chroma beyond Chroma's normal target toward the usable output-gamut limit and adds a positive lightness lift weighted by the chroma already present.
-
-A final accessibility guard checks the completed pairings and corrects lightness only where a required contrast ratio would otherwise fail. Neon adds vibrance and luminosity, not glow/bloom; those belong to Effects.
-
-The shared semantic families cover background, surface, text, icon, border, action, focus, selection, status, and overlay. The owner-established target remains approximately **10–15 user-facing inputs/calculation controls at most**.
-
-Both light and dark appearance palettes remain mandatory and are generated independently inside whichever Color layer is selected. N0ir and Prism are provider/layer choices, not modes inside one provider.
-
-Exact open topics:
-- The seed-picker saturation model and hue-preserving in-gamut normalization.
-- Numeric Chroma saturation headroom, Neon chroma-expansion and luminosity response curves, and any layer-specific role coefficients.
-- The canonical perceptual color space/version and conversion tolerances.
-- Exact N0ir chroma-black formula and Prism interpolation/gradient-stop curves.
-- Chroma-strength and contrast ranges/defaults.
-- Semantic identifiers and required pairings.
-- Contrast correction, alpha/compositing, and gamut-mapping algorithms.
-- High-contrast/forced-colors mode and initial official-skin defaults.
+**Historical context:** The 2026-12-17 N0ir/Prism proposal and its two-layer Visualizer experiment are retained in this master plan and the decision record for traceability. The dual-seed Prism prototype is not a current built-in V1 provider requirement. The later four-model experiment selected OKLCH/N0ir; D-100 and D-102–D-104 supersede the early Color proposal where it conflicts with the current V1 contract.
 
 ### 10.2 V2 dynamic color engine
 
@@ -494,16 +475,11 @@ Wallpaper-color extraction and advanced dynamic wallpaper palette generation are
 
 ### 10.2.1 Interactive Color Visualizer
 
-The documentation site includes an interactive Color Visualizer at `/design-laws/color-visualizer/`, implemented by `src/components/ColorVisualizer.astro` and linked from the Color System law.
+The documentation site includes an interactive [Color Visualizer](/design-laws/color-visualizer/) as a development and inspection companion for the built-in N0ir Color provider. It presents the N0ir controls, semantic role values, both appearances, and both Expressive/Restrained variants, with application previews and token inspection.
 
-The tool runs two independent executable Color layers: `src/lib/n0ir-color-layer.js` and `src/lib/prism-color-layer.js`. Their low-level math and semantic-role composer live in `src/lib/color-layer-calculation.js`. N0ir accepts one hue-normalized 100%-saturation seed; Prism accepts two. Both provide Light/Dark appearance, Chroma, Contrast, Neon, a shared two-variant semantic output shape, token inspection, measured contrast pairs, JSON export, and isolated file-manager, notes, and music-player previews. The controls are integrated into the tool UI rather than occupying a separate documentation sidebar. The preview palette is fully isolated from the Starlight/N0ctane documentation theme.
+The current N0ir implementation and its calculation tests live in the repository's Color-layer source files. The Visualizer is not a provider runtime and does not change the Engine contract. Its development diagnostics are not fields in the canonical Color provider category output; that output is the closed 21-token map specified by D-127.
 
-The independent layer implementations use HSL hue normalization to a 100%-saturation / 50%-lightness source anchor, OKLab/OKLCH conversions, appearance-aware role-base tones, sRGB gamut mapping by chroma reduction, WCAG relative-luminance contrast measurement, and a final lightness correction guard. The agreed rendering order is role base shade → Contrast → Chroma → Neon → final accessibility guard. Contrast establishes each role's lightness first. Chroma interpolates from that exact neutral shade toward its seed-hued saturation target without changing lightness. Neon can move beyond Chroma's normal target toward the available sRGB gamut limit and adds a positive lightness lift weighted by the chroma already present. N0ir uses one seed at two tint strengths; Prism maps its two independent seeds to the two variants. Numeric coefficients and the reserved saturation headroom remain provisional.
-
-**These are implemented N0ir and Prism layer drafts, not the final canonical Color algorithms.** The formulas are real and deterministic, but role coefficients, seed normalization details, OKLab/OKLCH selection/version, dark/light tone curves, contrast correction, gamut behavior, numeric Neon response, semantic token identifiers, and tolerances still require Color-law review. Developers MAY replace either provider with an independent Color layer. The Engine owns the shared Color output contract, validation, and publication; it MUST NOT own or silently replace a layer's calculation algorithm. The page retains Starlight's splash template and a direct Color System return action.
-
-The previous concept-only Color Mode Comparison page and component were removed at the owner's request. Do not restore that showcase or its links unless the owner explicitly asks for it.
-
+The earlier N0ir/Prism comparison implementation, including the dual-seed Prism draft, is historical. The active V1 built-in provider is N0ir, and the Color System law is authoritative for its calculation and output semantics. Do not describe Prism as an active built-in Color provider or revive the old two-provider Visualizer lineup unless the owner explicitly requests a separate future experiment.
 
 ### 10.3 Existing N0ctane brand palette
 
