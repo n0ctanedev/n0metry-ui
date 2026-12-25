@@ -1720,7 +1720,7 @@ Deferred/future:
 
 PR #2 through PR #8 are historical and merged into `main`. PR #8 (`docs: technical Surface spec and live Color Visualizer`) was merged on 2026-12-18 at `8fd9edaee8281df8aa649f69142d59413c811561`.
 
-PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. PR #10 implemented the initial executable color math and isolated visualizer, and PR #11 added Neon, semantic icon roles, and multi-app previews; both are merged and historical. The active follow-up is [PR #12 — feat: split N0ir and Prism into independent Color layers](https://github.com/n0ctanedev/n0metry-ui/pull/12), on `feat/independent-color-layers-rendering`. It separates layer identities/input contracts and implements the owner-agreed Contrast → Chroma → Neon pipeline. Numeric curves remain a working draft, not canonical Color law.
+PR #9 — owner-supplied N0metry logo and Color Mode Comparison — was merged into `main` on 2026-12-18 at `2f839e8657715d54d77a74d0f409fe6c91561907`. The owner subsequently requested removing the comparison showcase and rebuilding the Color Visualizer around real layer-owned calculations. PR #10 and PR #11 implemented the historical N0ir/Prism experiments, Neon, semantic icon roles, and multi-app previews; both are merged. PR #12 completed the independent N0ir/Prism prototype, but that lineup was later superseded by the four-model experiment and the locked N0ir V1 default in D-100 and D-102–D-104. It is historical, not an active follow-up or current built-in provider requirement. PR #33 — [docs: define V1 provider root and Engine invocation API](https://github.com/n0ctanedev/n0metry-ui/pull/33) — is merged at `1c27bbbf3297410ab6f4cb76335f82066c9487f4`; its post-merge documentation deployment succeeded (Actions run #51616269678). PR #34 — [docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34) — is the current D-127 workstream; check its latest CI and deployment before reporting it complete.
 
 The owner's standing instruction is:
 
@@ -1730,25 +1730,19 @@ The owner's standing instruction is:
 - A general request to continue, fix, or implement something is NOT permission to bypass the branch-and-PR workflow.
 - Before creating a branch, fetch the latest base-branch head and branch from that exact commit.
 - When the owner says to continue working on an existing PR, continue on that PR's branch rather than opening a replacement.
-- Agents MUST NOT merge or close a PR without explicit owner approval.
+- Under the repository's owner-approved automatic CI merge policy, a contributor MUST squash-merge a mergeable PR once the latest head has all required checks successful and any repository-required approvals are present. Do not merge while checks are pending/failing, conflicts exist, or an explicit owner hold requires the PR to remain open. Do not wait for a separate merge confirmation after all required gates pass.
 
-## 80. Existing document drafts
+## 80. Existing public documentation and reference contracts
 
-Current human-facing drafts include:
-- src/content/docs/foundations/architecture.mdx.
-- src/content/docs/foundations/architecture-risks.mdx.
-- src/content/docs/foundations/layers-and-scripting.mdx.
-- src/content/docs/foundations/terminology.mdx.
-- src/content/docs/design-laws/design-tokens.mdx.
-- src/content/docs/design-laws/color.mdx.
-- src/content/docs/design-laws/color-visualizer.mdx and src/components/ColorVisualizer.astro, backed by src/lib/n0ir-color-layer.js, src/lib/prism-color-layer.js, src/lib/color-layer-calculation.js, and their Node tests (independent Color-layer drafts with paired semantic variants, in-app controls, isolated app previews, and a Color System return action).
-- src/content/docs/design-laws/principles.mdx (approved high-level baseline, 2026-12-16).
-- src/content/docs/design-laws/dimensions-and-spacing.mdx (D-031–D-035 owner-approved baseline; detailed accessibility and responsive thresholds remain open).
-- src/content/docs/design-laws/geometry.mdx.
-- src/content/docs/design-laws/surfaces.mdx (initial Surface/Materials draft; owner review pending).
-- src/content/docs/design-laws/index.mdx.
+Current human-facing content under `src/content/docs/` includes:
 
-These should eventually be edited into clean, human-friendly, precise documents. For the current phase, preserve the detailed source context in this master plan first.
+- Foundations: architecture, architecture risks, Engine/host integration, provider-root/Engine API, layers/providers/scripting, terminology, and their cross-references.
+- Design laws: Design Principles, Dimensions and Spacing, Geometry, the locked N0ir Color System, Color Perception, the Color Visualizer guide, the canonical 25-role Surface registry, the Materials V1 paint/rendering law, and the typed Design Token System.
+- Reference: [Material and Color Provider API V1](/reference/material-color-api-v1/), which specifies D-127's TypeScript-facing authoring operations, complete category outputs, validation/error behavior, and portable JSON payloads.
+
+The canonical Surface and Color registries are approved and closed. The Color provider's built-in V1 default is N0ir; older Prism and multi-model experiments remain historical rather than active built-in V1 options. Material/Color authoring and category output schemas are specified by D-127. The exact APIs for other provider categories, whole-generation JSON schema/versioning, provider metadata/settings/compatibility, host integration matrix, runtime isolation, and numeric conformance remain open.
+
+The interactive [Color Visualizer](/design-laws/color-visualizer/) is a development companion for the N0ir provider. Its current implementation uses the N0ir/OKLCH calculation; the former two-layer N0ir/Prism Visualizer lineup is historical. Development diagnostics do not become canonical category-output fields.
 
 ## 81. Logo state
 
@@ -1783,7 +1777,7 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 ## 83. Immediate next actions for the next agent
 
-The next coherent architecture workstream after PR #33 is to complete and review the typed Material and Color category APIs and portable category payloads under D-127. The current specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
+The current D-127 workstream is [PR #34 — docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. Its specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
 Before changing that contract, read the current Material, Color, Surface, token, provider-root, Engine/host, and decision-register documents. Preserve D-124–D-126 and the renderer boundary. Material must retain its four V1 paint kinds and exactly `{ fill, opacity }`; Color must retain the closed 21-token output with both appearances and both variants. Do not add a Color variant selector while global-versus-component selection remains unresolved.
 
