@@ -117,9 +117,9 @@ Functional-first, minimal but recognizably Sci-Fi, familiar, readable, and custo
 
 ## D-015 — Color engine scope
 
-**Status:** Accepted direction; detailed laws pending
+**Status:** Superseded as an active V1 provider direction by D-098, D-100, and D-102–D-104 (2026-12-20); retained as historical context
 
-V1 exposes the owner-approved N0ir single-seed and Prism dual-seed palette-generation modes. Every source seed is fully saturated; the Color Provider mathematically derives the remaining semantic colors. Chroma strength controls chromatic tint in chroma-black/gradients, while contrast controls tonal separation. The target remains approximately 10–15 user-facing inputs/calculation controls at most. Wallpaper extraction and advanced wallpaper-driven generation are V2 work.
+Historical direction: V1 was previously explored as two generation modes, N0ir single-seed and Prism dual-seed. Subsequent owner-directed work completed the four-model comparison and selected OKLCH/N0ir as the built-in V1 default. Prism's dual-seed prototype is not a current built-in provider requirement. The durable principles from this early direction remain: Color generation belongs to the active Color provider, source inputs are mathematically transformed into semantic roles, Chroma and Contrast are separate controls, and wallpaper-driven dynamic generation is V2. D-102–D-104 define the current N0ir V1 algorithm and defaults; D-127 defines its engine-facing typed Color category contract.
 
 ## D-016 — Accessibility
 
@@ -846,7 +846,7 @@ The host resolves and loads the root's imports. The Engine MUST NOT scan directo
 
 ## D-111 — Material definitions use a two-property object and typed paint DSL
 
-**Status:** Accepted (explicit owner instruction: 2026-12-21); exact API schema remains open, with the V1 paint catalogue later fixed by D-115
+**Status:** Accepted (explicit owner instruction: 2026-12-21); exact category API details specified by D-127 (2026-12-25)
 
 Every Material definition associated with a Surface role MUST expose exactly two top-level properties:
 
@@ -855,11 +855,11 @@ Every Material definition associated with a Surface role MUST expose exactly two
 
 The fill expression may represent a solid paint, a supported gradient, or another paint operation introduced through a versioned Material contract. Its internal typed arguments may include canonical Color token references, explicit typed literal Color values, gradient stops, coordinates, and other supported parameters. Color values are part of the fill expression, not a third Material property.
 
-The JavaScript authoring surface uses Engine-provided typed constructors under the n0 namespace (illustrative names include `n0.material.solid(...)`, `n0.material.linear_gradient(...)`, and `n0.material.radial_gradient(...)`). Constructors create typed declarative values/expressions; they MUST NOT return style strings, arbitrary QSS/QML/CSS, shaders, executable callbacks, closures, or renderer-specific instructions.
+The JavaScript authoring surface uses Engine-provided typed constructors under the n0 namespace. D-127 specifies the exact V1 Material and Color constructor signatures and the JSON-compatible data values they produce. Constructors create typed declarative values/expressions; they MUST NOT return style strings, arbitrary QSS/QML/CSS, shaders, executable callbacks, closures, or renderer-specific instructions.
 
 The host loads the root and its explicitly imported modules. The root composes its complete category output. The Engine invokes the root, validates the complete typed result, combines active category outputs, and publishes one complete JSON document. Renderers consume that JSON and implement platform-native styling/drawing themselves.
 
-The owning visual component supplies any Material orientation context outside the two-property Material object. Geometry defines the region to be painted. D-115 fixes the V1 paint catalogue and D-116 fixes orientation semantics. Exact constructor names/signatures, paint-expression schemas, JSON serialization, and host-to-renderer handoff fields remain open for later Engine design.
+The owning visual component supplies any Material orientation context outside the two-property Material object. Geometry defines the region to be painted. D-115 fixes the V1 paint catalogue and D-116 fixes orientation semantics. D-127 subsequently specifies the Material constructor names/signatures, typed paint-expression structures, Color values/references, and category-level JSON serialization. The component orientation-context serialization and whole-generation JSON schema remain open.
 
 ## D-112 — Canonical Surface role IDs and closed V1 catalogue
 

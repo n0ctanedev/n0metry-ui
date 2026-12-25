@@ -1,0 +1,509 @@
+---
+title: Material and Color Provider API V1
+description: Normative typed JavaScript authoring operations, category output schemas, validation, and portable JSON representation for Material and Color.
+---
+
+**Status: Specified V1 category contract (D-127, 2026-12-25).** This page defines the Engine-provided Material and Color authoring operations, their TypeScript-facing types, their complete category outputs, and the JSON data those operations create. It extends the provider-root/host contract in D-124–D-126; it does not change `createEngine()`, `engine.compile(request)`, provider loading, or the renderer boundary. It is a documentation contract, not evidence that an Engine runtime or provider implementation has shipped.
+
+The contract is deliberately category-scoped. It does **not** define the complete compiled-generation JSON document, provider metadata/settings schemas, dependency-version grammar, component orientation-context serialization, or Qt/Quickshell integration versions.
+
+## 1. Contract model
+
+Provider roots receive the Engine-owned `n0` API through `compile(context)`. They do not import a second implementation of the constructors. Provider source may be JavaScript ESM or TypeScript transpiled to the D-126 ECMAScript 2016 target.
+
+The signatures below are TypeScript-facing declarations for authoring and review. `N0Api` describes the `n0` object supplied in `compile(context)` and exposes only the Color and Material namespaces finalized by this contract; other category namespaces are separate work. These declarations describe the values accepted and returned by runtime operations; they are not TypeScript runtime constructs. The Engine's actual operations are synchronous JavaScript functions.
+
+The constructors return **data-only tagged records**. They do not return class instances, renderer-native objects, executable callbacks, closures, shader programs, CSS/QSS/QML strings, or platform instructions. Their output consists only of JSON-compatible records, arrays, strings, finite numbers, and booleans. No constructor emits `undefined`, a function, a symbol, a BigInt, or a non-finite number.
+
+TypeScript discriminated unions make each paint/color case explicit to provider authors, but TypeScript annotations are erased from emitted JavaScript. Runtime constructors validate their arguments, and the Engine independently validates every complete provider result before serialization. Constructors MUST copy their input records and arrays into newly-created plain data values rather than retaining caller-owned object/array references. The Engine MUST NOT rely on authoring-time TypeScript checks as runtime validation. See the TypeScript Handbook on [discriminated unions and narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing).
+
+## 2. Shared Color types and operations
+
+### 2.1 Canonical Color token identifiers
+
+The `ColorTokenId` type is the closed union of exactly these 21 values:
+
+```ts
+type ColorTokenId =
+  | "n0.color.background.canvas"
+  | "n0.color.surface.base"
+  | "n0.color.surface.raised"
+  | "n0.color.surface.sunken"
+  | "n0.color.surface.overlay"
+  | "n0.color.text.primary"
+  | "n0.color.text.secondary"
+  | "n0.color.text.muted"
+  | "n0.color.icon.primary"
+  | "n0.color.icon.secondary"
+  | "n0.color.icon.muted"
+  | "n0.color.border.subtle"
+  | "n0.color.border.strong"
+  | "n0.color.selection.background"
+  | "n0.color.selection.foreground"
+  | "n0.color.action.primary"
+  | "n0.color.focus.ring"
+  | "n0.color.status.success"
+  | "n0.color.status.warning"
+  | "n0.color.status.danger"
+  | "n0.color.status.info";
+```
+
+The identifiers and semantic meanings are owned by [Color System](/design-laws/color/). A provider MUST NOT add aliases, provider-private identifiers, or new values under the reserved `n0.color.*` namespace. A literal Color does not create a new token.
+
+### 2.2 Color literal and reference types
+
+V1 literal input supports the sRGB output baseline only. The three channel values are normalized, **encoded sRGB** components in `[0,1]`; they are not linear-light RGB values. Alpha is a separate, unassociated (straight) scalar in `[0,1]`. The `alphaMode` field is explicit and MUST be `"straight"`.
+
+```ts
+type SRGBColorInput = {
+  readonly space: "srgb";
+  readonly alphaMode: "straight";
+  readonly red: number;
+  readonly green: number;
+  readonly blue: number;
+  readonly alpha?: number; // defaults to 1
+};
+
+type ColorLiteral = {
+  readonly kind: "literal";
+  readonly space: "srgb";
+  readonly alphaMode: "straight";
+  readonly red: number;
+  readonly green: number;
+  readonly blue: number;
+  readonly alpha: number;
+};
+
+type ColorTokenReference = {
+  readonly kind: "token";
+  readonly token: ColorTokenId;
+};
+
+type ColorInput = ColorLiteral | ColorTokenReference;
+```
+
+The injected API exposes:
+
+```ts
+interface N0ColorApi {
+  ref(token: ColorTokenId): ColorTokenReference;
+  literal(input: SRGBColorInput): ColorLiteral;
+}
+```
+
+Examples:
+
+```js
+const action = n0.color.ref("n0.color.action.primary");
+
+const warningTint = n0.color.literal({
+  space: "srgb",
+  alphaMode: "straight",
+  red: 0.78,
+  green: 0.49,
+  blue: 0.08,
+  alpha: 0.92,
+});
+```
+
+`n0.color.ref(...)` creates a symbolic reference to one canonical token. It does not select an appearance or an Expressive/Restrained variant. A reference is suitable for Material paint input; it MUST NOT be used as a leaf value in the Color provider's own token table.
+
+`n0.color.literal(...)` creates a typed literal. The `alpha` input is optional and defaults to `1`; the constructor's returned `ColorLiteral` always contains an explicit `alpha`. The constructor MUST reject unknown fields and unsupported `space` or `alphaMode` values. Hex strings, CSS color strings, Display-P3, OKLab, OKLCH, premultiplied-alpha literals, and untyped numeric arrays are not V1 literal inputs.
+
+Color literals are authored in encoded sRGB because sRGB is the V1 interoperable output baseline. Material performs the required transfer conversion before interpolation/compositing. Alpha is never passed through the RGB transfer function; gradient interpolation and source-over use the premultiplication rules in [Materials](/design-laws/materials/) and D-107/D-117.
+
+## 3. Color provider output schema
+
+A Color root returns a direct object keyed by the exact 21 `ColorTokenId` values. The value for each key contains both appearances, and each appearance contains both variants:
+
+```ts
+type AppearanceColorValues = {
+  readonly expressive: ColorLiteral;
+  readonly restrained: ColorLiteral;
+};
+
+type ColorRoleOutput = {
+  readonly light: AppearanceColorValues;
+  readonly dark: AppearanceColorValues;
+};
+
+type ColorProviderOutput = Record<ColorTokenId, ColorRoleOutput>;
+```
+
+The category output has **exactly 21 own token keys**. Each role record has exactly `light` and `dark`; each appearance record has exactly `expressive` and `restrained`; each leaf is one `ColorLiteral`. It MUST NOT contain a `tokens` wrapper, calculation diagnostics, provider-private aliases, token references, missing variants, or additional canonical roles. The final complete-document container field is outside this category schema and remains part of the whole-generation JSON workstream.
+
+Example fragment (one token only; not a complete Color provider output):
+
+```js
+return {
+  "n0.color.action.primary": {
+    light: {
+      expressive: n0.color.literal({
+        space: "srgb",
+        alphaMode: "straight",
+        red: 1,
+        green: 0.035,
+        blue: 0.02,
+      }),
+      restrained: n0.color.literal({
+        space: "srgb",
+        alphaMode: "straight",
+        red: 0.92,
+        green: 0.13,
+        blue: 0.10,
+      }),
+    },
+    dark: {
+      expressive: n0.color.literal({
+        space: "srgb",
+        alphaMode: "straight",
+        red: 1,
+        green: 0.035,
+        blue: 0.02,
+      }),
+      restrained: n0.color.literal({
+        space: "srgb",
+        alphaMode: "straight",
+        red: 0.92,
+        green: 0.13,
+        blue: 0.10,
+      }),
+    },
+  },
+};
+```
+
+This example illustrates only the shape. A conforming Color root MUST return all 21 canonical IDs using its own calculated values; the example numbers are not a palette recommendation or replacement for N0ir's frozen palette.
+
+N0ir V1 MUST publish the Expressive scale 1.00 and Restrained scale 0.62 values generated by its locked calculation. A third-party Color provider MAY use another algorithm but MUST preserve the two-variant, two-appearance output contract, canonical token meanings, sRGB literal type, and applicable accessibility requirements.
+
+### 3.1 Variant selection remains open
+
+The Color output always contains all four combinations for every role: Light/Expressive, Light/Restrained, Dark/Expressive, and Dark/Restrained. This API does not add a variant parameter to `n0.color.ref` and does not let a provider silently collapse the two variants.
+
+Whether Expressive/Restrained is chosen once globally for the active theme or may be chosen independently by components remains **open**. The compiled document retains all precomputed values so the eventual shared component/context contract can make that selection without asking renderers to recalculate Color.
+
+## 4. Material types and operations
+
+### 4.1 Shared geometry and stop types
+
+```ts
+type NormalizedPoint = {
+  readonly x: number;
+  readonly y: number;
+};
+
+type InterpolationSpace = "linear_srgb" | "oklab";
+
+type GradientStopInput = {
+  readonly position: number;
+  readonly color: ColorInput;
+  readonly alphaMultiplier?: number; // defaults to 1
+};
+
+type GradientStop = {
+  readonly position: number;
+  readonly color: ColorInput;
+  readonly alphaMultiplier: number;
+};
+```
+
+`NormalizedPoint` uses the component-local normalized sampling frame. The coordinate frame is the component-local width/height basis; it is not a pixel or N0metry Unit coordinate. Coordinates MUST be finite. D-115 does not restrict anchors or radial centers to the unit rectangle, so V1 does not clamp or require `x/y` to be in `[0,1]`; finite values outside that rectangle are valid for positioning a field relative to the component. Radii use the same normalized frame and MUST be finite and strictly positive.
+
+### 4.2 Paint expression union
+
+```ts
+type MaterialPaint =
+  | { readonly kind: "none" }
+  | {
+      readonly kind: "solid";
+      readonly color: ColorInput;
+    }
+  | {
+      readonly kind: "linear_gradient";
+      readonly start: NormalizedPoint;
+      readonly end: NormalizedPoint;
+      readonly stops: readonly GradientStop[];
+      readonly interpolation: InterpolationSpace;
+      readonly spread: "pad";
+    }
+  | {
+      readonly kind: "radial_gradient";
+      readonly center: NormalizedPoint;
+      readonly radiusX: number;
+      readonly radiusY: number;
+      readonly stops: readonly GradientStop[];
+      readonly interpolation: InterpolationSpace;
+      readonly spread: "pad";
+    };
+
+type MaterialDefinition = {
+  readonly fill: MaterialPaint;
+  readonly opacity: number;
+};
+
+type SurfaceRoleId =
+  | "n0.surface.background.canvas"
+  | "n0.surface.background.content"
+  | "n0.surface.background.panel"
+  | "n0.surface.background.raised"
+  | "n0.surface.background.sunken"
+  | "n0.surface.overlay.scrim"
+  | "n0.surface.overlay.modal"
+  | "n0.surface.overlay.popover"
+  | "n0.surface.overlay.tooltip"
+  | "n0.surface.overlay.notification"
+  | "n0.surface.interactive.primary"
+  | "n0.surface.interactive.secondary"
+  | "n0.surface.interactive.quiet"
+  | "n0.surface.interactive.destructive"
+  | "n0.surface.frame.subtle"
+  | "n0.surface.frame.default"
+  | "n0.surface.frame.strong"
+  | "n0.surface.frame.focus"
+  | "n0.surface.feedback.success"
+  | "n0.surface.feedback.warning"
+  | "n0.surface.feedback.danger"
+  | "n0.surface.feedback.information"
+  | "n0.surface.selection.selected"
+  | "n0.surface.selection.highlighted"
+  | "n0.surface.selection.range";
+
+type MaterialProviderOutput =
+  Record<SurfaceRoleId, MaterialDefinition>;
+```
+
+Every Material definition has exactly two top-level own properties: `fill` and `opacity`. The role identifier is the map key and MUST NOT be repeated inside the Material record. The fill's internal `kind` discriminant selects exactly one of the four V1 paint structures.
+
+### 4.3 Constructor signatures
+
+```ts
+interface N0MaterialApi {
+  none(): MaterialPaint;
+  solid(color: ColorInput): MaterialPaint;
+  linear_gradient(options: {
+    readonly start: NormalizedPoint;
+    readonly end: NormalizedPoint;
+    readonly stops: readonly GradientStopInput[];
+    readonly interpolation?: InterpolationSpace;
+  }): MaterialPaint;
+  radial_gradient(options: {
+    readonly center: NormalizedPoint;
+    readonly radiusX: number;
+    readonly radiusY: number;
+    readonly stops: readonly GradientStopInput[];
+    readonly interpolation?: InterpolationSpace;
+  }): MaterialPaint;
+}
+
+interface N0Api {
+  readonly color: N0ColorApi;
+  readonly material: N0MaterialApi;
+}
+```
+
+The operation names are exactly `none`, `solid`, `linear_gradient`, and `radial_gradient`. The no-fill constructor takes no arguments. `solid` accepts exactly one Color input. The gradient constructors accept one options object; they do not accept a positional overload.
+
+There is intentionally no `spread` argument: V1 supports only `pad`. The constructor emits `spread: "pad"` in both serialized gradient kinds. There is intentionally no orientation argument: local versus viewport-aligned orientation is supplied by the owning visual component outside the Material record and paint expression (D-106/D-116).
+
+The default interpolation is `"linear_srgb"`, which means linear-light sRGB, not gamma-encoded sRGB. `"oklab"` is the only explicit alternative. The constructor serializes the selected value even when it came from the default.
+
+### 4.4 Material authoring example
+
+```js
+export function buildMaterialDefinitions(n0) {
+  return {
+    "n0.surface.interactive.primary": {
+      fill: n0.material.linear_gradient({
+        start: { x: 0, y: 0 },
+        end: { x: 1, y: 1 },
+        interpolation: "oklab",
+        stops: [
+          {
+            position: 0,
+            color: n0.color.ref("n0.color.action.primary"),
+            alphaMultiplier: 1,
+          },
+          {
+            position: 1,
+            color: n0.color.literal({
+              space: "srgb",
+              alphaMode: "straight",
+              red: 0.62,
+              green: 0.08,
+              blue: 0.09,
+              alpha: 0.9,
+            }),
+            alphaMultiplier: 0.95,
+          },
+        ],
+      }),
+      opacity: 0.96,
+    },
+
+    "n0.surface.interactive.quiet": {
+      fill: n0.material.none(),
+      opacity: 1,
+    },
+
+    // A real provider must also return the other 23 canonical Surface roles.
+  };
+}
+```
+
+The snippet demonstrates valid per-role records but is intentionally incomplete and therefore is not a conforming complete Material root output. A complete root MUST return all 25 Surface IDs, exactly once in the runtime object, with one valid `{ fill, opacity }` value for each. A root that uses token references declares its Color dependency in metadata; the dependency declaration's full serialization/version-compatibility grammar remains open under D-124.
+
+## 5. Serialized JSON representation
+
+The TypeScript-facing types above correspond to plain JSON records. Constructor functions and TypeScript-only declarations do not appear in the serialized output.
+
+A Color literal serializes as:
+
+```json
+{
+  "kind": "literal",
+  "space": "srgb",
+  "alphaMode": "straight",
+  "red": 0.78,
+  "green": 0.49,
+  "blue": 0.08,
+  "alpha": 0.92
+}
+```
+
+A canonical Color reference serializes as:
+
+```json
+{
+  "kind": "token",
+  "token": "n0.color.action.primary"
+}
+```
+
+A Material gradient paint is nested under the Material record's `fill`; the record still has exactly two top-level properties:
+
+```json
+{
+  "fill": {
+    "kind": "linear_gradient",
+    "start": { "x": 0, "y": 0 },
+    "end": { "x": 1, "y": 1 },
+    "stops": [
+      {
+        "position": 0,
+        "color": {
+          "kind": "token",
+          "token": "n0.color.action.primary"
+        },
+        "alphaMultiplier": 1
+      },
+      {
+        "position": 1,
+        "color": {
+          "kind": "literal",
+          "space": "srgb",
+          "alphaMode": "straight",
+          "red": 0.62,
+          "green": 0.08,
+          "blue": 0.09,
+          "alpha": 0.9
+        },
+        "alphaMultiplier": 0.95
+      }
+    ],
+    "interpolation": "oklab",
+    "spread": "pad"
+  },
+  "opacity": 0.96
+}
+```
+
+A no-fill Material record serializes as `{ "fill": { "kind": "none" }, "opacity": 1 }`. A solid paint serializes as `{ "kind": "solid", "color": ColorInput }` inside `fill`. The Color-provider category output uses the direct token-keyed object described in Section 3; each of its four leaves per role is the same `ColorLiteral` JSON representation shown above.
+
+These are **category payloads**, not a declaration of the outer complete-generation document's member names or schema. The whole-generation JSON schema and versioning policy remain open.
+
+## 6. Validation rules
+
+The constructors MUST validate arguments synchronously. The Engine MUST repeat validation against the completed provider output, because providers may be JavaScript, may bypass constructors, and may mutate a returned object after construction.
+
+### 6.1 Color validation
+
+- `space` MUST be exactly `"srgb"`; `alphaMode` MUST be exactly `"straight"`.
+- `red`, `green`, and `blue` MUST be finite numbers in `[0,1]`.
+- `alpha` and `alphaMultiplier` MUST be finite numbers in `[0,1]`; an omitted authoring `alpha` or `alphaMultiplier` defaults to `1`.
+- A token reference MUST use one of the exact 21 canonical Color token IDs. Unknown IDs, aliases, and provider-private IDs are invalid.
+- Color-provider output leaves MUST be literals, never references, and every role MUST contain all four appearance/variant values.
+
+### 6.2 Material validation
+
+- `opacity` MUST be finite and in `[0,1]`.
+- Every Material record MUST have exactly `fill` and `opacity`; missing or extra top-level properties are invalid.
+- `none` has no arguments and serializes only `{ kind: "none" }`.
+- `solid` requires exactly one valid `ColorInput`.
+- Gradient options MUST contain all required members and MUST NOT contain unknown members. `interpolation` is optional in authoring input and defaults to `"linear_srgb"`.
+- All gradient coordinates MUST be finite normalized component-local values. They are not clamped to `[0,1]`.
+- A linear gradient's `start` and `end` MUST resolve to a finite, non-zero direction; a zero-length or non-finite direction is invalid.
+- A radial gradient's `radiusX` and `radiusY` MUST be finite and strictly positive. Its center MUST be finite.
+- Each gradient MUST contain a dense stop array with at least two stops. Stop positions MUST be finite and in `[0,1]`, and MUST be non-decreasing. Equal positions are permitted and their array order MUST be preserved. Constructors and the Engine MUST NOT sort stops.
+- Each stop's Color input MUST be valid. Its `alphaMultiplier` MUST be finite and in `[0,1]`.
+- The only interpolation values are `"linear_srgb"` and `"oklab"`. The serialized spread value MUST be `"pad"`; callers cannot select another spread behavior.
+- Orientation, transform matrices, focal points, gradient rotation fields, and renderer-native fallback instructions MUST NOT be added to a Material paint expression.
+
+A zero-length linear direction, non-finite values, invalid ranges, missing/extra fields, unknown paint kinds, unknown token IDs, and unsupported enum values MUST be rejected. Invalid values MUST NOT be silently clamped or replaced.
+
+### 6.3 Error behavior
+
+A constructor MUST throw synchronously:
+- `TypeError` for a wrong argument count/type, malformed options object, missing/unknown field, unknown token ID, unsupported enum, or unsupported color-space/alpha-mode value.
+- `RangeError` for a non-finite numeric value, a numeric value outside its declared range, an invalid stop count/order, a zero-length linear direction, or a non-positive radial radius.
+
+The exact exception message text is not a compatibility guarantee. If the exception escapes `compile(context)`, the Engine converts the provider failure into the D-123 actionable diagnostic path and returns `{ ok: false, diagnostics }`. The Engine also validates manually constructed or mutated output and returns the same failure form for invalid data. No partial JSON document is produced, and the host retains its last-known-good generation under D-125.
+
+### 6.4 JSON serialization boundary
+
+The Engine serializes the constructors' tagged records into JSON-compatible data without TypeScript-only types, methods, class instances, or executable behavior. The output MUST use only JSON values and finite numbers. It MUST reject cyclic structures, sparse stop arrays, accessors, symbol-keyed fields, functions, `undefined`, BigInt, host/native objects, unknown own fields, and non-finite numbers rather than depending on `JSON.stringify` to omit or coerce them.
+
+RFC 8259 does not permit `NaN` or Infinity as JSON numbers. ECMAScript JSON stringification can omit non-JSON object properties or turn certain array values into `null`; N0metry MUST validate before serialization rather than treating such coercion as validation. See [RFC 8259, Section 6](https://www.rfc-editor.org/rfc/rfc8259.html#section-6).
+
+Object member ordering is not semantic. Array ordering is semantic for gradient stops and MUST be retained. Whole-document canonical key ordering and schema versioning remain separate work.
+
+## 7. Engine validation and Color/Material composition
+
+A Material provider that uses canonical Color references MUST declare a Color dependency in its provider metadata. The Engine invokes Color before Material under the existing acyclic dependency model and supplies only declared outputs through the provider context.
+
+For every `n0.color.ref(tokenId)` used by a Material paint:
+1. The Engine validates `tokenId` against the closed 21-ID registry.
+2. It confirms that the active Color provider returned that role with both appearances and both variants.
+3. It keeps the reference bound to that canonical role in the compiled category data; no Color value is copied into a provider-private palette.
+4. The complete compiled JSON includes the active Color output table and Material records containing the corresponding token reference.
+
+All four precomputed values remain available. The eventual shared appearance/variant context determines which literal is selected for a rendered component. The Engine does not invent a global-versus-component policy, and the renderer does not recalculate the palette; it selects among already-published values using the component context defined by the eventual shared contract.
+
+Literal Color inputs require no Color-provider token lookup. They still pass through the same sRGB, straight-alpha, interpolation, alpha-construction, and compositing laws as token-backed values.
+
+## 8. Paint evaluation requirements retained from D-115–D-117
+
+This API contract does not alter the previously approved paint mathematics:
+
+- `none` produces no fill contribution.
+- `solid` uses one Color input.
+- `linear_gradient` uses a start anchor and non-zero direction derived from `end - start`.
+- `radial_gradient` is elliptical and uses a center and positive X/Y radii.
+- Both gradient kinds use normalized component-local coordinates, ordered stops, pad spread, and linear-light sRGB interpolation by default or explicit OKLab interpolation.
+- Stop positions may be equal; their authored order is preserved. The exact output at the coincident coordinate remains an unresolved shared conformance rule; this page does not choose a side.
+- Material opacity, paint alpha, and Geometry coverage remain distinct. Linear-sRGB premultiplied Porter–Duff source-over remains the only V1 compositor.
+- Orientation remains component-supplied and outside the Material record. Local follows the full component affine transform; viewport-aligned preserves the viewport field direction/axes while keeping the anchor/domain component-relative.
+
+The rendering framework still owns actual drawing, sampling implementation, CPU/GPU paths, and platform-specific fallback behavior. This API defines data values only.
+
+## References
+
+- [Materials](/design-laws/materials/)
+- [Color System](/design-laws/color/)
+- [Surface Roles](/design-laws/surfaces/)
+- [Design Token System](/design-laws/design-tokens/)
+- [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/)
+- [TypeScript Handbook: Narrowing and discriminated unions](https://www.typescriptlang.org/docs/handbook/2/narrowing)
+- [IETF RFC 8259: JSON Data Interchange Format](https://www.rfc-editor.org/rfc/rfc8259.html)
+- [W3C CSS Color Module Level 4](https://www.w3.org/TR/css-color-4/)
+- [Qt QJSValue](https://doc.qt.io/qt-6/qjsvalue.html)

@@ -71,7 +71,7 @@ flowchart TD
     CORE --> RENDER
 ~~~
 
-This is a logical responsibility model, not a process diagram. The Engine/host boundary and single JSON output are now defined in [Engine and Host Integration](/foundations/engine-and-host-integration/). Exact method signatures, JSON schema, host source-loading contract, and runtime lifecycle remain open.
+This is a logical responsibility model, not a process diagram. The Engine/host boundary and single JSON output are now defined in [Engine and Host Integration](/foundations/engine-and-host-integration/). Material and Color constructor/type/category-output contracts are specified in [Material and Color Provider API V1](/reference/material-color-api-v1/); other category APIs, the whole-generation JSON schema, host source-loading contract, and runtime lifecycle remain open.
 
 ## 4. Architectural principles
 
@@ -227,9 +227,9 @@ Color MUST NOT be the only signal for essential state. Unsupported or expensive 
 
 ## 16. Status and unresolved contracts
 
-Owner-approved architecture decisions are recorded in D-119–D-126. Remaining work includes:
+Owner-approved architecture decisions are recorded in D-119–D-127. Remaining work includes:
 
-- Exact n0 constructor signatures and TypeScript declarations for each category.
+- Exact `n0` namespaces and typed outputs for Geometry, Effects, Typography, Iconography, and Motion. Material and Color category APIs are specified by D-127.
 - Complete provider metadata/settings schemas, identity/version grammar, and dependency compatibility.
 - Host interface details for loading root modules and their import graphs from arbitrary locations.
 - Minimum Qt/Quickshell release and end-to-end compatibility test matrix.

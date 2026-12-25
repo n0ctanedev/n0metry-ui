@@ -4,7 +4,7 @@
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-24  
+> **Last consolidated:** 2026-12-25  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
@@ -861,18 +861,17 @@ The host calls the Engine API directly, owns file observation/scheduling and out
 
 Cross-category-layer dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. Exactly one category layer is active per canonical provider category in a resolved skin. Surface is a specification-owned role vocabulary, not a provider category. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
 
-Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. The minimum supported Qt/Quickshell version, emitted JavaScript target, host module-loading interface, runtime isolation, API signatures, and JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/) and [Engine and Host Integration](/foundations/engine-and-host-integration/).
+Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. Material and Color category API signatures/types/output schemas are specified by D-127. The exact API contracts for Geometry, Effects, Typography, Iconography, and Motion, provider metadata/settings and dependency compatibility, minimum supported Qt/Quickshell version, host module-loading interface, runtime isolation, and whole-generation JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/), [Engine and Host Integration](/foundations/engine-and-host-integration/), and [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
 
 ## 20.5 V1 color architecture
 
-V1 uses the owner-approved N0ir and Prism generation modes, fully saturated seed inputs, and mathematically derived semantic colors. Chroma strength and contrast are independent controls. The target remains approximately 10–15 user-facing inputs/calculation controls at most. Semantic role families cover background, surface, text, icon, border, action, focus, selection, status, and overlay.
+The built-in default V1 Color provider is **N0ir**, using one fully saturated sRGB seed and the locked OKLCH calculation under D-102–D-104. Historical N0ir/Prism experiments are retained in the decision record, but Prism's earlier dual-seed prototype is not a current built-in provider requirement. Color derivation belongs to the selected Color layer, not to the Engine; third-party Color providers MAY use another algorithm while publishing the same canonical semantic contract.
 
-Light and dark are first-class palettes generated from the same semantic vocabulary but with independently tuned relationships. Components consume semantic color roles, not raw provider hex values. The Color System must validate applicable contrast pairings and meaningful non-text contrast, account for transparency after compositing, define output color-space/gamut behavior, and use non-color cues for essential state. Wallpaper extraction and advanced dynamic palette generation remain V2.
+The canonical Color registry contains 21 IDs. D-127 defines the complete category output shape: every role contains Light and Dark appearances, and each appearance contains Expressive and Restrained typed sRGB/straight-alpha literals. N0ir retains the locked Expressive 1.00 and Restrained 0.62 scales. The API preserves all four values and does not decide whether Expressive/Restrained selection is global or component-specific; that context remains open.
 
-Color calculation is owned by the selected Color layer, not by the Engine. The default Color Calculation layer is one replaceable implementation; a custom layer may use a different internal algorithm while publishing the same engine-defined semantic roles and typed outputs. The default layer emits two variants per semantic role: N0ir uses two tint strengths from the same seed, while Prism maps its two seeds to the respective variants. Chroma controls tint amount; Contrast controls the grey-to-black/white tonal range and must preserve applicable accessibility contrast requirements.
+Components consume semantic Color roles rather than provider-private hex values. Material uses canonical Color references or typed literal Color inputs inside its fill expression. The Color System continues to own token meaning, N0ir calculations, gamut mapping, contrast, and accessibility checks. Material owns paint sampling and its established alpha/compositing rules. Wallpaper extraction and advanced wallpaper-driven dynamic color generation remain V2. See [Color System](/design-laws/color/) and [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
-The use of OKLab/OKLCH in the current documentation-side default-layer draft is a concrete working implementation, not yet a canonical color-space/version decision. Exact role coefficients, tone curves, contrast correction, gamut mapping, and numeric tolerances remain open. See [Color System](/design-laws/color/) and its W3C/WCAG references.
 
 ## 20.6 Architecture gaps and risks
 
@@ -2556,7 +2555,7 @@ D-118 is a historical decision, superseded by D-120. The current rule requires t
 
 ## Remaining implementation contract work
 
-The remaining implementation decisions are exact JavaScript n0 constructor signatures/typed values, category metadata/settings/output schemas, host-loading integration details, one-file JSON schema/versioning, appearance/Color-variant context, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. The root descriptor and synchronous host compile API are fixed by D-124–D-125. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
+That 2026-12-24 update preceded D-127. Material and Color constructor signatures, typed category outputs, category-level JSON records, and validation are now specified by D-127. Remaining implementation decisions are the other category APIs, provider metadata/settings and dependency compatibility schemas, host-loading integration details, whole-generation JSON schema/versioning, appearance/Color-variant context, component orientation-context fields, provider isolation, duplicate-stop boundary tie rule, and numeric precision/conformance tolerances. The root descriptor and synchronous host compile API are fixed by D-124–D-125. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine. Package installation/distribution remains a separate later workstream.
 
 
 ## Owner-approved Engine and provider architecture — D-119 through D-126

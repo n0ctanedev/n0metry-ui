@@ -3,7 +3,7 @@ title: Engine and Host Integration
 description: The portable N0metry Engine API, host integration, provider loading, compilation lifecycle, and single JSON output.
 ---
 
-**Status: Owner-approved Engine architecture and V1 invocation contract (D-119–D-126, 2026-12-24).** The Engine is a portable JavaScript design-data compiler. It is not a renderer, framework adapter, daemon requirement, or provider package manager. Exact category-specific n0 signatures, metadata/settings/output schemas, the minimum supported Qt version, and runtime isolation details remain open.
+**Status: Owner-approved Engine architecture and V1 invocation contract (D-119–D-126), with Material/Color typed category APIs specified by D-127.** The Engine is a portable JavaScript design-data compiler. It is not a renderer, framework adapter, daemon requirement, or provider package manager. The APIs and category outputs for Material and Color are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/); other category schemas, metadata/settings, the minimum supported Qt version, and runtime isolation details remain open.
 
 ## 1. The responsibility split
 
@@ -136,7 +136,7 @@ export default {
 };
 ~~~
 
-For Material, typed helpers may look like n0.material.solid(...), n0.material.linear_gradient(...), n0.material.radial_gradient(...), and n0.material.none(...). Color helpers may look like n0.color.ref(...) and n0.color.literal(...). These examples show the approved namespacing direction only; they do not lock function signatures or object layouts.
+For Material and Color, the constructor names, signatures, TypeScript-facing types, category outputs, and portable JSON representations are defined by D-127 in [Material and Color Provider API V1](/reference/material-color-api-v1/). The Material operations are `n0.material.none()`, `n0.material.solid(color)`, `n0.material.linear_gradient(options)`, and `n0.material.radial_gradient(options)`; Color exposes `n0.color.ref(tokenId)` and `n0.color.literal(input)`. Other category namespaces remain open.
 
 A root MUST return a complete valid category output. For Geometry and Material, their final maps MUST use the same 25 canonical Surface IDs with identical key coverage. The root's internal module count and layout do not change those requirements.
 
@@ -217,7 +217,7 @@ Provider exceptions and time/resource failures should be surfaced as actionable 
 
 The following remain open and MUST NOT be silently invented:
 
-- Exact TypeScript declarations for category-specific `n0` namespaces and constructors.
+- Exact TypeScript declarations for category-specific `n0` namespaces and constructors other than Material/Color (D-127).
 - The host interface for loading/transpiling/resolving root modules and their import graph from local files, URLs, Qt resources, or other sources.
 - The minimum supported Qt/Quickshell release and end-to-end host compatibility test matrix.
 - The TypeScript compiler/bundler settings, source maps, module IDs, and distribution details for the single Engine bundle.
@@ -233,6 +233,7 @@ The following remain open and MUST NOT be silently invented:
 - [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/)
 - [Architecture and Ecosystem Overview](/foundations/architecture/)
 - [Materials](/design-laws/materials/)
+- [Material and Color Provider API V1](/reference/material-color-api-v1/)
 - [Qt QML JavaScript Host Environment](https://doc.qt.io/qt-6.11/qtqml-javascript-hostenvironment.html)
 - [Qt QJSEngine](https://doc.qt.io/qt-6.11/qjsengine.html)
 - [Importing JavaScript Resources in QML](https://doc.qt.io/qt-6/qtqml-javascript-imports.html)

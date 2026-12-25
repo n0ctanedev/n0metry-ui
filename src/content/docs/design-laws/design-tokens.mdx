@@ -3,7 +3,7 @@ title: Design Token System
 description: The shared vocabulary, typing, ownership, and resolution rules for N0metry design values.
 ---
 
-**Status: Owner-approved token architecture direction (D-036/D-037, 2026-12-17), with closed V1 Surface and Color registries (D-112–D-114).** Token classes, core types, domain ownership, identifier grammar, acyclic aliasing, resolution order, and one-time transform ownership are approved. The serialized schema, the remaining token catalogues outside the fixed 25-role Surface and 21-token Color registries, provenance fields, versioning details, and engine API remain open.
+**Status: Owner-approved token architecture direction (D-036/D-037), closed V1 Surface and Color registries (D-112–D-114), and Material/Color category value schemas (D-127).** Token classes, core types, domain ownership, identifier grammar, acyclic aliasing, resolution order, and one-time transform ownership are approved. The complete generation schema, other token catalogues, provenance fields, whole-document versioning, and remaining category APIs remain open.
 
 ## 1. Purpose
 
@@ -77,7 +77,7 @@ The initial type vocabulary should include:
 
 Raw untyped strings, arbitrary tables, and unitless numbers MUST NOT cross provider boundaries as canonical output. Provider JavaScript calculations may use ordinary internal values, but the root MUST convert them into Engine-defined types at its output boundary. Provider TypeScript, when used, is transpiled to JavaScript before execution.
 
-The exact serialized representations and numeric precision belong to the later provider/API contract.
+The Color literal/reference representation and Material paint/category schemas are fixed by [Material and Color Provider API V1](/reference/material-color-api-v1/). Exact serialized representations for other token domains, numeric precision/conformance tolerances, and the whole-generation JSON schema remain part of later contracts.
 
 ## 5. Identifier and vocabulary rules
 
@@ -176,7 +176,7 @@ The token specification defines the names and semantics. Provider contracts defi
 
 A token is not necessarily a complete provider output. For example, Geometry may publish vector/shape structures that are not scalar design tokens, while Color publishes semantic color values that are token-addressable. Both remain subject to their category contracts.
 
-Material definitions SHOULD use the canonical Surface-to-Color pairings documented in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). This is recommended rather than a mandatory hard mapping, but independent providers SHOULD avoid undocumented deviations so compatible Geometry/Material/Color layer combinations retain a coherent appearance. Material MAY use an explicit typed literal Color value where the closed Color catalogue has no suitable semantic token or where bespoke paint is intentional; a literal is a paint input, not a new token, and MUST NOT shadow, extend, or redefine the canonical catalogue. Literal colors remain subject to the Color type's explicit color-space/alpha interpretation and validation rules (D-108).
+Material definitions SHOULD use the canonical Surface-to-Color pairings documented in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). This is recommended rather than a mandatory hard mapping, but independent providers SHOULD avoid undocumented deviations so compatible Geometry/Material/Color layer combinations retain a coherent appearance. Material MAY use an explicit typed literal Color value where the closed Color catalogue has no suitable semantic token or where bespoke paint is intentional; a literal is a paint input, not a new token, and MUST NOT shadow, extend, or redefine the canonical catalogue. Literal colors use the sRGB/straight-alpha `ColorLiteral` contract. The exact authoring and serialized types are in [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
 No renderer-specific token catalogue is permitted. A platform may adapt representation, but it MUST preserve the canonical value and meaning.
 
@@ -200,7 +200,7 @@ The following remain open and are not frozen by this draft:
 
 - Complete inventory of token domains other than the closed V1 Surface-role and Color-token catalogues.
 - The boundary between foundation, semantic, and role tokens for the remaining domains.
-- Exact type serialization and numeric precision.
+- Exact type serialization for token domains other than Material/Color and numeric precision/conformance tolerances.
 - Whether any additional value types are needed for gradients, paths, or structured typography.
 - Token deprecation and compatibility policy.
 - Provenance/diagnostic metadata retained in the compiled generation.

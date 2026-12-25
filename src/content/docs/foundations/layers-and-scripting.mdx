@@ -3,7 +3,7 @@ title: Layers, Providers and Scripting
 description: Provider roots, portable JavaScript modules, root-owned composition, typed category outputs, and the N0metry Engine boundary.
 ---
 
-**Status: Owner-approved JavaScript provider and V1 root contract (D-119–D-126, 2026-12-24).** Provider roots use JavaScript ECMAScript modules and default-export one descriptor with metadata and a synchronous compile entry. Each root composes its own imports and returns one complete category output. The Engine is distributed as one portable JavaScript bundle and exposes the synchronous createEngine()/compile(request) API. Exact n0 signatures, metadata/settings schemas, host loader details, and minimum Qt/Quickshell version remain open; ECMAScript 2016 ESM is the V1 language baseline.
+**Status: Owner-approved JavaScript provider/root contract (D-119–D-126); Material and Color typed APIs/output schemas specified by D-127.** Provider roots use JavaScript ECMAScript modules and default-export one descriptor with metadata and a synchronous compile entry. Each root composes its own imports and returns one complete category output. The Engine is distributed as one portable JavaScript bundle and exposes the synchronous createEngine()/compile(request) API. Other category APIs, metadata/settings schemas, host-loader details, and minimum Qt/Quickshell version remain open; ECMAScript 2016 ESM is the V1 language baseline.
 
 ## 1. Provider model
 
@@ -61,7 +61,7 @@ The host loads the root and its transitive imports, then passes the root's defau
 
 Provider roots receive an Engine-owned API under the approved n0 namespace direction. Typed helpers construct canonical data values, not renderer code.
 
-Illustrative Material helpers include n0.material.none(...), n0.material.solid(...), n0.material.linear_gradient(...), and n0.material.radial_gradient(...). Illustrative Color helpers include n0.color.ref(...) and n0.color.literal(...). These examples establish the approved namespace style only. Exact signatures, argument order, object layouts, TypeScript declarations, and serialized forms remain open.
+The exact V1 Material operations are `n0.material.none()`, `n0.material.solid(color)`, `n0.material.linear_gradient(options)`, and `n0.material.radial_gradient(options)`. The exact Color operations are `n0.color.ref(tokenId)` and `n0.color.literal(input)`. Their TypeScript-facing types, validation, complete category output schemas, and JSON representations are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/). The other provider-category namespaces remain open.
 
 A helper MUST produce a supported typed value that can be validated and represented as JSON data. It MUST NOT produce CSS/QSS/QML strings, HTML, JavaScript drawing callbacks, GLSL/SPIR-V, shader closures, renderer snippets, or platform-specific objects.
 
@@ -73,7 +73,7 @@ Each root returns one complete category-scoped output. The Engine owns canonical
 
 Geometry and Material outputs MUST be keyed by the canonical Surface role identifiers and MUST have identical coverage of all 25 roles. Each map value contains only that category's payload. The Material value for every role has exactly two top-level properties: fill and opacity. Its fill is one of the approved typed V1 paint expressions; see [Materials](/design-laws/materials/).
 
-The Color layer publishes the closed 21-token semantic Color vocabulary. Material references those Color tokens through the typed API where appropriate. Effects, Typography, Iconography, and Motion use their own category-owned identifiers and schemas.
+The Color layer publishes exactly 21 canonical token IDs. Each role contains both `light` and `dark` appearance values, and each appearance contains `expressive` and `restrained` typed sRGB literals. Material uses canonical token references or typed literal Color values inside its `fill`; see [Material and Color Provider API V1](/reference/material-color-api-v1/). The Expressive/Restrained selection context remains open. Effects, Typography, Iconography, and Motion use their own category-owned identifiers and schemas.
 
 A root's internal module layout cannot add or rename a canonical role/token or weaken required category coverage.
 
@@ -140,8 +140,8 @@ Missing roles, unknown tokens, malformed paint, invalid numbers, dependency mism
 
 ## 13. Open decisions
 
-- Exact n0 API signatures and TypeScript declarations for each category.
-- Exact metadata/settings schema fields, provider ID/version grammar, dependency version/range syntax, and category output schemas.
+- Exact `n0` namespaces and category output schemas for Geometry, Effects, Typography, Iconography, and Motion.
+- Exact metadata/settings schema fields, provider ID/version grammar, and dependency version/range syntax.
 - Host interface details for loading roots from all supported sources and enforcing the provider trust boundary.
 - Minimum supported Qt/Quickshell version and end-to-end compatibility test matrix.
 - Provider execution isolation, permissions, time/memory limits, and trust model.
@@ -156,6 +156,7 @@ Missing roles, unknown tokens, malformed paint, invalid numbers, dependency mism
 - [Architecture and Ecosystem Overview](/foundations/architecture/)
 - [Design Token System](/design-laws/design-tokens/)
 - [Materials](/design-laws/materials/)
+- [Material and Color Provider API V1](/reference/material-color-api-v1/)
 - [Qt QML JavaScript Host Environment](https://doc.qt.io/qt-6.11/qtqml-javascript-hostenvironment.html)
 - [Qt QJSEngine](https://doc.qt.io/qt-6.11/qjsengine.html)
 - [Importing JavaScript Resources in QML](https://doc.qt.io/qt-6/qtqml-javascript-imports.html)

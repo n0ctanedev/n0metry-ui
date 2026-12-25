@@ -35,7 +35,7 @@ description: Shared terms used throughout the N0metry architecture and design sp
 | **Paint expression** | A typed declarative value created by an Engine-provided constructor such as `solid(...)` or a supported gradient constructor. |
 | **Resolved generation** | One validated snapshot of active category-layer outputs and effective global configuration. |
 
-The proposed token model and identifier grammar are documented in [Design Token System](/design-laws/design-tokens/). The exact schema remains under review.
+The token model and identifier grammar are documented in [Design Token System](/design-laws/design-tokens/). The closed Surface/Color registries and the Material/Color V1 category schemas are specified; other token-domain serialization remains under review.
 
 ## Providers and skins
 
@@ -110,12 +110,11 @@ N0metry has one global UI configuration. There is no per-application N0metry con
 | **Gamut mapping** | The controlled conversion of a color into a target output gamut while minimizing undesirable visual change. |
 | **Chroma-black** | A black or near-black color with a controlled chromatic tint derived from one or more source seeds. |
 | **Chroma strength** | The control governing how strongly source chroma tints chroma-black surfaces or eligible gradients; it is separate from contrast. |
-| **N0ir Color layer** | An independently selectable single-seed Color provider. It derives two role variants from one fully saturated seed at different tint strengths. |
-| **Prism Color layer** | An independently selectable dual-seed Color provider. It derives the two role variants from separate fully saturated Seed A and Seed B inputs, with coordinated component variations and mild calculated gradients. |
+| **N0ir Color provider** | The built-in default V1 Color provider. It uses one fully saturated sRGB seed and the locked OKLCH calculation to publish Expressive and Restrained values for each canonical role in both Light and Dark appearances. |
 | **Contrast stage** | The Color pipeline stage that establishes a semantic role's neutral/base lightness and tonal separation before seed chroma is introduced. |
 | **Neon vibrance** | A Color pipeline stage that pushes colored outputs beyond Chroma's normal saturation target and adds a positive lightness lift weighted by the chroma present. |
 
-The [Surface Roles](/design-laws/surfaces/) page defines the closed 25-role UI-region vocabulary and recommends canonical Color pairings. The [Materials](/design-laws/materials/) and [Color System](/design-laws/color/) pages define how those roles receive paint and semantic Color values.
+The [Surface Roles](/design-laws/surfaces/) page defines the closed 25-role UI-region vocabulary and recommends canonical Color pairings. The [Materials](/design-laws/materials/) and [Color System](/design-laws/color/) pages define how those roles receive paint and semantic Color values. The [Material and Color Provider API V1](/reference/material-color-api-v1/) page defines the typed constructor and category-output contracts.
 
 ## Dimensional system
 
