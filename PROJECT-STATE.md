@@ -196,7 +196,7 @@ The canonical Surface and Color registries and V1 Material paint semantics are o
 - A successful compile emits one complete, versioned JSON document with all active category data: Color tokens, Surface-to-Color pairings, Geometry, Material, Effects enablement/parameters, Typography, Iconography metadata/references, Motion, and required configuration/compatibility data.
 - The Engine does not render, emit framework code, negotiate graphics capabilities, or provide a renderer adapter ABI. Rendering frameworks consume JSON and implement drawing/layout/backend behavior themselves while preserving N0metry semantics.
 - Engine failures use basic actionable logs: where the failure occurred, what/why it failed, and how the provider author can fix it.
-- Still open: category n0 signatures/types, metadata/settings/output schemas, provider ID/version/dependency compatibility, host loader details, minimum Qt/Quickshell and compatibility test matrix, full JSON schema/versioning and asset strategy, provider runtime isolation, appearance/Color-variant selection context, and numeric conformance.
+- Still open: Geometry/Effects/Typography/Iconography/Motion n0 signatures/types, metadata/settings/output schemas, provider ID/version/dependency compatibility, host loader details, minimum Qt/Quickshell and compatibility test matrix, full JSON schema/versioning and asset strategy, provider runtime isolation, Color appearance/variant selection context, component orientation-context fields, and numeric conformance. Material/Color category APIs are specified by D-127.
 - Expressive/Restrained Color variant policy remains open: whether one variant applies to the whole theme or components may select separately has not been decided.
 
 

@@ -1807,16 +1807,11 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 ## 83. Immediate next actions for the next agent
 
-1. Read this entire file.
-2. Read AGENTS.md, PROJECT-STATE.md, DECISIONS.md, and ROADMAP.md.
-3. Confirm the latest base-branch head and check open PRs before choosing a workstream.
-4. Follow the mandatory branch-and-PR workflow in Section 79 and AGENTS.md.
-5. Continue [PR #12](https://github.com/n0ctanedev/n0metry-ui/pull/12) on `feat/independent-color-layers-rendering`; verify CI and inspect the visualizer build artifact before requesting owner review.
-6. Keep the master plan, decisions, project state, and roadmap synchronized.
-7. This item is a historical handover snapshot from the earlier D-032–D-099 phase. Its Material questions were subsequently resolved by D-105–D-118: V1 paint kinds and gradient semantics, component orientation, source-over working space, fallback behavior, and provider module assembly are now specified. Continue only with the remaining Engine implementation-contract items recorded in D-115–D-118 and the current PROJECT-STATE.md. Geometry still has unresolved exact field schemas, numerical tolerances, profile construction, transform validation, SVG diagnostics, stroke-width roles, and miter fallback details. Do not silently freeze those open choices as canonical.
-8. Complete the remaining token catalogue, provider contracts, and numeric N0ir/Prism/Neon formulas. The Engine is a later phase. Do not implement it, Qt, QML, or Quickshell libraries until the base architecture, V1 design specification, and required provider contracts are approved.
+The next coherent architecture workstream after PR #33 is to complete and review the typed Material and Color category APIs and portable category payloads under D-127. The current specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
+Before changing that contract, read the current Material, Color, Surface, token, provider-root, Engine/host, and decision-register documents. Preserve D-124–D-126 and the renderer boundary. Material must retain its four V1 paint kinds and exactly `{ fill, opacity }`; Color must retain the closed 21-token output with both appearances and both variants. Do not add a Color variant selector while global-versus-component selection remains unresolved.
 
+The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; complete JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented API is not a shipped runtime.
 
 # Part XV — The project in one paragraph
 

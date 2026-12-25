@@ -3,7 +3,7 @@ title: Materials
 description: Typed Material definitions, paint expressions, opacity, color resolution, and renderer compilation for canonical Surface roles.
 ---
 
-**Status: Owner-approved V1 Material paint/rendering laws. Provider authoring now uses JavaScript ECMAScript modules, and the Engine publishes one complete JSON generation. Exact n0 API signatures, provider-root export contract, compiled JSON schema, and numeric conformance tolerances remain implementation-contract work.** This document contains the paint/material technical draft previously named “Surfaces and Materials”. The semantic Surface role catalogue is now a separate, specification-owned system documented in [Surface Roles](/design-laws/surfaces/). Material is a provider category; it is not the Surface role system.
+**Status: Owner-approved V1 Material paint/rendering laws and Material/Color typed category APIs (D-127).** The provider-root and synchronous Engine invocation boundary is defined by D-124–D-126. The Material and Color constructor signatures, category output schemas, validation rules, and JSON payload representations are specified in [Material and Color Provider API V1](/reference/material-color-api-v1/). The whole-generation JSON schema/versioning, component orientation-context serialization, Color appearance/variant selection policy, duplicate-stop boundary rule, and numeric conformance tolerances remain open. This document contains the paint/material technical draft previously named “Surfaces and Materials”. The semantic Surface role catalogue is now a separate, specification-owned system documented in [Surface Roles](/design-laws/surfaces/). Material is a provider category; it is not the Surface role system.
 
 ## 1. Material is the paint contract
 
