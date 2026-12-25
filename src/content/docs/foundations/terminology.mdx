@@ -41,7 +41,7 @@ The token model and identifier grammar are documented in [Design Token System](/
 
 | Term | Meaning |
 |---|---|
-| **Provider group** | A conceptual grouping of related provider roots. It is not a required physical directory, archive, or installation format. |
+| **Provider package/group** | An installable package identified by `<owner.pkg_name>`, stored under `/usr/share/n0metry/providers/` and containing one or more category-layer roots in category-named subdirectories. |
 | **Category layer / provider layer** | An independently addressable implementation of one canonical provider category, with one JavaScript ECMAScript-module root supplied by the host. |
 | **Provider category** | A canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography, or Motion. |
 | **Provider root** | The JavaScript ECMAScript-module entry point for one category layer. The host loads the root and its static imports, then supplies its default-exported provider descriptor to the Engine. |
@@ -89,21 +89,20 @@ The token model and identifier grammar are documented in [Design Token System](/
 
 | Term | Meaning |
 |---|---|
-| **Provider package defaults** | The default setting values shipped with a category-layer provider package, alongside its root and settings metadata. The package-owned directory is not a place for mutable user overrides. |
-| **Provider settings override** | A mutable system- or user-level settings file keyed by the stable identity of an installed category-layer provider. Settings persist even while that provider is inactive. |
-| **Layer-defined defaults** | The default values declared by a provider for its exposed settings. |
-| **System configuration** | Administrator- or distribution-provided configuration under /etc/n0metry/, including per-provider override directories. |
-| **User configuration** | User preferences under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/, including per-provider override directories. |
-| **Effective configuration** | The resolved result after applying layer defaults, system configuration, and user configuration in that order. |
+| **Global/system configuration** | N0metry-wide, specification/Engine-owned visual policy (such as appearance, contrast, and seed colours). "System" describes its ecosystem-wide scope, not administrator ownership. It is user-editable and provider-read-only. |
+| **Provider package defaults** | The defaults shipped with each category-layer root in `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`. |
+| **Provider settings override** | The user-owned per-layer override at `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`. It persists even when the layer is inactive. |
+| **Provider-level settings** | Category-specific options declared by a provider's own machine-readable metadata/schema. They cannot redefine global/system configuration. |
+| **Effective global configuration** | N0metry-owned global defaults combined with the user's global/system values. |
+| **Effective provider settings** | The category layer's package `defaults.json` with its matching user-owned `<category>.json` values overlaid. |
 | **Settings metadata** | Machine-readable descriptions of provider options that allow the settings application to generate controls. |
 
-The canonical configuration precedence is:
+The two configuration domains resolve independently:
 
-1. Provider/layer package defaults.
-2. System configuration.
-3. User configuration.
+1. Global/system configuration: N0metry-owned defaults → user-owned global values.
+2. Provider-level settings: that category layer's package `defaults.json` → its user-owned per-category override.
 
-N0metry has one global UI configuration. There is no per-application N0metry configuration.
+Providers receive global/system values read-only and MUST NOT override them. Provider setting schemas cannot declare global/system controls. Both domains are user-owned at runtime; there is no administrator-owned `/etc/n0metry/` configuration layer. N0metry still has one global UI configuration and no per-application N0metry configuration.
 
 ## Color system
 

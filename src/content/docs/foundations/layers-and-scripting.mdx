@@ -103,11 +103,16 @@ The renderer MUST preserve canonical N0metry semantics. It MUST NOT re-run provi
 
 ## 9. Settings and global configuration
 
-Settings are attached to installed category-layer provider identities, not only to the currently active composition. The configuration manager retains settings for every installed provider, including inactive providers. Provider packages SHOULD ship their own defaults and settings metadata alongside their root; mutable user/system overrides are stored separately in provider-ID-keyed directories under the existing global configuration roots. Do not write user overrides into package-owned provider directories. Applying or deconstructing a skin pack changes the selected provider mapping, not the stored identity of each provider's settings.
+N0metry has two independent configuration domains:
 
-Every category layer that exposes user-configurable options MUST publish machine-readable metadata through the canonical contract. Metadata describes the setting identifier and owner, type and unit, default value, permitted range or values, display label, description, and grouping.
+- **Global/system configuration:** specification/Engine-owned visual policy such as Light/Dark appearance, contrast mode, and seed colours. Providers MUST NOT declare or override it. The Settings UI presents controls from the canonical N0metry schema. The Engine supplies relevant values as a separate read-only input.
+- **Provider-level settings:** category-specific options exposed by an individual category-layer provider through machine-readable metadata. The Settings UI generates controls from that provider metadata.
 
-Settings metadata remains declarative. A category layer MUST NOT ship an arbitrary settings UI or create an application-scoped N0metry appearance configuration. The global configuration precedence remains layer defaults, system configuration, then user configuration. The host may collect and merge configuration using the approved global rules, then supply the effective result to the Engine.
+Installed packages live under `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/`. Each category root may ship `provider.mjs`, `defaults.json`, `metadata.json`, and provider-owned `data.d/` modules/data. The package/group may contain one or more categories. The category root explicitly imports its own helpers/data; no directory scanning or automatic fragment merge is permitted.
+
+For each installed layer, read package `defaults.json` first, then overlay the user-owned `~/.local/share/n0metry/<owner.pkg_name>/<category>.json` file when present. Keep these settings for every installed provider, active or inactive, and never write mutable overrides into the installed package tree.
+
+Global/system values and provider-level settings are resolved separately and passed as distinct inputs. The Engine/configuration manager validates global values against the canonical N0metry schema and provider settings against the owning provider's metadata. The global root and per-provider override files live in user scope under `~/.local/share/n0metry/`; there is no administrator-owned `/etc/n0metry/` configuration layer.
 
 ## 10. Dependencies, determinism, and safety
 

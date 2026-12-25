@@ -92,14 +92,14 @@ The owner-confirmed top-level members are exactly:
 |---|---|
 | `schema` | Stable document format identifier and schema version, distinct from provider API versions. |
 | `selection` | Optional named skin identity, Engine provenance, and complete provenance for all seven selected provider roots. |
-| `configuration` | Effective renderer-relevant global configuration after defaults → system → user precedence. It is not a dump of unrelated preferences, raw source files, or host-only paths. |
+| `configuration` | Effective renderer-relevant N0metry global/system configuration, resolved from Engine/specification defaults and user-owned global values. It is not provider-level settings, a dump of unrelated preferences, raw source files, or host-only paths. |
 | `categories` | The seven complete, validated category outputs, each under its canonical category key. |
 
 A skin remains a composition of provider layers and their configurations, as established by D-006 and clarified by D-129. `selection.skin` is optional identity/provenance for the skin pack used as the starting selection; it is `null` for a composition built directly from individual category-layer providers. A skin pack resolves into the actual seven-provider mapping. If the user deconstructs/customizes that pack, the provider map records every effective replacement and remains authoritative; the pack name MUST NOT be used to infer the selected providers.
 
 The `selection.engine` record identifies the Engine that produced the document. Each provider provenance record identifies the selected category-layer root by provider ID, version, and API version, and carries its declared dependency provenance. Dependency-edge details and exact version/build grammar remain governed by the later provider metadata and compatibility contracts; the generic JSON-object placeholder above does not freeze those nested shapes.
 
-A skin pack is a composition source, not a provider category root. The full provider map always describes the category-layer roots that were actually selected after the Engine resolved the pack and any user edits. Persistent settings for all installed providers live in the separate global configuration store; the compiled document does not embed every installed provider's settings. Only the effective global visual configuration belongs in the top-level `configuration` section, while active provider settings are reflected in their compiled category outputs.
+A skin pack is a composition source, not a provider category root. The full provider map always describes the category-layer roots that were actually selected after the Engine resolved the pack and any user edits. Persistent settings for all installed providers live in the separate global configuration store; the compiled document does not embed every installed provider's settings. Only effective N0metry global/system visual configuration belongs in the top-level `configuration` section, while active provider settings are reflected in their compiled category outputs. Provider settings for inactive or other installed category layers are kept in their separate user-owned files and are not copied into this document.
 
 The proposal intentionally has no `surface` provider/payload, renderer field, provider source/module list, diagnostics field, or duplicate `resolvedColors` table.
 
@@ -153,8 +153,9 @@ The owner confirmed the following direction on 2026-12-26:
 
 1. **Envelope layout:** use exactly four top-level sections: `schema`, `selection`, `configuration`, and `categories`.
 2. **Skin identity:** include nullable named-skin identity metadata. A custom composition may have no named skin; the complete provider map is always authoritative.
-3. **Configuration payload:** include only the effective global configuration relevant to the generated visual output, after defaults → system → user precedence. Do not copy unrelated user preferences or raw configuration sources into the compiled document.
-4. **Provider provenance:** record all seven provider roots by ID, version, and API version; include their declared dependency provenance and the producing Engine's identity/build and API identity. Exact nested dependency and version/build record formats remain part of the later metadata/compatibility contract.
+3. **Configuration payload:** include only effective N0metry global/system configuration relevant to generated visual output. Resolve it from Engine/specification defaults and user-owned global values; do not mix provider settings into it.
+4. **Provider provenance:** record all seven selected category-layer roots by ID, version, and API version; include their declared dependency provenance and the producing Engine's identity/build and API identity. Exact nested dependency and version/build record formats remain part of the later metadata/compatibility contract.
+5. **Configuration separation (D-130):** provider-level settings remain separately persisted per installed layer and affect the corresponding category output. They are not copied wholesale into the global `configuration` section.
 
 **One owner-level choice remains:**
 

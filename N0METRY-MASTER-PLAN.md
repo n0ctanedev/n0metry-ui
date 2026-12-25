@@ -752,7 +752,7 @@ Expected topics:
 
 Accessibility must be considered in every domain, not isolated in one final chapter.
 
-The earlier temporary idea of special precedence exceptions for accessibility settings was rejected by the owner. The agreed configuration resolution remains a single chain: layer defaults → system → user. Do not introduce an alternate per-category precedence hierarchy without asking.
+The earlier temporary idea of special precedence exceptions for accessibility settings was rejected by the owner. D-130 now defines two independent configuration domains: N0metry-owned global/system defaults plus user-owned global values, and provider package defaults plus that layer's user override. Do not collapse these domains into one precedence chain or introduce per-category exceptions without asking.
 
 ## 19. Performance
 
@@ -927,7 +927,7 @@ Each category-layer root exposes one default-exported descriptor. Its `metadata`
 
 The Engine invokes the root synchronously with one read-only context object containing:
 - `n0`: the canonical typed authoring API.
-- `settings`: the provider's validated effective settings after the approved defaults → system → user precedence.
+- `settings`: this category layer's validated provider-level settings, resolved from its package `defaults.json` followed by its user-owned per-package/category override. Global/system configuration is a separate read-only input and is not merged into `settings`.
 - `dependencies`: only the published, versioned category outputs declared by this root.
 
 The root performs provider-private calculations, uses its own statically imported modules, and returns one complete category output. The Engine validates that complete result. API namespaces/signatures, constructor declarations, nested metadata/settings schemas, provider ID/version grammar, and category output types are maintained by their respective versioned contracts.

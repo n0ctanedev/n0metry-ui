@@ -294,3 +294,15 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 - [ ] Finalize settings schemas, version migration, and exact per-provider path/filename contract.
 - [ ] Decide whether per-skin overrides are needed; do not add them implicitly.
 - [ ] Resolve asset ownership, identity, distribution, and compiled-document representation with the owner.
+
+
+## Configuration domains and provider package layout — D-130
+
+- [x] Separate Engine/specification-owned global/system configuration from provider-owned settings.
+- [x] Confirm global/system configuration is user-owned under `~/.local/share/n0metry/`, not administrator-owned under `/etc/n0metry/`.
+- [x] Confirm provider package installation root: `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/`.
+- [x] Confirm package-owned per-layer `defaults.json`, metadata, root module, and optional `data.d/`.
+- [x] Confirm provider-level user overrides at `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
+- [x] Read provider defaults first, then overlay configured values; retain settings for inactive providers.
+- [ ] Finalize global config filename/schema, provider setting schema/migration, and exact nested merge semantics.
+- [ ] Update Engine compile-context contract for the distinct read-only global input and provider `settings`.
