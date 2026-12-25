@@ -1799,11 +1799,13 @@ The visualizer exposes three distinct controls: Contrast (role-base lightness an
 
 The previous Color Visualizer follow-up was [PR #11](https://github.com/n0ctanedev/n0metry-ui/pull/11), merged into `main`. Its latest verified head was `ccc6a1dabdbb6d5bea7179b025490c59b4f787fd`; Actions run #118 passed and the Pages artifact was inspected. The deployment job was skipped for the pull-request event.
 
-### Independent Color layers and final rendering pipeline — current work
+### Historical Color-layer proposal — independent N0ir and Prism prototypes (superseded)
 
-The prior Color Visualizer refinement is historical in merged PR #11. The current follow-up is on `feat/independent-color-layers-rendering`.
+**Historical snapshot:** this section records the 2026-12-19 N0ir/Prism prototype and the early two-provider architecture. That proposal was subsequently superseded by the four-model comparison and the owner's OKLCH/N0ir V1 selection (D-100 and D-102–D-104). Prism's dual-seed implementation is not a current built-in V1 provider requirement. Do not use this section to infer the current provider lineup; [Color System](/design-laws/color/) and the latest D-127 category API are authoritative.
 
-The owner clarified that N0ir and Prism are independent, separately selectable Color layers, not a mode switch inside one provider. N0ir accepts one seed and derives two tint variants; Prism accepts two seeds and maps one to each variant. Both publish the same semantic role output shape. Shared low-level math and output-composition utilities are permitted, but must not collapse the two provider identities or input contracts.
+The prior Color Visualizer refinement is historical in merged PR #11. The old follow-up was on `feat/independent-color-layers-rendering`.
+
+The 2026-12-19 owner clarification treated N0ir and Prism as independent, separately selectable Color layers rather than a mode switch inside one provider. N0ir accepted one seed and derived two tint variants; Prism accepted two seeds and mapped one to each variant. Both used a shared semantic-role output shape. This is preserved as historical design context, not as the active V1 provider or authoring contract.
 
 The owner-agreed pipeline is:
 
