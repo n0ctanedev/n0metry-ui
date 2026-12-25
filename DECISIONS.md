@@ -906,7 +906,7 @@ V1 gradient fields use normalized component-local coordinates. Linear gradients 
 
 The only V1 spread mode is pad: samples before/after the stop domain extend the first/last stop color. Repeat and reflect are deferred. A gradient MUST have at least two stops with finite positions in [0,1]. Stop positions are non-decreasing; equal positions are permitted, retain authored order, and represent a hard transition. Exact-boundary ownership for a duplicated position is a shared versioned Engine conformance rule, not a renderer-local choice.
 
-Each Material record retains exactly the two D-111 top-level properties fill and opacity. Paint constructors, parameter names, signatures, AST shape, and serialized representation remain Engine API work.
+Each Material record retains exactly the two D-111 top-level properties fill and opacity. D-127 subsequently specifies the Material constructor names/signatures, TypeScript-facing paint union, argument shapes, validation, and category-level JSON representation. The endpoint-side tie rule at a duplicate stop position and its numeric comparison tolerance remain open.
 
 ## D-116 — Complete-transform local and viewport-aligned Material orientation
 
