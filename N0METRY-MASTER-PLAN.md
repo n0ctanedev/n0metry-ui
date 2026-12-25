@@ -1486,9 +1486,10 @@ The following items are intentionally not finalized. Agents must not silently in
 
 - Exact n0 namespaces, constructors, argument signatures, and TypeScript types for Geometry, Effects, Typography, Iconography, and Motion; Material and Color category contracts are specified by D-127.
 - Remaining canonical category output fields, data types, units, and validation rules for Geometry, Effects, Typography, Iconography, and Motion; Material and Color output schemas are specified by D-127.
+- Owner review of proposed D-128 envelope boundaries: skin identity, renderer-relevant configuration, provider/dependency/Engine provenance, and asset manifest location.
 - Full metadata/settings schema and supported settings controls.
 - Cross-category dependency compatibility/range declarations and provider API compatibility policy.
-- Whole-generation JSON schema, required fields, versioning, and migrations.
+- Whole-generation JSON schema, required fields, versioning, and migrations; a candidate outer envelope is documented as proposed D-128 in [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/).
 - Color appearance/variant resolution context, including the still-open global-versus-component Expressive/Restrained policy.
 - Numeric representation, deterministic serialization, and asset reference/embedding strategy.
 - Basic actionable-log formatting and source-location details.
@@ -1639,7 +1640,7 @@ Define:
 - Minimum supported Qt/Quickshell release and end-to-end compatibility test matrix.
 - TypeScript authoring/build pipeline and single-bundle Engine distribution.
 - Remaining Engine-owned n0.* constructor signatures and category-specific output contracts.
-- One complete compiled JSON schema, versioning, migrations, and asset representation.
+- One complete compiled JSON schema, versioning, migrations, and asset representation. Review the proposed outer envelope in [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/) before accepting D-128.
 - Dependencies and compatibility.
 - Skin selection/composition and host-to-Engine API lifecycle.
 - Provider execution isolation, permissions, resource limits, and actionable diagnostics.
@@ -1652,7 +1653,7 @@ Provider specifications should be based on the approved design laws, not invente
 Define:
 - Configuration syntax, effective setting derivation, and merge rules.
 - Configuration manager responsibilities and provider-settings discovery.
-- Versioned JSON schema and migration.
+- Versioned JSON schema and migration, beginning with owner review of the proposed D-128 outer envelope.
 - Host module loading, compile scheduling, dependency graph, and invalidation behavior.
 - Deterministic content hashes and cache behavior.
 - Complete JSON serialization and host persistence/publication.
@@ -1777,11 +1778,11 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 ## 83. Immediate next actions for the next agent
 
-The current D-127 workstream is [PR #34 — docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. Its specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
+The Material and Color category APIs are specified by merged PR #34 (D-127). The next proposed workstream is D-128: review the [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/) on branch `architecture/compiled-generation-envelope-v1`. Keep this as a proposal until the owner confirms its top-level boundaries; do not implement the Engine or invent missing category schemas.
 
 Before changing that contract, read the current Material, Color, Surface, token, provider-root, Engine/host, and decision-register documents. Preserve D-124–D-126 and the renderer boundary. Material must retain its four V1 paint kinds and exactly `{ fill, opacity }`; Color must retain the closed 21-token output with both appearances and both variants. Do not add a Color variant selector while global-versus-component selection remains unresolved.
 
-The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; complete JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented API is not a shipped runtime.
+The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; full JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. D-128 is an outer-envelope proposal only, not an approved schema. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented APIs are not a shipped runtime.
 
 # Part XV — The project in one paragraph
 

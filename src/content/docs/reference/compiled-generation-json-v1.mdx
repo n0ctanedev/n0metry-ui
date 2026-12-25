@@ -1,0 +1,167 @@
+---
+title: Compiled Generation JSON Envelope V1 — Proposal
+description: Owner-review proposal for the outer, renderer-independent compiled-generation document. Not an approved schema.
+---
+
+> **Proposal — owner confirmation required.** This page is not a frozen V1 contract.
+
+**Status:** Draft candidate D-128 (2026-12-26). Material and Color category payloads are specified by D-127. This proposal addresses only the outer document boundary; it does not finalize the remaining category payload schemas, settings metadata, provider compatibility grammar, asset representation, or host persistence protocol.
+
+## 1. Design constraints already fixed
+
+The candidate must preserve these existing decisions:
+
+- The host supplies exactly one root for each of the seven canonical provider categories. The Engine validates and composes their complete outputs.
+- A successful `engine.compile(request)` returns one complete serialized JSON document. Failure returns diagnostics and no partial document; the host retains its last-known-good generation.
+- The JSON is renderer-independent. It contains declarative values only: no provider source, functions, closures, callbacks, shaders, QSS/QML/CSS/HTML, renderer-native objects, or framework instructions.
+- Geometry and Material use the same 25 canonical Surface IDs. Surface is a specification-owned vocabulary, not an eighth provider category.
+- Material definitions remain exactly `{ fill, opacity }`. Color output remains the complete 21-token table with both appearances and both variants. Material token references remain symbolic; the envelope must not duplicate or recalculate Color values.
+- Provider roots remain responsible for composing their own modules. The Engine composes validated category outputs, not private module fragments.
+- Equivalent inputs and contract versions should produce equivalent output. Timestamps, random generation IDs, source paths, and other volatile host details should not be inserted into the canonical document unless a later contract explicitly requires them.
+
+## 2. Candidate outer structure
+
+The proposed envelope separates schema identity, composition provenance, effective global runtime configuration, and category outputs:
+
+~~~ts
+type ProviderCategory =
+  | "geometry"
+  | "material"
+  | "color"
+  | "effects"
+  | "typography"
+  | "iconography"
+  | "motion";
+
+type JsonValue =
+  | null
+  | boolean
+  | number // finite only
+  | string
+  | readonly JsonValue[]
+  | { readonly [key: string]: JsonValue };
+
+type JsonObject = { readonly [key: string]: JsonValue };
+
+type ProviderProvenance = {
+  readonly id: string;
+  readonly version: string;
+  readonly apiVersion: number;
+};
+
+type SkinReference = {
+  readonly id: string;
+  readonly version?: string;
+};
+
+type CompiledGenerationEnvelopeProposal = {
+  readonly schema: {
+    readonly id: "n0metry.compiled-generation";
+    readonly version: 1;
+  };
+  readonly selection: {
+    readonly skin: SkinReference | null;
+    readonly providers: Record<ProviderCategory, ProviderProvenance>;
+  };
+  readonly configuration: JsonObject;
+  readonly categories: {
+    readonly geometry: JsonObject;
+    readonly material: MaterialProviderOutput;
+    readonly color: ColorProviderOutput;
+    readonly effects: JsonObject;
+    readonly typography: JsonObject;
+    readonly iconography: JsonObject;
+    readonly motion: JsonObject;
+  };
+};
+~~~
+
+This is a **shape proposal**, not a declaration that every nested type is already implemented or finalized. The generic `JsonObject` placeholders for Geometry, Effects, Typography, Iconography, and Motion mean only that their payloads must be JSON objects; their actual field names, types, units, constraints, and identifiers remain governed by future category contracts.
+
+The proposed top-level members are exactly:
+
+| Member | Proposed responsibility |
+|---|---|
+| `schema` | Stable document format identifier and schema version, distinct from provider API versions. |
+| `selection` | Optional named skin identity plus the seven active provider identities/versions. |
+| `configuration` | Effective renderer-relevant global configuration after defaults → system → user precedence. Not raw source files or host-only paths. |
+| `categories` | The seven complete, validated category outputs, each under its canonical category key. |
+
+The proposal intentionally has no `surface` provider/payload, renderer field, provider source/module list, diagnostics field, or duplicate `resolvedColors` table.
+
+## 3. Category payload placement
+
+The `categories` object contains one complete output from every active provider:
+
+| Category key | Current payload authority |
+|---|---|
+| `geometry` | Geometry law and future Geometry API contract. The exact path, transform, shape-definition, region, and stroke record fields remain open. |
+| `material` | [Material and Color Provider API V1](/reference/material-color-api-v1/) — exact 25-role map; each value has only `fill` and `opacity`. |
+| `color` | [Material and Color Provider API V1](/reference/material-color-api-v1/) and Color System — exact 21-token map; each token has Light/Dark and Expressive/Restrained typed literals. |
+| `effects` | Future Effects law/API. Shadow, glow, blur, lighting, enablement, and quality semantics are not yet a closed schema. |
+| `typography` | Future Typography law/API. Font roles, font fallback, metrics, weights, line height, spacing, and overrides need a closed contract. |
+| `iconography` | Future Iconography law/API. Asset formats, references, styles, sizing, alignment, labels, and missing-asset behavior remain open. |
+| `motion` | Future Motion law/API. Durations, easing, event/state mapping, cancellation, interruption, and reduced-motion substitutions remain open. |
+
+Category outputs stay complete and self-contained. The Engine MUST NOT merge partial category fragments or infer missing roles. Geometry and Material coverage must continue to match exactly across the canonical 25 Surface IDs.
+
+Color values remain in `categories.color`; Material references those tokens by their canonical IDs. The envelope does not resolve a token into a copied hex value, select an appearance/variant, or create a second Color representation.
+
+## 4. JSON and determinism requirements proposed for the envelope
+
+The envelope should inherit D-127's strict JSON boundary:
+
+- Only objects, arrays, strings, booleans, null where defined, and finite numbers may be emitted.
+- Functions, `undefined`, symbols, BigInt, cyclic values, accessors, sparse arrays, host/native objects, and non-finite numbers are rejected before serialization.
+- Category-defined array ordering is preserved. Object member order is not semantic.
+- The complete document is produced atomically; no partial category mixture is a successful result.
+- No timestamp or random generation identifier is generated by the Engine. A host may keep publication timestamps, file paths, cache keys, and generation bookkeeping outside the canonical document.
+- The document contains effective configuration values needed by compatible renderers, not filesystem paths, import URLs, environment variables, secrets, or source-module internals.
+
+Byte-for-byte canonical JSON ordering, floating-point precision limits, migration transforms, and numeric normalization remain unresolved; this proposal does not select them.
+
+## 5. Explicitly out of scope
+
+This proposal does not:
+
+- Finalize provider ID grammar, semantic-version syntax, dependency version/range declarations, or dependency provenance serialization.
+- Finalize the skin identity/version model or decide whether every provider composition has a named skin.
+- Finalize the exact configuration schema or decide which settings are compile-time-only versus renderer-runtime inputs.
+- Finalize Geometry's nested output shape or any of the Effects/Typography/Iconography/Motion APIs.
+- Choose whether asset references are inline, relative, URI-based, content-addressed, or collected into a separate asset table.
+- Choose a global-versus-component Expressive/Restrained selection policy.
+- Add component orientation-context fields to Material.
+- Define a renderer adapter, capability negotiation, host persistence path, watcher, notification protocol, or Engine daemon.
+
+## 6. Owner confirmations required before D-128 can be accepted
+
+The following are actual design choices, not implementation details that should be guessed:
+
+1. **Envelope layout:** approve or revise the proposed `schema / selection / configuration / categories` top-level structure.
+2. **Skin identity:** should `selection.skin` be nullable named identity metadata, or should the provider composition itself be the only skin identity?
+3. **Configuration payload:** should the document contain all effective global configuration, or only the renderer-relevant subset after provider compilation?
+4. **Provider provenance:** should the envelope include the declared dependency edges and an Engine build/API identity in addition to each provider's `id`, `version`, and `apiVersion`?
+5. **Assets:** should the eventual schema reserve a top-level asset manifest, or should asset references remain entirely inside category-owned payloads?
+
+D-128 MUST remain **Proposed** until these questions are answered and the decision register is updated. A successful documentation build is not owner approval.
+
+## 7. Recommended next sequence after envelope review
+
+1. Confirm the envelope boundary without pretending that unresolved category payloads are complete.
+2. Finalize Geometry's typed output records against the existing Geometry law, prioritizing segment records, transforms, role-addressed regions, and diagnostics.
+3. Complete the missing Effects, Typography, Iconography, and Motion design laws before defining their `n0.*` authoring APIs.
+4. Define provider metadata/settings and dependency compatibility schemas.
+5. Return to full-document versioning, asset handling, and migrations after the category payload contracts are stable.
+6. Only then begin Engine implementation planning and conformance fixtures.
+
+## References
+
+- [Engine and Host Integration](/foundations/engine-and-host-integration/)
+- [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/)
+- [Layers, Providers and Scripting](/foundations/layers-and-scripting/)
+- [Geometry](/design-laws/geometry/)
+- [Materials](/design-laws/materials/)
+- [Color System](/design-laws/color/)
+- [Surface Roles](/design-laws/surfaces/)
+- [Material and Color Provider API V1](/reference/material-color-api-v1/)
+- Decision register: D-124–D-127 in `DECISIONS.md`.

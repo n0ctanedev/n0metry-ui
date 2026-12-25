@@ -1059,3 +1059,21 @@ Serialized category values contain only JSON objects, arrays, strings, finite nu
 Discriminated tagged records make the four allowed paint kinds and the two Color-input forms explicit to TypeScript authors while remaining ordinary JavaScript values at runtime. A closed token-ID union and complete role-keyed maps prevent provider-specific vocabulary drift. Explicit sRGB encoding/straight-alpha semantics make literal values independently interpretable by renderers; Material converts them under the existing D-107/D-117 interpolation/compositing laws. Category-level JSON forms do not imply a particular outer compiled-document schema.
 
 This decision does **not** settle the Expressive/Restrained selection context, whole-generation JSON schema/versioning/asset strategy, component orientation-context field serialization, duplicate-position gradient-stop endpoint/tie rule, numeric conformance tolerances, other category APIs, provider metadata/settings schemas, provider identity/dependency compatibility, minimum Qt/Quickshell versions, provider isolation/resource limits/cancellation, or provider packaging/distribution.
+
+
+## D-128 — Compiled-generation JSON envelope proposal
+
+**Status:** Proposed only; owner confirmation required (2026-12-26). This is not an accepted or implementation-ready contract. The review draft is [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/).
+
+The proposal recommends one versioned JSON document with four top-level sections:
+
+- `schema`: stable format identifier and document schema version, distinct from provider API versions.
+- `selection`: the optional skin identity and a complete provider provenance map for the seven canonical categories.
+- `configuration`: effective renderer-relevant global configuration, after the approved defaults → system → user precedence.
+- `categories`: one complete validated output for Geometry, Material, Color, Effects, Typography, Iconography, and Motion.
+
+The candidate keeps category payloads nested and category-owned. It reuses D-127's Material and Color payloads without copying Color values or introducing a second resolved-color table. It adds no Surface provider, renderer-specific fields, provider source/module paths, timestamps, random generation IDs, or partial outputs.
+
+The proposal does not freeze category payload schemas beyond D-127. Geometry's exact typed shape/path/transform records remain open; Effects, Typography, Iconography, and Motion require their design laws before their APIs can be defined. It also leaves provider/dependency provenance, skin identity, configuration scope, Engine identity, asset references, JSON canonicalization, numeric representation, and migration policy open.
+
+**Owner confirmation required:** approve or revise the outer layout; decide whether a skin has a separately serialized identity; choose full effective configuration versus renderer-relevant configuration; decide which dependency/Engine provenance belongs in the document; and decide whether assets need a top-level manifest. Until those choices are made, D-128 MUST remain proposed and MUST NOT be treated as an accepted output schema.

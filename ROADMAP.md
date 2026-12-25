@@ -268,3 +268,12 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 - [x] Define all 25 canonical Surface IDs in the Material output type and preserve exactly `fill` and `opacity` on every record.
 - [x] Define synchronous argument validation, closed-world Engine validation, error mapping, Color dependency/reference checks, and portable JSON values.
 - [ ] Complete branch review, repository CI, PR merge, and post-merge documentation deployment.
+
+
+## Compiled-generation envelope proposal — D-128
+
+- [x] Audit the existing complete-document requirements in D-119–D-127 and the seven canonical provider categories.
+- [x] Draft an outer envelope proposal with separate schema identity, composition/provider provenance, effective global configuration, and the seven category payloads.
+- [x] Keep the proposal open: category payloads remain governed by their own laws/contracts; no missing Geometry/Effects/Typography/Iconography/Motion schemas are invented.
+- [ ] Owner approval of top-level envelope structure, skin identity, configuration scope, provider/dependency/Engine provenance, and asset handling.
+- [ ] After approval, accept D-128 and finalize the complete JSON schema/versioning and migration boundary.
