@@ -37,6 +37,7 @@ The public documentation is built with Astro, Starlight, and Starlight-N0ct.
 - [Architecture and ecosystem overview](src/content/docs/foundations/architecture.mdx)
 - [Design Law and Runtime Boundaries](src/content/docs/foundations/architecture-boundaries.mdx)
 - [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx)
+- [Proposed Public QML Namespace](src/content/docs/foundations/qml-namespace.mdx)
 - [Guides](src/content/docs/guides/index.mdx)
 - [Reference](src/content/docs/reference/index.mdx)
 

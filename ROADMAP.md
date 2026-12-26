@@ -11,7 +11,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | Not started |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04 namespace proof/proposal under owner review |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 

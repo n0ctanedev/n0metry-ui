@@ -11,13 +11,12 @@ qt_standard_project_setup(REQUIRES 6.12)
 
 # These isolated modules prove the proposed public URI hierarchy with real Qt
 # QML modules. Their Probe/Stack/Palette types are test fixtures, not product API.
-add_subdirectory(N0metry/Components)
-add_subdirectory(N0metry/Layouts)
-add_subdirectory(N0metry/Theme)
-
 include(CTest)
 
 if(BUILD_TESTING)
+    add_subdirectory(N0metry/Components)
+    add_subdirectory(N0metry/Layouts)
+    add_subdirectory(N0metry/Theme)
     qt_add_executable(tst_qml_platform
         tst_qml_platform.cpp
     )

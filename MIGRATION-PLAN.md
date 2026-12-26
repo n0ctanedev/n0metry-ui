@@ -728,6 +728,8 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Goal:** Freeze the developer-facing module URI hierarchy before provider wiring depends on it.
 
+**Current proposal:** [Public QML Namespace](/foundations/qml-namespace/). It remains proposed until the owner review gate below is satisfied.
+
 **Required work:**
 - Evaluate the proposed modules: Components, Layouts, Primitives, Geometry, Theme, Icons, Effects, Motion and Runtime.
 - Define which types belong in each module and prevent duplicate/ambiguous ownership.
