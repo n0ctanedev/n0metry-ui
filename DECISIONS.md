@@ -51,11 +51,11 @@ A skin is a composition of one selected category layer per provider category and
 
 Historical proposals considered Lua and later a TypeScript-authored portable JavaScript Engine with ESM provider roots. Neither is the active provider implementation model. Providers are QML modules/types/objects/Components selected and wired behind stable N0metry facades. QML's built-in JavaScript expression syntax may be used inside QML files, but it does not create a standalone JavaScript provider module or separate Engine.
 
-## D-008 — Engine-owned contracts
+## D-008 — N0metry-owned public contracts
 
 **Status:** Accepted
 
-N0metry defines canonical Design Laws and stable public QML component/provider contracts. Provider implementations supply actual QML types, objects, and Components that conform to those contracts. Providers must not redefine canonical role meanings, component properties, or category ownership. Internal QML object structure is implementation detail, not a universal serialized output schema.
+N0metry defines canonical Design Laws and stable public QML component/provider contracts. Provider implementations supply actual QML types, objects, and Components that conform to those contracts. Providers MUST NOT redefine canonical role meanings, public component properties, or category ownership. Internal QML object structure is an implementation detail; no universal serialized provider-output schema is required.
 
 ## D-009 — Provider compilation
 
@@ -284,7 +284,7 @@ The owner approved treating each category-layer implementation as an inspectable
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-The owner approved that every cross-category-layer dependency be declared, versioned, and consumed only through the upstream category layer's published engine-owned output contract. Layers must not import another category layer's private source or hidden state. The composition graph MUST be acyclic. The current initial direction is: specification-owned Surface role vocabulary is available as shared meaning; Geometry defines role regions; Material joins those roles and may consume Color output; Effects may consume declared Geometry, Material, and Color outputs. Additional edges require explicit versioned declarations and review. Surface itself is not a provider category.
+The owner approved that every cross-category provider dependency be explicit, declared through N0metry's public provider contract, and version-compatible. A provider MUST NOT import another provider category's private source or hidden state. The dependency graph MUST be acyclic. The current semantic responsibility direction remains: the specification-owned Surface role vocabulary is shared meaning; Geometry defines role regions; Material paints those regions and may consume Color values; Effects may consume declared Geometry, Material, and Color capabilities. Exact QML metadata/object references and compatibility fields are finalized in the provider contract step. Additional dependency edges require explicit review. Surface itself is not a provider category.
 
 ## D-040 — V1 semantic color derivation model
 
@@ -386,11 +386,11 @@ Requested corner radii/extents and custom profile features MUST be automatically
 
 A corner radius/extent of zero produces an exact sharp 90-degree corner with no chamfer, rounding, or smoothed corner treatment. A provider MUST NOT silently substitute a non-zero minimum. Corner power has no visible effect while radius/extent is zero.
 
-## D-055 — Engine-owned renderer-independent shape/path model
+## D-055 — Canonical Geometry shape and path semantics
 
-**Status:** Accepted direction (owner approval: 2026-12-17); schema and primitive catalogue open
+**Status:** Superseded as an engine-owned serialized shape/path API by D-131/D-132; approved mathematical shape/path meanings retained in the Geometry Design Law
 
-The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. It represents a shape as one closed, ordered outline of typed edges, corners, and supported path features. Providers submit values through this contract and MUST NOT redefine its primitives or publish renderer-specific path data. SVG is a supported import/export interchange format, not the canonical internal representation. Exact schema, coordinate convention, path primitives, and serialization remain open.
+The earlier direction proposed a renderer-independent, Engine-owned serialized shape/path model with typed edge/corner records. That representation is not a public provider or application ABI. The durable rule remains that a shape has well-defined contour, path-segment, coordinate, transform and topology semantics; implementations MUST preserve those meanings and MUST NOT redefine canonical primitives. SVG may be used as an interchange format only where mathematical equivalence is established. The QML Geometry provider's internal representation, property schema, and Qt Quick rendering strategy are finalized in later migration steps.
 
 ## D-056 — Notches as Geometry edge features
 
@@ -514,11 +514,11 @@ When geometry features exceed valid local bounds, the system MUST apply one comm
 
 Canonical compiled paths MUST use typed segment records with explicit Move, Line, Bezier, Arc, and Close record kinds. Bezier records represent quadratic or cubic curves with their required control points and endpoint. Arc records carry X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. Smooth Bezier and horizontal/vertical line input commands normalize into ordinary Bezier and Line records.
 
-## D-076 — Normalize compiled paths to absolute coordinates
+## D-076 — Preserve equivalent absolute and relative Geometry input
 
-**Status:** Accepted (owner approval: 2026-12-17)
+**Status:** Accepted mathematical input rule; compiled-record wording superseded by D-131/D-132
 
-Geometry input MAY use absolute or relative path commands. Before canonical compilation, relative coordinates MUST be resolved so all path points, Bezier control points, and Arc endpoints are absolute in the applicable shape-local coordinate frame. Canonical compiled path records MUST NOT retain relative command forms.
+Geometry input MAY use absolute or relative path commands. Relative coordinates MUST be interpreted against the current point and produce the same mathematical shape as equivalent absolute coordinates, including Bezier control points and Arc endpoints in the applicable shape-local coordinate frame. A QML implementation MAY normalize its internal representation, but no serialized canonical command record or compilation boundary is prescribed.
 
 ## D-077 — Preserve affine transforms on shape/path groups
 
@@ -759,13 +759,13 @@ The canonical default palette snapshot MUST remain deterministic for the same N0
 
 Third-party Color providers MAY replace N0ir, but must preserve the engine-owned semantic output contract and applicable accessibility/failure reporting.
 
-## D-105 — Material provider output is typed and renderer-independent
+## D-105 — Typed and declarative Material semantics
 
-**Status:** Accepted; rendering-boundary wording clarified by D-122 (2026-12-24)
+**Status:** Accepted semantic/validation principle; JavaScript/JSON provider-output boundary superseded by D-131/D-132
 
-One active Material category layer publishes one typed, declarative, renderer-independent output through the Engine-owned Material contract. The Engine accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected rather than passed through as generated renderer code.
+Material paint is a typed, declarative semantic value with the approved fill kinds and a separate opacity meaning. The active QML Material provider and public QML API MUST use explicit supported value types and reject unknown or malformed paint values; arbitrary source/style strings or executable drawing code MUST NOT become public Material values.
 
-The Engine combines the validated Material category output with other active category outputs in one complete JSON generation. Rendering frameworks consume that JSON and implement native styling/drawing themselves. The Engine does not generate QSS/QML/CSS, shaders, or platform drawing operations and does not define a renderer adapter ABI. Material remains a data contract; the renderer owns evaluation and drawing.
+The previous Engine-owned Material record and JSON-category output are superseded. The QML Material provider supplies actual QML properties/objects behind N0metry's stable facades; Qt Quick evaluates and draws them. The mathematical paint and validation requirements remain governed by the Materials Design Law.
 
 
 ## D-106 — Material paint orientation is selected by the owning component
@@ -908,13 +908,13 @@ The owning visual component supplies one Material paint-orientation policy; orie
 
 Viewport-aligned orientation keeps the spatial paint direction/axes aligned to viewport axes while Geometry continues to transform and clip the paint. The paint anchor and sample domain remain component-associated and component-relative. The rendering framework resolves the viewport-referenced direction/axes into the component-local sampling frame through the inverse linear component transform. A singular transform that prevents this conversion MUST produce a diagnostic; the renderer MUST NOT invent a direction or silently fall back to local orientation. The exact serialized context field remains open.
 
-## D-117 — Linear-sRGB V1 compositing and renderer-owned semantics
+## D-117 — Linear-sRGB V1 compositing and Qt Quick execution
 
-**Status:** Accepted (owner approval: 2026-12-24); execution ownership clarified by D-122
+**Status:** Accepted mathematical/semantic law; cross-renderer and renderer-adapter framing superseded by D-131/D-132
 
 The canonical V1 Material working/compositing space is linear-light sRGB. The only V1 compositing operator is premultiplied Porter-Duff source-over.
 
-Every conforming renderer MUST preserve the same Geometry coverage, Color resolution, paint sampling, orientation, alpha construction, and source-over semantics. A renderer without a GPU implementation MUST provide a conforming CPU/raster path. If neither path can satisfy the required semantics, the rendering framework reports that the behavior is unsupported and MUST NOT silently force opacity, replace the paint, substitute a Color token, or alter orientation. GPU/CPU numeric tolerances are renderer-conformance details. The Engine does not negotiate graphics capabilities or emit renderer capability diagnostics.
+The supported Qt Quick implementation MUST preserve Geometry coverage, Color resolution, paint sampling, component-supplied orientation, alpha construction, and source-over semantics. GPU and CPU/raster paths are implementation choices and MUST be semantically equivalent within the declared Qt Quick conformance tolerance. If Qt Quick cannot satisfy a requested expression, it MUST report unsupported behavior and MUST NOT silently force opacity, replace paint, substitute a Color token, or alter orientation. Graphics capability handling belongs to Qt Quick/Linux implementation, not to a generic renderer adapter or provider API.
 
 
 ## D-118 — Provider-selected Material module composition (historical; superseded by D-120)
