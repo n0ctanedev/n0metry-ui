@@ -388,7 +388,7 @@ A reusable panel container whose default semantic role is `n0.surface.background
 
 A reusable transient container whose semantic role is `n0.surface.overlay.popover`. It supplies the floating panel's visual body and child composition only. It does not own anchor calculation, window-edge placement, dismissal, menu navigation, or focus restoration.
 
-All specialized surface primitives reuse the existing closed Surface-role registry; they do not add component-specific role IDs. A Dialog uses the existing `overlay.scrim` role for its backdrop. A Sidebar uses existing panel/raised roles according to its presentation. Floating panels and context menus use the existing `overlay.popover` role.
+All specialized surface primitives reuse the existing closed Surface-role registry; they do not add component-specific role IDs. A Dialog uses the existing `overlay.scrim` role for its backdrop. A Sidebar uses existing panel/raised roles according to its presentation; a modal Overlay Sidebar also uses the existing `overlay.scrim` role, while a non-modal Overlay Sidebar does not require a scrim. Floating panels and context menus use the existing `overlay.popover` role.
 
 
 Focus-indicator rendering is a shared internal primitive consumed by focusable controls. The initial public API does not expose a standalone focus-ring item that applications could use to bypass the focus-modality contract. Text blocks and icon frames remain owned by the Typography and Iconography contracts.
