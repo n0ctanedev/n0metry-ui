@@ -91,7 +91,46 @@ The exact source-loading mechanism belongs to the host integration. The host res
 
 The host MUST ensure that the root's declared imports are resolvable and that the full module graph belongs to the intended provider source. An arbitrary root location does not mean arbitrary ambient permissions.
 
-## 5. The root owns its modules
+## 5. Skin-pack composition operations
+
+A skin pack is a selectable bundle/preset, not a category provider root. Its manifest groups or references one layer provider for each of the seven categories. The user may apply the pack as one skin choice; the Engine resolves it into the explicit category-provider mapping used by the normal compilation pipeline.
+
+The Engine's public surface SHOULD expose portable N0metry operations for:
+- Applying/resolving a skin-pack descriptor into a complete provider mapping.
+- Inspecting the resolved mapping, provider metadata, dependencies, and settings schemas.
+- Deconstructing the pack into an editable composition.
+- Validating category-provider replacements and settings changes.
+- Compiling the validated composition and returning one complete generation.
+
+The UI uses those Engine operations and MUST NOT independently parse skin-pack manifests or maintain a parallel composition model. Deconstruction does not modify the installed pack. A customized composition may be persisted separately and may retain source-pack provenance; the effective provider mapping remains authoritative. Exact public method names and persistence structures remain open.
+
+The Engine does not perform operating-system package installation, filesystem discovery, or provider module loading. The host/package mechanism installs, updates, removes, and locates package files, loads provider roots and their static ESM import graphs, reads/writes configuration, schedules compilation, and publishes the result. The host supplies the selected descriptors/manifest data to the portable Engine. This preserves the Engine's existing no-filesystem/no-network boundary.
+
+## 6. Independent configuration domains and provider package storage
+
+N0metry resolves global/system configuration and provider-level settings independently.
+
+**Global/system configuration** is owned by the N0metry specification/Engine, not providers. It includes ecosystem-wide values such as appearance mode, contrast mode, and seed colours. It is user-editable in `~/.local/share/n0metry/global.json`; the global schema remains open. The host reads/writes the user-owned file and supplies the effective global object to the Engine. The Engine exposes it to provider roots through a separate read-only compile-context input. Provider metadata MUST NOT define these controls or override their values.
+
+**Provider-level settings** are owned by each category-layer provider. Installed provider packages live under:
+
+~~~text
+/usr/share/n0metry/providers/<owner.pkg_name>/<category>/
+  provider.mjs
+  defaults.json
+  metadata.json
+  data.d/
+~~~
+
+A package/group may contain multiple category directories but need not provide all seven categories. `data.d/` is provider-owned; the root explicitly imports the modules/data it needs. The Engine MUST NOT scan it or merge loose fragments.
+
+For every installed category layer, the host/configuration manager reads the package's `defaults.json` first, then overlays the user-owned file `~/.local/share/n0metry/<owner.pkg_name>/<category>.json` if present. Only explicitly configured values override defaults. Exact nested merge semantics remain open. Settings persist for all installed providers, active or inactive, and are reused wherever the same layer is selected. There is no per-skin override layer by default.
+
+The user-facing Settings UI presents global/system controls from N0metry's own schema and provider-level controls from provider metadata. The manager validates each domain against its own schema. The Engine receives the global configuration and provider `settings` as distinct inputs. The host owns package installation and file I/O; the portable Engine remains free of filesystem and package-manager dependencies.
+
+There is no administrator-owned `/etc/n0metry/` configuration layer in this model.
+
+## 7. The root owns its modules
 
 Every category layer has one root entry module. That root is the composition boundary for the layer.
 
@@ -140,7 +179,7 @@ For Material and Color, the constructor names, signatures, TypeScript-facing typ
 
 A root MUST return a complete valid category output. For Geometry and Material, their final maps MUST use the same 25 canonical Surface IDs with identical key coverage. The root's internal module count and layout do not change those requirements.
 
-## 6. TypeScript authoring and JavaScript execution
+## 8. TypeScript authoring and JavaScript execution
 
 TypeScript is a development and authoring convenience, not a runtime requirement.
 
@@ -154,7 +193,7 @@ The Engine build MUST explicitly target ECMAScript 2016 syntax/built-ins and emi
 
 The V1 Engine and provider execution target is ECMAScript 2016 (ECMA-262 7th edition) syntax and standard built-ins, emitted as ESM. Qt 6.11 documents this ECMAScript 7 baseline. Qt's QJSEngine supports ESM imports through local files or Qt resources; the minimum supported Qt/Quickshell release still requires a full integration test and remains open.
 
-## 7. One complete JSON output
+## 9. One complete JSON output
 
 A successful compile produces **one complete, versioned JSON document** for the active N0metry generation. It is not a directory of independent provider outputs and is not a renderer-specific bundle.
 
@@ -176,7 +215,7 @@ The output is one full snapshot: consumers should not need to execute providers,
 
 The exact JSON field schema, schema-version policy, numeric representation, asset embedding/reference strategy, and migration rules remain open. They must be designed around the already approved category laws rather than inventing new renderer-owned fields inside provider data.
 
-## 8. The renderer owns rendering
+## 10. The renderer owns rendering
 
 The Engine does not render. It does not generate QSS, QML, CSS, HTML, JavaScript drawing code, GLSL, SPIR-V, or native renderer objects.
 
@@ -190,7 +229,7 @@ The renderer MUST preserve the approved N0metry semantics. It owns actual layout
 
 D-115–D-117 remain the authoritative Material laws: the paint kinds, coordinates, interpolation, alpha, orientation, and compositing meanings do not change. Their implementation belongs to the rendering framework. A renderer that cannot preserve a required semantic is not conforming for that behavior; this does not turn renderer capability negotiation into an Engine feature.
 
-## 9. Errors and diagnostics
+## 11. Errors and diagnostics
 
 The Engine should report failures in plain, actionable language. A useful failure report answers:
 
@@ -203,7 +242,7 @@ When available, source file and line information should be included. Diagnostics
 
 The owner requested basic failure logs, not a large renderer-capability protocol or an elaborate diagnostic framework. Provider exceptions and invalid synchronous results are returned by `engine.compile()` as diagnostics. Module-loading/import failures happen before that call and are reported by the host through its provider-loading diagnostic path. Exact log formatting, severity labels, and machine-readable fields remain open.
 
-## 10. Runtime safety and isolation
+## 12. Runtime safety and isolation
 
 Provider modules are executable JavaScript and MUST be treated as untrusted input when they come from third parties.
 
@@ -213,7 +252,7 @@ The host integration must decide how provider execution is isolated and resource
 
 Provider exceptions and time/resource failures should be surfaced as actionable diagnostics. A failed compile MUST NOT replace a valid compiled generation with partial output; the last-known-good JSON snapshot should remain available under the atomic publication rule (D-042).
 
-## 11. Current open implementation decisions
+## 13. Current open implementation decisions
 
 The following remain open and MUST NOT be silently invented:
 

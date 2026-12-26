@@ -83,12 +83,13 @@ The Engine invokes the descriptor's `compile` function with one context object:
 | Property | Meaning |
 |---|---|
 | `n0` | The Engine-owned, category-aware typed API. V1 Material and Color operations are specified by D-127; the other provider-category namespaces remain to be defined. |
-| `settings` | The provider's validated effective settings after defaults and global configuration precedence have been applied. |
+| Global/system input (exact property name TBD) | N0metry-wide configuration resolved by the Engine, supplied read-only. Providers may consume relevant values but MUST NOT define or override them. |
+| `settings` | This category layer's validated provider-level settings, resolved by reading its package `defaults.json` first and overlaying its user-owned `~/.local/share/n0metry/<owner.pkg_name>/<category>.json` file when present. It does not contain global/system configuration. |
 | `dependencies` | Read-only outputs for only the category dependencies declared in the provider metadata. |
 
 A provider MUST NOT receive another provider's private source, helper modules, or hidden state. Dependencies are the published category outputs, not imports of another root's private code.
 
-The context and values supplied by the Engine are read-only for the duration of invocation. A provider MUST NOT mutate them, retain them as mutable cross-compilation state, or change the meaning of canonical values.
+The context and values supplied by the Engine are read-only for the duration of invocation. A provider MUST NOT mutate them, retain them as mutable cross-compilation state, or change the meaning of canonical values. In particular, the global/system input is authoritative and provider metadata or `settings` MUST NOT redefine it.
 
 ## 4. Synchronous, deterministic provider execution
 

@@ -752,7 +752,7 @@ Expected topics:
 
 Accessibility must be considered in every domain, not isolated in one final chapter.
 
-The earlier temporary idea of special precedence exceptions for accessibility settings was rejected by the owner. The agreed configuration resolution remains a single chain: layer defaults → system → user. Do not introduce an alternate per-category precedence hierarchy without asking.
+The earlier temporary idea of special precedence exceptions for accessibility settings was rejected by the owner. D-130 now defines two independent configuration domains: N0metry-owned global/system defaults plus user-owned global values, and provider package defaults plus that layer's user override. Do not collapse these domains into one precedence chain or introduce per-category exceptions without asking.
 
 ## 19. Performance
 
@@ -927,7 +927,7 @@ Each category-layer root exposes one default-exported descriptor. Its `metadata`
 
 The Engine invokes the root synchronously with one read-only context object containing:
 - `n0`: the canonical typed authoring API.
-- `settings`: the provider's validated effective settings after the approved defaults → system → user precedence.
+- `settings`: this category layer's validated provider-level settings, resolved from its package `defaults.json` followed by its user-owned per-package/category override. Global/system configuration is a separate read-only input and is not merged into `settings`.
 - `dependencies`: only the published, versioned category outputs declared by this root.
 
 The root performs provider-private calculations, uses its own statically imported modules, and returns one complete category output. The Engine validates that complete result. API namespaces/signatures, constructor declarations, nested metadata/settings schemas, provider ID/version grammar, and category output types are maintained by their respective versioned contracts.
@@ -961,68 +961,75 @@ Provider modules may contain helper functions, loops, calculations, and implemen
 The final root output MUST use Engine-defined types and fields. It MUST be complete, typed, deterministic, and serializable as JSON data. Functions, closures, Promises, executable callbacks, provider source, renderer objects, platform style strings, and shader code MUST NOT cross the output boundary. Provider modules MUST NOT depend on mutable module-global state, wall-clock time, uncontrolled randomness, or external I/O.
 
 
-## 25. Provider source location and packaging boundary
+## 25. Provider source location and package layout
 
-A provider root and its imported modules may be stored anywhere the host can load them. Examples include local files, URL-based modules, Qt resources, or an application-provided source/module registry. The host resolves the complete import graph and supplies the root module to the Engine.
+Provider packages/groups are installed beneath the N0metry system data root:
 
-The Engine does not choose the provider's location, scan directories, infer its private module list, or resolve imports through a N0metry-specific folder convention. The root owns its imports and composition order.
+~~~text
+/usr/share/n0metry/
+  providers/
+    n0ctanedev.n0ir/
+      geometry/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+      color/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+    namanDev.sexy/
+      effects/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+~~~
 
-**Packaging is intentionally deferred.** This source model does not decide whether grouped or individual providers are stored in archives, whether package manifests are required, how installation/discovery works, how dependencies are acquired, or how updates/removal/signing/distribution are performed. Those procedures require a separate owner-led packaging discussion.
+The `<owner.pkg_name>` directory is the installable package/group identity. It may contain one or more category-layer provider roots, and it need not implement all seven categories. Each category directory owns one provider root plus that layer's defaults, metadata, helper modules, and data.
 
+The host/package manager installs and locates these files and resolves each provider root's static ESM import graph. The root owns its imports and composition order. A root may organize private definitions/data in `data.d/`, but MUST explicitly import what it uses. The host and Engine MUST NOT enumerate `data.d/` and merge loose files into a category output.
 
-## 26. Skins
+The portable Engine does not perform package installation, filesystem discovery, or module loading. Exact archive/package manifests, signatures, dependencies acquisition, updates/removal, and distribution procedures remain separate host/package lifecycle work.
 
-A skin is **only a combination of selected layers/providers and their configuration**.
+## 26. Skins and provider package composition
 
-A skin is not:
-- A separate renderer.
-- A component library.
-- An independent copy of every component.
-- A monolithic style implementation that bypasses providers.
+A **skin composition** is the effective selection of exactly one category-layer provider for each of the seven canonical categories, together with the applicable global/system configuration and the selected layers' provider-level settings.
 
-Users may install multiple skins and switch between them.
+An installable provider package/group (for example, `n0ctanedev.n0ir`) may contain multiple category-layer roots, such as Geometry and Color. Another package/group (for example, `namanDev.sexy`) may supply Effects. A package may therefore contribute only a subset of the seven categories. It is not itself a provider category.
 
-A skin selects one category layer for each provider category. Exactly one category layer per category is active in the resolved composition. The specification-owned Surface role vocabulary is fixed and is not selected or replaced by a skin.
+A skin pack/preset is a selectable composition source that may use one or more provider packages/groups. The user can apply it as one choice. The Engine resolves the selected package/group(s) into the explicit category-provider mapping; the UI can inspect/deconstruct that mapping, replace individual category providers, and change their settings. The final composition MUST still select exactly one provider root for each canonical category before compilation.
 
-Users can also customize supported options of the selected providers.
+The Engine exposes portable composition operations to the UI/host. Deconstruction means inspecting and editing the resolved category-provider mapping; it MUST NOT rewrite or fork installed package files. A customized composition may be saved separately and may retain source-pack provenance. The actual provider mapping is always authoritative.
 
-Theme/skin packages may bundle provider selections and defaults, but the skin remains a composition manifest, not a separate rendering system.
+Users may also build an explicit/custom composition by choosing installed category-layer providers directly. Both paths converge on the same seven-category composition and compilation pipeline.
 
-Open:
-- Skin manifest schema.
-- Missing-category behavior.
-- Default provider selection.
-- Provider compatibility checking.
-- Installation/upgrade/removal.
-- Skin-specific default configuration.
-- Whether a skin can pin provider versions or ranges.
-
----
-
-# Part VI — Engine, compilation, and rendering
+The exact manifest format, precedence/conflict rules when multiple packages contribute the same category, fallback behavior for missing categories, custom-composition persistence, version pinning, and partial-pack application semantics remain open. Surface is the shared specification-owned role vocabulary and is never selected as a provider.
 
 ## 27. N0metry Engine responsibilities
 
-The N0metry Engine is one portable JavaScript module bundle, authored in TypeScript. Its V1 public API exposes a factory and one synchronous compile operation:
+The N0metry Engine is one portable JavaScript module bundle, authored in TypeScript. Its V1 public API exposes a factory and synchronous compile operation:
 
 - `createEngine()` creates an independent Engine instance.
-- `engine.compile(request)` validates and compiles one candidate generation.
+- `engine.compile(request)` validates and compiles one complete candidate generation.
 
-The request contains exactly one loaded default-exported provider descriptor per canonical provider category plus the effective global configuration. The compile result is either a success containing the complete JSON document or a failure containing actionable diagnostics and no partial document.
+The host supplies loaded provider roots and the separately resolved configuration inputs. The Engine MUST NOT gain filesystem, package-manager, or network dependencies.
 
 The Engine is responsible for:
-- Validating root descriptors, provider API compatibility, canonical category assignment, and effective settings.
+- Validating supplied package/preset manifests and resolving them into an explicit seven-category provider mapping.
+- Exposing N0metry composition operations to the UI/host: apply/resolve, inspect/deconstruct, validate replacements/settings, and compile. Exact method names remain open.
+- Validating provider descriptors, API compatibility, category assignment, dependencies, and provider-level settings.
 - Resolving the declared acyclic category dependency graph.
-- Supplying each root the canonical n0 API, validated settings, and only its declared dependency outputs.
-- Invoking provider roots synchronously in deterministic dependency order.
+- Supplying each root the canonical `n0` API, the separate read-only global/system configuration input, that root's validated provider-level `settings`, and only its declared dependency outputs.
+- Invoking roots synchronously in deterministic dependency order.
 - Validating complete category outputs, identifiers, types, values, role coverage, and references.
-- Combining validated category outputs into one coherent generation.
-- Serializing one complete, versioned JSON document.
-- Returning basic actionable diagnostics for failures.
+- Combining validated category outputs into one coherent generation and serializing one complete, versioned JSON document.
+- Returning actionable diagnostics and no partial document on failure.
 
-The host is responsible for loading the Engine and provider ESM modules, resolving the full root import graphs, observing source/configuration changes, scheduling compilation/background execution, and storing or publishing successful JSON. The Engine MUST NOT require filesystem/network access, directory scanning, a host-specific watcher, a daemon, or mandatory IPC.
+The host/package manager is responsible for installing, updating, removing, and locating package files; loading provider roots and their ESM import graphs; reading and writing user-owned configuration files; observing file changes; scheduling compilation; and storing/publishing successful JSON. The host owns OS filesystem access; the Engine owns N0metry-specific validation, composition, and compilation.
 
-A host that needs non-blocking UI behavior owns the worker/thread/runtime scheduling. Browser hosts may load provider modules asynchronously before compilation; the provider compile entry and the Engine compile operation remain synchronous.
+A host that needs non-blocking UI behavior owns worker/thread/runtime scheduling. Browser hosts may load provider modules asynchronously before compilation; provider compile entries and Engine compilation remain synchronous.
 
 ## 28. Compilation versus rendering
 
@@ -1123,77 +1130,74 @@ A compatible application may have its own unrelated application preferences, but
 
 The N0metry configuration is global, centralized, and consumed by all compatible applications.
 
-## 34. Configuration precedence
+## 34. Two independent configuration domains
 
-The exact agreed precedence:
+N0metry configuration has two independent domains. Do NOT combine them into one defaults → system → user precedence chain.
 
-1. Layer-defined defaults.
-2. System-wide configuration under /etc/n0metry/.
-3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
+### 34.1 Global/system configuration
 
-The later source overrides earlier values for the same setting.
+Global/system configuration is N0metry-wide visual policy followed by every active provider. Examples include Light/Dark appearance, contrast mode, and seed colours.
 
-The owner described the configuration as having two actual configuration locations (system and user) plus defaults supplied by the selected layers.
+- Ownership and schema belong to the N0metry specification and Engine, not to individual providers.
+- Providers MUST NOT declare, redefine, own, or override these values.
+- Users edit them through controls defined by the N0metry Settings UI.
+- Values are stored in the user-owned file `~/.local/share/n0metry/global.json`. The global schema remains open.
+- The Engine supplies relevant values to providers through a separate read-only compile-context input.
 
-Do not introduce a special precedence exception for accessibility categories. The owner explicitly rejected the previous proposed exception; use one consistent resolution flow.
+"System" describes ecosystem-wide scope, not Linux administrator/root ownership. There is no administrator-owned `/etc/n0metry/` configuration layer in this model.
+
+### 34.2 Provider-level settings
+
+Each category-layer provider owns only the settings it exposes through its own metadata/schema. Provider defaults are package-owned. For every installed layer, read its package `defaults.json` first, then overlay the user-owned per-layer file if present:
+
+~~~text
+~/.local/share/n0metry/<owner.pkg_name>/<category>.json
+~~~
+
+Only values present in that file override the provider's packaged defaults. If the file does not exist, package defaults remain effective. Exact nested merge semantics remain open. Settings are retained for every installed provider, including inactive layers, and the same layer uses the same saved settings wherever selected. Per-skin overrides are not implied.
+
+The two domains resolve separately:
+- Global/system: N0metry specification/Engine defaults → user-owned global values.
+- Provider-level: category-layer package `defaults.json` → its user-owned per-category override.
 
 ## 35. Modular configuration files
 
-The configuration should be split into multiple files/modules, in the style of systems such as GTK or Hyprland.
+The user-owned N0metry configuration/data root is `~/.local/share/n0metry/`. Keep the two configuration domains separate.
 
-The exact syntax has not been chosen.
-
-Conceptual system/user structure:
+The global file name is fixed as `global.json`; the global schema remains open:
 
 ~~~text
-/etc/n0metry/
-  config.conf
-  skin.conf
-  geometry.conf
-  surfaces.conf
-  colors.conf
-  effects.conf
-  typography.conf
-  iconography.conf
-  motion.conf
-  accessibility.conf
-  performance.conf
-
-~/.config/n0metry/
-  config.conf
-  skin.conf
-  geometry.conf
-  surfaces.conf
-  colors.conf
-  effects.conf
-  typography.conf
-  iconography.conf
-  motion.conf
-  accessibility.conf
-  performance.conf
+~/.local/share/n0metry/
+  global.json
+  <owner.pkg_name>/
+    geometry.json
+    color.json
+    effects.json
 ~~~
 
-This is an example only. The owner has approved modular files, not this exact list or names.
+The global file contains N0metry-owned global/system values. Each `<owner.pkg_name>/<category>.json` file contains overrides only for that category-layer provider's exposed settings. These files are user-owned; do not write mutable settings into installed package directories.
 
-The system should support partial overrides, sensible defaults, validation, and clear diagnostics for invalid values.
+Provider package files and defaults live under `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/`. See [Skin Packs, Editable Compositions, and Provider Settings](/foundations/skin-packs-and-provider-settings/) for the complete owner-approved example layout.
+
+The configuration system supports partial overrides, sensible defaults, validation, clear diagnostics, and modular files. The exact global schema and per-provider merge behavior remain open.
 
 ## 36. Central configuration manager
 
 The central manager should:
-- Load layer-defined defaults.
-- Load system configuration.
-- Load user configuration.
-- Resolve the effective global configuration.
-- Validate values against active category-layer metadata and canonical contracts.
-- Handle schema versions.
-- Migrate configuration between versions.
-- Watch for relevant changes.
-- Publish live updates.
-- Trigger compilation when changed values affect compiled provider outputs.
-- Allow compatible applications/renderers to receive the latest resolved state.
-- Support export/import of the user's complete configuration.
+- Discover installed provider packages and the category-layer roots each package contains.
+- Load the Engine/specification-owned global/system defaults and user-owned global configuration as one independent domain.
+- For every installed provider layer, read package `defaults.json` first and overlay its user-owned `~/.local/share/n0metry/<owner.pkg_name>/<category>.json` file when present.
+- Retain provider-level settings for every installed layer, active or inactive.
+- Validate global/system values against the canonical N0metry schema, never provider-defined metadata.
+- Validate provider-level settings against the owning provider's metadata/schema.
+- Supply global/system configuration and provider-level settings as distinct inputs to the Engine/provider roots.
+- Handle schema versions and migrations for both domains.
+- Watch relevant host files and publish updates; file watching remains host-owned.
+- Trigger compilation when changed values affect compiled category outputs.
+- Allow compatible applications/renderers to receive the latest resolved generation.
+- Support export/import of the user's complete N0metry configuration.
 
-The exact process boundary and IPC method remain open.
+The host performs filesystem I/O and watching. The portable Engine performs N0metry-specific validation and resolution.
 
 ## 37. Live updates
 
@@ -1211,18 +1215,14 @@ The update mechanism, transaction boundary, and behavior on compilation failure 
 
 ## 38. Settings Application and provider metadata
 
-The Settings Application should dynamically discover settings exposed by the active category layers.
+The Settings Application presents two separate areas:
 
-Every layer exposes machine-readable configuration metadata. The manager/settings app can read it and generate appropriate controls.
+- **Global/system settings:** controls defined by the N0metry specification/Engine, including appearance, contrast, and seed colours. These are not provided by category-layer metadata and cannot be overridden by providers.
+- **Provider settings:** controls dynamically discovered from installed category-layer provider metadata/schema. The UI may organize active and inactive installed providers separately; both retain their settings.
 
-This means:
-- Provider developers define the supported settings and their schema.
-- The Settings Application presents those options consistently.
-- New providers can expose new supported options without requiring a hand-coded settings page.
-- The engine validates values against the provider's schema.
-- The compiled output/metadata remains inspectable.
+Provider developers define only their own category-level options, defaults, metadata, and validation constraints. The Settings Application presents those options consistently. New providers can expose settings without requiring a hand-coded settings page. The configuration manager validates each provider's values against that provider's schema.
 
-The exact metadata schema and supported controls remain open.
+Skin-pack application/deconstruction exposes the effective provider mapping through the Engine so the UI does not independently parse package internals.
 
 ## 39. Configuration portability and migration
 
@@ -1486,9 +1486,10 @@ The following items are intentionally not finalized. Agents must not silently in
 
 - Exact n0 namespaces, constructors, argument signatures, and TypeScript types for Geometry, Effects, Typography, Iconography, and Motion; Material and Color category contracts are specified by D-127.
 - Remaining canonical category output fields, data types, units, and validation rules for Geometry, Effects, Typography, Iconography, and Motion; Material and Color output schemas are specified by D-127.
+- D-128 owner-confirmed direction: four top-level sections (`schema`, `selection`, `configuration`, `categories`); optional named-skin metadata with the provider map authoritative; renderer-relevant effective global configuration; provider ID/version/API plus declared dependency and producing Engine build/API provenance. Remaining owner choice: top-level asset manifest versus category-owned asset references. Exact nested provenance/configuration contracts remain open.
 - Full metadata/settings schema and supported settings controls.
 - Cross-category dependency compatibility/range declarations and provider API compatibility policy.
-- Whole-generation JSON schema, required fields, versioning, and migrations.
+- Whole-generation JSON schema, required fields, versioning, and migrations; a candidate outer envelope is documented as proposed D-128 in [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/).
 - Color appearance/variant resolution context, including the still-open global-versus-component Expressive/Restrained policy.
 - Numeric representation, deterministic serialization, and asset reference/embedding strategy.
 - Basic actionable-log formatting and source-location details.
@@ -1639,7 +1640,7 @@ Define:
 - Minimum supported Qt/Quickshell release and end-to-end compatibility test matrix.
 - TypeScript authoring/build pipeline and single-bundle Engine distribution.
 - Remaining Engine-owned n0.* constructor signatures and category-specific output contracts.
-- One complete compiled JSON schema, versioning, migrations, and asset representation.
+- One complete compiled JSON schema, versioning, migrations, and asset representation. Incorporate the owner-confirmed D-128 four-section direction; resolve the remaining asset ownership choice before accepting the complete envelope.
 - Dependencies and compatibility.
 - Skin selection/composition and host-to-Engine API lifecycle.
 - Provider execution isolation, permissions, resource limits, and actionable diagnostics.
@@ -1652,7 +1653,7 @@ Provider specifications should be based on the approved design laws, not invente
 Define:
 - Configuration syntax, effective setting derivation, and merge rules.
 - Configuration manager responsibilities and provider-settings discovery.
-- Versioned JSON schema and migration.
+- Versioned JSON schema and migration, using the owner-confirmed four-section D-128 direction and resolving asset ownership before the complete document contract is frozen.
 - Host module loading, compile scheduling, dependency graph, and invalidation behavior.
 - Deterministic content hashes and cache behavior.
 - Complete JSON serialization and host persistence/publication.
@@ -1777,11 +1778,11 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 ## 83. Immediate next actions for the next agent
 
-The current D-127 workstream is [PR #34 — docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. Its specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
+The Material and Color category APIs are specified by merged PR #34 (D-127). The current D-128 workstream is the [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/) on branch `architecture/compiled-generation-envelope-v1`. The owner has confirmed its four-section direction, optional named-skin metadata, renderer-relevant configuration scope, and complete provenance direction. Resolve the remaining asset ownership choice before accepting the envelope; do not implement the Engine or invent missing category schemas.
 
 Before changing that contract, read the current Material, Color, Surface, token, provider-root, Engine/host, and decision-register documents. Preserve D-124–D-126 and the renderer boundary. Material must retain its four V1 paint kinds and exactly `{ fill, opacity }`; Color must retain the closed 21-token output with both appearances and both variants. Do not add a Color variant selector while global-versus-component selection remains unresolved.
 
-The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; complete JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented API is not a shipped runtime.
+The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; full JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. D-128 is an outer-envelope proposal only, not an approved schema. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented APIs are not a shipped runtime.
 
 # Part XV — The project in one paragraph
 

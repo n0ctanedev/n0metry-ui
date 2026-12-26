@@ -75,21 +75,17 @@ Dependency-aware invalidation and content hashing are the intended design direct
 
 ## D-011 — Global configuration precedence
 
-**Status:** Accepted
+**Status:** Superseded in configuration scope, storage, and precedence semantics by D-130 (2026-12-26); retained for historical context.
 
-Configuration resolution is:
-
-1. Provider/layer-defined defaults.
-2. System-wide configuration under /etc/n0metry/.
-3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
-
-The configuration system supports modular files. No application-specific N0metry configuration exists.
+The earlier model described one combined chain of provider defaults → administrator-owned `/etc/n0metry/` configuration → user overrides. That interpretation is no longer current. D-130 separates Engine-owned global/system configuration from provider-owned settings, stores both in user scope, and defines independent resolution paths. The principles that configuration is modular and N0metry has no per-application configuration remain accepted.
 
 ## D-012 — Settings and live updates
 
-**Status:** Accepted
+**Status:** Accepted; provider-setting scope clarified by D-130.
 
-Providers expose machine-readable configuration metadata. The N0metry settings application discovers those options and generates suitable controls. The central configuration manager validates changes, handles schema migration, and publishes live updates to compatible applications.
+Category-layer providers expose machine-readable metadata for their own provider-level settings. The N0metry Settings Application discovers those options and generates suitable controls. The central configuration manager validates changes, handles schema migration, and publishes live updates to compatible applications.
+
+N0metry-wide global/system settings (such as appearance mode, contrast mode, and seed colours) are owned by the N0metry specification/Engine, not by provider metadata. They are presented by the N0metry Settings UI and supplied to providers as authoritative read-only inputs where relevant. Providers MUST NOT define, own, or override these global settings.
 
 ## D-013 — Geometry direction
 
@@ -1059,3 +1055,106 @@ Serialized category values contain only JSON objects, arrays, strings, finite nu
 Discriminated tagged records make the four allowed paint kinds and the two Color-input forms explicit to TypeScript authors while remaining ordinary JavaScript values at runtime. A closed token-ID union and complete role-keyed maps prevent provider-specific vocabulary drift. Explicit sRGB encoding/straight-alpha semantics make literal values independently interpretable by renderers; Material converts them under the existing D-107/D-117 interpolation/compositing laws. Category-level JSON forms do not imply a particular outer compiled-document schema.
 
 This decision does **not** settle the Expressive/Restrained selection context, whole-generation JSON schema/versioning/asset strategy, component orientation-context field serialization, duplicate-position gradient-stop endpoint/tie rule, numeric conformance tolerances, other category APIs, provider metadata/settings schemas, provider identity/dependency compatibility, minimum Qt/Quickshell versions, provider isolation/resource limits/cancellation, or provider packaging/distribution.
+
+
+## D-128 — Compiled-generation JSON envelope proposal
+
+**Status:** Proposed; outer-envelope direction confirmed by the owner (2026-12-26). D-128 is not yet an accepted or implementation-ready complete-document schema. The review draft is [Compiled Generation JSON Envelope V1 — Proposal](/reference/compiled-generation-json-v1/).
+
+The owner confirmed one versioned, renderer-independent JSON document with exactly four top-level sections:
+
+- `schema`: stable format identifier and document schema version, distinct from provider API versions.
+- `selection`: optional named-skin identity metadata, producing Engine identity, and complete provenance for all seven selected provider roots.
+- `configuration`: only effective global configuration relevant to the generated visual output, after defaults → system → user precedence.
+- `categories`: one complete validated output for Geometry, Material, Color, Effects, Typography, Iconography, and Motion.
+
+The owner also confirmed these composition/provenance rules:
+
+- A skin remains a composition of provider layers and their configurations (D-006). A named-skin identity may be serialized when one exists; an unnamed custom composition uses no skin identity. The seven-provider map is always the authoritative composition and MUST NOT be inferred from a skin name.
+- Each provider root is identified by provider ID, version, and API version. Its declared dependency provenance is included, and the compiled document identifies the producing Engine by its identity/build and API identity. The exact dependency-edge and version/build record shapes remain governed by the later provider metadata/compatibility contracts.
+- The configuration section is not a dump of all user preferences or raw source files. It contains only effective global settings relevant to the generated visual output. Its exact fields and the compile-time versus renderer-runtime split remain open.
+
+The envelope keeps category payloads nested and category-owned. It reuses D-127's Material and Color payloads without copying Color values or introducing a second resolved-color table. It adds no Surface provider, renderer-specific fields, provider source/module paths, timestamps, random generation IDs, or partial outputs.
+
+The proposal does not freeze category payload schemas beyond D-127. Geometry's exact typed shape/path/transform records remain open; Effects, Typography, Iconography, and Motion require their design laws before their APIs can be defined. Asset representation, JSON canonicalization, numeric representation, and migration policy also remain open.
+
+**Remaining owner decision:** whether the eventual document should reserve a top-level asset manifest or keep asset references entirely inside category-owned payloads. D-128 MUST remain proposed until this is decided and the decision register is updated.
+
+
+## D-129 — Skin packs, editable compositions, and provider settings
+
+**Status:** Owner-confirmed architecture direction; detailed package/configuration/API contracts remain open (2026-12-26).
+
+The owner clarified that users must be able to install and apply a complete skin as one selectable package (for example, N0ir), while also being able to deconstruct that selection into its individual category-layer providers and customize those providers through the UI.
+
+- Keep exactly the seven canonical provider categories from D-005. A **category-layer provider** implements one category. A **skin pack** is a higher-level installable bundle/preset whose manifest groups or references category-layer providers; it is not an eighth category and does not bypass the seven category-root contracts.
+- A skin pack is applied as one choice. The Engine resolves its manifest into the explicit mapping of one selected category-layer provider per category. That mapping is the actual composition and remains authoritative even when it originated from a named pack.
+- The Engine MUST expose N0metry-specific composition operations to the UI: resolve/apply a skin pack, inspect/deconstruct the resolved provider mapping, validate provider replacements/settings, and compile the resulting composition. Exact API names and custom-composition persistence format remain open.
+- Deconstruction exposes the package's provider mapping for edits; it does not mutate or fork the installed source package. A customized composition may be saved separately and may retain source-pack provenance. The effective provider mapping records every replacement.
+- Preserve the portable Engine boundary: the host/package mechanism installs, updates, removes, locates, and loads files/modules, and reads/writes persistent configuration. The Engine consumes supplied manifests/descriptors and owns portable resolution, validation, composition, and compilation; it MUST NOT gain filesystem, network, or package-manager dependencies.
+- Provider-level settings belong to installed category-layer provider identities and MUST be retained for all installed providers, active or inactive. Provider packages ship per-layer defaults and settings metadata. The storage and resolution model for these settings is clarified and superseded by D-130: package `defaults.json` first, then the user-owned per-package/category override. This is separate from global/system configuration.
+- Do not write user overrides into package-owned provider directories; package directories may be read-only and package-manager-owned. D-130 confirms the global filename and per-category provider override path convention. Path encoding, settings schemas, migrations, and any future per-skin overrides remain open.
+- A provider uses its stored settings wherever it is selected. Per-skin overrides are not implied and would require a separately approved precedence rule.
+- Skin-pack manifest format, install/distribution lifecycle, bundled-versus-external provider references, partial-pack behavior, and asset ownership/representation remain open.
+
+D-129 clarifies the logical model and responsibility boundary. It does not finalize package archives, installation mechanics, Engine method signatures, provider settings schemas/migrations, or asset serialization. D-130 confirms the global and provider-override file paths.
+
+
+## D-130 — Separate global/system configuration from provider settings
+
+**Status:** Owner-confirmed architecture direction (2026-12-26); global filename confirmed as `global.json`. Global schema, provider settings schema, and merge details remain open.
+
+The owner clarified that N0metry has two independent configuration domains. The term **system configuration** means N0metry-wide settings that all providers follow; it does NOT mean administrator-owned files or a configuration directory under `/etc`.
+
+### A. Global/system configuration
+
+- Contains N0metry-wide values such as Light/Dark appearance, contrast mode, seed colours, and other specification/Engine-owned visual policy.
+- Is owned by the N0metry specification and Engine. Providers MUST NOT define these settings in their metadata, provide competing defaults for them, or override them.
+- Is user-configurable through the N0metry Settings UI and stored in the user-owned file `~/.local/share/n0metry/global.json`. The global schema remains open.
+- Is resolved by the Engine/configuration manager and supplied to provider roots as a separate, read-only global/system input where relevant. It MUST NOT be merged into a provider's own `settings` object.
+
+### B. Provider-level settings
+
+- Each category-layer provider owns only the settings it exposes through its machine-readable metadata/schema.
+- Provider packages are installed beneath `/usr/share/n0metry/providers/<owner.pkg_name>/`. A package/group may contain one or more category-layer directories; it need not implement all seven categories.
+- Each category-layer directory contains its own root and package-owned defaults/metadata. The owner-approved example structure is:
+
+~~~text
+/usr/share/n0metry/
+  providers/
+    n0ctanedev.n0ir/
+      geometry/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+          <provider-owned definitions and data>
+      color/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+          <provider-owned definitions and data>
+    namanDev.sexy/
+      effects/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+          <provider-owned definitions and data>
+~~~
+
+- Mutable provider-level settings are user-owned and stored per package/category under `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`. For example: `~/.local/share/n0metry/n0ctanedev.n0ir/geometry.json` and `color.json`.
+- The configuration manager MUST first read the selected category layer's `defaults.json`, then overlay the corresponding user configuration file when present. Missing user files leave the package defaults effective. Only explicitly configured values override defaults; exact nested merge semantics and schema migrations remain open.
+- Provider configuration is retained for all installed category layers, active or inactive. Switching skin packs or replacing a category selection MUST NOT discard another provider's saved settings.
+- The same category-layer provider uses its saved settings wherever selected. Per-skin overrides are not implied.
+
+### Separation and responsibilities
+
+The global/system configuration and provider-level settings are independent inputs, not one precedence chain. Global/system configuration is N0metry-owned and authoritative; provider-level settings are provider-owned within their category contract. A provider may consume relevant global values but cannot redefine or override them.
+
+The host performs package installation and filesystem reads/writes. The portable Engine/configuration manager resolves the two configuration domains, validates their schemas, and supplies distinct read-only global inputs and validated provider settings to the appropriate provider roots. Exact Engine context field names remain part of the API contract.
+
+There is no administrator configuration layer under `/etc/n0metry/` in this model. The global/system settings and mutable provider overrides live in user scope. The package installation root remains `/usr/share/n0metry/providers/`.
+
+D-130 supersedes D-011's single three-stage configuration chain and clarifies the provider-settings portion of D-129. It does not freeze provider settings schemas/migrations, nested merge rules, package lifecycle, or per-skin overrides.

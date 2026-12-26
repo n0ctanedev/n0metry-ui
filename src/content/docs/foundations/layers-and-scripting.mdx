@@ -7,7 +7,7 @@ description: Provider roots, portable JavaScript modules, root-owned composition
 
 ## 1. Provider model
 
-N0metry has seven canonical provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. A skin selects exactly one active category layer per category.
+N0metry has seven canonical provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. A skin composition selects exactly one active category-layer provider per category. A skin pack is a higher-level installable bundle/preset that groups or references those providers; it is not an eighth category. See [Skin Packs, Editable Compositions, and Provider Settings](/foundations/skin-packs-and-provider-settings/).
 
 Surface is not a provider category. It is the fixed, specification-owned vocabulary that identifies UI regions and provides the role IDs used to associate Geometry and Material definitions. See [Surface Roles](/design-laws/surfaces/).
 
@@ -27,7 +27,7 @@ This is a source/runtime convention only. Provider archives, manifests, discover
 
 The root entry module is the sole orchestration boundary for its category. It MUST expose a default-exported descriptor with declarative metadata and a synchronous `compile(context)` function. It imports the helper/role modules it needs using static ESM imports, chooses which imports participate, combines their values, performs private calculations, and returns one complete category output.
 
-The Engine invokes the root with the canonical N0metry API, validated configuration, and declared category dependencies. It validates the complete result. The Engine MUST NOT scan directories, guess module membership, load every file in a folder, choose the root's module list or composition order, merge partial contributions, or impose a N0metry-specific directory convention.
+The Engine invokes the root with the canonical N0metry API, validated provider settings, and declared category dependencies. It validates the complete result. At the higher composition level, the Engine also resolves skin-pack manifests into explicit category-provider selections and exposes inspect/deconstruct/edit operations to the UI. The host still loads the provider roots and their import graphs. The Engine MUST NOT scan directories, guess module membership, load every file in a folder, choose an individual root's private module list or composition order, merge partial contributions, or impose a N0metry-specific provider directory convention.
 
 This supersedes the old fixed .lua plus sibling .d source convention and the former option for Engine-managed module assembly. Root-owned composition is required. Module order comes from explicit imports and the root's code, never filesystem enumeration.
 
@@ -103,9 +103,16 @@ The renderer MUST preserve canonical N0metry semantics. It MUST NOT re-run provi
 
 ## 9. Settings and global configuration
 
-Every category layer that exposes user-configurable options MUST publish machine-readable metadata through the canonical contract. Metadata describes the setting identifier and owner, type and unit, default value, permitted range or values, display label, description, and grouping.
+N0metry has two independent configuration domains:
 
-Settings metadata remains declarative. A category layer MUST NOT ship an arbitrary settings UI or create an application-scoped N0metry appearance configuration. The global configuration precedence remains layer defaults, system configuration, then user configuration. The host may collect and merge configuration using the approved global rules, then supply the effective result to the Engine.
+- **Global/system configuration:** specification/Engine-owned visual policy such as Light/Dark appearance, contrast mode, and seed colours. Providers MUST NOT declare or override it. The Settings UI presents controls from the canonical N0metry schema. The Engine supplies relevant values as a separate read-only input.
+- **Provider-level settings:** category-specific options exposed by an individual category-layer provider through machine-readable metadata. The Settings UI generates controls from that provider metadata.
+
+Installed packages live under `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/`. Each category root may ship `provider.mjs`, `defaults.json`, `metadata.json`, and provider-owned `data.d/` modules/data. The package/group may contain one or more categories. The category root explicitly imports its own helpers/data; no directory scanning or automatic fragment merge is permitted.
+
+For each installed layer, read package `defaults.json` first, then overlay the user-owned `~/.local/share/n0metry/<owner.pkg_name>/<category>.json` file when present. Keep these settings for every installed provider, active or inactive, and never write mutable overrides into the installed package tree.
+
+Global/system values and provider-level settings are resolved separately and passed as distinct inputs. The Engine/configuration manager validates global values against the canonical N0metry schema and provider settings against the owning provider's metadata. The global root and per-provider override files live in user scope under `~/.local/share/n0metry/`; there is no administrator-owned `/etc/n0metry/` configuration layer.
 
 ## 10. Dependencies, determinism, and safety
 

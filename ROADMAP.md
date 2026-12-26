@@ -268,3 +268,43 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 - [x] Define all 25 canonical Surface IDs in the Material output type and preserve exactly `fill` and `opacity` on every record.
 - [x] Define synchronous argument validation, closed-world Engine validation, error mapping, Color dependency/reference checks, and portable JSON values.
 - [ ] Complete branch review, repository CI, PR merge, and post-merge documentation deployment.
+
+
+## Compiled-generation envelope proposal — D-128
+
+- [x] Audit the existing complete-document requirements in D-119–D-127 and the seven canonical provider categories.
+- [x] Draft an outer envelope proposal with separate schema identity, composition/provider provenance, effective global configuration, and the seven category payloads.
+- [x] Preserve category-owned payloads; do not invent the missing Geometry/Effects/Typography/Iconography/Motion schemas.
+- [x] Owner confirmed the four top-level sections: `schema`, `selection`, `configuration`, and `categories`.
+- [x] Owner confirmed optional named-skin identity metadata; the complete seven-provider selection remains authoritative, including for unnamed custom compositions.
+- [x] Owner confirmed that `configuration` contains only effective global settings relevant to the generated visual output, after defaults → system → user precedence.
+- [x] Owner confirmed complete provenance direction: each provider root's ID/version/API, declared dependency provenance, and producing Engine identity/build/API.
+- [ ] Owner decision: top-level asset manifest versus asset references inside category-owned payloads.
+- [ ] After the asset decision, finalize D-128's outer schema and record the remaining nested provenance/configuration contracts without inventing unresolved category payloads.
+
+
+## Skin packs, editable compositions, and provider settings — D-129
+
+- [x] Clarify the distinction between seven category-layer providers and an installable skin pack that groups/references those providers.
+- [x] Define one-click skin-pack application as resolution into an explicit seven-category provider mapping.
+- [x] Define Engine-exposed composition operations for inspect/deconstruct/edit/validate, with the host retaining OS package installation and module loading responsibilities.
+- [x] Define persistent provider settings for all installed category providers, active or inactive.
+- [x] Preserve provider-owned defaults in package directories and use separate provider-ID-keyed system/user override directories.
+- [ ] Finalize skin-pack manifest, package lifecycle, and Engine composition API contracts.
+- [x] Confirm the per-provider user-override path/filename convention in D-130.
+- [ ] Finalize provider settings schemas and version migration.
+- [ ] Decide whether per-skin overrides are needed; do not add them implicitly.
+- [ ] Resolve asset ownership, identity, distribution, and compiled-document representation with the owner.
+
+
+## Configuration domains and provider package layout — D-130
+
+- [x] Separate Engine/specification-owned global/system configuration from provider-owned settings.
+- [x] Confirm global/system configuration is user-owned under `~/.local/share/n0metry/`, not administrator-owned under `/etc/n0metry/`.
+- [x] Confirm provider package installation root: `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/`.
+- [x] Confirm package-owned per-layer `defaults.json`, metadata, root module, and optional `data.d/`.
+- [x] Confirm provider-level user overrides at `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
+- [x] Read provider defaults first, then overlay configured values; retain settings for inactive providers.
+- [x] Confirm the global configuration filename as `~/.local/share/n0metry/global.json`.
+- [ ] Finalize the global schema, provider settings schema/migration, and exact nested merge semantics.
+- [x] Document the separate read-only global input and provider `settings` in the Engine compile-context contract; keep the exact API property name open.

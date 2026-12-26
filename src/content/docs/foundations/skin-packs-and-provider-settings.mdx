@@ -1,0 +1,147 @@
+---
+title: Skin Packs, Editable Compositions, and Provider Settings
+description: How installable skin packs resolve into editable category-provider compositions, and how provider defaults and user settings are stored.
+---
+
+**Status: Owner-confirmed architecture direction (D-129/D-130, 2026-12-26).** This page clarifies the distinction between an installable skin pack, the seven category-layer providers, the Engine's composition operations, and persistent provider settings. The global filename and provider override path convention are confirmed; exact manifest formats, package lifecycle, provider settings schemas/migrations, and public method names remain open.
+
+## 1. Two kinds of provider-shaped things
+
+N0metry has seven canonical **provider categories**: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. A **category-layer provider** implements exactly one of those categories and exposes one provider root.
+
+A **provider package/group** is an installable package identified by an `<owner.pkg_name>` identity. It is installed under `/usr/share/n0metry/providers/` and may contain one or more category-layer provider roots in category-named subdirectories. For example, `n0ctanedev.n0ir` can contain Geometry and Color, while `namanDev.sexy` contains Effects. A package may supply only a subset of the seven categories.
+
+A provider package/group can be selected as a named skin source/preset and resolved by the Engine into a composition. A **skin pack** is the selectable composition/preset concept; its actual selected category roots are still represented explicitly. A provider package is not an eighth category and does not replace the seven category contracts.
+
+| Term | Meaning |
+|---|---|
+| **Category-layer provider** | One independently selectable provider root implementing exactly one canonical category. Also called a layer provider. |
+| **Provider package/group** | An installable package identified by `<owner.pkg_name>`, containing one or more category-layer provider roots. |
+| **Skin pack** | A selectable named preset/composition source that resolves to category-layer providers; it may be backed by one provider package/group or a selection of package groups. |
+| **Skin composition** | The effective mapping from each of the seven categories to exactly one selected category-layer provider, plus the applicable provider settings. |
+| **Explicit/custom composition** | A composition built by selecting category-layer providers directly rather than applying a named skin pack. |
+| **Deconstructed composition** | A skin pack after the Engine has resolved its manifest into the explicit seven-provider mapping and exposed that mapping for inspection and editing. |
+
+A provider package may supply only some categories. One or more package groups and/or explicit category selections may be combined into a composition. Before compilation, the resolved composition MUST select exactly one provider root for each of the seven canonical categories. A package name alone is never sufficient to describe the final composition. Surface remains the shared specification-owned role vocabulary, not a category provider.
+
+## 2. Apply a skin pack or edit its composition
+
+Users MUST be able to treat a skin pack as one selectable skin and apply it without manually choosing seven providers.
+
+The Engine owns the N0metry-specific composition operations exposed to the UI:
+
+1. Resolve a selected skin pack's manifest and compatibility requirements.
+2. Produce the explicit seven-category provider mapping.
+3. Expose the selected providers, their metadata, declared dependencies, and settings schemas to the UI.
+4. Allow the UI to request replacement of an individual category provider or changes to its settings.
+5. Validate the resulting composition and pass its loaded roots/settings into the normal compilation pipeline.
+6. Preserve the relationship to the source skin pack when the composition is customized, where that provenance is available.
+
+"Deconstruct" means exposing and editing the package's resolved provider composition. It does not mean rewriting or forking the package's provider source files. The installed skin pack remains unchanged. A customized composition may be saved as a separate custom skin/composition; its actual seven-provider mapping is authoritative.
+
+When a skin pack is applied without edits, the Engine resolves it to its declared providers. When it is deconstructed and modified, the effective mapping records the replacements. A skin-pack name MUST NOT be used as a substitute for the actual selected provider identities.
+
+The exact UI/API method names, custom-skin save format, package-to-provider compatibility rules, and whether partial skin packs are supported remain open.
+
+## 3. Engine versus host responsibilities
+
+The Engine owns portable N0metry logic: validating skin-pack descriptors/manifests, resolving the selected composition, exposing its provider/settings metadata, validating edits, composing category roots, and compiling the complete generation.
+
+The host owns operating-system and platform work:
+- Installing, updating, removing, and locating package files through the host's package mechanism.
+- Loading provider JavaScript roots and resolving their static ESM import graphs.
+- Reading and writing system/user configuration files and passing resolved values to the Engine.
+- Scheduling compilation, watching files/configuration for changes, and publishing successful output.
+
+The UI should use the Engine's exposed composition/metadata operations; it should not independently parse skin-pack internals or implement a second provider-selection engine. The Engine remains portable and MUST NOT gain filesystem, network, package-manager, or OS-specific dependencies merely to support skin-pack workflows.
+
+This preserves the existing boundary in which the host loads modules while the Engine validates and composes loaded descriptors. See [Engine and Host Integration](/foundations/engine-and-host-integration/).
+
+## 4. Two independent configuration domains
+
+N0metry has two different configuration domains. They are NOT one combined precedence chain.
+
+### 4.1 Global/system configuration
+
+This is N0metry-wide visual policy: Light/Dark appearance, contrast mode, seed colours, and other settings defined by the specification/Engine. "System" describes their scope—all active providers follow them—not Linux administrator ownership.
+
+- The N0metry specification and Engine own the schema and controls.
+- Providers MUST NOT declare, redefine, own, or override these values.
+- Users edit them through the N0metry Settings UI.
+- They are stored in the user-owned file `~/.local/share/n0metry/global.json`; the global schema remains open.
+- The Engine supplies relevant global values to providers through a separate read-only compile-context input.
+
+### 4.2 Provider-level settings
+
+These are the settings that an individual category-layer provider chooses to expose through its own machine-readable metadata/schema. The provider controls its own category-specific options, but not global/system settings.
+
+Provider package/group installation layout:
+
+~~~text
+/usr/share/n0metry/
+  providers/
+    n0ctanedev.n0ir/
+      geometry/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+          <provider-owned definitions and data>
+      color/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+          <provider-owned definitions and data>
+    namanDev.sexy/
+      effects/
+        provider.mjs
+        defaults.json
+        metadata.json
+        data.d/
+          <provider-owned definitions and data>
+~~~
+
+The package/group directory is identified by `<owner.pkg_name>`; each category directory contains one independently selectable provider root. The package may contain any subset of the seven categories. A root MUST explicitly import its own `data.d/` modules; neither the Engine nor host may merge loose directory fragments into the provider output.
+
+Persistent user overrides use one file per package/category:
+
+~~~text
+~/.local/share/n0metry/
+  <owner.pkg_name>/
+    geometry.json
+    color.json
+    effects.json
+~~~
+
+For each installed provider layer, the manager MUST read its package-owned `defaults.json` first, then overlay the matching user file if it exists. Only values present in the user file override packaged defaults. If the user file is absent, the package defaults remain effective. Exact nested merge semantics and migrations remain open.
+
+Settings MUST be retained for every installed category-layer provider, active or inactive. Switching or deconstructing skin compositions MUST NOT discard them. The same layer uses the same saved settings wherever selected; per-skin overrides are not implied.
+
+The two domains resolve independently:
+- Global/system: Engine/specification defaults → user-owned global values.
+- Provider-level: package `defaults.json` → user-owned `<category>.json` overrides.
+
+There is no administrator-owned `/etc/n0metry/` configuration layer in this model. The package installation root is `/usr/share/n0metry/providers/`, while global/system configuration and provider overrides are user-owned under `~/.local/share/n0metry/`.
+
+The host performs package installation and filesystem I/O. The Engine/configuration manager validates and resolves both domains, exposes the global values read-only to providers, and supplies each active root its separately resolved provider settings. The UI presents global/system controls from N0metry's own schema and provider-specific controls from provider metadata. Inactive providers' settings remain stored.
+
+## 5. Assets
+
+## 5. Assets
+
+Assets may be shipped by individual category-layer provider packages and/or by a skin pack that bundles or references those packages. Category contracts should own the semantic meaning of their asset references; package/host logic should make the referenced files available to renderers.
+
+The exact asset identity, URI/path model, deduplication, validation, bundling, and compiled-document representation remain open. This page does not add a fifth top-level section to the four-section compiled-generation envelope. The final asset representation must fit that approved envelope or explicitly return to the owner for a structural revision.
+
+## 6. Still-open implementation contracts
+
+- Skin-pack manifest schema, signature/trust policy, version pinning/ranges, dependency acquisition, and package lifecycle.
+- Whether every complete skin pack must bundle all seven providers or may reference externally installed providers; partial-pack behavior.
+- Exact Engine composition-management API and host-to-Engine descriptor handoff.
+- Exact custom-composition save/export and source-pack provenance model.
+- Exact provider settings schema/migration identity and path-encoding rules.
+- Whether skin-specific setting overrides are needed in addition to provider-owned settings.
+- Asset ownership, identity, resolution, distribution, and final JSON representation.
+
+These details must be specified before implementation; they must not be guessed from a package directory layout.
