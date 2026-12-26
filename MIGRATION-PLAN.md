@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M04 are complete and checkpointed; product runtime/provider implementation has not started.
+> **Status:** Owner-directed architecture rewrite plan; M01–M04 are complete and checkpointed; M05 component/primitive API proposal is drafted and awaiting owner review; product runtime/provider implementation has not started.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -17,9 +17,9 @@ This plan governs the complete N0metry architecture migration from the previous 
 | Field | Value |
 |---|---|
 | Migration status | In progress; M01–M04 complete and checkpointed |
-| Active step | **M05 — Define canonical component and primitive contracts** |
+| Active step | **M05 — Owner review of canonical component and primitive contracts** |
 | Last completed step | **M04 — Define and verify the hierarchical public QML namespace** |
-| Current blocker | None. The owner approved the nine-module public QML namespace baseline on 2026-12-26; M05 defines the detailed product type contracts. |
+| Current blocker | Owner review is required for the M05 public component/primitive ABI proposal before M05 can be marked complete or M06 can begin. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -754,21 +754,32 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Goal:** Decide what application developers can rely on when instantiating N0metry components.
 
-**Required work:**
-- Inventory component families and decide primitive vs semantic component boundaries.
-- Specify public properties, signals, aliases, default values, content/children behavior and implicit sizing.
-- Specify interaction/state behavior, keyboard handling, focus-visible, accessibility and reduced-motion integration.
-- Define how width/height and layout constraints flow through the component.
-- Define which public properties can be overridden by an application and which remain runtime-controlled.
-- Decide where Qt Quick Templates are useful and where N0metry should implement a QML-native component.
-- Define stable public API compatibility and deprecation rules.
+**Draft deliverable:** [Public Component and Primitive API](/foundations/component-api/). This is a concrete, property-level proposal for the initial Components, Layouts and Primitives APIs. It is not a shipped implementation or an approved ABI until the owner reviews it.
 
-**Acceptance criteria:**
-- A component/API catalogue exists with property-level contracts.
-- Public APIs do not expose provider-specific fields.
-- State/interaction behavior is not delegated to the visual provider in a way that breaks consistency.
-- Layout, accessibility, keyboard and focus behavior are accounted for.
-- No provider implementations are ported yet.
+**Required work:**
+- [x] Inventory initial component families and primitive vs semantic component boundaries.
+- [x] Specify proposed public properties, signals, aliases/default-child behavior, defaults and implicit sizing.
+- [x] Specify proposed interaction/state behavior, keyboard handling, focus-visible, accessibility and reduced-motion integration boundaries.
+- [x] Define width/height, implicit sizing, attached layout constraints and responsive priority.
+- [x] Define application-overridable versus runtime/provider-controlled properties.
+- [x] Decide where Qt Quick Templates are useful and where N0metry uses QML-native composition.
+- [x] Define public API compatibility and deprecation rules.
+- [x] Keep provider implementations and product component code out of this step.
+- [ ] Obtain explicit owner review of the property-level public ABI proposal.
+
+**Acceptance assessment:**
+- [x] A component/API catalogue exists with property-level contracts for the initial V1 component inventory.
+- [x] Public APIs do not expose provider-specific fields or style/backend selectors.
+- [x] State/interaction meaning remains N0metry-owned and is not delegated to a visual provider.
+- [x] Layout, sizing, keyboard, accessibility and focus behavior are accounted for; unresolved numeric/accessibility law details are explicitly deferred.
+- [x] No provider implementations are ported.
+- [ ] Owner review accepts or revises the proposed public type/property/signal contract.
+
+**Important scope decisions in the proposal:** the initial public control set is Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider and ProgressBar. The initial layout set is Row, Column, Grid, Flow and ScrollRegion. The initial primitives are Surface and Divider. The test-only M04 type named Stack is not treated as a product type; Stack remains excluded until its vertical/overlay/navigation meaning is unambiguous. Dialog/menu/tooltip and advanced selection/window components are explicitly deferred rather than inventing their focus/accessibility behavior.
+
+**Owner review gate:** The repository's contribution rules require owner review for new canonical public contracts. Do not mark M05 complete and do not start M06 until the owner approves this proposal or specifies revisions. If approved, record the exact decision in DECISIONS.md, update the proposal to its approved status, check the final acceptance box, and checkpoint M05.
+
+**Current checkpoint:** Proposal committed on the Migration branch; no QML component/provider implementation has been introduced. The owner review is the only remaining M05 blocker.
 
 - [ ] M05 complete
 
