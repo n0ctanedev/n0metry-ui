@@ -9,24 +9,24 @@ description: Material paint semantics, opacity, color resolution, compositing ma
 
 The Material Provider supplies paint for a region already identified by a canonical Surface role and constructed by the active Geometry Provider. It does not define the role's semantic meaning or the shape being painted. It does not own the meaning or calculation of Color values. It does not execute a shader supplied by a skin.
 
-A Material definition has exactly two top-level properties:
+A Material definition has two semantic parts:
 
-- `fill`: one typed V1 paint expression: no-fill, solid, linear gradient, or elliptical radial gradient.
-- `opacity`: one scalar in the closed interval `[0, 1]`.
+- **Paint (`fill`):** one of the V1 meanings: no-fill, solid, linear gradient, or elliptical radial gradient.
+- **Opacity:** one independent scalar in the closed interval `[0, 1]`.
 
-The `fill` expression may reference a canonical Color token supplied by the active Color Provider or an explicit typed literal Color value. Color references and literal values live inside the typed paint expression; they are not additional Material properties.
+The paint may reference a canonical Color role supplied by the active Color provider or use an explicit typed literal Color input. Color references and literal values are part of the paint meaning. The exact QML property names, value types, and object representation are defined by the later public API/provider steps; this law does not prescribe a serialized Material record.
 
-The same Material object model applies to every Surface role. Geometry defines the region; Material paints it; Color resolves semantic values used by the paint. A frame or border is represented by its Geometry region and does not need a separate Material `stroke` property. The Surface `frame.*` family is semantic vocabulary only; it does not finalize Geometry's separately deferred Frame concept or introduce notch construction.
+The same Material semantic model applies to every Surface role. Geometry defines the region; Material paints it; Color resolves semantic values used by the paint. A frame or border is represented by its Geometry region; no separate Material stroke meaning is required. The Surface `frame.*` family is semantic vocabulary only; it does not finalize Geometry's separately deferred Frame concept or introduce notch construction.
 
 ## 2. Domain ownership and data flow
 
 The canonical Surface role registry belongs to the N0metry specification. It is not a provider and is not selected by a skin.
 
-The active Geometry and Material category layers each publish definition tables keyed by the same canonical Surface role identifiers. Their final maps MUST have identical key coverage for the complete canonical V1 catalogue; every role in [Surface Roles](/design-laws/surfaces/) requires one Geometry definition and one Material definition.
+Every canonical Surface role MUST have associated Geometry and Material semantics. Geometry and Material associations MUST use the same canonical Surface role identity; every role in [Surface Roles](/design-laws/surfaces/) requires a Geometry region and a Material paint meaning. The QML provider/runtime contract defines how those associations are represented and validated.
 
 **Surface role registry + Geometry definitions + Material definitions + Color values → resolved role appearance**
 
-The role ID is the map key and the join identity; it is not duplicated inside the Geometry or Material payload. File names, module names, and array positions MUST NOT determine the association. A typed transparent/no-fill expression is a valid Material `fill` when a role or state has no visible fill, but the Material record is still required and retains exactly `fill` and `opacity`.
+The role ID is the association identity; file names, module names, array positions, or provider-private conventions MUST NOT determine the pairing. A no-fill paint is valid when a role or state has no visible fill, but the role's Geometry and Material responsibilities remain explicitly associated.
 
 Geometry remains authoritative for path topology, compound contours, transforms, coverage, frame/border regions, and stroke geometry. Material MUST NOT redraw, offset, reshape, flatten, or reinterpret those regions. It supplies the paint applied to Geometry-owned coverage.
 
@@ -70,7 +70,7 @@ A primary interactive Surface semantically combines the Geometry region for `n0.
 
 ## 4. Component-owned Material paint orientation
 
-The owning visual component supplies the Material paint-orientation policy. The policy is component-level context: it is not a third Material property and MUST NOT be duplicated on individual paint expressions or gradient records. It applies to spatial paints; solid and no-fill paints have no visible orientation difference.
+The owning visual component supplies the Material paint-orientation policy. The policy is component-level context, separate from the paint and opacity meanings, and MUST NOT be duplicated on individual gradient expressions or stop records. It applies to spatial paints; solid and no-fill paints have no visible orientation difference.
 
 V1 supports two modes:
 
@@ -269,7 +269,7 @@ $$
 
 This makes the source contribution zero when any of the following is zero: geometry coverage, material opacity, or paint alpha. It does not make those three meanings interchangeable.
 
-V1 Material objects expose exactly one opacity scalar. Per-stop alpha may be part of a gradient fill expression where that gradient type defines stops. Arbitrary nested group opacity, isolated opacity groups, and inherited opacity stacks are not Material object properties; any such composition requires a separate shared contract.
+V1 Material semantics include exactly one independent opacity scalar. Per-stop alpha may be part of a gradient fill expression where that gradient type defines stops. Arbitrary nested group opacity, isolated opacity groups, and inherited opacity stacks are not Material object properties; any such composition requires a separate shared contract.
 
 ## 9. Source-over compositing
 
@@ -317,7 +317,7 @@ A Geometry definition is associated with a canonical Surface role and produces t
 
 A frame, border, or outline that needs visible thickness MUST be represented by the corresponding Geometry region/area. The Material system paints that region using the same fill expression model used for other Surface roles. This keeps stroke-like shape construction in Geometry and paint construction in Material.
 
-Geometry and Material QML provider definitions are associated with their canonical Surface role identifiers, never by array position or inferred naming convention. Their provider implementations remain independently owned and are composed by N0metry behind stable facades. The Material value for each key remains exactly the two-property `{ fill, opacity }` object.
+Geometry and Material QML provider definitions are associated with their canonical Surface role identifiers, never by array position or inferred naming convention. Their provider implementations remain independently owned and are composed by N0metry behind stable facades. Each canonical role retains its paint meaning and independent opacity; the QML API defines the public object/property representation.
 
 ## 13. Material composition and ordering
 
@@ -341,11 +341,11 @@ No-fill omits the fill pass and leaves the destination unchanged. Glass/frosted 
 
 ## 15. Validation and safe QML consumption
 
-A Material provider value or component configuration MUST be rejected before it is used when:
+A Material value or component configuration MUST NOT be used when:
 
-- The final definition table does not contain exactly one valid `{ fill, opacity }` record for every canonical Surface role, or Geometry/Material role-key coverage differs.
-- A required Geometry output, referenced canonical Color token, declared module, or other required dependency does not resolve.
-- A record contains an unknown top-level field, a missing fill or opacity, an unsupported paint kind, or framework-specific executable drawing instructions.
+- A canonical Surface role lacks its corresponding Geometry region or Material paint meaning, or the two are associated with different role identities.
+- A required Geometry region, canonical Color role, declared QML provider dependency, or other required component capability does not resolve.
+- The QML value/property representation is malformed under the public API contract, the paint meaning is unsupported, or framework-specific executable drawing instructions are supplied as Material data.
 - Material opacity, stop alpha multipliers, stop positions, gradient parameters, center coordinates, or radii are non-finite; values with declared ranges fall outside those ranges.
 - A linear gradient has fewer than two stops, decreasing stop positions, an invalid zero/non-finite direction, or an unsupported interpolation mode. Duplicate stop positions are valid hard transitions and MUST retain their declared order.
 - A radial gradient has fewer than two stops, decreasing stop positions, non-finite center/radii, or a zero/negative radius.

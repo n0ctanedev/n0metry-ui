@@ -209,7 +209,7 @@ By default, all corners in the same selected shape pattern MUST share the same r
 
 Geometry must respond coherently to system-wide scaling and layout density.
 
-Geometry consumes the canonical dimensional model from the [Dimensions and Spacing specification](/design-laws/dimensions-and-spacing/). That specification defines the approved `nu` unit and owner-approved D-032–D-035 spacing, density, scale, and composition rules, including how global UI scale, density, text scale, and renderer conversion compose.
+Geometry consumes the canonical dimensional model from the [Dimensions and Spacing specification](/design-laws/dimensions-and-spacing/). That specification defines the approved `nu` unit and owner-approved D-032–D-035 spacing, density, scale, and composition rules, including how global UI scale, density, text scale, and Qt Quick logical-coordinate conversion compose.
 
 The Geometry Provider receives or derives from dimension values that have already been resolved according to those shared rules. Its responsibilities are geometric construction and provider-owned vector mathematics—not a second implementation of the global dimensional system.
 
@@ -219,7 +219,7 @@ The following rules are recommended as the cross-domain handoff:
 - Global UI scale applies once to geometry dimensions such as corner radius/extent, stroke offsets, and vector extents.
 - Density applies only to dimensions explicitly classified as density-adjustable by the Dimensions and Spacing specification. Corner radius/extent is not density-adjustable by default; padding may be, according to its semantic role.
 - Text metrics affect component intrinsic sizing and available layout space. They MUST NOT be converted into an undocumented multiplier for corner power, corner radius/extent, or smoothing.
-- Renderer/display scale is applied at the rendering boundary, not by the Geometry Provider.
+- Qt Quick/display scale is applied at the Qt Quick/platform boundary, not by the Geometry provider.
 
 Geometry MUST preserve its intended proportions when scaled. Corner radius/extent and inner spacing MUST remain coherent with the resulting component dimensions.
 

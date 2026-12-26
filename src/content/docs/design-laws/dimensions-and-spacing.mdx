@@ -100,7 +100,7 @@ The canonical token vocabulary SHOULD be organized by dimensional responsibility
 | Interaction | Usable interaction dimensions | Target bounds, target separation, focus indicator extents |
 | Effects | Spatial effect parameters | Shadow offset/spread, glow spread, blur radius |
 
-These are semantic groups, not a finalized token-name schema. Exact identifiers, grouping syntax, inheritance, and ownership remain open for the provider/engine contract stage.
+These are semantic groups, not a finalized token-name schema. Exact identifiers, grouping syntax, inheritance, and ownership remain open for the QML token/property contract stage.
 
 A token MUST have one documented meaning and one canonical dimensional basis. Two tokens MUST NOT use the same name for different meanings in different applications or providers. Components SHOULD consume semantic role tokens rather than select arbitrary numeric values directly. A provider MUST NOT introduce a competing global token set for an already-defined role.
 
@@ -153,7 +153,7 @@ Repeated spacing values SHOULD come from one coherent shared scale.
 | `space-96` | 96 `nu` |
 | `space-128` | 128 `nu` |
 
-The numeric suffix is illustrative and communicates the nominal value in `nu`; it is not a finalized engine API or provider setting identifier. A semantic alias such as a control inset or panel gap SHOULD resolve to one of these base values rather than repeat a literal number throughout components.
+The numeric suffix is illustrative and communicates the nominal value in `nu`; it is not a finalized QML property, token API, or provider setting identifier. A semantic alias such as a control inset or panel gap SHOULD resolve to one of these base values rather than repeat a literal number throughout components.
 
 The 4-`nu` rhythm is intended for common structural spacing. The 2-`nu` half-step provides finer composition where the full increment is too coarse. A 1-`nu` or fractional-`nu` correction MAY be used for optical alignment or a measured geometric requirement, but SHOULD NOT become a second general-purpose spacing grid.
 
