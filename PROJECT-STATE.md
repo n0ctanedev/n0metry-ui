@@ -13,6 +13,7 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - **Repository:** `n0ctanedev/n0metry-ui`.
 - **Base branch:** `main`; routine work remains off main.
 - **Migration branch:** `Migration`, created from main at `7ac41d7035e62c3b4caafca22c48ee675e3e0afe`.
+- **Migration PR:** [#37 — docs: plan Linux/QML-native N0metry architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37) (draft, intentionally unmerged).
 - **Migration plan:** [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
 - **Execution checkpoint:** no numbered migration step completed; next step is **M01 — Audit the existing architecture and create a supersession map**.
 - **Workflow:** exactly one migration step at a time. Verify it, mark its checkbox, update this status/roadmap as appropriate, commit the checkpoint to `Migration`, and verify the branch head before starting the next step.
