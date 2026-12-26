@@ -15,9 +15,9 @@ The approved baseline contains nine top-level module URIs:
 
 | Approved URI | Responsibility | Candidate public type families |
 |---|---|---|
-| `N0metry.Components` | Accessible, semantic controls and higher-level UI compositions. | Buttons, text inputs, selection controls, dialogs, menus, tooltips. |
-| `N0metry.Layouts` | Reusable spatial composition and responsive layout containers. | Rows, columns, grids, stacks, flows, scroll regions. |
-| `N0metry.Primitives` | Small visual/semantic building blocks shared by multiple components. | Surfaces, dividers, focus indicators, icon frames, text blocks. |
+| `N0metry.Components` | Accessible, semantic controls and higher-level UI compositions. | Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider and ProgressBar; advanced overlays remain deferred. |
+| `N0metry.Layouts` | Reusable spatial composition and responsive layout containers. | Row, Column, Grid, Flow and ScrollRegion; Stack is not a V1 product type until its meaning is unambiguous. |
+| `N0metry.Primitives` | Small visual/semantic building blocks shared by multiple components. | Surface and Divider; focus indicators are shared internal primitives, while text blocks and icon frames remain in later domain contracts. |
 | `N0metry.Geometry` | Public shape and region abstractions for intentional custom geometry use. | Shape/region items, border geometry, public geometry value types where needed. |
 | `N0metry.Theme` | Read-only shared appearance context and specification-owned semantic tokens. | Palette, appearance, dimensions, density, typography roles and theme preferences. |
 | `N0metry.Icons` | Public icon rendering and semantic icon identifiers. | Icon item, canonical icon names, supported sizing/variant values. |
@@ -25,7 +25,7 @@ The approved baseline contains nine top-level module URIs:
 | `N0metry.Motion` | Motion vocabulary and reusable animation/transition behavior. | Transition behaviors, motion presets and timing/curve values. |
 | `N0metry.Runtime` | Read-only runtime readiness and diagnostic information. | Runtime status, active composition summary, structured diagnostics. |
 
-Candidate type names are illustrative. M04 approves module responsibility and import mechanics; the detailed public type inventory, exact property signatures, interaction behavior, and component composition contracts belong to M05 and later steps.
+The M05 initial type/property proposal is maintained in [Public Component and Primitive API](/foundations/component-api/) and remains subject to owner review. The M04 approval freezes module URIs and module responsibilities, not each type or property.
 
 ## 2. Responsibility boundaries and overlap rules
 
