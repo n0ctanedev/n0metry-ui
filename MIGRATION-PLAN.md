@@ -1,0 +1,1178 @@
+# N0metry Desktop/QML Architecture Migration Plan
+
+> **Status:** Owner-directed architecture rewrite plan; migration execution has not started.
+> **Owner direction date:** 2026-12-26
+> **Execution branch:** \`Migration\`
+> **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
+> **This document is the controlling migration and handover instruction.** During this migration it overrides conflicting legacy architecture statements in older documents. It does not silently erase reusable design-law mathematics or unrelated project history.
+
+---
+
+## 0. Start here: authority and current checkpoint
+
+This plan governs the complete N0metry architecture migration from the previous TypeScript/JavaScript/JSON provider-and-renderer model to a QML-native desktop UI system.
+
+**Current execution checkpoint**
+
+| Field | Value |
+|---|---|
+| Migration status | Ready for the next agent; no migration implementation step completed |
+| Active step | **M01 — Audit and supersession map** |
+| Last completed step | None |
+| Current blocker | None recorded |
+| Working branch | \`Migration\` |
+| Working PR | Keep the migration PR open and draft throughout execution |
+| Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
+
+The initial migration PR establishes this plan and its execution rules. It is intentionally not an implementation PR and MUST NOT be merged while migration steps remain. Continue on the existing \`Migration\` branch and PR; do not create a replacement branch or parallel migration PR.
+
+### 0.1 Document precedence during migration
+
+Use this order when statements conflict:
+
+1. The latest explicit owner instruction in the current conversation.
+2. This \`MIGRATION-PLAN.md\` for migration scope, sequencing, checkpoint workflow, and target architecture.
+3. The latest owner-approved decision that remains compatible with this migration.
+4. The updated \`DECISIONS.md\`, \`AGENTS.md\`, \`PROJECT-STATE.md\`, and \`ROADMAP.md\`.
+5. Existing public design-law pages, after checking whether each law is mathematical/design authority or a retired implementation contract.
+6. Older architecture pages and historical handover notes.
+
+Do not let a legacy document silently pull the project back to JavaScript provider roots, a portable JavaScript Engine, serialized category JSON, or a web renderer.
+
+### 0.2 What this PR is and is not
+
+This PR:
+
+- Establishes the complete migration plan.
+- Establishes a strict sequential execution and checkpoint process for the next agent.
+- Identifies the architectural decisions that must be translated, replaced, retained, or revisited.
+- Updates top-level contributor instructions and project-state pointers so the handover agent starts in the correct place.
+
+This PR does **not**:
+
+- Implement the QML runtime or any provider.
+- Delete old documents or historical design work.
+- Port existing JavaScript color calculations yet.
+- Finalize every QML type signature, module URI, minimum Qt release, package manifest, or C++ bridge detail.
+- Merge or close other open pull requests.
+
+---
+
+# Part I — Owner-directed architecture
+
+## 1. Product and platform boundary
+
+### 1.1 N0metry itself is Linux/QML-dependent
+
+N0metry V1 is a **Linux desktop UI framework and ecosystem built primarily with Qt Quick and QML**.
+
+The supported implementation target is:
+
+- Linux desktop.
+- Qt 6 / Qt Quick / QML.
+- Quickshell as an integration target for desktop-shell components.
+- Native Linux/Qt integration where required.
+
+There is no Web renderer target, browser runtime, CSS renderer, or cross-platform UI-runtime requirement in this migration. Do not design compatibility layers for the web or preserve runtime abstraction solely to make web possible.
+
+The exact minimum supported Qt, Qt Quick, Quickshell, compiler, and distribution versions MUST be established in the platform-baseline step from current compatibility evidence. Do not guess a minimum version.
+
+### 1.2 Keep the design laws mathematically independent
+
+The implementation and the laws are separate concerns:
+
+- **N0metry System / Runtime:** Linux- and Qt/QML-dependent.
+- **N0metry public UI API:** QML module and component contracts.
+- **Design Laws:** mathematical, visual, semantic, and behavioral rules that do not depend on QML syntax.
+- **N0ir:** the built-in/default provider skin. Its palette-generation, geometry, proportions, contrast and other visual calculations remain mathematical design work, not rules that only make sense in Qt.
+
+A mathematical law MAY be implemented in QML, but its meaning MUST remain defined independently of QML wherever that is meaningful. QML implementation details belong in runtime/provider specifications, not in the mathematical definition itself.
+
+Do not describe the complete N0metry runtime as platform-independent. Do not make the design laws Qt-specific merely because their first implementation is QML.
+
+### 1.3 QML-first does not mean that the operating-system host must be QML-only
+
+Provider implementations and the visible component system MUST be QML-first. Providers MUST supply real QML types, QML components, or QML objects rather than JavaScript functions returning generic data records.
+
+A small native Qt/C++ host layer MAY be used for operations that genuinely belong at the host/system boundary, such as:
+
+- Creating and configuring \`QQmlEngine\` instances.
+- Adding trusted QML import paths and loading installed modules.
+- Reading/writing configuration files and watching for changes.
+- Coordinating shared configuration across separate application engines.
+- Linux desktop integration that QML does not expose appropriately.
+
+Native C++ MUST NOT become a second UI implementation or the default location for provider visual logic. A provider's visual/component implementation remains QML. A native helper for a specific operation requires a demonstrated QML limitation, a clear boundary, tests, and documentation.
+
+QML property bindings and inline QML functions may use the JavaScript expression syntax built into QML. That does **not** authorize standalone JavaScript provider modules, ESM provider roots, or a separate JavaScript Engine. Prefer declarative QML properties, bindings, signals, states, and animations.
+
+---
+
+## 2. Core architecture
+
+The intended dependency direction is:
+
+\`\`\`mermaid
+flowchart TD
+    APP["Applications and desktop shell"]
+    PUBLIC["N0metry public QML modules"]
+    FACADE["Stable canonical component facades"]
+    RUNTIME["N0metry QML runtime"]
+    PROVIDERS["Selected provider QML modules"]
+    CONFIG["Global configuration + provider settings"]
+    QT["Qt Quick / QML engine"]
+    LINUX["Linux desktop integration"]
+
+    APP --> PUBLIC
+    PUBLIC --> FACADE
+    FACADE --> RUNTIME
+    RUNTIME --> PROVIDERS
+    CONFIG --> RUNTIME
+    RUNTIME --> QT
+    QT --> LINUX
+\`\`\`
+
+The core rule is:
+
+**Applications consume canonical N0metry APIs. N0metry resolves and wires the selected provider implementations internally.**
+
+An application MUST NOT need to import N0ir or another provider directly, know which provider supplies a visual component, or reproduce provider selection logic.
+
+The public facade and the selected provider implementation are different layers:
+
+- The **public facade** owns stable names, public properties, documented signals, accessibility-facing behavior, and compatibility.
+- The **provider** supplies the actual QML implementation for the relevant visual/category contract.
+- The **runtime** selects, loads, validates at the available QML/module boundary, and exposes the active provider implementation to the facade.
+- The **renderer** is Qt Quick itself. There is no separate renderer adapter contract or JSON-renderer handoff.
+
+The final architecture MUST avoid a giant global component that owns all provider behavior. Reusable components and provider categories remain modular.
+
+---
+
+## 3. Public N0metry namespace hierarchy
+
+N0metry MUST expose a hierarchical public QML API. The namespace hierarchy is organized around what application developers consume, not a one-to-one mirror of the seven provider categories.
+
+The following is the initial proposed public module map. The dedicated namespace/API step MUST verify actual Qt QML module/import mechanics and finalize the exact URIs and exported names before implementation depends on them.
+
+| Proposed QML module URI | Responsibility | Example exported types/API |
+|---|---|---|
+| \`N0metry.Components\` | Semantic interactive and content components | \`Button\`, \`TextField\`, \`Checkbox\`, \`Switch\`, \`Slider\`, \`Dialog\`, \`Tooltip\`, \`Menu\` |
+| \`N0metry.Layouts\` | Reusable layout/composition components | \`Row\`, \`Column\`, \`Grid\`, \`Stack\`, \`Flow\`, \`ScrollArea\` |
+| \`N0metry.Primitives\` | Low-level reusable visual primitives | \`Surface\`, \`Divider\`, \`FocusIndicator\`, \`IconFrame\`, \`TextBlock\` |
+| \`N0metry.Geometry\` | Public geometry components/types where direct geometry use is appropriate | \`Shape\`, \`Border\`, \`Path\`, canonical geometry utilities/types |
+| \`N0metry.Theme\` | Resolved theme context and read-only tokens | Appearance, palette, typography, dimensions, density, theme settings |
+| \`N0metry.Icons\` | Public icon component and semantic icon identifiers | \`Icon\`, icon names and sizing |
+| \`N0metry.Effects\` | Reusable effect components where direct use is appropriate | Shadow, glow, blur/effect containers |
+| \`N0metry.Motion\` | Public motion presets/behaviors where direct use is appropriate | Motion preferences, transition/behavior types |
+| \`N0metry.Runtime\` | Public read-only runtime status and supported control surface | Active skin, readiness, diagnostics/status surfaces |
+
+This is a **module hierarchy**, not a promise that QML supports arbitrary JavaScript-style nested properties. QML clients import the required module URI with an alias and use the types exported by that module.
+
+Illustrative usage:
+
+\`\`\`qml
+import N0metry.Components as Components
+import N0metry.Layouts as Layouts
+import N0metry.Theme as Theme
+
+Components.Button {
+    text: "Launch"
+}
+
+Layouts.Row {
+    spacing: Theme.Dimensions.controlGap
+}
+\`\`\`
+
+QML type names MUST follow normal QML type naming conventions (normally PascalCase). Module identifiers are case-sensitive. The final module URIs, alias style, singleton registration, versioning, type exports, and package boundaries MUST be proven in a minimal Qt project before the public API is frozen.
+
+### 3.1 Public/private boundary
+
+- Applications import canonical \`N0metry.*\` modules only.
+- Provider-specific implementation modules live behind the runtime boundary.
+- Provider modules MUST NOT redefine or shadow canonical public type names.
+- Public component properties MUST NOT expose provider-private implementation types unless explicitly included in a stable public contract.
+- Provider selection MUST NOT require a different import line or source-level application change.
+- Do not expose \`N0metry.Providers.N0ir.*\` as the normal application API.
+- An explicitly documented provider-author/developer API MAY exist separately from the consumer API, but must not become an application dependency.
+
+### 3.2 Stable facades
+
+The public component type remains stable while the active provider can change. A public facade may delegate its implementation to a selected provider component through an appropriate QML composition mechanism.
+
+The implementation MUST NOT attempt to mutate QML type registration after consumers have imported the public module. Do not use global Qt Quick style selection as the runtime skin switch. The stable N0metry facade owns provider delegation.
+
+The facade/provider contract MUST preserve:
+
+- Stable public properties and sensible defaults.
+- Stable signals and documented state semantics.
+- Content/child handling and sizing behavior.
+- Keyboard, pointer, focus, accessibility and disabled behavior.
+- Provider-specific visuals without changing application-facing API.
+- Graceful diagnostics or fallback when a provider implementation is unavailable or incompatible.
+
+---
+
+## 4. Provider architecture: real QML objects
+
+The seven conceptual provider categories remain:
+
+1. Geometry
+2. Material
+3. Color
+4. Effects
+5. Typography
+6. Iconography
+7. Motion
+
+Their implementation model changes completely.
+
+A provider is a QML module/package that exposes actual QML-defined types, objects, and/or \`Component\` values through a declared provider entry object. It is not a JavaScript ESM root that executes a \`compile()\` function and returns serialized output.
+
+A provider root may conceptually expose:
+
+- Its identity and compatibility metadata.
+- Its provider category.
+- Its declared dependencies.
+- Its provider settings interface/defaults.
+- QML component/type references that fulfil the category contract.
+- Any supported QML-native resources/assets needed by those components.
+
+The exact Provider root type, registration, manifest metadata, component property schema, and dynamic-load approach are open implementation contracts for the provider/runtime design steps. Do not freeze an arbitrary \`Provider.qml\` property schema before a runnable module experiment demonstrates it.
+
+### 4.1 Provider output means instantiated QML implementations
+
+Examples of category output:
+
+| Provider category | QML-native contribution |
+|---|---|
+| Geometry | Actual responsive shape/border/region QML components or component types |
+| Material | Actual QML visual/paint components and properties that render a Geometry-defined region |
+| Color | QML-accessible palette/theme objects and the provider's mathematical palette calculation |
+| Effects | Effect QML components and parameters supported by the chosen Qt runtime |
+| Typography | QML objects/components exposing text roles, font choices and text styling |
+| Iconography | QML icon components, semantic icon mapping and assets |
+| Motion | QML animations, Behaviors, Transitions and reduced-motion-aware presets |
+
+Not every provider must return a visual \`Item\`. Color and other non-visual categories may expose \`QtObject\`/singleton-style APIs or QML component properties. The category contract defines the correct shape.
+
+### 4.2 Provider composition remains modular
+
+- One active provider implementation is selected for each canonical provider category in a resolved skin unless a future owner-approved design explicitly changes this rule.
+- Providers MUST declare category dependencies.
+- A provider MUST consume another provider through its documented public provider contract, not by reaching into private files or hidden state.
+- Dependencies MUST remain acyclic.
+- The runtime selects and wires modules; it does not interpret provider JavaScript or merge arbitrary provider JSON.
+- A package/group MAY include one or more category providers; a skin is a composition of the selected category providers.
+- Provider packages and active skin selection are distinct concepts. Selecting a skin must not mutate installed provider package contents.
+
+### 4.3 QML module loading is a design task, not an assumed solved detail
+
+The migration agent MUST validate:
+
+- How installed provider QML modules are discovered.
+- How their QML import URIs and plugin/type registration are resolved.
+- How a provider entry object is instantiated.
+- How typed QML \`Component\` references or exported types are safely supplied to a stable facade.
+- How module versions and dependencies are checked.
+- How module load/creation errors are reported.
+- How the selected provider can change without re-registering an already-used public QML type.
+- Whether providers are compiled into Qt resources, installed as QML modules, or loaded from trusted filesystem module paths.
+
+Do not use filesystem scanning inside each component. Provider discovery/activation happens at the runtime boundary and produces a stable resolved provider registry for the QML engine.
+
+---
+
+## 5. Runtime and engine replacement
+
+The portable TypeScript Engine, synchronous JavaScript provider compile path, and complete JSON category-generation pipeline are retired as the target architecture.
+
+The replacement is a **N0metry QML Runtime** that lives at the Qt/QML boundary.
+
+Its responsibilities are:
+
+- Initialize/configure each application's QML engine integration.
+- Resolve the selected skin and active provider package/category mapping.
+- Load and validate the trusted active provider QML modules.
+- Expose stable N0metry facade components and read-only runtime/theme context.
+- Resolve the two configuration domains described later in this plan.
+- Coordinate refresh when provider selection or relevant configuration changes.
+- Preserve a usable active configuration if a new provider/configuration fails to load.
+- Provide actionable diagnostics identifying the provider/module/type/property and failure cause.
+- Integrate with Linux desktop facilities where appropriate.
+
+The runtime MUST NOT recreate a JavaScript-to-JSON compiler merely under a different name. It MUST NOT produce one generic JSON document that QML must interpret to construct every visual component.
+
+QML Components and QML objects are the implementation surface.
+
+### 5.1 Runtime per QML engine
+
+A QML singleton is scoped to a QML engine, not automatically shared globally across all applications. Therefore:
+
+- \`N0metry.Theme\` and \`N0metry.Runtime\` APIs may expose per-engine singleton context.
+- The authoritative user/system configuration source MUST be shared across separate applications.
+- The runtime design MUST explain how each QML engine observes configuration changes and provider/skin changes.
+- Do not assume one singleton object is shared across the shell and every app.
+- A native shared service, file-backed state with reliable change notification, or another Linux mechanism may be evaluated. Do not add a daemon or IPC protocol without proving it is needed.
+
+### 5.2 Component updates and atomicity
+
+Provider/configuration replacement MUST avoid exposing a partially updated component set.
+
+The runtime should prepare and validate a candidate provider composition, then activate it coherently. When loading or validation fails, keep the last-known-good active composition where technically possible and report an actionable diagnostic.
+
+This preserves the intent of the earlier atomic-publication law without retaining the old JSON-generation implementation.
+
+### 5.3 QML style selection
+
+Do not depend on changing Qt Quick Controls' global style as a way to hot-switch N0metry skins. The N0metry runtime owns provider selection through its own public facades and implementation delegation.
+
+Qt Quick Templates may be used selectively to obtain reusable control behavior while QML/provider components supply the visual implementation. The migration agent MUST verify the exact Qt version's template API and choose a stable strategy; do not make experimental Qt Labs modules a required foundation.
+
+---
+
+## 6. Configuration architecture
+
+Keep the two configuration domains separate. Do not restore the older, single precedence chain that treated all configuration as provider defaults followed by \`/etc\` and \`~/.config\`.
+
+### 6.1 Global N0metry configuration
+
+The global configuration controls N0metry-wide user preferences and policy, such as:
+
+- Light/Dark appearance.
+- Contrast/accessibility mode.
+- Global seed or palette inputs where applicable.
+- Global UI scale.
+- Density.
+- Other genuinely global design-system preferences.
+
+The current owner-directed storage path is:
+
+\`~/.local/share/n0metry/global.json\`
+
+This is a user-scope N0metry configuration file, not an app-specific configuration. Its exact schema, validation, migration, and optional system-administration policy are to be finalized in the configuration step.
+
+Applications MUST NOT each maintain an independent N0metry appearance configuration. They consume the same global configuration source.
+
+### 6.2 Provider-level settings
+
+Provider-level settings are defined by each installed provider/category package and are distinct from global N0metry configuration.
+
+The current owner-directed layout is:
+
+- Installed provider defaults under \`/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json\`.
+- User overrides under \`~/.local/share/n0metry/<owner.pkg_name>/<category>.json\`.
+
+The exact package identifier, category directory, metadata, settings schema, merge semantics, and migration rules must be finalized during the provider/configuration steps.
+
+Rules:
+
+- Provider defaults are package-owned and MUST NOT be modified by the settings application.
+- User overrides are user-owned and must survive provider package upgrades where schema compatibility permits.
+- Settings are retained for installed providers whether currently active or inactive.
+- The same installed provider uses its saved category settings wherever selected, unless a separately approved per-skin override contract is introduced.
+- Provider settings MUST NOT override N0metry-owned global policy or rename canonical public properties/tokens.
+- There is no application-specific N0metry configuration.
+
+These are two domains, not one defaults → system → user merge chain.
+
+### 6.3 Configuration manager responsibilities
+
+The configuration manager MUST:
+
+- Validate global values and provider settings against their respective schemas.
+- Keep global and provider-level settings separate.
+- Apply defaults/overrides only within the correct domain.
+- Migrate user settings when a provider/schema version changes.
+- Avoid writing into package-owned provider files.
+- Notify active QML engines when effective values change.
+- Expose typed, read-only values to normal components.
+- Keep diagnostics actionable and retain the last valid configuration when an update is invalid.
+
+Exact JSON schema and native implementation are step deliverables.
+
+---
+
+## 7. Geometry: QML components backed by mathematical laws
+
+Geometry is the first provider implementation and the required architecture proof-of-concept.
+
+### 7.1 Runtime shape model
+
+A Geometry provider supplies actual QML shape components. A public component instance supplies runtime dimensions through ordinary QML layout properties.
+
+Illustrative application usage:
+
+\`\`\`qml
+import N0metry.Geometry as Geometry
+
+Geometry.Shape {
+    width: parent.width
+    height: 48
+
+    cornerRadius: 14
+    borderWidth: 1.5
+}
+\`\`\`
+
+A semantic component may use the same shape internally without requiring the application to import Geometry directly.
+
+The shape/profile must resolve properties using the agreed source hierarchy:
+
+1. Explicit instance override.
+2. Applicable canonical component/semantic-role override.
+3. User-configured value for the selected provider.
+4. Global/system values that are explicitly allowed to affect that geometry property.
+5. Provider defaults.
+6. Canonical fallback only where the specification defines one.
+
+Explicit zero is a real value and MUST NOT be treated as "unset". Property inheritance/fallback must distinguish undefined/unset from zero, false, empty string, and other valid explicit values.
+
+Width and height are per-instance QML layout properties, not provider settings.
+
+### 7.2 Responsive shape construction
+
+For standard N0metry shape profiles, use parametric QML geometry regeneration rather than bitmap scaling or naive non-uniform SVG scaling.
+
+The target behavior:
+
+- Width/height changes update the path.
+- Corner radius/extent remains a dimensional value rather than being stretched with the full shape.
+- Corner power and smoothing retain their mathematical meaning.
+- Border width and stroke alignment remain well-defined.
+- Straight segments adapt to the instance's dimensions.
+- Slanted-edge proportions follow the relevant canonical profile.
+- Oversized features are constrained using the approved proportional-constraint law.
+- The geometry does not become self-intersecting or invalid at small dimensions.
+
+Nine-slice-inspired protected/stretch regions MAY later support arbitrary provider paths, but are not required for the initial standard shape-profile implementation. Do not turn the whole system into a nine-slice engine.
+
+### 7.3 Preserve approved geometry mathematics
+
+The existing Geometry laws remain the mathematical source unless explicitly superseded by a later owner decision. In particular, retain and implement as applicable:
+
+- 45-degree canonical chamfer/slanted edge law.
+- Corner power \(t=P_c\), with the approved cut-to-round endpoints.
+- Radius/extent as the single size parameter across the morph.
+- Join-only smoothing.
+- G2 continuity where feasible and at least G1 otherwise.
+- True inward parallel offsets for inner geometry; do not restore the historical scalar inner-radius shortcut.
+- Canonical contour/fill semantics where a custom path requires them.
+- Proportional constraints and valid-small-size behavior.
+- Geometry-owned border/region coverage and Material-owned appearance.
+
+The exact mathematical laws may remain platform-independent. The first implementation is QML-native.
+
+### 7.4 Qt Quick Shapes is a candidate, not a universal guarantee
+
+Qt Quick Shapes and its QML path elements are the preferred initial investigation for provider-authored vector components. However, the agent MUST verify actual availability, limitations, backend behavior, shape-path mutation costs, and performance on the chosen supported Qt version.
+
+Do not assume Qt Quick Shapes is a complete computational-geometry engine. Advanced parallel offsets, Boolean operations, self-intersection splitting/reconstruction, and arbitrary contour topology may require a different implementation strategy. The agent must identify the feasible pure-QML subset, document any gap against the mathematical laws, and stop for owner review when a required law cannot be implemented faithfully.
+
+QML provider code remains QML. A native geometry helper is not authorized merely for convenience; it needs a demonstrated limitation and owner review before becoming a provider implementation dependency.
+
+---
+
+## 8. Remaining provider responsibilities
+
+The seven provider domains remain distinct, but their contracts are QML object/component contracts rather than JSON schemas.
+
+### Geometry
+Actual QML geometry components and profiles: shape outlines, borders, regions, component-resolved sizing, corner/edge behavior, and mathematically valid inner geometry.
+
+### Material
+Actual QML visual/paint implementations for Geometry-defined regions: fill, opacity, gradients, surface treatments, and state appearance. Geometry and Material remain separate responsibilities. Color calculations do not move into Material.
+
+### Color
+QML-accessible palette/theme objects plus the N0ir mathematical palette generator. Preserve the current approved Color mathematics and semantic role intent unless separately revised. The current JavaScript implementation/tests must be audited and ported to QML-native provider code; do not silently change generated values or formulas during migration.
+
+### Effects
+Reusable QML effects/visual components and parameters. Distinguish Color/Neon mathematics from glow or other visual effects. Honor performance and reduced-capability constraints of the chosen Qt version.
+
+### Typography
+QML text-role objects/components, font families, sizes, weights, line metrics and hierarchy. Keep text-scale/accessibility behavior distinct from UI geometry scale.
+
+### Iconography
+QML icon components, semantic icon identifiers, provider assets and sizing/optical alignment rules.
+
+### Motion
+QML animations, Behaviors, Transitions, timing/easing presets, state transitions and reduced-motion behavior.
+
+No category may redefine canonical component properties or another category's responsibilities. The QML provider contracts must be typed/documented and version-compatible.
+
+---
+
+## 9. Skin, package and provider lifecycle
+
+The system continues to support installable provider packages and skin compositions, adapted to native QML modules.
+
+The migration must specify:
+
+- Provider package identity and ownership.
+- Which category implementations each package contains.
+- QML module URI and exported provider entry type.
+- Provider/API compatibility versions.
+- Category dependencies and compatibility rules.
+- Package installation/uninstallation/update behavior.
+- Trusted module/import paths.
+- Active skin composition and provider selection.
+- Validation before activation.
+- Safe fallback/last-known-good behavior.
+- How user provider settings survive updates.
+- How an editable custom skin composition is saved without mutating installed package contents.
+
+A skin is a selection/composition of category provider packages/implementations, not an application-specific stylesheet and not a provider itself.
+
+Use the owner-directed package base path from the configuration context as the starting point, but do not assume an old \`.mjs\` directory layout survives. The category module folder must contain QML modules/resources and the final agreed package metadata.
+
+Provider installation is a Linux/package-management concern. Do not attempt to make arbitrary downloaded QML import locations implicitly trusted.
+
+---
+
+## 10. Security and trust model
+
+QML providers are executable code loaded into a QML engine. A restricted-looking provider object or a private QML namespace is not a sandbox.
+
+The migration MUST document:
+
+- Trusted provider source and install locations.
+- Who can install/replace providers.
+- Package integrity/signature expectations, if required.
+- What filesystem, process, network, QObject and other host capabilities are visible to provider code.
+- Whether provider code executes inside the consumer process and QML engine.
+- Failure behavior when a module/type fails to load or initializes badly.
+- How the runtime avoids unintentionally exposing privileged host objects.
+
+Treat provider packages as trusted desktop software unless a real, tested process/runtime isolation boundary is built. Never claim arbitrary third-party QML is sandboxed.
+
+---
+
+## 11. Build system, tooling and test strategy
+
+The implementation target is a modern Qt 6 QML module/build workflow. The migration agent should evaluate and use current Qt CMake integration (including \`qt_add_qml_module\` where appropriate), module versioning and generated QML metadata. Do not adopt an old handwritten module layout without a reason.
+
+Expected toolchain candidates:
+
+- CMake.
+- Qt 6 Core / Qml / Quick and only the additional modules actually required.
+- Qt Quick Shapes where verified.
+- Quickshell for shell integration, not as a dependency of the general N0metry component API.
+- \`qmllint\` in CI.
+- \`qmlformat\` with a repository-owned consistent configuration.
+- Qt Quick Test / Qt Test as appropriate for QML behavior.
+- Screenshot/visual regression checks on a controlled Linux environment where feasible.
+
+Every step must state which tools and supported versions were actually tested. A package existing in a developer's environment is not a compatibility guarantee.
+
+### 11.1 Required quality gates
+
+- All affected QML modules import and instantiate.
+- No QML type/module registration conflicts.
+- \`qmllint\` passes under the agreed warning policy.
+- QML formatting is stable and repeatable.
+- Runtime configuration/provider tests cover default, override, invalid, missing and update cases.
+- Geometry tests cover exact corner endpoints, intermediate power, size changes, border offsets, small dimensions and invalid profiles.
+- Color tests preserve exact approved N0ir palette outputs unless an explicit design-law decision changes them.
+- Component interaction tests cover hover, press, focus-visible, disabled, checked/selected, loading and accessibility semantics where applicable.
+- Multi-engine tests verify shared configuration behavior between a regular app and a Quickshell consumer.
+- Performance tests cover frequent resize/animation, path update cost and representative low-powered desktop hardware.
+- No old JavaScript Engine or JSON-renderer architecture is reintroduced as a hidden fallback.
+
+---
+
+# Part II — Strict sequential migration plan
+
+## 12. Execution rules — mandatory for every agent
+
+The agent MUST follow these rules throughout the migration. They override the repository's older default preference for large, multi-step implementation batches.
+
+### 12.1 One numbered step at a time
+
+1. Read this entire file before doing migration work.
+2. Read \`AGENTS.md\`, \`N0METRY-MASTER-PLAN.md\`, \`PROJECT-STATE.md\`, \`DECISIONS.md\`, \`ROADMAP.md\`, and the relevant existing specifications.
+3. Confirm the current branch is \`Migration\` and the existing migration PR is still the active PR.
+4. Identify the first numbered step that is not marked complete. That is the **only** step the agent may work on.
+5. Work only on that step's scope and deliverables.
+6. Do not start, partially implement, pre-build, or silently bundle work from a later step.
+7. Do not mark a step complete because its documentation was drafted; satisfy every acceptance criterion and verification requirement.
+8. If a step needs additional owner decisions, record the exact blocker in the checkpoint, stop, and request the decision. Do not guess or jump ahead.
+
+### 12.2 Mandatory checkpoint before advancing
+
+At the end of each step, the agent MUST:
+
+1. Run the verification required by that step.
+2. Inspect the complete diff for accidental scope spillover and contradictions.
+3. Update this file: change that step's checkbox to \`[x]\` only when all acceptance criteria pass.
+4. Update the **Current execution checkpoint** at the top:
+   - last completed step,
+   - next step,
+   - current blocker (or none),
+   - concise result/verification.
+5. Append one entry to the checkpoint log with the step ID, summary, changed paths, tests/tools and result.
+6. Update \`PROJECT-STATE.md\` and \`ROADMAP.md\` if the current phase/status changed.
+7. Commit the completed step and checkpoint update to the same \`Migration\` branch.
+8. Verify that the branch head contains the checkpoint commit and that the PR reflects it.
+
+**Only after the checkpoint commit is on the branch may the agent begin the next numbered step.**
+
+A checkbox update left only in an uncommitted working tree is not a saved checkpoint. A chat summary without a repository commit is not a saved checkpoint.
+
+### 12.3 Blocked and incomplete steps
+
+- If any acceptance criterion fails, leave the step unchecked.
+- Set the step status to **BLOCKED** or **IN PROGRESS**, explain exactly what remains, and commit the checkpoint/status update when appropriate.
+- Do not mark a blocked step complete.
+- Do not move to the next step while blocked.
+- Do not silently lower acceptance criteria to make progress.
+- If the scope is materially too large or a dependency is missing, stop and ask the owner to authorize a revised sequence. Do not split/reorder the step on your own.
+
+### 12.4 Branch and PR rules
+
+- Continue on branch \`Migration\` and its existing PR.
+- Do not commit to \`main\`.
+- Do not open a second migration PR for an individual step.
+- Keep the migration PR in draft state and unmerged throughout execution.
+- Do not enable auto-merge. This is an explicit exception to the repository's normal auto-merge-after-CI policy.
+- Each completed step MUST have a durable commit/checkpoint on the migration branch.
+- Keep commits coherent and identify the step in the commit subject (for example, \`migration(M04): define public QML module hierarchy\`).
+- Preserve useful history; do not force-push or rewrite prior checkpoints without owner approval.
+- A later agent MUST resume from the last committed checkpoint, not repeat completed steps from scratch.
+
+### 12.5 Owner communication
+
+- Give one concise report after each completed checkpoint: step ID, outcome, verification, commit, next step.
+- Do not ask the owner to approve every routine subtask.
+- Ask only when the step explicitly reaches an owner review gate, a required design decision is unresolved, a mathematical law cannot be implemented faithfully, or scope must change.
+- Do not continue into a later step while waiting for a required owner decision.
+- Never claim tests, builds, visual checks, or hardware measurements passed unless they were actually executed and inspected.
+
+---
+
+## 13. Ordered migration steps
+
+All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT be bypassed.
+
+### M01 — Audit the existing architecture and create a supersession map
+
+**Goal:** Understand the complete current repository and identify exactly what must be kept, rewritten, retired, or reviewed.
+
+**Required work:**
+- Read all root guidance/planning files and the complete architecture/provider/Engine/configuration/component/design-law documentation.
+- Inspect the existing open architecture PRs and their branches before deciding what to carry forward.
+- Specifically review the open draft legacy proposals:
+  - PR #35: compiled-generation JSON envelope, skin/package composition and the two-domain configuration model.
+  - PR #36: typed Geometry JavaScript/JSON provider API.
+- Preserve relevant owner-approved configuration and package concepts from PR #35 where compatible with QML. Do not carry forward its JSON generation contract.
+- Preserve the mathematical Geometry requirements proposed/approved in existing work. Do not carry forward the JavaScript constructor/JSON serialization implementation contract from PR #36.
+- Identify current source code/tests such as the N0ir Color calculation library and its exact regression snapshots.
+- Build a file-by-file table: keep, update, split, archive as historical, or supersede.
+- Identify conflicts, duplicate decisions, stale examples and broken links.
+
+**Acceptance criteria:**
+- A complete supersession matrix exists.
+- Every root instruction and major public architecture page has an assigned migration treatment.
+- Every open PR/branch affecting the old architecture is listed with a recommended disposition and rationale; do not close/merge it without the required owner/PR policy.
+- Reusable mathematics, token/role meanings, visual requirements and user-approved configuration requirements are distinguished from retired runtime serialization.
+- No implementation changes are made in this step.
+
+**Checkpoint:** update this step and record the supersession matrix before moving to M02.
+
+- [ ] M01 complete
+
+### M02 — Freeze the supported Linux/Qt/QML platform baseline
+
+**Goal:** Establish the actual supported desktop platform rather than designing around hypothetical hosts.
+
+**Required work:**
+- Research the currently supported Qt 6, Qt Quick, QML module and Quickshell versions available for the intended Linux environments.
+- Select and document the minimum supported versions only after verifying module/API availability and packaging compatibility.
+- Define supported desktop/session assumptions and what is a Quickshell-specific integration versus a general Qt Quick application.
+- Choose the CMake/tooling baseline.
+- Record any required modules and optional modules.
+- Define a CI environment that can build and run the selected QML tests.
+
+**Acceptance criteria:**
+- A versioned support matrix exists with sources and tested package/tool versions.
+- No web/browser support appears in the V1 target.
+- A normal Qt Quick application can be distinguished from a Quickshell shell consumer.
+- Any unresolved distribution/compositor gaps are explicit.
+- No provider implementation is started.
+
+- [ ] M02 complete
+
+### M03 — Reconcile platform-independent design laws and platform-dependent runtime
+
+**Goal:** Remove the old false requirement that the complete system/runtime be platform-independent, while preserving the mathematical authority of the design laws.
+
+**Required work:**
+- Define the boundary between design laws, QML implementation contracts and Linux host/runtime contracts.
+- Classify each existing requirement as mathematical/semantic, component/API, Qt/QML implementation, or Linux integration.
+- Preserve N0ir's mathematical Color and Geometry laws where approved.
+- Separate visual identity rules from renderer-specific implementation details.
+- Explicitly remove web renderer/future-web assumptions and generic cross-platform renderer requirements.
+- Define how future non-Qt reuse of pure mathematics may happen without making it a supported N0metry runtime.
+
+**Acceptance criteria:**
+- The architecture specification clearly states: N0metry Runtime is Linux/QML-dependent; mathematical Design Laws remain implementation-independent where meaningful.
+- No design law is weakened merely because the implementation is QML.
+- No QML API detail is presented as a universal mathematical law.
+- Old conflicting statements are marked superseded rather than left active.
+
+- [ ] M03 complete
+
+### M04 — Define and verify the hierarchical public QML namespace
+
+**Goal:** Freeze the developer-facing module URI hierarchy before provider wiring depends on it.
+
+**Required work:**
+- Evaluate the proposed modules: Components, Layouts, Primitives, Geometry, Theme, Icons, Effects, Motion and Runtime.
+- Define which types belong in each module and prevent duplicate/ambiguous ownership.
+- Decide which concepts are components, attached properties, enums, value objects, QML singletons or utility types.
+- Define type naming, import aliases, module versions, deprecation/compatibility rules and public/private types.
+- Build a minimal Qt proof that imports multiple \`N0metry.*\` modules using aliases.
+- Confirm that the hierarchy behaves as real QML module namespaces and not invented nested JavaScript objects.
+- Decide whether any module should be split or merged based on actual responsibility.
+
+**Acceptance criteria:**
+- Public namespace table and examples are finalized.
+- Minimal QML module import/type registration proof builds.
+- Every public type has one owning module.
+- Apps use canonical N0metry modules; provider modules remain private.
+- The module URI/versioning strategy is documented.
+
+**Owner review gate:** the public namespace hierarchy is a long-lived compatibility contract. Present the final proposed module map for owner review before using it broadly.
+
+- [ ] M04 complete
+
+### M05 — Define canonical component and primitive contracts
+
+**Goal:** Decide what application developers can rely on when instantiating N0metry components.
+
+**Required work:**
+- Inventory component families and decide primitive vs semantic component boundaries.
+- Specify public properties, signals, aliases, default values, content/children behavior and implicit sizing.
+- Specify interaction/state behavior, keyboard handling, focus-visible, accessibility and reduced-motion integration.
+- Define how width/height and layout constraints flow through the component.
+- Define which public properties can be overridden by an application and which remain runtime-controlled.
+- Decide where Qt Quick Templates are useful and where N0metry should implement a QML-native component.
+- Define stable public API compatibility and deprecation rules.
+
+**Acceptance criteria:**
+- A component/API catalogue exists with property-level contracts.
+- Public APIs do not expose provider-specific fields.
+- State/interaction behavior is not delegated to the visual provider in a way that breaks consistency.
+- Layout, accessibility, keyboard and focus behavior are accounted for.
+- No provider implementations are ported yet.
+
+- [ ] M05 complete
+
+### M06 — Define the QML provider module and entry-object contract
+
+**Goal:** Specify how providers expose actual QML implementations.
+
+**Required work:**
+- Define provider package identity and module URI conventions.
+- Prototype a provider QML module exporting a root/entry type.
+- Prototype how that entry exposes category-supplied QML types or typed \`Component\` references.
+- Test module discovery/loading from an installed provider path.
+- Test a stable N0metry facade instantiating one provider-supplied QML implementation.
+- Define metadata, API compatibility, dependency declarations, resource/assets and settings discovery.
+- Define load-time validation and useful failure diagnostics.
+- Define which parts can be implemented entirely in QML and what minimum host assistance is required.
+
+**Acceptance criteria:**
+- A runnable provider module proof exists.
+- A QML facade successfully uses an implementation from a provider module without application code importing the provider.
+- Module identity/version/dependency and failure behavior are documented.
+- No dynamic type registration mutation is required.
+- The exact provider root/component contract is recorded and testable.
+
+**Owner review gate:** provider modules and the facade are the core extensibility mechanism. Present the tested contract before scaling it to all seven categories.
+
+- [ ] M06 complete
+
+### M07 — Design the QML runtime, facade delegation and activation lifecycle
+
+**Goal:** Replace the JavaScript Engine/JSON generation model with the actual runtime lifecycle.
+
+**Required work:**
+- Specify per-QML-engine initialization and runtime context.
+- Define provider discovery, active skin resolution and one-provider-per-category activation.
+- Define stable facade delegation to selected provider QML components.
+- Test \`Loader\`/\`sourceComponent\` or another appropriate QML composition mechanism.
+- Define candidate load, validation, activation, failure and last-known-good behavior.
+- Define provider-switch behavior without re-registering public QML types.
+- Define diagnostics and runtime readiness/status.
+- Define how QML engine reload/recreation affects components and active providers.
+
+**Acceptance criteria:**
+- Runtime lifecycle diagram and state model exist.
+- A provider can be switched through runtime composition without changing application imports.
+- Failure does not publish a half-updated component set.
+- No generic compiled JSON generation remains as the visual runtime's core.
+- Per-engine responsibilities are separated from shared desktop responsibilities.
+
+- [ ] M07 complete
+
+### M08 — Finalize global configuration and provider settings for QML
+
+**Goal:** Transfer the two independent configuration domains into a QML-friendly runtime.
+
+**Required work:**
+- Preserve the owner-directed global configuration file \`~/.local/share/n0metry/global.json\`.
+- Preserve provider defaults at \`/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json\`.
+- Preserve provider user overrides at \`~/.local/share/n0metry/<owner.pkg_name>/<category>.json\`.
+- Define schemas, validation, defaults and merge behavior independently for the two domains.
+- Define how settings metadata is exposed from QML provider modules.
+- Define how provider settings are retained for inactive installed providers.
+- Define file permissions, atomic writes, schema migration and corruption recovery.
+- Define cross-process/cross-engine notification and ensure apps observe the same global values.
+- Keep all N0metry appearance configuration global; no per-application appearance config.
+
+**Acceptance criteria:**
+- Both configuration domains and their precedence/ownership rules are documented.
+- A QML app and a second independent QML engine can observe consistent global configuration.
+- Provider settings remain separate and scoped to installed provider/category identity.
+- Package-owned defaults are never overwritten.
+- Invalid updates leave a last-valid state and produce actionable diagnostics.
+
+- [ ] M08 complete
+
+### M09 — Define skin packages, dependencies, trust and lifecycle
+
+**Goal:** Specify how Linux desktop users install providers and select a skin composition safely.
+
+**Required work:**
+- Define provider group/package manifest and category module installation layout.
+- Define skin composition and editable custom selection behavior.
+- Define package/API compatibility and category dependencies.
+- Define update, rollback, removal and orphaned-settings behavior.
+- Define trusted module paths and provider trust policy.
+- Define how the runtime loads installed providers without treating arbitrary import paths as safe.
+- Review the active draft package model and adapt reusable concepts to QML.
+- Do not introduce a generic sandbox claim.
+
+**Acceptance criteria:**
+- Package/provider/skin terminology and responsibilities are unambiguous.
+- Install paths, manifest fields, module paths and version compatibility are defined.
+- A skin selection resolves to one compatible provider per category.
+- Provider trust and failure handling are documented.
+- The user can edit/save a composition without changing installed package contents.
+
+- [ ] M09 complete
+
+### M10 — Reconcile every design law with the QML-native implementation
+
+**Goal:** Retain the project's valuable mathematical/semantic work while removing incompatible implementation contracts.
+
+**Required work:**
+- Audit Geometry, Dimensions and Spacing, Color, Surface Roles, Material, Effects, Typography, Iconography, Motion, Components, Interaction and Accessibility.
+- Keep mathematical laws independent from QML where meaningful.
+- Replace provider JSON schemas with QML component/object contracts.
+- Replace renderer-owned visual implementation language with Qt Quick/QML implementation language where appropriate.
+- Retain canonical role/token meaning when still useful; review whether old mandatory Geometry/Material JSON map coverage maps to QML object contracts or needs a better object composition model.
+- Preserve exact N0ir formulas/default values and regression snapshots.
+- Identify laws that cannot be implemented faithfully with the chosen Qt APIs and submit those as explicit owner decisions.
+- Reconcile old Geometry Frame/notch deferrals; do not invent new semantics.
+
+**Acceptance criteria:**
+- A domain-by-domain compatibility matrix exists.
+- Every old rule is retained, revised, superseded or deferred with rationale.
+- No stale JSON-only category payload or renderer-independent path serialization is presented as the new provider API.
+- No approved mathematical law is silently dropped.
+- Public design laws and runtime implementation specifications are separated.
+
+- [ ] M10 complete
+
+### M11 — Establish the native QML build, module and CI foundation
+
+**Goal:** Create the actual build/test foundation after the architecture contracts are accepted.
+
+**Required work:**
+- Add the selected CMake/Qt module structure.
+- Set up canonical N0metry public QML modules.
+- Set up the provider module loading test fixture.
+- Configure QML module resources, import paths and versioning.
+- Add \`qmllint\` and \`qmlformat\` validation.
+- Add Qt Quick Test/Qt Test as appropriate.
+- Add a reproducible Linux CI build for the chosen Qt matrix.
+- Keep the Astro documentation site workflow separate and working.
+- Add no provider implementation beyond tiny contract fixtures required for tests.
+
+**Acceptance criteria:**
+- Clean checkout builds the minimal QML modules.
+- Public module import test passes.
+- Provider module discovery/load/instantiation test passes.
+- QML lint and formatting checks run in CI.
+- Existing documentation CI/build remains healthy.
+- Tested Qt version is recorded.
+
+- [ ] M11 complete
+
+### M12 — Implement the Geometry provider proof-of-concept
+
+**Goal:** Prove the most demanding provider model with a real responsive QML component.
+
+**Required work:**
+- Implement one standard canonical shape profile as an actual provider QML component.
+- Expose per-instance width/height, corner radius/extent, power, smoothing, border width and alignment as documented.
+- Implement provider defaults and correct explicit override precedence.
+- Implement dynamic shape regeneration and small-size proportional constraints.
+- Validate corner endpoints and intermediate values against the mathematical law.
+- Verify inner border geometry uses the approved offset model where supported.
+- Benchmark static, frequent resize and animated property changes.
+- Compare the chosen QML path API against the design-law requirements and document the remaining gap.
+
+**Acceptance criteria:**
+- The public facade instantiates the Geometry provider component.
+- Resizing changes the shape without provider recompilation or application knowledge of the active provider.
+- Explicit zero/override values behave correctly.
+- Mathematical geometry tests pass.
+- No visible self-intersection, tangent kink or distorted corner in supported profiles.
+- Performance is measured and acceptable on the target hardware class.
+- Any advanced geometry law not yet supported is clearly listed; do not claim complete conformance prematurely.
+
+**Owner review gate:** show the actual Geometry proof and its limits before broad provider porting.
+
+- [ ] M12 complete
+
+### M13 — Port N0ir Color and implement Material/Effects providers
+
+**Goal:** Bring the default skin's palette and surface appearance into the new provider model.
+
+**Required work:**
+- Port N0ir's existing approved OKLCH calculations into QML-native provider code.
+- Reuse existing mathematical constants, semantic roles and snapshots.
+- Preserve the exact default palette unless an owner-approved design change is made.
+- Create QML palette/theme objects consumable through the public Theme API.
+- Implement Material visuals that consume Geometry and Color through documented contracts.
+- Implement Effects as separate QML provider components.
+- Verify contrast, opacity, gradient, compositing and state appearance in the actual Qt Quick renderer.
+- Keep Neon/vibrance mathematics distinct from glow/effects.
+
+**Acceptance criteria:**
+- N0ir's default palette matches approved baseline snapshots.
+- QML applications consume semantic theme values via canonical N0metry modules.
+- Material does not own Geometry mathematics or Color generation.
+- Effects do not redefine Color/Material responsibilities.
+- Visual and numeric regressions are tested.
+
+- [ ] M13 complete
+
+### M14 — Port Typography, Iconography and Motion providers
+
+**Goal:** Complete the seven-category QML provider set.
+
+**Required work:**
+- Implement typography role/theme objects and text components.
+- Port or define icon provider modules and asset handling.
+- Implement animation/transition/Behavior providers and reduced-motion behavior.
+- Connect UI scale, density, text scale and accessibility requirements correctly.
+- Verify category dependency/ownership boundaries.
+
+**Acceptance criteria:**
+- All seven provider categories have a working QML provider contract.
+- Their APIs are consumed through canonical N0metry facades.
+- Assets and font/icon loading are validated in an installed module.
+- Motion preferences and accessibility states are respected.
+- No provider-private type leaks into normal application APIs.
+
+- [ ] M14 complete
+
+### M15 — Implement the canonical Components, Layouts and Primitives modules
+
+**Goal:** Provide a useful application-facing UI library above provider components.
+
+**Required work:**
+- Implement the approved public component inventory.
+- Implement layout helpers and primitives.
+- Connect provider visuals to stable component behavior.
+- Validate content, implicit sizing, focus, accessibility and keyboard/pointer state.
+- Add component examples and documentation.
+- Verify applications do not need provider imports or provider conditionals.
+
+**Acceptance criteria:**
+- A representative application can be built using only canonical N0metry modules.
+- Components remain stable when provider selection changes.
+- All implemented components pass behavior/accessibility and visual tests.
+- There are no per-component hardcoded copies of provider-specific geometry or theme logic.
+
+- [ ] M15 complete
+
+### M16 — Integrate Quickshell and an independent Qt Quick application
+
+**Goal:** Prove N0metry is a shared desktop ecosystem, not only a library that works in one shell.
+
+**Required work:**
+- Build one Quickshell consumer using canonical N0metry modules.
+- Build one independent Qt Quick app using the same public API and configuration.
+- Verify both observe the same global configuration and compatible active skin.
+- Verify user overrides, runtime refresh and recovery behavior.
+- Check common desktop interactions and multi-screen/window behavior where applicable.
+- Keep Quickshell-specific integrations outside the general public N0metry component API unless they are intentionally shell-specific modules.
+
+**Acceptance criteria:**
+- Both consumers instantiate canonical components.
+- No app contains a private N0ir-specific import or duplicate theme setup.
+- Global configuration is consistent between consumers.
+- Provider changes/failures are handled coherently.
+- The Quickshell integration is not a hidden runtime requirement for ordinary Qt Quick apps.
+
+- [ ] M16 complete
+
+### M17 — Performance, compatibility, packaging and security hardening
+
+**Goal:** Validate the real desktop deployment model.
+
+**Required work:**
+- Profile scene creation, shape updates, animations, effects, provider switching and multi-engine operation.
+- Validate on the intended low-powered and typical hardware classes.
+- Test supported Qt/Quickshell versions and distribution packaging.
+- Validate package installation, update, rollback and removal.
+- Verify QML import path trust rules and provider trust policy.
+- Test malformed/missing/incompatible providers and corrupt config.
+- Review memory/resource lifetime for Components, Loaders, images, fonts and module roots.
+- Remove avoidable per-instance provider discovery/registry work.
+- Produce documented performance budgets and compatibility results.
+
+**Acceptance criteria:**
+- Supported platform matrix is tested, not just declared.
+- No critical QML warnings/errors or unacceptable performance regressions remain.
+- Package lifecycle and failure paths are tested.
+- Trust limitations are honestly documented.
+- Last-known-good/fallback behavior works.
+
+- [ ] M17 complete
+
+### M18 — Final documentation reconciliation and migration completion
+
+**Goal:** Remove active references to the old architecture and finalize the QML-native system.
+
+**Required work:**
+- Update README, VISION, AGENTS, master plan, project state, roadmap, decisions and all public docs.
+- Mark superseded TypeScript/JavaScript Engine and JSON provider contracts as historical/superseded.
+- Remove obsolete examples and links only after replacement references exist.
+- Document the final QML module namespace and provider contracts.
+- Document N0metry Runtime vs Design Laws vs N0ir responsibilities.
+- Verify all planned steps and checkpoint entries.
+- Review open legacy PRs and close/relabel as superseded only according to owner/maintainer direction.
+- Run the complete QML, test, documentation and CI matrix.
+- Request owner review of the final migration before changing PR out of draft.
+
+**Acceptance criteria:**
+- All active project documentation consistently describes the Linux/QML-native architecture.
+- Legacy material is explicitly historical, not contradictory active guidance.
+- Every migration step M01–M17 is complete and checkpointed.
+- No undocumented blockers remain.
+- The migration PR is presented for owner review; do not merge without the owner's explicit completion/review instruction.
+
+- [ ] M18 complete
+
+---
+
+## 14. Checkpoint log
+
+Append one record after every completed migration step. Do not overwrite earlier records.
+
+| Step | Status | Checkpoint commit | Changed paths | Verification | Notes |
+|---|---|---|---|---|---|
+| Handover plan | Complete | Created with this migration PR | \`MIGRATION-PLAN.md\`, contributor/state guidance | Repository architecture and Qt/QML source audit | Execution begins at M01 |
+| M01–M18 | Not started | — | — | — | Follow strict sequential workflow |
+
+Use this template for each new record:
+
+\`\`\`text
+Step: Mxx
+Status: COMPLETE / BLOCKED
+Commit: <checkpoint commit SHA>
+Scope completed:
+Changed paths:
+Verification commands/tools:
+Verification result:
+Known limitations:
+Next step: Mxx
+\`\`\`
+
+If a step is blocked, use \`Status: BLOCKED\`, leave its checkbox unchecked, explain the blocker, and stop.
+
+---
+
+## 15. Explicitly superseded architecture
+
+The following old implementation contracts are superseded as the target architecture:
+
+- Portable TypeScript-authored JavaScript Engine bundle.
+- JavaScript ESM provider roots and \`compile(context)\` as the provider entry contract.
+- ES2016 ESM as the provider/runtime compatibility contract.
+- Generic category JSON outputs and a complete compiled-generation JSON document as the central visual handoff.
+- Renderer-independent provider path records as the application rendering contract.
+- A renderer consuming JSON and independently implementing all provider visuals.
+- Web/browser renderer support and host-neutral multi-renderer runtime.
+- Old JavaScript \`n0\` Color/Material/Geometry constructors and their JSON serialization/validation model.
+- Old requirement that all provider logic be free of Qt/QML-specific behavior.
+
+Existing decision records D-119–D-127 and any unmerged drafts extending those contracts MUST be marked superseded or translated during the documentation reconciliation step. Do not delete their history.
+
+The following ideas remain valuable and MUST be reconsidered for retention rather than discarded wholesale:
+
+- Seven provider responsibility domains.
+- Skins as compositions of modular providers.
+- Stable canonical Surface roles and Color token semantics, subject to QML API reconciliation.
+- Global configuration separate from provider-level settings.
+- User-owned editable skin composition separate from installed package data.
+- Acyclic provider dependencies.
+- N0metry-owned canonical component/property semantics.
+- Atomic activation/last-known-good behavior.
+- Mathematical Geometry laws, N0ir color calculations, contrast/accessibility and dimensional relationships.
+- N0ir as the default provider skin.
+
+---
+
+## 16. Technical references for the migration agent
+
+Use current official documentation for the exact selected Qt release; do not rely on outdated blog posts or APIs from an unverified version.
+
+- Qt QML Modules: https://doc.qt.io/qt-6/qtqml-modules-topic.html
+- Qt CMake QML module integration: https://doc.qt.io/qt-6/qtqml-modules-cmake-integration.html
+- \`qt_add_qml_module\`: https://doc.qt.io/qt-6/qt-add-qml-module.html
+- QML import statements and import paths: https://doc.qt.io/qt-6/qtqml-syntax-imports.html
+- QML singletons: https://doc.qt.io/qt-6/qml-singleton.html
+- Qt Quick Shapes: https://doc.qt.io/qt-6/qtquick-shapes-qmlmodule.html
+- Qt Quick Shape performance considerations: https://doc.qt.io/qt-6/qml-qtquick-shapes-shape.html
+- Qt Quick Controls customization: https://doc.qt.io/qt-6/qtquickcontrols-customize.html
+- Qt Quick Templates: https://doc.qt.io/qt-6/qtquicktemplates2-index.html
+- QML linting: https://doc.qt.io/qt-6/qtqml-tooling-qmllint.html
+- QML formatting: https://doc.qt.io/qt-6/qtqml-tooling-qmlformat.html
+- Quickshell: https://quickshell.org/docs/
+
+Important verified architectural caveats:
+
+- QML modules provide versioned types in import namespaces and are naturally suited to reusable QML libraries.
+- QML singletons are scoped to one QML engine; they do not automatically create a machine-wide shared object.
+- Qt Quick Shapes is declarative and useful for vector UI, but changing path geometry can trigger CPU-side geometry regeneration/retriangulation. Profile dynamic shape changes and the number of Shape items on the target hardware.
+- Qt import paths are trusted code locations. Loading a QML module is not a sandbox boundary.
+- Qt Quick Controls templates separate non-visual control behavior from visual implementation and may be useful, but the chosen Qt version/API must be verified.
+- Global Qt Quick Controls style selection is not the N0metry skin-switch mechanism. N0metry facade/provider wiring owns its own dynamic selection.
+- Quickshell is built around Qt Quick and QML, but the general N0metry component API must not require Quickshell to be present.
+
+---
+
+## 17. Final migration completion definition
+
+The migration is complete only when:
+
+1. The public hierarchical N0metry QML API is stable and documented.
+2. The runtime loads and composes QML providers without application/provider coupling.
+3. All seven provider categories have working QML-native contracts.
+4. The N0ir default skin is ported with approved mathematical/color outputs preserved.
+5. Geometry components respond to instance dimensions and overrides while preserving the mathematical design laws within the documented supported profile set.
+6. Global configuration and provider-level settings are separate, validated and shared consistently across independent application engines.
+7. At least one Quickshell consumer and one normal Qt Quick application use the canonical APIs.
+8. Tests, lint, build, performance, provider failure and package lifecycle checks pass for the documented platform matrix.
+9. All active project guidance and public documentation agree with the new architecture.
+10. Every numbered step has a durable checkpoint commit and a completed acceptance checklist.
+11. The owner has reviewed the final migration PR.
+
+Until all criteria are met, the migration remains in progress and the PR remains draft/unmerged.
