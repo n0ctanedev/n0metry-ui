@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M04 are complete and checkpointed; M05 component/primitive API proposal is drafted and awaiting owner review; product runtime/provider implementation has not started.
+> **Status:** Owner-directed architecture rewrite plan; M01–M04 are complete and checkpointed; M05 component/primitive proposal has been revised with owner-directed overlay surfaces and SFX support and remains awaiting owner review; product runtime/provider implementation has not started.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M04 complete and checkpointed |
-| Active step | **M05 — Owner review of canonical component and primitive contracts** |
+| Migration status | In progress; M01–M04 complete and checkpointed; revised M05 proposal awaiting owner review |
+| Active step | **M05 — Owner review of revised component, primitive and SFX contracts** |
 | Last completed step | **M04 — Define and verify the hierarchical public QML namespace** |
-| Current blocker | Owner review is required for the M05 public component/primitive ABI proposal before M05 can be marked complete or M06 can begin. |
+| Current blocker | Owner review is required for the revised M05 public component/primitive/SFX ABI proposal before M05 can be marked complete or M06 can begin. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -153,7 +153,7 @@ The final architecture MUST avoid a giant global component that owns all provide
 
 ## 3. Public N0metry namespace hierarchy
 
-N0metry MUST expose a hierarchical public QML API. The namespace hierarchy is organized around what application developers consume, not a one-to-one mirror of the seven provider categories.
+N0metry MUST expose a hierarchical public QML API. The namespace hierarchy is organized around what application developers consume, not a one-to-one mirror of the eight provider categories.
 
 The following is the initial proposed public module map. The dedicated namespace/API step MUST verify actual Qt QML module/import mechanics and finalize the exact URIs and exported names before implementation depends on them.
 
@@ -218,7 +218,7 @@ The facade/provider contract MUST preserve:
 
 ## 4. Provider architecture: real QML objects
 
-The seven conceptual provider categories remain:
+The provider model contains **eight** conceptual categories:
 
 1. Geometry
 2. Material
@@ -227,6 +227,7 @@ The seven conceptual provider categories remain:
 5. Typography
 6. Iconography
 7. Motion
+8. SFX
 
 Their implementation model changes completely.
 
@@ -256,6 +257,7 @@ Examples of category output:
 | Typography | QML objects/components exposing text roles, font choices and text styling |
 | Iconography | QML icon components, semantic icon mapping and assets |
 | Motion | QML animations, Behaviors, Transitions and reduced-motion-aware presets |
+| SFX | QML-native sound-event mapping, sound-bank assets, playback objects and provider settings |
 
 Not every provider must return a visual `Item`. Color and other non-visual categories may expose `QtObject`/singleton-style APIs or QML component properties. The category contract defines the correct shape.
 
@@ -283,6 +285,34 @@ The migration agent MUST validate:
 - Whether providers are compiled into Qt resources, installed as QML modules, or loaded from trusted filesystem module paths.
 
 Do not use filesystem scanning inside each component. Provider discovery/activation happens at the runtime boundary and produces a stable resolved provider registry for the QML engine.
+
+### 4.4 SFX provider and semantic sound feedback
+
+SFX is a distinct eighth provider category. It is not part of visual Effects, does not define Motion, and does not own interaction semantics. It provides actual QML-native sound-bank/playback objects behind the stable N0metry runtime boundary.
+
+**Ownership and dispatch**
+
+- N0metry Design Laws/public Components own the semantic sound-event vocabulary and the conditions under which an event is emitted.
+- Interactive Components dispatch one canonical event after a committed semantic transition; they do not call a provider directly and do not expose sound file paths, provider identifiers, audio backend objects, or provider-specific sound names.
+- The initial event families are: `n0.sfx.control.activate`; `n0.sfx.control.toggle.on/off`; `n0.sfx.selection.change`; `n0.sfx.overlay.open/close`; `n0.sfx.menu.open/close`; `n0.sfx.feedback.success/warning/error`.
+- A disabled/inert control, canceled activation, or uncommitted state change emits no activation/confirmation event. Hover, pointer motion, and focus acquisition are silent by default. A provider can map an eligible event to silence.
+- Sound playback is non-blocking and best-effort. Missing providers/assets, muted settings, unavailable audio output, or backend errors never cancel an interaction or remove its visual/accessibility feedback. Sound MUST NOT be the only channel for state or outcome.
+
+**Provider customization**
+
+- The provider supplies a default sound bank and provider-declared settings. User customization MUST support master enable/volume, per-event enable/volume, per-event replacement, and reset to the provider default.
+- Installed package resources/defaults remain immutable. Provider overrides use the existing provider-settings domain: package defaults under `/usr/share/n0metry/providers/<owner.pkg_name>/sfx/defaults.json`, user overrides at `~/.local/share/n0metry/<owner.pkg_name>/sfx.json`.
+- User-imported/replacement audio is user-owned. Settings refer to stable asset identifiers resolved by the Linux host asset service; do not persist arbitrary provider filesystem paths as a public application API. Asset identity, location, format allow-list, import/preview UX, and package deduplication remain for the asset/settings contract step.
+- SFX provider configuration is independent from `global.json`. Any global sound-feedback enable/mute/accessibility policy remains a N0metry global setting; provider-specific sound mappings and gains remain in the provider domain.
+
+**QML/audio boundary**
+
+- The provider exposes real QML types/objects/Components; it does not return a JavaScript callback or JSON sound-description document for a renderer to interpret.
+- Qt 6.12 `QtMultimedia.SoundEffect` is the researched initial candidate for low-latency short feedback sounds. Its documented use is uncompressed audio (typically WAV) and is specifically suited to feedback. Qt Multimedia should be a feature dependency of the SFX provider rather than an unconditional dependency for every N0metry application; verify the installed QML module, audio backend, formats, voice/concurrency behavior, and failure paths during provider/build/performance steps.
+- The exact QML playback service lifetime, per-engine/shared-host coordination, provider entry object, event method signatures, asset object/ID schema, formats and import UI are not frozen here.
+
+No new `N0metry.Audio` public module is introduced. Normal applications consume canonical Components; the runtime dispatches to the selected SFX provider. The nine-module public namespace remains unchanged.
+
 
 ---
 
@@ -478,7 +508,7 @@ QML provider code remains QML. A native geometry helper is not authorized merely
 
 ## 8. Remaining provider responsibilities
 
-The seven provider domains remain distinct, but their contracts are QML object/component contracts rather than JSON schemas.
+The eight provider domains remain distinct, but their contracts are QML object/component contracts rather than JSON schemas.
 
 ### Geometry
 Actual QML geometry components and profiles: shape outlines, borders, regions, component-resolved sizing, corner/edge behavior, and mathematically valid inner geometry.
@@ -500,6 +530,9 @@ QML icon components, semantic icon identifiers, provider assets and sizing/optic
 
 ### Motion
 QML animations, Behaviors, Transitions, timing/easing presets, state transitions and reduced-motion behavior.
+
+### SFX
+QML-native sound-event mapping, sound-bank resources, and low-latency playback objects. SFX consumes specification-owned semantic event IDs; it MUST NOT own control activation/toggle/selection semantics. Provider-level settings customize event-to-asset mapping, enablement and gain. User-imported replacement sounds remain user-owned and are resolved by the host. Playback is best-effort, non-blocking, and supplementary to visual/accessibility feedback.
 
 No category may redefine canonical component properties or another category's responsibilities. The QML provider contracts must be typed/documented and version-compatible.
 
@@ -760,6 +793,8 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Inventory initial component families and primitive vs semantic component boundaries.
 - [x] Specify proposed public properties, signals, aliases/default-child behavior, defaults and implicit sizing.
 - [x] Specify proposed interaction/state behavior, keyboard handling, focus-visible, accessibility and reduced-motion integration boundaries.
+- [x] Add owner-requested Dialog, Sidebar, FloatingPanel, Menu and MenuItem contracts plus their visual-only specialized surface primitives.
+- [x] Define semantic SFX event dispatch, the distinct SFX provider boundary, and user-customizable provider sound settings without exposing provider/audio internals.
 - [x] Define width/height, implicit sizing, attached layout constraints and responsive priority.
 - [x] Define application-overridable versus runtime/provider-controlled properties.
 - [x] Decide where Qt Quick Templates are useful and where N0metry uses QML-native composition.
@@ -772,14 +807,16 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Public APIs do not expose provider-specific fields or style/backend selectors.
 - [x] State/interaction meaning remains N0metry-owned and is not delegated to a visual provider.
 - [x] Layout, sizing, keyboard, accessibility and focus behavior are accounted for; unresolved numeric/accessibility law details are explicitly deferred.
+- [x] Specialized overlay surfaces are separated from semantic Component lifecycle/focus/dismissal behavior.
+- [x] Sound-event semantics remain N0metry-owned; SFX playback and customizable sound mappings remain provider-owned.
 - [x] No provider implementations are ported.
 - [ ] Owner review accepts or revises the proposed public type/property/signal contract.
 
-**Important scope decisions in the proposal:** the initial public control set is Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider and ProgressBar. The initial layout set is Row, Column, Grid, Flow and ScrollRegion. The initial primitives are Surface and Divider. The test-only M04 type named Stack is not treated as a product type; Stack remains excluded until its vertical/overlay/navigation meaning is unambiguous. Dialog/menu/tooltip and advanced selection/window components are explicitly deferred rather than inventing their focus/accessibility behavior.
+**Important scope decisions in the revised proposal:** the original control and layout sets remain unchanged. The Components inventory now also proposes Dialog, Sidebar, FloatingPanel, Menu and MenuItem; Primitives now also propose DialogSurface, SidebarSurface and FloatingPanelSurface. Specialized surfaces provide visual containers only; semantic Components own lifecycle, focus, dismissal, placement, navigation and accessibility. The SFX event-dispatch contract and provider-customizable sound bank are included. The test-only M04 type named Stack is not a product type and remains excluded. Tooltip, Menu submenus/type-ahead, advanced selection and window-level shell components remain deferred.
 
 **Owner review gate:** The repository's contribution rules require owner review for new canonical public contracts. Do not mark M05 complete and do not start M06 until the owner approves this proposal or specifies revisions. If approved, record the exact decision in DECISIONS.md, update the proposal to its approved status, check the final acceptance box, and checkpoint M05.
 
-**Current checkpoint:** Proposal committed on the Migration branch; no QML component/provider implementation has been introduced. The owner review is the only remaining M05 blocker.
+**Current checkpoint:** The proposal has been revised on the Migration branch to include owner-directed specialized surfaces, overlay Components, and the eighth SFX provider category with user-customizable sound mappings. No product QML component/provider implementation has been introduced. Explicit owner review of the complete revised public ABI remains the M05 blocker; M06 must not begin until that gate is resolved.
 
 - [ ] M05 complete
 
@@ -804,7 +841,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - No dynamic type registration mutation is required.
 - The exact provider entry-object/component contract is recorded and testable.
 
-**Owner review gate:** provider modules and the facade are the core extensibility mechanism. Present the tested contract before scaling it to all seven categories.
+**Owner review gate:** provider modules and the facade are the core extensibility mechanism. Present the tested contract before scaling it to all eight categories.
 
 - [ ] M06 complete
 
@@ -840,9 +877,10 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Preserve provider defaults at `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
 - Preserve provider user overrides at `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
 - Define schemas, validation, defaults and merge behavior independently for the two domains.
-- Define how settings metadata is exposed from QML provider modules.
+- Define how settings metadata is exposed from QML provider modules, including the customizable SFX sound bank and user-owned replacement assets.
 - Define how provider settings are retained for inactive installed providers.
 - Define file permissions, atomic writes, schema migration and corruption recovery.
+- Define SFX provider defaults/user overrides, per-event mapping/gain controls, and how user-imported sound assets are referenced without mutating installed package data.
 - Define cross-process/cross-engine notification and ensure apps observe the same global values.
 - Keep all N0metry appearance configuration global; no per-application appearance config.
 
@@ -866,6 +904,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Define update, rollback, removal and orphaned-settings behavior.
 - Define trusted module paths and provider trust policy.
 - Define how the runtime loads installed providers without treating arbitrary import paths as safe.
+- Define SFX package sound-bank resources, user-owned asset overrides, supported format policy, and asset-resolution failure behavior.
 - Review the active draft package model and adapt reusable concepts to QML.
 - Do not introduce a generic sandbox claim.
 
@@ -883,7 +922,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 **Goal:** Retain the project's valuable mathematical/semantic work while removing incompatible implementation contracts.
 
 **Required work:**
-- Audit Geometry, Dimensions and Spacing, Color, Surface Roles, Material, Effects, Typography, Iconography, Motion, Components, Interaction and Accessibility.
+- Audit Geometry, Dimensions and Spacing, Color, Surface Roles, Material, Effects, Typography, Iconography, Motion, SFX, Components, Interaction and Accessibility.
 - Keep mathematical laws independent from QML where meaningful.
 - Replace provider JSON schemas with QML component/object contracts.
 - Replace renderer-owned visual implementation language with Qt Quick/QML implementation language where appropriate.
@@ -976,19 +1015,20 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 - [ ] M13 complete
 
-### M14 — Port Typography, Iconography and Motion providers
+### M14 — Port Typography, Iconography, Motion and SFX providers
 
-**Goal:** Complete the seven-category QML provider set.
+**Goal:** Complete the eight-category QML provider set.
 
 **Required work:**
 - Implement typography role/theme objects and text components.
 - Port or define icon provider modules and asset handling.
 - Implement animation/transition/Behavior providers and reduced-motion behavior.
+- Implement the SFX provider's semantic event-to-sound map, QML playback objects, default sound bank, user-overridable settings, and graceful missing-audio fallback.
 - Connect UI scale, density, text scale and accessibility requirements correctly.
 - Verify category dependency/ownership boundaries.
 
 **Acceptance criteria:**
-- All seven provider categories have a working QML provider contract.
+- All eight provider categories have a working QML provider contract, including customizable SFX playback.
 - Their APIs are consumed through canonical N0metry facades.
 - Assets and font/icon loading are validated in an installed module.
 - Motion preferences and accessibility states are respected.
@@ -1004,7 +1044,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Implement the approved public component inventory.
 - Implement layout helpers and primitives.
 - Connect provider visuals to stable component behavior.
-- Validate content, implicit sizing, focus, accessibility and keyboard/pointer state.
+- Validate content, implicit sizing, focus, accessibility, keyboard/pointer state, overlay placement/dismissal, and semantic SFX event dispatch.
 - Add component examples and documentation.
 - Verify applications do not need provider imports or provider conditionals.
 
@@ -1024,7 +1064,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Build one Quickshell consumer using canonical N0metry modules.
 - Build one independent Qt Quick app using the same public API and configuration.
 - Verify both observe the same global configuration and compatible active skin.
-- Verify user overrides, runtime refresh and recovery behavior.
+- Verify user overrides, runtime refresh and recovery behavior, including consistent SFX provider settings and audio-feedback preferences.
 - Check common desktop interactions and multi-screen/window behavior where applicable.
 - Keep Quickshell-specific integrations outside the general public N0metry component API unless they are intentionally shell-specific modules.
 
@@ -1048,7 +1088,8 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Validate package installation, update, rollback and removal.
 - Verify QML import path trust rules and provider trust policy.
 - Test malformed/missing/incompatible providers and corrupt config.
-- Review memory/resource lifetime for Components, Loaders, images, fonts and module roots.
+- Review memory/resource lifetime for Components, Loaders, images, fonts, audio assets/playback voices and module roots.
+- Test absent audio devices/backends, corrupt or unsupported sound assets, provider disablement, mute/volume settings, concurrent event bursts, and per-engine playback lifetime.
 - Remove avoidable per-instance provider discovery/registry work.
 - Produce documented performance budgets and compatibility results.
 
@@ -1098,7 +1139,7 @@ Append one record after every completed migration step. Do not overwrite earlier
 | M02 | Complete | d90d891b2bc750e1e2c003bb7f18397f501a3386 | .github/workflows/qml-platform-smoke.yml, tests/qml-platform-smoke/, src/content/docs/foundations/platform-baseline.mdx, src/content/docs/foundations/index.mdx, MIGRATION-PLAN.md, PROJECT-STATE.md, ROADMAP.md | Qt 6.12.1 on Ubuntu 24.04; CMake 3.31.6; Ninja 1.13.2; GCC 13.3.0; qmllint/qmlformat 6.12.1; QML module build and generated lint target passed; CTest 1/1 passed; Astro docs build passed | Product runtime/provider implementation not started; actual Wayland/X11, GPU and Quickshell integration remain future verification. |
 | M03 | Complete | 6bb328e83f98350e85505c920907c3b613572d7c | `MIGRATION-PLAN.md`, `MIGRATION-BOUNDARY-MAP.md`, `src/content/docs/foundations/architecture-boundaries.mdx`, public design laws, master/decision/governance docs | Qt 6.12.1 QML build + qmllint + QML tests passed; Astro docs build passed; initial 24-page MDX route scan, with final 25-page rescan/route correction in M04 | No N0metry runtime/provider implementation; exact QML public types/module URIs remain M04/M05 work. |
 | M04 | Complete | `91e745244b33a16d29b78f7da43301bce6be40df` | `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `DECISIONS.md`, `src/content/docs/foundations/qml-namespace.mdx`, `tests/qml-platform-smoke/` | Qt 6.12.1 QML module build, qmllint and CTest 1/1 passed on implementation head `ffe631e5d9534134569fcf127016263e284d22e3` (QML/CMake/test inputs are unchanged in the documentation checkpoint); documentation build passed on `fbd569cc504175d5005cf1b84181339e73eb3b17` (run #51892680729); 25-page/102-link public MDX route audit (0 broken) | Owner approved the nine-module URI baseline; no product runtime/provider implementation. |
-| M05 | BLOCKED — owner review pending | `bc6f3d0aed7fbf0df5cd9d0b8584a244b309401c` | `src/content/docs/foundations/component-api.mdx`, `src/content/docs/foundations/qml-namespace.mdx`, `src/content/docs/foundations/architecture.mdx`, `src/content/docs/foundations/index.mdx`, `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md` | Astro documentation build run #51894467628 passed; Qt 6.12.1 run #51894467653 passed (configure, build, qmllint, QML tests); no product QML components/providers added | Waiting for owner approval or requested revisions to the property-level public ABI proposal. M06 remains blocked. |
+| M05 | BLOCKED — revised proposal; owner review pending | `bc6f3d0aed7fbf0df5cd9d0b8584a244b309401c` (initial proposal checkpoint) | `src/content/docs/foundations/component-api.mdx`, `MIGRATION-PLAN.md`, `DECISIONS.md`, `src/content/docs/foundations/architecture-boundaries.mdx`, `AGENTS.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `N0METRY-MASTER-PLAN.md` | Documentation-only M05 revision; Qt Quick popup types and Qt Multimedia SoundEffect researched against Qt 6.12 docs; no product QML components/providers added | Owner-directed SFX and specialized surface/overlay requirements are recorded in D-134/D-135 and the revised M05 proposal. The complete revised public ABI still awaits owner review; M06 remains blocked. |
 | M06–M18 | Not started | — | — | — | Continue strict sequential workflow |
 
 Use this template for each new record:
@@ -1137,7 +1178,7 @@ Existing decision records D-119–D-127 and any unmerged drafts extending those 
 
 The following ideas remain valuable and MUST be reconsidered for retention rather than discarded wholesale:
 
-- Seven provider responsibility domains.
+- Eight provider responsibility domains, including the SFX category.
 - Skins as compositions of modular providers.
 - Stable canonical Surface roles and Color token semantics, subject to QML API reconciliation.
 - Global configuration separate from provider-level settings.
@@ -1185,7 +1226,7 @@ The migration is complete only when:
 
 1. The public hierarchical N0metry QML API is stable and documented.
 2. The runtime loads and composes QML providers without application/provider coupling.
-3. All seven provider categories have working QML-native contracts.
+3. All eight provider categories have working QML-native contracts, including the user-customizable SFX provider.
 4. The N0ir default skin is ported with approved mathematical/color outputs preserved.
 5. Geometry components respond to instance dimensions and overrides while preserving the mathematical design laws within the documented supported profile set.
 6. Global configuration and provider-level settings are separate, validated and shared consistently across independent application engines.
