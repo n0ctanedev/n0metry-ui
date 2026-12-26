@@ -184,18 +184,29 @@ A committed state transition emits the relevant semantic event once. For example
 
 | Component family | Available semantic cues |
 |---|---|
-| **Button / ToolButton** | Hover enter/leave, focus enter/leave, press begin/end/cancel/hold/repeat, single/double/context click, activate, and toggle activate/deactivate when checkable. |
+| **Button** (and a future ToolButton only if added by a reviewed public API extension) | Hover enter/leave, focus enter/leave, press begin/end/cancel/hold/repeat, single/double/context click, activate, and toggle activate/deactivate when checkable. |
 | **CheckBox** | Hover/focus/press lifecycle, check/uncheck, validation accept/reject where applicable. |
 | **RadioButton** | Hover/focus/press lifecycle, select/deselect, group-selection change. |
 | **Switch** | Hover/focus/press lifecycle, toggle activate/deactivate. |
 | **Slider / value controls** | Focus/press lifecycle, value-change begin/step/commit/cancel, increase/decrease variants, min/max boundary attempt. |
 | **TextField / TextArea** | Focus enter/leave, edit begin/commit/cancel/clear, accepted/submit, validation accept/reject. Printable-key cues are separately configurable and never include typed text. |
-| **ComboBox / chooser** | Open/close, option highlight, select/commit, cancel, and disabled-attempt. |
+| **ComboBox / chooser, if later added to the public inventory** | Open/close, option highlight, select/commit, cancel, and disabled-attempt. |
 | **Menu / MenuItem** | Menu open/close, item hover/focus, item activate, check/uncheck, submenu cues when a future submenu contract exists. Menu uses menu-specific open/close events rather than also emitting generic FloatingPanel open/close events. |
 | **Dialog** | Open/close, accept/reject, Escape dismissal, backdrop dismissal when enabled, and validation/feedback results. |
 | **Sidebar** | Docked expand/collapse or Overlay open/close; modal Overlay dismissal has its own context variant. |
 | **FloatingPanel** | Open/close, outside-press dismissal, Escape dismissal, anchor/placement fallback where a visible semantic outcome exists. |
 | **ScrollRegion / draggable surface** | Scroll begin/step/end, drag begin/end/cancel; high-frequency movement is coalesced rather than played per frame. |
+
+
+The overlay/menu family has explicit event IDs, so Dialog, Sidebar and FloatingPanel sounds can be customized independently rather than sharing one generic cue:
+
+| Event ID | Meaning |
+|---|---|
+| `n0.sfx.dialog.open` / `.close` / `.accept` / `.reject` | Dialog lifecycle and semantic result. |
+| `n0.sfx.sidebar.expand` / `.collapse` / `.open` / `.close` | Docked expansion or Overlay visibility lifecycle, according to presentation. |
+| `n0.sfx.floatingPanel.open` / `.close` | FloatingPanel lifecycle. |
+| `n0.sfx.menu.open` / `.close` | Menu lifecycle; replaces generic FloatingPanel lifecycle cues for that menu. |
+| `n0.sfx.menuItem.activate` / `.check` / `.uncheck` | MenuItem action or committed check state. |
 
 The event family is extensible as new canonical Components are added. A provider may declare a mapping for an event before a particular control exists, but it MUST NOT invent or dispatch that control's semantic behavior.
 
