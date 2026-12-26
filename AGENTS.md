@@ -40,7 +40,9 @@ The owner has directed a full architecture migration to a Linux desktop + Qt Qui
 - Surface roles remain a specification-owned semantic vocabulary. Preserve the existing canonical role meanings unless a reviewed design-law change says otherwise; do not make role identity depend on an application or provider.
 - Color roles/tokens remain a separate specification-owned semantic vocabulary. Preserve canonical meanings and approved N0ir math unless explicitly revised.
 - Shared UI interaction/state semantics remain N0metry-owned. Hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, busy/loading and accessibility behavior do not become private provider semantics.
-- Provider categories remain Geometry, Material, Color, Effects, Typography, Iconography and Motion unless the owner explicitly changes the category model. Surface is not a provider category.
+- Interactive components dispatch canonical semantic SFX events through the N0metry runtime. The SFX provider supplies the sound mapping/playback; it never owns interaction meaning. Sound is optional supplementary feedback, and provider defaults must remain user-customizable through provider-level settings without mutating package-owned files.
+- Specialized surface primitives provide visual containers only. Dialog/menu/sidebar/floating-panel lifecycle, focus, dismissal, keyboard navigation, and accessibility behavior belong to canonical semantic Components; reuse the closed Surface-role registry rather than adding role IDs for every component.
+- Provider categories are Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. SFX is a distinct audio-feedback provider category, not visual Effects or Motion. Surface is not a provider category.
 - Provider dependencies must be explicit and acyclic; a provider must not reach into another provider's private implementation.
 - Public N0metry components own stable APIs. Provider-specific implementation details must not leak into normal application code.
 - Do not invent or silently settle unresolved requirements.
