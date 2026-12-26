@@ -1158,6 +1158,6 @@ The public API proposal expands its reusable surface/container inventory:
 
 Specialized surface primitives own only their visual body, content composition, and relevant padding/insets. They MUST NOT own focus trapping, open/close lifecycle, anchor placement, keyboard navigation, dismissal, or accessibility announcement; those behaviors belong to the semantic Components and N0metry interaction laws.
 
-The new primitives reuse existing canonical Surface IDs: Dialog uses `n0.surface.overlay.modal` with `n0.surface.overlay.scrim`; Sidebar uses existing `n0.surface.background.panel` / `background.raised` roles; FloatingPanel and Menu use `n0.surface.overlay.popover`. No new Surface role IDs are introduced, and the fixed 25-role registry remains closed.
+The new primitives reuse existing canonical Surface IDs: Dialog uses `n0.surface.overlay.modal` with `n0.surface.overlay.scrim`; Sidebar uses existing `n0.surface.background.panel` / `background.raised` roles, with `n0.surface.overlay.scrim` when an Overlay Sidebar is modal; FloatingPanel and Menu use `n0.surface.overlay.popover`. No new Surface role IDs are introduced, and the fixed 25-role registry remains closed.
 
 This requirement does not add a public module URI or change D-133's nine-module hierarchy. The exact public properties/signals and implementation strategy remain in the revised M05 proposal for owner review; this decision does not claim product components have shipped.
