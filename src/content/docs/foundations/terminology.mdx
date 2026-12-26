@@ -1,153 +1,88 @@
 ---
-title: Core terminology
-description: Shared terms used throughout the N0metry architecture and design specification.
+title: Core Terminology
+description: Shared terms for N0metry Design Laws, public QML API, Qt Quick runtime, and Linux host integration.
 ---
 
-**Status: Expanded working glossary.** These definitions establish consistent language for the current architecture. Detailed normative meanings may be refined by the relevant specifications.
+**Status:** Active glossary reconciled with D-131/D-132. Old JavaScript/JSON provider terms remain only in explicitly superseded historical documentation.
 
-## Ecosystem
-
-| Term | Meaning |
-|---|---|
-| **N0metry** | The complete design ecosystem: design specification, providers, skins, engine, global configuration, settings system, and platform renderers. |
-| **Design specification** | The framework-independent source of truth defining N0metry's visual and behavioral laws. |
-| **Design law** | A normative requirement governing appearance, behavior, structure, accessibility, or performance. |
-| **Platform implementation** | A renderer or application-side implementation that consumes N0metry's defined outputs and follows its laws. |
-
-## Tokens and shared vocabulary
+## System and authority
 
 | Term | Meaning |
 |---|---|
-| **Design token** | A named, typed, reusable value with one documented design meaning. |
-| **Token contract** | The specification-owned identifier, type, unit, role, constraints, ownership, and derivation rules for a token. |
-| **Foundation token** | A low-level value or scale entry used to derive shared semantic roles. |
-| **Semantic token** | A value named for shared intent, such as primary text, canvas surface, or focus indicator. |
-| **Role token** | A semantic value mapped to a documented component role without creating a private component theme. |
-| **Token alias** | A stable name that resolves to another token or derived value without duplicating its meaning. |
-| **Resolved value** | A typed value produced after defaults, global configuration, aliases, and domain-owned derivations are resolved. |
-| **Token registry** | The specification-defined catalogue of canonical token identifiers, types, meanings, and constraints. It is not a framework-specific runtime object. |
-| **Semantic role** | A stable meaning consumed by components regardless of the selected provider or light/dark mode. |
-| **Surface role** | A fixed, specification-owned, tokenized semantic name for one UI region, using `n0.surface.<family>.<role>`. The canonical V1 catalogue is closed and contains 25 roles. A role is not a provider or paint definition. |
-| **Surface role registry** | The closed canonical catalogue of 25 Surface role identifiers and meanings shared by compatible applications and every selected category layer. |
-| **UI state context** | A component's current behavioral/visual condition (such as hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, or busy/loading). It does not create a new Surface role ID. |
-| **Canonical Color-token registry** | The controlled V1 catalogue of 21 semantic Color identifiers under `n0.color.*`. Providers supply values for those identifiers but do not extend or redefine the catalogue. |
-| **Material definition** | The role-addressed paint object for a Surface role. It has exactly two top-level properties: `fill` and `opacity`. |
-| **Paint expression** | A typed declarative value created by an Engine-provided constructor such as `solid(...)` or a supported gradient constructor. |
-| **Resolved generation** | One validated snapshot of active category-layer outputs and effective global configuration. |
+| **N0metry** | The Linux desktop UI framework and design ecosystem: Design Laws, canonical QML modules, QML providers, runtime composition, global configuration, and optional desktop-shell integration. |
+| **N0metry Runtime** | The Linux/Qt Quick/QML-dependent runtime that loads public modules, selects/wires provider QML objects, and supplies shared appearance behavior. |
+| **Design Law** | A mathematical, visual, semantic, or behavioral requirement defining what N0metry means and what a conforming QML implementation must preserve. |
+| **Mathematical / semantic authority** | The specification-owned meaning/equations of a design rule. It is independent of QML syntax wherever its meaning can be defined without a platform. |
+| **Public QML API** | The canonical versioned QML modules, exported types, properties, signals, states and stable component/facade contracts consumed by applications. |
+| **Qt/QML implementation** | The QML types, objects, Components, module loading, bindings, scene graph, and other Qt Quick mechanisms that implement the public API. |
+| **Linux host integration** | Persistence, filesystem watching, import paths, process coordination and system/session services required by the desktop runtime. |
+| **Quickshell integration** | Optional use of Quickshell APIs for shell-specific panels, widgets, lock screens and services. It is not required by ordinary Qt Quick applications. |
 
-The token model and identifier grammar are documented in [Design Token System](/design-laws/design-tokens/). The closed Surface/Color registries and the Material/Color V1 category schemas are specified; other token-domain serialization remains under review.
+## Shared design vocabulary
+
+| Term | Meaning |
+|---|---|
+| **Design token** | A named, typed, reusable value with one documented semantic meaning. |
+| **Token contract** | The specification-owned identifier, type, unit, role, constraints, ownership and derivation rules for a token. |
+| **Token registry** | The canonical catalogue of token identifiers, types, meanings and constraints. It is not defined by a QML singleton or storage format. |
+| **Semantic role** | A stable meaning consumed by components regardless of the selected provider or Light/Dark appearance. |
+| **Surface role** | A fixed, specification-owned semantic name for a UI region, using the closed V1 n0.surface family catalogue of 25 roles. |
+| **Color token** | One of the closed V1 n0.color semantic identifiers. Providers supply values but do not redefine or extend the catalogue. |
+| **Material meaning** | The paint semantics associated with a Surface role, including fill/opacity and the approved gradient/compositing laws. |
+| **N0metry Unit (nu)** | The canonical logical length unit used by the dimensional laws. It is not a physical device pixel. |
+| **UI state** | A shared behavioral/visual condition such as hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid or busy/loading. It does not create a new Surface role. |
 
 ## Providers and skins
 
 | Term | Meaning |
 |---|---|
-| **Provider group** | A conceptual grouping of related provider roots. It is not a required physical directory, archive, or installation format. |
-| **Category layer / provider layer** | An independently addressable implementation of one canonical provider category, with one JavaScript ECMAScript-module root supplied by the host. |
-| **Provider category** | A canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography, or Motion. |
-| **Provider root** | The JavaScript ECMAScript-module entry point for one category layer. The host loads the root and its static imports, then supplies its default-exported provider descriptor to the Engine. |
-| **Provider helper module** | A private JavaScript module imported by a provider root. Its location and filename are chosen by the provider author; it is not independently selectable unless exposed as another category root. |
-| **Provider descriptor** | The root module's default-exported object containing provider metadata and its synchronous `compile(context)` entry function. |
-| **Provider compile context** | The read-only input supplied by the Engine: the `n0` typed API, validated provider settings, and only the declared category dependency outputs. |
-| **Provider output** | The validated declarative data published through one category's engine-owned contract. |
-| **Provider dependency** | A declared dependency on another category layer's published, versioned output; it is not access to that layer's private source. |
-| **Dependency graph** | The directed graph of declared token and provider dependencies. The provider dependency graph MUST be acyclic. |
-| **Renderer capability** | A feature supported by a particular rendering framework. Capability detection and fallback decisions belong to that renderer, not to the Engine. |
-| **Skin** | A composition selecting one category layer for each provider category, together with the configuration for that composition. A skin is not a separate renderer or component library. |
-| **Active provider** | The selected category layer for a provider category in the current skin composition. Exactly one category layer is active per provider category. |
-| **Provider contract** | The engine-owned API, fields, types, units, validation rules, and semantics a provider must follow. |
+| **Provider category** | One canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography or Motion. |
+| **Provider implementation** | A QML module/type/object/Component implementing one provider category behind a stable N0metry facade. |
+| **Provider QML object** | A loaded provider-owned QML object or Component instance selected and wired by the N0metry runtime. |
+| **Provider setting** | A user-overridable value owned by one provider/category, kept separate from global N0metry configuration. |
+| **Skin** | A composition selecting one provider implementation for each of the seven provider categories and its provider-level settings. It is not a renderer or component library. |
+| **Stable facade** | The N0metry-owned public QML type/property surface that hides provider identity and delegates to the selected implementation. |
+| **Provider dependency** | A declared dependency on another category's N0metry-owned public output/contract. A provider MUST NOT reach into another provider's private implementation. |
 
-## Engine and compilation
+## QML and desktop runtime
 
 | Term | Meaning |
 |---|---|
-| **N0metry Engine** | The portable JavaScript compiler that validates provider descriptors and complete category outputs, resolves declared dependencies, composes active categories, and emits one JSON generation. The host loads provider modules. |
-| **Provider runtime language** | JavaScript ECMAScript modules. Provider source MAY be authored in TypeScript when transpiled to JavaScript before loading. |
-| **N0metry API** | Engine-owned namespaces, typed constructors, and operations through which category layers construct and submit values using canonical contracts. |
-| **Layer entry point** | The provider root module invoked by the Engine. It imports and composes its own helper modules and returns one complete category output. |
-| **Typed authoring API** | The Engine-provided `n0` JavaScript API used by provider roots to create typed Geometry, Material, Color-reference, and other canonical values. |
-| **Engine instance** | An independent object created with `createEngine()`; its synchronous `compile(request)` method produces one candidate generation. |
-| **Compile result** | The tagged success/failure returned by `engine.compile(request)`: success contains the complete JSON document; failure contains diagnostics and no partial output. |
-| **Compilation** | Invoking loaded provider descriptors synchronously in declared dependency order, validating each complete category output, resolving role/token/dependency references, combining active categories, and producing one complete JSON document. The host loads and resolves provider modules. |
-| **Incremental compilation** | Recompiling only providers and downstream outputs invalidated by relevant source, dependency, version, configuration, or contract changes. |
-| **Compiled JSON generation** | One complete, versioned JSON document containing the resolved active category data and asset references required by renderers. It contains no provider source, functions, closures, or renderer code. |
-
-## UI construction and rendering
-
-| Term | Meaning |
-|---|---|
-| **Primitive** | A reusable low-level visual construction or behavior used to build higher-level UI components. |
-| **Semantic component** | A recognizable UI control or structure, such as a button, input, panel, or dialog, assembled from shared abstractions. |
-| **Host application** | A web, QML/Qt, Quickshell, CLI, or other compatible program that loads the Engine, supplies provider roots/configuration, requests compilation, and obtains the JSON output. |
-| **Renderer** | A platform implementation that consumes the compiled JSON and draws the interface using its own framework APIs. |
-| **Runtime rendering** | Normal on-screen drawing, layout, interaction, animation, and supported effects performed by a renderer. It is distinct from provider compilation. |
+| **QML module** | A versioned collection of QML/C++-registered types imported under a module URI. Exact N0metry URIs and exports are finalized in M04. |
+| **QQmlEngine / QML Engine** | A Qt object that loads and instantiates QML modules/types. Its lifetime and singleton scope are per engine unless the host coordinates shared state separately. This is not the retired portable JavaScript N0metry Engine. |
+| **Qt Quick** | The supported Qt UI and rendering framework used by the N0metry runtime. |
+| **Component** | A reusable QML definition/instantiable object used by the public API or a provider implementation. |
+| **Loader** | A Qt Quick QML mechanism for dynamic object creation/loading. Whether and how it is used for provider selection is a runtime implementation decision. |
+| **Linux host service** | A narrow native/host responsibility such as persistence, file watching, import-path setup or OS integration. It is not a second provider UI language. |
+| **Rendering** | The drawing performed by Qt Quick. N0metry does not expose a general renderer plugin/adapter subsystem. |
 
 ## Configuration
 
 | Term | Meaning |
 |---|---|
-| **Layer-defined defaults** | The default values declared by a provider for its exposed settings. |
-| **System configuration** | Administrator- or distribution-provided configuration under /etc/n0metry/. |
-| **User configuration** | User preferences under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/. |
-| **Effective configuration** | The resolved result after applying layer defaults, system configuration, and user configuration in that order. |
-| **Settings metadata** | Machine-readable descriptions of provider options that allow the settings application to generate controls. |
+| **Global configuration** | Shared appearance/accessibility preferences stored at ~/.local/share/n0metry/global.json. |
+| **Provider defaults** | Immutable installed defaults at /usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json. |
+| **Provider user override** | User-owned settings at ~/.local/share/n0metry/<owner.pkg_name>/<category>.json. |
+| **Effective configuration** | The validated combination of global preferences and the active provider/category settings, keeping their domains distinct. |
 
-The canonical configuration precedence is:
+## Historical terms
 
-1. Layer-defined defaults.
-2. System configuration.
-3. User configuration.
-
-N0metry has one global UI configuration. There is no per-application N0metry configuration.
-
-## Color system
-
-| Term | Meaning |
+| Term | Status |
 |---|---|
-| **Source color** | A fully saturated user-supplied seed hue from which the Color Provider derives a palette mathematically. |
-| **Derived palette** | The generated set of tonal/chromatic values calculated from source inputs. |
-| **Semantic color token** | A typed color value with a stable meaning, such as `n0.color.text.primary`, `n0.color.surface.base`, `n0.color.action.primary`, or `n0.color.focus.ring`. It is distinct from a Surface role identifier. |
-| **Color pairing** | A declared foreground/background relationship used for readability and contrast validation. |
-| **Gamut mapping** | The controlled conversion of a color into a target output gamut while minimizing undesirable visual change. |
-| **Chroma-black** | A black or near-black color with a controlled chromatic tint derived from one or more source seeds. |
-| **Chroma strength** | The control governing how strongly source chroma tints chroma-black surfaces or eligible gradients; it is separate from contrast. |
-| **N0ir Color provider** | The built-in default V1 Color provider. It uses one fully saturated sRGB seed and the locked OKLCH calculation to publish Expressive and Restrained values for each canonical role in both Light and Dark appearances. |
-| **Contrast stage** | The Color pipeline stage that establishes a semantic role's neutral/base lightness and tonal separation before seed chroma is introduced. |
-| **Neon vibrance** | A Color pipeline stage that pushes colored outputs beyond Chroma's normal saturation target and adds a positive lightness lift weighted by the chroma present. |
-
-The [Surface Roles](/design-laws/surfaces/) page defines the closed 25-role UI-region vocabulary and recommends canonical Color pairings. The [Materials](/design-laws/materials/) and [Color System](/design-laws/color/) pages define how those roles receive paint and semantic Color values. The [Material and Color Provider API V1](/reference/material-color-api-v1/) page defines the typed constructor and category-output contracts.
-
-## Dimensional system
-
-| Term | Meaning |
-|---|---|
-| **N0metry Unit (nu)** | The canonical renderer-independent logical length unit. One nu has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. |
-| **Reference pixel** | A visual-angle reference used to define nominal screen-layout size. It is distinct from the physical pixels of a particular display. |
-| **Dimension token** | A named, reusable value expressed in nu and assigned one documented semantic role, such as a control height or corner radius. |
-| **Spacing token** | A dimension token used for a gap, padding, inset, or separation. |
-| **Spacing scale** | The owner-approved shared set of standard spacing values: a 4-nu primary rhythm with a 2-nu half-step (D-032). |
-| **Density** | A global preference that adjusts only the dimensional roles explicitly designated as density-adjustable. It is distinct from global UI scale and text scale. |
-| **Global UI scale** | A global multiplier for N0metry-authored dimensions and baseline typography metrics across compatible applications. |
-| **Text scale** | A separate global multiplier for text metrics, including accessibility-driven enlargement. It does not replace font-family or typography-role customization. |
-| **Display scale** | The renderer/platform conversion from logical dimensions to the output device's coordinate system. It is environmental and MUST NOT be confused with N0metry density or UI scale. |
-| **Intrinsic size** | The size required by a component's content and internal construction after its effective text and dimension metrics are resolved. |
-| **Preferred size** | The size a component requests when available space and constraints permit it. |
-| **Constrained layout** | A layout resolved against available space and component minima/maxima, adapting content without silently losing essential content or interaction. |
-| **Density-adjustable role** | A semantic dimensional role that is explicitly included in the shared density mapping. Components and providers MUST NOT independently decide that an unlisted role is density-adjustable. |
-| **Corner radius/extent** | The size parameter for a corner treatment. At corner power 0 it defines the cut/chamfer extent; at power 1 it defines the rounded radius. |
-| **Corner power** | A normalized shape parameter from 0 (cut/chamfered) to 1 (rounded/circular), with intermediate values between the two forms. |
-
-These terms describe the shared dimensional model. The canonical nu unit and the D-032–D-035 spacing, density, scale, composition, and constrained-layout directions are owner-approved. Exact accessibility dimensions, semantic role coverage, and responsive thresholds remain part of the detailed domain work.
+| **Portable JavaScript Engine** | Superseded; not the N0metry runtime. |
+| **Provider root / compile(context)** | Superseded JavaScript ESM entry contract. |
+| **Compiled JSON generation** | Superseded visual handoff model. |
+| **Renderer adapter / Web renderer** | Not part of the active architecture or a supported N0metry runtime target. |
+| **D-127 n0 Material/Color constructors** | Historical JS/JSON category API. The approved Material/Color mathematical semantics remain; the QML provider/API contract is established in later migration steps. |
 
 ## Normative language
 
-The design specifications use the following uppercase terms to define conformance requirements. They have precise meanings and MUST NOT be treated as interchangeable stylistic emphasis.
+The design specifications use these uppercase terms precisely:
 
 | Term | Meaning |
 |---|---|
-| **MUST** | An absolute requirement. A conforming implementation is required to satisfy it. |
-| **MUST NOT** | An absolute prohibition. A conforming implementation is not permitted to do it. |
-| **SHOULD** | A strong recommendation. An implementation may depart from it only when a specific reason is understood and documented. |
-| **SHOULD NOT** | A strong recommendation against an approach. An exception requires a specific, documented reason. |
-| **MAY** | An explicitly permitted option. It is not required for conformance. |
-
-These meanings apply when the terms appear in uppercase in normative specification text. Ordinary lowercase uses in explanatory prose do not create conformance requirements.
+| **MUST** | Absolute requirement. |
+| **MUST NOT** | Absolute prohibition. |
+| **SHOULD** | Strong recommendation; departure requires a documented reason. |
+| **SHOULD NOT** | Strong recommendation against; an exception requires a documented reason. |
+| **MAY** | Explicitly permitted option; not required. |
