@@ -142,7 +142,7 @@ These events describe the input gesture itself. They may be used for global devi
 | `n0.sfx.pointer.hover.enter` / `.leave` | A supported pointing device enters/leaves a hoverable target. |
 | `n0.sfx.pointer.button.down` / `.up` | A physical pointer button is pressed/released. |
 | `n0.sfx.pointer.button.cancel` | A pointer-button interaction is canceled or its grab is lost. |
-| `n0.sfx.pointer.click.single` / `.double` / `.context` | A recognized single click, double click, or context invocation. |
+| `n0.sfx.pointer.click.single` / `.double` / `.multiple` / `.context` | A recognized single click, double/multi-tap sequence, or context invocation. The `tapCount` variant distinguishes 2, 3, and 4+ taps. |
 | `n0.sfx.pointer.gesture.longPress` | A recognized press-and-hold gesture. |
 | `n0.sfx.pointer.gesture.drag.begin` / `.end` / `.cancel` | A drag gesture starts, completes, or is canceled. |
 | `n0.sfx.pointer.scroll.begin` / `.step` / `.end` | A scroll sequence starts, advances, or ends. Scroll-step cues are rate-limited/coalesced. |
@@ -154,7 +154,7 @@ These events describe the input gesture itself. They may be used for global devi
 | `n0.sfx.gamepad.navigation.move` | A discrete gamepad navigation action changes the active item. |
 | `n0.sfx.gamepad.confirm` / `.cancel` | A gamepad confirm/cancel action is accepted. |
 
-Raw pointer motion, hover movement within a target, analog-axis samples, touch-point movement, and scroll deltas are not emitted as individual sound events. Gesture boundaries or rate-limited semantic steps are used instead.
+Raw pointer motion, hover movement within a target, analog-axis samples, touch-point movement, and scroll deltas are not emitted as individual sound events. Hover cues require a device that actually supports hover; touchscreens do not synthesize hover merely because a finger is down. Gesture boundaries or rate-limited semantic steps are used instead.
 
 #### 3.4.2 Component interaction event catalogue
 
@@ -166,7 +166,7 @@ These events describe what happened to a N0metry control, independently from the
 | `n0.sfx.control.focus.enter` / `.leave` | A control receives/loses keyboard or accessibility focus. This is distinct from pointer hover. |
 | `n0.sfx.control.press.begin` / `.end` / `.cancel` | A control enters, completes, or cancels its pressed interaction state. |
 | `n0.sfx.control.press.hold` / `.repeat` | A control recognizes a long hold or an auto-repeat activation. |
-| `n0.sfx.control.click.single` / `.double` / `.context` | A control recognizes a single click, double click, or context invocation. |
+| `n0.sfx.control.click.single` / `.double` / `.multiple` / `.context` | A control recognizes a single click, double/multi-tap sequence, or context invocation; `tapCount` distinguishes multi-click variants. |
 | `n0.sfx.control.activate` | A one-shot action is accepted and activated. |
 | `n0.sfx.control.toggle.activate` / `.deactivate` | A checkable control commits its checked/on or unchecked/off state. |
 | `n0.sfx.control.check` / `.uncheck` | A CheckBox commits checked/unchecked state. |
@@ -236,6 +236,8 @@ Every event may carry a bounded, typed variant context. The first version of the
 | `keyboardKind` | `physical`, `onScreen`, `accessibility`, `remote`, or `unknown`. |
 | `keyClass` | `printable`, `whitespace`, `modifier`, `navigation`, `editing`, `confirm`, `cancel`, `function`, `system`, `keypad`, `media`, or `unknown`. |
 | `keyIdentity` | A bounded semantic identity such as `enter`, `return`, `space`, `escape`, `tab`, `backspace`, `delete`, `arrow`, `home`, `end`, `page`, `modifier`, `function`, `keypad`, or `other`. It never contains a printable character. |
+| `keyLocation` | `main`, `keypad`, or `unknown`; distinguishes main keyboard from numeric keypad without exposing a raw scan code. |
+| `tapCount` | `1`, `2`, `3`, or `4plus`; used for recognized multi-click/tap gestures. |
 | `isAutoRepeat` | Whether the key/button action is an operating-system auto-repeat. |
 | `gamepadButton` | A bounded semantic button identity such as `confirm`, `cancel`, `primary`, `secondary`, `shoulder`, `trigger`, `dpad`, `stickClick`, or `other`. |
 | `gesture` | `tap`, `doubleTap`, `longPress`, `drag`, `scroll`, or `none`. |
@@ -274,7 +276,7 @@ The SFX provider MUST support a configurable gesture composition policy per even
 - `semanticOnly` — ignore low-level device cues for that group.
 - `physicalOnly` — ignore high-level semantic cues for that group.
 
-A physical press/release, recognized click, semantic activation, and state transition MUST each be dispatched at most once. The runtime correlates events belonging to one gesture internally; no public component needs to invent a gesture identifier. A canceled press never emits a successful click/activation. A release is not rewritten as a cancel, and a long-press is not also treated as a click unless the component contract explicitly defines both outcomes.
+A physical press/release, recognized click, semantic activation, and state transition MUST each be dispatched at most once. When single/double recognition is enabled, one terminal click classification is emitted for the recognized sequence: a single-click cue is deferred until the double-click window expires, or a double/multiple cue replaces it; the same sequence MUST NOT emit both single and double/multiple semantic click cues. Physical down/up cues may still be independently selected by the composition policy. The runtime correlates events belonging to one gesture internally; no public component needs to invent a gesture identifier. A canceled press never emits a successful click/activation. A release is not rewritten as a cancel, and a long-press is not also treated as a click unless the component contract explicitly defines both outcomes.
 
 Repeat, scroll-step, and other burst-prone events MUST support a per-event cooldown, maximum rate, and coalescing policy. Providers may define event priority and voice/overlap behavior. Sound playback is non-blocking and best-effort.
 
