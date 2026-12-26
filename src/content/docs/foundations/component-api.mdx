@@ -3,7 +3,7 @@ title: Public Component and Primitive API
 description: Proposed QML component, primitive, layout, interaction, sizing, and accessibility contracts for N0metry V1.
 ---
 
-**Status:** M05 API proposal for owner review (2026-12-26). This document proposes stable application-facing contracts for the initial Components, Layouts, and Primitives surface. It is not a shipped implementation, a provider contract, or a completed Interaction/Accessibility Design Law. No product QML types are implemented by this document.
+**Status:** Revised M05 API proposal for owner review (2026-12-26). This document proposes stable application-facing contracts for Components, Layouts, and Primitives, including owner-requested overlay surfaces and SFX feedback routing. It is not a shipped implementation, a provider implementation contract, or a completed Interaction/Accessibility Design Law. No product QML types are implemented by this document.
 
 ## 1. Scope and authority
 
@@ -30,9 +30,9 @@ The following is the proposed initial V1 application-facing inventory. A module 
 
 | Module | Initial public types | Responsibility |
 |---|---|---|
-| **N0metry.Components** | **Button**, **CheckBox**, **RadioButton**, **Switch**, **TextField**, **TextArea**, **Slider**, **ProgressBar** | Semantic controls with consistent input, state, accessibility, and focus behavior. |
+| **N0metry.Components** | **Button**, **CheckBox**, **RadioButton**, **Switch**, **TextField**, **TextArea**, **Slider**, **ProgressBar**, **Dialog**, **Sidebar**, **FloatingPanel**, **Menu**, **MenuItem** | Semantic controls and overlay/container interactions with consistent state, focus, keyboard, accessibility, and SFX event behavior. |
 | **N0metry.Layouts** | **Row**, **Column**, **Grid**, **Flow**, **ScrollRegion** | Child arrangement, responsive wrapping, sizing negotiation, and local scrolling. |
-| **N0metry.Primitives** | **Surface**, **Divider** | Reusable semantic visual building blocks. |
+| **N0metry.Primitives** | **Surface**, **Divider**, **DialogSurface**, **SidebarSurface**, **FloatingPanelSurface** | Reusable visual surface containers. Specialized surfaces supply appearance/content composition, not overlay interaction policy. |
 | **N0metry.Theme** | Read-only theme/context accessors; exact exported singleton members remain in the Theme/configuration contract. | Shared appearance, dimensions, and accessibility preferences. |
 | **N0metry.Geometry** | No raw path/contour authoring type in this step. | Only high-level, reviewed shape abstractions may be public. |
 | **N0metry.Icons** | No final icon-name/type inventory in this step. | Icon rendering and semantic identifiers, after the Iconography contract is defined. |
@@ -41,7 +41,7 @@ The following is the proposed initial V1 application-facing inventory. A module 
 
 The initial controls reuse Qt's established control interaction patterns where appropriate. The initial Layouts names are unambiguous: **Column** is vertical one-dimensional arrangement. **There is no public Stack type in this baseline.** "Stack" could mean vertical arrangement, overlapping Z-order composition, or a navigation stack; the test-only M04 Stack.qml is merely a module-import fixture that extends Column and does not settle that product naming ambiguity.
 
-Advanced overlays (Dialog, Menu, MenuItem, and Tooltip), selection/list views, tree/table controls, and window-level shell components are not part of this initial type catalogue. Their focus transfer/restoration, keyboard navigation, accessibility announcement, dismissal, and containment contracts require a separate, explicit specification before export. The canonical Surface overlay roles do not by themselves define those component behaviors.
+**Owner-directed M05 extension (2026-12-26):** Dialog, Sidebar, FloatingPanel, Menu, and MenuItem are now included in the proposed public inventory. Their visual backplates are separate Primitives (`DialogSurface`, `SidebarSurface`, and `FloatingPanelSurface`); the semantic Components own opening/closing, placement, focus, keyboard navigation, dismissal, accessibility, and SFX event dispatch. A right-click/context menu is a Menu anchored to the invocation target or pointer position, not a provider-specific surface type. Tooltip remains deferred. The canonical Surface roles do not by themselves define overlay interaction behavior.
 
 ## 3. Public property and composition rules
 
@@ -126,6 +126,28 @@ Keyboard behavior follows the role of the control:
 Focusable reusable components MUST use a proper focus scope so a component's internal focus target works when multiple instances are composed. A focus indicator must not disappear merely because focus was acquired through an assistive technology. Exact focus-ring geometry and minimum dimensions remain the responsibility of the Accessibility/Geometry Design Laws, not this API draft.
 
 The general Interaction and Accessibility Design Law pages are currently planned rather than complete. This API proposal establishes the minimum control contract; it does not claim those full design domains are finalized.
+
+### 3.4 Sound-feedback event contract
+
+Interactive public Components MUST route eligible semantic events through one N0metry-owned sound-feedback dispatch path. The dispatch path is independent of the active SFX provider and must not expose provider IDs, audio backend objects, file paths, or asset URLs to application code.
+
+The initial proposed event vocabulary is:
+
+| Semantic event | Trigger |
+|---|---|
+| `n0.sfx.control.activate` | One completed, accepted activation of a Button or MenuItem. |
+| `n0.sfx.control.toggle.on` / `.off` | A CheckBox, RadioButton, Switch, or checkable Button changes its committed state. |
+| `n0.sfx.selection.change` | A component with an approved selection model commits a selection change. |
+| `n0.sfx.overlay.open` / `.close` | A Dialog, Sidebar, or FloatingPanel completes its open/close transition. |
+| `n0.sfx.menu.open` / `.close` | A Menu opens or closes. |
+| `n0.sfx.feedback.success`, `.warning`, `.error` | A component or host reports a corresponding semantic outcome. |
+
+The event identifiers are specification-owned semantic IDs; the SFX provider chooses the actual sound, or maps an event to silence. Hover, pointer movement, and focus acquisition are silent by default to avoid noisy interfaces. Disabled/inert controls, canceled activations, and uncommitted state changes MUST NOT emit activation or success sounds. Each committed event is dispatched at most once.
+
+The active SFX provider may map each event to a bundled or user-selected sound, apply user preferences, and perform non-blocking playback. If no SFX provider is selected, audio is muted, an asset is unavailable, or playback fails, the component's semantic action and visual/accessibility feedback continue normally. Sound is supplementary and MUST NOT be the only indication of state, validation, success, or failure.
+
+Users customize sounds through the selected SFX provider's normal provider-settings surface: master enable/volume, per-event enable/volume, and per-event sound replacement or reset. Installed package defaults remain immutable. User changes are stored in the provider's user-owned settings/asset area, not written into `/usr/share`. The exact asset ID, import/format, preview, and storage contracts remain for the provider-settings/asset migration step; public Components do not expose raw `source` or file-path properties.
+
 
 ## 4. Component contracts
 
@@ -232,6 +254,65 @@ The accessible value/range must match the public **from**, **to**, and **value**
 
 ProgressBar is informational and not focusable by default. **from** must be less than **to**, and **value** is constrained to that range. Its accessible value must be omitted when indeterminate rather than reporting a misleading percentage.
 
+### 4.9 Dialog
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **title** | string = "" | Dialog title and default accessible name where no explicit Accessible.name is supplied. |
+| **modal** | bool = true | A modal Dialog blocks interaction with the owning window's background and contains keyboard focus. |
+| **open** | bool = false | Requests the dialog to be shown/hidden. |
+| **dismissOnEscape** | bool = true | Escape rejects/closes the dialog through the canonical dismissal path. |
+| **dismissOnBackdropClick** | bool = false | Backdrop clicks do not silently discard a dialog by default. |
+| **accepted()**, **rejected()** | signals | Report the semantic completion path; the component closes only according to its documented result contract. |
+| **opened()**, **closed()** | signals | Report completed visibility transitions. |
+
+Dialog MUST transfer focus into its content on open, keep focus within the modal when **modal** is true, expose an accessible dialog role/name, and restore focus to the invoking control when closed if that control remains valid. Accept/reject actions and Escape use one semantic completion path each; providers render the surface but do not invent result behavior.
+
+### 4.10 Sidebar
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **edge** | logical **Start** by default; **Start** or **End** | Selects the reading-direction-aware side of the containing composition. |
+| **presentation** | **Docked** by default; **Docked** or **Overlay** | Docked presentation reserves layout space; Overlay presentation is positioned above adjacent content. |
+| **expanded** | bool = true | Controls whether the sidebar occupies its presented width. |
+| **opened()**, **closed()** | signals | Report completed expand/collapse or overlay visibility transitions. |
+
+A Docked Sidebar participates in layout sizing and does not steal focus merely because it is present. An Overlay Sidebar follows the declared dismissal/focus policy; if configured as modal, it must meet Dialog focus containment/restoration requirements. Responsive switching between Docked and Overlay is controlled by the application/layout, not an undocumented screen-width breakpoint inside the visual provider.
+
+### 4.11 FloatingPanel
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **open** | bool = false | Controls visibility. |
+| **anchorItem** | Item; optional | Anchors the panel to an item in the same window. |
+| **anchorPoint** | point; optional | Anchors to a caller-supplied window-local point, such as a pointer position. Used when **anchorItem** is absent. |
+| **preferredPlacement** | **Auto** by default; **Auto**, **Above**, **Below**, **Start**, **End** | Preferred placement relative to the anchor, with flipping/clamping when window bounds require it. |
+| **closeOnOutsidePress** | bool = true | An outside press dismisses the panel. |
+| **closeOnEscape** | bool = true | Escape dismisses the panel. |
+| **opened()**, **closed()** | signals | Report completed visibility transitions. |
+
+FloatingPanel is non-modal by default. It owns anchor resolution, placement, window-edge collision handling, and dismissal, while `FloatingPanelSurface` supplies its visual body. A panel that accepts keyboard focus MUST restore focus to its invoking target when closed if that target remains valid.
+
+### 4.12 Menu
+
+Menu is a specialized FloatingPanel for action/option lists. It accepts MenuItem children through its default child property and may be invoked by a secondary pointer action, an explicit application request, or the platform context-menu keyboard key. It uses the pointer position or invoking item as its anchor and exposes the same open/close lifecycle without leaking the FloatingPanel provider implementation.
+
+Keyboard navigation MUST support Up/Down, Home/End, Enter/Space activation, and Escape dismissal. The active item and checked state are exposed to accessibility services. Submenus and type-ahead search remain deferred until their navigation/accessibility contracts are separately specified.
+
+### 4.13 MenuItem
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **enabled** | bool = true | Disabled items cannot be activated or emit activation SFX. |
+| **checkable** | bool = false | Enables persistent checked state. |
+| **checked** | bool = false | Persistent state when **checkable** is true. |
+| **shortcut** | string = "" | Optional human-readable shortcut label; does not itself register a global shortcut. |
+| **triggered()** | signal | Emitted once for a completed, enabled activation. |
+
+MenuItem follows Menu keyboard and accessibility semantics. A checked MenuItem uses the same canonical toggle state meaning as other checkable controls and emits one corresponding semantic event when its state is committed.
+
+
 ## 5. Layout contracts
 
 All layout containers are responsible for child geometry negotiation, not child visual styling. Their children remain normal QML objects. Layouts MUST respect minimum/preferred/maximum constraints and MUST NOT require children to hard-code positions.
@@ -289,6 +370,21 @@ Surface does not accept arbitrary paint records, Material expressions, raw path 
 
 Divider is decorative by default and is ignored by accessibility unless it communicates a meaningful grouping boundary. It does not accept a raw color or thickness that bypasses the provider's canonical surface/geometry rules.
 
+### 6.3 DialogSurface
+
+A content container whose fixed semantic role is `n0.surface.overlay.modal`. It supplies the dialog's visual body, padding/insets, and default child composition. It does not create a window overlay, scrim, modal state, focus trap, dismissal policy, or accessibility dialog role; those belong to `Components.Dialog`.
+
+### 6.4 SidebarSurface
+
+A reusable panel container whose default semantic role is `n0.surface.background.panel`. It supplies the sidebar's visual body and child composition only. It does not own edge placement, docked/overlay presentation, resizing, open state, or focus behavior.
+
+### 6.5 FloatingPanelSurface
+
+A reusable transient container whose semantic role is `n0.surface.overlay.popover`. It supplies the floating panel's visual body and child composition only. It does not own anchor calculation, window-edge placement, dismissal, menu navigation, or focus restoration.
+
+All specialized surface primitives reuse the existing closed Surface-role registry; they do not add component-specific role IDs. A Dialog uses the existing `overlay.scrim` role for its backdrop. A Sidebar uses existing panel/raised roles according to its presentation. Floating panels and context menus use the existing `overlay.popover` role.
+
+
 Focus-indicator rendering is a shared internal primitive consumed by focusable controls. The initial public API does not expose a standalone focus-ring item that applications could use to bypass the focus-modality contract. Text blocks and icon frames remain owned by the Typography and Iconography contracts.
 
 ## 7. Application override versus runtime ownership
@@ -304,7 +400,7 @@ No generic style, background, contentItem, indicator, delegate, provider, or ski
 
 ## 8. Qt Quick implementation strategy
 
-Qt Quick Templates are the preferred behavioral foundation for controls whose interaction model matches the required N0metry semantics: Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider, and ProgressBar. Templates separate non-visual behavior from visual QML presentation, allowing N0metry to retain the public facade while provider implementations supply the visual parts.
+Qt Quick Templates are the preferred behavioral foundation for controls whose interaction model matches the required N0metry semantics: Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider, and ProgressBar. Templates separate non-visual behavior from visual QML presentation, allowing N0metry to retain the public facade while provider implementations supply the visual parts. For Dialog, Sidebar, FloatingPanel, and Menu, evaluate Qt Quick Controls Popup/Dialog/Drawer/Menu and Overlay as implementation foundations; the N0metry facade must preserve its approved API, focus/dismissal rules, and provider boundary regardless of the selected Qt type.
 
 Use custom QML composition when a component's meaning, layout, or behavior is not represented by a suitable template. Do not create custom pointer/keyboard/accessibility behavior merely to get a different appearance.
 
@@ -334,7 +430,8 @@ The following are not settled by this proposal:
 
 - Exact numeric minimum target sizes, focus-ring thickness/offset, padding minima, responsive breakpoints, and sizing precision tolerances.
 - The complete Interaction and Accessibility Design Laws, including full state-precedence and assistive-technology behavior.
-- Dialog/menu/tooltip/modal focus transfer, dismissal, announcement, and restoration.
+- Tooltip behavior, timing, and announcement policy; Menu submenus and type-ahead search.
+- Exact responsive policy for Sidebar presentation and final focus/restore behavior for every non-modal overlay mode.
 - Mixed checkboxes, list selection models, tree/table selection, tabs, split views, and page-navigation stacks.
 - Public icon ID vocabulary and icon asset-loading API.
 - Typography role registry and a public TextBlock contract.
@@ -355,6 +452,10 @@ These are deferred to their designated later migration/design-law steps. They MU
 - [Surface Roles](/design-laws/surfaces/)
 - [Materials](/design-laws/materials/)
 - [Qt 6.12 — Qt Quick Templates](https://doc.qt.io/qt-6.12/qtquicktemplates2-index.html)
+- [Qt 6.12 — Popup and Overlay controls](https://doc.qt.io/qt-6/qml-qtquick-controls-popup.html)
+- [Qt 6.12 — Popup controls guide (Dialog, Drawer and Menu)](https://doc.qt.io/qt-6/qtquickcontrols-popups.html)
+- [Qt 6.12 — SoundEffect QML type](https://doc.qt.io/qt-6.12/qml-qtmultimedia-soundeffect.html)
+- [Qt 6.12 — Qt Multimedia QML module](https://doc.qt.io/qt-6.12/qtmultimedia-qmlmodule.html)
 - [Qt 6.12 — TextField and inherited TextInput signals/defaults](https://doc.qt.io/qt-6.12/qml-qtquick-controls-textfield.html)
 - [Qt 6.12 — TextInput](https://doc.qt.io/qt-6.12/qml-qtquick-textinput.html)
 - [Qt 6.12 — TextArea](https://doc.qt.io/qt-6.12/qml-qtquick-controls-textarea.html)
