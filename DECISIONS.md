@@ -1096,3 +1096,30 @@ Design Laws MUST NOT be weakened merely because a selected Qt Quick API is incom
 Pure mathematical calculations MAY be tested, isolated, or reused by unrelated software. This does not create a supported non-Qt N0metry runtime, a public cross-platform provider ABI, a Web renderer, or framework-independent QML components. Any implementation claiming to produce N0metry-defined mathematical results MUST preserve the applicable canonical laws and tolerances.
 
 The detailed four-layer boundary and requirement ownership matrix is maintained in [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) and [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md). This decision clarifies D-003, D-004, D-019, D-020, and D-024; it supersedes conflicting portable-runtime, multi-renderer, and Web assumptions while preserving reusable mathematical/semantic decisions and historical records.
+
+
+---
+
+## D-133 — Approved public hierarchical QML namespace
+
+**Status:** Owner-approved public module URI baseline (2026-12-26).
+
+The owner approved the nine-module public QML namespace baseline as proposed. N0metry V1 application-facing modules are:
+
+1. `N0metry.Components` — semantic controls and higher-level UI compositions.
+2. `N0metry.Layouts` — spatial composition and responsive layout containers.
+3. `N0metry.Primitives` — reusable low-level visual/semantic building blocks.
+4. `N0metry.Geometry` — application-facing shape and region abstractions.
+5. `N0metry.Theme` — read-only shared appearance context and semantic tokens.
+6. `N0metry.Icons` — icon rendering and canonical semantic icon identifiers.
+7. `N0metry.Effects` — public visual effect components or attached behaviors where justified.
+8. `N0metry.Motion` — reusable animation/transition behavior and motion presets.
+9. `N0metry.Runtime` — read-only runtime readiness and diagnostics.
+
+The following are not separate top-level public modules in this baseline: `N0metry.Color`, `N0metry.Material`, `N0metry.Typography`, `N0metry.Surface`, `N0metry.Providers.*`, and `N0metry.Utils`. Their stable application-facing semantics remain exposed through the approved modules; provider-specific implementation modules remain private.
+
+The URI hierarchy and its responsibility boundaries are approved. The type inventory, property/signal contracts, interaction/accessibility behavior, layout semantics, and exact singleton contents are **not** frozen by this decision; they are defined in M05 and subsequent steps. Each exported public type has exactly one canonical owning module. The initial QML import-version baseline is documented as `1.0`; framework/package release versioning remains separate.
+
+The QML smoke proof validates real dotted module imports, local aliases, exported QML types, and a QML singleton. It is a test fixture only and does not claim that product modules or components have shipped.
+
+This decision completes the owner-review gate in M04 of `MIGRATION-PLAN.md`. It refines D-131's anticipated namespace list and does not change the four-layer boundary in D-132.
