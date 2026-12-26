@@ -71,7 +71,7 @@ A public component exposes stable N0metry-owned properties and behavior. It uses
 
 ## 4. Provider responsibilities
 
-The seven provider domains remain separate:
+The eight provider domains remain separate:
 
 | Provider category | Owns |
 |---|---|
@@ -82,10 +82,11 @@ The seven provider domains remain separate:
 | Typography | Font roles and text styling/metrics. |
 | Iconography | Icon types, styles and assets. |
 | Motion | Animation and transition implementations. |
+| SFX | Semantic sound-event mapping, customizable sound-bank assets and QML-native playback. |
 
 A provider exposes actual QML types, objects, properties and Components. It is not a JavaScript module returning a serialized category description. N0metry owns the stable public facade and internally selects/wires the provider implementation. Category ownership MUST remain separate; a monolithic provider MUST NOT absorb unrelated domains.
 
-The active skin selects one provider implementation for each of the seven categories. Surface and Color role meanings remain specification-owned and are not redefined by a provider.
+The active skin selects one provider implementation for each of the eight categories. The SFX provider responds to N0metry-owned semantic events; it does not own control interaction semantics. Surface and Color role meanings remain specification-owned and are not redefined by a provider.
 
 ## 5. Stable facades and provider selection
 
