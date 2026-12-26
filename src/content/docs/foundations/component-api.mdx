@@ -137,12 +137,14 @@ The initial proposed event vocabulary is:
 |---|---|
 | `n0.sfx.control.activate` | One completed, accepted activation of a Button or MenuItem. |
 | `n0.sfx.control.toggle.on` / `.off` | A CheckBox, RadioButton, Switch, or checkable Button changes its committed state. |
+| `n0.sfx.control.adjust` | A Slider or other value-adjustment control commits a changed value; continuous drag frames do not emit repeated events. |
+| `n0.sfx.control.commit` | A text/value-entry component reports a completed commit through its documented interaction contract. |
 | `n0.sfx.selection.change` | A component with an approved selection model commits a selection change. |
 | `n0.sfx.overlay.open` / `.close` | A Dialog, Sidebar, or FloatingPanel completes its open/close transition. |
 | `n0.sfx.menu.open` / `.close` | A Menu opens or closes. |
 | `n0.sfx.feedback.success`, `.warning`, `.error` | A component or host reports a corresponding semantic outcome. |
 
-The event identifiers are specification-owned semantic IDs; the SFX provider chooses the actual sound, or maps an event to silence. Hover, pointer movement, and focus acquisition are silent by default to avoid noisy interfaces. Disabled/inert controls, canceled activations, and uncommitted state changes MUST NOT emit activation or success sounds. Each committed event is dispatched at most once.
+Every interactive public Component MUST route its relevant committed interaction through this event system; a provider may map any eligible event to silence. Event IDs are specification-owned semantic IDs; the SFX provider chooses the actual sound, or maps an event to silence. Hover, pointer movement, and focus acquisition are silent by default to avoid noisy interfaces. Disabled/inert controls, canceled activations, and uncommitted state changes MUST NOT emit activation or success sounds. Each committed event is dispatched at most once.
 
 The active SFX provider may map each event to a bundled or user-selected sound, apply user preferences, and perform non-blocking playback. If no SFX provider is selected, audio is muted, an asset is unavailable, or playback fails, the component's semantic action and visual/accessibility feedback continue normally. Sound is supplementary and MUST NOT be the only indication of state, validation, success, or failure.
 
