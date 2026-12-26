@@ -129,26 +129,171 @@ The general Interaction and Accessibility Design Law pages are currently planned
 
 ### 3.4 Sound-feedback event contract
 
-Interactive public Components MUST route eligible semantic events through one N0metry-owned sound-feedback dispatch path. The dispatch path is independent of the active SFX provider and must not expose provider IDs, audio backend objects, file paths, or asset URLs to application code.
+Every interactive public Component MUST route eligible input and semantic interaction events through one N0metry-owned SFX dispatch path. The dispatch path is independent of the active SFX provider. Components do not call a provider directly and never expose provider IDs, audio backend objects, filesystem paths, or provider-specific sound names to application code.
 
-The initial proposed event vocabulary is:
+The event catalogue is intentionally richer than the default sound map. Every event below is individually addressable, can be mapped to a different sound, and can also be disabled or mapped to silence. The SFX provider does not decide whether an interaction happened: it only chooses how an already-classified event sounds.
 
-| Semantic event | Trigger |
+#### 3.4.1 Device-level event catalogue
+
+These events describe the input gesture itself. They may be used for global device feedback or when a component-specific cue is not desired.
+
+| Event ID | Meaning |
 |---|---|
-| `n0.sfx.control.activate` | One completed, accepted activation of a Button or MenuItem. |
-| `n0.sfx.control.toggle.on` / `.off` | A CheckBox, RadioButton, Switch, or checkable Button changes its committed state. |
-| `n0.sfx.control.adjust` | A Slider or other value-adjustment control commits a changed value; continuous drag frames do not emit repeated events. |
-| `n0.sfx.control.commit` | A text/value-entry component reports a completed commit through its documented interaction contract. |
-| `n0.sfx.selection.change` | A component with an approved selection model commits a selection change. |
-| `n0.sfx.overlay.open` / `.close` | A Dialog, Sidebar, or FloatingPanel completes its open/close transition. |
-| `n0.sfx.menu.open` / `.close` | A Menu opens or closes. |
-| `n0.sfx.feedback.success`, `.warning`, `.error` | A component or host reports a corresponding semantic outcome. |
+| `n0.sfx.pointer.hover.enter` / `.leave` | A supported pointing device enters/leaves a hoverable target. |
+| `n0.sfx.pointer.button.down` / `.up` | A physical pointer button is pressed/released. |
+| `n0.sfx.pointer.button.cancel` | A pointer-button interaction is canceled or its grab is lost. |
+| `n0.sfx.pointer.click.single` / `.double` / `.context` | A recognized single click, double click, or context invocation. |
+| `n0.sfx.pointer.gesture.longPress` | A recognized press-and-hold gesture. |
+| `n0.sfx.pointer.gesture.drag.begin` / `.end` / `.cancel` | A drag gesture starts, completes, or is canceled. |
+| `n0.sfx.pointer.scroll.begin` / `.step` / `.end` | A scroll sequence starts, advances, or ends. Scroll-step cues are rate-limited/coalesced. |
+| `n0.sfx.keyboard.key.down` / `.up` / `.repeat` | A handled key goes down, up, or generates an operating-system auto-repeat. |
+| `n0.sfx.keyboard.shortcut.invoke` | A recognized shortcut is accepted by its target. |
+| `n0.sfx.keyboard.navigation.move` | Keyboard navigation changes the active item/focus within a control. |
+| `n0.sfx.keyboard.confirm` / `.cancel` | A handled confirmation/cancellation key action. |
+| `n0.sfx.gamepad.button.down` / `.up` / `.repeat` | A supported gamepad button is pressed, released, or repeated. |
+| `n0.sfx.gamepad.navigation.move` | A discrete gamepad navigation action changes the active item. |
+| `n0.sfx.gamepad.confirm` / `.cancel` | A gamepad confirm/cancel action is accepted. |
 
-Every interactive public Component MUST route its relevant committed interaction through this event system; a provider may map any eligible event to silence. Event IDs are specification-owned semantic IDs; the SFX provider chooses the actual sound, or maps an event to silence. Hover, pointer movement, and focus acquisition are silent by default to avoid noisy interfaces. Disabled/inert controls, canceled activations, and uncommitted state changes MUST NOT emit activation or success sounds. Menu is a FloatingPanel specialization and emits its specific `n0.sfx.menu.open/close` events instead of the generic `n0.sfx.overlay.open/close` events, so one popup transition never produces two overlay cues. Each committed event is dispatched at most once.
+Raw pointer motion, hover movement within a target, analog-axis samples, touch-point movement, and scroll deltas are not emitted as individual sound events. Gesture boundaries or rate-limited semantic steps are used instead.
 
-The active SFX provider may map each event to a bundled or user-selected sound, apply user preferences, and perform non-blocking playback. If no SFX provider is selected, audio is muted, an asset is unavailable, or playback fails, the component's semantic action and visual/accessibility feedback continue normally. Sound is supplementary and MUST NOT be the only indication of state, validation, success, or failure.
+#### 3.4.2 Component interaction event catalogue
 
-Users customize sounds through the selected SFX provider's normal provider-settings surface: master enable/volume, per-event enable/volume, and per-event sound replacement or reset. Installed package defaults remain immutable. User changes are stored in the provider's user-owned settings/asset area, not written into `/usr/share`. The exact asset ID, import/format, preview, and storage contracts remain for the provider-settings/asset migration step; public Components do not expose raw `source` or file-path properties.
+These events describe what happened to a N0metry control, independently from the device that caused it.
+
+| Event ID | Meaning |
+|---|---|
+| `n0.sfx.control.hover.enter` / `.leave` | A specific control becomes hovered/unhovered. |
+| `n0.sfx.control.focus.enter` / `.leave` | A control receives/loses keyboard or accessibility focus. This is distinct from pointer hover. |
+| `n0.sfx.control.press.begin` / `.end` / `.cancel` | A control enters, completes, or cancels its pressed interaction state. |
+| `n0.sfx.control.press.hold` / `.repeat` | A control recognizes a long hold or an auto-repeat activation. |
+| `n0.sfx.control.click.single` / `.double` / `.context` | A control recognizes a single click, double click, or context invocation. |
+| `n0.sfx.control.activate` | A one-shot action is accepted and activated. |
+| `n0.sfx.control.toggle.activate` / `.deactivate` | A checkable control commits its checked/on or unchecked/off state. |
+| `n0.sfx.control.check` / `.uncheck` | A CheckBox commits checked/unchecked state. |
+| `n0.sfx.control.select` / `.deselect` | A RadioButton or other selection item becomes selected/unselected. |
+| `n0.sfx.control.value.change.begin` / `.step` / `.commit` / `.cancel` | A value control starts changing, performs a discrete step, commits a new value, or cancels the change. |
+| `n0.sfx.control.edit.begin` / `.commit` / `.cancel` / `.clear` | An editor starts an editing session, commits, cancels, or clears its value. Raw text is never part of the event. |
+| `n0.sfx.control.expand` / `.collapse` | A collapsible control changes expansion state. |
+| `n0.sfx.control.open` / `.close` | A control such as ComboBox or a disclosure-backed chooser opens/closes. |
+| `n0.sfx.control.validation.accept` / `.reject` | A committed input passes or fails its validation contract. |
+| `n0.sfx.control.disabled.attempt` | An input is attempted against a disabled/inert control. This is opt-in and silent by default. |
+
+A committed state transition emits the relevant semantic event once. For example, a checkable Button may emit `control.activate` and then `control.toggle.activate`; a CheckBox emits `control.check` or `control.uncheck`; a RadioButton selection may emit `control.deselect` for the previous item and `control.select` for the new item. Providers/users can choose to play both cues or use the gesture composition policy below to prefer one.
+
+#### 3.4.3 Component-specific event families
+
+| Component family | Available semantic cues |
+|---|---|
+| **Button / ToolButton** | Hover enter/leave, focus enter/leave, press begin/end/cancel/hold/repeat, single/double/context click, activate, and toggle activate/deactivate when checkable. |
+| **CheckBox** | Hover/focus/press lifecycle, check/uncheck, validation accept/reject where applicable. |
+| **RadioButton** | Hover/focus/press lifecycle, select/deselect, group-selection change. |
+| **Switch** | Hover/focus/press lifecycle, toggle activate/deactivate. |
+| **Slider / value controls** | Focus/press lifecycle, value-change begin/step/commit/cancel, increase/decrease variants, min/max boundary attempt. |
+| **TextField / TextArea** | Focus enter/leave, edit begin/commit/cancel/clear, accepted/submit, validation accept/reject. Printable-key cues are separately configurable and never include typed text. |
+| **ComboBox / chooser** | Open/close, option highlight, select/commit, cancel, and disabled-attempt. |
+| **Menu / MenuItem** | Menu open/close, item hover/focus, item activate, check/uncheck, submenu cues when a future submenu contract exists. Menu uses menu-specific open/close events rather than also emitting generic FloatingPanel open/close events. |
+| **Dialog** | Open/close, accept/reject, Escape dismissal, backdrop dismissal when enabled, and validation/feedback results. |
+| **Sidebar** | Docked expand/collapse or Overlay open/close; modal Overlay dismissal has its own context variant. |
+| **FloatingPanel** | Open/close, outside-press dismissal, Escape dismissal, anchor/placement fallback where a visible semantic outcome exists. |
+| **ScrollRegion / draggable surface** | Scroll begin/step/end, drag begin/end/cancel; high-frequency movement is coalesced rather than played per frame. |
+
+The event family is extensible as new canonical Components are added. A provider may declare a mapping for an event before a particular control exists, but it MUST NOT invent or dispatch that control's semantic behavior.
+
+#### 3.4.4 Feedback and asynchronous outcome events
+
+| Event ID | Meaning |
+|---|---|
+| `n0.sfx.feedback.info` | A non-error informational outcome is announced visually. |
+| `n0.sfx.feedback.success` | An operation completes successfully. |
+| `n0.sfx.feedback.warning` | A recoverable issue or caution needs attention. |
+| `n0.sfx.feedback.error` | An operation fails or a blocking validation error is reported. |
+| `n0.sfx.operation.start` / `.complete` / `.fail` / `.cancel` | A user-visible asynchronous operation starts or reaches a terminal outcome. |
+| `n0.sfx.notification.arrive` / `.dismiss` | A user-visible notification appears or is dismissed. |
+
+The operation/notification families are semantic outcome events, not progress-tick sounds. They MUST NOT replace visual text, accessible announcements, or other required error/status cues.
+
+#### 3.4.5 Event variants and context selectors
+
+Every event may carry a bounded, typed variant context. The first version of the context selector vocabulary is:
+
+| Selector | Closed values / meaning |
+|---|---|
+| `inputSource` | `pointer`, `keyboard`, `gamepad`, `accessibility`, `programmatic`, or `unknown`. |
+| `pointerDevice` | `mouse`, `touchpad`, `touchscreen`, `stylus`, `airbrush`, `puck`, or `unknown`. |
+| `pointerType` | `generic`, `finger`, `pen`, `eraser`, `cursor`, or `unknown`. |
+| `pointerButton` | `primary`, `secondary`, `middle`, `back`, `forward`, `barrel`, `eraser`, `none`, or `other`. |
+| `keyboardKind` | `physical`, `onScreen`, `accessibility`, `remote`, or `unknown`. |
+| `keyClass` | `printable`, `whitespace`, `modifier`, `navigation`, `editing`, `confirm`, `cancel`, `function`, `system`, `keypad`, `media`, or `unknown`. |
+| `keyIdentity` | A bounded semantic identity such as `enter`, `return`, `space`, `escape`, `tab`, `backspace`, `delete`, `arrow`, `home`, `end`, `page`, `modifier`, `function`, `keypad`, or `other`. It never contains a printable character. |
+| `isAutoRepeat` | Whether the key/button action is an operating-system auto-repeat. |
+| `gamepadButton` | A bounded semantic button identity such as `confirm`, `cancel`, `primary`, `secondary`, `shoulder`, `trigger`, `dpad`, `stickClick`, or `other`. |
+| `gesture` | `tap`, `doubleTap`, `longPress`, `drag`, `scroll`, or `none`. |
+| `controlKind` | A canonical component family such as `button`, `toolButton`, `checkBox`, `radioButton`, `switch`, `slider`, `textField`, `textArea`, `comboBox`, `menu`, `menuItem`, `dialog`, `sidebar`, `floatingPanel`, or `scrollRegion`. |
+| `controlRole` | A canonical semantic action role such as `primary`, `secondary`, `destructive`, `confirm`, `cancel`, `navigation`, or `utility`, only where the public component contract provides that role. It is not a provider style name. |
+| `stateTransition` | A typed semantic transition such as `inactiveToActive`, `activeToInactive`, `uncheckedToChecked`, `checkedToUnchecked`, `collapsedToExpanded`, `expandedToCollapsed`, `closedToOpen`, or `openToClosed`. |
+| `valueDirection` | `increase`, `decrease`, or `other`; it does not expose the actual value. |
+
+The context may also identify a stable canonical control variant if the public API defines one. No unbounded app-provided string, provider ID, style class, widget label, or asset path is accepted as a variant selector.
+
+**Privacy boundary:** SFX events MUST NOT contain typed text, password content, clipboard contents, arbitrary key text/code points, raw native scan codes, user-entered values, document names, URLs, pointer coordinates, or accessibility text. Printable-key sounds may be selected by the coarse `keyClass=printable` selector only. Keyboard events are considered only when handled/accepted by the focused N0metry component; the SFX system is not a global keystroke logger.
+
+#### 3.4.6 Variant matching and fallback
+
+A provider may define a sound mapping at any supported specificity. The runtime resolves the best match using this order:
+
+1. Exact event ID plus all matching component, input-device, pointer/key/button, gesture, and state selectors.
+2. Event ID plus component kind and input source/device.
+3. Event ID plus component kind.
+4. Event ID plus input source/device.
+5. Event ID's unqualified default mapping.
+6. Event-family default mapping.
+7. Silence.
+
+Removing one unmatched selector at a time MUST preserve deterministic precedence. A missing or invalid asset resolves to the next valid fallback or silence; it never delays or blocks the interaction.
+
+#### 3.4.7 Event ordering, deduplication and cue composition
+
+Low-level input events and high-level semantic control events are distinct and intentionally available. A Button press can therefore have separate press, release, click, activation, and toggle cues. Each can be customized independently; the provider does not have to play all of them.
+
+The SFX provider MUST support a configurable gesture composition policy per event family/control group:
+
+- `all` — play every enabled mapped phase/event.
+- `preferSemantic` — when a semantic activation/state event occurs, suppress its configured low-level precursor cues for the same gesture.
+- `preferPhysical` — prefer physical key/pointer phase cues and suppress the configured semantic duplicate.
+- `semanticOnly` — ignore low-level device cues for that group.
+- `physicalOnly` — ignore high-level semantic cues for that group.
+
+A physical press/release, recognized click, semantic activation, and state transition MUST each be dispatched at most once. The runtime correlates events belonging to one gesture internally; no public component needs to invent a gesture identifier. A canceled press never emits a successful click/activation. A release is not rewritten as a cancel, and a long-press is not also treated as a click unless the component contract explicitly defines both outcomes.
+
+Repeat, scroll-step, and other burst-prone events MUST support a per-event cooldown, maximum rate, and coalescing policy. Providers may define event priority and voice/overlap behavior. Sound playback is non-blocking and best-effort.
+
+#### 3.4.8 Provider customization surface
+
+The SFX provider settings MUST expose:
+
+- **Master controls:** provider enable/mute, master gain, and reset-to-provider-default.
+- **Event groups:** enable/disable and group gain for pointer, keyboard, gamepad, controls, overlays, notifications, and feedback.
+- **Per-event settings:** enable, selected sound asset, gain, and reset.
+- **Per-variant settings:** separate sound/gain/enable overrides for pointer device/button, keyboard kind/key class/key identity, control kind/role, gesture, and state transition.
+- **Sound banks:** bundled provider defaults, user-created profiles/banks, and a default-bank selector. Changing banks does not mutate the installed package.
+- **Variation:** an event may map to one sound or a set of alternatives with a provider-declared selection strategy such as fixed, sequential, round-robin, or random. The selected strategy must be deterministic where a reproducible preview/test is requested.
+- **Playback behavior:** configurable cooldown/rate-limit, repeat coalescing, priority, maximum concurrent voices, and whether a new cue overlaps, replaces, or is ignored while the same cue is playing. Unsupported backend options must be hidden or reported as unavailable, not simulated.
+- **Preview and management:** audition event/variant mappings, import/replace a user sound, validate it before activation, reset one event/group/all provider settings, and preview the resolved fallback chain.
+- **Diagnostics:** report missing/unsupported assets and playback-backend failures without exposing private paths to normal component APIs.
+
+The user-facing volume control SHOULD use a perceptual/non-linear control curve even though the normalized stored gain remains in the backend's supported range. Provider defaults remain immutable under `/usr/share`; user mappings and imported assets remain in the provider's user-owned settings/asset area. Global system audio device selection remains a host/desktop responsibility, not an SFX provider setting.
+
+#### 3.4.9 Defaults, failure and accessibility
+
+All events exist in the catalogue whether or not a provider maps them. Hover, raw key-down/up/repeat, focus, pointer press/release, scroll-step, and disabled-attempt sounds are available but SHOULD be disabled by default unless a provider deliberately chooses a sound profile with that behavior. A user may enable any of them independently.
+
+If no SFX provider is selected, the provider is disabled, the system is muted, an asset is unavailable, or the audio backend fails, the component's semantic action and visual/accessibility feedback continue normally. Sound is supplementary and MUST NOT be the only indication of state, validation, success, failure, or focus.
+
+#### 3.4.10 Qt 6.12 implementation notes and references
+
+Qt's `PointerDevice`, `HoverHandler`, `TapHandler`, `Keys/KeyEvent`, and Qt Quick Controls `AbstractButton` provide relevant device, gesture, auto-repeat, and distinct pressed/released/clicked/canceled/pressAndHold semantics. These Qt facilities are implementation inputs; the N0metry event catalogue and meanings remain N0metry-owned.
+
+The researched `QtMultimedia.SoundEffect` candidate supports source, loops, muted, playing/status, and volume, and is intended for low-latency short feedback sounds from uncompressed audio (typically WAV). Its documented recommendation is mono/stereo and 48 kHz sampling where possible. The V1 provider SHOULD validate imported replacement sounds against the actual selected backend. Do not promise per-sound pitch/rate-shift controls unless a later selected backend explicitly supports them. Qt Multimedia remains a feature dependency of SFX, not an unconditional dependency of all N0metry applications.
 
 
 ## 4. Component contracts
@@ -458,6 +603,12 @@ These are deferred to their designated later migration/design-law steps. They MU
 - [Surface Roles](/design-laws/surfaces/)
 - [Materials](/design-laws/materials/)
 - [Qt 6.12 — Qt Quick Templates](https://doc.qt.io/qt-6.12/qtquicktemplates2-index.html)
+- [Qt 6.12 — PointerDevice](https://doc.qt.io/qt-6.12/qml-qtquick-pointerdevice.html)
+- [Qt 6.12 — HoverHandler](https://doc.qt.io/qt-6.12/qml-qtquick-hoverhandler.html)
+- [Qt 6.12 — TapHandler](https://doc.qt.io/qt-6.12/qml-qtquick-taphandler.html)
+- [Qt 6.12 — Keys](https://doc.qt.io/qt-6.12/qml-qtquick-keys.html)
+- [Qt 6.12 — KeyEvent](https://doc.qt.io/qt-6.12/qml-qtquick-keyevent.html)
+- [Qt 6.12 — AbstractButton](https://doc.qt.io/qt-6.12/qml-qtquick-controls-abstractbutton.html)
 - [Qt 6.12 — Popup](https://doc.qt.io/qt-6.12/qml-qtquick-controls-popup.html)
 - [Qt 6.12 — Dialog](https://doc.qt.io/qt-6.12/qml-qtquick-controls-dialog.html)
 - [Qt 6.12 — Overlay](https://doc.qt.io/qt-6.12/qml-qtquick-controls-overlay.html)
