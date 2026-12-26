@@ -1059,3 +1059,26 @@ Serialized category values contain only JSON objects, arrays, strings, finite nu
 Discriminated tagged records make the four allowed paint kinds and the two Color-input forms explicit to TypeScript authors while remaining ordinary JavaScript values at runtime. A closed token-ID union and complete role-keyed maps prevent provider-specific vocabulary drift. Explicit sRGB encoding/straight-alpha semantics make literal values independently interpretable by renderers; Material converts them under the existing D-107/D-117 interpolation/compositing laws. Category-level JSON forms do not imply a particular outer compiled-document schema.
 
 This decision does **not** settle the Expressive/Restrained selection context, whole-generation JSON schema/versioning/asset strategy, component orientation-context field serialization, duplicate-position gradient-stop endpoint/tie rule, numeric conformance tolerances, other category APIs, provider metadata/settings schemas, provider identity/dependency compatibility, minimum Qt/Quickshell versions, provider isolation/resource limits/cancellation, or provider packaging/distribution.
+
+
+---
+
+## D-131 — Linux/QML-native N0metry runtime and architecture migration
+
+**Status:** Owner-approved architecture direction (2026-12-26); detailed module/provider/runtime contracts are delivered through the sequential migration plan.
+
+The owner directs a full rewrite of the N0metry runtime and provider architecture around Linux desktop, Qt Quick and QML.
+
+- The supported N0metry runtime target is Linux desktop + Qt Quick/QML, with Quickshell as an integration target. A Web renderer and host-neutral multi-renderer runtime are not V1 goals.
+- Providers supply actual QML modules, QML types, objects and Components. The former portable TypeScript/JavaScript Engine, JavaScript ESM provider roots, `compile(context)` provider API and JSON visual-generation pipeline are superseded.
+- Applications consume a hierarchical canonical N0metry QML module API (including logical submodules such as `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`). The exact URIs/types are finalized and verified in the migration's public-API step.
+- Stable public facades own application-facing names and delegate to the selected provider's QML implementation. Applications do not import provider-specific modules.
+- N0metry's implementation/runtime is Linux/QML-dependent. The mathematical and semantic design laws remain independent of QML wherever meaningful. N0ir remains the default provider skin and its approved mathematical/color behavior is to be preserved unless explicitly revised.
+- The seven provider responsibility domains remain the working model: Geometry, Material, Color, Effects, Typography, Iconography and Motion. Their contracts become QML module/object/component contracts.
+- A limited native Qt/C++ host layer is permitted for justified system integration, configuration and QML-engine management. Provider/UI implementation remains QML-first; C++ is not a second provider UI language.
+- Global N0metry configuration and provider-level settings remain separate domains; the owner-directed `global.json` and provider default/user-override model is preserved for migration and formalized in the configuration step.
+- Migration MUST follow the one-step-at-a-time checkpoint process in `MIGRATION-PLAN.md`. A completed step is not complete until its acceptance criteria pass, its checkbox/checkpoint state is updated, and the checkpoint is committed to the `Migration` branch. The migration PR remains draft/unmerged until owner review of the completed migration.
+
+This decision supersedes D-119–D-127 as active Engine/provider implementation contracts. It does not automatically discard their reusable mathematical rules, visual semantics, token/role meanings, or accessibility requirements; these must be reconciled domain by domain in migration step M10. The open draft PR #35 and PR #36 contain proposals built on the previous architecture and must be audited/reconciled; they are not authorization to continue the old JSON/JavaScript runtime.
+
+The ordered work, technical acceptance criteria, owner-review gates, platform research, and migration checkpoint log are maintained in `MIGRATION-PLAN.md`.
