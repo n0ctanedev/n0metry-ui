@@ -61,16 +61,17 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 - [x] Run initial CI and inspect the generated Astro artifact for the N0ir workbench and docs (run #173, 17/17, 37 pages; final consistency edits are re-running CI).
 - [x] Record PR #16 as merged and verify the Visualizer correction in PR #17; run #183 passed 17/17 tests, built 37 pages, and the generated artifact was inspected.
 
-## Current architecture focus: Surface roles, Materials and modular layer definitions
+## Historical architecture focus — Surface roles, Materials and modular layer definitions
 
 Surface is the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106–D-118 settle component-supplied orientation, interpolation and Color inputs, the two-property Material record, closed Surface/Color catalogues, and V1 paint/compositing semantics. D-119–D-123 establish the current JavaScript provider/Engine architecture and JSON-only rendering boundary. Continue with exact APIs, host integration, runtime compatibility, JSON schema, isolation, and numeric conformance; keep package installation/distribution separate.
 
-## Governance reminders
+## Historical governance reminders — migration override applies
 
-- Read `N0METRY-MASTER-PLAN.md` first, then `AGENTS.md`, this file, `DECISIONS.md`, and `ROADMAP.md`.
+- During the QML migration, read `MIGRATION-PLAN.md` first and follow its one-step/checkpoint workflow.
 - Keep owner-approved decisions distinct from provisional or open proposals.
 - No direct commits to main without explicit authorization.
-- Merge automatically once the latest PR head is mergeable and all required CI/status checks and approvals pass; do not wait for another owner confirmation. Explicit owner holds and unresolved required approvals still block merge.
+- The active Migration PR is an explicit owner hold: keep it draft and unmerged until M01–M18 are complete and the owner reviews it.
+- The records below are retained for historical traceability; they do not override the active migration plan.
 
 
 ### N0ir implementation CI checkpoint
@@ -154,7 +155,7 @@ No merge or deployment is authorized by this task.
 - PR CI run #221 passed all 17 Color tests and built all 37 Astro pages. Artifact `17389125906` was inspected: one focusable controls region remains before the previews; the wrapper is sticky and does not own overflow; the inner region has a viewport-derived max-height and vertical overflow; touch momentum/overscroll, 860px and 460px responsive control grids, and the navbar offset are present.
 - Post-merge Pages workflow run #222 completed successfully. The desktop layout, N0ir calculations, semantic role values, and export behavior remain unchanged.
 
-## Next architecture/design task
+## Historical next architecture/design task — superseded by the QML migration
 
 The canonical Surface and Color registries and V1 Material paint semantics are owner-approved. D-119–D-126 define the Engine and provider-root invocation contract. D-127 now specifies the Material and Color n0 namespaces, types, constructor signatures, category output schemas, synchronous validation, and JSON payload representation. Remaining contracts are Geometry/Effects/Typography/Iconography/Motion APIs, provider metadata/settings and dependency compatibility, host module loading, minimum Qt/Quickshell integration matrix, the whole-generation JSON schema/versioning, Color-variant context, component orientation-context fields, provider isolation, and numeric conformance. Package/install/distribution remains separate.
 
