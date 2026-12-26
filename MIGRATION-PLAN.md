@@ -232,7 +232,7 @@ Their implementation model changes completely.
 
 A provider is a QML module/package that exposes actual QML-defined types, objects, and/or `Component` values through a declared provider entry object. It is not a JavaScript ESM root that executes a `compile()` function and returns serialized output.
 
-A provider root may conceptually expose:
+A provider entry object/module may conceptually expose:
 
 - Its identity and compatibility metadata.
 - Its provider category.
@@ -241,7 +241,7 @@ A provider root may conceptually expose:
 - QML component/type references that fulfil the category contract.
 - Any supported QML-native resources/assets needed by those components.
 
-The exact Provider root type, registration, manifest metadata, component property schema, and dynamic-load approach are open implementation contracts for the provider/runtime design steps. Do not freeze an arbitrary `Provider.qml` property schema before a runnable module experiment demonstrates it.
+The exact QML provider entry object/type, registration, manifest metadata, component property schema, and dynamic-load approach are open implementation contracts for the provider/runtime design steps. Do not freeze an arbitrary `Provider.qml` property schema before a runnable module experiment demonstrates it.
 
 ### 4.1 Provider output means instantiated QML implementations
 
@@ -789,7 +789,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - A QML facade successfully uses an implementation from a provider module without application code importing the provider.
 - Module identity/version/dependency and failure behavior are documented.
 - No dynamic type registration mutation is required.
-- The exact provider root/component contract is recorded and testable.
+- The exact provider entry-object/component contract is recorded and testable.
 
 **Owner review gate:** provider modules and the facade are the core extensibility mechanism. Present the tested contract before scaling it to all seven categories.
 

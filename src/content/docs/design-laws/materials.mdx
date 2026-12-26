@@ -369,7 +369,7 @@ The implementation test suite MUST verify the equations and shared semantics rat
 - **Orientation:** test local and viewport-aligned fields under translation, rotation, uniform/non-uniform scale, reflection, and shear. Verify that Geometry remains the clipping region and that viewport alignment preserves the viewport-referenced direction. Singular-transform viewport-aligned requests MUST fail with a diagnostic.
 - **Color transfer:** confirm sRGB decoding before linear-light arithmetic and encoding only at final output. Alpha MUST NOT pass through the RGB transfer function.
 - **Geometry integration:** preserve holes and compound contours exactly as Geometry supplied them. Changing Material MUST NOT change path coordinates, bounds, winding, stroke alignment, cap/join geometry, or offsets.
-- **Root composition and validation:** test that provider roots compose explicitly imported modules deterministically, return complete outputs, reject duplicate role keys and incomplete coverage, and fail atomically.
+- **QML provider/component validation:** test that provider implementations cover all canonical Surface roles, reject invalid values, and do not expose partially valid component state.
 
 A numeric source-over fixture SHOULD be included. With $c_g=0.75$, $o_m=0.4$, and $a_p=1$, the effective source alpha is $a_s=0.3$. For linear-sRGB source color $C_p=(0.8,0.2,0.1)$, the premultiplied source is $P_s=(0.24,0.06,0.03)$. Over an opaque backdrop $P_b=(0.05,0.06,0.08)$, source-over produces $P_o=(0.275,0.102,0.086)$ and $a_o=1$. This fixture catches incorrect alpha multiplication and straight-alpha blend factors.
 
