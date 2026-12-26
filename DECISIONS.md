@@ -47,9 +47,9 @@ A skin is a composition of one selected category layer per provider category and
 
 ## D-007 — Provider source language
 
-**Status:** Superseded by D-119 (2026-12-24)
+**Status:** Superseded by D-131/D-132 (2026-12-26); retained as historical context
 
-Historical decision: Lua was previously selected as the layer-definition language direction. The owner later selected a TypeScript-authored, portable JavaScript Engine and JavaScript ECMAScript modules for provider roots. No Lua runtime is part of the current provider architecture.
+Historical proposals considered Lua and later a TypeScript-authored portable JavaScript Engine with ESM provider roots. Neither is the active provider implementation model. Providers are QML modules/types/objects/Components selected and wired behind stable N0metry facades. QML's built-in JavaScript expression syntax may be used inside QML files, but it does not create a standalone JavaScript provider module or separate Engine.
 
 ## D-008 — Engine-owned contracts
 
@@ -113,7 +113,7 @@ Functional-first, minimal but recognizably Sci-Fi, familiar, readable, and custo
 
 **Status:** Superseded as an active V1 provider direction by D-098, D-100, and D-102–D-104 (2026-12-20); retained as historical context
 
-Historical direction: V1 was previously explored as two generation modes, N0ir single-seed and Prism dual-seed. Subsequent owner-directed work completed the four-model comparison and selected OKLCH/N0ir as the built-in V1 default. Prism's dual-seed prototype is not a current built-in provider requirement. The durable principles from this early direction remain: Color generation belongs to the active Color provider, source inputs are mathematically transformed into semantic roles, Chroma and Contrast are separate controls, and wallpaper-driven dynamic generation is V2. D-102–D-104 define the current N0ir V1 algorithm and defaults; D-127 defines its engine-facing typed Color category contract.
+Historical direction: V1 was previously explored as two generation modes, N0ir single-seed and Prism dual-seed. Subsequent owner-directed work selected OKLCH/N0ir as the built-in V1 default. Prism's dual-seed prototype is not a current built-in provider requirement. The durable mathematical principles remain: Color generation belongs to the active Color provider, source inputs are transformed into semantic roles, Chroma and Contrast are separate controls, and wallpaper-driven dynamic generation is V2. D-102–D-104 define the current N0ir V1 algorithm and defaults. D-127's JavaScript/JSON provider API is a superseded historical interface; the QML Theme/Color facade and provider object contract are established in the current migration.
 
 ## D-016 — Accessibility
 
@@ -145,19 +145,17 @@ Historical direction separated a provider compiler from platform renderers consu
 
 A Web implementation is not a planned N0metry runtime target. The project does not define a browser host or Web renderer. Wallpaper-driven Color extraction/advanced dynamic Color remains separately deferred as future Color work; that deferral does not imply a Web runtime.
 
-## D-021 — Provider compile output uses engine-owned API contracts
+## D-021 — Canonical provider responsibility and N0metry-owned contracts
 
-**Status:** Accepted base principle; source-language wording superseded by D-119
+**Status:** Superseded as a JavaScript/JSON output contract by D-131/D-132; underlying ownership principle retained
 
-A provider root receives the Engine-owned N0metry API and effective validated configuration. It performs its own internal calculations and returns values using only Engine-defined category output contracts and supported typed values. D-119–D-123 define the current JavaScript runtime, root-composition, host, and JSON-output direction.
+The old decision required provider roots to return typed Engine-owned category values through a JavaScript API. That execution/output mechanism is superseded. Its durable principle remains: N0metry owns canonical meanings, public component/provider contracts and category responsibilities; providers implement their category through actual QML types, objects and Components and MUST NOT redefine canonical roles, component semantics, or cross-category ownership. The public QML object/property contracts are defined in the numbered migration steps.
 
-The Engine owns canonical variable names, fields, types, units, and semantics. Providers set values; they do not add or redefine canonical output variables. Exact namespaces, constructors, schemas, and signatures remain to be specified.
+## D-022 — Provider dependency changes and QML runtime lifecycle
 
-## D-022 — Provider invalidation is dependency-aware
+**Status:** Superseded as an incremental compilation/cache contract by D-131/D-132; dependency principle retained
 
-**Status:** Accepted
-
-Changes to an active provider's source, declared dependencies, version, relevant effective configuration, or contract inputs invalidate that provider's affected result and downstream outputs. Unchanged or inactive providers are not unnecessarily compiled. Content hashes are preferred to modification timestamps as the basis for cache validity.
+The former rule described invalidating compiled category JSON outputs. That mechanism is not part of the active runtime. The dependency principle remains: provider dependencies MUST be explicit and acyclic, and a change to an active provider, declared dependency, version, or relevant provider setting MUST be considered by the QML runtime when determining whether its loaded object composition remains valid. Exact reload/replacement/invalidation behavior and cache policy are defined in the QML runtime/provider lifecycle step.
 
 ## D-023 — Initial ruler-and-compass logo concept
 

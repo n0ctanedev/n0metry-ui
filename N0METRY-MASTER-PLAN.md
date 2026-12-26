@@ -810,21 +810,18 @@ Applications may look different because their layouts and content differ. They m
 
 ---
 
-## 20.1 Base architecture authority model
+## 20.1 Current architecture authority model (D-131/D-132)
 
-The base architecture MUST separate specification authority from provider values and platform rendering.
+N0metry has four distinct authority and implementation layers:
 
-The specification owns principles, vocabulary, token meanings, types, units, category boundaries, and conformance requirements. The token system defines the stable names and semantic roles shared by every compatible application. Providers supply values through their category contracts. The future Engine implements resolution and validation. Core components consume shared tokens and provider outputs. Renderers adapt resolved data to platform drawing without changing its meaning.
+1. **Mathematical/semantic Design Laws** own canonical meaning and required outcomes: Geometry, Color/N0ir, Material, Surface/Color roles, dimensions, interaction, accessibility and the semantics of typography, iconography, effects and motion. These laws remain independent of QML syntax wherever their meaning can be stated without a platform.
+2. **Public QML component/API layer** owns canonical QML module URIs, exported types, component properties/signals/states, layouts, instance overrides, and stable facades. This API is intentionally Qt/QML-dependent.
+3. **Qt/QML runtime and provider implementation** owns module loading/registration, provider selection/wiring/lifetime, QML Components/objects and Qt Quick rendering.
+4. **Linux host/system integration** owns persistence, watching, installed package paths, trusted QML import paths, process/session services, and shared configuration coordination across independent QML engines.
 
-The authority chain is:
+The authority direction is: Design Laws → public QML component contracts → QML provider/runtime implementation → Linux host services. These are ownership boundaries, not a process/IPC prescription. Quickshell remains an optional desktop-shell integration target; ordinary Qt Quick applications use the same canonical public modules.
 
-Design Principles and Vocabulary → Domain Laws and Typed Token Contracts → Provider Category Contracts → Core Primitives and Semantic Components → Platform Renderers.
-
-The composition chain is:
-
-Specification + Provider Packages + Skin Selection + Global Configuration → Central Composition/Compilation → Validated Resolved Generation → Compatible Applications.
-
-These are logical contracts, not a prescribed process layout or executable architecture.
+The active runtime does not use a portable JavaScript Engine, ESM provider root, `compile(context)` entry, generic category JSON output, or multi-renderer handoff. Pure mathematical calculations MAY be reused by unrelated software, but that does not make it a supported non-Qt N0metry runtime or public cross-platform provider ABI. See [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) for the normative ownership matrix.
 
 ## 20.2 Design-token architecture
 
@@ -844,19 +841,13 @@ A Design Token is distinct from a provider output: some provider outputs are tok
 
 The full working glossary and proposed additions are in [Core terminology](/foundations/terminology/).
 
-## 20.4 Layer and scripting architecture
+## 20.4 Historical layer and scripting architecture (superseded by D-131/D-132)
 
-The Engine source is authored in TypeScript and built into one portable JavaScript ECMAScript-module bundle. The runtime artifact is ordinary JavaScript. Provider category layers use JavaScript ECMAScript modules; provider authors MAY use TypeScript if their source is transpiled to supported JavaScript before loading.
+The former model used a portable TypeScript-authored JavaScript Engine, ESM category roots supplied by a host, provider-owned imports/calculations, synchronous `compile(context)`, and one complete JSON generation. These are historical implementation proposals, not the current N0metry provider/runtime contracts.
 
-Each category layer has one root module supplied by the host. The root owns metadata, explicit imports, helper modules, private calculations, composition order, and its complete category output. The root may live anywhere supported by the host's module loader. N0metry does not require a fixed provider directory, filename convention, or sibling module folder.
+The active model uses actual QML modules, types, objects and Components. N0metry selects/wires each category implementation behind stable public QML facades; Qt Quick renders components. Linux host services provide trusted module paths, persistence and shared configuration coordination. There is no standalone JavaScript provider root, Engine compilation API, or JSON visual-generation pipeline. Pure mathematical calculations may remain private helpers or be reused independently, but they do not form a supported alternative N0metry runtime.
 
-The host resolves and loads the root's full ESM import graph, then supplies the root module and effective validated configuration to the Engine. The Engine provides the canonical n0 API and declared category dependencies, invokes the root, validates its complete output, combines active category outputs, and serializes one full JSON generation. The Engine MUST NOT scan directories, infer modules, choose module order, or merge partial contributions.
-
-The host calls the Engine API directly, owns file observation/scheduling and output persistence, and requests recompilation when inputs change. The Engine MUST remain independent of browser, Node.js, and Qt/QML-specific globals. Renderers consume the compiled JSON; they MUST NOT execute provider source or recalculate provider outputs.
-
-Cross-category-layer dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. Exactly one category layer is active per canonical provider category in a resolved skin. Surface is a specification-owned role vocabulary, not a provider category. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
-
-Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. Material and Color category API signatures/types/output schemas are specified by D-127. The exact API contracts for Geometry, Effects, Typography, Iconography, and Motion, provider metadata/settings and dependency compatibility, minimum supported Qt/Quickshell version, host module-loading interface, runtime isolation, and whole-generation JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/), [Engine and Host Integration](/foundations/engine-and-host-integration/), and [Material and Color Provider API V1](/reference/material-color-api-v1/).
+Reusable semantic principles retained from the former proposal are explicit provider-category ownership, one active implementation per provider category in a selected skin, acyclic provider dependencies, package/default/user-setting separation, and N0metry-owned stable public contracts. Their actual QML object types, package manifests, settings metadata and lifecycles are defined in the numbered migration steps.
 
 
 ## 20.5 V1 color architecture
