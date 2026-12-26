@@ -1,0 +1,334 @@
+---
+title: Public Component and Primitive API
+description: Proposed QML component, primitive, layout, interaction, sizing, and accessibility contracts for N0metry V1.
+---
+
+**Status:** M05 API proposal for owner review (2026-12-26). This document proposes stable application-facing contracts for the initial Components, Layouts, and Primitives surface. It is not a shipped implementation, a provider contract, or a completed Interaction/Accessibility Design Law. No product QML types are implemented by this document.
+
+## 1. Scope and authority
+
+The approved [public QML namespace](/foundations/qml-namespace/) determines module ownership. This M05 proposal defines the first useful public component surface inside that hierarchy.
+
+The contract follows the four-layer boundary:
+
+1. **Design Laws** own canonical visual meaning, state semantics, dimensional rules, and accessibility outcomes.
+2. **Public QML types** own stable names, properties, signals, child composition, and application-overridable values.
+3. **QML providers/runtime** supply visual objects and execute the approved behavior behind the stable facade.
+4. **Linux host services** provide shared settings, system accessibility preferences, input/session integration, and coordination between QML engines.
+
+The component API MUST NOT become a second design-law authority. A provider MUST NOT decide whether a control is checked, invalid, disabled, busy, focused, or activatable. A skin may change the visual treatment while preserving the canonical meaning and behavior.
+
+The shared construction model remains:
+
+**Canonical Surface role + Geometry region + Material paint + Color values → QML Primitive → Semantic Component → Application composition**
+
+A component reuses existing abstractions; it does not independently recreate the project's corners, borders, fills, semantic colors, or effects.
+
+## 2. Initial public type inventory
+
+The following is the proposed initial V1 application-facing inventory. A module may exist before every planned domain has an exported type. The table deliberately avoids inventing APIs for Effects, Motion, Iconography, and advanced Geometry before their domain contracts are ready.
+
+| Module | Initial public types | Responsibility |
+|---|---|---|
+| **N0metry.Components** | **Button**, **CheckBox**, **RadioButton**, **Switch**, **TextField**, **TextArea**, **Slider**, **ProgressBar** | Semantic controls with consistent input, state, accessibility, and focus behavior. |
+| **N0metry.Layouts** | **Row**, **Column**, **Grid**, **Flow**, **ScrollRegion** | Child arrangement, responsive wrapping, sizing negotiation, and local scrolling. |
+| **N0metry.Primitives** | **Surface**, **Divider** | Reusable semantic visual building blocks. |
+| **N0metry.Theme** | Read-only theme/context accessors; exact exported singleton members remain in the Theme/configuration contract. | Shared appearance, dimensions, and accessibility preferences. |
+| **N0metry.Geometry** | No raw path/contour authoring type in this step. | Only high-level, reviewed shape abstractions may be public. |
+| **N0metry.Icons** | No final icon-name/type inventory in this step. | Icon rendering and semantic identifiers, after the Iconography contract is defined. |
+| **N0metry.Effects**, **N0metry.Motion** | No app-authored backend/effect/animation primitives frozen here. | Provider-backed effects and motion presets behind semantic APIs. |
+| **N0metry.Runtime** | Read-only diagnostics/status only; exact members in the runtime step. | Inspection, never a provider loader or service locator. |
+
+The initial controls reuse Qt's established control interaction patterns where appropriate. The initial Layouts names are unambiguous: **Column** is vertical one-dimensional arrangement. **There is no public Stack type in this baseline.** "Stack" could mean vertical arrangement, overlapping Z-order composition, or a navigation stack; the test-only M04 Stack.qml is merely a module-import fixture that extends Column and does not settle that product naming ambiguity.
+
+Advanced overlays (Dialog, Menu, MenuItem, and Tooltip), selection/list views, tree/table controls, and window-level shell components are not part of this initial type catalogue. Their focus transfer/restoration, keyboard navigation, accessibility announcement, dismissal, and containment contracts require a separate, explicit specification before export. The canonical Surface overlay roles do not by themselves define those component behaviors.
+
+## 3. Public property and composition rules
+
+### 3.1 Common object and control behavior
+
+Public visual items inherit the ordinary Qt Quick Item geometry/lifetime properties or the relevant Qt Quick Controls Control behavior. N0metry does not create duplicate aliases for standard QML properties.
+
+| Property | Contract |
+|---|---|
+| **x**, **y** | Position in the parent item's logical coordinate system. Layout-managed children must not set these directly. |
+| **width**, **height** | Explicit instance dimensions. A caller may set either dimension; unset dimensions resolve from implicit sizing and parent layout negotiation. |
+| **implicitWidth**, **implicitHeight** | Component-computed preferred dimensions before parent constraints. These include content, semantic padding/insets, and the selected visual implementation's required minimum content space. |
+| **visible**, **enabled**, **opacity** | Standard inherited Qt Quick properties. **enabled: false** MUST suppress user activation and communicate the disabled state to accessibility services. |
+| **activeFocus** | Read-only Qt focus result. It is not a substitute for N0metry's modality-aware **focusVisible** state. |
+| **focusVisible** | Proposed read-only N0metry state on keyboard-focusable controls. It is true when a visible focus treatment is required by keyboard navigation or accessibility focus; it is not simply an alias for **activeFocus**. |
+
+The public facade MAY expose standard inherited Qt Quick properties, but MUST NOT expose provider-private background, contentItem, indicator, delegate implementation objects, raw shader/effect objects, geometry path storage, or style/backend selectors as application customization points.
+
+Container types accept child items through their documented default child property. Semantic controls that have a defined text/value API do not accept arbitrary replacement content by default. A future custom-content control must define its accessibility name, focus order, implicit-size and state contract explicitly rather than exposing the provider's internal content item.
+
+### 3.2 Semantic visual state
+
+State meaning is N0metry-owned and stays stable when the skin changes.
+
+| State | Meaning and API rule |
+|---|---|
+| Hovered | Pointer is over an eligible enabled control. Hover is feedback, not activation. |
+| Pressed | A pointer or keyboard activation is currently held. It is transient and distinct from checked/selected. |
+| Focus-visible | The component requires a visible focus indicator for the current focus modality. |
+| Disabled | The component cannot be activated or edited. Disabled state takes precedence over pointer hover/press activation. |
+| Checked | Persistent boolean state of a checkable control. It is not the same as selected list/navigation state. |
+| Selected | A selection-model state, not a transient pressed state. It is not exported as a generic property on every control in this initial inventory. |
+| Invalid | A validation/error state, exposed only on input controls that support validation. Its message is available to accessibility clients. |
+| Busy | An operation is in progress. Busy action controls MUST NOT emit repeated activation until they become available again. |
+| Expanded | A disclosure/expansion state reserved for components with an explicit expandable interaction contract; not a generic property on all components. |
+
+Providers render these states but MUST NOT redefine their meaning, transitions, input handling, or accessibility mapping. State combinations that are not defined by the component's contract MUST NOT be guessed by a visual provider. Surface IDs remain stable across state changes; state does not create new Surface roles.
+
+### 3.3 Accessibility and keyboard contract
+
+Every interactive component MUST have the correct accessibility role and expose its semantic state to the Qt accessibility bridge. Applications MAY set **Accessible.name**, **Accessible.description**, **Accessible.labelledBy**, and **Accessible.labelFor** using Qt Quick's Accessible attached properties. The component's visible label is the default accessible name where that is unambiguous; applications must provide an accessible name for icon-only or otherwise unlabeled controls.
+
+An accessibility press/toggle action MUST invoke the same semantic action path as pointer or keyboard activation. It MUST NOT be a separate visual-only signal handler. Validation messages and busy/checked/focused states must be exposed to assistive technology.
+
+Keyboard behavior follows the role of the control:
+
+- Buttons activate through the standard keyboard activation keys; checkable buttons toggle through the same action path.
+- Check boxes and switches toggle through keyboard activation.
+- Radio buttons participate in one explicitly assigned exclusive group; the group owns arrow-key selection behavior.
+- Text inputs preserve standard text editing, selection, acceptance, and input-method behavior.
+- Sliders support keyboard value adjustment as well as pointer/touchpad interaction.
+- Layout containers do not intercept child keyboard navigation unless they have an explicit navigation contract.
+
+Focusable reusable components MUST use a proper focus scope so a component's internal focus target works when multiple instances are composed. A focus indicator must not disappear merely because focus was acquired through an assistive technology. Exact focus-ring geometry and minimum dimensions remain the responsibility of the Accessibility/Geometry Design Laws, not this API draft.
+
+The general Interaction and Accessibility Design Law pages are currently planned rather than complete. This API proposal establishes the minimum control contract; it does not claim those full design domains are finalized.
+
+## 4. Component contracts
+
+Property names below are proposed canonical QML API names. Standard QML property-notify signals are implied for writable properties; only additional semantic signals are listed.
+
+### 4.1 Button
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **checkable** | bool = false | Enables persistent toggle behavior. |
+| **checked** | bool = false | Persistent toggle state; meaningful when **checkable** is true. |
+| **busy** | bool = false | Marks an in-progress action and blocks repeated activation. |
+| **clicked()** | signal | Emitted once for a completed activation, after the canonical activation path. |
+| **toggled(bool checked)** | signal | Emitted when persistent checked state changes. |
+| **pressed()**, **released()** | signals | Report transient activation press/release. They do not replace **clicked()**. |
+
+A Button is focusable and accessible by default when enabled. A purely decorative item must not be implemented as a Button. The initial contract has no arbitrary background, icon asset path, or provider-style property.
+
+### 4.2 CheckBox
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **checked** | bool = false | Persistent on/off state. |
+| **toggled(bool checked)** | signal | Emitted when **checked** changes. |
+
+The initial V1 contract is binary. Mixed/partially-checked state is deferred until its model, parent aggregation, and accessibility semantics are specified. A CheckBox does not share state with sibling controls unless the application explicitly models that relationship.
+
+### 4.3 RadioButton
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **checked** | bool = false | Persistent selection within the assigned exclusive group. |
+| **group** | ButtonGroup reference | Required to define a mutually exclusive set; the group owns exclusivity and keyboard navigation. |
+| **toggled(bool checked)** | signal | Emitted when group selection changes this button's checked state. |
+
+The public QML facade may accept Qt Quick Controls' ButtonGroup object as the grouping contract; it does not expose provider identity or private group implementation. An ungrouped RadioButton is invalid usage in the initial API.
+
+### 4.4 Switch
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **checked** | bool = false | Persistent on/off state. |
+| **toggled(bool checked)** | signal | Emitted when **checked** changes. |
+
+A Switch represents a setting that takes effect immediately. It is not interchangeable with a momentary Button.
+
+### 4.5 TextField
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Editable single-line value. |
+| **placeholderText** | string = "" | Hint shown only while the value is empty and the field is not showing input text. |
+| **readOnly** | bool = false | Prevents edits without implying that the value is disabled or unavailable for selection/copy. |
+| **echoMode** | Text input echo enum; normal by default | Controls ordinary versus password-style display. |
+| **maximumLength** | int | Maximum accepted text length; exact default follows the Qt text-input baseline. |
+| **validator** | optional validator object | Constrains acceptable input using the Qt validation contract. |
+| **invalid** | bool = false | Application-supplied semantic error state. |
+| **validationMessage** | string = "" | Human-readable explanation associated with **invalid**; also exposed to accessibility. |
+| **accepted()** | signal | Emitted when the user accepts the single-line input (for example, Enter where supported). |
+| **textEdited(string text)** | signal | Emitted for user-originated edits, not programmatic assignment. |
+| **editingFinished()** | signal | Emitted when the editing session finishes. |
+
+The component MUST preserve native text selection, clipboard, input method, and platform keyboard behavior. Validation visuals may change, but validation meaning and the accessible message remain N0metry-owned.
+
+### 4.6 TextArea
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Editable multi-line value. |
+| **placeholderText** | string = "" | Hint displayed while the value is empty. |
+| **readOnly** | bool = false | Prevents editing without disabling text selection. |
+| **wrapMode** | text-wrap enum; wrap at word boundary by default | Controls line wrapping. |
+| **invalid** | bool = false | Application-supplied semantic error state. |
+| **validationMessage** | string = "" | Accessible validation explanation. |
+| **textEdited(string text)** | signal | Emitted for user-originated edits. |
+| **editingFinished()** | signal | Emitted when the editing session finishes. |
+
+TextArea is content-sized only within a bounded preferred-size policy; it MUST NOT grow without limit and force unrelated siblings out of view. Its scroll behavior must remain discoverable and keyboard-accessible.
+
+### 4.7 Slider
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **from** | real = 0 | Lower end of the value range. |
+| **to** | real = 1 | Upper end of the value range. |
+| **value** | real = 0 | Current value, clamped to the valid range. |
+| **stepSize** | real = 0 | Optional discrete increment; zero means continuous. |
+| **live** | bool = true | Updates the value continuously while the handle moves when true. |
+| **moved()** | signal | Emitted when the slider handle is moved by user input. |
+
+The accessible value/range must match the public **from**, **to**, and **value**. Keyboard increment/decrement uses the same range and step semantics as pointer interaction.
+
+### 4.8 ProgressBar
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **from** | real = 0 | Lower end of the progress range. |
+| **to** | real = 1 | Upper end of the progress range. |
+| **value** | real = 0 | Current determinate progress. |
+| **indeterminate** | bool = false | Indicates progress whose completion fraction is not known. |
+
+ProgressBar is informational and not focusable by default. Its accessible value must be omitted when indeterminate rather than reporting a misleading percentage.
+
+## 5. Layout contracts
+
+All layout containers are responsible for child geometry negotiation, not child visual styling. Their children remain normal QML objects. Layouts MUST respect minimum/preferred/maximum constraints and MUST NOT require children to hard-code positions.
+
+| Type | Public properties | Contract |
+|---|---|---|
+| **Row** | **spacing: real**; **layoutDirection** | Arranges children horizontally in reading order; mirrors appropriately for right-to-left layout direction. |
+| **Column** | **spacing: real** | Arranges children vertically in declared order. |
+| **Grid** | **columns: int**; **rowSpacing: real**; **columnSpacing: real** | Arranges children in a regular grid. **columns** is positive; rows are derived from child count unless explicitly assigned through layout metadata. |
+| **Flow** | **flowDirection**; **spacing: real** | Places children in sequence and wraps to another line/column when available space is insufficient. It is not a fixed-column Grid. |
+| **ScrollRegion** | **contentWidth**, **contentHeight**, **horizontalScrollingEnabled: bool = false**, **verticalScrollingEnabled: bool = true**, **interactive: bool = true** | Provides a bounded viewport over larger content with discoverable scrolling and keyboard support. |
+
+Row, Column, and Grid are backed by Qt Quick Layout behavior where constraints and fill negotiation are needed. Flow uses flow-layout semantics; ScrollRegion uses a focus/accessibility-aware scroll viewport. These implementation choices are private to the facade and are not provider-selection APIs.
+
+Children managed by a Qt Quick Layout MUST use the attached **Layout.minimumWidth**, **Layout.maximumWidth**, **Layout.preferredWidth**, **Layout.minimumHeight**, **Layout.maximumHeight**, **Layout.preferredHeight**, and **Layout.fillWidth/Height** constraints. They MUST NOT bind their own **x**, **y**, **width**, or **height** against a parent layout's geometry. N0metry does not introduce a competing child-constraint object.
+
+### 5.1 Responsive priority
+
+When a layout no longer fits, implementations follow the already-approved order:
+
+1. Reflow or wrap.
+2. Choose an alternate composition.
+3. Allow local scrolling.
+4. Collapse secondary content only when the collapsed state is discoverable.
+
+Exact breakpoints, component minimum dimensions, and numeric accessibility target sizes remain open in the Dimensions and Accessibility Design Laws. This catalogue does not invent those numbers.
+
+### 5.2 Dimensional composition
+
+All public spacing, padding, preferred-size, and geometry measurements use **nu**-based logical dimensions. Preserve fractional values through layout and vector calculation; defer raster rounding to the rendering boundary.
+
+The approved scale order is applied exactly once: UI scale → eligible density or text scale → intrinsic/preferred sizing → accessibility constraints → layout → Qt Quick logical-coordinate conversion. Display scale is not a second N0metry multiplier. Components do not create application-scoped density or text-scale overrides.
+
+## 6. Primitive contracts
+
+### 6.1 Surface
+
+| Property | Type / default | Contract |
+|---|---|---|
+| **role** | canonical Surface ID; required | One of the exact closed V1 **n0.surface.*** identifiers. Unknown/private IDs are invalid. |
+| **padding** | real or directional padding value | Interior spacing in **nu**; default resolved from the semantic Surface role and global dimensional context. |
+| default child property | QML child items | Content placed inside the semantic region. |
+| **implicitWidth**, **implicitHeight** | computed | Content size plus resolved padding and required visual insets. |
+
+Surface does not accept arbitrary paint records, Material expressions, raw path data, shader code, provider names, or per-instance palette maps. Its role remains stable when the component state changes.
+
+### 6.2 Divider
+
+| Property | Type / default | Contract |
+|---|---|---|
+| **orientation** | **Horizontal** (default) or **Vertical** | Selects divider direction. |
+| **role** | **n0.surface.frame.subtle** by default | Limited to canonical **frame.subtle**, **frame.default**, or **frame.strong** Surface roles. |
+| **inset** | real = 0 | Logical inset from the start/end edges, in **nu**. |
+
+Divider is decorative by default and is ignored by accessibility unless it communicates a meaningful grouping boundary. It does not accept a raw color or thickness that bypasses the provider's canonical surface/geometry rules.
+
+Focus-indicator rendering is a shared internal primitive consumed by focusable controls. The initial public API does not expose a standalone focus-ring item that applications could use to bypass the focus-modality contract. Text blocks and icon frames remain owned by the Typography and Iconography contracts.
+
+## 7. Application override versus runtime ownership
+
+| Application may set | Runtime/provider owns |
+|---|---|
+| Text/value, placeholder, checked state, range/value, **enabled**, **visible**, explicit **width**/**height**, layout constraints, accessible name/description, validation state/message, child content on documented containers. | Active skin/provider identity, canonical Surface/Color registries, provider defaults and implementation objects, private component subtrees, geometry construction internals, Material paint objects, effect backend, focus/activation semantics, canonical state transitions, system accessibility preference input. |
+| Explicit instance sizing and documented semantic properties. | Defaults derived from global N0metry context where not explicitly overridden by the component's contract. |
+
+A public instance override changes that instance's documented value only. It MUST NOT mutate global configuration, a provider's installed defaults, another component instance, or the active skin.
+
+No generic style, background, contentItem, indicator, delegate, provider, or skin selector is part of the stable component API. Semantic customization belongs in supported public properties; deeper visual composition belongs in provider packages.
+
+## 8. Qt Quick implementation strategy
+
+Qt Quick Templates are the preferred behavioral foundation for controls whose interaction model matches the required N0metry semantics: Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider, and ProgressBar. Templates separate non-visual behavior from visual QML presentation, allowing N0metry to retain the public facade while provider implementations supply the visual parts.
+
+Use custom QML composition when a component's meaning, layout, or behavior is not represented by a suitable template. Do not create custom pointer/keyboard/accessibility behavior merely to get a different appearance.
+
+Template internals remain private. A provider may implement the visual subtree required by the template, but it cannot replace the template's state machine, activation path, or accessibility role. N0metry's public wrappers MUST NOT leak template-only implementation fields.
+
+The Qt 6.12 platform baseline is the minimum design target. The implementation must verify the exact template, accessibility, layout, and focus behavior with Qt 6.12.1 before relying on it in product code.
+
+## 9. Accessibility preference and reduced motion
+
+N0metry components expose semantic behavior independent of the active Motion provider. The effective reduced-motion preference is read-only to ordinary application components and is supplied through the Theme/runtime boundary. A component may omit or shorten non-essential transitions when that preference is active; it must not remove state feedback, focus visibility, or essential confirmation.
+
+Qt 6.12 exposes a read-only platform motion preference through **QStyleHints::accessibility** / **QAccessibilityHints::motionPreference**. On Linux, Qt 6.12 populates it from supported desktop appearance-portal and GNOME settings. The Linux host may bridge this platform value into the Theme context; the exact public singleton shape and precedence against the N0metry global configuration remain in the configuration/accessibility steps.
+
+## 10. Compatibility and evolution
+
+- The public QML module import baseline remains **1.0**, as recorded by D-133.
+- Each exported type has one canonical owning module and one canonical type name.
+- Adding an optional property or signal without changing existing behavior is a candidate for a compatible minor release.
+- Removing a type/property, changing its type/default/meaning, changing signal timing, or changing focus/keyboard/accessibility behavior is breaking and requires an explicit major-version compatibility decision.
+- Renaming a public type or moving it to another module requires a deprecated compatibility export and documented removal period; do not silently move it.
+- Provider-specific implementation names and template internals never become compatibility commitments.
+- Exact package/release versioning is separate from QML module import versioning.
+
+## 11. Explicitly deferred
+
+The following are not settled by this proposal:
+
+- Exact numeric minimum target sizes, focus-ring thickness/offset, padding minima, responsive breakpoints, and sizing precision tolerances.
+- The complete Interaction and Accessibility Design Laws, including full state-precedence and assistive-technology behavior.
+- Dialog/menu/tooltip/modal focus transfer, dismissal, announcement, and restoration.
+- Mixed checkboxes, list selection models, tree/table selection, tabs, split views, and page-navigation stacks.
+- Public icon ID vocabulary and icon asset-loading API.
+- Typography role registry and a public TextBlock contract.
+- Public custom Geometry shape/property inventory beyond canonical high-level abstractions.
+- Effects/Motion user-facing presets and detailed property values.
+- Theme singleton member names, exact Color role property paths, and precedence between system preferences and **global.json**.
+- Whether provider-backed visual subtrees can be hot-swapped while preserving active focus, text editing, pressed state, and animation continuity.
+
+These are deferred to their designated later migration/design-law steps. They MUST NOT be filled with arbitrary defaults simply to make an early prototype appear complete.
+
+## References
+
+- [Approved Public QML Namespace](/foundations/qml-namespace/)
+- [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/)
+- [Design Principles](/design-laws/principles/)
+- [Dimensions and Spacing](/design-laws/dimensions-and-spacing/)
+- [Geometry](/design-laws/geometry/)
+- [Surface Roles](/design-laws/surfaces/)
+- [Materials](/design-laws/materials/)
+- [Qt 6.12 — Qt Quick Templates](https://doc.qt.io/qt-6.12/qtquicktemplates2-index.html)
+- [Qt 6.12 — Accessible QML type](https://doc.qt.io/qt-6.12/qml-qtquick-accessible.html)
+- [Qt 6.12 — Keyboard focus and FocusScope](https://doc.qt.io/qt-6.12/qtquick-input-focus.html)
+- [Qt 6.12 — Qt Quick Layout attached properties](https://doc.qt.io/qt-6.12/qml-qtquick-layouts-layout.html)
+- [Qt 6.12 — Control sizing](https://doc.qt.io/qt-6.12/qml-qtquick-controls-control.html)
+- [Qt 6.12 — Linux accessibility motion preference](https://doc.qt.io/qt-6.12/qaccessibilityhints.html)
