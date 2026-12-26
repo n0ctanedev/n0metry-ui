@@ -136,7 +136,7 @@ The initial V1 contract is binary. Mixed/partially-checked state is deferred unt
 | **group** | ButtonGroup reference | Required to define a mutually exclusive set; the group owns exclusivity and keyboard navigation. |
 | **toggled(bool checked)** | signal | Emitted when group selection changes this button's checked state. |
 
-The public QML facade may accept Qt Quick Controls' ButtonGroup object as the grouping contract; it does not expose provider identity or private group implementation. An ungrouped RadioButton is invalid usage in the initial API.
+The public QML facade may accept Qt Quick Controls' ButtonGroup object as the grouping contract; it does not expose provider identity or private group implementation. A RadioButton used in a mutually exclusive set MUST reference a ButtonGroup. A standalone option may omit the group only when its selection model is explicitly owned by the application.
 
 ### 4.4 Switch
 
@@ -156,12 +156,12 @@ A Switch represents a setting that takes effect immediately. It is not interchan
 | **placeholderText** | string = "" | Hint shown only while the value is empty and the field is not showing input text. |
 | **readOnly** | bool = false | Prevents edits without implying that the value is disabled or unavailable for selection/copy. |
 | **echoMode** | Text input echo enum; normal by default | Controls ordinary versus password-style display. |
-| **maximumLength** | int | Maximum accepted text length; exact default follows the Qt text-input baseline. |
+| **maximumLength** | int | Maximum accepted text length; default is 32767 unless a stricter application validator is supplied. |
 | **validator** | optional validator object | Constrains acceptable input using the Qt validation contract. |
 | **invalid** | bool = false | Application-supplied semantic error state. |
 | **validationMessage** | string = "" | Human-readable explanation associated with **invalid**; also exposed to accessibility. |
 | **accepted()** | signal | Emitted when the user accepts the single-line input (for example, Enter where supported). |
-| **textEdited(string text)** | signal | Emitted for user-originated edits, not programmatic assignment. |
+| **textEdited()** | signal | Emitted for user-originated edits, not programmatic assignment; read the current value from **text**. |
 | **editingFinished()** | signal | Emitted when the editing session finishes. |
 
 The component MUST preserve native text selection, clipboard, input method, and platform keyboard behavior. Validation visuals may change, but validation meaning and the accessible message remain N0metry-owned.
@@ -173,11 +173,10 @@ The component MUST preserve native text selection, clipboard, input method, and 
 | **text** | string = "" | Editable multi-line value. |
 | **placeholderText** | string = "" | Hint displayed while the value is empty. |
 | **readOnly** | bool = false | Prevents editing without disabling text selection. |
-| **wrapMode** | text-wrap enum; wrap at word boundary by default | Controls line wrapping. |
+| **wrapMode** | text-wrap enum; **WordWrap** by default | Controls line wrapping. N0metry chooses wrapping at word boundaries so a multiline editor does not grow horizontally by default. |
 | **invalid** | bool = false | Application-supplied semantic error state. |
 | **validationMessage** | string = "" | Accessible validation explanation. |
-| **textEdited(string text)** | signal | Emitted for user-originated edits. |
-| **editingFinished()** | signal | Emitted when the editing session finishes. |
+| **textChanged()** | signal | Standard property-notify signal; it fires for both user and programmatic text changes. |
 
 TextArea is content-sized only within a bounded preferred-size policy; it MUST NOT grow without limit and force unrelated siblings out of view. Its scroll behavior must remain discoverable and keyboard-accessible.
 
@@ -245,7 +244,7 @@ The approved scale order is applied exactly once: UI scale → eligible density 
 | Property | Type / default | Contract |
 |---|---|---|
 | **role** | canonical Surface ID; required | One of the exact closed V1 **n0.surface.*** identifiers. Unknown/private IDs are invalid. |
-| **padding** | real or directional padding value | Interior spacing in **nu**; default resolved from the semantic Surface role and global dimensional context. |
+| **padding** | real or directional padding value | Interior spacing in **nu**; default resolved from the shared dimensional spacing roles and global context; Surface role identity does not itself define a padding value. |
 | default child property | QML child items | Content placed inside the semantic region. |
 | **implicitWidth**, **implicitHeight** | computed | Content size plus resolved padding and required visual insets. |
 
