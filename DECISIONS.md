@@ -55,35 +55,31 @@ Historical decision: Lua was previously selected as the layer-definition languag
 
 **Status:** Accepted
 
-The engine defines canonical output fields, types, APIs, and semantics. Providers supply values conforming to those contracts. Providers may perform internal calculations but must not redefine canonical output fields or add incompatible arbitrary fields.
+N0metry defines canonical Design Laws and stable public QML component/provider contracts. Provider implementations supply actual QML types, objects, and Components that conform to those contracts. Providers must not redefine canonical role meanings, component properties, or category ownership. Internal QML object structure is implementation detail, not a universal serialized output schema.
 
 ## D-009 — Provider compilation
 
-**Status:** Accepted
+**Status:** Superseded as an active runtime contract by D-131/D-132 (2026-12-26); retained as historical context
 
-The central compiler executes provider compilation functions. Provider code is not executed by Qt or Quickshell applications. The compile function receives the supported engine API and effective provider configuration and returns validated structured output.
-
-Compiled output contains resolved data and assets, not executable functions or closures.
+Historical direction: a central compiler executed provider compilation functions and published structured output. The active architecture instead uses actual QML provider types, objects, and Components selected/wired behind stable N0metry facades. There is no provider compile function, portable Engine compile interface, or compiled JSON visual handoff.
 
 ## D-010 — Incremental compilation
 
-**Status:** Accepted
+**Status:** Superseded as a JavaScript Engine compilation contract by D-131/D-132 (2026-12-26); retained as historical context
 
-The initial composition compiles every active category layer required by the selected skin. Changes to active layer source, declared modules, dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged and inactive layers are not unnecessarily compiled.
-
-Dependency-aware invalidation and content hashing are the intended design direction.
+The former incremental compilation/invalidation model described cached category JSON outputs. It is not an active N0metry runtime contract. Any future QML provider reload, object replacement, or configuration invalidation behavior must be specified for actual QML object lifetimes and facade activation; it must not reintroduce the retired JSON compiler model.
 
 ## D-011 — Global configuration precedence
 
-**Status:** Accepted
+**Status:** Superseded as an active configuration path/precedence contract by the owner-directed two-domain model (2026-12-25/26); retained as historical context
 
-Configuration resolution is:
+Historical direction used provider defaults, /etc/n0metry/, and ~/.config/n0metry/ in one precedence chain. The active migration keeps two independent domains:
 
-1. Provider/layer-defined defaults.
-2. System-wide configuration under /etc/n0metry/.
-3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
+- Global configuration: ~/.local/share/n0metry/global.json.
+- Provider defaults: /usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json.
+- Provider user overrides: ~/.local/share/n0metry/<owner.pkg_name>/<category>.json.
 
-The configuration system supports modular files. No application-specific N0metry configuration exists.
+Global settings are shared across compatible applications; provider settings remain scoped to one provider/category. Do not restore the old single precedence chain.
 
 ## D-012 — Settings and live updates
 
@@ -93,13 +89,11 @@ Providers expose machine-readable configuration metadata. The N0metry settings a
 
 ## D-013 — Geometry direction
 
-**Status:** Accepted direction; detailed contract expanded by D-043 and D-047–D-057, then extended by D-058–D-066
+**Status:** Accepted mathematical direction; serialized implementation boundary clarified by D-132 (2026-12-26)
 
-Geometry is vector-based and expressed through an engine-owned renderer-independent shape/path model with ordered contours and typed path features. Supported patterns include four-corner treatments, opposing-corner pairs, and slanted edges. The canonical chamfer/slant angle is 45 degrees. Notches are not part of this Geometry scope; the separate Frame concept is deferred.
+Geometry is vector-based and defined through mathematical shape/contour, curve, transform, topology, and offset semantics. Supported patterns include four-corner treatments, opposing-corner pairs, and slanted edges. The canonical chamfer/slant angle is 45 degrees. Notches are not part of this Geometry scope; the separate Frame concept is deferred.
 
-Corner configuration includes power, one shared radius/extent size parameter, and smoothing. The exact cut/round endpoints, continuous morph, linear progression, circular arc, smoothing scope, join continuity, shared defaults, zero-radius behavior, and proportional constraints are recorded in D-043 and D-047–D-054. The canonical renderer-independent path model and custom-profile conformance are recorded in D-055 and D-057. Providers may define custom profiles but cannot redefine canonical geometry semantics.
-
-SVG is supported for import/export; the engine-owned renderer-independent shape/path model is canonical. Oversized geometry is automatically constrained proportionally and must remain valid.
+Corner configuration includes power, one shared radius/extent size parameter, and smoothing. The exact cut/round endpoints, continuous morph, linear progression, circular arc, smoothing scope, join continuity, shared defaults, zero-radius behavior, and proportional constraints are recorded in the approved Geometry decisions. SVG remains a geometry interchange option where equivalence can be established. The old engine-owned serialized path/output model is not a public application/provider ABI; QML provider representation and its internal construction strategy are implementation contracts to be established later. Oversized geometry is automatically constrained proportionally and must remain valid.
 
 The owner-approved padding-aware inner-corner-radius rule is:
 
