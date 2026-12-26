@@ -3,7 +3,7 @@ title: Architecture and Ecosystem Overview
 description: The Linux desktop, Qt Quick and QML-native N0metry runtime, public API, providers, and host boundary.
 ---
 
-**Status:** Owner-directed Linux/QML-native architecture (D-131/D-132). This is the active V1 architecture overview. Exact public QML module URIs, exported types, provider object-lifetime rules, and runtime method signatures are finalized in later ordered migration steps; examples of logical namespaces remain proposed until M04.
+**Status:** Owner-directed Linux/QML-native architecture (D-131/D-132). This is the active V1 architecture overview. The nine public QML module URIs are owner-approved in M04/D-133. The initial component/primitive type catalogue and property contracts are documented as an M05 proposal pending owner review; provider object-lifetime rules and runtime method signatures remain later-step work.
 
 ## 1. Product and platform scope
 
@@ -53,7 +53,7 @@ This is a logical ownership view, not a process or IPC prescription. A normal Qt
 
 Applications consume canonical N0metry modules. They MUST NOT import N0ir or another provider-specific module to construct ordinary UI.
 
-The proposed logical submodules include:
+The approved logical QML modules are:
 
 - N0metry.Components
 - N0metry.Layouts
@@ -65,9 +65,9 @@ The proposed logical submodules include:
 - N0metry.Motion
 - N0metry.Runtime
 
-These names are architectural candidates, not frozen QML import URIs or an export list. The [Public QML Namespace proposal](/foundations/qml-namespace/) documents ownership, module/versioning rules, and the M04 Qt proof. The namespace remains subject to owner review before broad adoption.
+These are the owner-approved QML import URIs recorded in the [Approved Public QML Namespace](/foundations/qml-namespace/). The initial application-facing types and the M05 property-level proposal are listed in [Public Component and Primitive API](/foundations/component-api/).
 
-A public component exposes stable N0metry-owned properties and behavior. For example, a responsive component receives its ordinary width and height through QML and supports canonical provider defaults plus explicit instance overrides. Exact property contracts and unspecified-versus-explicit-value resolution are documented in later API steps.
+A public component exposes stable N0metry-owned properties and behavior. It uses ordinary QML width/height and implicit sizing, canonical provider defaults, and documented instance overrides. The [M05 component API catalogue](/foundations/component-api/) defines the initial proposal; it is not a shipped product implementation.
 
 ## 4. Provider responsibilities
 
