@@ -26,7 +26,7 @@ A component reuses existing abstractions; it does not independently recreate the
 
 ## 2. Initial public type inventory
 
-The following is the proposed initial V1 application-facing inventory. A module may exist before every planned domain has an exported type. The table deliberately avoids inventing APIs for Effects, Motion, Iconography, and advanced Geometry before their domain contracts are ready.
+The following is the proposed initial V1 application-facing inventory. A module may exist before every planned domain has an exported type. All spacing properties without a literal default resolve from the shared N0metry dimensional-role mapping; that mapping is not yet assigned a public token name, so the API does not hard-code an arbitrary number. An explicit instance value overrides only that instance. The table deliberately avoids inventing APIs for Effects, Motion, Iconography, and advanced Geometry before their domain contracts are ready.
 
 | Module | Initial public types | Responsibility |
 |---|---|---|
@@ -56,9 +56,11 @@ Public visual items inherit the ordinary Qt Quick Item geometry/lifetime propert
 | **implicitWidth**, **implicitHeight** | Component-computed preferred dimensions before parent constraints. These include content, semantic padding/insets, and the selected visual implementation's required minimum content space. |
 | **visible**, **enabled**, **opacity** | Standard inherited Qt Quick properties. **enabled: false** MUST suppress user activation and communicate the disabled state to accessibility services. |
 | **activeFocus** | Read-only Qt focus result. It is not a substitute for N0metry's modality-aware **focusVisible** state. |
-| **focusVisible** | Proposed read-only N0metry state on keyboard-focusable controls. It is true when a visible focus treatment is required by keyboard navigation or accessibility focus; it is not simply an alias for **activeFocus**. |
+| **focusVisible** | Proposed read-only N0metry state on keyboard-focusable controls. It is true when a visible focus treatment is required by keyboard navigation or accessibility focus. For Qt Controls it uses the modality-aware **visualFocus** result plus any required accessibility-focus treatment; it is not simply an alias for **activeFocus**. |
 
 The public facade MAY expose standard inherited Qt Quick properties, but MUST NOT expose provider-private background, contentItem, indicator, delegate implementation objects, raw shader/effect objects, geometry path storage, or style/backend selectors as application customization points.
+
+For a Qt Quick Controls-based facade, implicit dimensions follow the Control sizing rule: width is the greater of the background's implicit width plus horizontal insets and the content's implicit width plus horizontal padding; height follows the equivalent vertical rule. This keeps provider visual minimums and content sizing in the intrinsic-size calculation without making the background or content item public. Explicit instance dimensions override the implicit preference; parent-layout constraints then participate in normal Qt Quick layout negotiation.
 
 Container types accept child items through their documented default child property. Semantic controls that have a defined text/value API do not accept arbitrary replacement content by default. A future custom-content control must define its accessibility name, focus order, implicit-size and state contract explicitly rather than exposing the provider's internal content item.
 
@@ -210,9 +212,9 @@ All layout containers are responsible for child geometry negotiation, not child 
 
 | Type | Public properties | Contract |
 |---|---|---|
-| **Row** | **spacing: real**; **layoutDirection** | Arranges children horizontally in reading order; mirrors appropriately for right-to-left layout direction. |
+| **Row** | **spacing: real**; **layoutDirection** (inherited from application direction by default) | Arranges children horizontally in reading order; mirrors appropriately for right-to-left layout direction. |
 | **Column** | **spacing: real** | Arranges children vertically in declared order. |
-| **Grid** | **columns: int**; **rowSpacing: real**; **columnSpacing: real** | Arranges children in a regular grid. **columns** is positive; rows are derived from child count unless explicitly assigned through layout metadata. |
+| **Grid** | **columns: int = 1**; **rowSpacing: real**; **columnSpacing: real** | Arranges children in a regular grid. **columns** must be positive; rows are derived from child count unless explicitly assigned through layout metadata. |
 | **Flow** | **flowDirection**; **spacing: real** | Places children in sequence and wraps to another line/column when available space is insufficient. It is not a fixed-column Grid. |
 | **ScrollRegion** | **contentWidth**, **contentHeight**, **horizontalScrollingEnabled: bool = false**, **verticalScrollingEnabled: bool = true**, **interactive: bool = true** | Provides a bounded viewport over larger content with discoverable scrolling and keyboard support. |
 
@@ -327,12 +329,13 @@ These are deferred to their designated later migration/design-law steps. They MU
 - [Surface Roles](/design-laws/surfaces/)
 - [Materials](/design-laws/materials/)
 - [Qt 6.12 — Qt Quick Templates](https://doc.qt.io/qt-6.12/qtquicktemplates2-index.html)
-- [Qt 6.12 — TextField](https://doc.qt.io/qt-6.12/qml-qtquick-controls-textfield.html)
+- [Qt 6.12 — TextField and inherited TextInput signals/defaults](https://doc.qt.io/qt-6.12/qml-qtquick-controls-textfield.html)
+- [Qt 6.12 — TextInput](https://doc.qt.io/qt-6.12/qml-qtquick-textinput.html)
 - [Qt 6.12 — TextArea](https://doc.qt.io/qt-6.12/qml-qtquick-controls-textarea.html)
 - [Qt 6.12 — Slider](https://doc.qt.io/qt-6.12/qml-qtquick-controls-slider.html)
 - [Qt 6.12 — ProgressBar](https://doc.qt.io/qt-6.12/qml-qtquick-controls-progressbar.html)
 - [Qt 6.12 — Accessible QML type](https://doc.qt.io/qt-6.12/qml-qtquick-accessible.html)
 - [Qt 6.12 — Keyboard focus and FocusScope](https://doc.qt.io/qt-6.12/qtquick-input-focus.html)
 - [Qt 6.12 — Qt Quick Layout attached properties](https://doc.qt.io/qt-6.12/qml-qtquick-layouts-layout.html)
-- [Qt 6.12 — Control sizing](https://doc.qt.io/qt-6.12/qml-qtquick-controls-control.html)
+- [Qt 6.12 — Control sizing and visual focus](https://doc.qt.io/qt-6.12/qml-qtquick-controls-control.html)
 - [Qt 6.12 — Linux accessibility motion preference](https://doc.qt.io/qt-6.12/qaccessibilityhints.html)
