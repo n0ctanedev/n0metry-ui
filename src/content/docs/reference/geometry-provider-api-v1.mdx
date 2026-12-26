@@ -128,7 +128,7 @@ type GeometrySegment =
 
 The proposed Bezier representation uses one discriminant plus a degree field. Quadratic records contain exactly one control point; cubic records contain exactly two. Smooth SVG Bezier input commands MUST be expanded into explicit control points before a canonical record is constructed. Horizontal and vertical SVG line commands MUST become ordinary Line records.
 
-Arc records use endpoint parameterization. The rotation field is proposed in degrees. An arc with either radius exactly zero MUST normalize to a Line record ending at the same endpoint. A negative radius is invalid and MUST be rejected; it MUST NOT be made positive or clamped.
+Arc records use endpoint parameterization. The rotation field is proposed in degrees. A canonical ArcSegment always has strictly positive X and Y radii. The authoring arc() operation may receive a zero radius; if either radius is exactly zero, it MUST normalize to a Line record ending at the same endpoint. A negative radius is invalid and MUST be rejected; it MUST NOT be made positive or clamped.
 
 There are no relative segment records in the compiled API. A provider may parse absolute or relative SVG input in its own private implementation, but it MUST resolve relative positions and control points before constructing canonical output. SVG path strings are interchange input/output only and MUST NOT appear in the category payload.
 
