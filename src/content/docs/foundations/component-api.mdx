@@ -45,6 +45,30 @@ Advanced overlays (Dialog, Menu, MenuItem, and Tooltip), selection/list views, t
 
 ## 3. Public property and composition rules
 
+A typical declarative composition uses only the canonical public module imports and stable facade types:
+
+~~~qml
+import QtQuick
+import N0metry.Components 1.0 as Components
+import N0metry.Layouts 1.0 as Layouts
+import N0metry.Primitives 1.0 as Primitives
+
+Primitives.Surface {
+    role: "n0.surface.background.panel"
+
+    Layouts.Column {
+        Components.TextField {
+            placeholderText: "Project name"
+        }
+        Components.Button {
+            text: "Create project"
+        }
+    }
+}
+~~~
+
+This illustrates ownership and child composition only. It is not a runnable example until the product QML types are implemented and the proposal is approved.
+
 ### 3.1 Common object and control behavior
 
 Public visual items inherit the ordinary Qt Quick Item geometry/lifetime properties or the relevant Qt Quick Controls Control behavior. N0metry does not create duplicate aliases for standard QML properties.
@@ -214,10 +238,10 @@ All layout containers are responsible for child geometry negotiation, not child 
 
 | Type | Public properties | Contract |
 |---|---|---|
-| **Row** | **spacing: real**; **layoutDirection** (inherited from application direction by default) | Arranges children horizontally in reading order; mirrors appropriately for right-to-left layout direction. |
+| **Row** | **spacing: real**; **layoutDirection: Qt.LayoutDirection** (inherited from application direction by default) | Arranges children horizontally in reading order; mirrors appropriately for right-to-left layout direction. |
 | **Column** | **spacing: real** | Arranges children vertically in declared order. |
 | **Grid** | **columns: int = 1**; **rowSpacing: real**; **columnSpacing: real** | Arranges children in a regular grid. **columns** must be positive; rows are derived from child count. Child row/column placement, spans, and explicit row counts are not part of the initial API. |
-| **Flow** | **flowDirection: FlowDirection = LeftToRight**; **spacing: real** | Places children in sequence and wraps to another line/column when available space is insufficient. **FlowDirection** is a closed enum with **LeftToRight** and **TopToBottom**; it is not a fixed-column Grid. The flow's available width/height determines wrapping, not a hidden breakpoint. |
+| **Flow** | **flowDirection: Flow.LeftToRight**; **spacing: real** | Places children in sequence and wraps to another line/column when available space is insufficient. **Flow** owns a closed enum with **LeftToRight** and **TopToBottom**; it is not a fixed-column Grid. The flow's available width/height determines wrapping, not a hidden breakpoint. |
 | **ScrollRegion** | **contentWidth**, **contentHeight** (read-only effective content dimensions); **horizontalScrollingEnabled: bool = false**; **verticalScrollingEnabled: bool = true**; **interactive: bool = true** | Provides a bounded viewport over larger content with discoverable scrolling and keyboard support. It accepts one content-root Item through its default child property. Effective content dimensions are derived from that root's implicit/explicit size unless the component contract later exposes a reviewed content-size override. |
 
 Row, Column, and Grid are backed by Qt Quick Layout behavior where constraints and fill negotiation are needed. Flow uses flow-layout semantics; ScrollRegion uses a focus/accessibility-aware scroll viewport. These implementation choices are private to the facade and are not provider-selection APIs. Its default child property accepts one content-root Item, so callers place multiple child items inside a Layouts container or another root Item.
@@ -247,7 +271,7 @@ The approved scale order is applied exactly once: UI scale → eligible density 
 
 | Property | Type / default | Contract |
 |---|---|---|
-| **role** | canonical Surface ID; required | One of the exact closed V1 **n0.surface.*** identifiers. Unknown/private IDs are invalid. |
+| **role** | **string**; required | One of the exact closed V1 **n0.surface.*** identifiers. Unknown/private IDs are invalid. |
 | **padding** | real | Interior spacing in **nu**; default resolved from the shared dimensional spacing roles and global context; Surface role identity does not itself define a padding value. |
 | **leftPadding**, **rightPadding**, **topPadding**, **bottomPadding** | real; each defaults to **padding** | Optional per-edge overrides in **nu**. |
 | default child property | QML child items | Content placed inside the semantic region. |
