@@ -36,16 +36,19 @@ TestCase {
     }
 
     function test_dottedModulesAndAliasesResolveRealTypes() {
-        const fixture = namespaceFixture.createObject(testCase)
+        const fixture = namespaceFixture.createObject(null)
 
         verify(fixture !== null)
-        compare(fixture.probe.objectName, "componentsProbe")
-        compare(fixture.probe.label, "component-module")
-        compare(fixture.probe.accent, "#00E5FF")
-        compare(fixture.stack.objectName, "layoutsStack")
-        compare(fixture.stack.spacing, 6)
-        compare(fixture.themeAccent, "#00E5FF")
-        compare(fixture.themeMarker, 612)
+        const probe = fixture["probe"]
+        const stack = fixture["stack"]
+
+        compare(probe.objectName, "componentsProbe")
+        compare(probe.label, "component-module")
+        compare(probe.accent, "#00E5FF")
+        compare(stack.objectName, "layoutsStack")
+        compare(stack.spacing, 6)
+        compare(fixture["themeAccent"], "#00E5FF")
+        compare(fixture["themeMarker"], 612)
 
         fixture.destroy()
     }

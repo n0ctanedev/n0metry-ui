@@ -86,7 +86,7 @@ M03 was completed without introducing N0metry runtime/provider implementation. T
 
 - All active JavaScript ESM/provider-root/Engine/compiled-JSON contracts D-119–D-127 are marked superseded; retained mathematical and semantic rules are described in the applicable Design Laws.
 - The historical provider-root, portable Engine/host and Material/Color API pages are explicitly marked historical and direct readers to the active QML architecture.
-- All 24 public MDX pages were included in the internal-link audit. The one stale `/design-laws/index/` link was corrected to `/design-laws/effects/`; no broken internal routes remain.
+- M03 audited the 24 public MDX pages present at that checkpoint. The stale Effects link was normalized to the existing `/design-laws/` index route. M04 then repeated the audit after adding the namespace page; all 25 public MDX pages have zero broken internal routes.
 - Current-head CI passed: QML platform smoke run [#51889256223](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51889256223) and documentation build run [#51889256196](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51889256196).
 
 ## 8. M03 exclusions

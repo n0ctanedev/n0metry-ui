@@ -30,7 +30,7 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - Reconciled Geometry, Color, Material, Design Tokens, Dimensions/Spacing and Surface pages so mathematical meaning is separated from QML properties, object representation and Linux implementation. Updated architecture overview, risk register, terminology, principles, Vision, README and contributor guidance.
 - Marked JavaScript Engine/provider-root/JSON contracts D-119–D-127 superseded as active interfaces; revised affected decision records including D-055/D-061/D-066/D-071/D-075/D-077/D-079/D-080/D-081 and Material/renderer decisions. Retained the applicable mathematics and dependency/diagnostic principles.
 - Clearly labelled the former provider-root, Engine/host and Material/Color API pages as historical references. Legacy master-plan parts and old roadmap sections are explicitly historical/superseded; the current architecture is stated at the top.
-- Fixed the stale `/design-laws/index/` Effects link discovered in M01. Audited internal links across all 24 public MDX pages; zero broken internal routes remain. Provider-path placeholders remain safely code-formatted.
+- Corrected the stale Effects destination to the existing `/design-laws/` index. The M03 scan covered 24 public pages; the M04 follow-up audit covers all 25 current public MDX pages and reports zero broken internal routes. Provider-path placeholders remain safely code-formatted.
 - CI on checkpoint parent `19f17cb53b7af21d4fc958a753b46d7c5500caf6`: [QML platform smoke #51889256223](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51889256223) passed (Qt 6.12.1 configure/build, qmllint, QML tests); [documentation build #51889256196](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51889256196) passed.
 - No product runtime, provider, or public QML module was implemented. The exact QML API/module hierarchy remains for M04/M05.
 
@@ -49,7 +49,7 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - The audited Migration snapshot contained 49 tracked files and no QML, CMake, Qt Quick Test, C++ host, runtime or QML provider implementation. M01 made no implementation changes.
 - The current N0ir JavaScript calculation library and golden palette tests are retained as a mathematical/regression reference to port in the ordered implementation steps.
 - PR #35 and #36 remain open drafts and untouched. The historical architecture branches and merged PRs are classified in the supersession map.
-- M01 recorded one stale `/design-laws/index/` route; M03 corrected it. The full 24-page MDX internal-link audit now reports zero broken internal links. Stale JS/JSON contracts and old configuration-chain statements were reconciled or explicitly labelled historical; Prism prototype history remains retained but is not a built-in V1 requirement.
+- M01 recorded the stale Effects index reference. M03/M04 corrected it to `/design-laws/`; the current 25-page MDX audit reports zero broken internal links. Stale JS/JSON contracts and old configuration-chain statements were reconciled or explicitly labelled historical; Prism prototype history remains retained but is not a built-in V1 requirement.
 
 ## Active architecture direction
 
