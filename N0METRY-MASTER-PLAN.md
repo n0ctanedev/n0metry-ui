@@ -883,7 +883,9 @@ The first cross-domain review identified the following high-priority gaps:
 
 These are design risks, not claims of current implementation defects. See [Architecture Risks and Design Gaps](/foundations/architecture-risks/).
 
-# Part V — Providers, skins, and layer definition
+# Part V — Historical provider-root model (superseded by D-131/D-132)
+
+> **HISTORICAL / NOT ACTIVE IMPLEMENTATION GUIDANCE.** This part records the former JavaScript ESM root and `compile(context)` provider architecture. The active providers are QML modules/types/objects/Components selected and wired behind stable N0metry facades. Preserve only reusable provider-domain responsibilities and skin-composition semantics; do not implement the ESM descriptor, JS execution, compiled outputs, or provider root API described below.
 
 ## 21. Provider categories
 
@@ -1018,7 +1020,9 @@ Open:
 
 ---
 
-# Part VI — Engine, compilation, and rendering
+# Part VI — Historical portable Engine and JSON rendering model (superseded by D-131/D-132)
+
+> **HISTORICAL / NOT ACTIVE.** This part describes the retired portable TypeScript/JavaScript Engine, category compilation, JSON generation, and multi-renderer handoff. N0metry's active runtime is Linux + Qt Quick/QML; N0metry selects and wires actual QML provider implementations, and Qt Quick renders. Retain only mathematical equations and validation/failure principles that are explicitly preserved in the current Design Laws and migration plan.
 
 ## 27. N0metry Engine responsibilities
 
@@ -1130,7 +1134,9 @@ The host/Engine integration must evaluate:
 A restricted API surface alone MUST NOT be assumed to provide complete security isolation. A separate restricted JavaScript context or worker/process boundary should be evaluated. Exact isolation, supported host features, resource limits, and trust/signature policy remain open implementation decisions.
 
 
-# Part VII — Global configuration and settings system
+# Part VII — Configuration and settings history (reconcile with D-131/D-132)
+
+> **SCOPE NOTE.** The global/provider separation principle remains active. The former provider defaults → `/etc/n0metry` → `~/.config/n0metry` precedence model in Section 34 is superseded. The active owner-directed locations are global `~/.local/share/n0metry/global.json`, installed provider defaults `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`, and provider user overrides `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`. Global and provider settings are independent domains; do not restore one shared precedence chain.
 
 ## 33. One global UI configuration only
 
@@ -1142,7 +1148,7 @@ A compatible application may have its own unrelated application preferences, but
 
 The N0metry configuration is global, centralized, and consumed by all compatible applications.
 
-## 34. Configuration precedence
+## 34. Historical configuration precedence (superseded)
 
 The exact agreed precedence:
 
@@ -1385,7 +1391,7 @@ When a decision changes, update the master plan and decision register. Update PR
 
 ---
 
-# Part X — Current architecture model
+# Part X — Historical portable Engine architecture model (superseded by D-131/D-132)
 
 ## 48. Full logical architecture
 
@@ -1484,11 +1490,11 @@ Renderers MUST respect supported quality/resource constraints and provide docume
 
 ---
 
-# Part XII — Open decisions and research required
+# Part XII — Historical open decisions and research (reconcile against D-131/D-132)
 
 The following items are intentionally not finalized. Agents must not silently invent them.
 
-## 65. Architecture and engine
+## 65. Historical Engine architecture questions (superseded unless re-opened by owner)
 
 - Provider-group/category-layer archive, manifest, installation, discovery, update/removal, signing, and distribution procedure.
 - Provider identity grammar, semantic-versioning policy, dependency version/range syntax, and compatibility requirements.
@@ -1501,7 +1507,7 @@ The following items are intentionally not finalized. Agents must not silently in
 - Host-owned worker/thread scheduling, Engine instance lifetime/concurrency, and cancellation integration.
 - Atomic host publication, persistence, and renderer notification mechanism.
 
-## 66. Provider API and compiled JSON contracts
+## 66. Historical JavaScript provider API and compiled JSON questions (superseded)
 
 - Exact n0 namespaces, constructors, argument signatures, and TypeScript types for Geometry, Effects, Typography, Iconography, and Motion; Material and Color category contracts are specified by D-127.
 - Remaining canonical category output fields, data types, units, and validation rules for Geometry, Effects, Typography, Iconography, and Motion; Material and Color output schemas are specified by D-127.

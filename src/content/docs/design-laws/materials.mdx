@@ -40,7 +40,7 @@ Effects owns shadows, glow, blur, lighting, and quality controls. Material MUST 
 
 The owning component supplies the applicable N0metry UI state context (for example hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, or busy/loading) under the shared Interaction and component laws. The Surface role ID remains stable across those states; state variants do not create additional Surface registry entries or provider categories. The state context may affect the resolved Material/Color appearance, but it does not create a new semantic Material or Surface role. The exact QML state-to-paint property/context contract is defined by the later public component API.
 
-Qt Quick owns execution of the canonical paint and composition equations. A provider exposes declarative QML Material properties and objects; it MUST NOT publish executable GLSL, SPIR-V, shader closures, renderer-specific snippets, or an alternate compositor.
+Qt Quick owns execution of the canonical paint and composition equations. A provider exposes declarative QML Material properties and objects; it MUST NOT publish executable GLSL, SPIR-V, shader closures, framework-specific drawing snippets, or an alternate compositor.
 
 ## 3. Canonical Material evaluation model
 
@@ -136,7 +136,7 @@ where $C_r$ and $\alpha_r$ are the resolved color and alpha. Material opacity re
 
 ### 6.2 Linear-gradient paint
 
-A linear gradient is one typed paint expression, not a separate layer or independently positioned object. Its field is evaluated in the component-associated normalized coordinate frame. A sample point is $q=(u,v)$; the field has a start anchor $p_0$ and non-zero direction vector $d$. The direction may equivalently be authored through two endpoints, with $d=p_1-p_0$. The exact constructor arguments are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/) — superseded historical JavaScript/JSON API.
+A linear gradient is one typed paint expression, not a separate layer or independently positioned object. Its field is evaluated in the component-associated normalized coordinate frame. A sample point is $q=(u,v)$; the field has a start anchor $p_0$ and non-zero direction vector $d$. The direction may equivalently be authored through two endpoints, with $d=p_1-p_0$. The exact QML property/value representation is deferred to the public API migration step; the gradient's normalized field and interpolation semantics defined here are normative.
 
 The unbounded gradient parameter is:
 
@@ -203,7 +203,7 @@ At $q=(0.25,0.75)$, the projection parameter is $t=0.5$. The Material Provider s
 
 ### 6.3 Radial-gradient paint
 
-V1 radial gradients are elliptical and use the same component-associated normalized coordinate frame as linear gradients. A radial field is defined by a center $c=(c_x,c_y)$ and two positive radii $r_x$ and $r_y$ along the selected field axes. The exact authoring constructor is defined in [Material and Color Provider API V1](/reference/material-color-api-v1/) — superseded historical JavaScript/JSON API.
+V1 radial gradients are elliptical and use the same component-associated normalized coordinate frame as linear gradients. A radial field is defined by a center $c=(c_x,c_y)$ and two positive radii $r_x$ and $r_y$ along the selected field axes. The exact QML property/value representation is deferred to the public API migration step; the elliptical center/radii and interpolation semantics defined here are normative.
 
 For sample point $q=(u,v)$, the normalized radial parameter is:
 
@@ -307,7 +307,7 @@ A Material provider MUST NOT publish executable renderer code, shader closures, 
 
 Qt Quick is the supported rendering system. The QML Material provider and N0metry component/runtime supply the selected paint semantics and associated component context; Qt Quick evaluates and renders them.
 
-The public Material API is not a generic renderer plugin contract. It does not publish the Qt Quick implementation-neutral JSON document or require an adapter layer for other UI frameworks. A non-Qt implementation may independently reuse the pure paint mathematics, but that does not make it a supported N0metry runtime.
+The public Material API is a canonical QML contract, not a generic renderer plugin contract. It does not publish a generic JSON handoff document or require an adapter layer for other UI frameworks. A non-Qt implementation may independently reuse the pure paint mathematics, but that does not make it a supported N0metry runtime.
 
 GPU, CPU, scene-graph, custom-painting, and rasterization choices are internal Qt Quick implementation details. The chosen path MUST preserve the applicable equations, paint kind, gradient coordinates/interpolation, Color resolution, opacity/alpha, component orientation, Geometry coverage, and linear-sRGB source-over semantics. An implementation that cannot preserve a requested semantic result MUST report it as unsupported rather than silently substitute another paint kind or compositing operator.
 
@@ -345,7 +345,7 @@ A Material provider value or component configuration MUST be rejected before it 
 
 - The final definition table does not contain exactly one valid `{ fill, opacity }` record for every canonical Surface role, or Geometry/Material role-key coverage differs.
 - A required Geometry output, referenced canonical Color token, declared module, or other required dependency does not resolve.
-- A record contains an unknown top-level field, a missing fill or opacity, an unsupported paint kind, or renderer-specific executable code.
+- A record contains an unknown top-level field, a missing fill or opacity, an unsupported paint kind, or framework-specific executable drawing instructions.
 - Material opacity, stop alpha multipliers, stop positions, gradient parameters, center coordinates, or radii are non-finite; values with declared ranges fall outside those ranges.
 - A linear gradient has fewer than two stops, decreasing stop positions, an invalid zero/non-finite direction, or an unsupported interpolation mode. Duplicate stop positions are valid hard transitions and MUST retain their declared order.
 - A radial gradient has fewer than two stops, decreasing stop positions, non-finite center/radii, or a zero/negative radius.

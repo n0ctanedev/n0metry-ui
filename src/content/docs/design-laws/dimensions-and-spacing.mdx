@@ -195,7 +195,7 @@ Density MUST be a global N0metry preference. Compatible applications MUST NOT si
 
 ### 6.2 Density behavior
 
-A density mode is a centrally defined mapping to dimensional values or scale factors. It is not a separate skin, a component-style provider, or an independent renderer configuration.
+A density mode is a centrally defined mapping to dimensional values or scale factors. It is not a separate skin, a component-style provider, or an independent appearance/configuration setting.
 
 **Owner-approved mapping (D-033):**
 
@@ -298,9 +298,9 @@ Scaling has several distinct sources. The final specification MUST define their 
 
 ### 8.1 Display scale
 
-Display scale represents the output environment's scale conversion. It is an environmental input to the renderer and MUST NOT be confused with the user's choice of compact or spacious density.
+Display scale represents the output environment's scale conversion. It is supplied by Qt/Linux and MUST NOT be confused with the user's choice of compact or spacious density.
 
-The canonical specification will define outcomes in its shared dimensional model. Renderers are responsible for converting those outcomes into native coordinates without changing the design meaning.
+The canonical specification defines outcomes in its shared mathematical dimensional model. Qt Quick maps those outcomes into logical coordinates without changing the design meaning.
 
 ### 8.2 Global UI scale
 
@@ -315,7 +315,7 @@ A global UI scale MUST apply consistently across compatible N0metry applications
 - Approved increment: 5 percentage points.
 - The control applies globally to compatible N0metry applications.
 
-The approved model is a single multiplier applied to N0metry-authored dimensional values and baseline typography metrics. It is not a density mode and MUST NOT be independently re-applied by individual providers or renderers. The 75%–200% range, 100% default, and 5-point increment are owner-approved.
+The approved model is a single multiplier applied to N0metry-authored dimensional values and baseline typography metrics. It is not a density mode and MUST NOT be independently re-applied by individual providers or QML components. The 75%–200% range, 100% default, and 5-point increment are owner-approved.
 
 ### 8.3 Text scale
 
@@ -368,7 +368,7 @@ The approved sequence is:
 6. Resolve the layout against available logical space, using the constrained-layout rules.
 7. Convert logical dimensions to the target Qt Quick logical/display coordinate system exactly once.
 
-Display scale is an environmental renderer input, not a N0metry user preference and not another design-token multiplier. The Qt Quick implementation MUST NOT apply a second UI-scale or density multiplication after receiving resolved N0metry dimensions.
+Display scale is an environmental Qt/Linux input, not a N0metry user preference and not another design-token multiplier. The Qt Quick implementation MUST NOT apply a second UI-scale or density multiplication after receiving resolved N0metry dimensions.
 
 The approved composition order is UI scale once, then density for eligible dimensions or text scale for text metrics, followed by intrinsic/preferred sizing, hard accessibility constraints, layout, and one Qt Quick/display conversion. Exact platform-specific integration remains open.
 
@@ -447,7 +447,7 @@ The following details remain open before this domain can be fully frozen:
 | Sizing constraints | Review the sizing-resolution order and the precedence of accessibility minima over preferred dimensions. |
 | Responsive layout | **Priority approved (D-035):** reflow/wrap → alternate composition → local scroll → discoverable collapse of secondary content. Exact thresholds remain open. |
 | Accessibility dimensions | Define target, separation, and focus dimensions in coordination with the dedicated Accessibility domain. |
-| Precision | Review fractional-`nu` preservation and renderer-boundary rounding guidance. |
+| Precision | Review fractional-`nu` preservation and Qt Quick/device-pixel rounding guidance. |
 
 These remaining details are not permission to invent arbitrary global values. Preserve the owner-approved D-031–D-035 baseline while completing the detailed domain contracts.
 
