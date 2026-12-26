@@ -3,7 +3,7 @@ title: Dimensions and Spacing
 description: The shared dimensional, spacing, density, and scaling foundations for N0metry interfaces.
 ---
 
-**Status: Owner-approved dimensional baseline (D-031–D-035, 2026-12-17).** The N0metry Unit, 4-`nu`/2-`nu` spacing scale, density factors, separate UI/text scaling ranges and composition, and constrained-layout priority are approved. Exact component minima, accessibility dimensions, semantic role assignments, responsive thresholds, precision tolerances, and renderer details remain open. This is a framework-independent design specification; it does not prescribe Qt, QML, CSS, or physical-pixel implementation details.
+**Status: Owner-approved mathematical dimensional baseline (D-031–D-035, 2026-12-17), reconciled with D-132.** The N0metry Unit, 4-`nu`/2-`nu` spacing scale, density factors, separate UI/text scaling ranges and composition, and constrained-layout priority are approved. Exact component minima, accessibility dimensions, semantic role assignments, responsive thresholds, and precision tolerances remain open. These laws remain independent of QML syntax; the supported runtime maps them into Qt Quick logical coordinates. No Web renderer or generic renderer adapter is part of the N0metry runtime.
 
 ## 1. Purpose and scope
 
@@ -21,7 +21,7 @@ This domain covers:
 - Responsive and constrained sizing behavior.
 - Dependencies on geometry, typography, and accessibility.
 
-It does not define the final component inventory, platform layout APIs, or renderer-specific pixel conversion.
+It does not define the final component inventory, platform layout APIs, or Qt Quick logical-coordinate conversion.
 
 ## 2. Design goals
 
@@ -33,7 +33,7 @@ The system SHOULD satisfy these goals:
 4. **Customizability:** users can change global density and supported scale preferences without creating application-specific N0metry themes.
 5. **Legibility:** scaling and density changes must not make text, controls, focus indicators, or interaction targets unusable.
 6. **Composability:** geometry, typography, surfaces, primitives, and components consume the same dimensional foundations.
-7. **Renderer independence:** canonical rules describe dimensional relationships and outcomes, not a particular platform's unit system.
+7. **Mathematical independence:** canonical rules describe dimensional relationships and outcomes without relying on Qt classes or physical device pixels.
 
 These goals are proposed as the domain's acceptance criteria. Exact numeric values and formulas remain subject to owner review.
 
@@ -59,11 +59,11 @@ The final specification must define the relationship and composition of these co
 
 ### 4.1 Shared logical dimensions
 
-Canonical design laws MUST be expressed using a shared, renderer-independent dimensional model.
+Canonical design laws MUST be expressed using a shared mathematical dimensional model.
 
-The specification MUST define one canonical reference unit and the rules for converting it into each renderer's native measurement system before the dimensional contract is frozen. A design law MUST NOT depend on Qt device-independent pixels, QML units, browser CSS pixels, or another renderer-specific unit as its source of authority.
+The specification defines one canonical reference unit and its semantic magnitude independently of QML syntax. The supported QML runtime maps that unit into Qt Quick logical coordinate space. A design law MUST NOT depend on physical device pixels or a Qt/QML class as the authority for its mathematical meaning.
 
-The project owner approved the N0metry Unit (`nu`) as the canonical renderer-independent dimensional reference on 2026-12-16 (D-031).
+The project owner approved the N0metry Unit (`nu`) as the canonical mathematical dimensional reference on 2026-12-16 (D-031).
 
 ### 4.2 Canonical unit: N0metry Unit (`nu`)
 
@@ -71,13 +71,11 @@ One `nu` is the nominal magnitude of one screen reference pixel. A reference pix
 
 **Definition:** one `nu` has the nominal magnitude of one screen reference pixel: the visual-angle unit conventionally defined for screen layout at 96 reference pixels per inch and an arm's-length viewing distance. This is a reference magnitude, not a promise that one `nu` measures exactly 1/96 of a physical inch on every display. The [W3C CSS Values and Units specification](https://www.w3.org/TR/css-values-4/#absolute-lengths) defines the reference pixel by visual angle and relates the CSS `px` unit to 1/96 inch. N0metry would adopt that reference magnitude without making CSS or a browser renderer the authority for its design laws.
 
-**Renderer mapping:**
+**Qt Quick mapping:**
 
-- **V1 Qt Quick and Quickshell:** map one `nu` to one baseline unit in Qt's device-independent logical coordinate space. The renderer and platform display pipeline remain responsible for mapping logical geometry to device pixels.
-- **Future web renderer:** map one `nu` to one CSS reference pixel at baseline scale. The browser remains responsible for mapping CSS pixels to device pixels.
-- **Other renderers:** provide an adapter from `nu` to their own logical coordinate space. A renderer MUST preserve the declared visual size and MUST NOT reinterpret `nu` as a hardware pixel.
+The supported N0metry runtime maps one `nu` to one baseline unit in Qt's device-independent logical coordinate space. Qt and the active Linux display/session pipeline map logical geometry to physical device pixels. Quickshell consumers use the same N0metry QML component semantics; Quickshell-specific behavior is not part of the general unit definition.
 
-Qt's [high-DPI coordinate model](https://doc.qt.io/qt-6/highdpi.html) already separates application geometry from device resolution and identifies device-independent pixels as the normal coordinate system for Qt Quick and other high-level APIs. This makes a baseline logical-unit mapping practical for the V1 renderers.
+Qt's [high-DPI coordinate model](https://doc.qt.io/qt-6/highdpi.html) separates application geometry from device resolution and identifies device-independent pixels as the normal coordinate system for Qt Quick and other high-level APIs.
 
 N0metry dimensions MAY be fractional `nu` values. Implementations SHOULD preserve fractional values through layout and vector calculations and defer pixel rounding to the rasterization boundary where it is actually required.
 
@@ -340,7 +338,7 @@ The approved range provides a predictable text-enlargement control while preserv
 
 The specification MUST define a single, deterministic order for applying display conversion, global UI scale, density mapping, text scale, and component constraints.
 
-A given preference MUST be applied once to each dimensional role for which it is defined. Providers and renderers MUST NOT independently reapply a scale already incorporated into resolved dimensions.
+A given preference MUST be applied once to each dimensional role for which it is defined. Providers and Qt Quick components MUST NOT independently reapply a scale already incorporated into resolved dimensions.
 
 **Owner-approved deterministic composition (D-034):**
 
@@ -358,7 +356,7 @@ $
 T_{resolved}=T_{role}\times S_{ui}\times S_{text}
 $
 
-The layout then measures and allocates space using the resolved text metrics. Component and accessibility constraints are applied to the resulting preferred/intrinsic dimensions. Display conversion occurs only at the renderer boundary.
+The layout then measures and allocates space using the resolved text metrics. Component and accessibility constraints are applied to the resulting preferred/intrinsic dimensions. Display conversion occurs only at the Qt Quick rasterization boundary.
 
 The approved sequence is:
 
@@ -368,11 +366,11 @@ The approved sequence is:
 4. Resolve content-dependent intrinsic and preferred dimensions from the resulting metrics.
 5. Apply component and accessibility minimum/maximum constraints.
 6. Resolve the layout against available logical space, using the constrained-layout rules.
-7. Convert logical dimensions to the target renderer/display coordinate system exactly once.
+7. Convert logical dimensions to the target Qt Quick logical/display coordinate system exactly once.
 
-Display scale is an environmental renderer input, not a N0metry user preference and not another design-token multiplier. A renderer MUST NOT apply a second UI-scale or density multiplication after receiving resolved N0metry dimensions.
+Display scale is an environmental renderer input, not a N0metry user preference and not another design-token multiplier. The Qt Quick implementation MUST NOT apply a second UI-scale or density multiplication after receiving resolved N0metry dimensions.
 
-The approved composition order is UI scale once, then density for eligible dimensions or text scale for text metrics, followed by intrinsic/preferred sizing, hard accessibility constraints, layout, and one renderer/display conversion. Exact platform-specific integration remains open.
+The approved composition order is UI scale once, then density for eligible dimensions or text scale for text metrics, followed by intrinsic/preferred sizing, hard accessibility constraints, layout, and one Qt Quick/display conversion. Exact platform-specific integration remains open.
 
 ## 9. Accessibility requirements
 
@@ -398,7 +396,7 @@ Numeric target sizes and spacing thresholds are intentionally not stated in this
 
 N0metry dimensions MAY be fractional `nu` values. Layout and vector calculations SHOULD preserve their fractional results rather than rounding every intermediate value to an integer.
 
-Rounding SHOULD be delayed until a renderer or rasterization operation requires device-pixel alignment. A renderer MAY apply documented pixel snapping to strokes or edges where it improves visual crispness, but it MUST NOT mutate the canonical token value or feed a snapped value back into shared layout calculations.
+Rounding SHOULD be delayed until a Qt Quick rasterization operation requires device-pixel alignment. The Qt Quick implementation MAY apply documented pixel snapping to strokes or edges where it improves visual crispness, but it MUST NOT mutate the canonical token value or feed a snapped value back into shared layout calculations.
 
 The precision representation, maximum tolerated error, and any standard snapping rules remain implementation-contract decisions. No fixed-point precision, floating-point format, or rasterization algorithm is selected by this design draft.
 
@@ -423,7 +421,7 @@ No domain SHOULD introduce an unrelated unit system or independently reinterpret
 
 The following detailed conformance requirements remain under review; they must preserve the owner-approved D-031–D-035 baseline:
 
-1. All canonical dimensions MUST use one documented renderer-independent reference model.
+1. All canonical dimensions MUST use one documented mathematical reference model.
 2. Shared dimensional and spacing roles SHOULD use reusable tokens with stable semantics.
 3. Compatible applications MUST use the same effective global density and UI scale preferences.
 4. Density and scale behavior MUST be centrally defined; components and providers MUST NOT apply undocumented local multipliers.
@@ -445,7 +443,7 @@ The following details remain open before this domain can be fully frozen:
 | Density coverage | Review which spacing and preferred-size roles are density-adjustable, and which remain invariant. |
 | Typography coupling | **Approved:** density and text scale are separate; text scale is 100%–200%, default 100%, with 5-point increments (D-034). |
 | UI scale | **Approved:** 75%–200%, default 100%, with 5-point increments (D-034). |
-| Scale order | **Approved:** UI scale → eligible density or text scale → intrinsic/preferred sizing → accessibility constraints → layout → renderer conversion, with each transform applied once (D-034). |
+| Scale order | **Approved:** UI scale → eligible density or text scale → intrinsic/preferred sizing → accessibility constraints → layout → Qt Quick conversion, with each transform applied once (D-034). |
 | Sizing constraints | Review the sizing-resolution order and the precedence of accessibility minima over preferred dimensions. |
 | Responsive layout | **Priority approved (D-035):** reflow/wrap → alternate composition → local scroll → discoverable collapse of secondary content. Exact thresholds remain open. |
 | Accessibility dimensions | Define target, separation, and focus dimensions in coordination with the dedicated Accessibility domain. |
@@ -455,7 +453,7 @@ These remaining details are not permission to invent arbitrary global values. Pr
 
 ## 13. Approval boundary
 
-This document records the owner-approved D-031–D-035 dimensional baseline. Completion still requires numeric accessibility dimensions, semantic role coverage, responsive content-fit thresholds, and renderer-specific integration details.
+This document records the owner-approved D-031–D-035 dimensional baseline. Completion still requires numeric accessibility dimensions, semantic role coverage, responsive content-fit thresholds, and Qt Quick integration details.
 
 The design domain may be marked approved only after the owner resolves or explicitly defers the open decisions, the numeric and behavioral rules are internally consistent, and the specification has been checked against Geometry, Typography, Components, and Accessibility.
 

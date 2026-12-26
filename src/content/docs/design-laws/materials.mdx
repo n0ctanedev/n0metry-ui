@@ -1,9 +1,9 @@
 ---
 title: Materials
-description: Typed Material definitions, paint expressions, opacity, color resolution, and renderer compilation for canonical Surface roles.
+description: Material paint semantics, opacity, color resolution, compositing mathematics, and Qt Quick implementation boundaries for canonical Surface roles.
 ---
 
-**Status: Owner-approved V1 Material paint/rendering laws and Material/Color typed category APIs (D-127).** The provider-root and synchronous Engine invocation boundary is defined by D-124–D-126. The Material and Color constructor signatures, category output schemas, validation rules, and JSON payload representations are specified in [Material and Color Provider API V1](/reference/material-color-api-v1/). The whole-generation JSON schema/versioning, component orientation-context serialization, Color appearance/variant selection policy, duplicate-stop boundary rule, and numeric conformance tolerances remain open. This document contains the paint/material technical draft previously named “Surfaces and Materials”. The semantic Surface role catalogue is now a separate, specification-owned system documented in [Surface Roles](/design-laws/surfaces/). Material is a provider category; it is not the Surface role system.
+**Status: Owner-approved V1 Material paint and compositing laws (D-105–D-117), reconciled with D-132.** The mathematical Material semantics remain normative: supported paint kinds, component-associated gradient fields, interpolation spaces, orientation, alpha/opacity, and linear-light compositing. D-127's JavaScript constructors, provider output maps, and JSON payload are superseded historical API/serialization contracts; they are not the active QML provider interface. The QML Material provider and component-facing properties are established in later migration steps. The semantic Surface role catalogue is a separate, specification-owned system documented in [Surface Roles](/design-laws/surfaces/). Material is a provider category; it is not the Surface role system.
 
 ## 1. Material is the paint contract
 
@@ -40,7 +40,7 @@ Effects owns shadows, glow, blur, lighting, and quality controls. Material MUST 
 
 The owning component supplies the applicable N0metry UI state context (for example hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, or busy/loading) under the shared Interaction and component laws. The Surface role ID remains stable across those states; state variants do not create additional Surface registry entries or provider categories. The state context may affect the resolved Material/Color appearance, but it MUST NOT add top-level properties to the two-field Material object. The exact typed state-to-paint resolution schema remains part of the later Engine/Material contract.
 
-The rendering framework owns execution of the canonical paint and composition equations. A provider publishes declarative Material data; it MUST NOT publish executable GLSL, SPIR-V, shader closures, renderer snippets, or an alternate compositor.
+Qt Quick owns execution of the canonical paint and composition equations. A provider publishes declarative Material data; it MUST NOT publish executable GLSL, SPIR-V, shader closures, renderer snippets, or an alternate compositor.
 
 ## 3. Canonical Material evaluation model
 
@@ -66,7 +66,7 @@ Canonical Surface role
 
 A Material object has no additional top-level fields. In particular, orientation policy belongs to the owning component/rendering context, not to each Material record or gradient expression. Rendering capability and fallback behavior belong to the rendering framework, not to the Engine or Material object.
 
-Role-keyed Material provider output using the exact V1 constructors and typed values defined in [Material and Color Provider API V1](/reference/material-color-api-v1/):
+Role-keyed Material provider output using the exact V1 constructors and typed values defined in [Material and Color Provider API V1](/reference/material-color-api-v1/) — superseded historical JavaScript/JSON API:
 
 ```js
 export const definitions = {
@@ -92,7 +92,7 @@ The component's complete local-to-viewport affine transform is the canonical tra
 
 A singular transform has no inverse. A viewport-aligned spatial paint under a singular component transform MUST be rejected with a diagnostic rather than assigned an invented direction or silently changed to local orientation. Local mode remains evaluated in the component frame and follows the transform normally, subject to Geometry's own transform-validity rules.
 
-The Material object remains exactly `{ fill, opacity }`. Orientation policy belongs to the owning component/rendering context and is supplied consistently to the renderer. The exact Engine field names and serialized context schema remain open; the two modes and their behavior are normative under D-106 and D-116.
+The Material object remains exactly `{ fill, opacity }`. Orientation policy belongs to the owning component/rendering context and is supplied consistently by the owning QML component/runtime. The exact Engine field names and serialized context schema remain open; the two modes and their behavior are normative under D-106 and D-116.
 
 ## 5. Geometry coverage and antialiasing
 
@@ -104,7 +104,7 @@ $$
 
 with $0\leq c_g\leq1$.
 
-This is the ideal area-coverage definition. A renderer may approximate it with analytic edge integration, multisample coverage, or another conforming rasterization method. For $N$ uniform samples:
+This is the ideal area-coverage definition. Qt Quick may approximate it with analytic edge integration, multisample coverage, or another conforming rasterization method. For $N$ uniform samples:
 
 $$
 c_g≈(χ_G(p_1)+χ_G(p_2)+...+χ_G(p_N))/N
@@ -147,7 +147,7 @@ where $C_r$ and $\alpha_r$ are the resolved color and alpha. Material opacity re
 
 ### 6.2 Linear-gradient paint
 
-A linear gradient is one typed paint expression, not a separate layer or independently positioned object. Its field is evaluated in the component-associated normalized coordinate frame. A sample point is $q=(u,v)$; the field has a start anchor $p_0$ and non-zero direction vector $d$. The direction may equivalently be authored through two endpoints, with $d=p_1-p_0$. The exact constructor arguments are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
+A linear gradient is one typed paint expression, not a separate layer or independently positioned object. Its field is evaluated in the component-associated normalized coordinate frame. A sample point is $q=(u,v)$; the field has a start anchor $p_0$ and non-zero direction vector $d$. The direction may equivalently be authored through two endpoints, with $d=p_1-p_0$. The exact constructor arguments are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/) — superseded historical JavaScript/JSON API.
 
 The unbounded gradient parameter is:
 
@@ -171,7 +171,7 @@ Stops are ordered tuples $(s_i,C_i,\alpha_i)$:
 - At least two stops are required.
 - Stop positions MUST be non-decreasing. Equal positions are permitted and preserve their authored order.
 
-Two or more consecutive stops at the same position define a **hard transition**: the field transitions between the colors on either side without interpolating through the zero-width interval. A renderer MUST use the same deterministic endpoint/tie rule at the exact duplicated position as every other conforming renderer. The exact endpoint-side tie rule and its numeric comparison tolerance are versioned Engine conformance details; renderer-local choices are not permitted.
+Two or more consecutive stops at the same position define a **hard transition**: the field transitions between the colors on either side without interpolating through the zero-width interval. The Qt Quick implementation MUST use one deterministic endpoint/tie rule at the exact duplicated position. The exact endpoint-side tie rule and its numeric comparison tolerance are versioned Engine conformance details; implementation-local semantic variations are not permitted.
 
 For adjacent stops with distinct positions (where each later stop has a greater position than the preceding stop), the interpolation parameter is:
 
@@ -214,7 +214,7 @@ At $q=(0.25,0.75)$, the projection parameter is $t=0.5$. The Material Provider s
 
 ### 6.3 Radial-gradient paint
 
-V1 radial gradients are elliptical and use the same component-associated normalized coordinate frame as linear gradients. A radial field is defined by a center $c=(c_x,c_y)$ and two positive radii $r_x$ and $r_y$ along the selected field axes. The exact authoring constructor is defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
+V1 radial gradients are elliptical and use the same component-associated normalized coordinate frame as linear gradients. A radial field is defined by a center $c=(c_x,c_y)$ and two positive radii $r_x$ and $r_y$ along the selected field axes. The exact authoring constructor is defined in [Material and Color Provider API V1](/reference/material-color-api-v1/) — superseded historical JavaScript/JSON API.
 
 For sample point $q=(u,v)$, the normalized radial parameter is:
 
@@ -228,7 +228,7 @@ V1 radial gradients do not require a focal point, off-center focal geometry, mul
 
 ## 7. Color transfer and working values
 
-The canonical V1 Material compositing working space is **linear-light sRGB** (linear sRGB). All source-over arithmetic MUST use premultiplied linear-sRGB channel values. A renderer MUST NOT perform compositing arithmetic directly on gamma-encoded sRGB channels.
+The canonical V1 Material compositing working space is **linear-light sRGB** (linear sRGB). All source-over arithmetic MUST use premultiplied linear-sRGB channel values. The Qt Quick implementation MUST NOT perform compositing arithmetic directly on gamma-encoded sRGB channels.
 
 The active Color Provider first resolves a referenced n0.color.* token according to the current global appearance and its declared Color-variant context. Material consumes the resolved typed Color value; it does not calculate, adjust, or replace the token. A literal Color input declares its own source color space and alpha interpretation. Token-backed and literal values MUST both be converted into the required Material interpolation/compositing space before the applicable arithmetic.
 
@@ -298,31 +298,29 @@ $$
 
 If an unassociated output color is required, use $C_o=P_o/a_o$ when $a_o>0$. When $a_o=0$, the canonical RGB value is the zero vector.
 
-A renderer using fixed-function blending MUST configure the equivalent premultiplied source-over factors: source factor ONE and destination factor ONE_MINUS_SOURCE_ALPHA for both color and alpha. A renderer implementing destination composition manually MUST use the equations above. The two approaches MUST NOT both apply source-over, or the source will be composited twice.
+A Qt Quick rendering path using fixed-function blending MUST configure the equivalent premultiplied source-over factors: source factor ONE and destination factor ONE_MINUS_SOURCE_ALPHA for both color and alpha. A Qt Quick rendering path implementing destination composition manually MUST use the equations above. The two approaches MUST NOT both apply source-over, or the source will be composited twice.
 
 The composition target SHOULD remain premultiplied and linear-sRGB until the final sRGB output conversion. The destination is the already-composited result of prior draw operations in the order owned by the shared composition system. Material does not choose global z-order or draw order.
 
-A conforming implementation MUST preserve these equations on GPU and CPU/raster paths. A renderer MUST NOT substitute multiply, screen, overlay, color-dodge, destination-out, or another operator when source-over is required.
+A conforming implementation MUST preserve these equations on GPU and CPU/raster paths. The Qt Quick implementation MUST NOT substitute multiply, screen, overlay, color-dodge, destination-out, or another operator when source-over is required.
 
-## 10. Typed JavaScript paint authoring and compilation
+## 10. QML Material provider boundary
 
-Material roots use the exact Engine-provided operations and TypeScript-facing signatures in [Material and Color Provider API V1](/reference/material-color-api-v1/): `n0.material.none()`, `n0.material.solid(color)`, `n0.material.linear_gradient(options)`, and `n0.material.radial_gradient(options)`. The returned paint values use the closed V1 discriminated union; gradient interpolation and pad spread are explicit in the serialized form.
+The Material provider is a QML-native implementation. It exposes actual QML types, objects, and Components behind N0metry's stable public facades; ordinary applications do not import provider-private modules.
 
-A provider root may use ordinary JavaScript, TypeScript-transpiled modules, helper functions, or any other supported internal module organization. The root imports and composes its own modules and returns the complete role-keyed Material output. The Engine does not scan directories, load a provider's files, choose its module list, or merge partial module contributions.
+The approved paint model has four semantic kinds: no-fill, solid, linear gradient, and elliptical radial gradient. The Material meaning retains a fill expression and an independent opacity in the range [0, 1]. This two-part semantic model does not prescribe a JavaScript constructor, serialized discriminated union, JSON record, or QML property spelling.
 
-Typed constructors MUST produce fresh, declarative, JSON-compatible data values. They MUST NOT produce CSS/QSS/QML strings, HTML, JavaScript drawing callbacks, GLSL/SPIR-V, shader closures, renderer snippets, or executable renderer instructions. The API validates arguments synchronously; the Engine independently validates the complete output and MUST NOT rely on TypeScript's compile-time types as runtime validation.
+A paint may refer to one of the canonical Color roles or use an explicitly typed literal where the Color law permits it. Gradient coordinates, interpolation, stop ordering, orientation context, alpha handling, and compositing remain governed by the mathematical requirements in this document and the Color/Geometry laws. The exact QML properties, value types, attached context, and provider object composition are defined in later migration steps.
 
-A Material provider that uses `n0.color.ref(...)` MUST declare its Color category dependency. The Engine validates and binds each token reference against the active Color provider's complete canonical output. Because both appearances and both variants are retained, the compiled JSON preserves the canonical token reference and complete precomputed token table; the appearance/variant selection context is not chosen by this API. The Engine does not recalculate Color values.
+A Material provider MUST NOT publish executable renderer code, shader closures, browser/CSS instructions, or provider-specific drawing callbacks as the public Material contract. Internal implementation may use Qt Quick facilities or justified native host support, provided the defined paint semantics remain intact.
 
-The final Material map MUST contain exactly one `{ fill, opacity }` record for every canonical Surface ID in the V1 registry, with no extra or missing role keys. The final Geometry and Material maps MUST have identical Surface-key coverage. Unknown paint kinds, unsupported fields, invalid token references, arbitrary native code, or incomplete maps MUST fail validation.
+## 11. Qt Quick rendering and implementation responsibility
 
-## 11. Rendering belongs to the framework
+Qt Quick is the supported rendering system. The QML Material provider and N0metry component/runtime supply the selected paint semantics and associated component context; Qt Quick evaluates and renders them.
 
-The Engine does not evaluate paint on screen, generate a shader, or lower Material data into framework-native objects. It publishes the typed paint data and its canonical semantics in the compiled JSON document.
+The public Material API is not a generic renderer plugin contract. It does not publish a renderer-neutral JSON document or require an adapter layer for other UI frameworks. A non-Qt implementation may independently reuse the pure paint mathematics, but that does not make it a supported N0metry runtime.
 
-The rendering framework consumes the JSON and implements the approved behavior using its own rendering model. It may use QML items, Qt Quick scene graph facilities, custom painting, shaders, rasterization, browser technologies, or another appropriate mechanism. These are renderer implementation choices, not provider or Engine API contracts.
-
-A conforming renderer MUST preserve the Material laws defined in this document: paint kind, gradient coordinates and interpolation, Color resolution, alpha/opacity, component-supplied orientation, Geometry coverage, and linear-sRGB source-over compositing. If a renderer cannot preserve the required behavior, it is not conforming for that behavior. The Engine does not negotiate GPU/CPU capabilities or select a renderer fallback.
+GPU, CPU, scene-graph, custom-painting, and rasterization choices are internal Qt Quick implementation details. The chosen path MUST preserve the applicable equations, paint kind, gradient coordinates/interpolation, Color resolution, opacity/alpha, component orientation, Geometry coverage, and linear-sRGB source-over semantics. An implementation that cannot preserve a requested semantic result MUST report it as unsupported rather than silently substitute another paint kind or compositing operator.
 
 ## 12. Geometry regions and Material evaluation
 
@@ -330,7 +328,7 @@ A Geometry definition is associated with a canonical Surface role and produces t
 
 A frame, border, or outline that needs visible thickness MUST be represented by the corresponding Geometry region/area. The Material system paints that region using the same fill expression model used for other Surface roles. This keeps stroke-like shape construction in Geometry and paint construction in Material.
 
-Geometry and Material final definition tables are keyed by their canonical Surface role identifiers, never by array index, file order, or an inferred naming convention. Their category-specific payloads remain separate and are joined by the Engine during composition. The Material value for each key remains exactly the two-property `{ fill, opacity }` object.
+Geometry and Material QML provider definitions are associated with their canonical Surface role identifiers, never by array position or inferred naming convention. Their provider implementations remain independently owned and are composed by N0metry behind stable facades. The Material value for each key remains exactly the two-property `{ fill, opacity }` object.
 
 ## 13. Material composition and ordering
 
@@ -342,32 +340,32 @@ The fill expression may itself be a structured, nested typed paint value when it
 
 ## 14. Capability and fallback behavior
 
-Every conforming V1 renderer MUST preserve the canonical semantics for all four V1 paint kinds (none, solid, linear_gradient, and radial_gradient), the approved interpolation modes, linear-sRGB premultiplied source-over, Geometry coverage, and the component-supplied orientation policy.
+The supported Qt Quick implementation MUST preserve the canonical semantics for all four V1 paint kinds (none, solid, linear_gradient, and radial_gradient), the approved interpolation modes, linear-sRGB premultiplied source-over, Geometry coverage, and the component-supplied orientation policy.
 
-A renderer that cannot execute a GPU path MUST provide a CPU/raster path with equivalent behavior. GPU availability is an implementation choice; it MUST NOT change the Material result.
+A Qt Quick implementation that cannot use a GPU path MAY use a CPU/raster path with equivalent behavior. GPU availability is an implementation choice; it MUST NOT change the Material result.
 
-If the rendering framework cannot provide the required semantics for a requested Material expression and composition target, it MUST report that the requested behavior is unsupported rather than silently degrade the result. It MUST NOT force opacity to one, replace a requested gradient with a solid color, choose a different Color token, convert the request to another paint kind, or switch the selected orientation policy without an explicit higher-level decision. Any renderer-specific recovery or fallback is owned by that renderer and must preserve the required result.
+If the Qt Quick implementation cannot provide the required semantics for a requested Material expression and composition target, it MUST report that the requested behavior is unsupported rather than silently degrade the result. It MUST NOT force opacity to one, replace a requested gradient with a solid color, choose a different Color token, convert the request to another paint kind, or switch the selected orientation policy without an explicit higher-level decision. Any Qt Quick implementation recovery or fallback is owned by that renderer and must preserve the required result.
 
 A target without a separately addressable alpha channel is not automatically non-conforming if the implementation can still evaluate the required source-over result against its destination (for example, through a conforming raster/composition path). The requirement is semantic equivalence, not one specific framebuffer format.
 
-No-fill omits the fill pass and leaves the destination unchanged. Glass/frosted Material is not a V1 fallback and MUST NOT be simulated by Material with a blur approximation. Backdrop acquisition, blur execution, and quality controls remain Effects and renderer implementation work. Renderer capability descriptions and diagnostics are not Engine contract fields and are not additional Material record properties.
+No-fill omits the fill pass and leaves the destination unchanged. Glass/frosted Material is not a V1 fallback and MUST NOT be simulated by Material with a blur approximation. Backdrop acquisition, blur execution, and quality controls remain Effects and Qt Quick implementation work. Renderer capability descriptions and diagnostics are not Engine contract fields and are not additional Material record properties.
 
-## 15. Validation and atomic publication
+## 15. Validation and safe QML consumption
 
-A candidate Material output MUST be rejected before publication when:
+A Material provider value or component configuration MUST be rejected before it is used when:
 
 - The final definition table does not contain exactly one valid `{ fill, opacity }` record for every canonical Surface role, or Geometry/Material role-key coverage differs.
 - A required Geometry output, referenced canonical Color token, declared module, or other required dependency does not resolve.
-- A record contains an unknown top-level field, a missing fill or opacity, an unsupported paint kind, or renderer-native/executable code.
+- A record contains an unknown top-level field, a missing fill or opacity, an unsupported paint kind, or renderer-specific executable code.
 - Material opacity, stop alpha multipliers, stop positions, gradient parameters, center coordinates, or radii are non-finite; values with declared ranges fall outside those ranges.
 - A linear gradient has fewer than two stops, decreasing stop positions, an invalid zero/non-finite direction, or an unsupported interpolation mode. Duplicate stop positions are valid hard transitions and MUST retain their declared order.
 - A radial gradient has fewer than two stops, decreasing stop positions, non-finite center/radii, or a zero/negative radius.
 - A viewport-aligned spatial paint is supplied with a singular transform that prevents the required viewport-to-component coordinate conversion.
 - A token or literal Color fails type, source-space, alpha, or conversion validation.
 
-Validation MUST be atomic under D-042: no partial provider/material generation may be published. The previous last-known-good generation remains active on failure. Invalid numeric inputs MUST be rejected; silently clamping NaN, infinity, invalid radii, or out-of-range configuration is not permitted.
+Validation MUST prevent partial or invalid Material values from being exposed to components. Provider activation/rollback and last-known-good object lifetimes belong to the later QML runtime contract. Invalid numeric inputs MUST be rejected; silently clamping NaN, infinity, invalid radii, or out-of-range configuration is not permitted.
 
-The exact endpoint-side tie rule for duplicate-position hard stops, stop-position comparison tolerance, conversion precision, and cross-renderer numeric tolerance remain versioned Material conformance details. They MUST be identical across conforming renderers for a given contract version. The Engine reports provider/data validation failures; it does not report renderer capability failures.
+The exact endpoint-side tie rule for duplicate-position hard stops, stop-position comparison tolerance, conversion precision, and Qt Quick numerical conformance tolerance remain versioned Material conformance details. They MUST be identical across conforming renderers for a given contract version. The QML runtime reports provider/data validation failures; Qt Quick implementation diagnostics report unsupported rendering capabilities.
 
 ## 16. Required mathematical conformance tests
 
@@ -376,7 +374,7 @@ The implementation test suite MUST verify the equations and shared semantics rat
 - **Source-over:** include zero source alpha, full source alpha, half source alpha over opaque and translucent destinations, and repeated composition of at least three ordered layers. GPU and CPU/raster paths MUST agree within the versioned conformance tolerance.
 - **Alpha and coverage:** verify $c_g=1$ for fully covered samples, $c_g=0$ for uncovered samples, fractional edge coverage, zero Material opacity, zero paint alpha, and that Geometry coverage is applied exactly once.
 - **Linear gradients:** verify projection along the direction axis, endpoint stops, pad behavior before/after the stop domain, multiple stops, reversed direction, a diagonal field, and transparent-stop interpolation.
-- **Hard stops:** include adjacent stops at one shared position, verify the transition on both sides, and verify identical exact-boundary behavior across renderers.
+- **Hard stops:** include adjacent stops at one shared position, verify the transition on both sides, and verify identical exact-boundary behavior in the Qt Quick implementation.
 - **Radial gradients:** verify the center ($t=0$), elliptical boundary ($t=1$), points on both radii, pad behavior outside the ellipse, and rejection of zero/negative radii.
 - **Color resolution:** test canonical n0.color.* references in solid and gradient paints, both approved gradient interpolation modes, typed literal colors with explicit source spaces, and applicable appearance/Color-variant resolution.
 - **Orientation:** test local and viewport-aligned fields under translation, rotation, uniform/non-uniform scale, reflection, and shear. Verify that Geometry remains the clipping region and that viewport alignment preserves the viewport-referenced direction. Singular-transform viewport-aligned requests MUST fail with a diagnostic.
@@ -386,20 +384,20 @@ The implementation test suite MUST verify the equations and shared semantics rat
 
 A numeric source-over fixture SHOULD be included. With $c_g=0.75$, $o_m=0.4$, and $a_p=1$, the effective source alpha is $a_s=0.3$. For linear-sRGB source color $C_p=(0.8,0.2,0.1)$, the premultiplied source is $P_s=(0.24,0.06,0.03)$. Over an opaque backdrop $P_b=(0.05,0.06,0.08)$, source-over produces $P_o=(0.275,0.102,0.086)$ and $a_o=1$. This fixture catches incorrect alpha multiplication and straight-alpha blend factors.
 
-Identical resolved inputs and contract versions MUST produce equivalent paint samples and composite output across supported renderers. Numeric tolerances are versioned Engine conformance parameters, not renderer-local settings.
+Identical resolved inputs and contract versions MUST produce equivalent paint samples and composite output across supported Qt Quick execution paths. Numeric tolerances are versioned Engine conformance parameters, not renderer-local settings.
 
 ## 17. Still-open Material contract decisions
 
 The V1 paint semantics, orientation behavior, working/compositing space, source-over equations, role coverage, root-owned provider composition, and typed Material/Color category schemas are specified. The following remain open and MUST NOT be silently frozen:
 
-- The exact component-to-renderer orientation-context field names and JSON handoff shape; the local and viewport-aligned semantics themselves are fixed by D-106/D-116.
+- The QML component-to-Material orientation-context property contract; the local and viewport-aligned semantics themselves are fixed by D-106/D-116.
 - The global-versus-component Expressive/Restrained selection context used when a canonical Color reference is consumed. The token reference and four precomputed values are fixed; selection policy is not.
 - The endpoint-side tie rule and numeric comparison tolerance at a duplicated hard-stop position.
 - Numeric precision, conversion implementation details, and cross-renderer parity tolerance.
-- The whole-generation JSON schema/versioning and asset reference/embedding strategy.
-- Provider execution isolation and the minimum JavaScript/Qt runtime compatibility target.
+- The QML Material facade/property shape and provider object lifecycle.
+- QML provider trust, object lifetime, activation/replacement, and the narrow native Qt host boundary.
 
-Renderer-native APIs, shader formats, GPU/CPU selection, and framework fallback mechanisms are not Engine contract fields. They remain the responsibility of each rendering framework, which must preserve the approved Material semantics.
+Qt Quick-native APIs, shader formats, GPU/CPU selection, and fallback mechanisms are implementation choices. They are not a second public provider API and MUST preserve the approved Material semantics.
 
 ## 18. Relationship to adjacent domains
 
@@ -407,7 +405,7 @@ Renderer-native APIs, shader formats, GPU/CPU selection, and framework fallback 
 - [Color System](/design-laws/color/) owns color generation, semantic roles, color-space identity, and contrast meaning.
 - [Effects](/design-laws/index/) owns blur, shadows, glow, lighting, and effect quality; glass/frosted materials are deferred until that contract exists.
 - [Design Principles](/design-laws/principles/) governs system-wide visual and behavioral constraints.
-- [Layers, Providers and Scripting](/foundations/layers-and-scripting/) defines declarative provider ownership and the central compilation boundary.
+- [Architecture and Ecosystem Overview](/foundations/architecture/) and [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) define the QML provider and runtime boundaries.
 
 ## References
 
@@ -415,6 +413,6 @@ Renderer-native APIs, shader formats, GPU/CPU selection, and framework fallback 
 - [W3C CSS Color Module Level 4](https://www.w3.org/TR/css-color-4/) — color interpolation spaces, premultiplied gradient interpolation, and the distinction between linear-light and perceptually uniform interpolation.
 - [Geometry](/design-laws/geometry/)
 - [Color System](/design-laws/color/)
-- [Material and Color Provider API V1](/reference/material-color-api-v1/)
+- [Material and Color Provider API V1](/reference/material-color-api-v1/) — superseded historical JavaScript/JSON API
 - [Design Principles](/design-laws/principles/)
 - [Layers, Providers and Scripting](/foundations/layers-and-scripting/)
