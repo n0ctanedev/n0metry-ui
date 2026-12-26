@@ -928,7 +928,7 @@ The final Material map still has one { fill, opacity } definition for every cano
 
 ## D-119 — TypeScript-authored Engine and JavaScript provider runtime
 
-**Status:** Accepted (explicit owner direction: 2026-12-24); compatibility target specified by D-126
+**Status:** Superseded as an active V1 runtime/provider-language contract by D-131/D-132 (2026-12-26); retained as historical context
 
 The N0metry Engine is authored in TypeScript and distributed as one portable JavaScript ECMAScript-module bundle. The runtime artifact is ordinary JavaScript. Browser, QML, and other JavaScript hosts do not execute TypeScript source directly. Provider roots use JavaScript ECMAScript modules; provider authors MAY use TypeScript if it is transpiled to supported JavaScript before the host loads it.
 
@@ -936,7 +936,7 @@ The Engine MUST remain host-neutral: it MUST NOT depend on browser globals/DOM, 
 
 ## D-120 — Provider roots own module loading and composition
 
-**Status:** Accepted (explicit owner direction: 2026-12-24)
+**Status:** Superseded as an active provider-root/module-composition API by D-131/D-132 (2026-12-26); retained as historical context
 
 Each category layer has one root JavaScript ECMAScript module. The host loads the root and its standard ECMAScript import graph from any host-supported location, then supplies the root module to the Engine. A root may live in a local file, application resource, URL, or other location supported by the host; N0metry imposes no fixed folder, filename, sibling-module directory, or provider-group layout.
 
@@ -946,7 +946,7 @@ This decision supersedes D-110's fixed .lua/.d source layout and D-118's Engine-
 
 ## D-121 — Direct host API and host-owned source loading
 
-**Status:** Accepted; V1 API shape specified by D-125 (2026-12-24)
+**Status:** Superseded as an active portable-Engine host API by D-131/D-132 (2026-12-26); retained as historical context
 
 Web, QML/Qt, Quickshell, CLI tools, and other supported hosts communicate directly with the portable Engine module through its public JavaScript API. The host supplies selected provider roots and effective global configuration, requests compilation when relevant inputs change, reads actionable diagnostics, and retrieves the compiled JSON.
 
@@ -954,7 +954,7 @@ The host owns platform-specific source loading/module resolution, file watching 
 
 ## D-122 — One complete renderer-independent JSON generation
 
-**Status:** Accepted (explicit owner direction: 2026-12-24)
+**Status:** Superseded as the active compiled-JSON/renderer-handoff contract by D-131/D-132 (2026-12-26); retained as historical context
 
 Every successful Engine compilation produces one complete, versioned JSON document for the active N0metry generation. It combines all active category outputs and resolved data, including canonical Color values, Surface-to-Color pairings, Geometry, Material, Effects enablement and parameters, Typography, Iconography references/metadata, Motion, and required configuration/compatibility information.
 
@@ -964,7 +964,7 @@ The Engine does not render, lower values into platform APIs, choose GPU/CPU path
 
 ## D-123 — Basic actionable provider failure logs
 
-**Status:** Accepted (explicit owner direction: 2026-12-24); exact format open
+**Status:** Superseded as a JavaScript Engine diagnostic contract by D-131/D-132 (2026-12-26); the principle of actionable failure diagnostics remains applicable to the QML runtime and host
 
 Engine failures should be reported as basic, understandable, actionable logs. Where available, a log identifies where the error occurred (provider root/module, line/expression, setting, role, or output field), what failed and why, and what the provider author should inspect or change.
 
@@ -973,7 +973,7 @@ A large structured renderer-capability protocol is not required. Renderer implem
 
 ## D-124 — Default-exported provider descriptor and synchronous root entry
 
-**Status:** Accepted V1 provider-root contract (2026-12-24)
+**Status:** Superseded as an active JavaScript ESM provider-root contract by D-131/D-132 (2026-12-26); retained as historical context
 
 Each category-layer root MUST expose one default-exported descriptor object. The descriptor contains:
 - `metadata`: stable provider ID, category, provider version, `apiVersion`, declared dependencies, and settings metadata.
@@ -987,7 +987,7 @@ This decision fixes the root export and invocation shape, not the full settings 
 
 ## D-125 — Direct synchronous Engine compilation API
 
-**Status:** Accepted V1 host-facing API (2026-12-24)
+**Status:** Superseded as an active portable JavaScript Engine host API by D-131/D-132 (2026-12-26); retained as historical context
 
 The Engine bundle exposes `createEngine()`, which creates an independent Engine instance. The instance exposes `compile(request)`, a synchronous operation that accepts:
 - `providers`: exactly one loaded default-exported provider descriptor for each canonical provider category.
@@ -1001,7 +1001,7 @@ Provider execution is synchronous to keep one invocation model across supported 
 
 ## D-126 — ECMAScript 2016 V1 compatibility baseline
 
-**Status:** Accepted V1 language baseline (2026-12-24)
+**Status:** Superseded as an active provider/runtime language compatibility contract by D-131/D-132 (2026-12-26); retained as historical context
 
 The Engine's single ESM bundle and transpiled provider roots target ECMAScript 2016 (ECMA-262 7th edition) syntax and standard built-ins. The Engine and provider roots MUST use ESM and MUST NOT rely on browser, Node.js, Qt/QML, or Quickshell globals.
 
@@ -1012,7 +1012,7 @@ This is a JavaScript language/module target, not a declaration of the minimum su
 
 ## D-127 — V1 typed Material and Color authoring APIs and category output schemas
 
-**Status:** Accepted as the category-level V1 contract under the owner-directed API-design workstream (2026-12-25). The contract is specified in [Material and Color Provider API V1](/reference/material-color-api-v1/). It extends D-105, D-108, D-111, D-112–D-117, and D-124–D-126 without changing the Engine/host API or renderer responsibility split.
+**Status:** Superseded as a JavaScript/TypeScript constructor and JSON category-output API by D-131/D-132 (2026-12-26); retained for traceability of approved Material/Color semantic value rules, which must be expressed through the later QML API
 
 ### Canonical Color authoring and output
 
