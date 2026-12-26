@@ -398,11 +398,11 @@ The earlier direction proposed a renderer-independent, Engine-owned serialized s
 
 The earlier proposal to define notches as standardized Geometry edge features is withdrawn. Notch behavior MUST NOT be specified as part of the Geometry path model. The owner has reserved Frame as a separate future design concept; its scope and behavior are not yet defined.
 
-## D-057 — Custom Geometry Provider profiles conform to canonical laws
+## D-057 — Custom Geometry profiles conform to canonical laws
 
-**Status:** Accepted (owner approval: 2026-12-17)
+**Status:** Accepted mathematical/provider-conformance rule; serialized representation clarified by D-131/D-132
 
-Geometry Providers MAY define custom shape profiles and edge arrangements. Custom profiles MUST use the engine-owned renderer-independent shape/path model and conform to canonical coordinates, dimensions, corner interpolation, circular endpoints, smoothing semantics, join continuity, contour validity, proportional constraints, and output contracts. Providers MUST NOT redefine canonical geometry laws or publish renderer-specific geometry contracts.
+Geometry providers MAY define custom shape profiles and edge arrangements. Custom profiles MUST preserve canonical coordinates, dimensions, corner interpolation, circular endpoints, smoothing semantics, join continuity, contour validity, proportional constraints, and all applicable Geometry Design Laws. The internal QML representation is not prescribed. Providers MUST NOT redefine canonical geometry laws or expose provider-private path conventions through the public QML API.
 
 ## D-058 — Frame is separate from Geometry; notch proposal withdrawn
 
@@ -420,19 +420,19 @@ All canonical Geometry path coordinates, points, control points, radii, and dime
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-The canonical shape-local coordinate origin is at the top-left. The positive X axis points right, and the positive Y axis points downward. Every Geometry Provider and renderer adapter MUST use this orientation consistently. The exact local-bounds normalization and serialization fields remain open.
+The canonical shape-local coordinate origin is at the top-left. The positive X axis points right, and the positive Y axis points downward. Every QML Geometry implementation MUST preserve this orientation. The exact QML property and internal storage representation are defined in the provider/API steps.
 
-## D-061 — SVG-like canonical path command coverage
+## D-061 — Canonical path-segment mathematical vocabulary
 
-**Status:** Accepted direction (owner approval: 2026-12-17); exact schema/serialization open
+**Status:** Accepted semantic path vocabulary; serialized command/record model superseded by D-131/D-132
 
-The engine-owned renderer-independent path model MUST support a broad SVG-like command set, including move-to, line-to, horizontal/vertical line-to, cubic and quadratic Bezier curves, smooth cubic and quadratic curves, elliptical arcs, and close-path. Both absolute and relative command forms MUST be supported. SVG path strings remain an interchange format; the canonical internal representation is a typed engine-owned model with equivalent command semantics.
+The Geometry laws define the mathematical meaning of move, line, quadratic/cubic Bezier, elliptical-arc, and close operations. QML-facing input MAY provide shorthand such as horizontal/vertical lines or smooth Bezier commands where useful, but equivalent inputs MUST produce the same mathematical geometry. SVG path strings MAY be used for interchange only where equivalence is reliable. No typed Engine-owned command array or serialized canonical path model is required.
 
 ## D-062 — Closed contours, stroke-only open paths, and winding
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Filled shapes MUST use closed contours. Open paths MAY be used only for explicitly defined stroke-only semantic roles. Compound shapes MAY contain multiple contours and internal holes. Outer contours MUST wind clockwise and internal hole contours counter-clockwise in the canonical top-left-origin, positive-Y-down coordinate system. The exact fill-rule field and serialization remain schema details.
+Filled shapes MUST be mathematically closed. Open paths MAY be used only for explicitly defined stroke-only semantic roles. Compound shapes MAY contain multiple contours and internal holes. Outer contours MUST wind clockwise and internal hole contours counter-clockwise in the canonical top-left-origin, positive-Y-down coordinate system. The canonical fill rule is non-zero winding; QML representation/serialization is an implementation detail.
 
 ## D-063 — Multiple contours and internal holes
 
@@ -456,7 +456,7 @@ Strokes/borders are centered on the shape boundary by default. An explicitly def
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Invalid custom shape/path geometry MUST cause the candidate resolved generation to fail validation. This includes malformed or unsupported command data, impossible contour topology, invalid compound-contour winding/fill results, and an offset that cannot be resolved into valid geometry after the approved constraints are applied. The system MUST NOT skip the invalid shape and publish the remaining provider output, nor publish a partial generation. The last-known-good generation MUST remain active, following the atomic publication rule in D-042. Diagnostics SHOULD identify the invalid shape/contour and the violated contract without altering the published generation.
+Invalid custom shape/path geometry MUST be rejected before it is exposed as a valid QML component result. This includes malformed or unsupported geometry input, impossible contour topology, invalid compound-contour winding/fill results, and an offset that cannot be resolved into valid geometry after the approved constraints are applied. An implementation MUST NOT silently skip an invalid contour or expose a partially constructed shape as valid. Provider activation, facade replacement, and last-known-good object lifetime are defined by the later QML runtime lifecycle step. Diagnostics SHOULD identify the invalid shape/contour and the violated mathematical or public QML contract.
 
 
 ## D-067 — Retire the scalar inner-radius clamp from active Geometry
@@ -487,13 +487,13 @@ Compound filled shapes MUST use the non-zero winding fill rule. Each top-level o
 
 **Status:** Accepted and refined by D-075–D-080 (owner approval: 2026-12-17); exact matrix/record schema open
 
-The canonical Geometry model MUST support renderer-independent affine transforms for translation, scaling, rotation, and shear. Transform meaning MUST be owned by the Geometry contract and MUST NOT be delegated to renderer-specific matrix conventions. Transform data remains attached to the relevant shape/path groups. The canonical convention uses column vectors and parent × local composition, so local transforms apply first. Negative scaling/reflection is permitted, followed by contour-winding normalization. Final bounds are normalized only after the complete transform stack, using a final shape-root translation. Exact typed fields, matrix serialization, and degenerate-transform validation remain open.
+The Geometry laws define affine-transform semantics for translation, scaling, rotation, and shear independently of Qt matrix APIs. The canonical convention uses column vectors and parent × local composition, so local transforms apply first. Negative scaling/reflection is permitted, followed by contour-winding normalization. Final bounds are normalized only after the complete transform stack, with the complete outer-bounds top-left at (0,0). Implementations MAY retain hierarchical transforms or flatten them internally only when the resulting geometry is mathematically equivalent. No transform-record or matrix-serialization schema is prescribed.
 
 ## D-072 — Full SVG-like elliptical arcs and geometry-only SVG interchange
 
 **Status:** Accepted (owner approval: 2026-12-17); exact serialization/mapping open
 
-Elliptical-arc path commands MUST expose X and Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are outside the Geometry interchange contract. SVG path strings remain an interchange format, not the canonical internal representation.
+An elliptical arc is mathematically defined by X/Y radii, axis rotation, large-arc selection, sweep direction, and endpoint. A QML-facing path input MAY expose these values directly or through an equivalent representation. SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and Material semantics are outside the Geometry interchange contract. SVG path strings remain an interchange format, not the Design Law's canonical authority.
 
 ## D-073 — Geometry and Material stroke responsibility split
 
@@ -508,11 +508,11 @@ Geometry owns the canonical shape boundary/path, cap and join geometry, frame/bo
 When geometry features exceed valid local bounds, the system MUST apply one common reduction factor to the smallest affected shared geometry group. All features in that group MUST be reduced together so relative proportions and shared values are preserved. The group MUST be no broader than necessary to preserve the affected shared relationship. This rule also applies when constraining an oversized inward inset to the largest valid value.
 
 
-## D-075 — Typed canonical path-segment records
+## D-075 — Preserve canonical path-segment meaning
 
-**Status:** Accepted (owner approval: 2026-12-17); exact field schema/serialization open
+**Status:** Superseded as a typed serialized path-record API by D-131/D-132; the mathematical segment meanings remain part of Geometry
 
-Canonical compiled paths MUST use typed segment records with explicit Move, Line, Bezier, Arc, and Close record kinds. Bezier records represent quadratic or cubic curves with their required control points and endpoint. Arc records carry X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. Smooth Bezier and horizontal/vertical line input commands normalize into ordinary Bezier and Line records.
+The former proposal required typed serialized Move, Line, Bezier, Arc, and Close records. That data structure is not an application/provider ABI. The Geometry law retains the corresponding mathematical operation meanings and requires shorthand input to resolve equivalently. A QML implementation chooses its internal representation and MUST preserve curve geometry, endpoints, and closure semantics.
 
 ## D-076 — Preserve equivalent absolute and relative Geometry input
 
@@ -524,7 +524,7 @@ Geometry input MAY use absolute or relative path commands. Relative coordinates 
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Canonical affine transform data MUST remain attached to its relevant shape/path group. Transforms MUST NOT be flattened prematurely into child path coordinates. The model supports translation, scaling, rotation, and shear independently of renderer APIs.
+Canonical affine transforms MAY be represented hierarchically or flattened internally. Any representation MUST preserve the complete translation, scaling, rotation, and shear result and the approved parent/local composition order. Implementations MUST NOT flatten or approximate transforms in a way that changes the resulting geometry.
 
 ## D-078 — Parent/local affine-transform composition
 
@@ -536,19 +536,19 @@ The canonical affine convention uses column vectors. A composed transform is M_t
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Negative scaling MAY reflect Geometry. After the complete transform stack, contour winding MUST be normalized to the canonical direction while preserving each contour's outer, hole, or nested-island role. The transform hierarchy MUST remain represented; child paths MUST NOT be flattened solely to correct winding.
+Negative scaling MAY reflect Geometry. After the complete transform stack, contour winding MUST be normalized to the canonical direction while preserving each contour's outer, hole, or nested-island role. The chosen implementation representation MUST NOT change topology or orientation semantics.
 
 ## D-080 — Normalize bounds after the complete transform stack
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-The final bounds of the entire transformed compound shape MUST be calculated after its complete transform stack. The top-left of those final outer bounds MUST be placed at (0,0) using a final shape-root translation. Child path data and group transforms remain retained rather than being flattened to perform normalization.
+The final bounds of the entire transformed compound shape MUST be calculated after the complete transform stack. The top-left of those final outer bounds MUST be placed at (0,0). This is a mathematical result requirement; whether an implementation performs the translation as a parent transform or applies it to internal coordinates is not prescribed.
 
 ## D-081 — Explicit closure for filled contours
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Every filled contour MUST include an explicit Close path-segment record. Missing closure is invalid and MUST NOT be silently inferred. Open paths MAY be used only for explicitly designated stroke-only roles.
+Every filled contour MUST be mathematically closed. An implementation MUST NOT silently interpret an open contour as a valid filled closed region. Open paths MAY be used only for explicitly designated stroke-only roles. No specific Close record representation is prescribed.
 
 ## D-082 — Elliptical-arc zero and negative radii
 
@@ -608,7 +608,7 @@ V1 Geometry MUST support miter, bevel, and round stroke joins. Miter joins MUST 
 
 **Status:** Accepted (owner approval: 2026-12-17); diagnostic schema open
 
-Geometry-only SVG import MUST ignore paint, material, and styling attributes. The importer MUST emit structured diagnostics identifying ignored non-geometry data. Such attributes MUST NOT become opaque Geometry metadata or be imported as Material paint or Surface-role values through the Geometry contract.
+Geometry-only SVG import MUST ignore paint, Material, and styling attributes. An importer SHOULD emit actionable diagnostics identifying ignored non-geometry data. Such attributes MUST NOT become opaque Geometry metadata or be imported as Material paint or Surface-role values through the Geometry contract.
 
 ## D-092 — Reject SVG imports with unsupported geometry when conversion is not equivalent
 
