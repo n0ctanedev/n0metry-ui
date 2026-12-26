@@ -22,7 +22,9 @@ This plan governs the complete N0metry architecture migration from the previous 
 | Current blocker | None recorded |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
-| Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |\n| M01 audit source | Migration at 361cad7d5ef64e3c8783c67c2c6c41e44d324b70 (tree f558b5b66d2facf2ebb1f9a9a08aa14a4c3f0618) |\n| M01 deliverable | MIGRATION-SUPERSESSION-MAP.md — 49-file disposition matrix, branch/PR inventory, retained laws, conflicts and link findings |
+| Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
+| M01 audit source | Migration at 361cad7d5ef64e3c8783c67c2c6c41e44d324b70 (tree f558b5b66d2facf2ebb1f9a9a08aa14a4c3f0618) |
+| M01 deliverable | MIGRATION-SUPERSESSION-MAP.md — 49-file disposition matrix, branch/PR inventory, retained laws, conflicts and link findings |
 
 The initial migration PR establishes this plan and its execution rules. It is intentionally not an implementation PR and MUST NOT be merged while migration steps remain. Continue on the existing `Migration` branch and PR; do not create a replacement branch or parallel migration PR.
 
@@ -1079,7 +1081,8 @@ Append one record after every completed migration step. Do not overwrite earlier
 | Step | Status | Checkpoint commit | Changed paths | Verification | Notes |
 |---|---|---|---|---|---|
 | Handover plan | Complete | Created with this migration PR | `MIGRATION-PLAN.md`, contributor/state guidance | Repository architecture and Qt/QML source audit | Execution begins at M01 |
-| M01 | Complete | This checkpoint commit on Migration | MIGRATION-SUPERSESSION-MAP.md, MIGRATION-PLAN.md, PROJECT-STATE.md, ROADMAP.md | Remote GitHub tree/PR/branch review; 49-file inventory; source/test and public-doc review; 22-page internal-route audit | No implementation changes; one probable stale docs route recorded for later cleanup. |\n| M02–M18 | Not started | — | — | — | Continue strict sequential workflow |
+| M01 | Complete | e6f8a2407730979ab855e95cd1690422a61bbec7 | MIGRATION-SUPERSESSION-MAP.md, MIGRATION-PLAN.md, PROJECT-STATE.md, ROADMAP.md | Remote GitHub tree/PR/branch review; 49-file inventory; source/test and public-doc review; 22-page internal-route audit | No implementation changes; one probable stale docs route recorded for later cleanup. |
+| M02–M18 | Not started | — | — | — | Continue strict sequential workflow |
 
 Use this template for each new record:
 
