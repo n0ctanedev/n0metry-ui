@@ -110,7 +110,7 @@ The Engine does not perform operating-system package installation, filesystem di
 
 N0metry resolves global/system configuration and provider-level settings independently.
 
-**Global/system configuration** is owned by the N0metry specification/Engine, not providers. It includes ecosystem-wide values such as appearance mode, contrast mode, and seed colours. It is user-editable under `~/.local/share/n0metry/` (an illustrative root-level file is `global.json`; exact filename/schema remain open). The host reads/writes the user-owned file and supplies the effective global object to the Engine. The Engine exposes it to provider roots through a separate read-only compile-context input. Provider metadata MUST NOT define these controls or override their values.
+**Global/system configuration** is owned by the N0metry specification/Engine, not providers. It includes ecosystem-wide values such as appearance mode, contrast mode, and seed colours. It is user-editable in `~/.local/share/n0metry/global.json`; the global schema remains open. The host reads/writes the user-owned file and supplies the effective global object to the Engine. The Engine exposes it to provider roots through a separate read-only compile-context input. Provider metadata MUST NOT define these controls or override their values.
 
 **Provider-level settings** are owned by each category-layer provider. Installed provider packages live under:
 

@@ -1093,16 +1093,16 @@ The owner clarified that users must be able to install and apply a complete skin
 - Deconstruction exposes the package's provider mapping for edits; it does not mutate or fork the installed source package. A customized composition may be saved separately and may retain source-pack provenance. The effective provider mapping records every replacement.
 - Preserve the portable Engine boundary: the host/package mechanism installs, updates, removes, locates, and loads files/modules, and reads/writes persistent configuration. The Engine consumes supplied manifests/descriptors and owns portable resolution, validation, composition, and compilation; it MUST NOT gain filesystem, network, or package-manager dependencies.
 - Provider-level settings belong to installed category-layer provider identities and MUST be retained for all installed providers, active or inactive. Provider packages ship per-layer defaults and settings metadata. The storage and resolution model for these settings is clarified and superseded by D-130: package `defaults.json` first, then the user-owned per-package/category override. This is separate from global/system configuration.
-- Do not write user overrides into package-owned provider directories; package directories may be read-only and package-manager-owned. Exact filenames, path encoding, settings schema, migrations, and any future per-skin overrides remain open.
+- Do not write user overrides into package-owned provider directories; package directories may be read-only and package-manager-owned. D-130 confirms the global filename and per-category provider override path convention. Path encoding, settings schemas, migrations, and any future per-skin overrides remain open.
 - A provider uses its stored settings wherever it is selected. Per-skin overrides are not implied and would require a separately approved precedence rule.
 - Skin-pack manifest format, install/distribution lifecycle, bundled-versus-external provider references, partial-pack behavior, and asset ownership/representation remain open.
 
-D-129 clarifies the logical model and responsibility boundary. It does not finalize package archives, installation mechanics, Engine method signatures, storage filenames, or asset serialization.
+D-129 clarifies the logical model and responsibility boundary. It does not finalize package archives, installation mechanics, Engine method signatures, provider settings schemas/migrations, or asset serialization. D-130 confirms the global and provider-override file paths.
 
 
 ## D-130 — Separate global/system configuration from provider settings
 
-**Status:** Owner-confirmed architecture direction (2026-12-26); exact global-config filename, provider settings schema, and merge details remain open.
+**Status:** Owner-confirmed architecture direction (2026-12-26); global filename confirmed as `global.json`. Global schema, provider settings schema, and merge details remain open.
 
 The owner clarified that N0metry has two independent configuration domains. The term **system configuration** means N0metry-wide settings that all providers follow; it does NOT mean administrator-owned files or a configuration directory under `/etc`.
 
@@ -1110,7 +1110,7 @@ The owner clarified that N0metry has two independent configuration domains. The 
 
 - Contains N0metry-wide values such as Light/Dark appearance, contrast mode, seed colours, and other specification/Engine-owned visual policy.
 - Is owned by the N0metry specification and Engine. Providers MUST NOT define these settings in their metadata, provide competing defaults for them, or override them.
-- Is user-configurable through the N0metry Settings UI and stored in a user-owned N0metry data/configuration scope under `~/.local/share/n0metry/`. A root-level file such as `global.json` is illustrative only; the exact filename and global schema remain open.
+- Is user-configurable through the N0metry Settings UI and stored in the user-owned file `~/.local/share/n0metry/global.json`. The global schema remains open.
 - Is resolved by the Engine/configuration manager and supplied to provider roots as a separate, read-only global/system input where relevant. It MUST NOT be merged into a provider's own `settings` object.
 
 ### B. Provider-level settings
@@ -1157,4 +1157,4 @@ The host performs package installation and filesystem reads/writes. The portable
 
 There is no administrator configuration layer under `/etc/n0metry/` in this model. The global/system settings and mutable provider overrides live in user scope. The package installation root remains `/usr/share/n0metry/providers/`.
 
-D-130 supersedes D-011's single three-stage configuration chain and clarifies the provider-settings portion of D-129. It does not freeze every configuration filename, nested merge rule, package lifecycle, or provider settings-schema field.
+D-130 supersedes D-011's single three-stage configuration chain and clarifies the provider-settings portion of D-129. It does not freeze provider settings schemas/migrations, nested merge rules, package lifecycle, or per-skin overrides.

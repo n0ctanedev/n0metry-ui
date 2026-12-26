@@ -1141,7 +1141,7 @@ Global/system configuration is N0metry-wide visual policy followed by every acti
 - Ownership and schema belong to the N0metry specification and Engine, not to individual providers.
 - Providers MUST NOT declare, redefine, own, or override these values.
 - Users edit them through controls defined by the N0metry Settings UI.
-- Values are stored in user scope under `~/.local/share/n0metry/`. A root-level `global.json` is illustrative; the exact filename/schema remains open.
+- Values are stored in the user-owned file `~/.local/share/n0metry/global.json`. The global schema remains open.
 - The Engine supplies relevant values to providers through a separate read-only compile-context input.
 
 "System" describes ecosystem-wide scope, not Linux administrator/root ownership. There is no administrator-owned `/etc/n0metry/` configuration layer in this model.
@@ -1164,7 +1164,7 @@ The two domains resolve separately:
 
 The user-owned N0metry configuration/data root is `~/.local/share/n0metry/`. Keep the two configuration domains separate.
 
-Illustrative structure; the global file name is not frozen:
+The global file name is fixed as `global.json`; the global schema remains open:
 
 ~~~text
 ~/.local/share/n0metry/
@@ -1179,7 +1179,7 @@ The global file contains N0metry-owned global/system values. Each `<owner.pkg_na
 
 Provider package files and defaults live under `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/`. See [Skin Packs, Editable Compositions, and Provider Settings](/foundations/skin-packs-and-provider-settings/) for the complete owner-approved example layout.
 
-The configuration system supports partial overrides, sensible defaults, validation, clear diagnostics, and modular files. Exact file syntax, global filename, and per-provider merge behavior remain open.
+The configuration system supports partial overrides, sensible defaults, validation, clear diagnostics, and modular files. The exact global schema and per-provider merge behavior remain open.
 
 ## 36. Central configuration manager
 

@@ -3,7 +3,7 @@ title: Skin Packs, Editable Compositions, and Provider Settings
 description: How installable skin packs resolve into editable category-provider compositions, and how provider defaults and user settings are stored.
 ---
 
-**Status: Owner-confirmed architecture direction (D-129, 2026-12-26).** This page clarifies the distinction between an installable skin pack, the seven category-layer providers, the Engine's composition operations, and persistent provider settings. Exact manifest formats, package lifecycle, storage filenames, and public method names remain open.
+**Status: Owner-confirmed architecture direction (D-129/D-130, 2026-12-26).** This page clarifies the distinction between an installable skin pack, the seven category-layer providers, the Engine's composition operations, and persistent provider settings. The global filename and provider override path convention are confirmed; exact manifest formats, package lifecycle, provider settings schemas/migrations, and public method names remain open.
 
 ## 1. Two kinds of provider-shaped things
 
@@ -68,7 +68,7 @@ This is N0metry-wide visual policy: Light/Dark appearance, contrast mode, seed c
 - The N0metry specification and Engine own the schema and controls.
 - Providers MUST NOT declare, redefine, own, or override these values.
 - Users edit them through the N0metry Settings UI.
-- They live in user scope under `~/.local/share/n0metry/`. A root-level file such as `global.json` is illustrative; its exact name/schema remains open.
+- They are stored in the user-owned file `~/.local/share/n0metry/global.json`; the global schema remains open.
 - The Engine supplies relevant global values to providers through a separate read-only compile-context input.
 
 ### 4.2 Provider-level settings
@@ -140,7 +140,7 @@ The exact asset identity, URI/path model, deduplication, validation, bundling, a
 - Whether every complete skin pack must bundle all seven providers or may reference externally installed providers; partial-pack behavior.
 - Exact Engine composition-management API and host-to-Engine descriptor handoff.
 - Exact custom-composition save/export and source-pack provenance model.
-- Exact provider settings schema, migration identity, and path/filename encoding.
+- Exact provider settings schema/migration identity and path-encoding rules.
 - Whether skin-specific setting overrides are needed in addition to provider-owned settings.
 - Asset ownership, identity, resolution, distribution, and final JSON representation.
 

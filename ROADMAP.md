@@ -291,7 +291,8 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 - [x] Define persistent provider settings for all installed category providers, active or inactive.
 - [x] Preserve provider-owned defaults in package directories and use separate provider-ID-keyed system/user override directories.
 - [ ] Finalize skin-pack manifest, package lifecycle, and Engine composition API contracts.
-- [ ] Finalize settings schemas, version migration, and exact per-provider path/filename contract.
+- [x] Confirm the per-provider user-override path/filename convention in D-130.
+- [ ] Finalize provider settings schemas and version migration.
 - [ ] Decide whether per-skin overrides are needed; do not add them implicitly.
 - [ ] Resolve asset ownership, identity, distribution, and compiled-document representation with the owner.
 
@@ -304,5 +305,6 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 - [x] Confirm package-owned per-layer `defaults.json`, metadata, root module, and optional `data.d/`.
 - [x] Confirm provider-level user overrides at `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
 - [x] Read provider defaults first, then overlay configured values; retain settings for inactive providers.
-- [ ] Finalize global config filename/schema, provider setting schema/migration, and exact nested merge semantics.
-- [ ] Update Engine compile-context contract for the distinct read-only global input and provider `settings`.
+- [x] Confirm the global configuration filename as `~/.local/share/n0metry/global.json`.
+- [ ] Finalize the global schema, provider settings schema/migration, and exact nested merge semantics.
+- [x] Document the separate read-only global input and provider `settings` in the Engine compile-context contract; keep the exact API property name open.
