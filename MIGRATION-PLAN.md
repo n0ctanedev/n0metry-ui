@@ -290,31 +290,61 @@ Do not use filesystem scanning inside each component. Provider discovery/activat
 
 SFX is a distinct eighth provider category. It is not part of visual Effects, does not define Motion, and does not own interaction semantics. It provides actual QML-native sound-bank/playback objects behind the stable N0metry runtime boundary.
 
-**Ownership and dispatch**
+The complete proposed event catalogue, control-family coverage, typed variant selectors, and routing precedence are documented in [Public Component and Primitive API — Sound-feedback event contract](/foundations/component-api/). That catalogue is specification-owned by N0metry; provider packages supply mappings/assets and never decide whether an interaction is semantically valid.
 
-- N0metry Design Laws/public Components own the semantic sound-event vocabulary and the conditions under which an event is emitted.
-- Interactive Components dispatch one canonical event after a committed semantic transition; they do not call a provider directly and do not expose sound file paths, provider identifiers, audio backend objects, or provider-specific sound names.
-- The initial event families are: `n0.sfx.control.activate`; `n0.sfx.control.toggle.on/off`; `n0.sfx.control.adjust` for committed value adjustments; `n0.sfx.control.commit` for completed text/value entry; `n0.sfx.selection.change`; `n0.sfx.overlay.open/close`; `n0.sfx.menu.open/close`; `n0.sfx.feedback.success/warning/error`. A Menu emits its specific `menu.open/close` events instead of generic `overlay.open/close`, preventing duplicate cues for one popup transition.
-- Every interactive Component dispatches its relevant semantic event after a committed transition. Slider-like controls emit one adjustment event when a value change is committed, not on every drag frame; text/value-entry controls emit commit only when their documented contract reports completion. A disabled/inert control, canceled activation, or uncommitted state change emits no activation/confirmation event. Hover, pointer motion, focus acquisition, and raw keystrokes are silent by default. A provider can map any eligible event to silence.
-- Sound playback is non-blocking and best-effort. Missing providers/assets, muted settings, unavailable audio output, or backend errors never cancel an interaction or remove its visual/accessibility feedback. Sound MUST NOT be the only channel for state or outcome.
+**Ownership and event families**
+
+- N0metry Design Laws/public Components own event eligibility, event identity, ordering, cancellation, and the meaning of every interaction.
+- The catalogue contains **device-level events** for pointer hover/button down/up/cancel/click/double/context/long-press/drag/scroll; keyboard key down/up/auto-repeat/shortcut/navigation/confirm/cancel; and supported gamepad button/navigation/confirm/cancel events.
+- It contains **component-level events** for hover/focus enter/leave, press begin/end/cancel/hold/repeat, single/double/context click, accepted activation, toggle activate/deactivate, check/uncheck, select/deselect, value-change begin/step/commit/cancel, edit begin/commit/cancel/clear, expand/collapse, open/close, validation accept/reject, and disabled-attempt.
+- Component-specific families cover Button/ToolButton, CheckBox, RadioButton, Switch, Slider/value controls, TextField/TextArea, ComboBox/chooser, Menu/MenuItem, Dialog, Sidebar, FloatingPanel, ScrollRegion and draggable surfaces.
+- Outcome events cover informational/success/warning/error feedback, user-visible asynchronous operation start/complete/fail/cancel, and notification arrival/dismissal.
+- A physical input phase and its semantic control result are separate event types by design. A user may independently customize press, release, click, activation, and resulting toggle cues. The provider exposes a gesture-composition policy to select all cues, prefer semantic events, prefer physical events, semantic-only, or physical-only; this prevents accidental duplicate audio while retaining fine-grained control.
+- A Menu uses menu-specific open/close events instead of also emitting generic FloatingPanel open/close cues. A canceled press never becomes a successful click/activation. A release is not silently rewritten as cancellation. The runtime correlates low-level and semantic events internally and dispatches each phase once.
+
+**Typed event context and variants**
+
+Events may carry only bounded, typed variant selectors from the approved vocabulary: input source (pointer/keyboard/gamepad/accessibility/programmatic/unknown); pointer device (mouse/touchpad/touchscreen/stylus/airbrush/puck); pointer type (generic/finger/pen/eraser/cursor); pointer button (primary/secondary/middle/back/forward/barrel/eraser/none/other); keyboard kind (physical/on-screen/accessibility/remote); key class (printable/whitespace/modifier/navigation/editing/confirm/cancel/function/system/keypad/media/unknown); semantic key identity (Enter/Return/Space/Escape/Tab/Backspace/Delete/arrows/Home/End/Page/modifier/function/keypad/other); auto-repeat; gamepad button class; gesture type; canonical control kind/role; typed state transition; and value direction.
+
+Variant selectors are closed, validated, and extensible only through a reviewed schema evolution. A provider may match the same event differently by component family, input source/device, physical button/key class, gesture, or state transition. Variant context never carries arbitrary application strings or visual provider class names.
+
+**Privacy and input scope**
+
+- Keyboard events are considered only when a focused N0metry component handles/accepts the event; the SFX service is not a global keystroke listener or keylogger.
+- Event context MUST NOT contain typed text, password content, clipboard data, arbitrary key text/code points, raw native scan codes, entered values, document names, URLs, pointer coordinates, or accessibility text.
+- Printable typing can be coarsely classified as `keyClass=printable` without recording which character was typed.
+- Programmatic/accessibility invocations remain distinguishable from physical input and are silent by default unless the user opts in.
+- Hover, focus, raw key-down/up/repeat, pointer press/release, disabled-attempt, scroll-step, and other high-frequency cues are individually configurable but SHOULD be disabled by default in the provider's base profile.
+
+**Routing and fallback**
+
+- Resolve the most specific event+variant mapping first: exact event/control/input-device/button-or-key/gesture/state; then event+control+input source/device; then event+control; then event+input source/device; then event default; then event-family default; finally silence.
+- Missing, unsupported, or failed assets resolve to the next valid fallback or silence. Input processing never waits for asset loading.
+- The provider exposes configurable gesture composition: `all`, `preferSemantic`, `preferPhysical`, `semanticOnly`, and `physicalOnly`.
+- Repeat, scroll-step, and burst-prone events support per-event cooldown, maximum rate, and coalescing. Event priority, maximum simultaneous voices, and overlap/restart/ignore behavior are provider playback settings.
+- The exact QML playback service lifetime, per-engine/shared-host coordination, and event transport type remain for M06/M07; do not invent an arbitrary callback contract.
 
 **Provider customization**
 
-- The provider supplies a default sound bank and provider-declared settings. User customization MUST support master enable/volume, per-event enable/volume, per-event replacement, and reset to the provider default.
-- Installed package resources/defaults remain immutable. Provider overrides use the existing provider-settings domain: package defaults under `/usr/share/n0metry/providers/<owner.pkg_name>/sfx/defaults.json`, user overrides at `~/.local/share/n0metry/<owner.pkg_name>/sfx.json`.
-- User-imported/replacement audio is user-owned. Settings refer to stable asset identifiers resolved by the Linux host asset service; do not persist arbitrary provider filesystem paths as a public application API. Asset identity, location, format allow-list, import/preview UX, and package deduplication remain for the asset/settings contract step.
-- SFX provider configuration is independent from `global.json`. Any global sound-feedback enable/mute/accessibility policy remains a N0metry global setting; provider-specific sound mappings and gains remain in the provider domain.
+- Master controls: provider enable/mute, master gain, and reset-to-default.
+- Event-group controls: separate enable/gain for pointer, keyboard, gamepad, controls, overlays, notifications, and feedback.
+- Per-event and per-variant controls: enable, selected asset, gain, and reset. Users can override only one combination (for example Button + mouse primary press) without changing the generic event.
+- Sound banks: immutable installed defaults, user-created banks/profiles, and an active default-bank selector. Changing a bank never mutates package-owned data.
+- Variation: an event may map to one asset or multiple alternatives selected by a declared fixed, sequential, round-robin, or random strategy. Preview/test mode must be reproducible.
+- Playback behavior: cooldown/rate-limit, repeat coalescing, priority, max concurrent voices, and overlap/restart/ignore policy. Unsupported backend controls MUST be reported unavailable, not simulated.
+- Preview and management: audition a single event/variant, audition its resolved fallback, import/replace a user-owned sound, validate before activation, and reset per event/group/all provider settings.
+- Diagnostics: identify missing/unsupported assets and backend failures without exposing private paths to normal application components.
 
-**QML/audio boundary**
+Installed defaults remain immutable under `/usr/share`; user mappings and imported assets remain in the existing provider-level user-owned settings/asset domain. Global system audio-device selection is a host/desktop responsibility, not an SFX provider setting. Provider defaults and user overrides remain separate from `global.json`; any global sound mute/accessibility policy belongs in the global configuration domain.
 
-- The provider exposes real QML types/objects/Components; it does not return a JavaScript callback or JSON sound-description document for a renderer to interpret.
-- Qt 6.12 `QtMultimedia.SoundEffect` is the researched initial candidate for low-latency short feedback sounds. Its documented use is uncompressed audio (typically WAV) and is specifically suited to feedback. Qt Multimedia should be a feature dependency of the SFX provider rather than an unconditional dependency for every N0metry application; verify the installed QML module, audio backend, formats, voice/concurrency behavior, and failure paths during provider/build/performance steps.
-- The exact QML playback service lifetime, per-engine/shared-host coordination, provider entry object, event method signatures, asset object/ID schema, formats and import UI are not frozen here.
+**QML/audio implementation boundary**
 
-No new `N0metry.Audio` public module is introduced. Normal applications consume canonical Components; the runtime dispatches to the selected SFX provider. The nine-module public namespace remains unchanged.
+- Providers expose real QML objects/types/Components, not JavaScript callbacks or JSON sound descriptions.
+- Qt 6.12 `QtMultimedia.SoundEffect` is the researched low-latency candidate for short feedback sounds. It supports source, loops, muted, playing/status, and volume and is intended for uncompressed audio (typically WAV). Its documentation recommends mono/stereo and 48 kHz where possible. The provider MUST validate imported replacement audio against the actually selected backend.
+- Do not promise pitch or playback-rate shifting unless a selected backend explicitly supports it. Qt Multimedia is a feature dependency of SFX, not an unconditional dependency of every N0metry application.
+- Preload/prepare commonly used cues so input handling never performs blocking file I/O or waits for audio decode/load.
 
-
----
+Sound playback is non-blocking and best-effort. Missing providers/assets, muted preferences, unavailable audio output, unsupported formats, or backend errors never cancel interactions or remove visual/accessibility feedback. Sound MUST NOT be the only channel for state or outcome. No new `N0metry.Audio` public module is introduced; applications consume canonical Components and the runtime dispatches to the selected SFX provider.
 
 ## 5. Runtime and engine replacement
 
@@ -794,7 +824,10 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Specify proposed public properties, signals, aliases/default-child behavior, defaults and implicit sizing.
 - [x] Specify proposed interaction/state behavior, keyboard handling, focus-visible, accessibility and reduced-motion integration boundaries.
 - [x] Add owner-requested Dialog, Sidebar, FloatingPanel, Menu and MenuItem contracts plus their visual-only specialized surface primitives.
-- [x] Define semantic SFX event dispatch, the distinct SFX provider boundary, and user-customizable provider sound settings without exposing provider/audio internals.
+- [x] Define the detailed SFX event catalogue for pointer, keyboard, gamepad, component phases, toggles, selection, overlays, operations and feedback.
+- [x] Define closed event-context variants, device/key/button/control roles, deterministic mapping fallback, and gesture-level event deduplication/composition.
+- [x] Define privacy boundaries for keyboard/input events and no raw user-content or coordinate collection.
+- [x] Define master/group/event/variant settings, sound banks, asset preview/import/reset, rate limiting, coalescing, priority and overlap controls without exposing provider/audio internals.
 - [x] Define width/height, implicit sizing, attached layout constraints and responsive priority.
 - [x] Define application-overridable versus runtime/provider-controlled properties.
 - [x] Decide where Qt Quick Templates are useful and where N0metry uses QML-native composition.
@@ -809,6 +842,8 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Layout, sizing, keyboard, accessibility and focus behavior are accounted for; unresolved numeric/accessibility law details are explicitly deferred.
 - [x] Specialized overlay surfaces are separated from semantic Component lifecycle/focus/dismissal behavior.
 - [x] Sound-event semantics remain N0metry-owned; SFX playback and customizable sound mappings remain provider-owned.
+- [x] The SFX catalogue distinguishes device phases from semantic control outcomes and offers deterministic fallback plus duplicate-suppression policies.
+- [x] Event context is typed/closed and excludes typed content, password data, raw key text/scan codes, pointer coordinates and arbitrary application strings.
 - [x] No provider implementations are ported.
 - [ ] Owner review accepts or revises the proposed public type/property/signal contract.
 
@@ -1023,12 +1058,14 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Implement typography role/theme objects and text components.
 - Port or define icon provider modules and asset handling.
 - Implement animation/transition/Behavior providers and reduced-motion behavior.
-- Implement the SFX provider's semantic event-to-sound map, QML playback objects, default sound bank, user-overridable settings, and graceful missing-audio fallback.
+- Implement the full SFX event/variant registry, QML playback objects, default sound bank and user-overridable mappings.
+- Implement exact and fallback variant resolution, gesture composition/deduplication, event-group/per-event gains, per-variant assets, audition/import/reset UX, rate limiting, coalescing, priority and voice/overlap policies.
+- Validate Qt Multimedia/backend capabilities, imported formats, preloading, failure recovery and bounded audio resource use.
 - Connect UI scale, density, text scale and accessibility requirements correctly.
 - Verify category dependency/ownership boundaries.
 
 **Acceptance criteria:**
-- All eight provider categories have a working QML provider contract, including customizable SFX playback.
+- All eight provider categories have a working QML provider contract, including the detailed SFX event catalogue, input variants, user-customizable sound banks and graceful playback fallback.
 - Their APIs are consumed through canonical N0metry facades.
 - Assets and font/icon loading are validated in an installed module.
 - Motion preferences and accessibility states are respected.
@@ -1089,7 +1126,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Verify QML import path trust rules and provider trust policy.
 - Test malformed/missing/incompatible providers and corrupt config.
 - Review memory/resource lifetime for Components, Loaders, images, fonts, audio assets/playback voices and module roots.
-- Test absent audio devices/backends, corrupt or unsupported sound assets, provider disablement, mute/volume settings, concurrent event bursts, and per-engine playback lifetime.
+- Test absent audio devices/backends, corrupt or unsupported sound assets, provider disablement, mute/volume settings, concurrent event bursts, duplicate input-phase events, key auto-repeat, press cancellation, and per-engine playback lifetime.
 - Remove avoidable per-instance provider discovery/registry work.
 - Produce documented performance budgets and compatibility results.
 
@@ -1204,6 +1241,13 @@ Use current official documentation for the exact selected Qt release; do not rel
 - Qt Quick Shape performance considerations: https://doc.qt.io/qt-6/qml-qtquick-shapes-shape.html
 - Qt Quick Controls customization: https://doc.qt.io/qt-6/qtquickcontrols-customize.html
 - Qt Quick Templates: https://doc.qt.io/qt-6/qtquicktemplates2-index.html
+- Qt Quick PointerDevice: https://doc.qt.io/qt-6.12/qml-qtquick-pointerdevice.html
+- Qt Quick HoverHandler: https://doc.qt.io/qt-6.12/qml-qtquick-hoverhandler.html
+- Qt Quick TapHandler: https://doc.qt.io/qt-6.12/qml-qtquick-taphandler.html
+- Qt Quick Keys: https://doc.qt.io/qt-6.12/qml-qtquick-keys.html
+- Qt Quick KeyEvent: https://doc.qt.io/qt-6.12/qml-qtquick-keyevent.html
+- Qt Quick Controls AbstractButton: https://doc.qt.io/qt-6.12/qml-qtquick-controls-abstractbutton.html
+- Qt Multimedia SoundEffect: https://doc.qt.io/qt-6.12/qml-qtmultimedia-soundeffect.html
 - QML linting: https://doc.qt.io/qt-6/qtqml-tooling-qmllint.html
 - QML formatting: https://doc.qt.io/qt-6/qtqml-tooling-qmlformat.html
 - Quickshell: https://quickshell.org/docs/
