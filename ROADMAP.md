@@ -10,7 +10,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 
 | Migration phase | Steps | Current status |
 |---|---|---|
-| Audit and platform/design boundaries | M01–M03 | In progress — M01–M02 complete; M03 next |
+| Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
 | Public API, providers, runtime and configuration | M04–M10 | Not started |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
@@ -21,7 +21,11 @@ M01 audited the current 49-file repository snapshot, open legacy PRs and histori
 
 ### M02 checkpoint — complete
 
-M02 selected Qt 6.12.0 as the minimum public API baseline, pinned Qt 6.12.1 for CI, and documented Linux/session support boundaries, required/optional Qt modules, Quickshell separation, and explicit distribution/compositor gaps. A test-only QML module was built on Ubuntu 24.04 with CMake 3.31.6, Ninja 1.13.2, GCC 13.3.0, and Qt's 6.12.1 `qmllint`/`qmlformat`. The generated lint target passed and Qt Quick Test/CTest reported 1/1 passed. Both QML workflow executions and the documentation build passed. See [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx). No product provider or runtime was implemented. **M03 is next.**
+M02 selected Qt 6.12.0 as the minimum public API baseline, pinned Qt 6.12.1 for CI, and documented Linux/session support boundaries, required/optional Qt modules, Quickshell separation, and explicit distribution/compositor gaps. A test-only QML module was built on Ubuntu 24.04 with CMake 3.31.6, Ninja 1.13.2, GCC 13.3.0, and Qt's 6.12.1 `qmllint`/`qmlformat`. The generated lint target passed and Qt Quick Test/CTest reported 1/1 passed. Both QML workflow executions and the documentation build passed. See [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx). No product provider or runtime was implemented.
+
+### M03 checkpoint — complete
+
+M03 defined the four-layer boundary between mathematical/semantic Design Laws, the public QML API, the Qt/QML runtime/provider implementation, and Linux host/system integration. It reconciled Geometry, Color/N0ir, Material, token, dimension, Surface, interaction and accessibility requirements; superseded the old JS/ESM/JSON Engine APIs while preserving approved math; updated master/decision/contributor/public guidance; and labelled legacy architecture pages as historical. The M01 stale Effects link was fixed, and a 24-page MDX internal-link audit found zero remaining broken links. CI on the checkpoint parent passed: Qt 6.12.1 build, `qmllint`, QML tests, and Astro documentation build. No runtime/provider code was introduced. See [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md) and [Design Law and Runtime Boundaries](src/content/docs/foundations/architecture-boundaries.mdx). **M04 is next; its final public namespace map must pass the owner review gate before broad adoption.**
 
 The phases below record the **pre-migration architecture roadmap**. They remain historical progress records; their incomplete JavaScript Engine, JSON schema, renderer and Web tasks are superseded by MIGRATION-PLAN.md and MUST NOT be executed as the current roadmap.
 

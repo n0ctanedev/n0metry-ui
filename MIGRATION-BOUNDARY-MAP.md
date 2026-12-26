@@ -1,7 +1,7 @@
 # M03 — Design Law, QML Runtime, and Linux Host Boundary Map
 
-**Status:** M03 architecture reconciliation deliverable.  
-**Audited Migration head:** 0b2adcd199300a279273be9d8f40053e0bc0d283  
+**Status:** M03 complete and checkpointed. This map records the accepted requirement classification and supersession decisions.  
+**Initial audit baseline:** 0b2adcd199300a279273be9d8f40053e0bc0d283  
 **Authority:** D-131, D-132, and MIGRATION-PLAN.md  
 **Scope:** Classification and documentation boundary only. No runtime/provider implementation is introduced.
 
@@ -80,6 +80,15 @@ The mathematical laws may be implemented using QML code, but their equations and
 
 Pure Geometry, Color, dimensional, or other mathematical calculations may be isolated into testable helper units or reused by unrelated software. Such reuse is not a supported non-Qt N0metry runtime, is not a public cross-platform provider API, and does not authorize a Web renderer or a second N0metry Engine. Reuse must preserve relevant canonical laws if it claims to calculate N0metry-defined values.
 
-## 7. M03 exclusions
+## 7. Completion and verification
+
+M03 was completed without introducing N0metry runtime/provider implementation. The current architecture and Design Law/implementation ownership split are synchronized across this map, the public boundary page, `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `N0METRY-MASTER-PLAN.md`, `DECISIONS.md`, `AGENTS.md`, `README.md`, `VISION.md`, and the affected public domain pages.
+
+- All active JavaScript ESM/provider-root/Engine/compiled-JSON contracts D-119–D-127 are marked superseded; retained mathematical and semantic rules are described in the applicable Design Laws.
+- The historical provider-root, portable Engine/host and Material/Color API pages are explicitly marked historical and direct readers to the active QML architecture.
+- All 24 public MDX pages were included in the internal-link audit. The one stale `/design-laws/index/` link was corrected to `/design-laws/effects/`; no broken internal routes remain.
+- Current-head CI passed: QML platform smoke run [#51889256223](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51889256223) and documentation build run [#51889256196](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51889256196).
+
+## 8. M03 exclusions
 
 M03 does not finalize exact QML module URIs, type exports, property signatures, provider selection/lifetime APIs, C++ bridge implementation, Qt Quick Shapes suitability, public package format, global-config process coordination implementation, or provider runtime behavior. Those remain assigned to later ordered migration steps. M03 introduces no QML provider or production runtime code.

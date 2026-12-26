@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Owner-directed Linux/QML-native architecture migration — M01–M02 complete and checkpointed; M03 is next.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
+**Owner-directed Linux/QML-native architecture migration — M01–M03 complete and checkpointed; M04 is active.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
 
 The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/Geometry calculations remain platform-independent where meaningful. The seven provider responsibility domains remain the working model. The full ordered scope, acceptance criteria and checkpoint rules are in [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
 
@@ -15,13 +15,24 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - **Migration branch:** `Migration`, created from main at `7ac41d7035e62c3b4caafca22c48ee675e3e0afe`.
 - **Migration PR:** [#37 — docs: plan Linux/QML-native N0metry architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37) (draft, intentionally unmerged).
 - **Migration plan:** [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
-- **Execution checkpoint:** M01 and M02 are complete and checkpointed; next step is **M03 — Reconcile platform-independent design laws and platform-dependent runtime**. The M01 audit is in [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md); the M02 platform contract is in [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx).
+- **Execution checkpoint:** M01–M03 are complete and checkpointed; next step is **M04 — Define and verify the hierarchical public QML namespace**. M01 audit: [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md). M02 platform contract: [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx). M03 ownership/classification: [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md) and [Design Law and Runtime Boundaries](src/content/docs/foundations/architecture-boundaries.mdx).
 - **Workflow:** exactly one migration step at a time. Verify it, mark its checkbox, update this status/roadmap as appropriate, commit the checkpoint to `Migration`, and verify the branch head before starting the next step.
 - **Migration PR:** keep draft and unmerged until all steps are complete and the owner reviews the final migration.
 - **Legacy draft PR #35:** contains the old compiled-JSON envelope and package/configuration proposals. Inspect and reconcile reusable configuration/package concepts; do not merge its JSON generation contract into the QML design.
 - **Legacy draft PR #36:** contains the old Geometry JavaScript/JSON API proposal. Preserve reusable mathematical laws, not the JS constructor/JSON serialization contract.
 - **Migration scope is documentation-first:** the plan PR does not implement the runtime or any provider.
 - **Current repository website:** Astro/Starlight documentation remains a separate documentation-site build; that does not imply a N0metry Web UI runtime.
+
+## M03 design-law/runtime boundary — complete
+
+- Defined and documented the four ownership layers: mathematical/semantic Design Laws, public QML API, Qt/QML runtime/providers, and Linux host/system integration.
+- Classified every major domain in [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md), preserving approved Geometry topology/offset/continuity rules, N0ir mathematics and palette, Material paint/compositing laws, the 25 Surface/21 Color registries, dimensional rules, interaction and accessibility semantics.
+- Reconciled Geometry, Color, Material, Design Tokens, Dimensions/Spacing and Surface pages so mathematical meaning is separated from QML properties, object representation and Linux implementation. Updated architecture overview, risk register, terminology, principles, Vision, README and contributor guidance.
+- Marked JavaScript Engine/provider-root/JSON contracts D-119–D-127 superseded as active interfaces; revised affected decision records including D-055/D-061/D-066/D-071/D-075/D-077/D-079/D-080/D-081 and Material/renderer decisions. Retained the applicable mathematics and dependency/diagnostic principles.
+- Clearly labelled the former provider-root, Engine/host and Material/Color API pages as historical references. Legacy master-plan parts and old roadmap sections are explicitly historical/superseded; the current architecture is stated at the top.
+- Fixed the stale `/design-laws/index/` Effects link discovered in M01. Audited internal links across all 24 public MDX pages; zero broken internal routes remain. Provider-path placeholders remain safely code-formatted.
+- CI on checkpoint parent `19f17cb53b7af21d4fc958a753b46d7c5500caf6`: [QML platform smoke #51889256223](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51889256223) passed (Qt 6.12.1 configure/build, qmllint, QML tests); [documentation build #51889256196](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51889256196) passed.
+- No product runtime, provider, or public QML module was implemented. The exact QML API/module hierarchy remains for M04/M05.
 
 ## M02 platform baseline — complete
 
@@ -38,7 +49,7 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - The audited Migration snapshot contained 49 tracked files and no QML, CMake, Qt Quick Test, C++ host, runtime or QML provider implementation. M01 made no implementation changes.
 - The current N0ir JavaScript calculation library and golden palette tests are retained as a mathematical/regression reference to port in the ordered implementation steps.
 - PR #35 and #36 remain open drafts and untouched. The historical architecture branches and merged PRs are classified in the supersession map.
-- One probable broken docs route (/design-laws/index/) and several stale JS/JSON, old-config-chain and Prism references are recorded for later documentation cleanup.
+- M01 recorded one stale `/design-laws/index/` route; M03 corrected it. The full 24-page MDX internal-link audit now reports zero broken internal links. Stale JS/JSON contracts and old configuration-chain statements were reconciled or explicitly labelled historical; Prism prototype history remains retained but is not a built-in V1 requirement.
 
 ## Active architecture direction
 
@@ -55,7 +66,7 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - Design laws remain mathematically/semantically independent where possible.
 - N0ir remains the built-in/default provider skin.
 - Preserve approved OKLCH palette calculations, semantic roles, contrast behavior, Geometry corner/offset laws and dimensional rules unless a later owner-approved decision explicitly changes them.
-- The existing Surface and Color role catalogues are reusable semantic contracts, but their old JSON output-map requirements must be reconciled with QML component/object contracts.
+- The existing Surface and Color role catalogues remain specification-owned semantic contracts. Their meaning and complete role coverage are retained; the retired JSON output maps are not active APIs, and QML-facing representations are assigned to later API/provider steps.
 
 ### Superseded implementation direction
 
