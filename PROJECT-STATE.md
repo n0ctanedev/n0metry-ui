@@ -1,72 +1,51 @@
 # N0metry Project State
 
-> Concise current-state handover. Read the complete `N0METRY-MASTER-PLAN.md` and `AGENTS.md` before making repository changes.
+> Current-state handover. Read [MIGRATION-PLAN.md](MIGRATION-PLAN.md) first while the QML migration is active, then the complete `N0METRY-MASTER-PLAN.md` and `AGENTS.md`.
 
 ## Current phase
 
-**Base architecture and Engine-contract specification.** Geometry has a substantial owner-approved baseline and Color is locked through the built-in **N0ir** provider. The architecture distinguishes the fixed, specification-owned **Surface role vocabulary** from the **Material provider category**. D-109–D-118 define the Surface/Color registries and Material V1 semantics; D-119–D-126 define the portable TypeScript-authored JavaScript Engine, root-owned ESM composition, default-exported provider descriptor, synchronous compile(context), createEngine()/engine.compile(request), ES2016 ESM baseline, and JSON-only renderer boundary. D-127 now specifies the typed Material and Color category APIs and their complete output schemas. Remaining work covers other category APIs, provider metadata/settings and dependency compatibility, whole-generation JSON schema/versioning, Color-variant selection context, host integration, isolation, and numeric conformance. Rendering remains the framework's responsibility. Provider packaging/install/distribution remain deferred.
+**Owner-directed Linux/QML-native architecture migration — planning/handover established; execution starts at M01.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
+
+The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/Geometry calculations remain platform-independent where meaningful. The seven provider responsibility domains remain the working model. The full ordered scope, acceptance criteria and checkpoint rules are in [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
 
 ## Active workstream
 
-- **Repository:** `n0ctanedev/n0metry-ui`
-- **Base branch:** `main` (read-only for routine work).
-- **Latest merged Visualizer UI PR:** [PR #20 — compact Semantic Tokens into a single-screen grid](https://github.com/n0ctanedev/n0metry-ui/pull/20), merged on 2026-12-20 at `a5a73ee90371021f8993a8a73ccf72de801b9c49`; its Pages deployment succeeded.
-- **Latest merged governance PR:** [PR #21 — auto-merge PRs after successful CI](https://github.com/n0ctanedev/n0metry-ui/pull/21), merged on 2026-12-20 at `bb95e9c3d9ffcd0e08d273f739ffa36b24153b0b`.
-- **Latest merged Engine architecture PR:** [PR #33 — define V1 provider root and Engine invocation API](https://github.com/n0ctanedev/n0metry-ui/pull/33), merged at `1c27bbbf3297410ab6f4cb76335f82066c9487f4`; post-merge documentation deployment run #51616269678 succeeded.
-- **Current D-127 workstream:** [PR #34 — specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. CI/build and merge/deployment verification are pending for the latest PR head.
-- **Latest merged Surface decision PR:** [PR #22 — approve dual Surface gradient modes (clarified as rotation references)](https://github.com/n0ctanedev/n0metry-ui/pull/22), merged on 2026-12-20 at `319a78c88830552a657a952dfd8e9446c53cd1c8`.
-- **Latest merged Surface law PR:** [PR #23 — support tokenized Surface colors and dual gradient interpolation](https://github.com/n0ctanedev/n0metry-ui/pull/23), merged on 2026-12-20 at `03162e20e748169e109c64b36c4d4c067c817e44`.
-- **Latest merged Surface/Material architecture PR:** [PR #29 — define Surface roles and modular Material layers](https://github.com/n0ctanedev/n0metry-ui/pull/29), merged on 2026-12-21 at `cc8c76694dc067c819de31fd969d095c92f565d8`; CI and post-merge Pages deployment succeeded.
-- **Latest merged Visualizer layout follow-up:** [PR #25 — compact mobile Color controls and repair scrolling](https://github.com/n0ctanedev/n0metry-ui/pull/25), merged at `4c913f2382f2f50803418b2c4eeb2a2d0a05893e`; PR CI run #221 passed 17/17 tests, built 37 pages, and artifact `17389125906` was inspected. Post-merge Pages workflow #222 succeeded.
-- **Latest merged Visualizer layout foundation:** [PR #24 — mobile one-column layout and navbar-aware sticky controls](https://github.com/n0ctanedev/n0metry-ui/pull/24), merged at `1c042d88d5a1560f81bc757a8e9ca2e4493f2c5d`; post-merge Pages workflow #219 succeeded.
-- **Completed architecture milestone:** canonical Surface and Color registries are synchronized across the public laws, architecture, decisions, roadmap, and handover. D-112–D-114 settle the 25 Surface roles, mandatory role coverage, shared UI-state boundary, and 21 canonical Color tokens.
-- **Current workstream:** Material and Color typed n0 constructors, category output schemas, runtime validation, and portable JSON representations are specified by D-127. Continue with Geometry/Effects/Typography/Iconography/Motion APIs, provider metadata/settings and dependency compatibility, whole-generation JSON schema/versioning, Color appearance/variant context, runtime isolation, host compatibility, and numeric conformance. D-124–D-126 remain the authoritative provider-root and host invocation contract. Do not design a renderer adapter ABI or Engine-side graphics-capability protocol.
-- PRs #13–#25 are merged; the Color/N0ir and Visualizer implementation/correction sequences are complete.
-- The default contribution workflow is a dedicated branch and PR. Once the latest PR head is mergeable and all required checks/approvals pass, merge immediately without another owner confirmation.
+- **Repository:** `n0ctanedev/n0metry-ui`.
+- **Base branch:** `main`; routine work remains off main.
+- **Migration branch:** `Migration`, created from main at `7ac41d7035e62c3b4caafca22c48ee675e3e0afe`.
+- **Migration plan:** [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
+- **Execution checkpoint:** no numbered migration step completed; next step is **M01 — Audit the existing architecture and create a supersession map**.
+- **Workflow:** exactly one migration step at a time. Verify it, mark its checkbox, update this status/roadmap as appropriate, commit the checkpoint to `Migration`, and verify the branch head before starting the next step.
+- **Migration PR:** keep draft and unmerged until all steps are complete and the owner reviews the final migration.
+- **Legacy draft PR #35:** contains the old compiled-JSON envelope and package/configuration proposals. Inspect and reconcile reusable configuration/package concepts; do not merge its JSON generation contract into the QML design.
+- **Legacy draft PR #36:** contains the old Geometry JavaScript/JSON API proposal. Preserve reusable mathematical laws, not the JS constructor/JSON serialization contract.
+- **Migration scope is documentation-first:** the plan PR does not implement the runtime or any provider.
+- **Current repository website:** Astro/Starlight documentation remains a separate documentation-site build; that does not imply a N0metry Web UI runtime.
 
-## Owner-approved decisions
+## Active architecture direction
 
-### Architecture and Geometry
+### N0metry runtime
 
-- **D-030–D-039:** Design Principles baseline, canonical N0metry Unit, spacing/density/scale direction, typed token taxonomy, provider boundary, and acyclic provider dependencies are approved. The historical Lua language portion is superseded by D-119; D-120 defines the current provider-root structure.
-- **D-043, D-047–D-092:** Geometry's radius/extent, corner power, smoothing, typed path records, affine-transform handling, filled contour semantics, true inward offsets, self-intersection reconstruction, inset constraints, stroke ownership, SVG conversion rules, and atomic validation direction are recorded in the decision register. Detailed schemas/tolerances remain in progress.
-- **D-094:** Owner-supplied N0metry SVG is canonical for brand placements; outer canvas transparent, tile background retained.
+- Linux desktop + Qt 6 / Qt Quick / QML, with Quickshell integration.
+- QML modules and actual QML provider objects/components.
+- Stable canonical public facade modules; provider implementations are private to the runtime composition.
+- A small C++ host bridge is allowed for justified OS/Qt boundary work, not as a replacement UI/provider language.
+- Global configuration and provider-level settings remain separate domains; preserve the owner-directed `global.json` and provider defaults/user override model in the migration plan.
 
-### Surface roles and Materials
+### Design laws and N0ir
 
-- **D-093:** V1 Material scope is approved: solid paint, transparent/no-fill, translucent paint, and gradient paint. Glass/frosted materials are deferred.
-- **D-105:** one active Material category layer publishes one typed, declarative, renderer-independent output. The Engine uses closed-world validation and rejects unknown fields/paint types and arbitrary native code; renderers consume the JSON and implement native translation themselves.
-- **D-106/D-116:** the owning visual component supplies the Material paint-orientation policy. Local orientation is the default and follows the complete component affine transform; viewport-aligned orientation keeps field direction/axes aligned to viewport while Geometry continues to transform and clip. The anchor and sample domain remain component-relative. Singular inverse transforms are diagnosed; exact context field/serialization remains open.
-- **D-107:** V1 linear gradients MUST support linear-light RGB interpolation (default) and explicitly selected OKLab interpolation. The interpolation mode is declared per gradient; it does not change N0ir's internal OKLCH palette calculation.
-- **D-108:** Material solid paints and individual gradient stops MUST support canonical semantic Color token references and explicit typed literal Color values. Token references SHOULD be preferred when a semantic token expresses the intended meaning; literals are allowed for intentional bespoke colors and MUST NOT create or override tokens.
-- **D-112:** The closed V1 Surface registry contains 25 roles across background, overlay, interactive, frame, feedback, and selection families. Its exact identifiers use `n0.surface.<family>.<role>`.
-- **D-113:** Every canonical Surface role requires one Geometry and one Material definition with identical map-key coverage. UI state context does not create new Surface IDs; Interaction remains a specification domain, not a provider. Surface `frame.*` roles do not finalize the deferred Geometry Frame concept.
-- **D-114:** The closed V1 Color registry contains 21 canonical `n0.color.*` identifiers. The Surface law defines recommended Color pairings; providers may document appropriate deviations but SHOULD follow them for consistency.
-- The Surface role inventory, identifier grammar, required Geometry/Material coverage, state relationship, and recommended Color pairings are settled by D-112–D-114.
-- D-115–D-118 settle the V1 paint catalogue and gradient behavior, full-transform local/viewport orientation semantics, and linear-sRGB premultiplied source-over. D-119–D-126 establish the JavaScript Engine, root-owned ESM composition, default-exported provider descriptor, synchronous provider execution, direct createEngine()/compile API, ES2016 ESM target, single JSON output, and basic actionable logs. Remaining Material/Engine details include category n0 signatures, metadata/settings/output schemas, complete JSON schema, host loader and compatibility matrix, Color-variant context, provider isolation, and numeric conformance. There is no Engine renderer ABI or graphics capability negotiation. UI-state-to-paint resolution remains a shared component/Interaction concern, not a provider category or extra Material field.
+- Design laws remain mathematically/semantically independent where possible.
+- N0ir remains the built-in/default provider skin.
+- Preserve approved OKLCH palette calculations, semantic roles, contrast behavior, Geometry corner/offset laws and dimensional rules unless a later owner-approved decision explicitly changes them.
+- The existing Surface and Color role catalogues are reusable semantic contracts, but their old JSON output-map requirements must be reconciled with QML component/object contracts.
 
-### Color / N0ir
+### Superseded implementation direction
 
-- **D-095:** Color calculations belong to the active Color provider; the Engine validates and publishes provider output.
-- **D-096:** Each semantic role publishes Expressive (scale 1.00) and Restrained (scale 0.62) variants.
-- **D-097 / D-103:** Neon is a vibrance/luminosity control, not glow. Its 100% response is the exact baseline; 100–300% adds nonlinear chromatic overdrive.
-- **D-099:** Pipeline order is role tone → role-weighted Contrast → Chroma → Neon → sRGB gamut mapping → accessibility guard.
-- **D-100:** Four-model OKLCH/HCT/HSLuv/CIELAB comparison is historical and complete.
-- **D-101:** Light/Dark role-tone maps are independent; WCAG targets stay fixed.
-- **D-102:** OKLCH is the canonical V1 calculation space.
-- **D-104:** N0ir is the built-in default Color provider implementing the locked OKLCH calculation.
+The prior D-119–D-127 TypeScript/JavaScript Engine, ESM provider-root, JSON output and renderer-owned drawing contracts are superseded as the active implementation target. Their history remains in the decision and master-plan files; do not continue implementing them. The M01/M10 steps will inventory and classify every existing requirement before legacy documents are rewritten.
 
-### Frozen N0ir V1 defaults
+## Retained project history
 
-- Provider: **N0ir**; internal calculation space: **OKLCH**.
-- Default seed: `#FF0000`; one source hue; status roles retain fixed semantic hues.
-- Default appearance: Dark; both Dark and Light palettes are generated.
-- Chroma: 100% default, range 0–100%.
-- Contrast: 100% default, range 0–100%.
-- Neon: 100% default baseline, range 0–300%.
-- 21 semantic roles; Expressive scale 1.00 and Restrained scale 0.62.
-- The exact role maps, weights, formulas, and default palette snapshot are documented in `src/content/docs/design-laws/color.mdx`.
-- The Color law treats the formula constants, role coefficients, Neon response, gamut mapping, and default palette snapshot as locked V1. Any change requires a new Color-law decision, tests, documentation, and provider versioning.
+The detailed records below describe earlier architecture and completed documentation/Visualizer work. They are retained for traceability; any old statement that conflicts with the QML migration direction above is historical and MUST NOT override MIGRATION-PLAN.md.
 
 ## Current Color implementation batch
 
