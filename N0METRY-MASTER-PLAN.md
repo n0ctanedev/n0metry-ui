@@ -1,10 +1,13 @@
 # N0metry — Master Plan, Vision, Architecture Context & AI Handover
 
+> **CURRENT ARCHITECTURE NOTICE — 2026-12-26:** The owner has directed a full migration to a Linux desktop, Qt Quick and QML-native architecture. The controlling execution plan is [MIGRATION-PLAN.md](MIGRATION-PLAN.md). This large master plan contains substantial historical context and earlier architecture decisions; sections describing the TypeScript/JavaScript Engine, JavaScript ESM provider roots, JSON generation, renderer-neutral runtime, and Web support are legacy history, not the active target architecture. During migration, follow MIGRATION-PLAN.md and the latest owner instructions. Preserve reusable design-law mathematics and N0ir behavior unless an approved revision changes them.
+
+
 > **Purpose:** This is the comprehensive project-context file for N0metry. It preserves the vision, rationale, accepted decisions, technical direction, design requirements, deferred ideas, open questions, documentation plan, and execution order discussed with the project owner. It is written so a future human or AI agent can continue the work without reconstructing the conversation.
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-25  
+> **Last consolidated:** 2026-12-26 (QML-native migration notice added; legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
