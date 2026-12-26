@@ -1173,7 +1173,7 @@ The SFX event catalogue is not limited to a small set of generic clicks. N0metry
 
 ### Event families
 
-1. **Pointer:** hover enter/leave; physical button down/up/cancel; single/double/context click; long-press; drag begin/end/cancel; scroll begin/step/end.
+1. **Pointer:** hover enter/leave; physical button down/up/cancel; single/double/multiple/context click (with tap-count variants); long-press; drag begin/end/cancel; scroll begin/step/end.
 2. **Keyboard:** handled key down/up/auto-repeat; shortcut invocation; navigation move; confirm/cancel. Key events support printable, whitespace, modifier, navigation, editing, confirmation, cancellation, function, system, keypad and media classes.
 3. **Gamepad:** button down/up/repeat, navigation, confirm and cancel where a supported host/input integration exposes these events.
 4. **Control lifecycle:** hover/focus enter/leave; press begin/end/cancel/hold/repeat; click single/double/context; accepted activation.
@@ -1181,7 +1181,7 @@ The SFX event catalogue is not limited to a small set of generic clicks. N0metry
 6. **Specific controls and overlays:** Button (and any later reviewed ToolButton), CheckBox, RadioButton, Switch, Slider/value controls, text editors, future approved chooser controls, Menu/MenuItem, Dialog, Sidebar, FloatingPanel, ScrollRegion and draggable surfaces each map to relevant event families. Dialog has explicit open/close/accept/reject events; Sidebar has expand/collapse/open/close; FloatingPanel has open/close; Menu has menu-specific open/close; MenuItem has activate/check/uncheck. Menu does not also emit generic FloatingPanel open/close cues.
 7. **Outcome and notification:** informational/success/warning/error feedback; asynchronous operation start/complete/fail/cancel; notification arrival/dismissal.
 
-Physical phases and semantic outcomes are separate events. A Button press, release, click, accepted activation and subsequent toggle can each have a different sound. A Menu uses menu-specific open/close events and MUST NOT also emit generic FloatingPanel open/close cues for the same transition. Canceled input MUST NOT become a successful click or activation.
+Physical phases and semantic outcomes are separate events. A Button press, release, click, accepted activation and subsequent toggle can each have a different sound. When double/multiple-click recognition is active, exactly one terminal single/double/multiple semantic click classification is emitted for a gesture; a single cue is deferred or replaced rather than played alongside a later double/multiple cue. Physical down/up cues may still be independently selected by the gesture composition policy. A Menu uses menu-specific open/close events and MUST NOT also emit generic FloatingPanel open/close cues for the same transition. Canceled input MUST NOT become a successful click or activation.
 
 ### Typed variants
 
@@ -1190,7 +1190,7 @@ The runtime MUST support bounded context selectors including:
 - Input source: pointer, keyboard, gamepad, accessibility, programmatic or unknown.
 - Pointer device: mouse, touchpad, touchscreen, stylus, airbrush, puck; pointer type: generic, finger, pen, eraser, cursor.
 - Pointer button: primary, secondary, middle, back, forward, barrel, eraser, none or other.
-- Keyboard kind: physical, on-screen, accessibility, remote; key action down/up/repeat; key class; semantic key identity for keys such as Enter, Return, Space, Escape, Tab, Backspace, Delete, arrows, Home/End/Page and modifier/function/keypad classes.
+- Keyboard kind: physical, on-screen, accessibility, remote; key action down/up/repeat; key class; semantic key identity for keys such as Enter, Return, Space, Escape, Tab, Backspace, Delete, arrows, Home/End/Page and modifier/function/keypad classes; main versus keypad location.
 - Gamepad semantic button class; gesture type; canonical control kind/role; state-transition class; and increase/decrease value direction.
 
 Variant matching MUST be deterministic and may select different sounds for a generic Button click, a mouse-primary Button click, a stylus press, an Enter/Space activation, a destructive action, a toggle-on transition, or a double click. Variant vocabulary is closed and typed; arbitrary style/provider names and user-supplied strings are not selectors.
