@@ -151,7 +151,7 @@ The proof is maintained under `tests/qml-platform-smoke/N0metry/` and is built b
 
 ## 9. Owner approval and scope
 
-The owner approved the nine-module URI hierarchy and responsibility map on 2026-12-26. The approved modules are `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`. The excluded top-level namespaces and the public/private boundaries described above remain part of this baseline. The detailed exported type/property inventory, component contracts, and exact singleton contents continue into M05 and later steps. Changes to a top-level URI or its responsibility require an explicit compatibility decision.
+The owner approved the nine-module URI hierarchy and responsibility map on 2026-12-26. The approved modules are `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`. The excluded top-level namespaces and the public/private boundaries described above remain part of this baseline. The initial exported type/property inventory and component contracts are proposed in [Public Component and Primitive API](/foundations/component-api/) for M05 owner review. Exact Theme singleton contents and later provider/runtime exports remain assigned to their designated steps. Changes to a top-level URI or its responsibility require an explicit compatibility decision.
 
 ## References
 
@@ -162,4 +162,4 @@ The owner approved the nine-module URI hierarchy and responsibility map on 2026-
 - [Qt 6.12 — QML singletons](https://doc.qt.io/qt-6/qml-singleton.html)
 
 
-The approved namespace baseline and owner gate closure are recorded in `DECISIONS.md` as D-133.
+The approved namespace baseline and owner gate closure are recorded in `DECISIONS.md` as D-133. The M05 component/primitive API proposal is a separate reviewable contract and does not alter the nine module URIs.
