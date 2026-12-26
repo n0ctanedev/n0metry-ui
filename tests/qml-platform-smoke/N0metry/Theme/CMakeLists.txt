@@ -8,7 +8,8 @@ qt_add_library(n0metry_theme SHARED)
 qt_add_qml_module(n0metry_theme
     URI N0metry.Theme
     VERSION 1.0
-    NO_PLUGIN
+    # Use the generated plugin: the importing test executable loads this module
+    # through the same file-system qmldir/plugin path used by downstream apps.
     QML_FILES
         Palette.qml
 )

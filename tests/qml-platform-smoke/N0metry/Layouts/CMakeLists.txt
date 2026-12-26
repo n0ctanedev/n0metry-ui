@@ -3,7 +3,8 @@ qt_add_library(n0metry_layouts SHARED)
 qt_add_qml_module(n0metry_layouts
     URI N0metry.Layouts
     VERSION 1.0
-    NO_PLUGIN
+    # Use the generated plugin: the importing test executable loads this module
+    # through the same file-system qmldir/plugin path used by downstream apps.
     QML_FILES
         Stack.qml
 )
