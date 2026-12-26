@@ -21,7 +21,7 @@ This plan governs the complete N0metry architecture migration from the previous 
 | Last completed step | None |
 | Current blocker | None recorded |
 | Working branch | `Migration` |
-| Working PR | Keep the migration PR open and draft throughout execution |
+| Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
 
 The initial migration PR establishes this plan and its execution rules. It is intentionally not an implementation PR and MUST NOT be merged while migration steps remain. Continue on the existing `Migration` branch and PR; do not create a replacement branch or parallel migration PR.
