@@ -25,7 +25,7 @@ A user should be able to install a skin, switch provider implementations, adjust
 
 An application imports canonical N0metry QML modules and uses stable N0metry components. It does not import N0ir or another provider implementation to construct ordinary UI and does not maintain a separate N0metry appearance store.
 
-A skin selects one QML provider implementation for each of the seven provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion.
+A skin selects one QML provider implementation for each of the eight provider categories: Geometry, Material, Color, Effects, Typography, Iconography, Motion, and SFX. SFX supplies customizable interaction sounds through N0metry's semantic event system; it is separate from visual Effects and Motion.
 
 The settings experience exposes global appearance preferences separately from settings owned by individual providers. Changes are coordinated by the Linux host/runtime so independent QML engines can observe consistent configuration.
 
