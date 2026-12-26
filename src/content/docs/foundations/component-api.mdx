@@ -60,6 +60,8 @@ Public visual items inherit the ordinary Qt Quick Item geometry/lifetime propert
 
 The public facade MAY expose standard inherited Qt Quick properties, but MUST NOT expose provider-private background, contentItem, indicator, delegate implementation objects, raw shader/effect objects, geometry path storage, or style/backend selectors as application customization points.
 
+**Aliases:** The initial public API exports no property aliases or synonym names. Each public concept has one canonical name. Standard inherited Qt Quick properties remain directly available through inheritance; they are not duplicated as N0metry aliases.
+
 For a Qt Quick Controls-based facade, implicit dimensions follow the Control sizing rule: width is the greater of the background's implicit width plus horizontal insets and the content's implicit width plus horizontal padding; height follows the equivalent vertical rule. This keeps provider visual minimums and content sizing in the intrinsic-size calculation without making the background or content item public. Explicit instance dimensions override the implicit preference; parent-layout constraints then participate in normal Qt Quick layout negotiation.
 
 Container types accept child items through their documented default child property. Semantic controls that have a defined text/value API do not accept arbitrary replacement content by default. A future custom-content control must define its accessibility name, focus order, implicit-size and state contract explicitly rather than exposing the provider's internal content item.
@@ -193,7 +195,7 @@ TextArea uses word wrapping by default and is content-sized only within a bounde
 | **live** | bool = true | Updates the value continuously while the handle moves when true. |
 | **moved()** | signal | Emitted when the slider handle is moved by user input. |
 
-The accessible value/range must match the public **from**, **to**, and **value**. Keyboard increment/decrement uses the same range and step semantics as pointer interaction.
+The accessible value/range must match the public **from**, **to**, and **value**. **from** must be less than **to**; **stepSize** must be non-negative. Keyboard increment/decrement uses the same range and step semantics as pointer interaction.
 
 ### 4.8 ProgressBar
 
@@ -204,7 +206,7 @@ The accessible value/range must match the public **from**, **to**, and **value**
 | **value** | real = 0 | Current determinate progress. |
 | **indeterminate** | bool = false | Indicates progress whose completion fraction is not known. |
 
-ProgressBar is informational and not focusable by default. Its accessible value must be omitted when indeterminate rather than reporting a misleading percentage.
+ProgressBar is informational and not focusable by default. **from** must be less than **to**, and **value** is constrained to that range. Its accessible value must be omitted when indeterminate rather than reporting a misleading percentage.
 
 ## 5. Layout contracts
 
@@ -214,11 +216,11 @@ All layout containers are responsible for child geometry negotiation, not child 
 |---|---|---|
 | **Row** | **spacing: real**; **layoutDirection** (inherited from application direction by default) | Arranges children horizontally in reading order; mirrors appropriately for right-to-left layout direction. |
 | **Column** | **spacing: real** | Arranges children vertically in declared order. |
-| **Grid** | **columns: int = 1**; **rowSpacing: real**; **columnSpacing: real** | Arranges children in a regular grid. **columns** must be positive; rows are derived from child count unless explicitly assigned through layout metadata. |
-| **Flow** | **flowDirection**; **spacing: real** | Places children in sequence and wraps to another line/column when available space is insufficient. It is not a fixed-column Grid. |
-| **ScrollRegion** | **contentWidth**, **contentHeight**, **horizontalScrollingEnabled: bool = false**, **verticalScrollingEnabled: bool = true**, **interactive: bool = true** | Provides a bounded viewport over larger content with discoverable scrolling and keyboard support. |
+| **Grid** | **columns: int = 1**; **rowSpacing: real**; **columnSpacing: real** | Arranges children in a regular grid. **columns** must be positive; rows are derived from child count. Child row/column placement, spans, and explicit row counts are not part of the initial API. |
+| **Flow** | **flowDirection: FlowDirection = LeftToRight**; **spacing: real** | Places children in sequence and wraps to another line/column when available space is insufficient. **FlowDirection** is a closed enum with **LeftToRight** and **TopToBottom**; it is not a fixed-column Grid. The flow's available width/height determines wrapping, not a hidden breakpoint. |
+| **ScrollRegion** | **contentWidth**, **contentHeight** (read-only effective content dimensions); **horizontalScrollingEnabled: bool = false**; **verticalScrollingEnabled: bool = true**; **interactive: bool = true** | Provides a bounded viewport over larger content with discoverable scrolling and keyboard support. It accepts one content-root Item through its default child property. Effective content dimensions are derived from that root's implicit/explicit size unless the component contract later exposes a reviewed content-size override. |
 
-Row, Column, and Grid are backed by Qt Quick Layout behavior where constraints and fill negotiation are needed. Flow uses flow-layout semantics; ScrollRegion uses a focus/accessibility-aware scroll viewport. These implementation choices are private to the facade and are not provider-selection APIs.
+Row, Column, and Grid are backed by Qt Quick Layout behavior where constraints and fill negotiation are needed. Flow uses flow-layout semantics; ScrollRegion uses a focus/accessibility-aware scroll viewport. These implementation choices are private to the facade and are not provider-selection APIs. Its default child property accepts one content-root Item, so callers place multiple child items inside a Layouts container or another root Item.
 
 Children managed by a Qt Quick Layout MUST use the attached **Layout.minimumWidth**, **Layout.maximumWidth**, **Layout.preferredWidth**, **Layout.minimumHeight**, **Layout.maximumHeight**, **Layout.preferredHeight**, and **Layout.fillWidth/Height** constraints. They MUST NOT bind their own **x**, **y**, **width**, or **height** against a parent layout's geometry. N0metry does not introduce a competing child-constraint object.
 
