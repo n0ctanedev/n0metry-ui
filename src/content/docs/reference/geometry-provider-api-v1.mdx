@@ -1,0 +1,463 @@
+---
+title: Geometry Provider API V1 — Proposal
+description: Proposed typed Geometry records, category output map, constructors, validation, and JSON representation.
+---
+
+**Status: Draft proposal — pending owner review.** This page translates the owner-approved Geometry design laws (D-043/D-047–D-092) into a proposed V1 provider-facing type and serialization contract. The Geometry laws remain authoritative. The names, fields, transform representation, and constructor surface below are proposals, not frozen compatibility guarantees.
+
+This is a category payload contract only. It does not define the outer compiled-generation envelope, package manifests, provider settings metadata, renderer APIs, or the still-open numerical algorithms.
+
+## 1. Contract model
+
+A Geometry provider is one category-layer provider root. Its root remains the default-exported descriptor defined by D-124–D-126 and returns one complete Geometry category output synchronously.
+
+The Geometry API is exposed under **n0.geometry**. It constructs typed renderer-independent path data; it does not draw, paint, load SVG files, perform filesystem access, or call renderer APIs.
+
+The Geometry and Material providers share the same closed Surface-role key set. Every Geometry output MUST contain exactly one entry for each of the 25 canonical Surface roles. Each role value describes the complete filled geometry coverage to which the matching Material role is applied. The role identifier is the map key and MUST NOT be repeated inside the value.
+
+A role's shape may contain multiple contours, holes, nested islands, path groups, and disconnected filled components. This keeps one role's entire coverage together under its corresponding Material definition. Geometry MUST NOT include Color, fill, gradient, opacity, or renderer-specific paint data.
+
+The API does not create an implicit dependency on Material or Color. Sharing the specification-owned Surface identifiers does not make Geometry depend on either provider's private output.
+
+## 2. Canonical point and transform records
+
+### 2.1 Point and bounds
+
+~~~ts
+type GeometryPoint = {
+  readonly x: number;
+  readonly y: number;
+};
+
+type GeometryBounds = {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+};
+~~~
+
+Every point coordinate, bounds dimension, path extent, arc radius, and translation uses shape-local N0metry Units (nu). Fractional values are valid. Coordinates use a top-left origin, positive X to the right, and positive Y downward. Values MUST be finite; they MUST NOT be converted to device pixels by the provider.
+
+### 2.2 Affine transform
+
+~~~ts
+type AffineTransform = {
+  readonly a: number;
+  readonly b: number;
+  readonly c: number;
+  readonly d: number;
+  readonly e: number;
+  readonly f: number;
+};
+~~~
+
+The proposed six-coefficient representation corresponds to the column-vector matrix:
+
+\[
+M =
+\begin{bmatrix}
+a & c & e \\
+b & d & f \\
+0 & 0 & 1
+\end{bmatrix}
+\]
+
+It transforms a point as:
+
+\[
+x' = ax + cy + e,\qquad y' = bx + dy + f
+\]
+
+The coefficients a, b, c, and d are dimensionless. e and f are translations measured in nu. All six values MUST be finite. Perspective transforms are not supported.
+
+Transform composition follows the approved parent-first rule: M_total = M_parent × M_local, so a node's local transform applies before its parent transform. Transforms remain attached to their path/group nodes and MUST NOT be flattened into child coordinates. A negative determinant may reflect a node; final contour winding is normalized after the full transform tree has been applied.
+
+The six field names and matrix layout are proposed. The transform semantics and multiplication order are already fixed by the Geometry law.
+
+## 3. Typed path segments
+
+Canonical compiled paths use the following closed discriminated union. All coordinates are absolute in the relevant path group's local frame.
+
+~~~ts
+type MoveSegment = {
+  readonly kind: "move";
+  readonly to: GeometryPoint;
+};
+
+type LineSegment = {
+  readonly kind: "line";
+  readonly to: GeometryPoint;
+};
+
+type QuadraticBezierSegment = {
+  readonly kind: "bezier";
+  readonly degree: "quadratic";
+  readonly control: GeometryPoint;
+  readonly to: GeometryPoint;
+};
+
+type CubicBezierSegment = {
+  readonly kind: "bezier";
+  readonly degree: "cubic";
+  readonly control1: GeometryPoint;
+  readonly control2: GeometryPoint;
+  readonly to: GeometryPoint;
+};
+
+type ArcSegment = {
+  readonly kind: "arc";
+  readonly radiusX: number;
+  readonly radiusY: number;
+  readonly rotationDeg: number;
+  readonly largeArc: boolean;
+  readonly sweep: boolean;
+  readonly to: GeometryPoint;
+};
+
+type CloseSegment = {
+  readonly kind: "close";
+};
+
+type GeometrySegment =
+  | MoveSegment
+  | LineSegment
+  | QuadraticBezierSegment
+  | CubicBezierSegment
+  | ArcSegment
+  | CloseSegment;
+~~~
+
+The proposed Bezier representation uses one discriminant plus a degree field. Quadratic records contain exactly one control point; cubic records contain exactly two. Smooth SVG Bezier input commands MUST be expanded into explicit control points before a canonical record is constructed. Horizontal and vertical SVG line commands MUST become ordinary Line records.
+
+Arc records use endpoint parameterization. The rotation field is proposed in degrees. An arc with either radius exactly zero MUST normalize to a Line record ending at the same endpoint. A negative radius is invalid and MUST be rejected; it MUST NOT be made positive or clamped.
+
+There are no relative segment records in the compiled API. A provider may parse absolute or relative SVG input in its own private implementation, but it MUST resolve relative positions and control points before constructing canonical output. SVG path strings are interchange input/output only and MUST NOT appear in the category payload.
+
+## 4. Contours, paths, and shape tree
+
+### 4.1 Contours
+
+~~~ts
+type ContourRole = "outer" | "hole";
+
+type GeometryContour = {
+  readonly role: ContourRole;
+  readonly segments: readonly GeometrySegment[];
+};
+~~~
+
+An outer contour winds clockwise in the canonical top-left, positive-Y-down coordinate system. A hole winds counter-clockwise. An island nested inside a hole is represented as another outer contour; nesting may continue to any valid depth, with winding alternating at every level. Multiple disconnected outer contours are permitted and MUST all be preserved.
+
+Containment is determined from the transformed geometry rather than from a renderer-specific path object. The role field declares the expected filled-region relationship; the Engine validates that the final geometry and winding conform to it.
+
+Every output contour in this V1 proposal is a filled contour and MUST start with exactly one Move record and end with exactly one Close record. No other Move or Close may appear within its segment sequence. Open stroke-only centerlines are not exposed in this output proposal because no canonical stroke-only Surface role has been approved. Stroke-like treatments are emitted as closed geometry regions.
+
+### 4.2 Path and group nodes
+
+~~~ts
+type GeometryPathNode = {
+  readonly kind: "path";
+  readonly transform: AffineTransform;
+  readonly contours: readonly GeometryContour[];
+};
+
+type GeometryGroupNode = {
+  readonly kind: "group";
+  readonly transform: AffineTransform;
+  readonly children: readonly GeometryNode[];
+};
+
+type GeometryNode = GeometryPathNode | GeometryGroupNode;
+~~~
+
+Each path node contains one or more contours in its own local coordinate frame. Each group applies its own local transform to all descendants. A group may contain path nodes and nested groups. Empty paths and empty groups are invalid.
+
+Every node carries an explicit transform. An identity transform is used when no geometric transform is needed. This keeps the tree shape deterministic and avoids multiple meanings for an omitted transform.
+
+### 4.3 Shape definition
+
+~~~ts
+type GeometryShape = {
+  readonly kind: "shape";
+  readonly fillRule: "nonzero";
+  readonly root: GeometryGroupNode;
+  readonly normalization: GeometryPoint;
+  readonly bounds: GeometryBounds;
+};
+~~~
+
+The root is the retained transform/group tree. The Engine applies the tree according to the parent × local convention, then applies the shape's final normalization translation. The normalization point is the translation applied after the complete transform stack; it places the final outer bounds' top-left at (0,0). Child transforms and path coordinates remain intact.
+
+Bounds are the final post-normalization shape bounds. x and y MUST both be zero. Width and height MUST be finite and positive for a filled shape. The bounds MUST agree with the actual transformed geometry within the eventual canonical validation tolerance; that tolerance remains open.
+
+The fill rule is fixed to non-zero winding and is not provider-selectable.
+
+## 5. Geometry category output
+
+~~~ts
+type SurfaceRoleId =
+  | "n0.surface.background.canvas"
+  | "n0.surface.background.content"
+  | "n0.surface.background.panel"
+  | "n0.surface.background.raised"
+  | "n0.surface.background.sunken"
+  | "n0.surface.overlay.scrim"
+  | "n0.surface.overlay.modal"
+  | "n0.surface.overlay.popover"
+  | "n0.surface.overlay.tooltip"
+  | "n0.surface.overlay.notification"
+  | "n0.surface.interactive.primary"
+  | "n0.surface.interactive.secondary"
+  | "n0.surface.interactive.quiet"
+  | "n0.surface.interactive.destructive"
+  | "n0.surface.frame.subtle"
+  | "n0.surface.frame.default"
+  | "n0.surface.frame.strong"
+  | "n0.surface.frame.focus"
+  | "n0.surface.feedback.success"
+  | "n0.surface.feedback.warning"
+  | "n0.surface.feedback.danger"
+  | "n0.surface.feedback.information"
+  | "n0.surface.selection.selected"
+  | "n0.surface.selection.highlighted"
+  | "n0.surface.selection.range";
+
+type GeometryProviderOutput =
+  Record<SurfaceRoleId, GeometryShape>;
+~~~
+
+The category output MUST contain all 25 keys exactly once and MUST NOT contain unknown keys. The key set is identical to Material's SurfaceRoleId set. A Geometry provider MUST NOT add provider-private Surface identifiers or omit a role because a particular application does not currently use it.
+
+One shape can contain multiple path nodes and any valid number of disconnected filled components. This lets a provider preserve all valid results of a concave inset under one Surface role. A separate Material definition paints the entire coverage associated with that role.
+
+Geometry owns the actual filled coverage for frames, borders, and stroke-like regions. The serialized output therefore contains the resulting closed shape geometry, not a renderer-native stroke instruction. The canonical butt/square/round cap and miter/bevel/round join requirements govern the provider's construction of that geometry. Stroke width token ownership, the full stroke-role catalogue, numeric miter limits, and over-limit fallback remain open.
+
+## 6. Proposed n0.geometry constructors
+
+The proposed API uses synchronous record constructors. Constructors accept only the exact fields shown, reject unknown fields, and return ordinary typed data records. They do not return path objects tied to Qt, SVG DOM, Canvas, or another renderer.
+
+~~~ts
+type GeometryArcOptions = {
+  readonly radiusX: number;
+  readonly radiusY: number;
+  readonly rotationDeg: number;
+  readonly largeArc: boolean;
+  readonly sweep: boolean;
+  readonly to: GeometryPoint;
+};
+
+type GeometryContourOptions = {
+  readonly role: ContourRole;
+  readonly segments: readonly GeometrySegment[];
+};
+
+type GeometryPathOptions = {
+  readonly transform: AffineTransform;
+  readonly contours: readonly GeometryContour[];
+};
+
+type GeometryGroupOptions = {
+  readonly transform: AffineTransform;
+  readonly children: readonly GeometryNode[];
+};
+
+type GeometryShapeOptions = {
+  readonly root: GeometryGroupNode;
+  readonly normalization: GeometryPoint;
+  readonly bounds: GeometryBounds;
+};
+
+interface N0GeometryApi {
+  move(to: GeometryPoint): MoveSegment;
+  line(to: GeometryPoint): LineSegment;
+  quadratic(control: GeometryPoint, to: GeometryPoint): QuadraticBezierSegment;
+  cubic(control1: GeometryPoint, control2: GeometryPoint, to: GeometryPoint): CubicBezierSegment;
+  arc(options: GeometryArcOptions): ArcSegment | LineSegment;
+  close(): CloseSegment;
+  contour(options: GeometryContourOptions): GeometryContour;
+  path(options: GeometryPathOptions): GeometryPathNode;
+  group(options: GeometryGroupOptions): GeometryGroupNode;
+  shape(options: GeometryShapeOptions): GeometryShape;
+}
+~~~
+
+Operation semantics:
+
+- move and line each take exactly one endpoint point.
+- quadratic takes one control point and one endpoint; cubic takes two control points and one endpoint.
+- arc takes one options object. It emits an Arc record, or a Line record when either radius is exactly zero.
+- close takes no arguments and emits the explicit Close record.
+- contour takes one role and one dense segment array.
+- path takes one transform and one or more contours.
+- group takes one transform and one or more child nodes.
+- shape takes the complete root group, final normalization translation, and final bounds. It supplies the fixed shape discriminant and non-zero fill rule.
+
+The API intentionally has no arbitrary path-string constructor, relative-coordinate constructor, SVG paint importer, renderer path constructor, empty shape constructor, or provider-private command escape hatch. A provider may implement private helpers for its own shape profiles and SVG conversion, but the public result must use this closed model.
+
+The API is additive to the shared N0 API alongside the Material and Color namespaces:
+
+~~~ts
+interface N0Api {
+  readonly geometry: N0GeometryApi;
+  readonly material: N0MaterialApi;
+  readonly color: N0ColorApi;
+}
+~~~
+
+## 7. Authoring example
+
+The following excerpt creates one rectangular path for one role. A real provider MUST return all 25 Surface-role entries.
+
+~~~ts
+const identity: AffineTransform = {
+  a: 1, b: 0,
+  c: 0, d: 1,
+  e: 0, f: 0
+};
+
+const panelShape = n0.geometry.shape({
+  root: n0.geometry.group({
+    transform: identity,
+    children: [
+      n0.geometry.path({
+        transform: identity,
+        contours: [
+          n0.geometry.contour({
+            role: "outer",
+            segments: [
+              n0.geometry.move({ x: 0, y: 0 }),
+              n0.geometry.line({ x: 240, y: 0 }),
+              n0.geometry.line({ x: 240, y: 120 }),
+              n0.geometry.line({ x: 0, y: 120 }),
+              n0.geometry.close()
+            ]
+          })
+        ]
+      })
+    ]
+  }),
+  normalization: { x: 0, y: 0 },
+  bounds: { x: 0, y: 0, width: 240, height: 120 }
+});
+
+return {
+  "n0.surface.background.panel": panelShape,
+  // The other 24 canonical Surface-role entries are required.
+};
+~~~
+
+This is an API-shape example, not a complete provider output. It does not imply that every panel must be rectangular or that this shape is a canonical component default.
+
+## 8. Serialized JSON representation
+
+The constructors and TypeScript-only declarations do not appear in serialized output. A representative single-role excerpt is:
+
+~~~json
+{
+  "n0.surface.background.panel": {
+    "kind": "shape",
+    "fillRule": "nonzero",
+    "root": {
+      "kind": "group",
+      "transform": {
+        "a": 1, "b": 0, "c": 0, "d": 1, "e": 0, "f": 0
+      },
+      "children": [
+        {
+          "kind": "path",
+          "transform": {
+            "a": 1, "b": 0, "c": 0, "d": 1, "e": 0, "f": 0
+          },
+          "contours": [
+            {
+              "role": "outer",
+              "segments": [
+                { "kind": "move", "to": { "x": 0, "y": 0 } },
+                { "kind": "line", "to": { "x": 240, "y": 0 } },
+                { "kind": "line", "to": { "x": 240, "y": 120 } },
+                { "kind": "line", "to": { "x": 0, "y": 120 } },
+                { "kind": "close" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "normalization": { "x": 0, "y": 0 },
+    "bounds": { "x": 0, "y": 0, "width": 240, "height": 120 }
+  }
+}
+~~~
+
+This is a Geometry category payload excerpt, not a declaration of the outer complete-generation JSON member names or schema. The full Geometry output contains all 25 roles.
+
+## 9. Validation and error behavior
+
+Constructors MUST validate synchronously. The Engine MUST repeat validation against the complete provider output because provider JavaScript may construct records manually or mutate them after construction.
+
+### 9.1 Structural validation
+
+- Every record MUST have exactly the documented own properties; missing and extra fields are invalid.
+- Every discriminant and enum value MUST match the closed union.
+- Every point, segment array, contour, path, group, shape, and output map MUST have the declared structure.
+- Arrays MUST be dense. Sparse arrays, non-array values, empty path/group/contour arrays, and malformed child nodes are invalid.
+- A contour MUST begin with one Move, contain only Line/Bezier/Arc records between Move and Close, and end with exactly one Close.
+- All output segment coordinates MUST be absolute. Relative commands, smooth-curve shorthand, horizontal/vertical shorthand, and SVG strings are not valid serialized forms.
+- The root MUST be a group. A group contains one or more children; a path contains one or more contours.
+- The final category object MUST have exactly the 25 canonical Surface keys.
+
+### 9.2 Numeric and geometric validation
+
+- All coordinates, control points, radii, translations, bounds, and transform coefficients MUST be finite numbers.
+- Arc radii MUST be non-negative. If either is zero, the authoring constructor emits a Line; negative radii are rejected.
+- Bounds MUST have x = 0 and y = 0 after normalization, with positive finite width and height.
+- The transformed contours MUST satisfy the declared outer/hole relationship and canonical winding after the full transform tree.
+- Filled shapes MUST use non-zero winding, valid compound topology, and all valid disconnected components.
+- The normalization translation and final bounds MUST describe the same transformed geometry.
+- Geometry MUST satisfy the approved corner morph, smoothing/continuity, true-offset, proportional-constraint, and stroke-region laws. The API does not replace those geometric requirements with renderer-side work.
+
+The exact numerical tolerance for bounds agreement, winding classification, transform degeneracy, G2/G1 continuity, path validity, and offset approximation is not selected by this proposal. Those values and algorithms remain open rather than being hidden behind arbitrary defaults.
+
+### 9.3 Error behavior
+
+A constructor throws synchronously:
+
+- TypeError for a wrong argument count/type, malformed options object, missing or unknown field, invalid discriminant, unsupported enum, malformed tree, or invalid segment ordering.
+- RangeError for non-finite numeric values, negative radii, invalid numeric ranges, non-positive final bounds, or other numeric-domain violations.
+
+Exact message text is not a compatibility guarantee. If a constructor error escapes the provider's compile function, the Engine converts it into a failed compilation diagnostic. The Engine also validates manually constructed or mutated output. Failure produces diagnostics and no partial JSON document; the host retains its last-known-good generation.
+
+## 10. System inputs, provider settings, and responsibility split
+
+The Geometry provider consumes already-resolved dimensional values. It MUST NOT apply global UI scale, density, text scale, or display scaling a second time.
+
+The system-wide smoothing default and any canonical semantic-role overrides are N0metry-owned global inputs. They MUST be supplied to the provider as read-only Engine context, not declared as provider-owned settings. The provider's own settings metadata may expose provider-specific controls only; it cannot replace the canonical smoothing input or change the corner-power law. The exact compile-context property carrying global configuration is outside this category proposal.
+
+Geometry owns the path, region, edge, corner, inward-offset, and stroke-region construction. Material owns the paint applied to the matching Surface-role coverage. Renderers consume the resulting paths and MUST NOT independently reconstruct provider corner profiles, offset geometry, contour topology, stroke caps, or joins.
+
+The provider root and its statically imported helper modules execute as JavaScript ESM under the V1 provider-runtime restrictions. The host loads the module graph; the provider root performs its own private composition; the Engine validates the complete category output. No Lua runtime, filesystem API, renderer object, or host-global capability is part of this Geometry API.
+
+## 11. Explicitly unresolved details
+
+This proposal does not decide or invent:
+
+- The exact intermediate curve construction for the linear corner-power morph.
+- The smoothing range, endpoints, response curve, G2 feasibility test, G1 fallback criteria, and continuity tolerances.
+- Exact parallel-offset algorithms for supported curves, adaptive subdivision strategy, absolute/relative error values and combination rule.
+- Deterministic region classification/reconstruction tolerances, largest-valid-inset calculation, or common reduction-factor calculation.
+- The canonical transform matrix field representation's final approval, singular-transform policy, and numeric winding-normalization tolerances.
+- SVG path conversion-equivalence criteria, geometry-element mapping, ignored-style diagnostic schema, or round-trip tolerances.
+- Stroke-width token ownership, complete stroke-role catalogue, miter-limit range, and over-limit behavior.
+- Complete shape-role catalogue, component-specific defaults, minimum-feature behavior, and the handoff between role geometry and variable component dimensions.
+- Provider settings metadata, settings migrations, identity/version compatibility, or dependency-range syntax.
+- Whole-generation JSON schema/versioning, asset representation, or renderer integration contracts.
+
+These items remain separate work. The category output defined here is not permission to move numerical geometry construction into a renderer or to weaken the approved Geometry design laws.
+
+## References
+
+- [Geometry Design Law](/design-laws/geometry/)
+- [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/)
+- [Material and Color Provider API V1](/reference/material-color-api-v1/)
+- [Design Token System](/design-laws/design-tokens/)

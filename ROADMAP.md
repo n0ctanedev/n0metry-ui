@@ -76,6 +76,15 @@ The token system, fixed Surface role vocabulary, root-owned JavaScript module mo
 
 ## Phase 3 — Provider and skin contracts
 
+### Geometry Provider API V1 — proposal
+
+- [x] Map the existing owner-approved Geometry design laws into a candidate typed segment, contour, path/group, transform, shape, and Surface-role output model.
+- [x] Draft the proposed `n0.geometry` constructors, synchronous validation, and JSON representation.
+- [x] Keep numerical geometry algorithms, exact tolerances, stroke token ownership, component sizing, and whole-generation schema explicitly unresolved.
+- [ ] Owner review and approval of the Geometry type names, serialized fields, transform representation, and constructor surface.
+- [ ] After approval, record the decision and freeze the Geometry category contract and versioned conformance requirements.
+
+
 - [x] Finalize the provider category vocabulary and category-layer source entry/module layout.
 - [ ] Define the separate provider-group/category-layer packaging, archive/manifest, installation, update/removal, discovery, and distribution procedure (explicitly deferred by owner).
 - [ ] Define provider identity, versioning, compatibility, and dependency declarations.
