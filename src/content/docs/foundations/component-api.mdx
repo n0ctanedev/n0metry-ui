@@ -242,7 +242,7 @@ All layout containers are responsible for child geometry negotiation, not child 
 | **Column** | **spacing: real** | Arranges children vertically in declared order. |
 | **Grid** | **columns: int = 1**; **rowSpacing: real**; **columnSpacing: real** | Arranges children in a regular grid. **columns** must be positive; rows are derived from child count. Child row/column placement, spans, and explicit row counts are not part of the initial API. |
 | **Flow** | **flowDirection: Flow.LeftToRight**; **spacing: real** | Places children in sequence and wraps to another line/column when available space is insufficient. **Flow** owns a closed enum with **LeftToRight** and **TopToBottom**; it is not a fixed-column Grid. The flow's available width/height determines wrapping, not a hidden breakpoint. |
-| **ScrollRegion** | **contentWidth**, **contentHeight** (read-only effective content dimensions); **horizontalScrollingEnabled: bool = false**; **verticalScrollingEnabled: bool = true**; **interactive: bool = true** | Provides a bounded viewport over larger content with discoverable scrolling and keyboard support. It accepts one content-root Item through its default child property. Effective content dimensions are derived from that root's implicit/explicit size unless the component contract later exposes a reviewed content-size override. |
+| **ScrollRegion** | **contentWidth: real**, **contentHeight: real** (read-only effective content dimensions); **horizontalScrollingEnabled: bool = false**; **verticalScrollingEnabled: bool = true**; **interactive: bool = true** | Provides a bounded viewport over larger content with discoverable scrolling and keyboard support. It accepts one content-root Item through its default child property. Effective content dimensions are derived from that root's implicit/explicit size. When **interactive** is false, pointer/touchpad/wheel scrolling is suppressed while programmatic position changes remain possible. |
 
 Row, Column, and Grid are backed by Qt Quick Layout behavior where constraints and fill negotiation are needed. Flow uses flow-layout semantics; ScrollRegion uses a focus/accessibility-aware scroll viewport. These implementation choices are private to the facade and are not provider-selection APIs. Its default child property accepts one content-root Item, so callers place multiple child items inside a Layouts container or another root Item.
 
@@ -284,7 +284,7 @@ Surface does not accept arbitrary paint records, Material expressions, raw path 
 | Property | Type / default | Contract |
 |---|---|---|
 | **orientation** | **Horizontal** (default) or **Vertical** | Selects divider direction. |
-| **role** | **n0.surface.frame.subtle** by default | Limited to canonical **frame.subtle**, **frame.default**, or **frame.strong** Surface roles. |
+| **role** | **string = "n0.surface.frame.subtle"** | Limited to the canonical **n0.surface.frame.subtle**, **n0.surface.frame.default**, or **n0.surface.frame.strong** identifiers. |
 | **inset** | real = 0 | Logical inset from the start/end edges, in **nu**. |
 
 Divider is decorative by default and is ignored by accessibility unless it communicates a meaningful grouping boundary. It does not accept a raw color or thickness that bypasses the provider's canonical surface/geometry rules.
