@@ -1,11 +1,11 @@
 ---
 title: Layers, Providers and Scripting
-description: Provider roots, portable JavaScript modules, root-owned composition, typed category outputs, and the N0metry Engine boundary.
+description: Historical reference for the superseded JavaScript ESM provider-root and Engine model.
 ---
 
 **Superseded historical architecture reference — not an active implementation contract (D-131/D-132).** This page documents the former portable JavaScript Engine, JavaScript ESM provider-root, and/or JSON visual-generation architecture. Those runtime contracts are superseded by the Linux desktop + Qt Quick/QML architecture. Preserve this page for historical traceability only. Current guidance: [Architecture and Ecosystem Overview](/foundations/architecture/), [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/), and [MIGRATION-PLAN.md](https://github.com/n0ctanedev/n0metry-ui/blob/Migration/MIGRATION-PLAN.md). Do not implement the APIs or examples below as current N0metry runtime behavior.
 
-**Status: Owner-approved JavaScript provider/root contract (D-119–D-126); Material and Color typed APIs/output schemas specified by D-127.** Provider roots use JavaScript ECMAScript modules and default-export one descriptor with metadata and a synchronous compile entry. Each root composes its own imports and returns one complete category output. The Engine is distributed as one portable JavaScript bundle and exposes the synchronous createEngine()/compile(request) API. Other category APIs, metadata/settings schemas, host-loader details, and minimum Qt/Quickshell version remain open; ECMAScript 2016 ESM is the V1 language baseline.
+**Historical status:** The D-119–D-127 JavaScript ESM provider/root and JSON category-output contract is superseded by D-131/D-132. This page is retained only for historical traceability; do not treat any API below as active.
 
 ## 1. Provider model
 
