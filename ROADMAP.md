@@ -10,10 +10,14 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 
 | Migration phase | Steps | Current status |
 |---|---|---|
-| Audit and platform/design boundaries | M01–M03 | Not started |
+| Audit and platform/design boundaries | M01–M03 | In progress — M01 complete; M02 next |
 | Public API, providers, runtime and configuration | M04–M10 | Not started |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
+
+### M01 checkpoint — complete
+
+M01 audited the current 49-file repository snapshot, open legacy PRs and historical architecture branches; recorded a complete file-by-file disposition matrix; separated retained design laws from retired JS/JSON runtime contracts; and identified stale documentation/link references. No runtime or provider implementation was changed. See [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md). The next permitted step is M02 after this checkpoint commit is verified on PR #37.
 
 The phases below record the **pre-migration architecture roadmap**. They remain historical progress records; their incomplete JavaScript Engine, JSON schema, renderer and Web tasks are superseded by MIGRATION-PLAN.md and MUST NOT be executed as the current roadmap.
 

@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Owner-directed Linux/QML-native architecture migration — planning/handover established; execution starts at M01.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
+**Owner-directed Linux/QML-native architecture migration — M01 audit completed and checkpointed; M02 is next.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
 
 The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/Geometry calculations remain platform-independent where meaningful. The seven provider responsibility domains remain the working model. The full ordered scope, acceptance criteria and checkpoint rules are in [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
 
@@ -15,13 +15,20 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - **Migration branch:** `Migration`, created from main at `7ac41d7035e62c3b4caafca22c48ee675e3e0afe`.
 - **Migration PR:** [#37 — docs: plan Linux/QML-native N0metry architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37) (draft, intentionally unmerged).
 - **Migration plan:** [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
-- **Execution checkpoint:** no numbered migration step completed; next step is **M01 — Audit the existing architecture and create a supersession map**.
+- **Execution checkpoint:** M01 is complete and checkpointed; next step is **M02 — Freeze the supported Linux/Qt/QML platform baseline**. The complete audit is in [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md).
 - **Workflow:** exactly one migration step at a time. Verify it, mark its checkbox, update this status/roadmap as appropriate, commit the checkpoint to `Migration`, and verify the branch head before starting the next step.
 - **Migration PR:** keep draft and unmerged until all steps are complete and the owner reviews the final migration.
 - **Legacy draft PR #35:** contains the old compiled-JSON envelope and package/configuration proposals. Inspect and reconcile reusable configuration/package concepts; do not merge its JSON generation contract into the QML design.
 - **Legacy draft PR #36:** contains the old Geometry JavaScript/JSON API proposal. Preserve reusable mathematical laws, not the JS constructor/JSON serialization contract.
 - **Migration scope is documentation-first:** the plan PR does not implement the runtime or any provider.
 - **Current repository website:** Astro/Starlight documentation remains a separate documentation-site build; that does not imply a N0metry Web UI runtime.
+
+## M01 audit result
+
+- The audited Migration snapshot contained 49 tracked files and no QML, CMake, Qt Quick Test, C++ host, runtime or QML provider implementation. M01 made no implementation changes.
+- The current N0ir JavaScript calculation library and golden palette tests are retained as a mathematical/regression reference to port in the ordered implementation steps.
+- PR #35 and #36 remain open drafts and untouched. The historical architecture branches and merged PRs are classified in the supersession map.
+- One probable broken docs route (/design-laws/index/) and several stale JS/JSON, old-config-chain and Prism references are recorded for later documentation cleanup.
 
 ## Active architecture direction
 
@@ -64,7 +71,7 @@ The merged PR #16 completes the N0ir provider lock-in. PR #17 corrects the Visua
 
 ## Historical architecture focus — Surface roles, Materials and modular layer definitions
 
-Surface is the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106–D-118 settle component-supplied orientation, interpolation and Color inputs, the two-property Material record, closed Surface/Color catalogues, and V1 paint/compositing semantics. D-119–D-123 establish the current JavaScript provider/Engine architecture and JSON-only rendering boundary. Continue with exact APIs, host integration, runtime compatibility, JSON schema, isolation, and numeric conformance; keep package installation/distribution separate.
+Surface is the fixed 25-role semantic registry; Material is the provider category that paints those roles. D-106–D-118 preserve component-supplied orientation, interpolation, Color inputs, closed Surface/Color catalogues, and V1 paint/compositing semantics. D-119–D-127 describe the superseded JavaScript provider/Engine and JSON boundary; they are historical only under D-131. Continue with the QML-native provider/facade architecture and the ordered M02–M18 work. Keep the Astro Visualizer as documentation tooling and package installation/distribution separate.
 
 ## Historical governance reminders — migration override applies
 

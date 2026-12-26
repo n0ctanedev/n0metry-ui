@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; migration execution has not started.
+> **Status:** Owner-directed architecture rewrite plan; M01 audit and checkpoint are complete; implementation migration has not started.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,13 +16,13 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | Ready for the next agent; no migration implementation step completed |
-| Active step | **M01 — Audit and supersession map** |
-| Last completed step | None |
+| Migration status | In progress; M01 audit complete and checkpointed |
+| Active step | **M02 — Freeze the supported Linux/Qt/QML platform baseline** |
+| Last completed step | **M01 — Audit the existing architecture and create a supersession map** |
 | Current blocker | None recorded |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
-| Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
+| Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |\n| M01 audit source | Migration at 361cad7d5ef64e3c8783c67c2c6c41e44d324b70 (tree f558b5b66d2facf2ebb1f9a9a08aa14a4c3f0618) |\n| M01 deliverable | MIGRATION-SUPERSESSION-MAP.md — 49-file disposition matrix, branch/PR inventory, retained laws, conflicts and link findings |
 
 The initial migration PR establishes this plan and its execution rules. It is intentionally not an implementation PR and MUST NOT be merged while migration steps remain. Continue on the existing `Migration` branch and PR; do not create a replacement branch or parallel migration PR.
 
@@ -679,7 +679,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Checkpoint:** update this step and record the supersession matrix before moving to M02.
 
-- [ ] M01 complete
+- [x] M01 complete
 
 ### M02 — Freeze the supported Linux/Qt/QML platform baseline
 
@@ -1079,7 +1079,7 @@ Append one record after every completed migration step. Do not overwrite earlier
 | Step | Status | Checkpoint commit | Changed paths | Verification | Notes |
 |---|---|---|---|---|---|
 | Handover plan | Complete | Created with this migration PR | `MIGRATION-PLAN.md`, contributor/state guidance | Repository architecture and Qt/QML source audit | Execution begins at M01 |
-| M01–M18 | Not started | — | — | — | Follow strict sequential workflow |
+| M01 | Complete | This checkpoint commit on Migration | MIGRATION-SUPERSESSION-MAP.md, MIGRATION-PLAN.md, PROJECT-STATE.md, ROADMAP.md | Remote GitHub tree/PR/branch review; 49-file inventory; source/test and public-doc review; 22-page internal-route audit | No implementation changes; one probable stale docs route recorded for later cleanup. |\n| M02–M18 | Not started | — | — | — | Continue strict sequential workflow |
 
 Use this template for each new record:
 
