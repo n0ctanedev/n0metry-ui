@@ -3,13 +3,13 @@ title: Design Token System
 description: The shared vocabulary, typing, ownership, and resolution rules for N0metry design values.
 ---
 
-**Status: Owner-approved token architecture direction (D-036/D-037), closed V1 Surface and Color registries (D-112–D-114), and Material/Color category value schemas (D-127).** Token classes, core types, domain ownership, identifier grammar, acyclic aliasing, resolution order, and one-time transform ownership are approved. The complete generation schema, other token catalogues, provenance fields, whole-document versioning, and remaining category APIs remain open.
+**Status: Owner-approved token semantic architecture (D-036/D-037) and closed V1 Surface/Color registries (D-112–D-114), reconciled with D-132.** Token classes, meanings, domain ownership, identifier grammar, acyclic aliasing, and one-time transform ownership remain specification requirements. D-127's JavaScript constructors, typed category JSON maps, and compiled-generation representation are superseded historical implementation contracts. The public QML token/Theme properties and provider object contracts are specified separately in later migration steps.
 
 ## 1. Purpose
 
 A design token is a named, typed, reusable value with one documented meaning. Tokens make dimensions, colors, typography, geometry parameters, effects, and motion consistent across unrelated applications.
 
-N0metry MUST have one authoritative token vocabulary. Components and platform renderers MUST consume the same semantic values rather than maintaining parallel collections of local constants.
+N0metry MUST have one authoritative token vocabulary. Compatible QML components and provider implementations MUST consume the same semantic meanings rather than maintaining parallel collections of local constants.
 
 The token system is a specification-level contract. It is not a CSS-variable system, a QML singleton, a JavaScript object, or a particular storage format.
 
@@ -23,7 +23,7 @@ The specification owns:
 - Which values are user-configurable and which are derived.
 - Alias, dependency, and deprecation rules.
 
-The engine implements these contracts later. The active providers supply values through their category contracts. A provider MUST NOT create a competing global vocabulary or redefine the meaning of an existing token.
+The QML runtime and provider implementations realize these contracts through N0metry-owned QML types, properties, objects, and Components. A provider MUST NOT create a competing global vocabulary or redefine the meaning of an existing token.
 
 A token's meaning MUST NOT change merely because a skin or provider changes. A provider may change the visual value assigned to a token while preserving its type and meaning.
 
@@ -75,9 +75,9 @@ The initial type vocabulary should include:
 - **Duration:** a time quantity with a declared unit.
 - **Reference:** a validated reference to a font, icon, asset, easing definition, or other canonical object.
 
-Raw untyped strings, arbitrary tables, and unitless numbers MUST NOT cross provider boundaries as canonical output. Provider JavaScript calculations may use ordinary internal values, but the root MUST convert them into Engine-defined types at its output boundary. Provider TypeScript, when used, is transpiled to JavaScript before execution.
+Provider/component boundaries MUST preserve documented token meaning, value type, unit, and constraints. The QML API defines public property/value types; private helper data remains implementation detail. No JavaScript transpilation or universal serialized output shape is required.
 
-The Color literal/reference representation and Material paint/category schemas are fixed by [Material and Color Provider API V1](/reference/material-color-api-v1/). Exact serialized representations for other token domains, numeric precision/conformance tolerances, and the whole-generation JSON schema remain part of later contracts.
+The former D-127 Color literal/reference constructors and Material JSON category schema are superseded. QML-facing token, Color, and Material property/value types are specified in later public API/provider steps; those API choices MUST preserve canonical semantic types and values.
 
 ## 5. Identifier and vocabulary rules
 
@@ -126,7 +126,7 @@ A provider may use private helper values internally. Those values do not become 
 
 ## 7. Resolution model
 
-The following owner-approved sequence defines specification-level behavior, not the internal implementation of the future engine.
+The following owner-approved sequence defines specification-level behavior, not QML class or storage implementation.
 
 1. Read the specification-defined token catalogue and category contracts.
 2. Resolve provider/layer defaults.
@@ -140,7 +140,7 @@ The following owner-approved sequence defines specification-level behavior, not 
 
 The existing global configuration precedence remains layer defaults → system → user. There is no per-application N0metry token override layer. Applications may not silently fork shared token values.
 
-An invalid override MUST produce an actionable diagnostic. The eventual engine contract should prevent partially resolved generations from replacing a valid generation; the failure and rollback behavior is tracked in the architecture risk register.
+An invalid override MUST produce an actionable diagnostic. The QML runtime MUST not expose partially resolved provider/component state; exact provider activation and rollback behavior is specified in the runtime/provider steps.
 
 ## 8. Transform ownership
 
@@ -148,7 +148,7 @@ A token MUST be transformed only by the domain that owns that transformation.
 
 Examples:
 
-- The Dimensions and Spacing domain owns global UI scale, density eligibility, text scale, and renderer-boundary dimensional conversion.
+- The Dimensions and Spacing domain owns global UI scale, density eligibility, text scale, and Qt Quick logical-coordinate conversion.
 - The Color domain owns palette derivation, contrast correction, and color-space/gamut handling.
 - Geometry owns shape and region construction, not a second dimensional multiplier.
 - Surface owns only its canonical role identifiers and meanings. It does not own shape construction, Material paint, opacity, or Color derivation.
@@ -156,7 +156,7 @@ Examples:
 - Color owns the canonical Color-token meanings, palette derivation, contrast, and gamut handling.
 - Effects own effect parameters and quality, not independent copies of Color or Geometry semantics.
 
-A renderer MUST consume resolved values and MUST NOT reapply provider calculations or global transforms that have already been resolved.
+The Qt Quick implementation MUST consume resolved values and MUST NOT reapply provider calculations or global transforms that have already been resolved.
 
 This ownership rule prevents double scaling, color drift, and provider-specific reinterpretations.
 
@@ -170,15 +170,15 @@ A provider MUST NOT expose a user control that permits an invalid token type, by
 
 User customization SHOULD prefer changing a small number of source inputs or named global preferences over exposing hundreds of low-level derived values.
 
-## 10. Provider and renderer boundary
+## 10. Provider and QML boundary
 
-The token specification defines the names and semantics. Provider contracts define which category supplies each token family. The engine later resolves provider outputs into a typed generation. Renderers consume that generation.
+The token specification defines names and semantics. QML provider contracts define which category supplies each token family. N0metry selects and wires actual provider QML objects, types, and Components behind stable facades; Qt Quick renders the resulting components. No generic JSON generation document is published by the runtime.
 
-A token is not necessarily a complete provider output. For example, Geometry may publish vector/shape structures that are not scalar design tokens, while Color publishes semantic color values that are token-addressable. Both remain subject to their category contracts.
+A token is not necessarily a provider object or complete component. For example, Geometry defines shape/region behavior that is not a scalar token, while Color supplies semantic values that are token-addressable. Both remain subject to their domain laws and QML contracts.
 
-Material definitions SHOULD use the canonical Surface-to-Color pairings documented in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). This is recommended rather than a mandatory hard mapping, but independent providers SHOULD avoid undocumented deviations so compatible Geometry/Material/Color layer combinations retain a coherent appearance. Material MAY use an explicit typed literal Color value where the closed Color catalogue has no suitable semantic token or where bespoke paint is intentional; a literal is a paint input, not a new token, and MUST NOT shadow, extend, or redefine the canonical catalogue. Literal colors use the sRGB/straight-alpha `ColorLiteral` contract. The exact authoring and serialized types are in [Material and Color Provider API V1](/reference/material-color-api-v1/).
+Material definitions SHOULD use the canonical Surface-to-Color pairings documented in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). This is recommended rather than a mandatory hard mapping, but independent providers SHOULD avoid undocumented deviations so compatible Geometry/Material/Color layer combinations retain a coherent appearance. Material MAY use an explicit Color literal where the closed Color catalogue has no suitable semantic token or where bespoke paint is intentional; a literal is a paint input, not a new token, and MUST NOT shadow, extend, or redefine the canonical catalogue. Literal colors MUST declare their source color-space and alpha interpretation and satisfy the Color and Material laws. The exact QML literal type and property contract are established in the public API/provider migration step.
 
-No renderer-specific token catalogue is permitted. A platform may adapt representation, but it MUST preserve the canonical value and meaning.
+No provider-private or application-specific token catalogue may redefine canonical meaning. QML properties and internal implementation representations MUST preserve canonical value and meaning.
 
 ## 11. Conformance laws proposed for review
 
@@ -191,7 +191,7 @@ A conforming N0metry implementation:
 - MUST reject unknown, invalid, or cyclic token references.
 - MUST apply each domain-owned transform exactly once.
 - MUST preserve global configuration scope and precedence.
-- MUST NOT allow components or renderers to create competing token registries.
+- MUST NOT allow components or providers to create competing token registries.
 - SHOULD provide diagnostics that identify a token, its source, and the dependency that caused a failure.
 
 ## 12. Open decisions
@@ -203,8 +203,8 @@ The following remain open and are not frozen by this draft:
 - Exact type serialization for token domains other than Material/Color and numeric precision/conformance tolerances.
 - Whether any additional value types are needed for gradients, paths, or structured typography.
 - Token deprecation and compatibility policy.
-- Provenance/diagnostic metadata retained in the compiled generation.
-- The final mapping from provider outputs to token values.
+- Diagnostic/provenance information exposed by QML provider/runtime tooling.
+- The final mapping from QML provider properties/objects to token values.
 - Exact rules for user overrides of provider-exposed settings.
 - Exact spacing values and density/scaling proposals tracked by D-032 through D-035.
 

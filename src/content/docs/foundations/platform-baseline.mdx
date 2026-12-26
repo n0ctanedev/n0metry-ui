@@ -1,0 +1,138 @@
+---
+title: Linux and Qt Platform Baseline
+description: Supported Linux desktop assumptions, Qt/QML versions, build tooling, and CI verification for N0metry.
+---
+
+**Baseline revision:** 1.0  
+**Decision date:** 2026-12-26  
+**Status:** Verified by CI on Ubuntu 24.04 x86_64 with Qt 6.12.1.
+
+This document defines the V1 platform and build baseline for the **N0metry Linux desktop runtime**. It does not define a browser/Web renderer. The Astro/Starlight documentation site remains a separate project.
+
+## 1. Version baseline
+
+| Area | Minimum / selected baseline | Verification meaning |
+|---|---|---|
+| Qt Framework | **Qt 6.12.0 or newer within Qt 6** | Minimum API generation. Qt 6.12 is the current LTS line. |
+| Qt patch used by CI | **6.12.1** | Exact pinned SDK for the primary smoke-test lane. |
+| CMake | **3.25 or newer** | Qt 6.12's documented CMake baseline. |
+| C++ | **C++17** | Native host code only; provider/component visual logic remains QML. |
+| Generator | **Ninja** | Required CI generator and recommended local generator. |
+| Compiler | **GCC 10 or newer on Qt's listed Linux configurations** | The first CI lane uses the compiler supplied by Ubuntu 24.04. Other compilers require their own tested lane. |
+| QML tooling | Qt-matched `qmllint` and `qmlformat` | Use tools shipped with the selected Qt installation, not a separately installed mismatched version. |
+| QML tests | Qt Quick Test (`Qt6::QuickTest`, `QtTest`) | Test framework; it is not a runtime dependency for end-user applications. |
+
+Qt 6.12 is an LTS release with five years of maintenance. Qt 6.12.1 was released on November 24, 2026, and is the pinned CI patch. The minimum API contract remains 6.12.0; using 6.12.1 in CI does not silently raise the public minimum to a patch-only version.
+
+Sources: [Qt latest releases](https://www.qt.io/development/qt-framework/latest-releases), [Qt 6.12.1 release](https://www.qt.io/blog/qt-6.12.1-released), [Qt 6.12 supported CMake versions](https://doc.qt.io/qt-6.12/cmake-supported-cmake-versions.html), [Qt 6.12 Linux build requirements](https://doc.qt.io/qt-6/linux-building.html).
+
+## 2. Linux desktop and session scope
+
+| Target | V1 status | Boundary |
+|---|---|---|
+| Linux x86_64 desktop | **Primary target** | Primary development and CI architecture. |
+| Wayland desktop session | **Supported runtime target** | Normal applications use Qt's Wayland platform integration. Compositor-specific protocols are not assumed by ordinary N0metry components. |
+| X11 desktop session | **Supported runtime target** | Normal applications use Qt's XCB platform integration where installed. |
+| ARM64 Linux desktop | **Not yet in the verified N0metry matrix** | Qt lists selected ARM64 Linux configurations, but its desktop ARM reference platform is Raspberry Pi 5 with Ubuntu 24.04. N0metry needs a separate device test before claiming ARM desktop support. |
+| Arch Linux | **First-class development/package target; N0metry runtime validation pending** | Arch is not listed in the Qt 6.12 official desktop support table. Use distribution packages or build Qt/Quickshell for the target system; do not equate successful Ubuntu CI with Arch certification. |
+| Ubuntu 24.04 x86_64 | **Primary CI environment** | Also appears in Qt's official Linux support matrix. |
+| Other Qt-listed Linux distributions | **Compatibility candidates, not yet N0metry-certified** | Qt upstream support does not replace N0metry's own build/runtime test matrix. |
+
+Qt 6.12's official Linux desktop table includes Ubuntu 24.04 x86_64/ARM64, Ubuntu 22.04 x86_64, Debian 11.6 and Debian 12, RHEL 9.6/10, and other listed enterprise configurations. The table is Qt's tested platform list, not a claim that N0metry has already tested every listed distribution. Qt's official online Linux binaries are built on Ubuntu 24.04 and use glibc 2.39; systems with an older glibc may need a source-built Qt or a distribution-native Qt package.
+
+CI uses the Qt offscreen platform plugin and software Quick backend. This verifies module loading and selected QML tests without a physical display server. It does **not** prove window-system, GPU, input, accessibility, or compositor integration. Those real-session checks remain required in the later desktop-integration/hardening steps.
+
+Source: [Qt 6.12 Supported Platforms](https://doc.qt.io/qt-6/supported-platforms.html).
+
+## 3. General Qt Quick application versus Quickshell consumer
+
+**Ordinary Qt Quick application**
+
+- Uses the canonical N0metry QML module hierarchy and stable N0metry facades.
+- Runs as a normal Qt application/window under the active Qt platform plugin (Wayland or X11).
+- Must not import Quickshell modules or depend on Quickshell being installed.
+- Does not require shell-only services such as layer-shell surfaces, session-lock protocols, compositor workspace APIs, or desktop-shell process integration.
+
+**Quickshell consumer**
+
+- Uses the same canonical N0metry public QML modules for N0metry components and theme behavior.
+- Adds Quickshell modules only in the shell integration layer that needs panels, widgets, lock screens, or shell services.
+- May use Wayland/X11 windowing and Quickshell's supported service integrations. Feature availability remains protocol/compositor-dependent; for example, wlroots layer-shell and session lock require the corresponding compositor protocols.
+- Is an optional integration target, not the required host for the general N0metry component API.
+
+The initial integration reference is **Quickshell 0.3.2**. Upstream build documentation states that Quickshell requires at least Qt 6.6, but also states that Quickshell uses private Qt APIs and must be rebuilt against each Qt release to avoid ABI mismatches. N0metry therefore tracks Quickshell compatibility separately from its Qt public-API minimum. A prebuilt Quickshell package must not be assumed compatible with an independently updated Qt installation merely because the Qt shared-library SONAMEs match.
+
+The Quickshell 0.3.2 version is a researched integration reference, not yet a verified N0metry compatibility guarantee. A Quickshell consumer built against the selected Qt version and the target compositor/session must be validated in the later integration step.
+
+Sources: [Quickshell 0.3.2 releases](https://github.com/quickshell-mirror/quickshell/releases), [Quickshell build requirements](https://github.com/quickshell-mirror/quickshell/blob/master/BUILD.md), [Quickshell overview and integrations](https://quickshell.org/about/), [Arch Linux Quickshell package](https://archlinux.org/packages/extra/x86_64/quickshell/).
+
+## 4. Required and optional Qt modules
+
+| Module / tool | Status | Purpose |
+|---|---|---|
+| Qt Core | Required | Qt application and host foundations. |
+| Qt Gui | Required | Platform windows, input, fonts, and graphics integration. |
+| Qt Qml | Required | QML engine, module loading and QML type infrastructure. |
+| Qt Quick | Required | Scene graph, visual items, input and animation primitives. |
+| Qt Quick Controls | Required framework module | Controls vocabulary and templates used by N0metry component implementations. |
+| Qt Quick Layouts | Required framework module | Responsive/resizable layout primitives. |
+| Qt Quick Shapes | Optional implementation facility | Vector drawing evaluation only. Its dynamic path updates can retriangulate geometry and curves are flattened before rendering; it is not assumed to satisfy N0metry's complete Geometry laws. |
+| QtSvg | Optional | SVG image/resource support when an application/provider needs it. |
+| Qt Quick Effects | Optional | May be used only where it satisfies the Effects provider's documented semantics and quality constraints. |
+| Qt Quick Test | Test-only | QML `TestCase` tests run through a C++ test harness. |
+| `qmllint` | Required CI tool | QML syntax/static diagnostics. |
+| `qmlformat` | Required authoring tool | Deterministic QML formatting using a repository-owned configuration once the implementation source is introduced. |
+
+The CMake baseline uses `qt_standard_project_setup(REQUIRES 6.12)` and `qt_add_qml_module`. QML modules are registered and packaged by Qt's CMake integration; qmake is not the project build-system baseline.
+
+Sources: [QML CMake integration](https://doc.qt.io/qt-6/qtqml-cmake-integration.html), [qt_add_qml_module](https://doc.qt.io/qt-6/qt-add-qml-module.html), [Qt Quick Controls](https://doc.qt.io/qt-6/qtquickcontrols-index.html), [Qt Quick Layouts](https://doc.qt.io/qt-6/qtquicklayouts-index.html), [Qt Quick Shapes](https://doc.qt.io/qt-6/qtquick-shapes-qmlmodule.html), [Qt Quick Test](https://doc.qt.io/qt-6/qtquicktest-index.html), [qmllint](https://doc.qt.io/qt-6/qtqml-tooling-qmllint.html), [qmlformat](https://doc.qt.io/qt-6/qtqml-tooling-qmlformat.html).
+
+## 5. CI baseline
+
+The initial CI smoke lane is:
+
+| Dimension | Value |
+|---|---|
+| Runner | GitHub Actions `ubuntu-24.04`, x86_64 |
+| Qt installer | `jurplel/install-qt-action@v4.5.0` |
+| Qt | Exact `6.12.1`, `linux_gcc_64`, desktop target |
+| Build system | CMake `>=3.25`, Ninja |
+| Compiler | Ubuntu 24.04 system GCC |
+| Runtime test environment | Qt offscreen QPA plugin + software Quick backend |
+| QML imports exercised | `QtQuick`, `QtQuick.Controls`, `QtQuick.Layouts`, `QtQuick.Shapes`, and the smoke-test QML module |
+| Test runner | Qt Quick Test + CTest |
+| Static check | Generated `*_qmllint` target |
+| Expected scope | Build a tiny QML module and instantiate it in a QML test. No provider implementation or public product module is introduced by this fixture. |
+
+The workflow records the resolved Qt, CMake, Ninja, GCC, `qmllint`, and `qmlformat` versions in its job output and uploads a toolchain-version artifact. The smoke fixture is test infrastructure only.
+
+**Measured CI toolchain (December 26, 2026):**
+
+| Tool | Measured version |
+|---|---:|
+| Runner | Ubuntu 24.04 x86_64 |
+| Qt | 6.12.1 |
+| CMake | 3.31.6 |
+| Ninja | 1.13.2 |
+| GCC | 13.3.0 |
+| `qmllint` | 6.12.1 |
+| `qmlformat` | 6.12.1 |
+
+**Verification result:** The module configure/build succeeded, the generated `tst_qml_platform_qmllint` target completed successfully, and Qt Quick Test/CTest reported **1/1 passed, 0 failed** using the offscreen platform and software Quick backend.
+
+- [QML platform workflow — push run #1](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881805162) — success.
+- [QML platform workflow — PR run #2](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881809013) — success.
+- [Astro documentation workflow #271](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881808992) — success; documentation build and artifact upload passed, deployment was correctly skipped for this PR.
+
+The two QML runs were duplicate push/PR executions of the same commit. The workflow now relies on the PR event plus manual dispatch to avoid duplicate work on each Migration branch push. This CI verification does not claim real Wayland/X11 compositor, GPU, input, accessibility, or Quickshell integration coverage.
+
+## 6. Explicit gaps and non-guarantees
+
+- Quickshell/compositor integration has not yet been built or run by N0metry CI.
+- A CI offscreen test does not replace real Wayland/X11 session tests.
+- GPU driver/vendor combinations, fractional scaling, multi-monitor behavior, input methods, and real desktop accessibility integrations are not certified by this baseline.
+- Arch Linux is a development/package target, but its rolling Qt and Quickshell package rebuild cadence must be checked. Quickshell's private Qt API use makes binary rebuild matching important.
+- ARM64 desktop, other distributions, and alternate compiler families need independent N0metry CI/device coverage before being advertised as verified.
+- The minimum Qt version may be raised only by an explicit baseline revision and compatibility review; the CI patch version may advance within the selected Qt line without silently changing the minimum.
+- No browser/Web renderer or cross-platform runtime target is included.
+

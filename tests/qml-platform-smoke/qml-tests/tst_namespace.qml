@@ -1,0 +1,34 @@
+import QtQuick
+import QtTest
+
+import N0metry.Components 1.0 as Components
+import N0metry.Layouts 1.0 as Layouts
+import N0metry.Theme 1.0 as Theme
+
+TestCase {
+    name: "N0metryHierarchicalNamespaceSmoke"
+
+    Components.Probe {
+        id: probe
+
+        objectName: "componentsProbe"
+        label: "component-module"
+        accent: Theme.Palette.accent
+    }
+
+    Layouts.Stack {
+        id: stack
+
+        objectName: "layoutsStack"
+    }
+
+    function test_dottedModulesAndAliasesResolveRealTypes() {
+        compare(probe.objectName, "componentsProbe")
+        compare(probe.label, "component-module")
+        compare(probe.accent, "#00e5ff")
+        compare(stack.objectName, "layoutsStack")
+        compare(stack.spacing, 6)
+        compare(Theme.Palette.accent, "#00e5ff")
+        compare(Theme.Palette.marker, 612)
+    }
+}

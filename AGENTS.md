@@ -1,56 +1,63 @@
-# Instructions for AI Agents and Automated Contributors
-
 ## Mandatory first read
 
-Before doing any work in this repository, read the complete root-level N0METRY-MASTER-PLAN.md. Do not rely only on PROJECT-STATE.md, summaries, old chat messages, or previous agent reports. The master plan is the comprehensive context and handover source.
+While the owner-directed QML migration is active, read the complete root-level `MIGRATION-PLAN.md` first. It is the controlling architecture target, ordered migration plan, and checkpoint contract.
 
 Then read:
-1. AGENTS.md — operational rules.
-2. PROJECT-STATE.md — current phase, current task, and immediate blockers.
-3. DECISIONS.md — durable accepted, deferred, and superseded decisions.
-4. ROADMAP.md — milestone order and next incomplete checklist item.
-5. Relevant public documentation under src/content/docs/.
+1. `N0METRY-MASTER-PLAN.md` — full project context and historical rationale; identify legacy architecture statements.
+2. `AGENTS.md` — operational rules.
+3. `PROJECT-STATE.md` — latest migration checkpoint and active blockers.
+4. `DECISIONS.md` — accepted, deferred, superseded and migration decisions.
+5. `ROADMAP.md` — current migration milestone summary.
+6. Relevant public design laws and technical specifications.
 
-If the project owner gives a newer explicit instruction, follow it and update the master plan and decision register as appropriate.
+Do not rely only on summaries, old chat messages, or previous agent reports. If a newer explicit owner instruction changes the migration direction, update the migration plan and all affected governance documents.
 
 ## Project identity and governance
 
-N0metry is a unified, modular desktop UI design ecosystem governed by N0ctaneTeam. Anyone may use it and create compatible applications, skins, and providers. N0ctaneTeam controls the canonical design laws and engine-owned contracts.
+N0metry is a unified, modular Linux desktop + Qt Quick/QML design ecosystem governed by N0ctaneTeam. Anyone may use it and create compatible applications, skins, and QML providers. N0ctaneTeam controls the canonical mathematical/semantic Design Laws and public QML API/provider contracts.
 
-This repository is the design/documentation repository. It is not currently the Qt library or N0metry Engine implementation repository.
+This repository currently contains the canonical design/specification and architecture planning material. The QML-native runtime implementation has not started; the migration plan determines its contracts, implementation sequence, and repository/build structure.
+
+## Active QML migration override
+
+The owner has directed a full architecture migration to a Linux desktop + Qt Quick + QML-native system. While the migration PR is active, `MIGRATION-PLAN.md` overrides conflicting legacy architecture text in this file and in older specifications.
+
+- N0metry V1 targets Linux desktop, Qt Quick/QML and Quickshell integration. There is no Web renderer target.
+- The N0metry runtime is allowed to depend on Linux/Qt/QML. The design laws remain mathematically/semantically independent from QML wherever that makes sense.
+- Providers supply actual QML modules, types, objects and Components. There is no JavaScript ESM provider root, JavaScript compile() entry, portable JS Engine or JSON visual-generation pipeline.
+- Applications use the hierarchical public N0metry QML module API. They do not import provider implementations.
+- N0metry facades keep stable public names and delegate internally to the active provider composition.
+- N0ir is the default provider skin. Preserve its approved mathematical Color/Geometry laws and regression baselines unless the owner approves a change.
+- Follow the exact one-step/checkpoint process in MIGRATION-PLAN.md. Never advance to the next migration step before the current step has passed verification, been checked off, and been committed to the Migration branch.
+- Keep the migration PR draft and unmerged until the full plan is complete and the owner reviews it.
 
 ## Non-negotiable rules
 
-- The framework-independent N0metry Design Specification is the authority.
-- A design rule is not a Qt library. Complete and review design laws before implementation.
-- Keep design laws independent of Qt, QML, Quickshell, and other rendering technologies.
-- V1 targets Linux desktop; web is deferred.
-- Do not start Qt/Quickshell libraries or engine implementation before the V1 design specification and required contracts are approved.
+- Preserve functional clarity, accessibility, system-wide uniformity, and performance alongside the visual identity.
+- There is one global N0metry UI configuration; do not introduce application-scoped N0metry appearance configuration.
+- Keep global N0metry configuration separate from provider-level settings. Follow the owner-directed two-domain model in MIGRATION-PLAN.md; do not restore the legacy one-chain defaults → /etc → ~/.config model.
+- Skins are compositions of category provider implementations, not monolithic application themes.
+- Surface roles remain a specification-owned semantic vocabulary. Preserve the existing canonical role meanings unless a reviewed design-law change says otherwise; do not make role identity depend on an application or provider.
+- Color roles/tokens remain a separate specification-owned semantic vocabulary. Preserve canonical meanings and approved N0ir math unless explicitly revised.
+- Shared UI interaction/state semantics remain N0metry-owned. Hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, busy/loading and accessibility behavior do not become private provider semantics.
+- Interactive components dispatch canonical semantic SFX events through the N0metry runtime. The SFX provider supplies the sound mapping/playback; it never owns interaction meaning. Sound is optional supplementary feedback, and provider defaults must remain user-customizable through provider-level settings without mutating package-owned files.
+- Keep low-level pointer/keyboard/gamepad phases distinct from semantic Component outcomes. Preserve event variants for input source/device, pointer button/type, key class/identity, control family/role, gesture and state transition; support configurable event composition so press/release/click/activate cues can be independently mapped without forced duplicate playback.
+- SFX event context MUST NOT capture typed text, passwords, clipboard contents, raw key text/codepoints or scan codes, document names, URLs, pointer coordinates or accessibility text. Only handled/accepted key events may be classified; N0metry SFX is not a global keystroke logger. Raw typing/repeat/hover/focus cues are opt-in and silent by default.
+- Specialized surface primitives provide visual containers only. Dialog/menu/sidebar/floating-panel lifecycle, focus, dismissal, keyboard navigation, and accessibility behavior belong to canonical semantic Components; reuse the closed Surface-role registry rather than adding role IDs for every component.
+- Provider categories are Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. SFX is a distinct audio-feedback provider category, not visual Effects or Motion. Surface is not a provider category.
+- Provider dependencies must be explicit and acyclic; a provider must not reach into another provider's private implementation.
+- Public N0metry components own stable APIs. Provider-specific implementation details must not leak into normal application code.
 - Do not invent or silently settle unresolved requirements.
-- Preserve functional clarity, accessibility, system-wide uniformity, and performance alongside the futuristic visual identity.
-- There is one global N0metry UI configuration. Do not introduce application-scoped N0metry appearance configuration.
-- Configuration precedence is layer-defined defaults → system configuration under /etc/n0metry/ → user configuration under $XDG_CONFIG_HOME/n0metry/ (default ~/.config/n0metry/).
-- Skins are compositions of category layers, not monolithic renderer or component implementations.
-- Surface roles are a closed, hard-coded, specification-owned V1 catalogue of 25 identifiers in `src/content/docs/design-laws/surfaces.mdx`, using `n0.surface.<family>.<role>`. Providers MUST use the exact identifiers and meanings; they MUST NOT extend, rename, redefine, omit, or privately alias the canonical registry.
-- Color roles are a separate closed, specification-owned V1 catalogue of 21 identifiers in `src/content/docs/design-laws/color.mdx`, using `n0.color.<family>.<role>`. Color providers MUST publish the same canonical identifiers and meanings; provider-private helper values are not canonical tokens.
-- Geometry and Material final definition tables MUST be keyed by the same canonical Surface role identifiers and MUST provide identical coverage of all 25 roles. Each map value is the category payload for that role; the role ID is the join key and need not be duplicated inside the payload. Material definitions have exactly two top-level properties: `fill` and `opacity`; Color tokens/literals are inputs inside `fill`, not a third property. The closed V1 paint kinds are none, solid, linear_gradient, and elliptical radial_gradient; gradients use normalized component-local coordinates, pad spread, ordered stops, and duplicate positions for hard transitions. D-115–D-117 define full-transform local/viewport orientation, linear-sRGB premultiplied source-over, and semantics-preserving CPU/GPU fallback. Typed no-fill is valid where appropriate, but a Material record is still required.
-- The canonical Surface-to-Color pairings in the Surface Roles law are strong recommendations. Provider authors SHOULD follow them across independent Material/Color combinations; a documented deviation is permitted when it remains semantically appropriate and accessible.
-- N0metry retains shared UI interaction/state specifications (hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, busy/loading, as applicable). State context does not create new Surface role IDs and is not a provider category. Do not add an Interactivity provider or sound-effect/SFX category to N0metry.
-- Each category layer has one JavaScript ECMAScript-module root supplied by the host. Roots and helper modules may live anywhere the host can load them; each root owns its explicit imports and composition. Do not invent a fixed provider directory, filename convention, Engine-side directory scan, or package/install procedure unless the owner asks for that separate work.
-- JavaScript n0 constructors are typed authoring operations. Each provider root imports and composes its own modules and returns one complete category output. The Engine validates and combines category outputs into one complete, versioned JSON document. The Engine does not render, generate platform styling, or define a renderer adapter ABI. Arbitrary renderer code is never provider output.
-- Material and Color V1 category APIs are specified in `src/content/docs/reference/material-color-api-v1.mdx` under D-127. Preserve the 21-token Color output shape (Light/Dark × Expressive/Restrained typed sRGB literals), the 25-key Material map, exact `{ fill, opacity }` records, the four closed paint kinds, and the symbolic Color reference model. Do not add a variant selector: global-versus-component selection remains open.
-- Exactly one category layer is active per provider category in a resolved skin.
-- Provider categories: Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Surface is not a provider category: it is the fixed, specification-owned semantic role vocabulary for UI regions. There is no Surface Provider and no Component Style Provider.
-- The host loads/evaluates provider ESM modules inside its controlled provider trust/isolation boundary; the provider `compile(context)` entry is invoked only through the Engine. Rendering frameworks do not execute provider roots or helper modules.
-- The engine owns canonical API namespaces, output variables, fields, types, units, and semantics. Providers set values and may perform private calculations; they do not redefine canonical output contracts.
-- The compiled generation is one complete JSON document containing resolved data and asset references as defined by the eventual schema; it never contains executable JavaScript functions, closures, or provider source.
-- Only active providers needed by the selected skin are compiled. Unchanged outputs should be reused; relevant source, dependency, version, configuration, or contract changes invalidate affected outputs.
-- Reuse existing abstractions. New canonical primitives/contracts require a PR and specification review.
+- Keep package-owned provider defaults immutable; user overrides belong in the correct user-owned configuration domain.
+- Do not claim arbitrary third-party QML is sandboxed. QML module loading/import paths are a trusted-code boundary.
+- Use QML-native implementations for provider/component UI. A small native Qt/C++ host bridge is permitted only for justified host/system operations; it must not become a second visual implementation.
+- Reuse existing mathematical laws and semantics. New canonical primitives/contracts require owner review and a durable decision.
+- Never describe planned features as implemented.
 
 ## Documentation rules
 
 - Put human-facing architecture and design documentation under src/content/docs/.
-- Keep comprehensive project context in N0METRY-MASTER-PLAN.md.
+- Keep comprehensive historical/project context in N0METRY-MASTER-PLAN.md; keep the active migration plan and sequential checkpoint ledger in MIGRATION-PLAN.md.
 - Keep operational instructions here, concise project state in PROJECT-STATE.md, durable decision history in DECISIONS.md, and checklists in ROADMAP.md.
 - Use MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY precisely.
 - Distinguish agreed decisions, agreed directions, drafts, proposals, open questions, deferred work, and superseded ideas.
@@ -60,42 +67,38 @@ This repository is the design/documentation repository. It is not currently the 
 - Update PROJECT-STATE.md and ROADMAP.md when current tasks or status change.
 - Keep architecture, design laws, platform implementation guidance, and guides separate.
 
-## JavaScript/provider rules
+## QML provider/runtime rules
 
-- The Engine is authored in TypeScript and distributed as one portable JavaScript ECMAScript-module bundle.
-- Provider roots use JavaScript ECMAScript modules. Provider TypeScript is permitted only when transpiled to supported JavaScript before loading.
-- Each category layer has one root module. The host supplies the root and resolves its imported module graph.
-- A root owns its own imports, helpers, module composition, calculations, and complete category output.
-- The Engine MUST NOT scan provider directories, infer modules, choose module order, or merge partial module contributions.
-- The Engine supplies the canonical n0 API, validated configuration, and declared dependency outputs; it validates the complete root result.
-- Provider roots default-export one descriptor with metadata and a synchronous `compile({ n0, settings, dependencies })` entry. Provider module initialization and imports must be deterministic and side-effect-free.
-- The host loads provider ESM graphs before calling `createEngine().compile(request)`; the Engine compile API and provider compile entry are synchronous. The host owns background scheduling, module loading, persistence, and publication.
-- Engine and provider modules target ECMAScript 2016 ESM for V1. Do not use dynamic imports or top-level await in provider roots.
-- Provider module evaluation is executable code and belongs inside the host's provider trust/isolation boundary.
-- The Engine combines active category outputs and publishes one complete, versioned JSON document.
-- The Engine MUST NOT render or emit QSS, QML, CSS, HTML, shader code, or renderer-native objects. Renderers consume JSON and implement rendering themselves.
-- The Engine must not depend on browser, Node.js, or Qt/QML-specific globals. Host integrations supply source loading, scheduling, and persistence.
-- Provider loading/evaluation and compile execution are untrusted code. The host isolation boundary must cover static imports and module top-level code as well as the Engine-invoked entry. Do not claim a restricted API is a complete sandbox; keep isolation and resource-limit decisions explicit.
-- Failure logs should explain where a provider failed, what/why it failed, and how its author can fix it.
-- Do not freeze signatures or output schemas for categories other than Material/Color until a further owner-approved contract records them. D-127 now owns the Material/Color constructor, category payload, validation, and JSON representation; it does not freeze the whole-generation JSON document or rendering implementation.
-- Do not freeze exact root exports, remaining category JSON fields, runtime baseline, or diagnostic schema unless an owner-approved decision records them.
+- Public APIs are versioned QML modules under the canonical N0metry namespace hierarchy, as finalized by the migration plan.
+- Provider implementations are QML modules/types/objects/Components, not JavaScript ESM roots returning category JSON.
+- Do not create a standalone JavaScript Engine, provider `.mjs` entry, `compile(context)` provider API, or full JSON visual-generation envelope.
+- QML's built-in JavaScript expression syntax may be used inside QML documents when appropriate, but prefer declarative QML properties, bindings, signals, states and animations. Do not split provider logic into standalone JavaScript files.
+- Provider roots expose real QML implementation objects through the finalized provider contract. The N0metry runtime loads/selects them; public facades delegate to the active provider.
+- Do not dynamically mutate QML type registration after the public module is in use. Provider switching belongs behind stable public facades.
+- Use current Qt 6 QML module tooling and test all APIs against the selected minimum Qt version.
+- Use `qmllint` and the configured QML formatting tool in CI.
+- Keep Qt/Quickshell-specific implementation details out of mathematical design-law definitions.
+- Preserve QML module trust boundaries and document provider execution capabilities honestly.
+- Only use native C++ where the host/system boundary genuinely requires it and the owner-approved architecture permits it.
 
 ## Contribution workflow
 
-- Check N0METRY-MASTER-PLAN.md and ROADMAP.md before selecting work.
-- **Default to substantial, coherent work batches.** When the owner gives a goal or broader task, inspect all related requirements and dependencies, collect the necessary decisions together, and complete the full coherent scope in one working branch/PR. Do not turn the task into a sequence of micro-PRs, tiny commits, one-checklist-item checkpoints, or repeated approval requests.
+- During active migration, check MIGRATION-PLAN.md first, then N0METRY-MASTER-PLAN.md, PROJECT-STATE.md and ROADMAP.md.
+- **General workflow outside an active owner-directed sequential migration:** default to substantial, coherent work batches on a dedicated branch/PR. Do not create unnecessary micro-PRs.
+- **Active Migration PR exception:** the exact one-step/checkpoint workflow in MIGRATION-PLAN.md overrides the general batch rule. Complete only one numbered step, verify it, update its checkbox/checkpoint, commit that checkpoint, verify the branch head, and only then begin the next step.
 - **Ask consolidated questions once.** Before implementation, identify all genuinely blocking ambiguities across the requested scope and ask them together in one message. Do not ask one question per message or pause after each small step. Do not ask about details already supplied by the owner. Use clearly labelled, non-binding defaults only for non-blocking details; never silently decide a canonical contract.
 - Work across every affected specification, decision record, roadmap, project-state, master-plan, and agent-guidance file in the same coherent change. Keep the documents synchronized rather than fixing only the file directly mentioned.
-- Use one-item-at-a-time execution only when the owner explicitly requests that workflow for the current task.
+- For the active Migration branch/PR, one-item-at-a-time execution is mandatory even across agent handoffs; do not bundle adjacent migration steps.
 - **Never commit directly to `main` or another default/protected branch by default.** Every task MUST start or continue on a dedicated working branch and be delivered through a pull request.
 - Direct changes to `main` are permitted only when the project owner explicitly instructs the agent to work directly on `main` for that specific task. A general request to fix, implement, or continue work is NOT permission to bypass the branch-and-PR workflow.
 - Before creating a branch, fetch the latest base-branch head and branch from that exact commit. Never assume a previous head is current.
 - Keep working on the current PR/branch when the owner asks to continue there. Do not create a replacement PR unnecessarily.
-- **Automatic CI merge is the default owner-authorized policy:** once the latest PR head has all required CI/status checks successful, is mergeable, and has any repository-required approvals, the contributor MUST merge it immediately without asking the owner for another confirmation.
-- If the PR is still a draft when its checks pass, mark it ready for review and merge it; draft status alone is not a reason to wait.
+- **Automatic CI merge is the default outside explicit owner holds:** once the latest PR head has all required CI/status checks successful, is mergeable, and has any required approvals, merge it without unnecessary delay.
+- **Migration PR exception:** the QML migration PR MUST remain draft and unmerged until all migration steps are complete and the owner reviews it. Do not enable auto-merge for that PR.
+- If an ordinary PR is still a draft when its checks pass, mark it ready for review and merge it unless an explicit hold applies. The Migration PR is an explicit hold.
 - Prefer squash merge for routine implementation/documentation PRs unless the repository's policy or the owner specifies another method.
 - Do not merge while checks are pending or failing, when the PR has conflicts / is not mergeable, or when an explicit owner instruction says to keep it open, draft, or unmerged. Fix failing checks before considering merge.
-- A successful CI run authorizes the merge; do not leave a passing, mergeable PR waiting for a separate "merge?" prompt.
+- For ordinary PRs, a successful CI run authorizes merge when all other requirements pass. The active Migration PR is an explicit exception and remains draft/unmerged until the entire migration is complete and reviewed by the owner.
 - Report changes, verification, merge result, and any deployment triggered by the merge.
 - Do not claim a build passed unless it was actually run and inspected.
 

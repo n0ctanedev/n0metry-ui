@@ -1,85 +1,67 @@
 ---
 title: Architecture Risks and Design Gaps
-description: Cross-domain flaws, contradictions, and unresolved risks to close before the N0metry Engine is designed.
+description: QML runtime, provider composition, Geometry, shared configuration, and Linux desktop integration risks.
 ---
 
-**Status: Living design-risk register.** These are architecture gaps and failure modes identified during specification review, not claims that an implementation is currently broken. A risk is closed only when the governing law or contract is defined and reviewed.
+**Status:** Living risk register for the owner-directed Linux/QML architecture. These are design risks and unresolved contracts, not claims that a shipped runtime is broken. A risk closes only when its governing law, QML contract, or Linux host contract is defined and verified.
 
 ## 1. Priority risks
 
-| Priority | Gap / risk | Failure mode | Required design response |
+| Priority | Risk | Failure mode | Required response |
 |---|---|---|---|
-| Critical | No authoritative typed token registry was previously defined. | Components, providers, and renderers can create duplicate or incompatible meanings for the same value. | Define one canonical token vocabulary, types, ownership, aliases, and resolution rules. |
-| Critical | Provider dependencies and role joins are not yet fully formalized. | Hidden cross-provider access, ambiguous Surface-role matching, or cycles make composition order and invalidation ambiguous. | Require explicit versioned dependencies, canonical Surface role IDs, deterministic joins, and an acyclic graph. |
-| High | Typed paint constructors could leak renderer-specific assumptions. | Providers may emit strings/native style code or renderer behavior may diverge. | Make constructors produce typed expressions, compile them to one complete renderer-independent JSON document, and leave interpretation/drawing to each rendering framework. |
-| Critical | Extensible providers are executable JavaScript ECMAScript modules. | Importing a root can execute top-level code before the Engine invokes its entry export; untrusted code could access host resources or exhaust the compiler. | Define a host-compatible isolation boundary that covers module loading and execution, deny ambient host APIs by default, enforce resource limits, and validate the complete output before publication. |
-| High | Token transform ownership is unclear across domains. | UI scale, density, text scale, color derivation, or display conversion may be applied twice. | Give each transform one authoritative domain and one point of application. |
-| High | Color inputs, semantic roles, and contrast pairings are incomplete. | A visually attractive seed palette may produce unreadable states or drift between light and dark modes. | Define semantic roles, foreground/background pairings, compositing, contrast validation, and independent light/dark derivation. |
-| High | Color alpha and surface composition are not fully specified. | Colors may pass contrast checks before blending but fail after transparency is applied. | Validate final effective pairings after the declared compositing process. |
-| Medium | Independently selected Material and Color layers may use inconsistent Surface-to-Color pairings. | The same canonical Surface role can look unrelated across otherwise compatible provider combinations. | Publish recommended canonical pairings and require providers to document justified deviations; preserve the closed Surface and Color registries. |
-| High | Provider/API/schema versioning is open. | A skin or setting may silently break after a provider or token contract changes. | Define contract versions, compatibility ranges, deprecation, and migrations before implementation. |
-| High | Failure and publication semantics are not defined. | A failed provider update may leave applications with a partial or mixed generation. | Require validation before publication and specify last-known-good/rollback behavior. |
-| Medium | Provider root, helper module, and category layer can be conflated. | Contributors may assume every imported file is independently selectable or that providers require a fixed directory layout. | Define one host-supplied root per category layer; let that root own explicit imports and composition, with no required provider folder convention. |
-| Medium | Brand colors and product semantic colors can be conflated. | The project logo palette may become incorrectly hardwired into every skin or UI role. | Keep brand identity inputs distinct from the selected Color Provider's semantic palette. |
-| Medium | Renderer implementations may interpret shared JSON data differently. | Unsupported blur, transparency, vector features, or animation may produce inconsistent applications. | Define framework-specific conformance and fallback behavior that preserves the canonical semantics and accessibility. Keep graphics capability negotiation outside the Engine. |
-| Medium | Component-level overrides are not bounded. | Applications may fork the global appearance system while claiming compatibility. | Define core component extension points and forbid private N0metry appearance scopes. |
+| Critical | Public facade leaks provider-specific types or names. | Applications become coupled to N0ir or another provider and cannot switch skins safely. | Keep stable N0metry QML facade types and make provider object selection internal. |
+| Critical | Provider QML object lifetime is not defined. | Replaced provider objects leave stale bindings/references, partial components, or mixed skin state. | Define ownership, activation, replacement, failure, and last-known-good behavior before dynamic switching. |
+| Critical | QML module registration/import paths are ambiguous or conflict. | Types resolve from the wrong module/version or different applications load inconsistent implementations. | Define canonical module URIs, versioning, registration and trusted import paths; test with independent QQmlEngine instances. |
+| Critical | Global settings are treated as QML-engine-local state. | Separate applications disagree because QML singletons are scoped to individual QQmlEngine instances. | Keep persistence and cross-engine coordination in the Linux host/runtime boundary; a QML singleton alone is not a system-wide service. |
+| Critical | Arbitrary provider QML is assumed to be sandboxed. | Imported code can execute with the capabilities of the hosting application. | Treat installed QML modules/import paths as trusted code. Define provider provenance/trust and avoid unsupported sandbox claims. |
+| High | Mathematical Geometry laws are confused with a convenient Qt drawing API. | Shapes are distorted, offsets are approximate without a bound, or responsive dimensions weaken approved mathematics. | Preserve law semantics; evaluate Qt Quick Shapes and other QML-native paths empirically. Add a narrow native helper only with evidence and approval. |
+| High | Dynamic Geometry causes excessive scene-graph regeneration. | Resizing or animated path updates cause CPU spikes, frame drops, or memory churn. | Benchmark representative components and low-powered Linux hardware; cache or simplify only within law-preserving constraints. |
+| High | N0ir QML implementation drifts from its mathematical reference. | Default palette or contrast output changes unintentionally. | Preserve exact palette snapshots and numerical parity tests during the provider port. |
+| High | Provider categories accidentally merge responsibilities. | Material, Geometry, Color, Effects or component behavior becomes coupled to one provider's private code. | Keep seven category ownership domains distinct and communicate through N0metry-owned contracts. |
+| High | Global and provider-level configuration are mixed. | Provider options override global appearance or cannot be migrated independently. | Keep global.json and provider defaults/user overrides in their separate owner-directed scopes. |
+| High | QML property defaults cannot distinguish unspecified from explicit zero/false. | A valid instance override is replaced by a provider default. | Define explicit override-presence semantics for public properties; do not use truthiness as a presence test. |
+| Medium | Quickshell-specific APIs leak into ordinary components. | A normal Qt Quick application cannot import the public library. | Keep Quickshell integration in optional shell-specific modules/consumers. |
+| Medium | Offscreen CI is mistaken for desktop integration coverage. | Wayland/X11, input, GPU, scaling, screen topology or accessibility issues are missed. | Maintain real-session integration checks and explicit platform-matrix claims. |
+| Medium | Qt Quick Shapes is assumed to satisfy every Geometry operation. | Dynamic paths, curve flattening or rasterization do not meet mathematical accuracy/performance requirements. | Treat Shapes as an optional facility; prove coverage and numerical/performance limits before selecting it. |
+| Medium | Qt/Quickshell binary versions drift. | Private Qt API use causes ABI crashes after a system Qt update. | Build/test Quickshell against the exact Qt release used by the shell consumer. |
 
-## 2. Cross-domain ownership matrix
+## 2. Requirement ownership
 
-| Concern | Canonical owner | Must not be reimplemented by |
+| Requirement | Authority | Implementation boundary |
 |---|---|---|
-| Token names, meanings, and types | Design specification | Providers, components, renderers |
-| Token values for one provider category | That category's active provider | Other categories or applications |
-| Global setting precedence | Configuration specification | Individual applications |
-| UI/density/text dimensional transforms | Dimensions and Spacing | Geometry provider or renderer |
-| Semantic color derivation and contrast pairings | Color System / Color Provider | Components, Material Provider |
-| Shape construction and vector output | Geometry | Individual controls or rendering frameworks |
-| Surface role names and meanings | Closed canonical Surface role specification | Providers, components, renderers |
-| Canonical Color-token names and meanings | Closed canonical Color-token specification | Color providers, Material providers, components |
-| State meaning and applicability | Shared Interaction/component laws | Provider-private state vocabularies or application-only behavior |
-| Material/fill composition | Material Provider | Components or Color Provider |
-| Effects and quality parameters | Effects | Components or application-specific theme code |
-| Shared control behavior and composition | Core components/interaction laws | A Component Style Provider (which does not exist) |
-| Platform drawing, runtime interpretation, and device conversion | Rendering framework | Provider scripts and the Engine |
-
-This matrix is proposed as the architecture ownership baseline. It must be reconciled with every later domain contract.
+| Geometry/Color/Material equations and semantic roles | Design Laws | Implement in QML providers without weakening mathematical behavior. |
+| Public component names and properties | N0metry QML API | Stable canonical modules/facades. |
+| Provider object composition and selection | N0metry runtime | QML objects/types/Components behind facades. |
+| Qt module loading and registration | Qt/QML implementation contract | CMake/QML module tooling and trusted import paths. |
+| Shared configuration across applications | Linux host/runtime contract | User files, watching, validation and coordination across engines. |
+| Window/session/assistive technology integration | Linux/Qt host contract | Qt platform integration and applicable desktop services. |
+| Quickshell panels/widgets/lock screens | Optional Quickshell integration | Separate shell consumer; never required by normal Qt Quick apps. |
 
 ## 3. Mandatory cross-domain checks
 
-Before the architecture can be frozen, verify:
-
-1. Every token has one owner, one type, and one meaning.
-2. Every alias/derived token has an acyclic dependency chain.
-3. Every provider output is category-scoped and versioned.
-4. Every cross-provider dependency is declared and traverses a published contract.
-5. Each dimensional or color transform is applied exactly once.
-6. Every semantic foreground role identifies its applicable background pairing.
-7. Contrast is evaluated after relevant surface compositing.
-8. Every state that relies on color also has a non-color cue when needed.
-9. Invalid provider output cannot become a partially published visual generation.
-10. A renderer without an optional capability can preserve readability, meaning, and interaction through a documented fallback.
+1. Every semantic token and role has one owner, one type, and one meaning.
+2. Every mathematical transform is applied once and at its designated boundary.
+3. QML public APIs do not leak provider-private implementation details.
+4. All provider selections use the seven category ownership boundaries.
+5. A failed provider activation cannot expose a partially switched skin.
+6. Independent QQmlEngine instances observe coherent global configuration.
+7. QML import paths and installed providers are treated as trusted code.
+8. Geometry property overrides preserve explicit zero/false values and valid small-size behavior.
+9. QML rendering preserves Geometry and Material semantics within declared tolerances.
+10. Accessibility/state behavior is consistent across ordinary Qt Quick and Quickshell consumers.
+11. Offscreen tests are not used as a substitute for real desktop/session validation.
 
 ## 4. Architecture gates
 
-| Gate | Required evidence before passing |
+| Gate | Required evidence |
 |---|---|
-| Vocabulary freeze | Provider, layer, token, skin, semantic component, generation, and renderer terms have one meaning. |
-| Token-system freeze | Types, identifiers, ownership, resolution, aliasing, transforms, and deprecation rules are reviewed. |
-| Provider/layer freeze | One host-supplied JavaScript ESM root per category layer, root-owned imports/composition, role-addressed outputs, dependencies, metadata, host loading, and trust requirements are reviewed. |
-| Color-system freeze | Seeds, semantic role catalogue, light/dark generation, color spaces, compositing, contrast, and gamut behavior are reviewed. |
-| Engine-design readiness | The prior gates and remaining V1 design laws are approved; the engine can be designed against stable inputs rather than unresolved assumptions. |
+| Design-law/runtime boundary | D-132 and the Design Law and Runtime Boundaries page are accepted and synchronized. |
+| Public QML API | Real Qt module URIs, versioning, type registrations, and stable exports are built and tested. |
+| Provider composition | Provider QML types/objects are loaded and replaced behind stable facades; lifetime/failure behavior is tested. |
+| Global configuration | Separate global/provider settings work across more than one independent QML engine. |
+| Geometry | Exact endpoints, dynamic size, offsets, borders, small constraints and performance are tested against retained math. |
+| Desktop integration | Real Wayland/X11 sessions and one Quickshell consumer are tested independently from the generic Qt Quick API. |
 
-## 5. Known open decisions
+## 5. Deferred and open items
 
-The risk register does not silently decide:
-
-- Remaining token inventories outside the closed V1 Surface and Color registries, plus exact serialized representation and provenance fields.
-- Exact density and scaling numbers in D-032 through D-035.
-- Exact provider package/install/distribution procedure, manifest/archive format, minimum Qt/Quickshell host, and JavaScript compatibility target.
-- Host ESM module-loading interface, TypeScript transpilation/build settings, typed n0 schema, and provider isolation mechanics.
-- Material-to-Color recommended pairing deviations and their provider-specific justification; the canonical Surface-to-Color baseline is now defined in the Surface Roles law.
-- Final dependency edges and provider compatibility rules.
-- Color seed list, exact control count, algorithms, and high-contrast mode.
-- Exact bundle, compiler, cache, rollback, and renderer update mechanisms.
-
-See [Engine and Host Integration](/foundations/engine-and-host-integration/), [Layers, Providers and Scripting](/foundations/layers-and-scripting/), the [Design Token System](/design-laws/design-tokens/), and the [Color System](/design-laws/color/) for the current contracts.
+The register does not decide final QML module URI/version scheme, complete public type inventory, provider object activation API, C++ helper boundaries, provider package/archive/manifest design, QML trust policy, last-known-good mechanics, global configuration service implementation, numerical Geometry approximation bounds, or tested compositor/device matrix. Those remain assigned to their ordered migration steps.

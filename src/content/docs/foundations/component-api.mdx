@@ -1,0 +1,640 @@
+---
+title: Public Component and Primitive API
+description: Proposed QML component, primitive, layout, interaction, sizing, and accessibility contracts for N0metry V1.
+---
+
+**Status:** Revised M05 API proposal for owner review (2026-12-26). This document proposes stable application-facing contracts for Components, Layouts, and Primitives, including owner-requested overlay surfaces and SFX feedback routing. It is not a shipped implementation, a provider implementation contract, or a completed Interaction/Accessibility Design Law. No product QML types are implemented by this document.
+
+## 1. Scope and authority
+
+The approved [public QML namespace](/foundations/qml-namespace/) determines module ownership. This M05 proposal defines the first useful public component surface inside that hierarchy.
+
+The contract follows the four-layer boundary:
+
+1. **Design Laws** own canonical visual meaning, state semantics, dimensional rules, and accessibility outcomes.
+2. **Public QML types** own stable names, properties, signals, child composition, and application-overridable values.
+3. **QML providers/runtime** supply visual objects and execute the approved behavior behind the stable facade.
+4. **Linux host services** provide shared settings, system accessibility preferences, input/session integration, and coordination between QML engines.
+
+The component API MUST NOT become a second design-law authority. A provider MUST NOT decide whether a control is checked, invalid, disabled, busy, focused, or activatable. A skin may change the visual treatment while preserving the canonical meaning and behavior.
+
+The shared construction model remains:
+
+**Canonical Surface role + Geometry region + Material paint + Color values → QML Primitive → Semantic Component → Application composition**
+
+A component reuses existing abstractions; it does not independently recreate the project's corners, borders, fills, semantic colors, or effects.
+
+## 2. Initial public type inventory
+
+The following is the proposed initial V1 application-facing inventory. A module may exist before every planned domain has an exported type. All spacing properties without a literal default resolve from the shared N0metry dimensional-role mapping; that mapping is not yet assigned a public token name, so the API does not hard-code an arbitrary number. An explicit instance value overrides only that instance. The table deliberately avoids inventing APIs for Effects, Motion, Iconography, and advanced Geometry before their domain contracts are ready.
+
+| Module | Initial public types | Responsibility |
+|---|---|---|
+| **N0metry.Components** | **Button**, **CheckBox**, **RadioButton**, **Switch**, **TextField**, **TextArea**, **Slider**, **ProgressBar**, **Dialog**, **Sidebar**, **FloatingPanel**, **Menu**, **MenuItem** | Semantic controls and overlay/container interactions with consistent state, focus, keyboard, accessibility, and SFX event behavior. |
+| **N0metry.Layouts** | **Row**, **Column**, **Grid**, **Flow**, **ScrollRegion** | Child arrangement, responsive wrapping, sizing negotiation, and local scrolling. |
+| **N0metry.Primitives** | **Surface**, **Divider**, **DialogSurface**, **SidebarSurface**, **FloatingPanelSurface** | Reusable visual surface containers. Specialized surfaces supply appearance/content composition, not overlay interaction policy. |
+| **N0metry.Theme** | Read-only theme/context accessors; exact exported singleton members remain in the Theme/configuration contract. | Shared appearance, dimensions, and accessibility preferences. |
+| **N0metry.Geometry** | No raw path/contour authoring type in this step. | Only high-level, reviewed shape abstractions may be public. |
+| **N0metry.Icons** | No final icon-name/type inventory in this step. | Icon rendering and semantic identifiers, after the Iconography contract is defined. |
+| **N0metry.Effects**, **N0metry.Motion** | No app-authored backend/effect/animation primitives frozen here. | Provider-backed effects and motion presets behind semantic APIs. |
+| **N0metry.Runtime** | Read-only diagnostics/status only; exact members in the runtime step. | Inspection, never a provider loader or service locator. |
+
+The initial controls reuse Qt's established control interaction patterns where appropriate. The initial Layouts names are unambiguous: **Column** is vertical one-dimensional arrangement. **There is no public Stack type in this baseline.** "Stack" could mean vertical arrangement, overlapping Z-order composition, or a navigation stack; the test-only M04 Stack.qml is merely a module-import fixture that extends Column and does not settle that product naming ambiguity.
+
+**Owner-directed M05 extension (2026-12-26):** Dialog, Sidebar, FloatingPanel, Menu, and MenuItem are now included in the proposed public inventory. Their visual backplates are separate Primitives (`DialogSurface`, `SidebarSurface`, and `FloatingPanelSurface`); the semantic Components own opening/closing, placement, focus, keyboard navigation, dismissal, accessibility, and SFX event dispatch. A right-click/context menu is a Menu anchored to the invocation target or pointer position, not a provider-specific surface type. Tooltip remains deferred. The canonical Surface roles do not by themselves define overlay interaction behavior.
+
+## 3. Public property and composition rules
+
+A typical declarative composition uses only the canonical public module imports and stable facade types:
+
+~~~qml
+import QtQuick
+import N0metry.Components 1.0 as Components
+import N0metry.Layouts 1.0 as Layouts
+import N0metry.Primitives 1.0 as Primitives
+
+Primitives.Surface {
+    role: "n0.surface.background.panel"
+
+    Layouts.Column {
+        Components.TextField {
+            placeholderText: "Project name"
+        }
+        Components.Button {
+            text: "Create project"
+        }
+    }
+}
+~~~
+
+This illustrates ownership and child composition only. It is not a runnable example until the product QML types are implemented and the proposal is approved.
+
+### 3.1 Common object and control behavior
+
+Public visual items inherit the ordinary Qt Quick Item geometry/lifetime properties or the relevant Qt Quick Controls Control behavior. N0metry does not create duplicate aliases for standard QML properties.
+
+| Property | Contract |
+|---|---|
+| **x**, **y** | Position in the parent item's logical coordinate system. Layout-managed children must not set these directly. |
+| **width**, **height** | Explicit instance dimensions. A caller may set either dimension; unset dimensions resolve from implicit sizing and parent layout negotiation. |
+| **implicitWidth**, **implicitHeight** | Component-computed preferred dimensions before parent constraints. These include content, semantic padding/insets, and the selected visual implementation's required minimum content space. |
+| **visible**, **enabled**, **opacity** | Standard inherited Qt Quick properties. **enabled: false** MUST suppress user activation and communicate the disabled state to accessibility services. |
+| **activeFocus** | Read-only Qt focus result. It is not a substitute for N0metry's modality-aware **focusVisible** state. |
+| **focusVisible** | Proposed read-only N0metry state on keyboard-focusable controls. It is true when a visible focus treatment is required by keyboard navigation or accessibility focus. For Qt Controls it uses the modality-aware **visualFocus** result plus any required accessibility-focus treatment; it is not simply an alias for **activeFocus**. |
+
+The public facade MAY expose standard inherited Qt Quick properties, but MUST NOT expose provider-private background, contentItem, indicator, delegate implementation objects, raw shader/effect objects, geometry path storage, or style/backend selectors as application customization points.
+
+**Aliases:** The initial public API exports no property aliases or synonym names. Each public concept has one canonical name. Standard inherited Qt Quick properties remain directly available through inheritance; they are not duplicated as N0metry aliases.
+
+For a Qt Quick Controls-based facade, implicit dimensions follow the Control sizing rule: width is the greater of the background's implicit width plus horizontal insets and the content's implicit width plus horizontal padding; height follows the equivalent vertical rule. This keeps provider visual minimums and content sizing in the intrinsic-size calculation without making the background or content item public. Explicit instance dimensions override the implicit preference; parent-layout constraints then participate in normal Qt Quick layout negotiation.
+
+Container types accept child items through their documented default child property. Semantic controls that have a defined text/value API do not accept arbitrary replacement content by default. A future custom-content control must define its accessibility name, focus order, implicit-size and state contract explicitly rather than exposing the provider's internal content item.
+
+### 3.2 Semantic visual state
+
+State meaning is N0metry-owned and stays stable when the skin changes.
+
+| State | Meaning and API rule |
+|---|---|
+| Hovered | Pointer is over an eligible enabled control. Hover is feedback, not activation. |
+| Pressed | A pointer or keyboard activation is currently held. It is transient and distinct from checked/selected. |
+| Focus-visible | The component requires a visible focus indicator for the current focus modality. |
+| Disabled | The component cannot be activated or edited. Disabled state takes precedence over pointer hover/press activation. |
+| Checked | Persistent boolean state of a checkable control. It is not the same as selected list/navigation state. |
+| Selected | A selection-model state, not a transient pressed state. It is not exported as a generic property on every control in this initial inventory. |
+| Invalid | A validation/error state, exposed only on input controls that support validation. Its message is available to accessibility clients. |
+| Busy | An operation is in progress. Busy action controls MUST NOT emit repeated activation until they become available again. |
+| Expanded | A disclosure/expansion state reserved for components with an explicit expandable interaction contract; not a generic property on all components. |
+
+Providers render these states but MUST NOT redefine their meaning, transitions, input handling, or accessibility mapping. State combinations that are not defined by the component's contract MUST NOT be guessed by a visual provider. Surface IDs remain stable across state changes; state does not create new Surface roles.
+
+### 3.3 Accessibility and keyboard contract
+
+Every interactive component MUST have the correct accessibility role and expose its semantic state to the Qt accessibility bridge. Applications MAY set **Accessible.name**, **Accessible.description**, **Accessible.labelledBy**, and **Accessible.labelFor** using Qt Quick's Accessible attached properties. The component's visible label is the default accessible name where that is unambiguous; applications must provide an accessible name for icon-only or otherwise unlabeled controls.
+
+An accessibility press/toggle action MUST invoke the same semantic action path as pointer or keyboard activation. It MUST NOT be a separate visual-only signal handler. Validation messages and busy/checked/focused states must be exposed to assistive technology.
+
+Keyboard behavior follows the role of the control:
+
+- Buttons activate through the standard keyboard activation keys; checkable buttons toggle through the same action path.
+- Check boxes and switches toggle through keyboard activation.
+- Radio buttons participate in one explicitly assigned exclusive group; the group owns arrow-key selection behavior.
+- Text inputs preserve standard text editing, selection, acceptance, and input-method behavior.
+- Sliders support keyboard value adjustment as well as pointer/touchpad interaction.
+- Layout containers do not intercept child keyboard navigation unless they have an explicit navigation contract.
+
+Focusable reusable components MUST use a proper focus scope so a component's internal focus target works when multiple instances are composed. A focus indicator must not disappear merely because focus was acquired through an assistive technology. Exact focus-ring geometry and minimum dimensions remain the responsibility of the Accessibility/Geometry Design Laws, not this API draft.
+
+The general Interaction and Accessibility Design Law pages are currently planned rather than complete. This API proposal establishes the minimum control contract; it does not claim those full design domains are finalized.
+
+### 3.4 Sound-feedback event contract
+
+Every interactive public Component MUST route eligible input and semantic interaction events through one N0metry-owned SFX dispatch path. The dispatch path is independent of the active SFX provider. Components do not call a provider directly and never expose provider IDs, audio backend objects, filesystem paths, or provider-specific sound names to application code.
+
+The event catalogue is intentionally richer than the default sound map. Every event below is individually addressable, can be mapped to a different sound, and can also be disabled or mapped to silence. The SFX provider does not decide whether an interaction happened: it only chooses how an already-classified event sounds.
+
+#### 3.4.1 Device-level event catalogue
+
+These events describe the input gesture itself. They may be used for global device feedback or when a component-specific cue is not desired.
+
+| Event ID | Meaning |
+|---|---|
+| `n0.sfx.pointer.hover.enter` / `.leave` | A supported pointing device enters/leaves a hoverable target. |
+| `n0.sfx.pointer.button.down` / `.up` | A physical pointer button is pressed/released. |
+| `n0.sfx.pointer.button.cancel` | A pointer-button interaction is canceled or its grab is lost. |
+| `n0.sfx.pointer.click.single` / `.double` / `.multiple` / `.context` | A recognized single click, double/multi-tap sequence, or context invocation. The `tapCount` variant distinguishes 2, 3, and 4+ taps. |
+| `n0.sfx.pointer.gesture.longPress` | A recognized press-and-hold gesture. |
+| `n0.sfx.pointer.gesture.drag.begin` / `.end` / `.cancel` | A drag gesture starts, completes, or is canceled. |
+| `n0.sfx.pointer.scroll.begin` / `.step` / `.end` | A scroll sequence starts, advances, or ends. Scroll-step cues are rate-limited/coalesced. |
+| `n0.sfx.keyboard.key.down` / `.up` / `.repeat` | A handled key goes down, up, or generates an operating-system auto-repeat. |
+| `n0.sfx.keyboard.shortcut.invoke` | A recognized shortcut is accepted by its target. |
+| `n0.sfx.keyboard.navigation.move` | Keyboard navigation changes the active item/focus within a control. |
+| `n0.sfx.keyboard.confirm` / `.cancel` | A handled confirmation/cancellation key action. |
+| `n0.sfx.gamepad.button.down` / `.up` / `.repeat` | A supported gamepad button is pressed, released, or repeated. |
+| `n0.sfx.gamepad.navigation.move` | A discrete gamepad navigation action changes the active item. |
+| `n0.sfx.gamepad.confirm` / `.cancel` | A gamepad confirm/cancel action is accepted. |
+
+Raw pointer motion, hover movement within a target, analog-axis samples, touch-point movement, and scroll deltas are not emitted as individual sound events. Hover cues require a device that actually supports hover; touchscreens do not synthesize hover merely because a finger is down. Gesture boundaries or rate-limited semantic steps are used instead.
+
+#### 3.4.2 Component interaction event catalogue
+
+These events describe what happened to a N0metry control, independently from the device that caused it.
+
+| Event ID | Meaning |
+|---|---|
+| `n0.sfx.control.hover.enter` / `.leave` | A specific control becomes hovered/unhovered. |
+| `n0.sfx.control.focus.enter` / `.leave` | A control receives/loses keyboard or accessibility focus. This is distinct from pointer hover. |
+| `n0.sfx.control.press.begin` / `.end` / `.cancel` | A control enters, completes, or cancels its pressed interaction state. |
+| `n0.sfx.control.press.hold` / `.repeat` | A control recognizes a long hold or an auto-repeat activation. |
+| `n0.sfx.control.click.single` / `.double` / `.multiple` / `.context` | A control recognizes a single click, double/multi-tap sequence, or context invocation; `tapCount` distinguishes multi-click variants. |
+| `n0.sfx.control.activate` | A one-shot action is accepted and activated. |
+| `n0.sfx.control.toggle.activate` / `.deactivate` | A checkable control commits its checked/on or unchecked/off state. |
+| `n0.sfx.control.check` / `.uncheck` | A CheckBox commits checked/unchecked state. |
+| `n0.sfx.control.select` / `.deselect` | A RadioButton or other selection item becomes selected/unselected. |
+| `n0.sfx.control.value.change.begin` / `.step` / `.commit` / `.cancel` | A value control starts changing, performs a discrete step, commits a new value, or cancels the change. |
+| `n0.sfx.control.edit.begin` / `.commit` / `.cancel` / `.clear` | An editor starts an editing session, commits, cancels, or clears its value. Raw text is never part of the event. |
+| `n0.sfx.control.expand` / `.collapse` | A collapsible control changes expansion state. |
+| `n0.sfx.control.open` / `.close` | A control such as ComboBox or a disclosure-backed chooser opens/closes. |
+| `n0.sfx.control.validation.accept` / `.reject` | A committed input passes or fails its validation contract. |
+| `n0.sfx.control.disabled.attempt` | An input is attempted against a disabled/inert control. This is opt-in and silent by default. |
+
+A committed state transition emits the relevant semantic event once. For example, a checkable Button may emit `control.activate` and then `control.toggle.activate`; a CheckBox emits `control.check` or `control.uncheck`; a RadioButton selection may emit `control.deselect` for the previous item and `control.select` for the new item. Providers/users can choose to play both cues or use the gesture composition policy below to prefer one.
+
+#### 3.4.3 Component-specific event families
+
+| Component family | Available semantic cues |
+|---|---|
+| **Button** (and a future ToolButton only if added by a reviewed public API extension) | Hover enter/leave, focus enter/leave, press begin/end/cancel/hold/repeat, single/double/context click, activate, and toggle activate/deactivate when checkable. |
+| **CheckBox** | Hover/focus/press lifecycle, check/uncheck, validation accept/reject where applicable. |
+| **RadioButton** | Hover/focus/press lifecycle, select/deselect, group-selection change. |
+| **Switch** | Hover/focus/press lifecycle, toggle activate/deactivate. |
+| **Slider / value controls** | Focus/press lifecycle, value-change begin/step/commit/cancel, increase/decrease variants, min/max boundary attempt. |
+| **TextField / TextArea** | Focus enter/leave, edit begin/commit/cancel/clear, accepted/submit, validation accept/reject. Printable-key cues are separately configurable and never include typed text. |
+| **ComboBox / chooser, if later added to the public inventory** | Open/close, option highlight, select/commit, cancel, and disabled-attempt. |
+| **Menu / MenuItem** | Menu open/close, item hover/focus, item activate, check/uncheck, submenu cues when a future submenu contract exists. Menu uses menu-specific open/close events rather than also emitting generic FloatingPanel open/close events. |
+| **Dialog** | Open/close, accept/reject, Escape dismissal, backdrop dismissal when enabled, and validation/feedback results. |
+| **Sidebar** | Docked expand/collapse or Overlay open/close; modal Overlay dismissal has its own context variant. |
+| **FloatingPanel** | Open/close, outside-press dismissal, Escape dismissal, anchor/placement fallback where a visible semantic outcome exists. |
+| **ScrollRegion / draggable surface** | Scroll begin/step/end, drag begin/end/cancel; high-frequency movement is coalesced rather than played per frame. |
+
+
+The overlay/menu family has explicit event IDs, so Dialog, Sidebar and FloatingPanel sounds can be customized independently rather than sharing one generic cue:
+
+| Event ID | Meaning |
+|---|---|
+| `n0.sfx.dialog.open` / `.close` / `.accept` / `.reject` | Dialog lifecycle and semantic result. |
+| `n0.sfx.sidebar.expand` / `.collapse` / `.open` / `.close` | Docked expansion or Overlay visibility lifecycle, according to presentation. |
+| `n0.sfx.floatingPanel.open` / `.close` | FloatingPanel lifecycle. |
+| `n0.sfx.menu.open` / `.close` | Menu lifecycle; replaces generic FloatingPanel lifecycle cues for that menu. |
+| `n0.sfx.menuItem.activate` / `.check` / `.uncheck` | MenuItem action or committed check state. |
+
+The event family is extensible as new canonical Components are added. A provider may declare a mapping for an event before a particular control exists, but it MUST NOT invent or dispatch that control's semantic behavior.
+
+#### 3.4.4 Feedback and asynchronous outcome events
+
+| Event ID | Meaning |
+|---|---|
+| `n0.sfx.feedback.info` | A non-error informational outcome is announced visually. |
+| `n0.sfx.feedback.success` | An operation completes successfully. |
+| `n0.sfx.feedback.warning` | A recoverable issue or caution needs attention. |
+| `n0.sfx.feedback.error` | An operation fails or a blocking validation error is reported. |
+| `n0.sfx.operation.start` / `.complete` / `.fail` / `.cancel` | A user-visible asynchronous operation starts or reaches a terminal outcome. |
+| `n0.sfx.notification.arrive` / `.dismiss` | A user-visible notification appears or is dismissed. |
+
+The operation/notification families are semantic outcome events, not progress-tick sounds. They MUST NOT replace visual text, accessible announcements, or other required error/status cues.
+
+#### 3.4.5 Event variants and context selectors
+
+Every event may carry a bounded, typed variant context. The first version of the context selector vocabulary is:
+
+| Selector | Closed values / meaning |
+|---|---|
+| `inputSource` | `pointer`, `keyboard`, `gamepad`, `accessibility`, `programmatic`, or `unknown`. |
+| `pointerDevice` | `mouse`, `touchpad`, `touchscreen`, `stylus`, `airbrush`, `puck`, or `unknown`. |
+| `pointerType` | `generic`, `finger`, `pen`, `eraser`, `cursor`, or `unknown`. |
+| `pointerButton` | `primary`, `secondary`, `middle`, `back`, `forward`, `barrel`, `eraser`, `none`, or `other`. |
+| `keyboardKind` | `physical`, `onScreen`, `accessibility`, `remote`, or `unknown`. |
+| `keyClass` | `printable`, `whitespace`, `modifier`, `navigation`, `editing`, `confirm`, `cancel`, `function`, `system`, `keypad`, `media`, or `unknown`. |
+| `keyIdentity` | A bounded semantic identity such as `enter`, `return`, `space`, `escape`, `tab`, `backspace`, `delete`, `arrow`, `home`, `end`, `page`, `modifier`, `function`, `keypad`, or `other`. It never contains a printable character. |
+| `keyLocation` | `main`, `keypad`, or `unknown`; distinguishes main keyboard from numeric keypad without exposing a raw scan code. |
+| `tapCount` | `1`, `2`, `3`, or `4plus`; used for recognized multi-click/tap gestures. |
+| `isAutoRepeat` | Whether the key/button action is an operating-system auto-repeat. |
+| `gamepadButton` | A bounded semantic button identity such as `confirm`, `cancel`, `primary`, `secondary`, `shoulder`, `trigger`, `dpad`, `stickClick`, or `other`. |
+| `gesture` | `tap`, `doubleTap`, `longPress`, `drag`, `scroll`, or `none`. |
+| `controlKind` | A canonical component family such as `button`, `toolButton`, `checkBox`, `radioButton`, `switch`, `slider`, `textField`, `textArea`, `comboBox`, `menu`, `menuItem`, `dialog`, `sidebar`, `floatingPanel`, or `scrollRegion`. |
+| `controlRole` | A canonical semantic action role such as `primary`, `secondary`, `destructive`, `confirm`, `cancel`, `navigation`, or `utility`, only where the public component contract provides that role. It is not a provider style name. |
+| `stateTransition` | A typed semantic transition such as `inactiveToActive`, `activeToInactive`, `uncheckedToChecked`, `checkedToUnchecked`, `collapsedToExpanded`, `expandedToCollapsed`, `closedToOpen`, or `openToClosed`. |
+| `valueDirection` | `increase`, `decrease`, or `other`; it does not expose the actual value. |
+
+The context may also identify a stable canonical control variant if the public API defines one. No unbounded app-provided string, provider ID, style class, widget label, or asset path is accepted as a variant selector.
+
+**Privacy boundary:** SFX events MUST NOT contain typed text, password content, clipboard contents, arbitrary key text/code points, raw native scan codes, user-entered values, document names, URLs, pointer coordinates, or accessibility text. Printable-key sounds may be selected by the coarse `keyClass=printable` selector only. Keyboard events are considered only when handled/accepted by the focused N0metry component; the SFX system is not a global keystroke logger.
+
+#### 3.4.6 Variant matching and fallback
+
+A provider may define a sound mapping at any supported specificity. The runtime resolves the best match using this order:
+
+1. Exact event ID plus all matching component, input-device, pointer/key/button, gesture, and state selectors.
+2. Event ID plus component kind and input source/device.
+3. Event ID plus component kind.
+4. Event ID plus input source/device.
+5. Event ID's unqualified default mapping.
+6. Event-family default mapping.
+7. Silence.
+
+Removing one unmatched selector at a time MUST preserve deterministic precedence. A missing or invalid asset resolves to the next valid fallback or silence; it never delays or blocks the interaction.
+
+#### 3.4.7 Event ordering, deduplication and cue composition
+
+Low-level input events and high-level semantic control events are distinct and intentionally available. A Button press can therefore have separate press, release, click, activation, and toggle cues. Each can be customized independently; the provider does not have to play all of them.
+
+The SFX provider MUST support a configurable gesture composition policy per event family/control group:
+
+- `all` — play every enabled mapped phase/event.
+- `preferSemantic` — when a semantic activation/state event occurs, suppress its configured low-level precursor cues for the same gesture.
+- `preferPhysical` — prefer physical key/pointer phase cues and suppress the configured semantic duplicate.
+- `semanticOnly` — ignore low-level device cues for that group.
+- `physicalOnly` — ignore high-level semantic cues for that group.
+
+A physical press/release, recognized click, semantic activation, and state transition MUST each be dispatched at most once. When single/double recognition is enabled, one terminal click classification is emitted for the recognized sequence: a single-click cue is deferred until the double-click window expires, or a double/multiple cue replaces it; the same sequence MUST NOT emit both single and double/multiple semantic click cues. Physical down/up cues may still be independently selected by the composition policy. The runtime correlates events belonging to one gesture internally; no public component needs to invent a gesture identifier. A canceled press never emits a successful click/activation. A release is not rewritten as a cancel, and a long-press is not also treated as a click unless the component contract explicitly defines both outcomes.
+
+Repeat, scroll-step, and other burst-prone events MUST support a per-event cooldown, maximum rate, and coalescing policy. Providers may define event priority and voice/overlap behavior. Sound playback is non-blocking and best-effort.
+
+#### 3.4.8 Provider customization surface
+
+The SFX provider settings MUST expose:
+
+- **Master controls:** provider enable/mute, master gain, and reset-to-provider-default.
+- **Event groups:** enable/disable and group gain for pointer, keyboard, gamepad, controls, overlays, notifications, and feedback.
+- **Per-event settings:** enable, selected sound asset, gain, and reset.
+- **Per-variant settings:** separate sound/gain/enable overrides for pointer device/button, keyboard kind/key class/key identity, control kind/role, gesture, and state transition.
+- **Sound banks:** bundled provider defaults, user-created profiles/banks, and a default-bank selector. Changing banks does not mutate the installed package.
+- **Variation:** an event may map to one sound or a set of alternatives with a provider-declared selection strategy such as fixed, sequential, round-robin, or random. The selected strategy must be deterministic where a reproducible preview/test is requested.
+- **Playback behavior:** configurable cooldown/rate-limit, repeat coalescing, priority, maximum concurrent voices, and whether a new cue overlaps, replaces, or is ignored while the same cue is playing. Unsupported backend options must be hidden or reported as unavailable, not simulated.
+- **Preview and management:** audition event/variant mappings, import/replace a user sound, validate it before activation, reset one event/group/all provider settings, and preview the resolved fallback chain.
+- **Diagnostics:** report missing/unsupported assets and playback-backend failures without exposing private paths to normal component APIs.
+
+The user-facing volume control SHOULD use a perceptual/non-linear control curve even though the normalized stored gain remains in the backend's supported range. Provider defaults remain immutable under `/usr/share`; user mappings and imported assets remain in the provider's user-owned settings/asset area. Global system audio device selection remains a host/desktop responsibility, not an SFX provider setting.
+
+#### 3.4.9 Defaults, failure and accessibility
+
+All events exist in the catalogue whether or not a provider maps them. Hover, raw key-down/up/repeat, focus, pointer press/release, scroll-step, and disabled-attempt sounds are available but SHOULD be disabled by default unless a provider deliberately chooses a sound profile with that behavior. A user may enable any of them independently.
+
+If no SFX provider is selected, the provider is disabled, the system is muted, an asset is unavailable, or the audio backend fails, the component's semantic action and visual/accessibility feedback continue normally. Sound is supplementary and MUST NOT be the only indication of state, validation, success, failure, or focus.
+
+#### 3.4.10 Qt 6.12 implementation notes and references
+
+Qt's `PointerDevice`, `HoverHandler`, `TapHandler`, `Keys/KeyEvent`, and Qt Quick Controls `AbstractButton` provide relevant device, gesture, auto-repeat, and distinct pressed/released/clicked/canceled/pressAndHold semantics. These Qt facilities are implementation inputs; the N0metry event catalogue and meanings remain N0metry-owned.
+
+The researched `QtMultimedia.SoundEffect` candidate supports source, loops, muted, playing/status, and volume, and is intended for low-latency short feedback sounds from uncompressed audio (typically WAV). Its documented recommendation is mono/stereo and 48 kHz sampling where possible. The V1 provider SHOULD validate imported replacement sounds against the actual selected backend. Do not promise per-sound pitch/rate-shift controls unless a later selected backend explicitly supports them. Qt Multimedia remains a feature dependency of SFX, not an unconditional dependency of all N0metry applications.
+
+
+## 4. Component contracts
+
+Property names below are proposed canonical QML API names. Standard QML property-notify signals are implied for writable properties; only additional semantic signals are listed.
+
+### 4.1 Button
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **checkable** | bool = false | Enables persistent toggle behavior. |
+| **checked** | bool = false | Persistent toggle state; meaningful when **checkable** is true. |
+| **busy** | bool = false | Marks an in-progress action and blocks repeated activation. |
+| **clicked()** | signal | Emitted once for a completed activation, after the canonical activation path. |
+| **toggled(bool checked)** | signal | Emitted when persistent checked state changes. |
+| **pressed()**, **released()** | signals | Report transient activation press/release. They do not replace **clicked()**. |
+
+A Button is focusable and accessible by default when enabled. A purely decorative item must not be implemented as a Button. The initial contract has no arbitrary background, icon asset path, or provider-style property.
+
+### 4.2 CheckBox
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **checked** | bool = false | Persistent on/off state. |
+| **toggled(bool checked)** | signal | Emitted when **checked** changes. |
+
+The initial V1 contract is binary. Mixed/partially-checked state is deferred until its model, parent aggregation, and accessibility semantics are specified. A CheckBox does not share state with sibling controls unless the application explicitly models that relationship.
+
+### 4.3 RadioButton
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **checked** | bool = false | Persistent selection within the assigned exclusive group. |
+| **group** | ButtonGroup reference | Required to define a mutually exclusive set; the group owns exclusivity and keyboard navigation. |
+| **toggled(bool checked)** | signal | Emitted when group selection changes this button's checked state. |
+
+The public QML facade may accept Qt Quick Controls' ButtonGroup object as the grouping contract; it does not expose provider identity or private group implementation. A RadioButton used in a mutually exclusive set MUST reference a ButtonGroup. A standalone option may omit the group only when its selection model is explicitly owned by the application.
+
+### 4.4 Switch
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **checked** | bool = false | Persistent on/off state. |
+| **toggled(bool checked)** | signal | Emitted when **checked** changes. |
+
+A Switch represents a setting that takes effect immediately. It is not interchangeable with a momentary Button.
+
+### 4.5 TextField
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Editable single-line value. |
+| **placeholderText** | string = "" | Hint shown only while the value is empty and the field is not showing input text. |
+| **readOnly** | bool = false | Prevents edits without implying that the value is disabled or unavailable for selection/copy. |
+| **echoMode** | TextInput echo enum; **Normal** by default | Controls ordinary versus password-style display. |
+| **maximumLength** | int = 32767 | Maximum accepted text length; an application may set a stricter limit. |
+| **validator** | optional validator object | Constrains acceptable input using the Qt validation contract. |
+| **invalid** | bool = false | Application-supplied semantic error state. |
+| **validationMessage** | string = "" | Human-readable explanation associated with **invalid**; also exposed to accessibility. |
+| **accepted()** | signal | Emitted when the user accepts the single-line input (for example, Enter where supported). |
+| **textEdited()** | signal | Emitted for user-originated edits, not programmatic assignment; read the current value from **text**. |
+| **editingFinished()** | signal | Emitted when the editing session finishes. |
+
+The component MUST preserve native text selection, clipboard, input method, and platform keyboard behavior. The default maximum length is 32767. Validation visuals may change, but validation meaning and the accessible message remain N0metry-owned.
+
+### 4.6 TextArea
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Editable multi-line value. |
+| **placeholderText** | string = "" | Hint displayed while the value is empty. |
+| **readOnly** | bool = false | Prevents editing without disabling text selection. |
+| **wrapMode** | text-wrap enum; **WordWrap** by default | Controls line wrapping. N0metry chooses wrapping at word boundaries so a multiline editor does not grow horizontally by default. |
+| **invalid** | bool = false | Application-supplied semantic error state. |
+| **validationMessage** | string = "" | Accessible validation explanation. |
+| **textChanged()** | signal | Standard property-notify signal; it fires for both user and programmatic text changes. |
+
+TextArea uses word wrapping by default and is content-sized only within a bounded preferred-size policy; it MUST NOT grow without limit and force unrelated siblings out of view. Text editing keeps the caret visible within its viewport. Whole-page/long-form scrolling belongs to a surrounding ScrollRegion rather than an automatically nested second scroll container.
+
+### 4.7 Slider
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **from** | real = 0 | Lower end of the value range. |
+| **to** | real = 1 | Upper end of the value range. |
+| **value** | real = 0 | Current value, clamped to the valid range. |
+| **stepSize** | real = 0 | Optional discrete increment; zero means continuous. |
+| **live** | bool = true | Updates the value continuously while the handle moves when true. |
+| **moved()** | signal | Emitted when the slider handle is moved by user input. |
+
+The accessible value/range must match the public **from**, **to**, and **value**. **from** must be less than **to**; **stepSize** must be non-negative. Keyboard increment/decrement uses the same range and step semantics as pointer interaction.
+
+### 4.8 ProgressBar
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **from** | real = 0 | Lower end of the progress range. |
+| **to** | real = 1 | Upper end of the progress range. |
+| **value** | real = 0 | Current determinate progress. |
+| **indeterminate** | bool = false | Indicates progress whose completion fraction is not known. |
+
+ProgressBar is informational and not focusable by default. **from** must be less than **to**, and **value** is constrained to that range. Its accessible value must be omitted when indeterminate rather than reporting a misleading percentage.
+
+### 4.9 Dialog
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **title** | string = "" | Dialog title and default accessible name where no explicit Accessible.name is supplied. |
+| **open** | bool = false | Requests the dialog to be shown/hidden. |
+| **dismissOnEscape** | bool = true | Escape rejects/closes the dialog through the canonical dismissal path. |
+| **dismissOnBackdropClick** | bool = false | Backdrop clicks do not silently discard a dialog by default. |
+| **accept()**, **reject()** | invokable methods | Request the corresponding completion path; each method emits its matching signal once and closes the dialog. |
+| **accepted()**, **rejected()** | signals | Report the semantic completion path after the dialog accepts/rejects. |
+| **opened()**, **closed()** | signals | Report completed visibility transitions. |
+
+The V1 Dialog is modal by definition: it MUST transfer focus into its content on open, keep focus within the dialog, expose an accessible dialog role/name, and restore focus to the invoking control when closed if that control remains valid. Non-modal transient content uses FloatingPanel instead. Accept/reject actions and Escape use one semantic completion path each; providers render the surface but do not invent result behavior.
+
+### 4.10 Sidebar
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **edge** | logical **Start** by default; **Start** or **End** | Selects the reading-direction-aware side of the containing composition. |
+| **presentation** | **Docked** by default; **Docked** or **Overlay** | Docked presentation reserves layout space; Overlay presentation is positioned above adjacent content. |
+| **expanded** | bool = true | Controls whether a Docked sidebar occupies its presented width. It does not control Overlay visibility. |
+| **open** | bool = false | Controls visibility when **presentation** is **Overlay**. It does not control a Docked sidebar. |
+| **modal** | bool = false | Available only for Overlay presentation; when true, the overlay contains focus and blocks background interaction. |
+| **dismissOnEscape** | bool = true | Escape closes an open Overlay sidebar through its canonical dismissal path. |
+| **closeOnOutsidePress** | bool = false | An outside press closes an open Overlay sidebar when enabled. |
+| **opened()**, **closed()** | signals | Report completed Overlay visibility transitions; Docked expansion is reported through the **expanded** property. |
+
+A Docked Sidebar participates in layout sizing and does not steal focus merely because it is present; its **expanded** property controls its presented width. An Overlay Sidebar is controlled by **open** and follows the explicit dismissal policy. When **modal** is true, it must meet Dialog focus containment/restoration requirements; **modal** is invalid for Docked presentation. Responsive switching between Docked and Overlay is controlled by the application/layout, not an undocumented screen-width breakpoint inside the visual provider.
+
+### 4.11 FloatingPanel
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **open** | bool = false | Controls visibility. |
+| **anchorItem** | Item; optional | Anchors the panel to an item in the same window. |
+| **anchorPoint** | point; optional | Anchors to a caller-supplied window-local point, such as a pointer position. Used when **anchorItem** is absent. |
+| **preferredPlacement** | **Auto** by default; **Auto**, **Above**, **Below**, **Start**, **End** | Preferred placement relative to the anchor, with flipping/clamping when window bounds require it. |
+| **closeOnOutsidePress** | bool = true | An outside press dismisses the panel. |
+| **closeOnEscape** | bool = true | Escape dismisses the panel. |
+| **opened()**, **closed()** | signals | Report completed visibility transitions. |
+
+FloatingPanel is non-modal by default. Before **open** becomes true, the caller MUST provide **anchorItem** or **anchorPoint**; when both are set, **anchorItem** takes precedence. The component owns anchor resolution, placement, window-edge collision handling, and dismissal, while `FloatingPanelSurface` supplies its visual body. A panel that accepts keyboard focus MUST restore focus to its invoking target when closed if that target remains valid.
+
+### 4.12 Menu
+
+Menu is a specialized FloatingPanel for action/option lists. It accepts MenuItem children through its default child property and may be invoked by a secondary pointer action, an explicit application request, or the platform context-menu keyboard key. It uses the pointer position or invoking item as its anchor and exposes the same open/close lifecycle without leaking the FloatingPanel provider implementation.
+
+Keyboard navigation MUST support Up/Down, Home/End, Enter/Space activation, and Escape dismissal. The active item and checked state are exposed to accessibility services. Submenus and type-ahead search remain deferred until their navigation/accessibility contracts are separately specified.
+
+### 4.13 MenuItem
+
+| Member | Type / default | Contract |
+|---|---|---|
+| **text** | string = "" | Visible label and default accessible name. |
+| **enabled** | bool = true | Disabled items cannot be activated or emit activation SFX. |
+| **checkable** | bool = false | Enables persistent checked state. |
+| **checked** | bool = false | Persistent state when **checkable** is true. |
+| **shortcut** | string = "" | Optional human-readable shortcut label; does not itself register a global shortcut. |
+| **triggered()** | signal | Emitted once for a completed, enabled activation. |
+
+MenuItem follows Menu keyboard and accessibility semantics. A checked MenuItem uses the same canonical toggle state meaning as other checkable controls and emits one corresponding semantic event when its state is committed.
+
+
+## 5. Layout contracts
+
+All layout containers are responsible for child geometry negotiation, not child visual styling. Their children remain normal QML objects. Layouts MUST respect minimum/preferred/maximum constraints and MUST NOT require children to hard-code positions.
+
+| Type | Public properties | Contract |
+|---|---|---|
+| **Row** | **spacing: real**; **layoutDirection: Qt.LayoutDirection** (inherited from application direction by default) | Arranges children horizontally in reading order; mirrors appropriately for right-to-left layout direction. |
+| **Column** | **spacing: real** | Arranges children vertically in declared order. |
+| **Grid** | **columns: int = 1**; **rowSpacing: real**; **columnSpacing: real** | Arranges children in a regular grid. **columns** must be positive; rows are derived from child count. Child row/column placement, spans, and explicit row counts are not part of the initial API. |
+| **Flow** | **flowDirection: Flow.LeftToRight**; **spacing: real** | Places children in sequence and wraps to another line/column when available space is insufficient. **Flow** owns a closed enum with **LeftToRight** and **TopToBottom**; it is not a fixed-column Grid. The flow's available width/height determines wrapping, not a hidden breakpoint. |
+| **ScrollRegion** | **contentWidth: real**, **contentHeight: real** (read-only effective content dimensions); **horizontalScrollingEnabled: bool = false**; **verticalScrollingEnabled: bool = true**; **interactive: bool = true** | Provides a bounded viewport over larger content with discoverable scrolling and keyboard support. It accepts one content-root Item through its default child property. Effective content dimensions are derived from that root's implicit/explicit size. When **interactive** is false, pointer/touchpad/wheel scrolling is suppressed while programmatic position changes remain possible. |
+
+Row, Column, and Grid are backed by Qt Quick Layout behavior where constraints and fill negotiation are needed. Flow uses flow-layout semantics; ScrollRegion uses a focus/accessibility-aware scroll viewport. These implementation choices are private to the facade and are not provider-selection APIs. Its default child property accepts one content-root Item, so callers place multiple child items inside a Layouts container or another root Item.
+
+Children managed by a Qt Quick Layout MUST use the attached **Layout.minimumWidth**, **Layout.maximumWidth**, **Layout.preferredWidth**, **Layout.minimumHeight**, **Layout.maximumHeight**, **Layout.preferredHeight**, and **Layout.fillWidth/Height** constraints. They MUST NOT bind their own **x**, **y**, **width**, or **height** against a parent layout's geometry. N0metry does not introduce a competing child-constraint object.
+
+### 5.1 Responsive priority
+
+When a layout no longer fits, implementations follow the already-approved order:
+
+1. Reflow or wrap.
+2. Choose an alternate composition.
+3. Allow local scrolling.
+4. Collapse secondary content only when the collapsed state is discoverable.
+
+Exact breakpoints, component minimum dimensions, and numeric accessibility target sizes remain open in the Dimensions and Accessibility Design Laws. This catalogue does not invent those numbers.
+
+### 5.2 Dimensional composition
+
+All public spacing, padding, preferred-size, and geometry measurements use **nu**-based logical dimensions. Preserve fractional values through layout and vector calculation; defer raster rounding to the rendering boundary.
+
+The approved scale order is applied exactly once: UI scale → eligible density or text scale → intrinsic/preferred sizing → accessibility constraints → layout → Qt Quick logical-coordinate conversion. Display scale is not a second N0metry multiplier. Components do not create application-scoped density or text-scale overrides.
+
+## 6. Primitive contracts
+
+### 6.1 Surface
+
+| Property | Type / default | Contract |
+|---|---|---|
+| **role** | **string**; required | One of the exact closed V1 **n0.surface.*** identifiers. Unknown/private IDs are invalid. |
+| **padding** | real | Interior spacing in **nu**; default resolved from the shared dimensional spacing roles and global context; Surface role identity does not itself define a padding value. |
+| **leftPadding**, **rightPadding**, **topPadding**, **bottomPadding** | real; each defaults to **padding** | Optional per-edge overrides in **nu**. |
+| default child property | QML child items | Content placed inside the semantic region. |
+| **implicitWidth**, **implicitHeight** | computed | Content size plus resolved padding and required visual insets. |
+
+Surface does not accept arbitrary paint records, Material expressions, raw path data, shader code, provider names, or per-instance palette maps. Its role remains stable when the component state changes.
+
+### 6.2 Divider
+
+| Property | Type / default | Contract |
+|---|---|---|
+| **orientation** | **Horizontal** (default) or **Vertical** | Selects divider direction. |
+| **role** | **string = "n0.surface.frame.subtle"** | Limited to the canonical **n0.surface.frame.subtle**, **n0.surface.frame.default**, or **n0.surface.frame.strong** identifiers. |
+| **inset** | real = 0 | Logical inset from the start/end edges, in **nu**. |
+
+Divider is decorative by default and is ignored by accessibility unless it communicates a meaningful grouping boundary. It does not accept a raw color or thickness that bypasses the provider's canonical surface/geometry rules.
+
+### 6.3 DialogSurface
+
+A content container whose fixed semantic role is `n0.surface.overlay.modal`. It supplies the dialog's visual body, padding/insets, and default child composition. It does not create a window overlay, scrim, modal state, focus trap, dismissal policy, or accessibility dialog role; those belong to `Components.Dialog`.
+
+### 6.4 SidebarSurface
+
+A reusable panel container whose default semantic role is `n0.surface.background.panel`. It supplies the sidebar's visual body and child composition only. It does not own edge placement, docked/overlay presentation, resizing, open state, or focus behavior.
+
+### 6.5 FloatingPanelSurface
+
+A reusable transient container whose semantic role is `n0.surface.overlay.popover`. It supplies the floating panel's visual body and child composition only. It does not own anchor calculation, window-edge placement, dismissal, menu navigation, or focus restoration.
+
+All specialized surface primitives reuse the existing closed Surface-role registry; they do not add component-specific role IDs. A Dialog uses the existing `overlay.scrim` role for its backdrop. A Sidebar uses existing panel/raised roles according to its presentation; a modal Overlay Sidebar also uses the existing `overlay.scrim` role, while a non-modal Overlay Sidebar does not require a scrim. Floating panels and context menus use the existing `overlay.popover` role.
+
+
+Focus-indicator rendering is a shared internal primitive consumed by focusable controls. The initial public API does not expose a standalone focus-ring item that applications could use to bypass the focus-modality contract. Text blocks and icon frames remain owned by the Typography and Iconography contracts.
+
+## 7. Application override versus runtime ownership
+
+| Application may set | Runtime/provider owns |
+|---|---|
+| Text/value, placeholder, checked state, range/value, **enabled**, **visible**, explicit **width**/**height**, layout constraints, accessible name/description, validation state/message, child content on documented containers. | Active skin/provider identity, canonical Surface/Color registries, provider defaults and implementation objects, private component subtrees, geometry construction internals, Material paint objects, effect backend, focus/activation semantics, canonical state transitions, system accessibility preference input. |
+| Explicit instance sizing and documented semantic properties. | Defaults derived from global N0metry context where not explicitly overridden by the component's contract. |
+
+A public instance override changes that instance's documented value only. It MUST NOT mutate global configuration, a provider's installed defaults, another component instance, or the active skin.
+
+No generic style, background, contentItem, indicator, delegate, provider, or skin selector is part of the stable component API. Semantic customization belongs in supported public properties; deeper visual composition belongs in provider packages.
+
+## 8. Qt Quick implementation strategy
+
+Qt Quick Templates are the preferred behavioral foundation for controls whose interaction model matches the required N0metry semantics: Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider, and ProgressBar. Templates separate non-visual behavior from visual QML presentation, allowing N0metry to retain the public facade while provider implementations supply the visual parts. For Dialog, Sidebar, FloatingPanel, and Menu, evaluate Qt Quick Controls Popup/Dialog/Drawer/Menu and Overlay as implementation foundations; the N0metry facade must preserve its approved API, focus/dismissal rules, and provider boundary regardless of the selected Qt type.
+
+Use custom QML composition when a component's meaning, layout, or behavior is not represented by a suitable template. Do not create custom pointer/keyboard/accessibility behavior merely to get a different appearance.
+
+Template internals remain private. A provider may implement the visual subtree required by the template, but it cannot replace the template's state machine, activation path, or accessibility role. N0metry's public wrappers MUST NOT leak template-only implementation fields.
+
+The Qt 6.12 platform baseline is the minimum design target. The implementation must verify the exact template, accessibility, layout, and focus behavior with Qt 6.12.1 before relying on it in product code.
+
+## 9. Accessibility preference and reduced motion
+
+N0metry components expose semantic behavior independent of the active Motion provider. The effective reduced-motion preference is read-only to ordinary application components and is supplied through the Theme/runtime boundary. A component may omit or shorten non-essential transitions when that preference is active; it must not remove state feedback, focus visibility, or essential confirmation.
+
+Qt 6.12 exposes a read-only platform motion preference through **QStyleHints::accessibility** / **QAccessibilityHints::motionPreference**. On Linux, Qt 6.12 populates it from supported desktop appearance-portal and GNOME settings. The Linux host may bridge this platform value into the Theme context; the exact public singleton shape and precedence against the N0metry global configuration remain in the configuration/accessibility steps.
+
+## 10. Compatibility and evolution
+
+- The public QML module import baseline remains **1.0**, as recorded by D-133.
+- Each exported type has one canonical owning module and one canonical type name.
+- Adding an optional property or signal without changing existing behavior is a candidate for a compatible minor release.
+- Removing a type/property, changing its type/default/meaning, changing signal timing, or changing focus/keyboard/accessibility behavior is breaking and requires an explicit major-version compatibility decision.
+- Renaming a public type or moving it to another module requires a deprecated compatibility export and documented removal period; do not silently move it.
+- Provider-specific implementation names and template internals never become compatibility commitments.
+- Exact package/release versioning is separate from QML module import versioning.
+
+## 11. Explicitly deferred
+
+The following are not settled by this proposal:
+
+- Exact numeric minimum target sizes, focus-ring thickness/offset, padding minima, responsive breakpoints, and sizing precision tolerances.
+- The complete Interaction and Accessibility Design Laws, including full state-precedence and assistive-technology behavior.
+- Tooltip behavior, timing, and announcement policy; Menu submenus and type-ahead search.
+- Exact responsive policy for Sidebar presentation and final focus/restore behavior for every non-modal overlay mode.
+- Mixed checkboxes, list selection models, tree/table selection, tabs, split views, and page-navigation stacks.
+- Public icon ID vocabulary and icon asset-loading API.
+- Typography role registry and a public TextBlock contract.
+- Public custom Geometry shape/property inventory beyond canonical high-level abstractions.
+- Effects/Motion user-facing presets and detailed property values.
+- Theme singleton member names, exact Color role property paths, and precedence between system preferences and **global.json**.
+- Whether provider-backed visual subtrees can be hot-swapped while preserving active focus, text editing, pressed state, and animation continuity.
+
+These are deferred to their designated later migration/design-law steps. They MUST NOT be filled with arbitrary defaults simply to make an early prototype appear complete.
+
+## References
+
+- [Approved Public QML Namespace](/foundations/qml-namespace/)
+- [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/)
+- [Design Principles](/design-laws/principles/)
+- [Dimensions and Spacing](/design-laws/dimensions-and-spacing/)
+- [Geometry](/design-laws/geometry/)
+- [Surface Roles](/design-laws/surfaces/)
+- [Materials](/design-laws/materials/)
+- [Qt 6.12 — Qt Quick Templates](https://doc.qt.io/qt-6.12/qtquicktemplates2-index.html)
+- [Qt 6.12 — PointerDevice](https://doc.qt.io/qt-6.12/qml-qtquick-pointerdevice.html)
+- [Qt 6.12 — HoverHandler](https://doc.qt.io/qt-6.12/qml-qtquick-hoverhandler.html)
+- [Qt 6.12 — TapHandler](https://doc.qt.io/qt-6.12/qml-qtquick-taphandler.html)
+- [Qt 6.12 — Keys](https://doc.qt.io/qt-6.12/qml-qtquick-keys.html)
+- [Qt 6.12 — KeyEvent](https://doc.qt.io/qt-6.12/qml-qtquick-keyevent.html)
+- [Qt 6.12 — AbstractButton](https://doc.qt.io/qt-6.12/qml-qtquick-controls-abstractbutton.html)
+- [Qt 6.12 — Popup](https://doc.qt.io/qt-6.12/qml-qtquick-controls-popup.html)
+- [Qt 6.12 — Dialog](https://doc.qt.io/qt-6.12/qml-qtquick-controls-dialog.html)
+- [Qt 6.12 — Overlay](https://doc.qt.io/qt-6.12/qml-qtquick-controls-overlay.html)
+- [Qt 6.12 — Popup controls guide (Dialog, Drawer and Menu)](https://doc.qt.io/qt-6.12/qtquickcontrols-popups.html)
+- [Qt 6.12 — SoundEffect QML type](https://doc.qt.io/qt-6.12/qml-qtmultimedia-soundeffect.html)
+- [Qt 6.12 — Qt Multimedia QML module](https://doc.qt.io/qt-6.12/qtmultimedia-qmlmodule.html)
+- [Qt 6.12 — TextField and inherited TextInput signals/defaults](https://doc.qt.io/qt-6.12/qml-qtquick-controls-textfield.html)
+- [Qt 6.12 — TextInput](https://doc.qt.io/qt-6.12/qml-qtquick-textinput.html)
+- [Qt 6.12 — TextArea](https://doc.qt.io/qt-6.12/qml-qtquick-controls-textarea.html)
+- [Qt 6.12 — Slider](https://doc.qt.io/qt-6.12/qml-qtquick-controls-slider.html)
+- [Qt 6.12 — ProgressBar](https://doc.qt.io/qt-6.12/qml-qtquick-controls-progressbar.html)
+- [Qt 6.12 — Accessible QML type](https://doc.qt.io/qt-6.12/qml-qtquick-accessible.html)
+- [Qt 6.12 — Keyboard focus and FocusScope](https://doc.qt.io/qt-6.12/qtquick-input-focus.html)
+- [Qt 6.12 — Qt Quick Layout attached properties](https://doc.qt.io/qt-6.12/qml-qtquick-layouts-layout.html)
+- [Qt 6.12 — Control sizing and visual focus](https://doc.qt.io/qt-6.12/qml-qtquick-controls-control.html)
+- [Qt 6.12 — Linux accessibility motion preference](https://doc.qt.io/qt-6.12/qaccessibilityhints.html)

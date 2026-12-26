@@ -2,6 +2,47 @@
 
 This roadmap tracks the order of work. A milestone is complete only when its deliverables are reviewed, internally consistent, and the relevant documentation is updated. A drafted page is not an approved law.
 
+## Active program — Linux/QML-native architecture migration
+
+The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRATION-PLAN.md). That file is the single source of truth for the ordered M01–M18 migration steps, step acceptance criteria, checkboxes and checkpoint log.
+
+**Execution rule:** complete exactly one numbered step at a time. Do not begin the next step until the current step has passed its acceptance criteria, been marked complete in MIGRATION-PLAN.md, had the current-state/checkpoint updated, and been committed to the same `Migration` branch/PR. The migration PR remains draft and unmerged until the complete plan receives owner review.
+
+| Migration phase | Steps | Current status |
+|---|---|---|
+| Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04 complete; M05 proposal revised with overlay surfaces and SFX provider/event contracts; owner review pending |
+| QML implementation and provider migration | M11–M15 | Not started |
+| Desktop integration, hardening and closure | M16–M18 | Not started |
+
+### M04 checkpoint — complete
+
+The owner approved the nine-module public QML URI hierarchy as proposed: `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`. The excluded top-level modules and public/private boundary are recorded in D-133 and [Public QML Namespace](src/content/docs/foundations/qml-namespace.mdx). The module map is frozen as the baseline; detailed exported types and properties remain M05 work.
+
+The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
+
+**Next permitted action:** Owner review of the [M05 Public Component and Primitive API proposal](src/content/docs/foundations/component-api.mdx). M06 remains blocked until that review is resolved.
+
+### M05 checkpoint — proposal drafted; owner review pending
+
+The M05 catalogue is documented in [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx). In addition to the original eight controls and five layouts, it proposes Dialog, Sidebar, FloatingPanel, Menu and MenuItem Components; Primitives now include DialogSurface, SidebarSurface and FloatingPanelSurface alongside Surface and Divider. Specialized surface containers are separate from semantic overlay lifecycle, focus, keyboard, dismissal and accessibility behavior. Interactive Components dispatch both device-level and semantic SFX events; the eighth SFX provider exposes pointer/keyboard/gamepad phases, control-specific events, typed device/key/button/control/state variants, deterministic fallback and gesture-composition policies. Users can customize sound banks, per-event/per-variant assets and gain, preview/import/reset sounds, and configure repeat throttling, coalescing, priority and overlap controls without mutating installed defaults. D-136 records the taxonomy and privacy rules. The 25 canonical Surface roles remain unchanged. Qt Quick Controls Popup/Dialog/Drawer/Menu and Qt Multimedia SoundEffect are implementation candidates, not shipped dependencies or implementations. Tooltip, Menu submenus/type-ahead, custom path authoring, icon registry details, theme singleton member names, exact accessibility dimensions and incomplete Interaction/Accessibility laws remain deferred.
+
+**Status:** Documentation proposal checkpoint only. Owner review is required for this public ABI; M05 is not complete, and M06 must not begin before the owner approves or revises the proposal. No product QML code or provider implementation was added.
+
+### M01 checkpoint — complete
+
+M01 audited the current 49-file repository snapshot, open legacy PRs and historical architecture branches; recorded a complete file-by-file disposition matrix; separated retained design laws from retired JS/JSON runtime contracts; and identified stale documentation/link references. No runtime or provider implementation was changed. See [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md). The next permitted step is M02 after this checkpoint commit is verified on PR #37.
+
+### M02 checkpoint — complete
+
+M02 selected Qt 6.12.0 as the minimum public API baseline, pinned Qt 6.12.1 for CI, and documented Linux/session support boundaries, required/optional Qt modules, Quickshell separation, and explicit distribution/compositor gaps. A test-only QML module was built on Ubuntu 24.04 with CMake 3.31.6, Ninja 1.13.2, GCC 13.3.0, and Qt's 6.12.1 `qmllint`/`qmlformat`. The generated lint target passed and Qt Quick Test/CTest reported 1/1 passed. Both QML workflow executions and the documentation build passed. See [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx). No product provider or runtime was implemented.
+
+### M03 checkpoint — complete
+
+M03 defined the four-layer boundary between mathematical/semantic Design Laws, the public QML API, the Qt/QML runtime/provider implementation, and Linux host/system integration. It reconciled Geometry, Color/N0ir, Material, token, dimension, Surface, interaction and accessibility requirements; superseded the old JS/ESM/JSON Engine APIs while preserving approved math; updated master/decision/contributor/public guidance; and labelled legacy architecture pages as historical. The stale Effects reference now targets the existing `/design-laws/` index. The M03 scan covered 24 pages; M04's follow-up audit covers all 25 current MDX pages and found zero broken internal links. CI on the checkpoint parent passed: Qt 6.12.1 build, `qmllint`, QML tests, and Astro documentation build. No runtime/provider code was introduced. See [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md) and [Design Law and Runtime Boundaries](src/content/docs/foundations/architecture-boundaries.mdx). **M04 is complete; the owner-approved public namespace baseline is recorded in D-133. M05 is next.**
+
+The phases below record the **pre-migration architecture roadmap**. They remain historical progress records; their incomplete JavaScript Engine, JSON schema, renderer and Web tasks are superseded by MIGRATION-PLAN.md and MUST NOT be executed as the current roadmap.
+
 ## Phase 0 — Repository and documentation foundation
 
 - [x] Establish repository identity and documentation structure.

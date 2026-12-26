@@ -3,7 +3,7 @@ title: Color System
 description: The V1 color inputs, semantic roles, derivation, contrast, and light/dark laws of N0metry.
 ---
 
-**Status: N0ir calculation locked for N0metry V1 (D-102–D-104, 2026-12-20); typed Color authoring/output contract specified by D-127.** **N0ir** is the built-in default Color provider. It uses OKLCH internally, one fully saturated source seed, independent Light/Dark semantic tone maps, role-weighted Contrast and Chroma, Neon 0–300% with 100% as the baseline, hue-preserving sRGB gamut mapping, and a final accessibility guard. The formulas, role coefficients, defaults, and palette snapshot below are the frozen N0ir V1 definition. Exact Color token and literal types, the 21-role provider output shape, and `n0.color.ref(...)` / `n0.color.literal(...)` are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
+**Status: N0ir mathematical calculation locked for N0metry V1 (D-102–D-104, 2026-12-20), reconciled with D-132.** **N0ir** is the built-in default Color provider. It uses OKLCH internally, one fully saturated source seed, independent Light/Dark semantic tone maps, role-weighted Contrast and Chroma, Neon 0–300% with 100% as the baseline, hue-preserving sRGB gamut mapping, and a final accessibility guard. The formulas, role coefficients, defaults, and palette snapshot below remain the frozen N0ir V1 definition. D-127's JavaScript constructors, typed category JSON output, and Engine-provider API are superseded historical contracts; actual QML Theme/Color types and properties are finalized in later public-API/provider steps.
 
 ## 1. Purpose
 
@@ -28,16 +28,14 @@ A skin may change the Color Provider and its supported settings. It MUST preserv
 
 ### 2.1 Color calculation belongs to a Color layer
 
-Color calculation is owned by the active **Color layer**, not hard-coded into the N0metry Engine. The built-in default provider, **N0ir**, supplies the N0metry Default Color Calculation algorithm described in this law. Developers MAY provide a different Color layer with its own calculation model, provided it publishes the engine-defined semantic roles and satisfies the Color output contract.
-
-The Engine validates, resolves dependencies, and publishes the selected layer's output. It MUST NOT silently substitute its own palette formula or require every Color layer to use the default algorithm.
+Color calculation is owned by the active **Color provider**. The built-in default provider, **N0ir**, supplies the N0metry Default Color Calculation algorithm described in this law. Developers MAY provide a different Color provider with its own calculation model, provided it supplies all canonical semantic roles and satisfies the Color-law requirements. N0metry's QML runtime selects and wires the provider behind the stable Theme/Color facade; the runtime MUST NOT silently substitute its own palette formula or require every Color provider to use the N0ir algorithm.
 
 
 The currently approved N0ctane documentation palette remains the brand source recorded in the master plan. It MUST NOT be mistaken for the only allowed V1 skin palette or silently replaced by a new brand palette.
 
 ## 3. N0ir — built-in default Color provider
 
-**N0ir is the built-in default Color provider for N0metry V1. It uses OKLCH as its internal calculation space.** Provider identity and calculation space are distinct: N0ir names the provider; OKLCH names the perceptual coordinates used by its implementation. Third-party Color providers may use another model while publishing the same engine-owned semantic output contract.
+**N0ir is the built-in default Color provider for N0metry V1. It uses OKLCH as its internal calculation space.** Provider identity and calculation space are distinct: N0ir names the provider; OKLCH names the perceptual coordinates used by its implementation. Third-party Color providers may use another model while preserving the same canonical semantic roles and palette coverage.
 
 N0ir accepts one fully saturated sRGB source seed and publishes two deterministic variants for every semantic role:
 - **Expressive:** variant scale 1.00.
@@ -287,7 +285,7 @@ The calculation constants, role weights, role-tone maps, variant scales, Neon cu
 
 ## 4. Canonical Color-token vocabulary
 
-The canonical V1 Color registry contains exactly **21 semantic Color tokens**. Their identifiers, meanings, and types are specification-owned and shared across compatible Color providers, Material layers, applications, and renderers.
+The canonical V1 Color registry contains exactly **21 semantic Color tokens**. Their identifiers, meanings, and types are specification-owned and shared across compatible Color providers, Material providers, and N0metry QML applications.
 
 The canonical identifier form is `n0.color.<family>.<role>`.
 
@@ -323,11 +321,11 @@ The distinction between roles is semantic, not merely a difference in hex values
 
 A semantic Color role MUST have a documented intended foreground/background pairing where contrast is relevant. The recommended Surface-to-Color pairings are listed in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). They are strong consistency guidance, not a prohibition on a documented provider-specific implementation choice.
 
-### 4.1 Typed Color values and provider output
+### 4.1 Semantic palette values and provider coverage
 
-The active Color provider returns a complete role-keyed output for the exact 21 IDs above. Every token contains both `light` and `dark` appearance records, and each appearance contains `expressive` and `restrained` Color values. Each leaf is a typed, straight-alpha sRGB literal; providers MUST NOT return hex/CSS strings or token references as Color output leaves. N0ir's two variants retain the locked scales 1.00 and 0.62. The Color provider may use another internal algorithm, but it MUST publish this same typed output shape and stable role meanings.
+Every canonical role has a Light and Dark palette value, and each appearance preserves the Expressive 1.00 and Restrained 0.62 variants. This is the approved semantic palette coverage and N0ir regression requirement. The former direct JSON map and typed sRGB leaf representation from D-127 is not an active provider interface. The QML Color provider exposes the canonical role values through the N0metry-owned Theme/Color API defined in later migration steps, without changing role meaning or N0ir's mathematical outputs.
 
-The exact `ColorTokenId`, literal/reference value types, constructor signatures, and `ColorProviderOutput` declaration are normative in [Material and Color Provider API V1](/reference/material-color-api-v1/). The Engine validates all 21 keys and all four appearance/variant leaves for every role. It does not select Expressive or Restrained on behalf of the component: whether one variant is selected globally or per component remains open. Both precomputed variants remain available in the compiled JSON.
+The exact QML type/property interface and the scope at which Expressive/Restrained is selected are finalized by the public-API/provider migration steps. Both approved variants and both appearances MUST remain available to the supported runtime; no serialized JSON output shape is prescribed by this law.
 
 Color calculation diagnostics may be exposed by a provider-specific development/visualization tool, but they are not additional fields in the canonical 21-token category output.
 
@@ -428,10 +426,10 @@ V1 excludes wallpaper extraction and advanced wallpaper-driven dynamic color gen
 
 A conforming Color Provider and consumer:
 
-- MUST publish the canonical 21 semantic roles using the typed sRGB literal output defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
+- MUST expose all 21 canonical semantic roles through the N0metry-owned QML Theme/Color API once that API is finalized; this law does not prescribe a JSON representation.
 - MUST publish both light and dark appearances and both Expressive and Restrained values for every role.
 - MUST support both light and dark appearance modes.
-- The built-in default provider MUST be N0ir and MUST use the locked OKLCH calculation defined in D-102–D-104. Third-party Color providers MAY use another calculation model but MUST publish the same semantic output contract and satisfy the declared conformance rules.
+- The built-in default provider MUST be N0ir and MUST use the locked OKLCH calculation defined in D-102–D-104. Third-party Color providers MAY use another calculation model but MUST preserve all canonical semantic roles, appearances, variants, and declared conformance rules.
 - MUST require fully saturated source seeds and derive all remaining palette values mathematically.
 - MUST keep chroma strength separate from contrast.
 - MUST derive interaction states from shared semantic roles.
@@ -448,7 +446,7 @@ A conforming Color Provider and consumer:
 - Final editable source-color list and whether status seeds are user-editable.
 - Additional seed slots or user-selectable status hues are not part of the N0ir V1 default. Any future change to the frozen source/control surface requires a Color-law revision.
 - Global-versus-component selection context for Expressive/Restrained variants; the category output preserves both variants until this is decided.
-- Whole-generation JSON schema/versioning, asset references, and migration policy; the Material/Color category output structures are defined by D-127.
+- QML Theme/Color facade shape, provider object/property contract, and Expressive/Restrained selection context.
 - Contrast-guard fallback behavior when a required pairing is mathematically unreachable without violating another role constraint.
 - Wider-gamut capability negotiation beyond the V1 sRGB baseline.
 - High-contrast/forced-colors mode behavior.

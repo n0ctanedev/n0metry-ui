@@ -1,0 +1,74 @@
+---
+title: Design Law and Runtime Boundaries
+description: Normative separation of mathematical design laws, QML application APIs, the Qt Quick runtime, and Linux host integration.
+---
+
+**Status:** Owner-directed architecture boundary, accepted for migration step M03 (D-132). This document defines authority and ownership boundaries. It does not finalize QML module URIs, exported type names, property signatures, or provider object lifecycles; those are finalized in later migration steps.
+
+## 1. Controlling rule
+
+N0metry's supported product runtime is **Linux desktop + Qt Quick + QML**. It is not a platform-neutral UI runtime. There is no Web renderer, browser host, portable JavaScript Engine, generic JSON visual-generation pipeline, renderer-adapter ABI, or requirement to support multiple UI frameworks.
+
+The **mathematical and semantic Design Laws** remain implementation-independent wherever their meaning can be stated without a platform. This independence protects the meaning of geometry, color, materials, dimensions, roles, interaction, accessibility, typography, iconography, effects, and motion. It does not require the complete N0metry runtime or application API to work outside Qt/QML.
+
+Quickshell is an optional Linux desktop-shell integration target. Ordinary Qt Quick applications MUST be able to use the canonical N0metry QML API without importing or depending on Quickshell.
+
+## 2. Four ownership layers
+
+| Layer | Owns | Examples | Must not become |
+|---|---|---|---|
+| **Mathematical / semantic Design Laws** | Canonical meanings, visual outcomes, equations, constraints, state semantics, and conformance rules. | Corner-power morphs, true inward offsets, OKLCH palette calculations, Surface/Color role meaning, paint interpolation/compositing, nu/density/scale laws, focus and reduced-motion semantics. | QML syntax, module URIs, class names, serialized provider payloads, Qt rendering calls, Linux file paths, or a portable runtime promise. |
+| **Public QML component/API layer** | Stable application-facing QML modules, exported types, component properties, signals, states, layouts, instance overrides, and facade contracts. | Canonical N0metry namespaces, Button/Surface/Geometry components, width/height, explicit instance override behavior, public Theme and Runtime accessors. | A second mathematical authority, provider-private names, a JavaScript ESM API, or a framework-neutral component ABI. |
+| **Qt/QML runtime and provider implementation** | QML module loading/registration, provider selection and object wiring, QML Components/objects, Qt Quick rendering, state/binding/animation execution, and runtime lifetime. | QQmlEngine integration, qt_add_qml_module, QML Loaders/Components, Qt Quick Controls/Layouts/Shapes where appropriate, scene-graph rendering, qmllint, qmlformat, Qt Quick Test. | A public promise that Qt Quick Shapes alone satisfies all Geometry laws, a portable renderer abstraction, or provider logic moved into a separate JavaScript Engine. |
+| **Linux host/system integration** | Operating-system services, shared persistence, file watching, installed package paths, process/session integration, and system-wide coordination across independent QML engines. | User-owned global.json, provider defaults/user overrides, QML import-path setup, configuration watching, Linux accessibility/session services, Wayland/X11 integration, Quickshell-only shell services. | A second UI/provider implementation, Quickshell as a mandatory dependency, or platform details inside mathematical Design Laws. |
+
+These layers have a one-way authority relationship: the Design Laws govern the result; public QML APIs expose stable application contracts; QML runtime/provider implementations realize those contracts; the Linux host supplies system services.
+
+## 3. Requirement ownership by domain
+
+| Domain | Mathematical / semantic authority | Public QML API boundary | Qt/QML implementation | Linux host integration |
+|---|---|---|---|---|
+| **Geometry** | Shape topology, path/curve meaning, corner-power progression, exact cut/circular endpoints, smoothing, continuity, affine-transform semantics, true inward offsets, valid small-size constraints, stroke regions/caps/joins. | Geometry components/types, size properties, corner/border properties, explicit instance override semantics. | QML Geometry provider Components/objects construct responsive geometry; Qt Quick draws it. Internal path representation is not a universal JSON contract. | Import/resource paths and display/session integration only; host code must not redefine shape mathematics. |
+| **Material** | Paint meaning, supported paint behavior, normalized gradient coordinates, interpolation mathematics, alpha/opacity, Geometry coverage, linear-light premultiplied source-over semantics. | Component-facing Material selection/properties and public paint configuration types established by the QML API. | QML Material provider objects/components supply paint; Qt Quick rendering realizes the defined equations. | Graphics/session setup only; no provider-side renderer adapter. |
+| **Color / N0ir** | Closed semantic Color roles, OKLCH calculation, role tone maps/weights, Contrast/Chroma/Neon curves, gamut mapping, fixed status hues, accessibility checks. | Stable Theme/Color-facing QML types and properties; these do not redefine color formulas. | N0ir is the built-in QML provider implementation. Its calculation must preserve the existing golden palette. | Persist global seed/appearance/accessibility settings and distribute changes to independent app engines. |
+| **Surface and tokens** | Closed Surface/Color identifiers, meanings, types, ownership, aliases, and semantic pairings. | Stable QML properties/references consumed by components. | Runtime resolves active provider-backed values without changing canonical identifiers. | Global configuration persistence and cross-process propagation. |
+| **Dimensions and layout** | nu, spacing rhythm, density eligibility, UI/text scale composition, intrinsic/preferred sizing, constrained-content priority. | QML Layouts/Components properties and size/override semantics. | Qt Quick Layouts, bindings, and controls implement layout laws. | Device/session scale and display environment are supplied by Qt/Linux; they are not extra N0metry density multipliers. |
+| **Primitives and semantic components** | Component meaning, composition rules, shared states, state precedence, keyboard behavior. | Canonical QML types, properties, signals, focus/activation API, composition contracts. | QML Components, Controls/Templates, bindings, states, and animations implement behavior. | Platform input methods, window integration, and system accessibility services. |
+| **Effects** | Shadow/glow/blur meaning, quality/fidelity requirements, safe degradation rules. | QML effect properties and quality controls when exposed by the canonical API. | Qt Quick effects/scene-graph facilities or a justified implementation path; no single API is preselected by this boundary document. | GPU/driver/session conditions inform implementation decisions; host does not redefine effect semantics. |
+| **Typography** | Text roles, hierarchy, metrics, readable scale relationships, semantic emphasis. | QML text/component roles and typography properties. | Qt font/text layout and QML text components. | Installed fonts, font discovery, desktop accessibility preferences, platform text services. |
+| **Iconography** | Icon role meanings, visual style, proportions, sizing/alignment rules, asset semantics. | Canonical QML icon types and icon properties. | QML icon components and asset loading. | Installed icon assets/resource paths and package integration. |
+| **Motion** | Transition meaning, timing/easing semantics, state continuity, reduced-motion behavior. | QML transition/animation-facing properties and state API. | QML Behavior/Animation/State mechanisms and Qt Quick frame scheduling. | System reduced-motion/accessibility preferences where exposed by desktop environment. |
+| **SFX** | Canonical sound-event meaning, event eligibility, optionality, and the rule that audio never replaces visual/accessibility feedback. | No provider-facing or raw-audio API; interactive Components emit specification-owned semantic event IDs. | The selected SFX provider maps event IDs to QML-native sound assets/playback objects and applies provider settings. | Shared user preferences, user-owned sound-asset import/resolution, audio-device/backend integration, and cross-engine configuration notification. |
+| **Interaction and accessibility** | Keyboard/focus/selection/state semantics, non-color cues, contrast targets, assistive behavior requirements. | QML signals, focus/state properties, accessibility roles/names, component contracts. | Qt Quick input/accessibility integration implements shared behavior. | Linux accessibility bus, input methods, desktop settings, device/session integration. |
+| **Skin/provider composition** | Eight responsibility domains (including SFX), exactly one active provider per category, canonical role ownership, compatible composition semantics. | Stable facades and application-facing skin/theme selection APIs. | N0metry selects and wires actual provider QML objects/Components behind facades. | Installed provider package locations, user-owned skin composition, trust policy, lifecycle services. |
+| **Global/provider configuration** | Setting meaning, domain ownership, type/range, configuration semantics. | QML-facing settings controls and observable configuration properties as finalized later. | QML engines consume effective values through N0metry runtime integration. | global.json, provider defaults/user overrides, validation, atomic persistence, watching, and propagation across independent QML engines. |
+
+## 4. Visual identity is not a rendering backend
+
+N0ir is the built-in/default provider skin. Its approved Color equations, Geometry laws, visual proportions, semantic role behavior, and regression values are part of the relevant mathematical/provider specifications. N0ir does not define a separate renderer or application API.
+
+A visual treatment MUST NOT be confused with the mechanism used to draw it. For example:
+
+- A 45-degree chamfer and the cut-to-round corner-power curve are Geometry laws. A QML Geometry Component and Qt Quick drawing path are implementation.
+- A semantic action-primary color and its N0ir OKLCH derivation are Color laws. A QML Theme object or provider property is an API/implementation.
+- A gradient's coordinate/interpolation/alpha semantics are Material laws. A QML property, scene-graph node, or GPU/CPU path is implementation.
+- The N0metry Unit and density eligibility are dimensional laws. Mapping them to Qt Quick logical coordinates is implementation behavior.
+
+No mathematical requirement may be weakened merely because a particular Qt Quick API is inconvenient or incomplete. Qt Quick Shapes is an optional implementation facility, not the definition of Geometry.
+
+## 5. Reuse of pure mathematics outside Qt
+
+Pure mathematical calculations MAY be isolated, tested, or reused by unrelated software where useful. Such reuse does not make that software a supported non-Qt N0metry application/runtime, create a Web renderer or alternate provider ABI, or make QML component types/runtime APIs framework-independent. Reuse must preserve the mathematical laws if it claims to calculate N0metry-defined values.
+
+The supported N0metry product remains the Linux/QML runtime. A pure calculation library can be a useful implementation detail or independently reused mathematical code without becoming a second N0metry runtime.
+
+## 6. Non-negotiable boundary rules
+
+1. Design Laws define mathematical/semantic meaning and MUST NOT depend on QML syntax or Qt class names.
+2. Public component construction uses canonical N0metry QML modules and stable facades; ordinary applications MUST NOT import N0ir or another provider directly.
+3. Provider implementations expose actual QML types, objects, and Components.
+4. Qt Quick is the supported rendering system. There is no generic renderer plugin, Web renderer, browser host, or cross-framework conformance contract.
+5. Quickshell remains optional and is confined to desktop-shell integration.
+6. Linux paths, persistence, process coordination, and OS integration belong to the host/runtime boundary, not to Design Laws.
+7. Pure-math reuse does not confer N0metry runtime compatibility.
+8. Any change to these boundaries requires an owner-approved architecture revision and synchronized decision/specification updates.

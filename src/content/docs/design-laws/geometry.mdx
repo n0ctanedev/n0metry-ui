@@ -3,7 +3,7 @@ title: Geometry
 description: The vector shape, edge, corner, smoothing, coordinate, and path laws of N0metry.
 ---
 
-**Status: Owner-approved Geometry direction (D-043/D-047–D-092, 2026-12-17).** Geometry definitions are associated with the fixed, specification-owned Surface role vocabulary; the selected Material layer paints those role-addressed regions. Corner power follows one canonical linear cut-to-round morph across all Geometry Providers, from an exact 45-degree chamfer to an exact circular arc, using one radius/extent parameter. Smoothing affects joins only. The canonical path model supports shape-local `nu` coordinates, normalized outer bounds, SVG-like commands including full elliptical arcs, affine transforms, compound contours with non-zero winding and arbitrary valid nesting. Inner geometry is built from true inward parallel offsets; offset intersections are trimmed, concave topology is resolved where possible, and oversized insets are proportionally constrained. Geometry owns path and stroke alignment; Material paints Geometry-defined regions. Invalid geometry fails the candidate generation atomically. The Surface catalogue now includes a semantic `frame.*` family, but this does not finalize Geometry's separate Frame concept, which remains deferred; notches are not Geometry features. Exact typed schemas, numerical algorithms and validation tolerances remain open. This specification is renderer-independent.
+**Status: Owner-approved mathematical Geometry laws (D-043/D-047–D-092, 2026-12-17), reconciled with D-132.** Geometry definitions are associated with the fixed, specification-owned Surface role vocabulary; the selected Material provider paints those role-addressed regions. Corner power follows one canonical linear cut-to-round morph across Geometry implementations, from an exact 45-degree chamfer to an exact circular arc, using one radius/extent parameter. Smoothing affects joins only. The mathematical shape model defines shape-local `nu` coordinates, normalized outer bounds, line/Bezier/elliptical-arc semantics, affine transforms, compound contours with non-zero winding and arbitrary valid nesting. Inner geometry is built from true inward parallel offsets; offset intersections are trimmed, concave topology is resolved where possible, and oversized insets are proportionally constrained. Geometry owns path and stroke alignment; Material paints Geometry-defined regions. Invalid geometry MUST NOT be exposed as a component result. The Surface catalogue includes a semantic `frame.*` family, but this does not finalize Geometry's separate Frame concept, which remains deferred; notches are not Geometry features. These mathematical laws are independent of QML syntax. The former renderer-neutral serialized path/output model is not a public application/provider ABI; the internal QML Geometry representation is implementation work for later steps.
 
 ## 1. Purpose
 
@@ -11,11 +11,11 @@ The Geometry System defines the shape language shared by all N0metry-compatible 
 
 Geometry MUST be reusable and consistent. Components MUST consume geometry supplied through the Geometry Provider and shared component abstractions rather than drawing their own independent corner treatments.
 
-The system is vector-based. The canonical representation is a renderer-independent, engine-owned shape/path model. Providers MUST submit shape data through this contract; they MUST NOT publish renderer-specific path data or redefine canonical primitives. SVG MUST be supported as an import/export interchange format, but SVG path strings are not the canonical internal representation. The exact schema and serialization remain open.
+The system is vector-based. Its mathematical shape model is an ordered collection of contours with defined path-segment semantics. This is a design/conformance model, not a requirement for an engine-owned serialized payload or renderer-neutral path-record ABI. A QML Geometry provider MAY choose an internal representation suited to Qt Quick, but it MUST preserve canonical shape mathematics and MUST NOT redefine canonical primitives. SVG MAY be used as a geometry interchange format where equivalence can be established; it is not the authority for the Design Law.
 
 ## 2. Shape construction model
 
-A shape is an ordered collection of one or more contours. Each contour is an ordered sequence of typed path-segment records. The canonical compiled path model MUST use explicit segment record kinds:
+A mathematical shape is an ordered collection of one or more contours. Each contour is an ordered sequence of path segments. The following segment vocabulary defines the meaning of supported geometry operations; it does not prescribe a QML class, serialized record, or storage representation:
 
 | Record | Required meaning |
 |---|---|
@@ -25,15 +25,15 @@ A shape is an ordered collection of one or more contours. Each contour is an ord
 | `Arc` | An elliptical-arc segment with X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. |
 | `Close` | Explicitly closes the current contour back to its start point. |
 
-The canonical representation MUST be typed structured data, not an SVG path string or an untyped command/value array. Exact field names, record serialization, and versioning remain open. Smooth Bezier input commands MUST be converted into ordinary typed Bezier records with their implied control points resolved. Horizontal and vertical line input commands MUST normalize to ordinary Line records.
+Any QML input/API representation MUST preserve these segment meanings and resolve shorthand commands without changing their geometry. Exact QML property types, helper objects, and internal path representation are implementation contracts, not universal mathematical-law fields. Smooth Bezier input MUST resolve its implied control points; horizontal and vertical line inputs MUST have ordinary straight-line semantics.
 
-Input MAY use either absolute or relative path commands. Before a path becomes canonical compiled geometry, relative coordinates MUST be resolved and every Move, Line, Bezier control point, and Arc endpoint MUST be represented as an absolute coordinate in its shape-local coordinate frame. Canonical compiled paths MUST NOT retain relative command forms.
+A QML-facing path input MAY support absolute or relative command syntax. Relative coordinates MUST be interpreted relative to the current point and produce the same mathematical shape as equivalent absolute coordinates. The implementation MAY normalize them internally; no serialized canonical command array is required.
 
 Every path coordinate, control point, radius, and dimensional path value MUST use shape-local N0metry Units (nu). The coordinate frame uses a top-left origin, positive X to the right, and positive Y downward. For the complete transformed compound shape, the final outer bounds MUST be normalized so their top-left is (0,0). Bounds are calculated after the complete transform stack; the required origin correction is represented as a final shape-root translation, without flattening the retained child path/group transforms.
 
-A filled contour MUST contain an explicit Close record. Missing closure is invalid; the engine MUST NOT silently infer closure for a filled contour. Open contours MAY be used only for explicitly designated stroke-only roles.
+A filled contour MUST be mathematically closed. An implementation MUST NOT silently treat an open contour as a filled closed region. Open contours MAY be used only for explicitly designated stroke-only geometry.
 
-The canonical shape model MUST support renderer-independent affine transformations for translation, scaling, rotation, and shear. Transform records remain attached to their relevant shape/path groups and MUST NOT be flattened prematurely. The canonical convention uses column vectors and parent-first matrix composition: `M_total = M_parent × M_local`. The local transform therefore applies before its parent transform. The precise matrix field schema remains open.
+The Geometry laws define affine transformation semantics for translation, scaling, rotation, and shear. Where hierarchical transforms are composed, the canonical convention uses column vectors and parent-first matrix composition: `M_total = M_parent × M_local`; the local transform therefore applies before its parent transform. Implementations MAY retain or flatten internal transform structures only when the resulting geometry is mathematically equivalent. No transform-record schema is prescribed.
 
 Negative scaling MAY reflect geometry. After the complete transform stack, contour winding MUST be normalized to the canonical orientation while preserving outer-contour, hole, and nested-island roles. The implementation MUST retain the transform hierarchy when correcting winding; it MUST NOT flatten child geometry solely for this correction.
 
@@ -43,7 +43,7 @@ Elliptical-arc commands MUST expose X and Y radii, axis rotation, large-arc flag
 
 SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are outside Geometry. During import, non-geometry SVG attributes MUST be ignored and reported through structured diagnostics identifying the ignored data. Unsupported geometry elements or commands MAY be converted only when equivalence to the canonical geometry is reliable. Otherwise, that SVG import MUST be rejected with a clear diagnostic; unsupported elements MUST NOT be silently skipped, and a partial import MUST NOT be published.
 
-The Geometry Provider supplies structural shape data and configurable parameters through the engine-owned contract. It MUST NOT redefine canonical primitives or publish renderer-specific path data.
+The Geometry provider is implemented with actual QML types, objects, and Components behind N0metry's stable public facades. Its internal representation is private implementation detail; it MUST preserve canonical primitives and shape semantics.
 
 A shape definition may include:
 
@@ -94,7 +94,7 @@ Edges are described by type and direction.
 
 The canonical chamfer/slant angle is **45 degrees**. This angle is fixed and is not a user-configurable arbitrary angle in the current design direction.
 
-The engine-owned shape/path contract determines how an edge is represented. The Geometry Provider supplies the feature data through that representation, MUST preserve its declared direction, and MUST produce a valid shape outline.
+The Geometry laws determine edge meaning and direction. The QML Geometry provider supplies the corresponding implementation and MUST preserve the declared edge direction and produce a valid shape outline.
 
 The Geometry Frame concept remains outside this contract and deferred for separate owner-led design. The existence of Surface `frame.*` roles does not change that status; those roles use only already-approved Geometry region/stroke capabilities until a separate Frame design is approved.
 
@@ -209,7 +209,7 @@ By default, all corners in the same selected shape pattern MUST share the same r
 
 Geometry must respond coherently to system-wide scaling and layout density.
 
-Geometry consumes the canonical dimensional model from the [Dimensions and Spacing specification](/design-laws/dimensions-and-spacing/). That specification defines the approved `nu` unit and owner-approved D-032–D-035 spacing, density, scale, and composition rules, including how global UI scale, density, text scale, and renderer conversion compose.
+Geometry consumes the canonical dimensional model from the [Dimensions and Spacing specification](/design-laws/dimensions-and-spacing/). That specification defines the approved `nu` unit and owner-approved D-032–D-035 spacing, density, scale, and composition rules, including how global UI scale, density, text scale, and Qt Quick logical-coordinate conversion compose.
 
 The Geometry Provider receives or derives from dimension values that have already been resolved according to those shared rules. Its responsibilities are geometric construction and provider-owned vector mathematics—not a second implementation of the global dimensional system.
 
@@ -219,45 +219,37 @@ The following rules are recommended as the cross-domain handoff:
 - Global UI scale applies once to geometry dimensions such as corner radius/extent, stroke offsets, and vector extents.
 - Density applies only to dimensions explicitly classified as density-adjustable by the Dimensions and Spacing specification. Corner radius/extent is not density-adjustable by default; padding may be, according to its semantic role.
 - Text metrics affect component intrinsic sizing and available layout space. They MUST NOT be converted into an undocumented multiplier for corner power, corner radius/extent, or smoothing.
-- Renderer/display scale is applied at the rendering boundary, not by the Geometry Provider.
+- Qt Quick/display scale is applied at the Qt Quick/platform boundary, not by the Geometry provider.
 
 Geometry MUST preserve its intended proportions when scaled. Corner radius/extent and inner spacing MUST remain coherent with the resulting component dimensions.
 
 The exact vector construction, geometry-token assignments, and how content-fit constraints alter a shape's available bounds remain open and must be coordinated with the shared dimensional rules.
 
-## 9. Provider and engine responsibilities
+## 9. QML provider and host responsibilities
 
-### 9.1 Stroke responsibility split
+### 9.1 Geometry and Material ownership
 
-Geometry owns all shape/region construction, including the actual area used for a frame, border, or stroke-like treatment. Material paints the Geometry coverage associated with the same canonical Surface role. A Geometry Provider MUST NOT define colors, fills, gradients, or other Material paint properties.
+Geometry owns all shape/region construction, including the actual area used for a frame, border, or stroke-like treatment. Material paints the Geometry coverage associated with the same canonical Surface role. A Geometry provider MUST NOT define Color values, fills, gradients, or other Material paint properties.
 
-V1 line caps MUST include butt, square, and round. V1 stroke joins MUST include miter, bevel, and round. Miter joins MUST use a finite bounded miter limit and MUST NOT generate unbounded spikes. The numeric limit, its configurable range, and exact over-limit fallback behavior remain open. These cap/join styles apply to strokes only; they MUST NOT be reused as a substitute for mathematically true offset-curve intersection and trimming.
+V1 line caps MUST include butt, square, and round. V1 stroke joins MUST include miter, bevel, and round. Miter joins MUST use a finite bounded miter limit and MUST NOT generate unbounded spikes. The numeric limit, configurable range, and exact over-limit fallback behavior remain open. These cap/join styles apply to strokes only; they MUST NOT be reused as a substitute for mathematically true offset-curve intersection and trimming.
 
 Stroke alignment remains centered by default. An explicitly defined canonical semantic role MAY request inside or outside alignment. The exact stroke-width token and role catalogue remain open.
 
-The Geometry Provider is responsible for generating requested vector geometry, applying the canonical corner morph and smoothing semantics, and constructing valid edge and corner features. It MAY define custom shape profiles, but all profiles MUST use the canonical engine-owned shape/path model and obey shared coordinates, dimensions, contours, interpolation, continuity, validity, and output rules.
+### 9.2 QML implementation boundary
 
-The provider may perform internal calculations in Lua. Its compile entry point MUST submit values through the engine-defined Geometry API and output contract.
+The Geometry provider MUST expose actual QML types, objects, or Components through N0metry's QML provider/facade architecture. Public components receive ordinary QML dimensions and explicit instance overrides. The provider implementation constructs valid responsive geometry while preserving every approved mathematical rule in this document.
 
-The N0metry Engine is responsible for:
-
-- Supplying the canonical Geometry API and configuration.
-- Validating field names, data types, and permitted ranges.
-- Validating the resulting shape data against the Geometry contract.
-- Composing the Geometry Provider output with other active providers.
-- Publishing ready-to-render geometry data in the compiled bundle.
-
-Qt and Quickshell renderers consume the prepared geometry. They MUST NOT execute the provider's Lua calculations or independently reconstruct provider geometry.
+The Linux host supplies the QML module/runtime environment and justified platform services; it is not a Geometry calculator. Qt Quick is the supported drawing system. The former JavaScript compile entry, engine-owned category payload, and ready-to-render JSON bundle are superseded implementation contracts.
 
 ## 10. Draft conformance requirements
 
 A conforming geometry result:
 
-- MUST use the engine-defined Geometry output contract.
+- MUST produce Geometry results that satisfy the mathematical and semantic requirements in this document.
 - MUST describe a valid, closed shape wherever a filled surface is required.
 - MUST use shape-local nu coordinates with a top-left origin, positive X to the right, and positive Y downward.
-- MUST use the engine-owned renderer-independent shape/path model and its SVG-like command semantics; SVG is supported for interchange, not as a substitute for the canonical model.
-- MUST use typed Move, Line, Bezier, Arc, and Close segment records; accept relative or absolute input but compile all canonical path coordinates as absolute values.
+- MUST preserve the contour, path-segment, coordinate, transform, winding, and validity semantics defined by the Geometry laws.
+- MUST preserve the mathematical meanings of Move, Line, Bezier, Arc, and Close segments; relative and absolute inputs that describe the same geometry MUST yield equivalent results.
 - MUST include an explicit Close record for each filled contour; missing closure is invalid. MAY use open contours only for explicitly defined stroke-only roles.
 - MUST normalize final outer bounds to \((0,0)\) only after the complete transform stack, using a final shape-root translation while retaining child transform data.
 - MUST use column-vector transform composition, with total transform equal to parent transform multiplied by local transform; local transforms apply first.
@@ -265,7 +257,7 @@ A conforming geometry result:
 - MUST use the non-zero winding fill rule, with outer contours clockwise and nested contours alternating winding at every nesting level.
 - MUST support compound contours, internal holes, and arbitrary valid nesting depth.
 - MUST support the canonical affine transformations and full SVG-like elliptical-arc parameters; an arc with either zero radius MUST become a straight Line to its endpoint, while negative radii are invalid.
-- MUST limit SVG interchange to path geometry and compound contours; ignore SVG styling/material attributes with structured diagnostics and reject unsupported geometry on failed equivalence conversion, without partial import.
+- MUST NOT interpret SVG paint/style data as Geometry. An SVG interchange implementation MAY import only geometry it can convert equivalently and MUST reject unsupported geometry rather than silently distort or partially import it.
 - MUST apply the same linear corner-power parameterization and circular rounded endpoint as every other Geometry Provider.
 - MUST use the resolved system-wide smoothing default and canonical semantic-role overrides.
 - MUST maintain G2 joins where feasible and at least G1 continuity otherwise, with no visible tangent kink.
@@ -277,7 +269,7 @@ A conforming geometry result:
 - MUST apply one common reduction factor to the smallest affected shared geometry group, preserving relative proportions and shared values.
 - MUST retain D-043 only as historical context; its scalar clamp is not an active Geometry rule.
 - MUST own stroke cap/join geometry and alignment; support butt/square/round caps and miter/bevel/round joins with a bounded miter limit. Material paints Geometry-defined regions. Centered alignment is the default; canonical semantic roles MAY explicitly request inside or outside alignment.
-- MUST reject invalid shape geometry as a candidate-generation validation failure. No invalid shape or partial provider result may be published; the last-known-good generation remains active.
+- MUST reject invalid shape geometry before it is used by a component. Invalid or partially constructed geometry MUST NOT be exposed as a valid component result; provider replacement/rollback mechanics are defined by the later QML runtime contract.
 - MAY define custom shape profiles only when they conform to every canonical geometry contract.
 - MUST use the fixed 45-degree angle for canonical chamfer/slant treatments.
 - MUST respect the corner radius/extent bounds defined in Section 6.
@@ -301,7 +293,7 @@ The owner-approved Geometry behavior is established, but exact conformance detai
 - Exact calculation of the largest valid inset and the common reduction factor for constrained geometry groups.
 - Transform matrix representation, degenerate-transform validation, and numeric winding-normalization tolerances. Parent/local composition order and reflection support are approved.
 - SVG path/compound-contour mapping, conversion-equivalence criteria, structured diagnostic schema, and round-trip tolerances.
-- Stroke-width token ownership, full stroke-role catalogue, numeric miter-limit range/fallback behavior, and renderer mapping.
+- Stroke-width token ownership, full stroke-role catalogue, numeric miter-limit range/fallback behavior, and Qt Quick stroke implementation mapping.
 - Shape/contour validity tolerances and diagnostic structure.
 - Padding/inset token assignments and Geometry-specific scale relationships beyond the shared dimensional rules.
 - Complete shape-role catalogue, small-size/minimum-feature behavior, and component defaults.

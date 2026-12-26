@@ -13,25 +13,25 @@ Status terms:
 
 **Status:** Accepted
 
-The project is named N0metry. N0ctaneTeam governs the canonical design laws and engine contracts. Anyone may use N0metry and develop compatible skins and providers.
+The project is named N0metry. N0ctaneTeam governs the canonical mathematical/semantic Design Laws and public QML API/provider contracts. Anyone may use N0metry and develop compatible skins and QML providers.
 
 ## D-002 — N0metry is an ecosystem
 
 **Status:** Accepted
 
-N0metry includes a design specification, provider ecosystem, skin composition, central engine, global configuration/settings system, and platform renderers. It is not merely a theme or widget library.
+N0metry includes mathematical and semantic Design Laws, a Linux/Qt Quick/QML runtime, canonical public QML modules, QML provider implementations, skin composition, and global/provider configuration. Quickshell is an optional desktop-shell integration target. It is not merely a theme or widget library.
 
 ## D-003 — Specification before implementation
 
-**Status:** Accepted
+**Status:** Accepted; clarified by D-132 (2026-12-26)
 
-The design specification is authoritative and framework-independent. Platform libraries implement the specification and must not redefine its canonical laws. Complete and review the V1 specification before Qt/Quickshell library implementation begins.
+Mathematical and semantic Design Laws are authoritative and remain implementation-independent wherever their meaning can be stated without a platform. This does not make the full N0metry runtime, public component API, provider API, or application ABI framework-independent. Those are intentionally Linux/Qt Quick/QML-dependent. QML APIs and Qt implementations must preserve the canonical laws and must not redefine them.
 
 ## D-004 — V1 platform scope
 
-**Status:** Accepted
+**Status:** Accepted; clarified by D-131/D-132 (2026-12-26)
 
-V1 focuses on Linux desktop, with Qt / Qt Quick and Quickshell as initial targets. Web support is deferred.
+The supported V1 runtime target is Linux desktop + Qt Quick/QML. Ordinary Qt Quick applications are first-class consumers. Quickshell is an optional integration target for desktop-shell components and is not a dependency of the general N0metry public API. N0metry does not define a Web renderer, browser host, or cross-framework runtime target. Reopening that platform scope requires an explicit owner-directed architecture revision; it is not implied by general design-law independence.
 
 ## D-005 — Provider categories
 
@@ -47,59 +47,53 @@ A skin is a composition of one selected category layer per provider category and
 
 ## D-007 — Provider source language
 
-**Status:** Superseded by D-119 (2026-12-24)
+**Status:** Superseded by D-131/D-132 (2026-12-26); retained as historical context
 
-Historical decision: Lua was previously selected as the layer-definition language direction. The owner later selected a TypeScript-authored, portable JavaScript Engine and JavaScript ECMAScript modules for provider roots. No Lua runtime is part of the current provider architecture.
+Historical proposals considered Lua and later a TypeScript-authored portable JavaScript Engine with ESM provider roots. Neither is the active provider implementation model. Providers are QML modules/types/objects/Components selected and wired behind stable N0metry facades. QML's built-in JavaScript expression syntax may be used inside QML files, but it does not create a standalone JavaScript provider module or separate Engine.
 
-## D-008 — Engine-owned contracts
+## D-008 — N0metry-owned public contracts
 
 **Status:** Accepted
 
-The engine defines canonical output fields, types, APIs, and semantics. Providers supply values conforming to those contracts. Providers may perform internal calculations but must not redefine canonical output fields or add incompatible arbitrary fields.
+N0metry defines canonical Design Laws and stable public QML component/provider contracts. Provider implementations supply actual QML types, objects, and Components that conform to those contracts. Providers MUST NOT redefine canonical role meanings, public component properties, or category ownership. Internal QML object structure is an implementation detail; no universal serialized provider-output schema is required.
 
 ## D-009 — Provider compilation
 
-**Status:** Accepted
+**Status:** Superseded as an active runtime contract by D-131/D-132 (2026-12-26); retained as historical context
 
-The central compiler executes provider compilation functions. Provider code is not executed by Qt or Quickshell applications. The compile function receives the supported engine API and effective provider configuration and returns validated structured output.
-
-Compiled output contains resolved data and assets, not executable functions or closures.
+Historical direction: a central compiler executed provider compilation functions and published structured output. The active architecture instead uses actual QML provider types, objects, and Components selected/wired behind stable N0metry facades. There is no provider compile function, portable Engine compile interface, or compiled JSON visual handoff.
 
 ## D-010 — Incremental compilation
 
-**Status:** Accepted
+**Status:** Superseded as a JavaScript Engine compilation contract by D-131/D-132 (2026-12-26); retained as historical context
 
-The initial composition compiles every active category layer required by the selected skin. Changes to active layer source, declared modules, dependencies, version, relevant configuration, or contract inputs invalidate affected outputs. Unchanged and inactive layers are not unnecessarily compiled.
-
-Dependency-aware invalidation and content hashing are the intended design direction.
+The former incremental compilation/invalidation model described cached category JSON outputs. It is not an active N0metry runtime contract. Any future QML provider reload, object replacement, or configuration invalidation behavior must be specified for actual QML object lifetimes and facade activation; it must not reintroduce the retired JSON compiler model.
 
 ## D-011 — Global configuration precedence
 
-**Status:** Accepted
+**Status:** Superseded as an active configuration path/precedence contract by the owner-directed two-domain model (2026-12-25/26); retained as historical context
 
-Configuration resolution is:
+Historical direction used provider defaults, /etc/n0metry/, and ~/.config/n0metry/ in one precedence chain. The active migration keeps two independent domains:
 
-1. Provider/layer-defined defaults.
-2. System-wide configuration under /etc/n0metry/.
-3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
+- Global configuration: ~/.local/share/n0metry/global.json.
+- Provider defaults: /usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json.
+- Provider user overrides: ~/.local/share/n0metry/<owner.pkg_name>/<category>.json.
 
-The configuration system supports modular files. No application-specific N0metry configuration exists.
+Global settings are shared across compatible applications; provider settings remain scoped to one provider/category. Do not restore the old single precedence chain.
 
 ## D-012 — Settings and live updates
 
 **Status:** Accepted
 
-Providers expose machine-readable configuration metadata. The N0metry settings application discovers those options and generates suitable controls. The central configuration manager validates changes, handles schema migration, and publishes live updates to compatible applications.
+QML provider implementations expose their supported settings metadata through the agreed provider contract. The N0metry settings application discovers those options and generates suitable controls. The Linux host/configuration service validates changes, handles schema migration, and propagates live updates to compatible application engines.
 
 ## D-013 — Geometry direction
 
-**Status:** Accepted direction; detailed contract expanded by D-043 and D-047–D-057, then extended by D-058–D-066
+**Status:** Accepted mathematical direction; serialized implementation boundary clarified by D-132 (2026-12-26)
 
-Geometry is vector-based and expressed through an engine-owned renderer-independent shape/path model with ordered contours and typed path features. Supported patterns include four-corner treatments, opposing-corner pairs, and slanted edges. The canonical chamfer/slant angle is 45 degrees. Notches are not part of this Geometry scope; the separate Frame concept is deferred.
+Geometry is vector-based and defined through mathematical shape/contour, curve, transform, topology, and offset semantics. Supported patterns include four-corner treatments, opposing-corner pairs, and slanted edges. The canonical chamfer/slant angle is 45 degrees. Notches are not part of this Geometry scope; the separate Frame concept is deferred.
 
-Corner configuration includes power, one shared radius/extent size parameter, and smoothing. The exact cut/round endpoints, continuous morph, linear progression, circular arc, smoothing scope, join continuity, shared defaults, zero-radius behavior, and proportional constraints are recorded in D-043 and D-047–D-054. The canonical renderer-independent path model and custom-profile conformance are recorded in D-055 and D-057. Providers may define custom profiles but cannot redefine canonical geometry semantics.
-
-SVG is supported for import/export; the engine-owned renderer-independent shape/path model is canonical. Oversized geometry is automatically constrained proportionally and must remain valid.
+Corner configuration includes power, one shared radius/extent size parameter, and smoothing. The exact cut/round endpoints, continuous morph, linear progression, circular arc, smoothing scope, join continuity, shared defaults, zero-radius behavior, and proportional constraints are recorded in the approved Geometry decisions. SVG remains a geometry interchange option where equivalence can be established. The old engine-owned serialized path/output model is not a public application/provider ABI; QML provider representation and its internal construction strategy are implementation contracts to be established later. Oversized geometry is automatically constrained proportionally and must remain valid.
 
 The owner-approved padding-aware inner-corner-radius rule is:
 
@@ -119,7 +113,7 @@ Functional-first, minimal but recognizably Sci-Fi, familiar, readable, and custo
 
 **Status:** Superseded as an active V1 provider direction by D-098, D-100, and D-102–D-104 (2026-12-20); retained as historical context
 
-Historical direction: V1 was previously explored as two generation modes, N0ir single-seed and Prism dual-seed. Subsequent owner-directed work completed the four-model comparison and selected OKLCH/N0ir as the built-in V1 default. Prism's dual-seed prototype is not a current built-in provider requirement. The durable principles from this early direction remain: Color generation belongs to the active Color provider, source inputs are mathematically transformed into semantic roles, Chroma and Contrast are separate controls, and wallpaper-driven dynamic generation is V2. D-102–D-104 define the current N0ir V1 algorithm and defaults; D-127 defines its engine-facing typed Color category contract.
+Historical direction: V1 was previously explored as two generation modes, N0ir single-seed and Prism dual-seed. Subsequent owner-directed work selected OKLCH/N0ir as the built-in V1 default. Prism's dual-seed prototype is not a current built-in provider requirement. The durable mathematical principles remain: Color generation belongs to the active Color provider, source inputs are transformed into semantic roles, Chroma and Contrast are separate controls, and wallpaper-driven dynamic generation is V2. D-102–D-104 define the current N0ir V1 algorithm and defaults. D-127's JavaScript/JSON provider API is a superseded historical interface; the QML Theme/Color facade and provider object contract are established in the current migration.
 
 ## D-016 — Accessibility
 
@@ -137,33 +131,31 @@ Performance settings control rendering restrictions and quality (for example blu
 
 **Status:** Accepted
 
-Community creators may develop compatible skins and providers using existing contracts. New canonical primitives, output fields, or design laws must be proposed and reviewed through a pull request. Prefer extending existing abstractions over duplicating them.
+Community creators may develop compatible skins and providers using existing contracts. New canonical primitives, public QML API/provider properties, or Design Laws must be proposed and reviewed through a pull request. Prefer extending existing abstractions over duplicating them.
 
 ## D-019 — Renderer separation
 
-**Status:** Accepted
+**Status:** Superseded as an active architecture by D-131/D-132 (2026-12-26); retained as historical context
 
-The N0metry engine resolves and compiles providers into ready-to-consume output. Platform renderers consume that output and perform normal rendering. They do not interpret provider source or execute provider calculations.
+Historical direction separated a provider compiler from platform renderers consuming a serialized output. The active V1 runtime is Linux desktop + Qt Quick/QML: N0metry selects and wires QML provider objects/types/Components behind stable facades, and Qt Quick performs rendering. There is no generic renderer adapter or Web renderer contract.
 
 ## D-020 — Deferred work
 
-**Status:** Deferred
+**Status:** Superseded as a Web-runtime roadmap item by D-131/D-132 (2026-12-26); wallpaper-driven Color extraction remains deferred
 
-The web implementation and wallpaper-driven color extraction/advanced dynamic color engine are outside V1. They may be addressed in later versions without changing the framework-independent authority of the specification.
+A Web implementation is not a planned N0metry runtime target. The project does not define a browser host or Web renderer. Wallpaper-driven Color extraction/advanced dynamic Color remains separately deferred as future Color work; that deferral does not imply a Web runtime.
 
-## D-021 — Provider compile output uses engine-owned API contracts
+## D-021 — Canonical provider responsibility and N0metry-owned contracts
 
-**Status:** Accepted base principle; source-language wording superseded by D-119
+**Status:** Superseded as a JavaScript/JSON output contract by D-131/D-132; underlying ownership principle retained
 
-A provider root receives the Engine-owned N0metry API and effective validated configuration. It performs its own internal calculations and returns values using only Engine-defined category output contracts and supported typed values. D-119–D-123 define the current JavaScript runtime, root-composition, host, and JSON-output direction.
+The old decision required provider roots to return typed Engine-owned category values through a JavaScript API. That execution/output mechanism is superseded. Its durable principle remains: N0metry owns canonical meanings, public component/provider contracts and category responsibilities; providers implement their category through actual QML types, objects and Components and MUST NOT redefine canonical roles, component semantics, or cross-category ownership. The public QML object/property contracts are defined in the numbered migration steps.
 
-The Engine owns canonical variable names, fields, types, units, and semantics. Providers set values; they do not add or redefine canonical output variables. Exact namespaces, constructors, schemas, and signatures remain to be specified.
+## D-022 — Provider dependency changes and QML runtime lifecycle
 
-## D-022 — Provider invalidation is dependency-aware
+**Status:** Superseded as an incremental compilation/cache contract by D-131/D-132; dependency principle retained
 
-**Status:** Accepted
-
-Changes to an active provider's source, declared dependencies, version, relevant effective configuration, or contract inputs invalidate that provider's affected result and downstream outputs. Unchanged or inactive providers are not unnecessarily compiled. Content hashes are preferred to modification timestamps as the basis for cache validity.
+The former rule described invalidating compiled category JSON outputs. That mechanism is not part of the active runtime. The dependency principle remains: provider dependencies MUST be explicit and acyclic, and a change to an active provider, declared dependency, version, or relevant provider setting MUST be considered by the QML runtime when determining whether its loaded object composition remains valid. Exact reload/replacement/invalidation behavior and cache policy are defined in the QML runtime/provider lifecycle step.
 
 ## D-023 — Initial ruler-and-compass logo concept
 
@@ -173,9 +165,9 @@ The initial concept used a ruler and compass to form the N. The owner explicitly
 
 ## D-024 — High-level design principles
 
-**Status:** Accepted
+**Status:** Accepted; framework-independence scope clarified by D-132 (2026-12-26)
 
-N0metry is functional-first, system-wide coherent, abstraction-first, modular, framework-independent, globally configured, accessible by design, performance-aware, deterministic, and safely extensible. Detailed visual-domain specifications must follow these principles.
+N0metry is functional-first, system-wide coherent, abstraction-first, modular, accessible by design, performance-aware, deterministic, and safely extensible. Mathematical/semantic Design Laws remain implementation-independent wherever meaningful; the runtime and public component API are intentionally Linux/Qt Quick/QML-dependent. Global configuration is shared across compatible applications, with provider settings kept separate. Detailed visual-domain specifications must follow these principles.
 
 ## D-025 — N0metry brand palette
 
@@ -292,7 +284,7 @@ The owner approved treating each category-layer implementation as an inspectable
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-The owner approved that every cross-category-layer dependency be declared, versioned, and consumed only through the upstream category layer's published engine-owned output contract. Layers must not import another category layer's private source or hidden state. The composition graph MUST be acyclic. The current initial direction is: specification-owned Surface role vocabulary is available as shared meaning; Geometry defines role regions; Material joins those roles and may consume Color output; Effects may consume declared Geometry, Material, and Color outputs. Additional edges require explicit versioned declarations and review. Surface itself is not a provider category.
+The owner approved that every cross-category provider dependency be explicit, declared through N0metry's public provider contract, and version-compatible. A provider MUST NOT import another provider category's private source or hidden state. The dependency graph MUST be acyclic. The current semantic responsibility direction remains: the specification-owned Surface role vocabulary is shared meaning; Geometry defines role regions; Material paints those regions and may consume Color values; Effects may consume declared Geometry, Material, and Color capabilities. Exact QML metadata/object references and compatibility fields are finalized in the provider contract step. Additional dependency edges require explicit review. Surface itself is not a provider category.
 
 ## D-040 — V1 semantic color derivation model
 
@@ -394,11 +386,11 @@ Requested corner radii/extents and custom profile features MUST be automatically
 
 A corner radius/extent of zero produces an exact sharp 90-degree corner with no chamfer, rounding, or smoothed corner treatment. A provider MUST NOT silently substitute a non-zero minimum. Corner power has no visible effect while radius/extent is zero.
 
-## D-055 — Engine-owned renderer-independent shape/path model
+## D-055 — Canonical Geometry shape and path semantics
 
-**Status:** Accepted direction (owner approval: 2026-12-17); schema and primitive catalogue open
+**Status:** Superseded as an engine-owned serialized shape/path API by D-131/D-132; approved mathematical shape/path meanings retained in the Geometry Design Law
 
-The canonical Geometry representation is a renderer-independent, engine-owned shape/path model. It represents a shape as one closed, ordered outline of typed edges, corners, and supported path features. Providers submit values through this contract and MUST NOT redefine its primitives or publish renderer-specific path data. SVG is a supported import/export interchange format, not the canonical internal representation. Exact schema, coordinate convention, path primitives, and serialization remain open.
+The earlier direction proposed a renderer-independent, Engine-owned serialized shape/path model with typed edge/corner records. That representation is not a public provider or application ABI. The durable rule remains that a shape has well-defined contour, path-segment, coordinate, transform and topology semantics; implementations MUST preserve those meanings and MUST NOT redefine canonical primitives. SVG may be used as an interchange format only where mathematical equivalence is established. The QML Geometry provider's internal representation, property schema, and Qt Quick rendering strategy are finalized in later migration steps.
 
 ## D-056 — Notches as Geometry edge features
 
@@ -406,11 +398,11 @@ The canonical Geometry representation is a renderer-independent, engine-owned sh
 
 The earlier proposal to define notches as standardized Geometry edge features is withdrawn. Notch behavior MUST NOT be specified as part of the Geometry path model. The owner has reserved Frame as a separate future design concept; its scope and behavior are not yet defined.
 
-## D-057 — Custom Geometry Provider profiles conform to canonical laws
+## D-057 — Custom Geometry profiles conform to canonical laws
 
-**Status:** Accepted (owner approval: 2026-12-17)
+**Status:** Accepted mathematical/provider-conformance rule; serialized representation clarified by D-131/D-132
 
-Geometry Providers MAY define custom shape profiles and edge arrangements. Custom profiles MUST use the engine-owned renderer-independent shape/path model and conform to canonical coordinates, dimensions, corner interpolation, circular endpoints, smoothing semantics, join continuity, contour validity, proportional constraints, and output contracts. Providers MUST NOT redefine canonical geometry laws or publish renderer-specific geometry contracts.
+Geometry providers MAY define custom shape profiles and edge arrangements. Custom profiles MUST preserve canonical coordinates, dimensions, corner interpolation, circular endpoints, smoothing semantics, join continuity, contour validity, proportional constraints, and all applicable Geometry Design Laws. The internal QML representation is not prescribed. Providers MUST NOT redefine canonical geometry laws or expose provider-private path conventions through the public QML API.
 
 ## D-058 — Frame is separate from Geometry; notch proposal withdrawn
 
@@ -428,19 +420,19 @@ All canonical Geometry path coordinates, points, control points, radii, and dime
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-The canonical shape-local coordinate origin is at the top-left. The positive X axis points right, and the positive Y axis points downward. Every Geometry Provider and renderer adapter MUST use this orientation consistently. The exact local-bounds normalization and serialization fields remain open.
+The canonical shape-local coordinate origin is at the top-left. The positive X axis points right, and the positive Y axis points downward. Every QML Geometry implementation MUST preserve this orientation. The exact QML property and internal storage representation are defined in the provider/API steps.
 
-## D-061 — SVG-like canonical path command coverage
+## D-061 — Canonical path-segment mathematical vocabulary
 
-**Status:** Accepted direction (owner approval: 2026-12-17); exact schema/serialization open
+**Status:** Accepted semantic path vocabulary; serialized command/record model superseded by D-131/D-132
 
-The engine-owned renderer-independent path model MUST support a broad SVG-like command set, including move-to, line-to, horizontal/vertical line-to, cubic and quadratic Bezier curves, smooth cubic and quadratic curves, elliptical arcs, and close-path. Both absolute and relative command forms MUST be supported. SVG path strings remain an interchange format; the canonical internal representation is a typed engine-owned model with equivalent command semantics.
+The Geometry laws define the mathematical meaning of move, line, quadratic/cubic Bezier, elliptical-arc, and close operations. QML-facing input MAY provide shorthand such as horizontal/vertical lines or smooth Bezier commands where useful, but equivalent inputs MUST produce the same mathematical geometry. SVG path strings MAY be used for interchange only where equivalence is reliable. No typed Engine-owned command array or serialized canonical path model is required.
 
 ## D-062 — Closed contours, stroke-only open paths, and winding
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Filled shapes MUST use closed contours. Open paths MAY be used only for explicitly defined stroke-only semantic roles. Compound shapes MAY contain multiple contours and internal holes. Outer contours MUST wind clockwise and internal hole contours counter-clockwise in the canonical top-left-origin, positive-Y-down coordinate system. The exact fill-rule field and serialization remain schema details.
+Filled shapes MUST be mathematically closed. Open paths MAY be used only for explicitly defined stroke-only semantic roles. Compound shapes MAY contain multiple contours and internal holes. Outer contours MUST wind clockwise and internal hole contours counter-clockwise in the canonical top-left-origin, positive-Y-down coordinate system. The canonical fill rule is non-zero winding; QML representation/serialization is an implementation detail.
 
 ## D-063 — Multiple contours and internal holes
 
@@ -464,7 +456,7 @@ Strokes/borders are centered on the shape boundary by default. An explicitly def
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Invalid custom shape/path geometry MUST cause the candidate resolved generation to fail validation. This includes malformed or unsupported command data, impossible contour topology, invalid compound-contour winding/fill results, and an offset that cannot be resolved into valid geometry after the approved constraints are applied. The system MUST NOT skip the invalid shape and publish the remaining provider output, nor publish a partial generation. The last-known-good generation MUST remain active, following the atomic publication rule in D-042. Diagnostics SHOULD identify the invalid shape/contour and the violated contract without altering the published generation.
+Invalid custom shape/path geometry MUST be rejected before it is exposed as a valid QML component result. This includes malformed or unsupported geometry input, impossible contour topology, invalid compound-contour winding/fill results, and an offset that cannot be resolved into valid geometry after the approved constraints are applied. An implementation MUST NOT silently skip an invalid contour or expose a partially constructed shape as valid. Provider activation, facade replacement, and last-known-good object lifetime are defined by the later QML runtime lifecycle step. Diagnostics SHOULD identify the invalid shape/contour and the violated mathematical or public QML contract.
 
 
 ## D-067 — Retire the scalar inner-radius clamp from active Geometry
@@ -495,13 +487,13 @@ Compound filled shapes MUST use the non-zero winding fill rule. Each top-level o
 
 **Status:** Accepted and refined by D-075–D-080 (owner approval: 2026-12-17); exact matrix/record schema open
 
-The canonical Geometry model MUST support renderer-independent affine transforms for translation, scaling, rotation, and shear. Transform meaning MUST be owned by the Geometry contract and MUST NOT be delegated to renderer-specific matrix conventions. Transform data remains attached to the relevant shape/path groups. The canonical convention uses column vectors and parent × local composition, so local transforms apply first. Negative scaling/reflection is permitted, followed by contour-winding normalization. Final bounds are normalized only after the complete transform stack, using a final shape-root translation. Exact typed fields, matrix serialization, and degenerate-transform validation remain open.
+The Geometry laws define affine-transform semantics for translation, scaling, rotation, and shear independently of Qt matrix APIs. The canonical convention uses column vectors and parent × local composition, so local transforms apply first. Negative scaling/reflection is permitted, followed by contour-winding normalization. Final bounds are normalized only after the complete transform stack, with the complete outer-bounds top-left at (0,0). Implementations MAY retain hierarchical transforms or flatten them internally only when the resulting geometry is mathematically equivalent. No transform-record or matrix-serialization schema is prescribed.
 
 ## D-072 — Full SVG-like elliptical arcs and geometry-only SVG interchange
 
 **Status:** Accepted (owner approval: 2026-12-17); exact serialization/mapping open
 
-Elliptical-arc path commands MUST expose X and Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and material semantics are outside the Geometry interchange contract. SVG path strings remain an interchange format, not the canonical internal representation.
+An elliptical arc is mathematically defined by X/Y radii, axis rotation, large-arc selection, sweep direction, and endpoint. A QML-facing path input MAY expose these values directly or through an equivalent representation. SVG import/export MUST cover path geometry and compound contours only. SVG paint, styling, gradients, filters, masks, and Material semantics are outside the Geometry interchange contract. SVG path strings remain an interchange format, not the Design Law's canonical authority.
 
 ## D-073 — Geometry and Material stroke responsibility split
 
@@ -516,23 +508,23 @@ Geometry owns the canonical shape boundary/path, cap and join geometry, frame/bo
 When geometry features exceed valid local bounds, the system MUST apply one common reduction factor to the smallest affected shared geometry group. All features in that group MUST be reduced together so relative proportions and shared values are preserved. The group MUST be no broader than necessary to preserve the affected shared relationship. This rule also applies when constraining an oversized inward inset to the largest valid value.
 
 
-## D-075 — Typed canonical path-segment records
+## D-075 — Preserve canonical path-segment meaning
 
-**Status:** Accepted (owner approval: 2026-12-17); exact field schema/serialization open
+**Status:** Superseded as a typed serialized path-record API by D-131/D-132; the mathematical segment meanings remain part of Geometry
 
-Canonical compiled paths MUST use typed segment records with explicit Move, Line, Bezier, Arc, and Close record kinds. Bezier records represent quadratic or cubic curves with their required control points and endpoint. Arc records carry X/Y radii, axis rotation, large-arc flag, sweep flag, and endpoint. Smooth Bezier and horizontal/vertical line input commands normalize into ordinary Bezier and Line records.
+The former proposal required typed serialized Move, Line, Bezier, Arc, and Close records. That data structure is not an application/provider ABI. The Geometry law retains the corresponding mathematical operation meanings and requires shorthand input to resolve equivalently. A QML implementation chooses its internal representation and MUST preserve curve geometry, endpoints, and closure semantics.
 
-## D-076 — Normalize compiled paths to absolute coordinates
+## D-076 — Preserve equivalent absolute and relative Geometry input
 
-**Status:** Accepted (owner approval: 2026-12-17)
+**Status:** Accepted mathematical input rule; compiled-record wording superseded by D-131/D-132
 
-Geometry input MAY use absolute or relative path commands. Before canonical compilation, relative coordinates MUST be resolved so all path points, Bezier control points, and Arc endpoints are absolute in the applicable shape-local coordinate frame. Canonical compiled path records MUST NOT retain relative command forms.
+Geometry input MAY use absolute or relative path commands. Relative coordinates MUST be interpreted against the current point and produce the same mathematical shape as equivalent absolute coordinates, including Bezier control points and Arc endpoints in the applicable shape-local coordinate frame. A QML implementation MAY normalize its internal representation, but no serialized canonical command record or compilation boundary is prescribed.
 
 ## D-077 — Preserve affine transforms on shape/path groups
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Canonical affine transform data MUST remain attached to its relevant shape/path group. Transforms MUST NOT be flattened prematurely into child path coordinates. The model supports translation, scaling, rotation, and shear independently of renderer APIs.
+Canonical affine transforms MAY be represented hierarchically or flattened internally. Any representation MUST preserve the complete translation, scaling, rotation, and shear result and the approved parent/local composition order. Implementations MUST NOT flatten or approximate transforms in a way that changes the resulting geometry.
 
 ## D-078 — Parent/local affine-transform composition
 
@@ -544,19 +536,19 @@ The canonical affine convention uses column vectors. A composed transform is M_t
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Negative scaling MAY reflect Geometry. After the complete transform stack, contour winding MUST be normalized to the canonical direction while preserving each contour's outer, hole, or nested-island role. The transform hierarchy MUST remain represented; child paths MUST NOT be flattened solely to correct winding.
+Negative scaling MAY reflect Geometry. After the complete transform stack, contour winding MUST be normalized to the canonical direction while preserving each contour's outer, hole, or nested-island role. The chosen implementation representation MUST NOT change topology or orientation semantics.
 
 ## D-080 — Normalize bounds after the complete transform stack
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-The final bounds of the entire transformed compound shape MUST be calculated after its complete transform stack. The top-left of those final outer bounds MUST be placed at (0,0) using a final shape-root translation. Child path data and group transforms remain retained rather than being flattened to perform normalization.
+The final bounds of the entire transformed compound shape MUST be calculated after the complete transform stack. The top-left of those final outer bounds MUST be placed at (0,0). This is a mathematical result requirement; whether an implementation performs the translation as a parent transform or applies it to internal coordinates is not prescribed.
 
 ## D-081 — Explicit closure for filled contours
 
 **Status:** Accepted (owner approval: 2026-12-17)
 
-Every filled contour MUST include an explicit Close path-segment record. Missing closure is invalid and MUST NOT be silently inferred. Open paths MAY be used only for explicitly designated stroke-only roles.
+Every filled contour MUST be mathematically closed. An implementation MUST NOT silently interpret an open contour as a valid filled closed region. Open paths MAY be used only for explicitly designated stroke-only roles. No specific Close record representation is prescribed.
 
 ## D-082 — Elliptical-arc zero and negative radii
 
@@ -616,7 +608,7 @@ V1 Geometry MUST support miter, bevel, and round stroke joins. Miter joins MUST 
 
 **Status:** Accepted (owner approval: 2026-12-17); diagnostic schema open
 
-Geometry-only SVG import MUST ignore paint, material, and styling attributes. The importer MUST emit structured diagnostics identifying ignored non-geometry data. Such attributes MUST NOT become opaque Geometry metadata or be imported as Material paint or Surface-role values through the Geometry contract.
+Geometry-only SVG import MUST ignore paint, Material, and styling attributes. An importer SHOULD emit actionable diagnostics identifying ignored non-geometry data. Such attributes MUST NOT become opaque Geometry metadata or be imported as Material paint or Surface-role values through the Geometry contract.
 
 ## D-092 — Reject SVG imports with unsupported geometry when conversion is not equivalent
 
@@ -767,13 +759,13 @@ The canonical default palette snapshot MUST remain deterministic for the same N0
 
 Third-party Color providers MAY replace N0ir, but must preserve the engine-owned semantic output contract and applicable accessibility/failure reporting.
 
-## D-105 — Material provider output is typed and renderer-independent
+## D-105 — Typed and declarative Material semantics
 
-**Status:** Accepted; rendering-boundary wording clarified by D-122 (2026-12-24)
+**Status:** Accepted semantic/validation principle; JavaScript/JSON provider-output boundary superseded by D-131/D-132
 
-One active Material category layer publishes one typed, declarative, renderer-independent output through the Engine-owned Material contract. The Engine accepts only known, versioned fields and typed paint expressions; unknown or arbitrary source/style strings are rejected rather than passed through as generated renderer code.
+Material paint is a typed, declarative semantic value with the approved fill kinds and a separate opacity meaning. The active QML Material provider and public QML API MUST use explicit supported value types and reject unknown or malformed paint values; arbitrary source/style strings or executable drawing code MUST NOT become public Material values.
 
-The Engine combines the validated Material category output with other active category outputs in one complete JSON generation. Rendering frameworks consume that JSON and implement native styling/drawing themselves. The Engine does not generate QSS/QML/CSS, shaders, or platform drawing operations and does not define a renderer adapter ABI. Material remains a data contract; the renderer owns evaluation and drawing.
+The previous Engine-owned Material record and JSON-category output are superseded. The QML Material provider supplies actual QML properties/objects behind N0metry's stable facades; Qt Quick evaluates and draws them. The mathematical paint and validation requirements remain governed by the Materials Design Law.
 
 
 ## D-106 — Material paint orientation is selected by the owning component
@@ -916,13 +908,13 @@ The owning visual component supplies one Material paint-orientation policy; orie
 
 Viewport-aligned orientation keeps the spatial paint direction/axes aligned to viewport axes while Geometry continues to transform and clip the paint. The paint anchor and sample domain remain component-associated and component-relative. The rendering framework resolves the viewport-referenced direction/axes into the component-local sampling frame through the inverse linear component transform. A singular transform that prevents this conversion MUST produce a diagnostic; the renderer MUST NOT invent a direction or silently fall back to local orientation. The exact serialized context field remains open.
 
-## D-117 — Linear-sRGB V1 compositing and renderer-owned semantics
+## D-117 — Linear-sRGB V1 compositing and Qt Quick execution
 
-**Status:** Accepted (owner approval: 2026-12-24); execution ownership clarified by D-122
+**Status:** Accepted mathematical/semantic law; cross-renderer and renderer-adapter framing superseded by D-131/D-132
 
 The canonical V1 Material working/compositing space is linear-light sRGB. The only V1 compositing operator is premultiplied Porter-Duff source-over.
 
-Every conforming renderer MUST preserve the same Geometry coverage, Color resolution, paint sampling, orientation, alpha construction, and source-over semantics. A renderer without a GPU implementation MUST provide a conforming CPU/raster path. If neither path can satisfy the required semantics, the rendering framework reports that the behavior is unsupported and MUST NOT silently force opacity, replace the paint, substitute a Color token, or alter orientation. GPU/CPU numeric tolerances are renderer-conformance details. The Engine does not negotiate graphics capabilities or emit renderer capability diagnostics.
+The supported Qt Quick implementation MUST preserve Geometry coverage, Color resolution, paint sampling, component-supplied orientation, alpha construction, and source-over semantics. GPU and CPU/raster paths are implementation choices and MUST be semantically equivalent within the declared Qt Quick conformance tolerance. If Qt Quick cannot satisfy a requested expression, it MUST report unsupported behavior and MUST NOT silently force opacity, replace paint, substitute a Color token, or alter orientation. Graphics capability handling belongs to Qt Quick/Linux implementation, not to a generic renderer adapter or provider API.
 
 
 ## D-118 — Provider-selected Material module composition (historical; superseded by D-120)
@@ -936,7 +928,7 @@ The final Material map still has one { fill, opacity } definition for every cano
 
 ## D-119 — TypeScript-authored Engine and JavaScript provider runtime
 
-**Status:** Accepted (explicit owner direction: 2026-12-24); compatibility target specified by D-126
+**Status:** Superseded as an active V1 runtime/provider-language contract by D-131/D-132 (2026-12-26); retained as historical context
 
 The N0metry Engine is authored in TypeScript and distributed as one portable JavaScript ECMAScript-module bundle. The runtime artifact is ordinary JavaScript. Browser, QML, and other JavaScript hosts do not execute TypeScript source directly. Provider roots use JavaScript ECMAScript modules; provider authors MAY use TypeScript if it is transpiled to supported JavaScript before the host loads it.
 
@@ -944,7 +936,7 @@ The Engine MUST remain host-neutral: it MUST NOT depend on browser globals/DOM, 
 
 ## D-120 — Provider roots own module loading and composition
 
-**Status:** Accepted (explicit owner direction: 2026-12-24)
+**Status:** Superseded as an active provider-root/module-composition API by D-131/D-132 (2026-12-26); retained as historical context
 
 Each category layer has one root JavaScript ECMAScript module. The host loads the root and its standard ECMAScript import graph from any host-supported location, then supplies the root module to the Engine. A root may live in a local file, application resource, URL, or other location supported by the host; N0metry imposes no fixed folder, filename, sibling-module directory, or provider-group layout.
 
@@ -954,7 +946,7 @@ This decision supersedes D-110's fixed .lua/.d source layout and D-118's Engine-
 
 ## D-121 — Direct host API and host-owned source loading
 
-**Status:** Accepted; V1 API shape specified by D-125 (2026-12-24)
+**Status:** Superseded as an active portable-Engine host API by D-131/D-132 (2026-12-26); retained as historical context
 
 Web, QML/Qt, Quickshell, CLI tools, and other supported hosts communicate directly with the portable Engine module through its public JavaScript API. The host supplies selected provider roots and effective global configuration, requests compilation when relevant inputs change, reads actionable diagnostics, and retrieves the compiled JSON.
 
@@ -962,7 +954,7 @@ The host owns platform-specific source loading/module resolution, file watching 
 
 ## D-122 — One complete renderer-independent JSON generation
 
-**Status:** Accepted (explicit owner direction: 2026-12-24)
+**Status:** Superseded as the active compiled-JSON/renderer-handoff contract by D-131/D-132 (2026-12-26); retained as historical context
 
 Every successful Engine compilation produces one complete, versioned JSON document for the active N0metry generation. It combines all active category outputs and resolved data, including canonical Color values, Surface-to-Color pairings, Geometry, Material, Effects enablement and parameters, Typography, Iconography references/metadata, Motion, and required configuration/compatibility information.
 
@@ -972,7 +964,7 @@ The Engine does not render, lower values into platform APIs, choose GPU/CPU path
 
 ## D-123 — Basic actionable provider failure logs
 
-**Status:** Accepted (explicit owner direction: 2026-12-24); exact format open
+**Status:** Superseded as a JavaScript Engine diagnostic contract by D-131/D-132 (2026-12-26); the principle of actionable failure diagnostics remains applicable to the QML runtime and host
 
 Engine failures should be reported as basic, understandable, actionable logs. Where available, a log identifies where the error occurred (provider root/module, line/expression, setting, role, or output field), what failed and why, and what the provider author should inspect or change.
 
@@ -981,7 +973,7 @@ A large structured renderer-capability protocol is not required. Renderer implem
 
 ## D-124 — Default-exported provider descriptor and synchronous root entry
 
-**Status:** Accepted V1 provider-root contract (2026-12-24)
+**Status:** Superseded as an active JavaScript ESM provider-root contract by D-131/D-132 (2026-12-26); retained as historical context
 
 Each category-layer root MUST expose one default-exported descriptor object. The descriptor contains:
 - `metadata`: stable provider ID, category, provider version, `apiVersion`, declared dependencies, and settings metadata.
@@ -995,7 +987,7 @@ This decision fixes the root export and invocation shape, not the full settings 
 
 ## D-125 — Direct synchronous Engine compilation API
 
-**Status:** Accepted V1 host-facing API (2026-12-24)
+**Status:** Superseded as an active portable JavaScript Engine host API by D-131/D-132 (2026-12-26); retained as historical context
 
 The Engine bundle exposes `createEngine()`, which creates an independent Engine instance. The instance exposes `compile(request)`, a synchronous operation that accepts:
 - `providers`: exactly one loaded default-exported provider descriptor for each canonical provider category.
@@ -1009,7 +1001,7 @@ Provider execution is synchronous to keep one invocation model across supported 
 
 ## D-126 — ECMAScript 2016 V1 compatibility baseline
 
-**Status:** Accepted V1 language baseline (2026-12-24)
+**Status:** Superseded as an active provider/runtime language compatibility contract by D-131/D-132 (2026-12-26); retained as historical context
 
 The Engine's single ESM bundle and transpiled provider roots target ECMAScript 2016 (ECMA-262 7th edition) syntax and standard built-ins. The Engine and provider roots MUST use ESM and MUST NOT rely on browser, Node.js, Qt/QML, or Quickshell globals.
 
@@ -1020,7 +1012,7 @@ This is a JavaScript language/module target, not a declaration of the minimum su
 
 ## D-127 — V1 typed Material and Color authoring APIs and category output schemas
 
-**Status:** Accepted as the category-level V1 contract under the owner-directed API-design workstream (2026-12-25). The contract is specified in [Material and Color Provider API V1](/reference/material-color-api-v1/). It extends D-105, D-108, D-111, D-112–D-117, and D-124–D-126 without changing the Engine/host API or renderer responsibility split.
+**Status:** Superseded as a JavaScript/TypeScript constructor and JSON category-output API by D-131/D-132 (2026-12-26); retained for traceability of approved Material/Color semantic value rules, which must be expressed through the later QML API
 
 ### Canonical Color authoring and output
 
@@ -1059,3 +1051,172 @@ Serialized category values contain only JSON objects, arrays, strings, finite nu
 Discriminated tagged records make the four allowed paint kinds and the two Color-input forms explicit to TypeScript authors while remaining ordinary JavaScript values at runtime. A closed token-ID union and complete role-keyed maps prevent provider-specific vocabulary drift. Explicit sRGB encoding/straight-alpha semantics make literal values independently interpretable by renderers; Material converts them under the existing D-107/D-117 interpolation/compositing laws. Category-level JSON forms do not imply a particular outer compiled-document schema.
 
 This decision does **not** settle the Expressive/Restrained selection context, whole-generation JSON schema/versioning/asset strategy, component orientation-context field serialization, duplicate-position gradient-stop endpoint/tie rule, numeric conformance tolerances, other category APIs, provider metadata/settings schemas, provider identity/dependency compatibility, minimum Qt/Quickshell versions, provider isolation/resource limits/cancellation, or provider packaging/distribution.
+
+
+---
+
+## D-131 — Linux/QML-native N0metry runtime and architecture migration
+
+**Status:** Owner-approved architecture direction (2026-12-26); detailed module/provider/runtime contracts are delivered through the sequential migration plan.
+
+The owner directs a full rewrite of the N0metry runtime and provider architecture around Linux desktop, Qt Quick and QML.
+
+- The supported N0metry runtime target is Linux desktop + Qt Quick/QML, with Quickshell as an integration target. A Web renderer and host-neutral multi-renderer runtime are not V1 goals.
+- Providers supply actual QML modules, QML types, objects and Components. The former portable TypeScript/JavaScript Engine, JavaScript ESM provider roots, `compile(context)` provider API and JSON visual-generation pipeline are superseded.
+- Applications consume a hierarchical canonical N0metry QML module API (including logical submodules such as `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`). The exact URIs/types are finalized and verified in the migration's public-API step.
+- Stable public facades own application-facing names and delegate to the selected provider's QML implementation. Applications do not import provider-specific modules.
+- N0metry's implementation/runtime is Linux/QML-dependent. The mathematical and semantic design laws remain independent of QML wherever meaningful. N0ir remains the default provider skin and its approved mathematical/color behavior is to be preserved unless explicitly revised.
+- The seven provider responsibility domains remain the working model: Geometry, Material, Color, Effects, Typography, Iconography and Motion. Their contracts become QML module/object/component contracts.
+- A limited native Qt/C++ host layer is permitted for justified system integration, configuration and QML-engine management. Provider/UI implementation remains QML-first; C++ is not a second provider UI language.
+- Global N0metry configuration and provider-level settings remain separate domains; the owner-directed `global.json` and provider default/user-override model is preserved for migration and formalized in the configuration step.
+- Migration MUST follow the one-step-at-a-time checkpoint process in `MIGRATION-PLAN.md`. A completed step is not complete until its acceptance criteria pass, its checkbox/checkpoint state is updated, and the checkpoint is committed to the `Migration` branch. The migration PR remains draft/unmerged until owner review of the completed migration.
+
+This decision supersedes D-119–D-127 as active Engine/provider implementation contracts. It does not automatically discard their reusable mathematical rules, visual semantics, token/role meanings, or accessibility requirements; these must be reconciled domain by domain in migration step M10. The open draft PR #35 and PR #36 contain proposals built on the previous architecture and must be audited/reconciled; they are not authorization to continue the old JSON/JavaScript runtime.
+
+The ordered work, technical acceptance criteria, owner-review gates, platform research, and migration checkpoint log are maintained in `MIGRATION-PLAN.md`.
+
+
+---
+
+## D-132 — Design Law, QML API, Qt runtime and Linux host boundary
+
+**Status:** Accepted owner-directed architecture boundary (2026-12-26).
+
+N0metry V1 has four distinct authority/implementation layers:
+
+1. **Mathematical and semantic Design Laws** own canonical meaning and required outcomes: equations, geometry topology/offset semantics, Color calculations/roles, Material paint/compositing, dimensions, interaction states, accessibility and the semantics of other visual domains. These laws remain independent of QML syntax wherever their meaning can be stated without a platform.
+2. **Public N0metry QML API** owns the application-facing module hierarchy, exported QML types, properties, signals, states, layouts, instance overrides, and stable facade contracts. This API is intentionally Qt/QML-dependent.
+3. **Qt/QML runtime and provider implementations** own QML module loading/registration, provider object selection/wiring/lifetime, QML Components/objects, Qt Quick rendering and event/animation execution. Providers MUST expose actual QML types, objects, and Components rather than JavaScript functions that return serialized descriptions.
+4. **Linux host/system integration** owns operating-system services, persistence, file watching, trusted QML import paths, installed package locations, process/session integration, and coordination across independent QML engines.
+
+The active runtime target is Linux desktop + Qt Quick/QML. Quickshell is optional and belongs to desktop-shell integration; ordinary Qt Quick applications MUST NOT require Quickshell. There is no Web renderer, browser host, portable JavaScript N0metry Engine, generic JSON visual-generation document, generic renderer adapter ABI, or cross-framework runtime target.
+
+Design Laws MUST NOT be weakened merely because a selected Qt Quick API is incomplete or inconvenient. A Qt implementation facility such as Qt Quick Shapes is an implementation option, not the authority that defines Geometry or other laws.
+
+Pure mathematical calculations MAY be tested, isolated, or reused by unrelated software. This does not create a supported non-Qt N0metry runtime, a public cross-platform provider ABI, a Web renderer, or framework-independent QML components. Any implementation claiming to produce N0metry-defined mathematical results MUST preserve the applicable canonical laws and tolerances.
+
+The detailed four-layer boundary and requirement ownership matrix is maintained in [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) and [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md). This decision clarifies D-003, D-004, D-019, D-020, and D-024; it supersedes conflicting portable-runtime, multi-renderer, and Web assumptions while preserving reusable mathematical/semantic decisions and historical records.
+
+
+---
+
+## D-133 — Approved public hierarchical QML namespace
+
+**Status:** Owner-approved public module URI baseline (2026-12-26).
+
+The owner approved the nine-module public QML namespace baseline as proposed. N0metry V1 application-facing modules are:
+
+1. `N0metry.Components` — semantic controls and higher-level UI compositions.
+2. `N0metry.Layouts` — spatial composition and responsive layout containers.
+3. `N0metry.Primitives` — reusable low-level visual/semantic building blocks.
+4. `N0metry.Geometry` — application-facing shape and region abstractions.
+5. `N0metry.Theme` — read-only shared appearance context and semantic tokens.
+6. `N0metry.Icons` — icon rendering and canonical semantic icon identifiers.
+7. `N0metry.Effects` — public visual effect components or attached behaviors where justified.
+8. `N0metry.Motion` — reusable animation/transition behavior and motion presets.
+9. `N0metry.Runtime` — read-only runtime readiness and diagnostics.
+
+The following are not separate top-level public modules in this baseline: `N0metry.Color`, `N0metry.Material`, `N0metry.Typography`, `N0metry.Surface`, `N0metry.Providers.*`, and `N0metry.Utils`. Their stable application-facing semantics remain exposed through the approved modules; provider-specific implementation modules remain private.
+
+The URI hierarchy and its responsibility boundaries are approved. The type inventory, property/signal contracts, interaction/accessibility behavior, layout semantics, and exact singleton contents are **not** frozen by this decision; they are defined in M05 and subsequent steps. Each exported public type has exactly one canonical owning module. The initial QML import-version baseline is documented as `1.0`; framework/package release versioning remains separate.
+
+The QML smoke proof validates real dotted module imports, local aliases, exported QML types, and a QML singleton. It is a test fixture only and does not claim that product modules or components have shipped.
+
+This decision completes the owner-review gate in M04 of `MIGRATION-PLAN.md`. It refines D-131's anticipated namespace list and does not change the four-layer boundary in D-132.
+
+---
+
+## D-134 — Owner-directed SFX provider and semantic sound feedback
+
+**Status:** Accepted owner-directed architecture requirement (2026-12-26); exact QML provider entry, asset ABI, and audio backend remain future migration contracts.
+
+The provider model expands from seven to **eight** distinct responsibility domains by adding **SFX**. SFX is separate from visual **Effects** and from **Motion**. It is a QML-native provider category selected and customized like the other category providers; normal application code does not import the SFX provider directly.
+
+- N0metry owns the canonical semantic sound-event vocabulary and decides when a committed interaction emits an event. The SFX provider maps those event IDs to optional audio assets and performs playback.
+- Initial event families cover completed control activation, committed toggles, committed value adjustments, completed text/value commits, committed selection changes, overlay/menu open and close, MenuItem activation, and semantic success/warning/error feedback. Continuous drag frames, raw keystrokes, hover, pointer movement, and focus acquisition are silent by default. Disabled controls, canceled actions, and uncommitted changes do not emit activation/success sounds. A Menu uses its specific menu open/close event instead of also emitting the generic overlay open/close event.
+- Interactive Components dispatch through one runtime-owned event path. No public component exposes provider IDs, raw audio backends, filesystem paths, or provider-specific sound names.
+- The active provider supplies default sound mappings and QML-native playback objects. User customization includes master enable/volume, per-event enable/volume, per-event sound replacement, and reset to provider defaults. Installed package defaults remain immutable.
+- User overrides use the existing provider-level settings domain at `~/.local/share/n0metry/<owner.pkg_name>/sfx.json`; provider defaults remain at `/usr/share/n0metry/providers/<owner.pkg_name>/sfx/defaults.json`. User-imported replacement sounds are user-owned and resolved by the Linux host asset service. Concrete asset IDs, storage paths, supported formats, validation, preview, and import UX are not frozen by this decision.
+- Sound feedback is supplementary. A missing provider, muted preference, unavailable asset/audio device, or playback error must never block an action or remove its visual/accessibility feedback. Sound must not be the sole way to communicate state or results.
+- Qt 6.12's `QtMultimedia.SoundEffect` is the initial low-latency QML implementation candidate for short feedback sounds. Its use, Qt Multimedia dependency boundary, supported formats, concurrency/voice limits, and Linux backend behavior must be verified in later provider/build/performance steps rather than assumed complete.
+
+This decision updates the provider-domain count and supersedes D-131's initial seven-domain list. It does not add a public `N0metry.Audio` module or change the approved nine-module namespace. The exact QML provider ABI and sound-asset contract are deliberately left to the provider/runtime/settings steps. The detailed device/component event vocabulary, typed variants, privacy boundaries, fallback routing, gesture composition, and expanded provider customization controls are specified in D-136.
+
+---
+
+## D-135 — Owner-directed specialized surface primitives and overlay components
+
+**Status:** Accepted owner-directed public API requirement (2026-12-26); detailed property/signal proposal remains subject to the M05 owner-review gate.
+
+The public API proposal expands its reusable surface/container inventory:
+
+- `N0metry.Primitives.DialogSurface` — modal-dialog visual body.
+- `N0metry.Primitives.SidebarSurface` — docked/overlay side-panel visual body.
+- `N0metry.Primitives.FloatingPanelSurface` — transient popover/context-panel visual body.
+- `N0metry.Components.Dialog`, `Sidebar`, and `FloatingPanel` — semantic overlay/container components that own lifecycle, placement, focus, dismissal, and accessibility behavior.
+- `N0metry.Components.Menu` and `MenuItem` — semantic popup/context-menu components; a context menu is a Menu anchored to the invoking item or pointer position.
+
+Specialized surface primitives own only their visual body, content composition, and relevant padding/insets. They MUST NOT own focus trapping, open/close lifecycle, anchor placement, keyboard navigation, dismissal, or accessibility announcement; those behaviors belong to the semantic Components and N0metry interaction laws.
+
+The new primitives reuse existing canonical Surface IDs: Dialog uses `n0.surface.overlay.modal` with `n0.surface.overlay.scrim`; Sidebar uses existing `n0.surface.background.panel` / `background.raised` roles, with `n0.surface.overlay.scrim` when an Overlay Sidebar is modal; FloatingPanel and Menu use `n0.surface.overlay.popover`. No new Surface role IDs are introduced, and the fixed 25-role registry remains closed.
+
+This requirement does not add a public module URI or change D-133's nine-module hierarchy. The exact public properties/signals and implementation strategy remain in the revised M05 proposal for owner review; this decision does not claim product components have shipped.
+
+
+---
+
+## D-136 — Detailed SFX event taxonomy, variants and user control
+
+**Status:** Owner-directed expansion of the M05 SFX specification (2026-12-26); the exact provider QML entry/playback service remains a later migration contract.
+
+The SFX event catalogue is not limited to a small set of generic clicks. N0metry MUST define and route both **low-level device interaction phases** and **high-level semantic Component outcomes**, with per-event and per-variant customization. The complete event table is in [Public Component and Primitive API — Sound-feedback event contract](src/content/docs/foundations/component-api.mdx); the controlling migration requirements are in `MIGRATION-PLAN.md`.
+
+### Event families
+
+1. **Pointer:** hover enter/leave; physical button down/up/cancel; single/double/multiple/context click (with tap-count variants); long-press; drag begin/end/cancel; scroll begin/step/end.
+2. **Keyboard:** handled key down/up/auto-repeat; shortcut invocation; navigation move; confirm/cancel. Key events support printable, whitespace, modifier, navigation, editing, confirmation, cancellation, function, system, keypad and media classes.
+3. **Gamepad:** button down/up/repeat, navigation, confirm and cancel where a supported host/input integration exposes these events.
+4. **Control lifecycle:** hover/focus enter/leave; press begin/end/cancel/hold/repeat; click single/double/context; accepted activation.
+5. **State and value semantics:** toggle activate/deactivate; check/uncheck; select/deselect; value-change begin/step/commit/cancel; edit begin/commit/cancel/clear; expand/collapse/open/close; validation accept/reject; optional disabled-attempt.
+6. **Specific controls and overlays:** Button (and any later reviewed ToolButton), CheckBox, RadioButton, Switch, Slider/value controls, text editors, future approved chooser controls, Menu/MenuItem, Dialog, Sidebar, FloatingPanel, ScrollRegion and draggable surfaces each map to relevant event families. Dialog has explicit open/close/accept/reject events; Sidebar has expand/collapse/open/close; FloatingPanel has open/close; Menu has menu-specific open/close; MenuItem has activate/check/uncheck. Menu does not also emit generic FloatingPanel open/close cues.
+7. **Outcome and notification:** informational/success/warning/error feedback; asynchronous operation start/complete/fail/cancel; notification arrival/dismissal.
+
+Physical phases and semantic outcomes are separate events. A Button press, release, click, accepted activation and subsequent toggle can each have a different sound. When double/multiple-click recognition is active, exactly one terminal single/double/multiple semantic click classification is emitted for a gesture; a single cue is deferred or replaced rather than played alongside a later double/multiple cue. Physical down/up cues may still be independently selected by the gesture composition policy. A Menu uses menu-specific open/close events and MUST NOT also emit generic FloatingPanel open/close cues for the same transition. Canceled input MUST NOT become a successful click or activation.
+
+### Typed variants
+
+The runtime MUST support bounded context selectors including:
+
+- Input source: pointer, keyboard, gamepad, accessibility, programmatic or unknown.
+- Pointer device: mouse, touchpad, touchscreen, stylus, airbrush, puck; pointer type: generic, finger, pen, eraser, cursor.
+- Pointer button: primary, secondary, middle, back, forward, barrel, eraser, none or other.
+- Keyboard kind: physical, on-screen, accessibility, remote; key action down/up/repeat; key class; semantic key identity for keys such as Enter, Return, Space, Escape, Tab, Backspace, Delete, arrows, Home/End/Page and modifier/function/keypad classes; main versus keypad location.
+- Gamepad semantic button class; gesture type; canonical control kind/role; state-transition class; and increase/decrease value direction.
+
+Variant matching MUST be deterministic and may select different sounds for a generic Button click, a mouse-primary Button click, a stylus press, an Enter/Space activation, a destructive action, a toggle-on transition, or a double click. Variant vocabulary is closed and typed; arbitrary style/provider names and user-supplied strings are not selectors.
+
+### Privacy and eligibility
+
+- SFX is not a global keystroke or pointer logger. Keyboard events are considered only when the focused N0metry component handles/accepts them.
+- Never send typed text, password/clipboard contents, arbitrary key text/codepoints, raw native scan codes, user-entered values, file/document names, URLs, pointer coordinates or accessibility text in an SFX event.
+- Printable typing is represented only by a coarse `keyClass=printable`, never by the entered character.
+- Raw key-repeat, hover, focus, pointer phases, disabled-attempt, scroll steps and other high-frequency cues are individually configurable but silent by default in the base provider profile.
+- Accessibility/programmatic invocations are distinguishable from physical input and remain silent by default unless the user opts in.
+
+### Routing, fallback and composition
+
+The provider resolves exact event+component+input-device+key/button+gesture+state mappings before progressively less-specific event/control/source mappings, the event default, family default and finally silence. Missing/unsupported assets fall back or remain silent; they never block input.
+
+Gesture composition MUST be configurable as `all`, `preferSemantic`, `preferPhysical`, `semanticOnly` or `physicalOnly`. This lets a user intentionally hear press + release + click + activation, or suppress low-level precursor cues in favor of one semantic activation sound. Runtime correlation ensures each input phase/event is dispatched once. Repeat and scroll-step events support cooldown, maximum rate and coalescing.
+
+### Provider controls
+
+The user MUST be able to customize master enable/mute and gain; per-family enable/gain; per-event enable, selected asset, gain and reset; and per-variant overrides. The provider supports sound banks/profiles, multiple alternate assets per event with fixed/sequential/round-robin/random selection, preview of exact mappings and fallback resolution, import/validation of user-owned replacement sounds, and reset at event/group/provider scope.
+
+Playback controls include cooldown/rate limiting, repeat coalescing, event priority, voice concurrency, and overlap/restart/ignore behavior. Unsupported controls must be reported unavailable rather than simulated. Package-owned defaults stay immutable; user mappings/assets remain in the provider settings/asset domain. Global system audio-device selection remains a host/desktop responsibility.
+
+### Backend limitation
+
+Qt 6.12 `QtMultimedia.SoundEffect` is a researched implementation candidate for short low-latency cues. It exposes source, loops, mute, playing/status, and volume and is intended for uncompressed audio (typically WAV); mono/stereo and 48 kHz are the documented preferred constraints. Do not promise pitch/rate shifting without a backend that explicitly supports it. Common sounds should be prepared/preloaded so playback does not perform blocking asset I/O on the interaction path. The exact playback object/voice-pool contract remains a future provider/runtime step.
+
+This decision expands D-134's initial event families and does not add a public `N0metry.Audio` module or change the eight provider categories/nine public QML modules. It does not authorize product implementation before the M05 owner-review gate is resolved.

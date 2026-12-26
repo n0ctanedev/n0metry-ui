@@ -1,247 +1,127 @@
 ---
 title: Architecture and Ecosystem Overview
-description: The framework-independent architecture, token vocabulary, provider model, global configuration, and renderer boundary of N0metry.
+description: The Linux desktop, Qt Quick and QML-native N0metry runtime, public API, providers, and host boundary.
 ---
 
-**Status: Owner-approved base architecture and Engine direction (D-119–D-126), with Material and Color category contracts specified by D-127.** Provider roots use JavaScript ECMAScript modules, the TypeScript-authored Engine ships as one portable JavaScript bundle, and compilation produces one complete JSON document. Other category APIs, provider metadata/settings, compatibility targets, and whole-generation JSON schema remain open.
+**Status:** Owner-directed Linux/QML-native architecture (D-131/D-132). This is the active V1 architecture overview. The nine public QML module URIs are owner-approved in M04/D-133. The initial component/primitive type catalogue and property contracts are documented as an M05 proposal pending owner review; provider object-lifetime rules and runtime method signatures remain later-step work.
 
-## 1. Purpose and scope
+## 1. Product and platform scope
 
-N0metry is a unified, modular UI design ecosystem for Linux desktops. It is governed by N0ctaneTeam and intended to be used and extended by anyone.
+N0metry is a governed Linux desktop UI framework and design ecosystem. It is more than a theme or a widget collection: it defines shared visual and behavioral laws, exposes canonical QML components, composes replaceable QML providers, and coordinates appearance/configuration across compatible applications.
 
-N0metry is not merely a theme, stylesheet, or widget library. It consists of:
+The supported runtime is **Linux desktop + Qt Quick + QML**. There is no Web renderer, browser host, portable JavaScript Engine, renderer-neutral JSON generation, generic renderer adapter, or requirement for a cross-framework runtime.
 
-- A framework-independent design specification and shared vocabulary.
-- A typed design-token system.
-- Replaceable visual providers and installable skins.
-- One global configuration and settings model.
-- One portable N0metry Engine that validates provider roots and publishes one complete JSON generation.
-- Shared primitives, semantic components, and platform renderers.
+Quickshell is an optional integration target for desktop-shell components. An ordinary Qt Quick application MUST be able to use N0metry's public QML API without importing or depending on Quickshell.
 
-V1 targets Linux desktop. The initial rendering targets are Qt / Qt Quick and Quickshell. A web implementation is deferred.
+The Design Laws remain mathematically and semantically independent of QML wherever their meaning can be stated without a platform. The runtime and application API are deliberately Qt/QML-dependent. See [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/).
 
-The design specification is the authority. Platform implementations MUST implement the specification and MUST NOT redefine its canonical visual laws.
+## 2. Architecture layers
 
-## 2. Authority stack
+The active system has four ownership layers:
 
-The architecture separates what N0metry means from how a platform draws it.
+1. **Design Laws and canonical vocabulary** define geometry, color, material, dimensions, roles, interaction states, accessibility, and other shared semantics.
+2. **Public N0metry QML modules** expose stable application-facing components, primitives, layouts, theme values, icons, effects, and runtime accessors.
+3. **N0metry QML runtime and providers** select and wire actual QML provider types, objects, and Components behind stable public facades. Qt Quick performs rendering.
+4. **Linux host integration** provides persistence, filesystem watching, module import paths, shared configuration across independent QML engines, and operating-system/session services.
 
 ~~~mermaid
 flowchart TD
-    PRINCIPLES["Design Principles"]
-    VOCAB["Canonical Vocabulary"]
-    LAWS["Domain Laws"]
-    TOKENS["Typed Token Contracts"]
-    PROVIDERS["Provider Category Contracts"]
-    COMPONENTS["Core Primitives and Semantic Components"]
-    RENDERERS["Platform Renderers"]
-    PRINCIPLES --> VOCAB
-    PRINCIPLES --> LAWS
-    VOCAB --> TOKENS
-    LAWS --> TOKENS
-    TOKENS --> PROVIDERS
-    TOKENS --> COMPONENTS
-    PROVIDERS --> COMPONENTS
-    COMPONENTS --> RENDERERS
+    APPS["Ordinary Qt Quick applications"]
+    SHELL["Quickshell consumer (optional)"]
+    PUBLIC["Canonical N0metry QML modules"]
+    FACADE["Stable application-facing facades"]
+    RUNTIME["N0metry QML runtime / QQmlEngine integration"]
+    PROVIDERS["Selected QML provider objects, types and Components"]
+    LAWS["Mathematical and semantic Design Laws"]
+    HOST["Linux host services and shared configuration"]
+    QT["Qt Quick rendering and input"]
+    SESSION["Wayland / X11 desktop session"]
+    APPS --> PUBLIC
+    SHELL --> PUBLIC
+    PUBLIC --> FACADE
+    FACADE --> RUNTIME
+    RUNTIME --> PROVIDERS
+    LAWS --> FACADE
+    HOST <--> RUNTIME
+    PROVIDERS --> QT
+    QT --> SESSION
 ~~~
 
-The specification defines canonical meaning and conformance. The token system names and types shared values. Provider contracts specify which category supplies each output. Components consume these shared contracts. Renderers adapt them to platform capabilities without changing their meaning.
+This is a logical ownership view, not a process or IPC prescription. A normal Qt Quick application and a Quickshell consumer use the same N0metry public QML modules. Only shell-specific code imports Quickshell APIs.
 
-## 3. Base architecture pipeline
+## 3. Public QML namespace
 
-~~~mermaid
-flowchart TD
-    SPEC["N0metry Specification<br/>Principles, vocabulary, laws, typed tokens"]
-    PACKAGES["Provider roots<br/>JavaScript modules, metadata, assets, dependencies"]
-    SKIN["Skin Composition<br/>One category layer per provider category"]
-    CONFIG["One Global Configuration<br/>Defaults → system → user"]
-    COMPOSE["N0metry Engine<br/>root invocation · validation · JSON compilation"]
-    BUNDLE["One complete, versioned JSON document"]
-    CORE["Core Primitives and Semantic Components"]
-    RENDER["Qt / Qt Quick / Quickshell Renderers"]
-    SETTINGS["Global Settings Application"]
-    SPEC --> COMPOSE
-    PACKAGES --> COMPOSE
-    SKIN --> COMPOSE
-    CONFIG --> COMPOSE
-    SETTINGS <--> CONFIG
-    PACKAGES --> SETTINGS
-    COMPOSE --> BUNDLE
-    BUNDLE --> CORE
-    CORE --> RENDER
-~~~
+Applications consume canonical N0metry modules. They MUST NOT import N0ir or another provider-specific module to construct ordinary UI.
 
-This is a logical responsibility model, not a process diagram. The Engine/host boundary and single JSON output are now defined in [Engine and Host Integration](/foundations/engine-and-host-integration/). Material and Color constructor/type/category-output contracts are specified in [Material and Color Provider API V1](/reference/material-color-api-v1/); other category APIs, the whole-generation JSON schema, host source-loading contract, and runtime lifecycle remain open.
+The approved logical QML modules are:
 
-## 4. Architectural principles
+- N0metry.Components
+- N0metry.Layouts
+- N0metry.Primitives
+- N0metry.Geometry
+- N0metry.Theme
+- N0metry.Icons
+- N0metry.Effects
+- N0metry.Motion
+- N0metry.Runtime
 
-### 4.1 Specification before implementation
+These are the owner-approved QML import URIs recorded in the [Approved Public QML Namespace](/foundations/qml-namespace/). The initial application-facing types and the M05 property-level proposal are listed in [Public Component and Primitive API](/foundations/component-api/).
 
-The design laws define what an N0metry interface is. Engine and platform libraries implement those laws.
+A public component exposes stable N0metry-owned properties and behavior. It uses ordinary QML width/height and implicit sizing, canonical provider defaults, and documented instance overrides. The [M05 component API catalogue](/foundations/component-api/) defines the initial proposal; it is not a shipped product implementation.
 
-The specification MUST remain independent of Qt, QML, Quickshell, and any particular rendering technology.
+## 4. Provider responsibilities
 
-### 4.2 Functional-first visual identity
+The eight provider domains remain separate:
 
-N0metry aims for a minimal, familiar, readable, and recognizably futuristic Sci-Fi identity. Geometry and visual effects MUST support information hierarchy and interaction rather than compete with them.
-
-Uniformity across compatible applications is a core objective. Applications may have different layouts and functionality, but they MUST use the same effective global visual system.
-
-### 4.3 Abstraction and reuse
-
-Visual behavior MUST be implemented through canonical tokens, geometry definitions, providers, primitives, and semantic components. Components MUST NOT independently reimplement behavior that already exists in a shared abstraction.
-
-New canonical primitives or contracts require review through a pull request.
-
-### 4.4 One global appearance system
-
-All compatible applications consume the same global N0metry configuration and resolved visual generation. There is no per-application N0metry appearance configuration.
-
-### 4.5 Engine-owned output vocabulary
-
-The specification owns canonical meaning. The future engine implements canonical API namespaces, fields, types, units, and validation. Providers supply values; they do not invent or redefine shared output fields.
-
-## 5. Core vocabulary
-
-| Term | Meaning |
+| Provider category | Owns |
 |---|---|
-| Design specification | Framework-independent source of truth for canonical visual and behavioral laws. |
-| Design token | A named, typed, reusable design value with one documented meaning. |
-| Token contract | The specification-defined identifier, type, unit, role, constraints, ownership, and derivation rules for a token. |
-| Provider group | A source-level directory grouping related category-layer entry files; it is not itself a provider category or packaging format. |
-| Category layer | An independently addressable implementation of one canonical visual category, rooted at its own JavaScript ECMAScript module. |
-| Provider category | One canonical responsibility: Geometry, Material, Color, Effects, Typography, Iconography, or Motion. |
-| Surface role | A fixed, specification-owned, tokenized semantic name for a UI region, shared across providers and applications. |
-| Material definition | A role-addressed paint object with exactly two top-level properties: `fill` and `opacity`. |
-| Skin | A composition selecting one category layer per provider category and its declared defaults/configuration. |
-| Semantic component | A core control or structure assembled from shared tokens, Surface roles, Geometry, Material, primitives, and interaction rules. |
-| Resolved generation | One validated, coherent snapshot of active provider outputs and effective global configuration. |
-| Renderer | A platform implementation that consumes resolved data and performs normal on-screen rendering. |
+| Geometry | Responsive shape/edge/corner construction, stroke regions and geometric properties. |
+| Material | Surface-associated paint objects and visual material properties. |
+| Color | Semantic palette calculation and Color values. |
+| Effects | Shadows, glow, blur and other effect implementations/quality controls. |
+| Typography | Font roles and text styling/metrics. |
+| Iconography | Icon types, styles and assets. |
+| Motion | Animation and transition implementations. |
+| SFX | Semantic sound-event mapping, customizable sound-bank assets and QML-native playback. |
 
-See [Core terminology](/foundations/terminology/) for the full working glossary.
+A provider exposes actual QML types, objects, properties and Components. It is not a JavaScript module returning a serialized category description. N0metry owns the stable public facade and internally selects/wires the provider implementation. Category ownership MUST remain separate; a monolithic provider MUST NOT absorb unrelated domains.
 
-## 6. Design-token system
+The active skin selects one provider implementation for each of the eight categories. The SFX provider responds to N0metry-owned semantic events; it does not own control interaction semantics. Surface and Color role meanings remain specification-owned and are not redefined by a provider.
 
-N0metry uses one typed token vocabulary across all compatible applications. It distinguishes low-level foundation values, semantic roles, component-role aliases, and resolved values.
+## 5. Stable facades and provider selection
 
-Token identifiers and meanings belong to the specification. Providers populate only their engine-defined category outputs. Components MUST consume semantic or role tokens; they MUST NOT depend on raw provider-private values or unrelated hardcoded colors/dimensions.
+An application imports and constructs N0metry components. The public facade is the stable boundary; provider-specific QML objects remain internal to N0metry's runtime composition.
 
-The token model defines typed dimensions, colors, scalars, ratios, enums, durations, and validated asset references. Every value has an explicit unit or interpretation. Alias and derivation references must be acyclic, stable, and traceable.
+Provider selection MUST NOT require applications to change imports or branch on provider identity. Switching a skin/provider changes the selected implementation behind the facade while preserving the public component API and canonical design semantics.
 
-The owner-approved namespace grammar and token layers are documented in [Design Token System](/design-laws/design-tokens/). The [Surface Roles](/design-laws/surfaces/) catalogue is a closed, specification-owned V1 token vocabulary with 25 canonical roles, mandatory Geometry/Material coverage, and recommended Color pairings. The [Color System](/design-laws/color/) maintains its own controlled 21-token V1 registry. Neither registry is a provider extension point.
+The exact QML object loading, lifetime, replacement, and failure/last-known-good behavior is finalized in ordered runtime/provider steps. QML module import paths are trusted code locations; module loading is not a sandbox boundary.
 
-## 7. Provider categories
+## 6. Configuration ownership
 
-The canonical provider categories are:
+Global appearance and provider-level settings are independent domains.
 
-| Category | Responsibility |
-|---|---|
-| Geometry | Renderer-independent vector shapes/paths, contours, edges, corners, transitions, and role-addressed regions. |
-| Material | Role-addressed paint expressions, fill, opacity, Color references, and material composition. |
-| Color | The active Color provider's source inputs and calculations, the closed 21-token semantic role registry, and Light/Dark × Expressive/Restrained values for every role. N0ir is the built-in V1 provider and uses one seed with the locked OKLCH calculation. |
-| Effects | Blur, shadows, glow, lighting, and related effect-quality values. |
-| Typography | Font selection, text roles, hierarchy, and text metrics. |
-| Iconography | Icon assets, style conventions, sizing, and alignment. |
-| Motion | Animation, transitions, easing, and motion behavior. |
+- Global configuration: ~/.local/share/n0metry/global.json.
+- Provider defaults: `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
+- Provider user overrides: `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
 
-There is no Component Style Provider category. Component construction belongs to N0metry's shared component and primitive architecture.
+The global configuration is shared by compatible applications. Provider settings remain scoped to their provider and category. A QML singleton is scoped to one QQmlEngine; it is not, by itself, a cross-process or machine-wide configuration service. Linux host integration owns persistence, watching, validation orchestration, and propagation to independent application engines. Exact configuration lifecycle details belong to the configuration step.
 
-A resolved skin MUST select exactly one active category layer per provider category. A provider group may contain multiple category-layer entry files, and a layer may also be authored or distributed independently; the source structure does not decide the later packaging/install process. The Surface role catalogue is not selected by a skin. The provider categories and canonical output contracts are governed by the N0metry specification.
+## 7. Linux host and Quickshell boundary
 
-## 8. Provider roots and scripting boundary
+The host may use a limited native Qt/C++ layer for justified system responsibilities such as QQmlEngine setup, trusted import paths, file I/O/watching, configuration coordination, and Linux desktop integration.
 
-Each category layer has one root JavaScript ECMAScript module. The host supplies this root to the Engine. The root and its helper modules may live anywhere accessible to the host's module loader; N0metry does not require a fixed folder layout, filename convention, or sibling module directory.
+C++ MUST NOT become a second provider UI language or replace QML provider implementations. A native helper requires a demonstrated QML limitation, a narrow system boundary, tests, and documentation.
 
-The root uses standard ECMAScript imports to load and compose its own modules. It owns its module list, import relationships, composition order, and complete category output. The Engine invokes the root and validates the result. It MUST NOT scan folders, discover modules by filesystem order, or merge partial module contributions.
+Quickshell provides shell-specific integration for panels, widgets, lock screens, and related desktop-shell features. It is not a dependency of normal N0metry Qt Quick applications. A Quickshell binary must be built against the Qt release it uses where private Qt API dependencies require it.
 
-The Engine is authored in TypeScript and built into one portable JavaScript module bundle. Provider sources MAY also be authored in TypeScript, but must be transpiled to JavaScript before the host loads them. The Engine runtime does not depend on browser, Node.js, or Qt/QML-specific globals.
+## 8. Design Laws and mathematical reuse
 
-The host communicates directly with the Engine API, supplies provider roots and effective configuration, requests compilation, and retrieves the complete compiled JSON. The Engine validates and composes provider data; it does not render or generate QSS, QML, CSS, HTML, shaders, or native renderer objects.
+The Geometry, Color, Material, Dimensions, Surface, Interaction, Accessibility, Typography, Iconography, Effects, and Motion laws define meaning and expected outcomes. They do not define QML class names, Qt API calls, module URIs, CMake targets, provider storage files, or Linux service protocols.
 
-The source-loading mechanism is host-owned. The host resolves provider root imports from local files, application resources, URLs, or other supported sources before supplying the root module. Provider packaging, installation, update, and distribution remain a separate workstream.
+Pure mathematical calculations MAY be isolated, tested, or reused by unrelated software. That reuse does not create a supported non-Qt N0metry runtime, alternate provider ABI, or Web renderer. A non-Qt application is not a conforming N0metry application merely because it reuses a color or geometry formula.
 
-## 9. Layer dependency and ownership
+N0ir remains the built-in/default provider skin. Preserve approved OKLCH calculations, exact palette regression, and applicable Geometry laws. The QML implementation must conform to those laws; implementation convenience is not grounds to weaken them.
 
-Providers may consume another category's published output only through a declared, versioned contract. They MUST NOT import another provider's private implementation or hidden state.
+## 9. Implementation status
 
-The dependency graph should be acyclic so compilation, invalidation, and diagnostics have an unambiguous order. The owner-approved initial dependency direction is:
-
-- The canonical Surface role registry is available as shared specification vocabulary; it is not a provider output.
-- Geometry definitions reference canonical Surface role identifiers and publish typed regions.
-- Material definitions reference the same Surface role identifiers and publish one `{ fill, opacity }` object per definition.
-- Material fill expressions may consume Color outputs through canonical semantic Color tokens or validated typed literal Color values.
-- Effects may consume declared Geometry, Material, and Color outputs where the effect contract requires them.
-- Other categories consume only the shared token and category contracts they explicitly declare.
-
-This role-join and dependency direction is owner-approved. Geometry and Material are associated by shared Surface role IDs; the Material definition does not import Geometry's private implementation. Additional dependencies require explicit versioned declarations, must consume published outputs only, and must keep the graph acyclic.
-
-## 10. Skins and customization
-
-A skin is a combination of selected providers and their configuration. It is not a renderer, component library, or separate visual implementation.
-
-Users may install multiple skins and switch between them. Each resolved skin selects one category layer per provider category. A provider group may offer multiple category layers, but the skin resolves the selected layer for each category independently. Users may customize supported global provider settings without rewriting components.
-
-A skin MUST NOT bypass provider contracts, add a second appearance configuration scope, or silently redefine shared token semantics.
-
-## 11. Global configuration
-
-N0metry has one global UI configuration for compatible applications. The precedence is:
-
-1. Layer-defined defaults.
-2. System-wide configuration under /etc/n0metry/.
-3. User configuration under $XDG_CONFIG_HOME/n0metry/, defaulting to ~/.config/n0metry/.
-
-Later sources override earlier values for the same setting. The configuration may be modular, but it remains one global configuration. There is no per-application N0metry appearance configuration.
-
-Provider settings are namespaced within this global system and validated against their machine-readable metadata.
-
-## 12. Settings and customization
-
-The global Settings Application discovers options exposed by active providers through machine-readable metadata.
-
-Metadata should define setting type, default, permitted range/values, unit, label, description, and grouping. The settings application generates consistent controls; providers do not ship custom application-specific settings pages that bypass the common schema.
-
-The exact metadata schema and control inventory remain open.
-
-## 13. Composition and rendering boundary
-
-The host loads the Engine and each provider root's ESM import graph, extracts the default-exported provider descriptors, and calls `createEngine()` followed by synchronous `engine.compile(request)`. The request supplies one descriptor per canonical category and the effective global configuration. Each root exposes a synchronous `compile(context)` entry; the Engine validates complete category outputs, resolves declared dependencies in deterministic order, and returns one complete JSON generation. See [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/).
-
-The Engine does not render and does not translate provider data into framework-specific instructions. Qt/QML, Quickshell, web, and other rendering frameworks consume the JSON and implement the approved visual semantics using their own APIs. They own layout, drawing, backend selection, GPU/CPU strategy, and platform-specific rendering details.
-
-A renderer MUST NOT execute provider source, repeat provider calculations, or maintain a competing N0metry token/provider configuration. The Engine does not negotiate renderer capabilities or expose a renderer adapter ABI.
-
-## 14. Color architecture
-
-N0ir is the built-in V1 Color provider. It accepts one fully saturated sRGB seed and uses the locked OKLCH calculation defined by D-102–D-104. The active Color category output contains all 21 canonical semantic token IDs with Light and Dark appearances and Expressive and Restrained typed Color values for every role. N0ir retains its locked variant scales of 1.00 and 0.62. The earlier dual-seed Prism prototype is historical, not a current built-in V1 provider.
-
-The Color provider owns palette derivation, semantic role values, gamut handling, and applicable accessibility validation; the Engine validates and publishes the category output. Material consumes canonical Color token references or typed literal Color values. Whether Expressive/Restrained is selected globally or per component remains open; the API preserves both without selecting a context. The calculation is specified in [Color System](/design-laws/color/), and the category-level types/output/JSON forms are specified in [Material and Color Provider API V1](/reference/material-color-api-v1/). Wallpaper extraction and advanced wallpaper-driven dynamic color remain V2 scope.
-
-## 15. Accessibility, performance, and fallback
-
-Accessibility is mandatory throughout every domain. Applicable WCAG 2.2 AA requirements are a baseline, supplemented by desktop-specific requirements.
-
-Color MUST NOT be the only signal for essential state. Unsupported or expensive effects MUST fall back without removing information, readability, or interaction. Performance controls govern supported effects and their direct quality/resource limits; named Lightweight/Balanced/Visual presets are not the primary model.
-
-## 16. Status and unresolved contracts
-
-Owner-approved architecture decisions are recorded in D-119–D-127. Remaining work includes:
-
-- Exact `n0` namespaces and typed outputs for Geometry, Effects, Typography, Iconography, and Motion. Material and Color category APIs are specified by D-127.
-- Complete provider metadata/settings schemas, identity/version grammar, and dependency compatibility.
-- Host interface details for loading root modules and their import graphs from arbitrary locations.
-- Minimum Qt/Quickshell release and end-to-end compatibility test matrix.
-- TypeScript build settings, source maps, and single-bundle distribution details.
-- Complete JSON output schema, versioning/migrations, asset references, and persistence.
-- Provider execution isolation, permissions, resource/time limits, and trust model.
-- Basic actionable-log format and source-location details.
-- Whether Expressive/Restrained Color variants are selected globally for the full theme or individually by components.
-
-No Engine implementation, Qt/QML library, or Quickshell integration is implemented by this documentation. The specification and implementation contracts must be reviewed before implementation begins.
-## References
-
-- [Design Token System](/design-laws/design-tokens/)
-- [Layers, Providers and Scripting](/foundations/layers-and-scripting/)
-- [Color System](/design-laws/color/)
-- [Dimensions and Spacing](/design-laws/dimensions-and-spacing/)
-- [Design Principles](/design-laws/principles/)
+This document specifies the target architecture. It does not claim that the runtime, QML modules, providers, settings service, or Quickshell consumer have shipped. The repository currently contains the Astro/Starlight documentation site, N0ir mathematical reference/calculation code, and the M02 QML platform smoke fixture. Product runtime/provider implementation is scheduled only in later migration steps.

@@ -3,7 +3,7 @@ title: Surface Roles
 description: The closed, specification-owned vocabulary for semantic UI regions, their provider coverage, state context, and recommended Color pairings.
 ---
 
-**Status: Canonical V1 catalogue approved (D-109, D-112–D-114).** Surface is a closed, specification-owned semantic role registry. It is not a provider, category layer, package, paint model, or renderer feature. Its identifiers and meanings are shared by compatible applications, skins, providers, and renderers.
+**Status: Canonical V1 catalogue approved (D-109, D-112–D-114), reconciled with D-132.** Surface is a closed, specification-owned semantic role registry. It is not a provider, category layer, package, paint model, or runtime feature. Its identifiers and meanings are shared by compatible N0metry applications, components, QML providers, and skins. The catalogue does not define a generic renderer ABI or JSON provider-output map.
 
 ## 1. What a Surface means
 
@@ -107,7 +107,7 @@ This is a closed catalogue, not an extension point. Provider creativity belongs 
 
 Every canonical Surface role in Section 3 represents a visual region and MUST have both a Geometry definition and a Material definition in every conforming active provider composition.
 
-The active Geometry and Material category layers MUST publish final definition tables keyed by the exact same canonical Surface identifiers:
+The active Geometry and Material QML provider implementations MUST each cover the exact same canonical Surface identifiers:
 
 ```text
 Surface registry
@@ -118,11 +118,11 @@ Surface registry
        └─ opacity: scalar in [0, 1] per canonical role
 ```
 
-The definitions are joined by the canonical ID, never by array order, filenames, module names, or provider-private conventions. Geometry and Material tables MUST have identical canonical role-key coverage. The role ID is the map key and MUST NOT be redundantly copied into the category payload.
+Geometry and Material responsibilities are associated by the canonical Surface role identity, never by array position or inferred naming convention. Both provider categories MUST cover every canonical role; the active QML runtime MUST NOT pair definitions for different roles.
 
 A Material definition continues to have exactly two top-level properties: `fill` and `opacity`. A typed transparent/no-fill expression is valid where a role or state has no visible fill; it does not remove the requirement for a Material definition. The opacity remains within `[0, 1]`. The Geometry definition is still required because it defines the region, hit-independent visual coverage, or outline to which the role applies.
 
-Missing, duplicate, unknown, or incompatible definitions MUST be rejected with an actionable diagnostic. The Engine MUST NOT silently publish a partially covered catalogue or pair unrelated definitions.
+Missing, duplicate, unknown, or incompatible definitions MUST be rejected with an actionable diagnostic by the QML provider/runtime composition. It MUST NOT expose a partially covered catalogue or pair unrelated roles.
 
 ## 6. UI states do not create new Surface roles
 
@@ -159,9 +159,9 @@ The `n0.color.*` identifiers below refer to the controlled 21-token V1 Color cat
 | `n0.surface.interactive.secondary` | `n0.color.surface.raised` | `n0.color.text.primary`, `n0.color.icon.primary`; boundary `n0.color.border.subtle` |
 | `n0.surface.interactive.quiet` | Transparent/no-fill at rest; use the relevant background/surface token only when the state calls for a visible treatment. | `n0.color.text.primary`, `n0.color.icon.primary`; use `n0.color.focus.ring` for visible focus. |
 | `n0.surface.interactive.destructive` | `n0.color.status.danger` when used as a filled destructive action; a neutral fill with danger foreground/boundary is also valid where contrast requires it. | `n0.color.text.primary` and `n0.color.icon.primary` only when the Color provider validates contrast; otherwise use `n0.color.status.danger` as foreground/boundary on a neutral fill. |
-| `n0.surface.frame.subtle` | Geometry-owned boundary region; Material fill may be no-fill where the renderer uses the Geometry stroke region. | `n0.color.border.subtle` |
-| `n0.surface.frame.default` | Geometry-owned boundary region; Material fill may be no-fill where the renderer uses the Geometry stroke region. | `n0.color.border.subtle` |
-| `n0.surface.frame.strong` | Geometry-owned boundary region; Material fill may be no-fill where the renderer uses the Geometry stroke region. | `n0.color.border.strong` |
+| `n0.surface.frame.subtle` | Geometry-owned boundary region; Material fill may be no-fill where the Qt Quick Geometry implementation uses a stroke region. | `n0.color.border.subtle` |
+| `n0.surface.frame.default` | Geometry-owned boundary region; Material fill may be no-fill where the Qt Quick Geometry implementation uses a stroke region. | `n0.color.border.subtle` |
+| `n0.surface.frame.strong` | Geometry-owned boundary region; Material fill may be no-fill where the Qt Quick Geometry implementation uses a stroke region. | `n0.color.border.strong` |
 | `n0.surface.frame.focus` | Geometry-owned focus-indicator region; Material fill may be no-fill for a stroke-only treatment. | `n0.color.focus.ring`; contrast against adjacent regions is required. |
 | `n0.surface.feedback.success` | `n0.color.status.success` as an accent/fill, or a neutral surface with status accent where appropriate. | `n0.color.text.primary`, `n0.color.icon.primary`; status accent `n0.color.status.success` |
 | `n0.surface.feedback.warning` | `n0.color.status.warning` as an accent/fill, or a neutral surface with status accent where appropriate. | `n0.color.text.primary`, `n0.color.icon.primary`; status accent `n0.color.status.warning` |

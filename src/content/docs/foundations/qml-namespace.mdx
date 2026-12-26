@@ -1,0 +1,165 @@
+---
+title: Approved Public QML Namespace
+description: Owner-approved N0metry QML module hierarchy, type ownership, imports, and versioning boundaries.
+---
+
+**Status:** Owner-approved M04 namespace baseline (2026-12-26). The nine module URIs and their responsibility boundaries are approved. This freezes the top-level public module map, not the detailed exported type/property inventory, which remains M05+ work. No product QML module or component implementation is claimed to have shipped.
+
+## 1. Namespace principles
+
+N0metry's application API is a set of **real, versioned QML modules**. A module URI is imported by QML documents; its exported QML types are then referenced through that document's optional import qualifier.
+
+The hierarchy is not a JavaScript object tree, a global singleton named `N0metry`, or a one-to-one mirror of the seven provider categories. Module ownership follows the public concepts and APIs application developers consume. Provider selection and provider-private QML modules remain behind N0metry's stable facades.
+
+The approved baseline contains nine top-level module URIs:
+
+| Approved URI | Responsibility | Candidate public type families |
+|---|---|---|
+| `N0metry.Components` | Accessible, semantic controls and higher-level UI compositions. | Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider and ProgressBar; advanced overlays remain deferred. |
+| `N0metry.Layouts` | Reusable spatial composition and responsive layout containers. | Row, Column, Grid, Flow and ScrollRegion; Stack is not a V1 product type until its meaning is unambiguous. |
+| `N0metry.Primitives` | Small visual/semantic building blocks shared by multiple components. | Surface and Divider; focus indicators are shared internal primitives, while text blocks and icon frames remain in later domain contracts. |
+| `N0metry.Geometry` | Public shape and region abstractions for intentional custom geometry use. | Shape/region items, border geometry, public geometry value types where needed. |
+| `N0metry.Theme` | Read-only shared appearance context and specification-owned semantic tokens. | Palette, appearance, dimensions, density, typography roles and theme preferences. |
+| `N0metry.Icons` | Public icon rendering and semantic icon identifiers. | Icon item, canonical icon names, supported sizing/variant values. |
+| `N0metry.Effects` | Explicitly consumable visual effect components or attached behavior. | Shadow, glow, blur/effect containers where direct use is justified. |
+| `N0metry.Motion` | Motion vocabulary and reusable animation/transition behavior. | Transition behaviors, motion presets and timing/curve values. |
+| `N0metry.Runtime` | Read-only runtime readiness and diagnostic information. | Runtime status, active composition summary, structured diagnostics. |
+
+The M05 initial type/property proposal is maintained in [Public Component and Primitive API](/foundations/component-api/) and remains subject to owner review. The M04 approval freezes module URIs and module responsibilities, not each type or property.
+
+## 2. Responsibility boundaries and overlap rules
+
+### Components versus Primitives
+
+A **Component** is a user-facing semantic control or composition with a defined interaction/accessibility contract. A **Primitive** is a lower-level visual building block that can be reused by different components or application compositions. A component may use primitives internally, but it does not cause those primitive types to be re-exported from `N0metry.Components`.
+
+A component must have one canonical owning URI. An item that happens to look like a button is not exported from both Components and Primitives.
+
+### Layouts versus Components
+
+Layouts own the arrangement and sizing of child content; Components own the meaning and interaction of controls/content. A dialog may use a layout internally, but the dialog remains in Components. A responsive grid is a Layout, not a Component merely because an application uses it around controls.
+
+### Geometry versus Primitives
+
+Geometry owns explicit shape/region abstractions whose use is meaningful to application or component authors. Primitives own the semantic visual item that consumes a region. Geometry must not become a second component catalogue, and Primitives must not expose provider-private path records or numerical implementation structures.
+
+Direct geometry APIs should remain smaller than the mathematical Geometry model: the Design Law can support complex contours and offsets without requiring every application to author raw path commands. The minimum public Geometry surface is an M05/M10 compatibility question after this module boundary is approved.
+
+### Theme versus provider categories
+
+Theme exposes shared semantic values and application-readable context. It is not the Color or Typography provider module. Color calculations, N0ir implementation objects, Material paint construction, Geometry provider objects, and other provider internals remain private to the runtime.
+
+The Color and Typography semantics can be consumed through Theme roles and stable component properties. Material is consumed by Surface/Primitive/Component behavior; it does not need a separate public `N0metry.Material` module unless a later user-facing authoring requirement justifies one.
+
+### Icons, Effects and Motion
+
+These domains have direct user-facing concepts and may justify their own modules. Their public surface should consist only of stable semantic items/behaviors. Provider assets, raw shader code, effect backend classes, animation implementation details, and provider-specific names remain private.
+
+### Runtime
+
+Runtime is for read-only status and diagnostics that application developers need to inspect. It must not become a public provider loader, skin-internal object registry, arbitrary service locator, or escape hatch for bypassing stable Components/Theme contracts. Provider switching and shared configuration ownership remain N0metry runtime/Linux host responsibilities.
+
+## 3. Concepts that do not receive separate top-level modules
+
+The approved baseline does **not** add the following modules:
+
+| Not proposed | Reason |
+|---|---|
+| `N0metry.Color` | Canonical Color roles and appearance context are surfaced through Theme; the Color provider implementation is private. |
+| `N0metry.Material` | Material paint semantics are consumed by role-associated Primitives/Components; a public authoring DSL is not currently established. |
+| `N0metry.Typography` | Typography roles/metrics are part of the shared Theme context; text-facing items live in Primitives/Components. |
+| `N0metry.Surface` | Surface is a closed specification-owned role vocabulary, not an independently loaded provider or a UI module. |
+| `N0metry.Providers.*` | Applications must never import provider-specific implementations or branch on the active skin/provider. |
+| `N0metry.Utils` | Generic helpers do not justify a public namespace; utilities remain private to the owning module unless a stable application-facing concept emerges. |
+
+This keeps the public API oriented around application use, not internal implementation boundaries. If a future API needs a distinct top-level module, it requires a responsibility and duplication review rather than automatically mirroring a provider category.
+
+## 4. QML type kinds and ownership rules
+
+| QML concept | Proposed use | Ownership rule |
+|---|---|---|
+| Exported QML component/type | Main public API form for Components, Layouts, Primitives, Geometry, Icons, Effects and Motion. | Each type is declared/exported by exactly one owning QML module. Use PascalCase type names. |
+| Attached property/type | Cross-cutting behavior that naturally belongs to an object instance, such as an explicitly attached behavior/state contract. | Introduce only when the attachment model is clearer than a normal property or child object. The attached type has one owning module and documented target type. |
+| Enum | A closed set of values belonging to one public type or cohesive module concept. | Prefer nesting the enum on its owning type. Do not create a generic enum bag or duplicate values across modules. |
+| Value type/object | Immutable structured values where QML property binding benefits from a dedicated value type. | The public type must have a clear semantic owner and documented equality/copy/value semantics. Native value-type exposure requires a real need and later Qt implementation proof; do not expose arbitrary provider JSON/maps as value types. |
+| QML singleton | A small shared facade such as Theme palette/context or Runtime status. | Singleton scope is one `QQmlEngine`; it is not a machine-wide/global object. Cross-engine shared state is owned by the Linux host/configuration service. |
+| Utility/helper type | Reusable implementation helper with no independent public product meaning. | Keep private inside its owning module. Do not publish a generic `Utils` module by default. |
+
+QML module namespaces themselves are import URIs. A C++ QML namespace, which is a different Qt concept, is limited to exposing enumerations and cannot be instantiated; it is not a replacement for a module or a JavaScript-style namespace object.
+
+## 5. Import syntax and developer usage
+
+The intended usage is ordinary module imports with local aliases:
+
+```qml
+import QtQuick
+import N0metry.Components 1.0 as Components
+import N0metry.Layouts 1.0 as Layouts
+import N0metry.Theme 1.0 as Theme
+
+Components.Button {
+    text: "Launch"
+    // Exact properties are defined in the component/API steps.
+}
+
+Layouts.Row {
+    // Layout properties and child composition are defined in M05.
+}
+
+Item {
+    // Illustrative read-only Theme access; exact names are not frozen here.
+    property color previewAccent: Theme.Palette.accent
+}
+```
+
+The alias is chosen by each QML document. N0metry does not require a single global qualifier. Importing `N0metry.Components` exposes the types registered by that module under the chosen qualifier; it does not create a JavaScript object with nested properties.
+
+An application imports only the modules it uses. There is no requirement to import every N0metry module, and a normal Qt Quick application must not import Quickshell modules.
+
+## 6. URI, naming and versioning baseline
+
+- **URI spelling:** use dotted, case-sensitive module URIs with stable PascalCase segments: `N0metry.Components`, `N0metry.Theme`, and so on. URI segments must satisfy Qt's QML module identifier rules; no hyphens or numeric-leading segments.
+- **Type names:** use PascalCase filenames/type names. Public names describe semantic behavior, not the selected skin or provider.
+- **Import aliases:** local and caller-selected; examples use short names such as `Components`, `Layouts` and `Theme`.
+- **Initial QML module version:** use `1.0` as the documented initial import baseline across the nine modules. This is the QML module import version, not the framework/package release version; finalize package release metadata in the packaging step.
+- **QML module version versus package version:** QML's module import version is a `Major.Minor` pair; Qt ignores an optional patch component. Keep the package/release version in external package metadata. Do not treat a QML import version as the full release-management system.
+- **Compatibility:** additive, backwards-compatible public types/properties may be made visible in a compatible minor API release. Breaking changes require an explicit compatibility decision and migration/deprecation policy before changing an existing public type/property. The exact `PAST_MAJOR_VERSIONS` and module retention policy is still an owner review decision.
+- **No speculative aliases:** do not export the same type under two module URIs to make imports seem convenient. A deprecated alias, if ever needed, must have a documented removal plan.
+
+Qt documents that QML module internal versioning has limitations and recommends external package management for distinct module versions. N0metry should therefore version the framework/package independently while using Qt module versions to control which type revisions an import sees.
+
+## 7. Public/private import boundary
+
+- Applications import canonical `N0metry.*` modules only.
+- Provider QML modules and implementation components remain private to the N0metry runtime/provider composition.
+- Provider identity, file path, private item type, internal value objects and backend implementation must not appear in ordinary application imports or stable public property types.
+- Stable public facades own API properties, signals, accessibility semantics and defaults; provider implementations fulfill the facade contract behind them.
+- Native C++/QML registration helpers are implementation infrastructure, not an extra public API layer.
+- The Astro/Starlight site and its UI components remain documentation tooling, not a Web N0metry module.
+
+## 8. Real Qt module proof
+
+The M04 smoke fixture builds three **test-only** QML modules with real URIs:
+
+- `N0metry.Components` exporting a test-only `Probe` item.
+- `N0metry.Layouts` exporting a test-only `Stack` item.
+- `N0metry.Theme` exporting a test-only `Palette` singleton.
+
+The QML test imports all three through distinct aliases and instantiates/reads their exported types. This proves dotted module imports, alias qualification, module dependency metadata, and singleton use with the selected Qt 6.12 toolchain. The fixture does not implement or freeze the proposed product types.
+
+The proof is maintained under `tests/qml-platform-smoke/N0metry/` and is built by the existing Qt platform smoke workflow. A passing build/test proves the proposed module mechanics, not the final namespace map or the shipped N0metry runtime.
+
+## 9. Owner approval and scope
+
+The owner approved the nine-module URI hierarchy and responsibility map on 2026-12-26. The approved modules are `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`. The excluded top-level namespaces and the public/private boundaries described above remain part of this baseline. The initial exported type/property inventory and component contracts are proposed in [Public Component and Primitive API](/foundations/component-api/) for M05 owner review. Exact Theme singleton contents and later provider/runtime exports remain assigned to their designated steps. Changes to a top-level URI or its responsibility require an explicit compatibility decision.
+
+## References
+
+- [Qt 6.12 — QML module imports](https://doc.qt.io/qt-6/qtqml-syntax-imports.html)
+- [Qt 6.12 — `qt_add_qml_module`](https://doc.qt.io/qt-6/qt-add-qml-module.html)
+- [Qt 6.12 — QML module CMake integration](https://doc.qt.io/qt-6/qtqml-modules-cmake-integration.html)
+- [Qt 6.12 — QML namespaces](https://doc.qt.io/qt-6/qtqml-typesystem-namespaces.html)
+- [Qt 6.12 — QML singletons](https://doc.qt.io/qt-6/qml-singleton.html)
+
+
+The approved namespace baseline and owner gate closure are recorded in `DECISIONS.md` as D-133. The M05 component/primitive API proposal is a separate reviewable contract and does not alter the nine module URIs.
