@@ -19,19 +19,19 @@ The project is named N0metry. N0ctaneTeam governs the canonical design laws and 
 
 **Status:** Accepted
 
-N0metry includes a design specification, provider ecosystem, skin composition, central engine, global configuration/settings system, and platform renderers. It is not merely a theme or widget library.
+N0metry includes mathematical and semantic Design Laws, a Linux/Qt Quick/QML runtime, canonical public QML modules, QML provider implementations, skin composition, and global/provider configuration. Quickshell is an optional desktop-shell integration target. It is not merely a theme or widget library.
 
 ## D-003 — Specification before implementation
 
-**Status:** Accepted
+**Status:** Accepted; clarified by D-132 (2026-12-26)
 
-The design specification is authoritative and framework-independent. Platform libraries implement the specification and must not redefine its canonical laws. Complete and review the V1 specification before Qt/Quickshell library implementation begins.
+Mathematical and semantic Design Laws are authoritative and remain implementation-independent wherever their meaning can be stated without a platform. This does not make the full N0metry runtime, public component API, provider API, or application ABI framework-independent. Those are intentionally Linux/Qt Quick/QML-dependent. QML APIs and Qt implementations must preserve the canonical laws and must not redefine them.
 
 ## D-004 — V1 platform scope
 
-**Status:** Accepted
+**Status:** Accepted; clarified by D-131/D-132 (2026-12-26)
 
-V1 focuses on Linux desktop, with Qt / Qt Quick and Quickshell as initial targets. Web support is deferred.
+The supported V1 runtime target is Linux desktop + Qt Quick/QML. Ordinary Qt Quick applications are first-class consumers. Quickshell is an optional integration target for desktop-shell components and is not a dependency of the general N0metry public API. N0metry does not define a Web renderer, browser host, or cross-framework runtime target. Reopening that platform scope requires an explicit owner-directed architecture revision; it is not implied by general design-law independence.
 
 ## D-005 — Provider categories
 
@@ -141,15 +141,15 @@ Community creators may develop compatible skins and providers using existing con
 
 ## D-019 — Renderer separation
 
-**Status:** Accepted
+**Status:** Superseded as an active architecture by D-131/D-132 (2026-12-26); retained as historical context
 
-The N0metry engine resolves and compiles providers into ready-to-consume output. Platform renderers consume that output and perform normal rendering. They do not interpret provider source or execute provider calculations.
+Historical direction separated a provider compiler from platform renderers consuming a serialized output. The active V1 runtime is Linux desktop + Qt Quick/QML: N0metry selects and wires QML provider objects/types/Components behind stable facades, and Qt Quick performs rendering. There is no generic renderer adapter or Web renderer contract.
 
 ## D-020 — Deferred work
 
-**Status:** Deferred
+**Status:** Superseded as a Web-runtime roadmap item by D-131/D-132 (2026-12-26); wallpaper-driven Color extraction remains deferred
 
-The web implementation and wallpaper-driven color extraction/advanced dynamic color engine are outside V1. They may be addressed in later versions without changing the framework-independent authority of the specification.
+A Web implementation is not a planned N0metry runtime target. The project does not define a browser host or Web renderer. Wallpaper-driven Color extraction/advanced dynamic Color remains separately deferred as future Color work; that deferral does not imply a Web runtime.
 
 ## D-021 — Provider compile output uses engine-owned API contracts
 
@@ -173,9 +173,9 @@ The initial concept used a ruler and compass to form the N. The owner explicitly
 
 ## D-024 — High-level design principles
 
-**Status:** Accepted
+**Status:** Accepted; framework-independence scope clarified by D-132 (2026-12-26)
 
-N0metry is functional-first, system-wide coherent, abstraction-first, modular, framework-independent, globally configured, accessible by design, performance-aware, deterministic, and safely extensible. Detailed visual-domain specifications must follow these principles.
+N0metry is functional-first, system-wide coherent, abstraction-first, modular, accessible by design, performance-aware, deterministic, and safely extensible. Mathematical/semantic Design Laws remain implementation-independent wherever meaningful; the runtime and public component API are intentionally Linux/Qt Quick/QML-dependent. Global configuration is shared across compatible applications, with provider settings kept separate. Detailed visual-domain specifications must follow these principles.
 
 ## D-025 — N0metry brand palette
 
@@ -1082,3 +1082,25 @@ The owner directs a full rewrite of the N0metry runtime and provider architectur
 This decision supersedes D-119–D-127 as active Engine/provider implementation contracts. It does not automatically discard their reusable mathematical rules, visual semantics, token/role meanings, or accessibility requirements; these must be reconciled domain by domain in migration step M10. The open draft PR #35 and PR #36 contain proposals built on the previous architecture and must be audited/reconciled; they are not authorization to continue the old JSON/JavaScript runtime.
 
 The ordered work, technical acceptance criteria, owner-review gates, platform research, and migration checkpoint log are maintained in `MIGRATION-PLAN.md`.
+
+
+---
+
+## D-132 — Design Law, QML API, Qt runtime and Linux host boundary
+
+**Status:** Accepted owner-directed architecture boundary (2026-12-26).
+
+N0metry V1 has four distinct authority/implementation layers:
+
+1. **Mathematical and semantic Design Laws** own canonical meaning and required outcomes: equations, geometry topology/offset semantics, Color calculations/roles, Material paint/compositing, dimensions, interaction states, accessibility and the semantics of other visual domains. These laws remain independent of QML syntax wherever their meaning can be stated without a platform.
+2. **Public N0metry QML API** owns the application-facing module hierarchy, exported QML types, properties, signals, states, layouts, instance overrides, and stable facade contracts. This API is intentionally Qt/QML-dependent.
+3. **Qt/QML runtime and provider implementations** own QML module loading/registration, provider object selection/wiring/lifetime, QML Components/objects, Qt Quick rendering and event/animation execution. Providers MUST expose actual QML types, objects, and Components rather than JavaScript functions that return serialized descriptions.
+4. **Linux host/system integration** owns operating-system services, persistence, file watching, trusted QML import paths, installed package locations, process/session integration, and coordination across independent QML engines.
+
+The active runtime target is Linux desktop + Qt Quick/QML. Quickshell is optional and belongs to desktop-shell integration; ordinary Qt Quick applications MUST NOT require Quickshell. There is no Web renderer, browser host, portable JavaScript N0metry Engine, generic JSON visual-generation document, generic renderer adapter ABI, or cross-framework runtime target.
+
+Design Laws MUST NOT be weakened merely because a selected Qt Quick API is incomplete or inconvenient. A Qt implementation facility such as Qt Quick Shapes is an implementation option, not the authority that defines Geometry or other laws.
+
+Pure mathematical calculations MAY be tested, isolated, or reused by unrelated software. This does not create a supported non-Qt N0metry runtime, a public cross-platform provider ABI, a Web renderer, or framework-independent QML components. Any implementation claiming to produce N0metry-defined mathematical results MUST preserve the applicable canonical laws and tolerances.
+
+The detailed four-layer boundary and requirement ownership matrix is maintained in [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) and [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md). This decision clarifies D-003, D-004, D-019, D-020, and D-024; it supersedes conflicting portable-runtime, multi-renderer, and Web assumptions while preserving reusable mathematical/semantic decisions and historical records.
