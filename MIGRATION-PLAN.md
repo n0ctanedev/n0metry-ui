@@ -2,7 +2,7 @@
 
 > **Status:** Owner-directed architecture rewrite plan; migration execution has not started.
 > **Owner direction date:** 2026-12-26
-> **Execution branch:** \`Migration\`
+> **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
 > **This document is the controlling migration and handover instruction.** During this migration it overrides conflicting legacy architecture statements in older documents. It does not silently erase reusable design-law mathematics or unrelated project history.
 
@@ -20,20 +20,20 @@ This plan governs the complete N0metry architecture migration from the previous 
 | Active step | **M01 — Audit and supersession map** |
 | Last completed step | None |
 | Current blocker | None recorded |
-| Working branch | \`Migration\` |
+| Working branch | `Migration` |
 | Working PR | Keep the migration PR open and draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
 
-The initial migration PR establishes this plan and its execution rules. It is intentionally not an implementation PR and MUST NOT be merged while migration steps remain. Continue on the existing \`Migration\` branch and PR; do not create a replacement branch or parallel migration PR.
+The initial migration PR establishes this plan and its execution rules. It is intentionally not an implementation PR and MUST NOT be merged while migration steps remain. Continue on the existing `Migration` branch and PR; do not create a replacement branch or parallel migration PR.
 
 ### 0.1 Document precedence during migration
 
 Use this order when statements conflict:
 
 1. The latest explicit owner instruction in the current conversation.
-2. This \`MIGRATION-PLAN.md\` for migration scope, sequencing, checkpoint workflow, and target architecture.
+2. This `MIGRATION-PLAN.md` for migration scope, sequencing, checkpoint workflow, and target architecture.
 3. The latest owner-approved decision that remains compatible with this migration.
-4. The updated \`DECISIONS.md\`, \`AGENTS.md\`, \`PROJECT-STATE.md\`, and \`ROADMAP.md\`.
+4. The updated `DECISIONS.md`, `AGENTS.md`, `PROJECT-STATE.md`, and `ROADMAP.md`.
 5. Existing public design-law pages, after checking whether each law is mathematical/design authority or a retired implementation contract.
 6. Older architecture pages and historical handover notes.
 
@@ -96,7 +96,7 @@ Provider implementations and the visible component system MUST be QML-first. Pro
 
 A small native Qt/C++ host layer MAY be used for operations that genuinely belong at the host/system boundary, such as:
 
-- Creating and configuring \`QQmlEngine\` instances.
+- Creating and configuring `QQmlEngine` instances.
 - Adding trusted QML import paths and loading installed modules.
 - Reading/writing configuration files and watching for changes.
 - Coordinating shared configuration across separate application engines.
@@ -112,7 +112,7 @@ QML property bindings and inline QML functions may use the JavaScript expression
 
 The intended dependency direction is:
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
     APP["Applications and desktop shell"]
     PUBLIC["N0metry public QML modules"]
@@ -130,7 +130,7 @@ flowchart TD
     CONFIG --> RUNTIME
     RUNTIME --> QT
     QT --> LINUX
-\`\`\`
+```
 
 The core rule is:
 
@@ -157,21 +157,21 @@ The following is the initial proposed public module map. The dedicated namespace
 
 | Proposed QML module URI | Responsibility | Example exported types/API |
 |---|---|---|
-| \`N0metry.Components\` | Semantic interactive and content components | \`Button\`, \`TextField\`, \`Checkbox\`, \`Switch\`, \`Slider\`, \`Dialog\`, \`Tooltip\`, \`Menu\` |
-| \`N0metry.Layouts\` | Reusable layout/composition components | \`Row\`, \`Column\`, \`Grid\`, \`Stack\`, \`Flow\`, \`ScrollArea\` |
-| \`N0metry.Primitives\` | Low-level reusable visual primitives | \`Surface\`, \`Divider\`, \`FocusIndicator\`, \`IconFrame\`, \`TextBlock\` |
-| \`N0metry.Geometry\` | Public geometry components/types where direct geometry use is appropriate | \`Shape\`, \`Border\`, \`Path\`, canonical geometry utilities/types |
-| \`N0metry.Theme\` | Resolved theme context and read-only tokens | Appearance, palette, typography, dimensions, density, theme settings |
-| \`N0metry.Icons\` | Public icon component and semantic icon identifiers | \`Icon\`, icon names and sizing |
-| \`N0metry.Effects\` | Reusable effect components where direct use is appropriate | Shadow, glow, blur/effect containers |
-| \`N0metry.Motion\` | Public motion presets/behaviors where direct use is appropriate | Motion preferences, transition/behavior types |
-| \`N0metry.Runtime\` | Public read-only runtime status and supported control surface | Active skin, readiness, diagnostics/status surfaces |
+| `N0metry.Components` | Semantic interactive and content components | `Button`, `TextField`, `Checkbox`, `Switch`, `Slider`, `Dialog`, `Tooltip`, `Menu` |
+| `N0metry.Layouts` | Reusable layout/composition components | `Row`, `Column`, `Grid`, `Stack`, `Flow`, `ScrollArea` |
+| `N0metry.Primitives` | Low-level reusable visual primitives | `Surface`, `Divider`, `FocusIndicator`, `IconFrame`, `TextBlock` |
+| `N0metry.Geometry` | Public geometry components/types where direct geometry use is appropriate | `Shape`, `Border`, `Path`, canonical geometry utilities/types |
+| `N0metry.Theme` | Resolved theme context and read-only tokens | Appearance, palette, typography, dimensions, density, theme settings |
+| `N0metry.Icons` | Public icon component and semantic icon identifiers | `Icon`, icon names and sizing |
+| `N0metry.Effects` | Reusable effect components where direct use is appropriate | Shadow, glow, blur/effect containers |
+| `N0metry.Motion` | Public motion presets/behaviors where direct use is appropriate | Motion preferences, transition/behavior types |
+| `N0metry.Runtime` | Public read-only runtime status and supported control surface | Active skin, readiness, diagnostics/status surfaces |
 
 This is a **module hierarchy**, not a promise that QML supports arbitrary JavaScript-style nested properties. QML clients import the required module URI with an alias and use the types exported by that module.
 
 Illustrative usage:
 
-\`\`\`qml
+```qml
 import N0metry.Components as Components
 import N0metry.Layouts as Layouts
 import N0metry.Theme as Theme
@@ -183,18 +183,18 @@ Components.Button {
 Layouts.Row {
     spacing: Theme.Dimensions.controlGap
 }
-\`\`\`
+```
 
 QML type names MUST follow normal QML type naming conventions (normally PascalCase). Module identifiers are case-sensitive. The final module URIs, alias style, singleton registration, versioning, type exports, and package boundaries MUST be proven in a minimal Qt project before the public API is frozen.
 
 ### 3.1 Public/private boundary
 
-- Applications import canonical \`N0metry.*\` modules only.
+- Applications import canonical `N0metry.*` modules only.
 - Provider-specific implementation modules live behind the runtime boundary.
 - Provider modules MUST NOT redefine or shadow canonical public type names.
 - Public component properties MUST NOT expose provider-private implementation types unless explicitly included in a stable public contract.
 - Provider selection MUST NOT require a different import line or source-level application change.
-- Do not expose \`N0metry.Providers.N0ir.*\` as the normal application API.
+- Do not expose `N0metry.Providers.N0ir.*` as the normal application API.
 - An explicitly documented provider-author/developer API MAY exist separately from the consumer API, but must not become an application dependency.
 
 ### 3.2 Stable facades
@@ -228,7 +228,7 @@ The seven conceptual provider categories remain:
 
 Their implementation model changes completely.
 
-A provider is a QML module/package that exposes actual QML-defined types, objects, and/or \`Component\` values through a declared provider entry object. It is not a JavaScript ESM root that executes a \`compile()\` function and returns serialized output.
+A provider is a QML module/package that exposes actual QML-defined types, objects, and/or `Component` values through a declared provider entry object. It is not a JavaScript ESM root that executes a `compile()` function and returns serialized output.
 
 A provider root may conceptually expose:
 
@@ -239,7 +239,7 @@ A provider root may conceptually expose:
 - QML component/type references that fulfil the category contract.
 - Any supported QML-native resources/assets needed by those components.
 
-The exact Provider root type, registration, manifest metadata, component property schema, and dynamic-load approach are open implementation contracts for the provider/runtime design steps. Do not freeze an arbitrary \`Provider.qml\` property schema before a runnable module experiment demonstrates it.
+The exact Provider root type, registration, manifest metadata, component property schema, and dynamic-load approach are open implementation contracts for the provider/runtime design steps. Do not freeze an arbitrary `Provider.qml` property schema before a runnable module experiment demonstrates it.
 
 ### 4.1 Provider output means instantiated QML implementations
 
@@ -255,7 +255,7 @@ Examples of category output:
 | Iconography | QML icon components, semantic icon mapping and assets |
 | Motion | QML animations, Behaviors, Transitions and reduced-motion-aware presets |
 
-Not every provider must return a visual \`Item\`. Color and other non-visual categories may expose \`QtObject\`/singleton-style APIs or QML component properties. The category contract defines the correct shape.
+Not every provider must return a visual `Item`. Color and other non-visual categories may expose `QtObject`/singleton-style APIs or QML component properties. The category contract defines the correct shape.
 
 ### 4.2 Provider composition remains modular
 
@@ -274,7 +274,7 @@ The migration agent MUST validate:
 - How installed provider QML modules are discovered.
 - How their QML import URIs and plugin/type registration are resolved.
 - How a provider entry object is instantiated.
-- How typed QML \`Component\` references or exported types are safely supplied to a stable facade.
+- How typed QML `Component` references or exported types are safely supplied to a stable facade.
 - How module versions and dependencies are checked.
 - How module load/creation errors are reported.
 - How the selected provider can change without re-registering an already-used public QML type.
@@ -310,7 +310,7 @@ QML Components and QML objects are the implementation surface.
 
 A QML singleton is scoped to a QML engine, not automatically shared globally across all applications. Therefore:
 
-- \`N0metry.Theme\` and \`N0metry.Runtime\` APIs may expose per-engine singleton context.
+- `N0metry.Theme` and `N0metry.Runtime` APIs may expose per-engine singleton context.
 - The authoritative user/system configuration source MUST be shared across separate applications.
 - The runtime design MUST explain how each QML engine observes configuration changes and provider/skin changes.
 - Do not assume one singleton object is shared across the shell and every app.
@@ -334,7 +334,7 @@ Qt Quick Templates may be used selectively to obtain reusable control behavior w
 
 ## 6. Configuration architecture
 
-Keep the two configuration domains separate. Do not restore the older, single precedence chain that treated all configuration as provider defaults followed by \`/etc\` and \`~/.config\`.
+Keep the two configuration domains separate. Do not restore the older, single precedence chain that treated all configuration as provider defaults followed by `/etc` and `~/.config`.
 
 ### 6.1 Global N0metry configuration
 
@@ -349,7 +349,7 @@ The global configuration controls N0metry-wide user preferences and policy, such
 
 The current owner-directed storage path is:
 
-\`~/.local/share/n0metry/global.json\`
+`~/.local/share/n0metry/global.json`
 
 This is a user-scope N0metry configuration file, not an app-specific configuration. Its exact schema, validation, migration, and optional system-administration policy are to be finalized in the configuration step.
 
@@ -361,8 +361,8 @@ Provider-level settings are defined by each installed provider/category package 
 
 The current owner-directed layout is:
 
-- Installed provider defaults under \`/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json\`.
-- User overrides under \`~/.local/share/n0metry/<owner.pkg_name>/<category>.json\`.
+- Installed provider defaults under `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
+- User overrides under `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
 
 The exact package identifier, category directory, metadata, settings schema, merge semantics, and migration rules must be finalized during the provider/configuration steps.
 
@@ -404,7 +404,7 @@ A Geometry provider supplies actual QML shape components. A public component ins
 
 Illustrative application usage:
 
-\`\`\`qml
+```qml
 import N0metry.Geometry as Geometry
 
 Geometry.Shape {
@@ -414,7 +414,7 @@ Geometry.Shape {
     cornerRadius: 14
     borderWidth: 1.5
 }
-\`\`\`
+```
 
 A semantic component may use the same shape internally without requiring the application to import Geometry directly.
 
@@ -524,7 +524,7 @@ The migration must specify:
 
 A skin is a selection/composition of category provider packages/implementations, not an application-specific stylesheet and not a provider itself.
 
-Use the owner-directed package base path from the configuration context as the starting point, but do not assume an old \`.mjs\` directory layout survives. The category module folder must contain QML modules/resources and the final agreed package metadata.
+Use the owner-directed package base path from the configuration context as the starting point, but do not assume an old `.mjs` directory layout survives. The category module folder must contain QML modules/resources and the final agreed package metadata.
 
 Provider installation is a Linux/package-management concern. Do not attempt to make arbitrary downloaded QML import locations implicitly trusted.
 
@@ -550,7 +550,7 @@ Treat provider packages as trusted desktop software unless a real, tested proces
 
 ## 11. Build system, tooling and test strategy
 
-The implementation target is a modern Qt 6 QML module/build workflow. The migration agent should evaluate and use current Qt CMake integration (including \`qt_add_qml_module\` where appropriate), module versioning and generated QML metadata. Do not adopt an old handwritten module layout without a reason.
+The implementation target is a modern Qt 6 QML module/build workflow. The migration agent should evaluate and use current Qt CMake integration (including `qt_add_qml_module` where appropriate), module versioning and generated QML metadata. Do not adopt an old handwritten module layout without a reason.
 
 Expected toolchain candidates:
 
@@ -558,8 +558,8 @@ Expected toolchain candidates:
 - Qt 6 Core / Qml / Quick and only the additional modules actually required.
 - Qt Quick Shapes where verified.
 - Quickshell for shell integration, not as a dependency of the general N0metry component API.
-- \`qmllint\` in CI.
-- \`qmlformat\` with a repository-owned consistent configuration.
+- `qmllint` in CI.
+- `qmlformat` with a repository-owned consistent configuration.
 - Qt Quick Test / Qt Test as appropriate for QML behavior.
 - Screenshot/visual regression checks on a controlled Linux environment where feasible.
 
@@ -569,7 +569,7 @@ Every step must state which tools and supported versions were actually tested. A
 
 - All affected QML modules import and instantiate.
 - No QML type/module registration conflicts.
-- \`qmllint\` passes under the agreed warning policy.
+- `qmllint` passes under the agreed warning policy.
 - QML formatting is stable and repeatable.
 - Runtime configuration/provider tests cover default, override, invalid, missing and update cases.
 - Geometry tests cover exact corner endpoints, intermediate power, size changes, border offsets, small dimensions and invalid profiles.
@@ -590,8 +590,8 @@ The agent MUST follow these rules throughout the migration. They override the re
 ### 12.1 One numbered step at a time
 
 1. Read this entire file before doing migration work.
-2. Read \`AGENTS.md\`, \`N0METRY-MASTER-PLAN.md\`, \`PROJECT-STATE.md\`, \`DECISIONS.md\`, \`ROADMAP.md\`, and the relevant existing specifications.
-3. Confirm the current branch is \`Migration\` and the existing migration PR is still the active PR.
+2. Read `AGENTS.md`, `N0METRY-MASTER-PLAN.md`, `PROJECT-STATE.md`, `DECISIONS.md`, `ROADMAP.md`, and the relevant existing specifications.
+3. Confirm the current branch is `Migration` and the existing migration PR is still the active PR.
 4. Identify the first numbered step that is not marked complete. That is the **only** step the agent may work on.
 5. Work only on that step's scope and deliverables.
 6. Do not start, partially implement, pre-build, or silently bundle work from a later step.
@@ -604,15 +604,15 @@ At the end of each step, the agent MUST:
 
 1. Run the verification required by that step.
 2. Inspect the complete diff for accidental scope spillover and contradictions.
-3. Update this file: change that step's checkbox to \`[x]\` only when all acceptance criteria pass.
+3. Update this file: change that step's checkbox to `[x]` only when all acceptance criteria pass.
 4. Update the **Current execution checkpoint** at the top:
    - last completed step,
    - next step,
    - current blocker (or none),
    - concise result/verification.
 5. Append one entry to the checkpoint log with the step ID, summary, changed paths, tests/tools and result.
-6. Update \`PROJECT-STATE.md\` and \`ROADMAP.md\` if the current phase/status changed.
-7. Commit the completed step and checkpoint update to the same \`Migration\` branch.
+6. Update `PROJECT-STATE.md` and `ROADMAP.md` if the current phase/status changed.
+7. Commit the completed step and checkpoint update to the same `Migration` branch.
 8. Verify that the branch head contains the checkpoint commit and that the PR reflects it.
 
 **Only after the checkpoint commit is on the branch may the agent begin the next numbered step.**
@@ -630,13 +630,13 @@ A checkbox update left only in an uncommitted working tree is not a saved checkp
 
 ### 12.4 Branch and PR rules
 
-- Continue on branch \`Migration\` and its existing PR.
-- Do not commit to \`main\`.
+- Continue on branch `Migration` and its existing PR.
+- Do not commit to `main`.
 - Do not open a second migration PR for an individual step.
 - Keep the migration PR in draft state and unmerged throughout execution.
 - Do not enable auto-merge. This is an explicit exception to the repository's normal auto-merge-after-CI policy.
 - Each completed step MUST have a durable commit/checkpoint on the migration branch.
-- Keep commits coherent and identify the step in the commit subject (for example, \`migration(M04): define public QML module hierarchy\`).
+- Keep commits coherent and identify the step in the commit subject (for example, `migration(M04): define public QML module hierarchy`).
 - Preserve useful history; do not force-push or rewrite prior checkpoints without owner approval.
 - A later agent MUST resume from the last committed checkpoint, not repeat completed steps from scratch.
 
@@ -731,7 +731,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Define which types belong in each module and prevent duplicate/ambiguous ownership.
 - Decide which concepts are components, attached properties, enums, value objects, QML singletons or utility types.
 - Define type naming, import aliases, module versions, deprecation/compatibility rules and public/private types.
-- Build a minimal Qt proof that imports multiple \`N0metry.*\` modules using aliases.
+- Build a minimal Qt proof that imports multiple `N0metry.*` modules using aliases.
 - Confirm that the hierarchy behaves as real QML module namespaces and not invented nested JavaScript objects.
 - Decide whether any module should be split or merged based on actual responsibility.
 
@@ -775,7 +775,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 **Required work:**
 - Define provider package identity and module URI conventions.
 - Prototype a provider QML module exporting a root/entry type.
-- Prototype how that entry exposes category-supplied QML types or typed \`Component\` references.
+- Prototype how that entry exposes category-supplied QML types or typed `Component` references.
 - Test module discovery/loading from an installed provider path.
 - Test a stable N0metry facade instantiating one provider-supplied QML implementation.
 - Define metadata, API compatibility, dependency declarations, resource/assets and settings discovery.
@@ -801,7 +801,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Specify per-QML-engine initialization and runtime context.
 - Define provider discovery, active skin resolution and one-provider-per-category activation.
 - Define stable facade delegation to selected provider QML components.
-- Test \`Loader\`/\`sourceComponent\` or another appropriate QML composition mechanism.
+- Test `Loader`/`sourceComponent` or another appropriate QML composition mechanism.
 - Define candidate load, validation, activation, failure and last-known-good behavior.
 - Define provider-switch behavior without re-registering public QML types.
 - Define diagnostics and runtime readiness/status.
@@ -821,9 +821,9 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 **Goal:** Transfer the two independent configuration domains into a QML-friendly runtime.
 
 **Required work:**
-- Preserve the owner-directed global configuration file \`~/.local/share/n0metry/global.json\`.
-- Preserve provider defaults at \`/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json\`.
-- Preserve provider user overrides at \`~/.local/share/n0metry/<owner.pkg_name>/<category>.json\`.
+- Preserve the owner-directed global configuration file `~/.local/share/n0metry/global.json`.
+- Preserve provider defaults at `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
+- Preserve provider user overrides at `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
 - Define schemas, validation, defaults and merge behavior independently for the two domains.
 - Define how settings metadata is exposed from QML provider modules.
 - Define how provider settings are retained for inactive installed providers.
@@ -895,7 +895,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Set up canonical N0metry public QML modules.
 - Set up the provider module loading test fixture.
 - Configure QML module resources, import paths and versioning.
-- Add \`qmllint\` and \`qmlformat\` validation.
+- Add `qmllint` and `qmlformat` validation.
 - Add Qt Quick Test/Qt Test as appropriate.
 - Add a reproducible Linux CI build for the chosen Qt matrix.
 - Keep the Astro documentation site workflow separate and working.
@@ -1078,12 +1078,12 @@ Append one record after every completed migration step. Do not overwrite earlier
 
 | Step | Status | Checkpoint commit | Changed paths | Verification | Notes |
 |---|---|---|---|---|---|
-| Handover plan | Complete | Created with this migration PR | \`MIGRATION-PLAN.md\`, contributor/state guidance | Repository architecture and Qt/QML source audit | Execution begins at M01 |
+| Handover plan | Complete | Created with this migration PR | `MIGRATION-PLAN.md`, contributor/state guidance | Repository architecture and Qt/QML source audit | Execution begins at M01 |
 | M01–M18 | Not started | — | — | — | Follow strict sequential workflow |
 
 Use this template for each new record:
 
-\`\`\`text
+```text
 Step: Mxx
 Status: COMPLETE / BLOCKED
 Commit: <checkpoint commit SHA>
@@ -1093,9 +1093,9 @@ Verification commands/tools:
 Verification result:
 Known limitations:
 Next step: Mxx
-\`\`\`
+```
 
-If a step is blocked, use \`Status: BLOCKED\`, leave its checkbox unchecked, explain the blocker, and stop.
+If a step is blocked, use `Status: BLOCKED`, leave its checkbox unchecked, explain the blocker, and stop.
 
 ---
 
@@ -1104,13 +1104,13 @@ If a step is blocked, use \`Status: BLOCKED\`, leave its checkbox unchecked, exp
 The following old implementation contracts are superseded as the target architecture:
 
 - Portable TypeScript-authored JavaScript Engine bundle.
-- JavaScript ESM provider roots and \`compile(context)\` as the provider entry contract.
+- JavaScript ESM provider roots and `compile(context)` as the provider entry contract.
 - ES2016 ESM as the provider/runtime compatibility contract.
 - Generic category JSON outputs and a complete compiled-generation JSON document as the central visual handoff.
 - Renderer-independent provider path records as the application rendering contract.
 - A renderer consuming JSON and independently implementing all provider visuals.
 - Web/browser renderer support and host-neutral multi-renderer runtime.
-- Old JavaScript \`n0\` Color/Material/Geometry constructors and their JSON serialization/validation model.
+- Old JavaScript `n0` Color/Material/Geometry constructors and their JSON serialization/validation model.
 - Old requirement that all provider logic be free of Qt/QML-specific behavior.
 
 Existing decision records D-119–D-127 and any unmerged drafts extending those contracts MUST be marked superseded or translated during the documentation reconciliation step. Do not delete their history.
@@ -1136,7 +1136,7 @@ Use current official documentation for the exact selected Qt release; do not rel
 
 - Qt QML Modules: https://doc.qt.io/qt-6/qtqml-modules-topic.html
 - Qt CMake QML module integration: https://doc.qt.io/qt-6/qtqml-modules-cmake-integration.html
-- \`qt_add_qml_module\`: https://doc.qt.io/qt-6/qt-add-qml-module.html
+- `qt_add_qml_module`: https://doc.qt.io/qt-6/qt-add-qml-module.html
 - QML import statements and import paths: https://doc.qt.io/qt-6/qtqml-syntax-imports.html
 - QML singletons: https://doc.qt.io/qt-6/qml-singleton.html
 - Qt Quick Shapes: https://doc.qt.io/qt-6/qtquick-shapes-qmlmodule.html
