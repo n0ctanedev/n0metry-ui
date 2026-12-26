@@ -52,22 +52,20 @@ type AffineTransform = {
 };
 ~~~
 
-The proposed six-coefficient representation corresponds to the column-vector matrix:
+The proposed six-coefficient representation corresponds to this column-vector matrix:
 
-\[
-M =
-\begin{bmatrix}
-a & c & e \\
-b & d & f \\
-0 & 0 & 1
-\end{bmatrix}
-\]
+~~~text
+[a c e]
+[b d f]
+[0 0 1]
+~~~
 
-It transforms a point as:
+It maps a point as:
 
-\[
-x' = ax + cy + e,\qquad y' = bx + dy + f
-\]
+~~~text
+x' = a*x + c*y + e
+y' = b*x + d*y + f
+~~~
 
 The coefficients a, b, c, and d are dimensionless. e and f are translations measured in nu. All six values MUST be finite. Perspective transforms are not supported.
 
