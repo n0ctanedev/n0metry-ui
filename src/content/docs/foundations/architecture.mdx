@@ -100,8 +100,8 @@ The exact QML object loading, lifetime, replacement, and failure/last-known-good
 Global appearance and provider-level settings are independent domains.
 
 - Global configuration: ~/.local/share/n0metry/global.json.
-- Provider defaults: /usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json.
-- Provider user overrides: ~/.local/share/n0metry/<owner.pkg_name>/<category>.json.
+- Provider defaults: `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
+- Provider user overrides: `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
 
 The global configuration is shared by compatible applications. Provider settings remain scoped to their provider and category. A QML singleton is scoped to one QQmlEngine; it is not, by itself, a cross-process or machine-wide configuration service. Linux host integration owns persistence, watching, validation orchestration, and propagation to independent application engines. Exact configuration lifecycle details belong to the configuration step.
 

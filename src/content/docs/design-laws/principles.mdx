@@ -83,8 +83,8 @@ All compatible applications MUST consume the same effective global N0metry appea
 The owner-directed storage scopes are:
 
 - Global configuration: ~/.local/share/n0metry/global.json.
-- Provider defaults: /usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json.
-- Provider user overrides: ~/.local/share/n0metry/<owner.pkg_name>/<category>.json.
+- Provider defaults: `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
+- Provider user overrides: `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
 
 There MUST NOT be an application-specific N0metry appearance configuration. Provider settings MUST NOT be merged into or treated as global appearance properties. The old provider defaults → /etc → ~/.config precedence chain is superseded.
 
