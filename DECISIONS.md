@@ -1123,3 +1123,41 @@ The URI hierarchy and its responsibility boundaries are approved. The type inven
 The QML smoke proof validates real dotted module imports, local aliases, exported QML types, and a QML singleton. It is a test fixture only and does not claim that product modules or components have shipped.
 
 This decision completes the owner-review gate in M04 of `MIGRATION-PLAN.md`. It refines D-131's anticipated namespace list and does not change the four-layer boundary in D-132.
+
+---
+
+## D-134 — Owner-directed SFX provider and semantic sound feedback
+
+**Status:** Accepted owner-directed architecture requirement (2026-12-26); exact QML provider entry, asset ABI, and audio backend remain future migration contracts.
+
+The provider model expands from seven to **eight** distinct responsibility domains by adding **SFX**. SFX is separate from visual **Effects** and from **Motion**. It is a QML-native provider category selected and customized like the other category providers; normal application code does not import the SFX provider directly.
+
+- N0metry owns the canonical semantic sound-event vocabulary and decides when a committed interaction emits an event. The SFX provider maps those event IDs to optional audio assets and performs playback.
+- Initial event families cover completed control activation, committed toggles, committed selection changes, overlay/menu open and close, MenuItem activation, and semantic success/warning/error feedback. Hover, pointer movement, and focus acquisition are silent by default. Disabled controls, canceled actions, and uncommitted changes do not emit activation/success sounds.
+- Interactive Components dispatch through one runtime-owned event path. No public component exposes provider IDs, raw audio backends, filesystem paths, or provider-specific sound names.
+- The active provider supplies default sound mappings and QML-native playback objects. User customization includes master enable/volume, per-event enable/volume, per-event sound replacement, and reset to provider defaults. Installed package defaults remain immutable.
+- User overrides use the existing provider-level settings domain at `~/.local/share/n0metry/<owner.pkg_name>/sfx.json`; provider defaults remain at `/usr/share/n0metry/providers/<owner.pkg_name>/sfx/defaults.json`. User-imported replacement sounds are user-owned and resolved by the Linux host asset service. Concrete asset IDs, storage paths, supported formats, validation, preview, and import UX are not frozen by this decision.
+- Sound feedback is supplementary. A missing provider, muted preference, unavailable asset/audio device, or playback error must never block an action or remove its visual/accessibility feedback. Sound must not be the sole way to communicate state or results.
+- Qt 6.12's `QtMultimedia.SoundEffect` is the initial low-latency QML implementation candidate for short feedback sounds. Its use, Qt Multimedia dependency boundary, supported formats, concurrency/voice limits, and Linux backend behavior must be verified in later provider/build/performance steps rather than assumed complete.
+
+This decision updates the provider-domain count and supersedes D-131's initial seven-domain list. It does not add a public `N0metry.Audio` module or change the approved nine-module namespace. The exact QML provider ABI and sound-asset contract are deliberately left to the provider/runtime/settings steps.
+
+---
+
+## D-135 — Owner-directed specialized surface primitives and overlay components
+
+**Status:** Accepted owner-directed public API requirement (2026-12-26); detailed property/signal proposal remains subject to the M05 owner-review gate.
+
+The public API proposal expands its reusable surface/container inventory:
+
+- `N0metry.Primitives.DialogSurface` — modal-dialog visual body.
+- `N0metry.Primitives.SidebarSurface` — docked/overlay side-panel visual body.
+- `N0metry.Primitives.FloatingPanelSurface` — transient popover/context-panel visual body.
+- `N0metry.Components.Dialog`, `Sidebar`, and `FloatingPanel` — semantic overlay/container components that own lifecycle, placement, focus, dismissal, and accessibility behavior.
+- `N0metry.Components.Menu` and `MenuItem` — semantic popup/context-menu components; a context menu is a Menu anchored to the invoking item or pointer position.
+
+Specialized surface primitives own only their visual body, content composition, and relevant padding/insets. They MUST NOT own focus trapping, open/close lifecycle, anchor placement, keyboard navigation, dismissal, or accessibility announcement; those behaviors belong to the semantic Components and N0metry interaction laws.
+
+The new primitives reuse existing canonical Surface IDs: Dialog uses `n0.surface.overlay.modal` with `n0.surface.overlay.scrim`; Sidebar uses existing `n0.surface.background.panel` / `background.raised` roles; FloatingPanel and Menu use `n0.surface.overlay.popover`. No new Surface role IDs are introduced, and the fixed 25-role registry remains closed.
+
+This requirement does not add a public module URI or change D-133's nine-module hierarchy. The exact public properties/signals and implementation strategy remain in the revised M05 proposal for owner review; this decision does not claim product components have shipped.
