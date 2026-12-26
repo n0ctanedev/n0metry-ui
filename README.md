@@ -35,6 +35,8 @@ The public documentation is built with Astro, Starlight, and Starlight-N0ct.
 - [Design Laws](src/content/docs/design-laws/index.mdx)
 - [Design Principles](src/content/docs/design-laws/principles.mdx)
 - [Architecture and ecosystem overview](src/content/docs/foundations/architecture.mdx)
+- [Design Law and Runtime Boundaries](src/content/docs/foundations/architecture-boundaries.mdx)
+- [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx)
 - [Guides](src/content/docs/guides/index.mdx)
 - [Reference](src/content/docs/reference/index.mdx)
 
@@ -46,6 +48,7 @@ The published documentation site is configured separately from the project-plann
 |---|---|
 | MIGRATION-PLAN.md | Authoritative QML architecture rewrite, ordered migration steps and checkpoint log |
 | AGENTS.md | Instructions for AI agents and automated contributors |
+| MIGRATION-BOUNDARY-MAP.md | M03 requirement ownership and existing-document supersession map |
 | VISION.md | Mission, long-term direction, and product goals |
 | PROJECT-STATE.md | Current agreed architecture, decisions, and unresolved work |
 | DECISIONS.md | Durable record of accepted and deferred decisions |

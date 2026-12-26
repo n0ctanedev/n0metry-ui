@@ -14,7 +14,7 @@ Do not rely only on summaries, old chat messages, or previous agent reports. If 
 
 ## Project identity and governance
 
-N0metry is a unified, modular desktop UI design ecosystem governed by N0ctaneTeam. Anyone may use it and create compatible applications, skins, and providers. N0ctaneTeam controls the canonical design laws and engine-owned contracts.
+N0metry is a unified, modular Linux desktop + Qt Quick/QML design ecosystem governed by N0ctaneTeam. Anyone may use it and create compatible applications, skins, and QML providers. N0ctaneTeam controls the canonical mathematical/semantic Design Laws and public QML API/provider contracts.
 
 This repository currently contains the canonical design/specification and architecture planning material. The QML-native runtime implementation has not started; the migration plan determines its contracts, implementation sequence, and repository/build structure.
 
