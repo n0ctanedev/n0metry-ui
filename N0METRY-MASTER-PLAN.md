@@ -1,7 +1,25 @@
 # N0metry — Master Plan, Vision, Architecture Context & AI Handover
 
-> **CURRENT ARCHITECTURE NOTICE — 2026-12-26:** The owner has directed a full migration to a Linux desktop, Qt Quick and QML-native architecture. The controlling execution plan is [MIGRATION-PLAN.md](MIGRATION-PLAN.md). This large master plan contains substantial historical context and earlier architecture decisions; sections describing the TypeScript/JavaScript Engine, JavaScript ESM provider roots, JSON generation, renderer-neutral runtime, and Web support are legacy history, not the active target architecture. During migration, follow MIGRATION-PLAN.md and the latest owner instructions. Preserve reusable design-law mathematics and N0ir behavior unless an approved revision changes them.
+> **CURRENT ARCHITECTURE NOTICE — 2026-12-26:** The owner has directed a full migration to a Linux desktop, Qt Quick and QML-native architecture. The controlling execution plan is [MIGRATION-PLAN.md](MIGRATION-PLAN.md). Mathematical and semantic Design Laws remain implementation-independent wherever their meaning can be stated without a platform; the public application API and runtime are intentionally QML/Qt-dependent. Quickshell is optional desktop-shell integration. This master plan preserves project history: TypeScript/JavaScript Engine, ESM provider roots, `compile(context)`, JSON visual generation, generic renderer separation, and Web-runtime aspirations are superseded and MUST NOT be treated as active requirements. Follow the [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) and [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md) for the current four-layer model. Preserve approved Geometry, N0ir, Material, token, dimensional, interaction, and accessibility semantics.
 
+
+
+## Current Linux/QML architecture boundary (D-131/D-132)
+
+This is the active architecture authority for the migration. N0metry V1 is a Linux desktop + Qt Quick/QML framework. Ordinary Qt Quick applications are first-class consumers; Quickshell is an optional shell-integration target. There is no Web renderer, browser host, portable JavaScript N0metry Engine, JSON visual-generation document, generic renderer-adapter ABI, or cross-framework runtime target.
+
+The architecture has four ownership layers:
+
+1. **Mathematical/semantic Design Laws:** canonical meanings and outcomes, including Geometry, Color/N0ir, Material, Surface/Color roles, dimensions, interaction states, accessibility, typography, iconography, effects, and motion. These laws remain independent of QML syntax wherever their meaning can be stated without a platform.
+2. **Public QML API:** canonical hierarchical modules, exported types, component properties/signals/states, layouts, instance overrides, and stable N0metry facades. This API is intentionally Qt/QML-dependent.
+3. **Qt/QML runtime and providers:** QML module loading/registration, provider selection/wiring/lifetime, actual QML types/objects/Components, and Qt Quick rendering.
+4. **Linux host/system integration:** persistence, file watching, import paths, installed package locations, process/session services, and shared configuration coordination across independent QML engines.
+
+N0metry selects and wires provider implementations behind stable public facades. Providers supply actual QML objects/types/Components, not JavaScript roots that return serialized category data. C++ is permitted only for justified Qt/Linux host duties and is not a second provider UI language.
+
+Pure mathematical calculations MAY be isolated, tested, or reused by unrelated software. That does not create a supported non-Qt N0metry runtime, a public cross-platform provider ABI, or a Web renderer. Reuse MUST preserve the applicable canonical laws. See [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) and [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md).
+
+The remaining sections preserve earlier project history. Any conflict between an older proposal and this boundary is resolved in favor of D-131/D-132 and MIGRATION-PLAN.md.
 
 > **Purpose:** This is the comprehensive project-context file for N0metry. It preserves the vision, rationale, accepted decisions, technical direction, design requirements, deferred ideas, open questions, documentation plan, and execution order discussed with the project owner. It is written so a future human or AI agent can continue the work without reconstructing the conversation.
 >
@@ -220,19 +238,17 @@ Initial rendering targets:
 1. **Qt / Qt Quick** for reusable primitives and independent desktop applications.
 2. **Quickshell** for desktop-shell integration using QML / Qt Quick.
 
-The same framework-independent design laws should govern both.
+The same mathematical and semantic Design Laws should govern both; this does not make the Qt/QML runtime or application API framework-independent.
 
 The project owner wants to build independent desktop apps using N0metry and also consume the same system from Quickshell QML.
 
 The exact division between Qt Quick-only components, Qt Widgets support, and any adapters is not yet settled. Do not assume Qt Widgets is a mandatory V1 target without a later decision.
 
-## 5. Deferred web implementation
+## 5. Historical pre-migration proposal — Web implementation (superseded; not a runtime target)
 
-The web library is explicitly deferred from V1.
+This section records an earlier proposal only. Under D-131/D-132, a Web library/browser host is not a deferred N0metry V1 runtime; it is outside the current product architecture. The Astro/Starlight project is the documentation website, not a N0metry renderer.
 
-A later implementation may use Astro, React, Tailwind, and the same design laws / compatible compiled data. This must not constrain the current desktop design specification.
-
-The design specification must remain framework-independent so a web renderer can be added later without changing the underlying design language.
+Mathematical and semantic Design Laws remain independent of QML wherever meaningful, but this does not create a cross-framework runtime or promise a later Web renderer. Any new platform target requires an explicit owner-approved architecture revision and migration-plan update.
 
 ## 6. Specification before implementation
 
@@ -429,7 +445,7 @@ Geometry owns the canonical stroke/frame/border region, cap and join shape const
 
 ## 9. Dimensions, spacing, density, and scaling
 
-The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Rendering frameworks perform display conversion once.
+The layout system is based on the mathematical N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. The supported Qt Quick/QML runtime maps it into Qt device-independent logical coordinates, while the Linux display/session pipeline performs physical-pixel conversion exactly once. No Web or alternative-renderer mapping is part of the active runtime.
 
 The owner approved the following dimensional model on 2026-12-17 (D-032–D-035):
 
@@ -1778,17 +1794,17 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 - No broken asset references.
 - Correct documentation base-path behavior.
 
-## 83. Immediate next actions for the next agent
+## 83. Historical pre-migration next actions (superseded by MIGRATION-PLAN.md)
 
-The current D-127 workstream is [PR #34 — docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. Its specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
+This section records the old D-127/JavaScript Engine workstream. PR #34 and the old JS/JSON API are historical. The current work is controlled only by M01–M18 in `MIGRATION-PLAN.md`; do not resume the old portable Engine, category JSON, host loader, or renderer contracts.
 
-Before changing that contract, read the current Material, Color, Surface, token, provider-root, Engine/host, and decision-register documents. Preserve D-124–D-126 and the renderer boundary. Material must retain its four V1 paint kinds and exactly `{ fill, opacity }`; Color must retain the closed 21-token output with both appearances and both variants. Do not add a Color variant selector while global-versus-component selection remains unresolved.
+Reusable content includes the mathematical Material paint kinds and equations, the semantic fill/independent-opacity meaning, the closed 21 Color roles, both Light/Dark appearances and Expressive/Restrained palette variants, and their numerical conformance requirements. Their QML-facing API and provider-object contracts are being redefined by the current migration. Packaging and Linux host integration are addressed in their ordered steps.
 
-The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; complete JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented API is not a shipped runtime.
+# Part XV — Historical pre-migration architecture summary (superseded by D-131/D-132)
 
-# Part XV — The project in one paragraph
+N0metry's former direction was a portable JavaScript/TypeScript Engine with ESM category roots and one compiled JSON document consumed by Qt, Quickshell, Web, and other renderers. This description is preserved only to explain the architecture that the owner later superseded. It is not a current product summary and MUST NOT be used as implementation guidance.
 
-N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. JavaScript ECMAScript-module category roots define structural data, settings, and category-layer-owned calculations while submitting only Engine-defined values through canonical n0.* contracts. Each root composes its own imports. Skins select one active category layer per provider category. A portable TypeScript-authored Engine bundle receives the roots and effective global configuration, compiles active categories incrementally, and publishes one complete JSON document. Qt / Qt Quick, Quickshell, web, and other compatible renderers consume that JSON without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
+The active product is Linux desktop + Qt Quick/QML, with actual QML provider types/objects/Components selected behind stable N0metry facades. Mathematical/semantic Design Laws remain implementation-independent wherever meaningful; the runtime and public application API are Qt/QML-dependent. The Astro/Starlight site is documentation only. The current architecture and sequential implementation plan are maintained in `MIGRATION-PLAN.md`, [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/), and `MIGRATION-BOUNDARY-MAP.md`.
 
 ---
 
