@@ -11,7 +11,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | In progress — M04 complete; M05 public component/primitive API proposal awaiting owner review |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04 complete; M05 proposal revised with overlay surfaces and SFX provider/event contracts; owner review pending |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
@@ -25,7 +25,7 @@ The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `
 
 ### M05 checkpoint — proposal drafted; owner review pending
 
-The M05 catalogue is documented in [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx). It proposes eight semantic controls, five layout containers, and two primitives; defines their property/signal/default-child and sizing contracts; separates application overrides from provider/runtime internals; and specifies minimum shared input, focus, keyboard, accessibility and reduced-motion requirements. It selects Qt Quick Templates as the preferred non-visual behavior foundation when their role semantics match, with custom QML composition for cases that do not. It deliberately defers advanced overlays, custom path authoring, icon registry details, theme singleton member names, exact accessibility dimensions, and incomplete Interaction/Accessibility laws instead of inventing them.
+The M05 catalogue is documented in [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx). In addition to the original eight controls and five layouts, it proposes Dialog, Sidebar, FloatingPanel, Menu and MenuItem Components; Primitives now include DialogSurface, SidebarSurface and FloatingPanelSurface alongside Surface and Divider. Specialized surface containers are separate from semantic overlay lifecycle, focus, keyboard, dismissal and accessibility behavior. Interactive Components dispatch canonical SFX events; the new eighth SFX provider supplies customizable sound mappings/playback and user-level per-event replacement/settings without mutating installed defaults. The 25 canonical Surface roles remain unchanged. Qt Quick Controls Popup/Dialog/Drawer/Menu and Qt Multimedia SoundEffect are implementation candidates, not shipped dependencies or implementations. Tooltip, Menu submenus/type-ahead, custom path authoring, icon registry details, theme singleton member names, exact accessibility dimensions and incomplete Interaction/Accessibility laws remain deferred.
 
 **Status:** Documentation proposal checkpoint only. Owner review is required for this public ABI; M05 is not complete, and M06 must not begin before the owner approves or revises the proposal. No product QML code or provider implementation was added.
 
