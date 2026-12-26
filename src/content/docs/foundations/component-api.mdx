@@ -263,7 +263,8 @@ ProgressBar is informational and not focusable by default. **from** must be less
 | **open** | bool = false | Requests the dialog to be shown/hidden. |
 | **dismissOnEscape** | bool = true | Escape rejects/closes the dialog through the canonical dismissal path. |
 | **dismissOnBackdropClick** | bool = false | Backdrop clicks do not silently discard a dialog by default. |
-| **accepted()**, **rejected()** | signals | Report the semantic completion path; the component closes only according to its documented result contract. |
+| **accept()**, **reject()** | invokable methods | Request the corresponding completion path; each method emits its matching signal once and closes the dialog. |
+| **accepted()**, **rejected()** | signals | Report the semantic completion path after the dialog accepts/rejects. |
 | **opened()**, **closed()** | signals | Report completed visibility transitions. |
 
 Dialog MUST transfer focus into its content on open, keep focus within the modal when **modal** is true, expose an accessible dialog role/name, and restore focus to the invoking control when closed if that control remains valid. Accept/reject actions and Escape use one semantic completion path each; providers render the surface but do not invent result behavior.
@@ -274,10 +275,14 @@ Dialog MUST transfer focus into its content on open, keep focus within the modal
 |---|---|---|
 | **edge** | logical **Start** by default; **Start** or **End** | Selects the reading-direction-aware side of the containing composition. |
 | **presentation** | **Docked** by default; **Docked** or **Overlay** | Docked presentation reserves layout space; Overlay presentation is positioned above adjacent content. |
-| **expanded** | bool = true | Controls whether the sidebar occupies its presented width. |
-| **opened()**, **closed()** | signals | Report completed expand/collapse or overlay visibility transitions. |
+| **expanded** | bool = true | Controls whether a Docked sidebar occupies its presented width. It does not control Overlay visibility. |
+| **open** | bool = false | Controls visibility when **presentation** is **Overlay**. It does not control a Docked sidebar. |
+| **modal** | bool = false | Available only for Overlay presentation; when true, the overlay contains focus and blocks background interaction. |
+| **dismissOnEscape** | bool = true | Escape closes an open Overlay sidebar through its canonical dismissal path. |
+| **closeOnOutsidePress** | bool = false | An outside press closes an open Overlay sidebar when enabled. |
+| **opened()**, **closed()** | signals | Report completed Overlay visibility transitions; Docked expansion is reported through the **expanded** property. |
 
-A Docked Sidebar participates in layout sizing and does not steal focus merely because it is present. An Overlay Sidebar follows the declared dismissal/focus policy; if configured as modal, it must meet Dialog focus containment/restoration requirements. Responsive switching between Docked and Overlay is controlled by the application/layout, not an undocumented screen-width breakpoint inside the visual provider.
+A Docked Sidebar participates in layout sizing and does not steal focus merely because it is present; its **expanded** property controls its presented width. An Overlay Sidebar is controlled by **open** and follows the explicit dismissal policy. When **modal** is true, it must meet Dialog focus containment/restoration requirements; **modal** is invalid for Docked presentation. Responsive switching between Docked and Overlay is controlled by the application/layout, not an undocumented screen-width breakpoint inside the visual provider.
 
 ### 4.11 FloatingPanel
 
@@ -291,7 +296,7 @@ A Docked Sidebar participates in layout sizing and does not steal focus merely b
 | **closeOnEscape** | bool = true | Escape dismisses the panel. |
 | **opened()**, **closed()** | signals | Report completed visibility transitions. |
 
-FloatingPanel is non-modal by default. It owns anchor resolution, placement, window-edge collision handling, and dismissal, while `FloatingPanelSurface` supplies its visual body. A panel that accepts keyboard focus MUST restore focus to its invoking target when closed if that target remains valid.
+FloatingPanel is non-modal by default. Before **open** becomes true, the caller MUST provide **anchorItem** or **anchorPoint**; when both are set, **anchorItem** takes precedence. The component owns anchor resolution, placement, window-edge collision handling, and dismissal, while `FloatingPanelSurface` supplies its visual body. A panel that accepts keyboard focus MUST restore focus to its invoking target when closed if that target remains valid.
 
 ### 4.12 Menu
 
