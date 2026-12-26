@@ -1,23 +1,22 @@
-# Instructions for AI Agents and Automated Contributors
-
 ## Mandatory first read
 
-Before doing any work in this repository, read the complete root-level N0METRY-MASTER-PLAN.md. Do not rely only on PROJECT-STATE.md, summaries, old chat messages, or previous agent reports. The master plan is the comprehensive context and handover source.
+While the owner-directed QML migration is active, read the complete root-level `MIGRATION-PLAN.md` first. It is the controlling architecture target, ordered migration plan, and checkpoint contract.
 
 Then read:
-1. AGENTS.md — operational rules.
-2. PROJECT-STATE.md — current phase, current task, and immediate blockers.
-3. DECISIONS.md — durable accepted, deferred, and superseded decisions.
-4. ROADMAP.md — milestone order and next incomplete checklist item.
-5. Relevant public documentation under src/content/docs/.
+1. `N0METRY-MASTER-PLAN.md` — full project context and historical rationale; identify legacy architecture statements.
+2. `AGENTS.md` — operational rules.
+3. `PROJECT-STATE.md` — latest migration checkpoint and active blockers.
+4. `DECISIONS.md` — accepted, deferred, superseded and migration decisions.
+5. `ROADMAP.md` — current migration milestone summary.
+6. Relevant public design laws and technical specifications.
 
-If the project owner gives a newer explicit instruction, follow it and update the master plan and decision register as appropriate.
+Do not rely only on summaries, old chat messages, or previous agent reports. If a newer explicit owner instruction changes the migration direction, update the migration plan and all affected governance documents.
 
 ## Project identity and governance
 
 N0metry is a unified, modular desktop UI design ecosystem governed by N0ctaneTeam. Anyone may use it and create compatible applications, skins, and providers. N0ctaneTeam controls the canonical design laws and engine-owned contracts.
 
-This repository is the design/documentation repository. It is not currently the Qt library or N0metry Engine implementation repository.
+This repository currently contains the canonical design/specification and architecture planning material. The QML-native runtime implementation has not started; the migration plan determines its contracts, implementation sequence, and repository/build structure.
 
 ## Active QML migration override
 
@@ -54,7 +53,7 @@ The owner has directed a full architecture migration to a Linux desktop + Qt Qui
 ## Documentation rules
 
 - Put human-facing architecture and design documentation under src/content/docs/.
-- Keep comprehensive project context in N0METRY-MASTER-PLAN.md.
+- Keep comprehensive historical/project context in N0METRY-MASTER-PLAN.md; keep the active migration plan and sequential checkpoint ledger in MIGRATION-PLAN.md.
 - Keep operational instructions here, concise project state in PROJECT-STATE.md, durable decision history in DECISIONS.md, and checklists in ROADMAP.md.
 - Use MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY precisely.
 - Distinguish agreed decisions, agreed directions, drafts, proposals, open questions, deferred work, and superseded ideas.
@@ -80,7 +79,7 @@ The owner has directed a full architecture migration to a Linux desktop + Qt Qui
 
 ## Contribution workflow
 
-- Check N0METRY-MASTER-PLAN.md and ROADMAP.md before selecting work.
+- During active migration, check MIGRATION-PLAN.md first, then N0METRY-MASTER-PLAN.md, PROJECT-STATE.md and ROADMAP.md.
 - **General workflow outside an active owner-directed sequential migration:** default to substantial, coherent work batches on a dedicated branch/PR. Do not create unnecessary micro-PRs.
 - **Active Migration PR exception:** the exact one-step/checkpoint workflow in MIGRATION-PLAN.md overrides the general batch rule. Complete only one numbered step, verify it, update its checkbox/checkpoint, commit that checkpoint, verify the branch head, and only then begin the next step.
 - **Ask consolidated questions once.** Before implementation, identify all genuinely blocking ambiguities across the requested scope and ask them together in one message. Do not ask one question per message or pause after each small step. Do not ask about details already supplied by the owner. Use clearly labelled, non-binding defaults only for non-blocking details; never silently decide a canonical contract.
@@ -95,7 +94,7 @@ The owner has directed a full architecture migration to a Linux desktop + Qt Qui
 - If an ordinary PR is still a draft when its checks pass, mark it ready for review and merge it unless an explicit hold applies. The Migration PR is an explicit hold.
 - Prefer squash merge for routine implementation/documentation PRs unless the repository's policy or the owner specifies another method.
 - Do not merge while checks are pending or failing, when the PR has conflicts / is not mergeable, or when an explicit owner instruction says to keep it open, draft, or unmerged. Fix failing checks before considering merge.
-- A successful CI run authorizes the merge; do not leave a passing, mergeable PR waiting for a separate "merge?" prompt.
+- For ordinary PRs, a successful CI run authorizes merge when all other requirements pass. The active Migration PR is an explicit exception and remains draft/unmerged until the entire migration is complete and reviewed by the owner.
 - Report changes, verification, merge result, and any deployment triggered by the merge.
 - Do not claim a build passed unless it was actually run and inspected.
 
