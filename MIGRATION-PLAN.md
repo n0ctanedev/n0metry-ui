@@ -294,8 +294,8 @@ SFX is a distinct eighth provider category. It is not part of visual Effects, do
 
 - N0metry Design Laws/public Components own the semantic sound-event vocabulary and the conditions under which an event is emitted.
 - Interactive Components dispatch one canonical event after a committed semantic transition; they do not call a provider directly and do not expose sound file paths, provider identifiers, audio backend objects, or provider-specific sound names.
-- The initial event families are: `n0.sfx.control.activate`; `n0.sfx.control.toggle.on/off`; `n0.sfx.selection.change`; `n0.sfx.overlay.open/close`; `n0.sfx.menu.open/close`; `n0.sfx.feedback.success/warning/error`.
-- A disabled/inert control, canceled activation, or uncommitted state change emits no activation/confirmation event. Hover, pointer motion, and focus acquisition are silent by default. A provider can map an eligible event to silence.
+- The initial event families are: `n0.sfx.control.activate`; `n0.sfx.control.toggle.on/off`; `n0.sfx.control.adjust` for committed value adjustments; `n0.sfx.control.commit` for completed text/value entry; `n0.sfx.selection.change`; `n0.sfx.overlay.open/close`; `n0.sfx.menu.open/close`; `n0.sfx.feedback.success/warning/error`.
+- Every interactive Component dispatches its relevant semantic event after a committed transition. Slider-like controls emit one adjustment event when a value change is committed, not on every drag frame; text/value-entry controls emit commit only when their documented contract reports completion. A disabled/inert control, canceled activation, or uncommitted state change emits no activation/confirmation event. Hover, pointer motion, focus acquisition, and raw keystrokes are silent by default. A provider can map any eligible event to silence.
 - Sound playback is non-blocking and best-effort. Missing providers/assets, muted settings, unavailable audio output, or backend errors never cancel an interaction or remove its visual/accessibility feedback. Sound MUST NOT be the only channel for state or outcome.
 
 **Provider customization**
