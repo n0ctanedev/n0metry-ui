@@ -9,6 +9,12 @@ find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2 QuickTest)
 
 qt_standard_project_setup(REQUIRES 6.12)
 
+# These isolated modules prove the proposed public URI hierarchy with real Qt
+# QML modules. Their Probe/Stack/Palette types are test fixtures, not product API.
+add_subdirectory(N0metry/Components)
+add_subdirectory(N0metry/Layouts)
+add_subdirectory(N0metry/Theme)
+
 include(CTest)
 
 if(BUILD_TESTING)
@@ -16,11 +22,23 @@ if(BUILD_TESTING)
         tst_qml_platform.cpp
     )
 
+    # The imports are declared as module dependencies so Qt's build tools,
+    # qmllint and the generated QML metadata all see the same module graph.
+    set_source_files_properties(qml-tests/tst_namespace.qml
+        PROPERTIES
+            QT_QML_SKIP_QMLDIR_ENTRY TRUE
+    )
+
     qt_add_qml_module(tst_qml_platform
         URI N0metry.PlatformSmoke
         VERSION 1.0
+        DEPENDENCIES
+            TARGET n0metry_components
+            TARGET n0metry_layouts
+            TARGET n0metry_theme
         QML_FILES
             qml/PlatformSurface.qml
+            qml-tests/tst_namespace.qml
     )
 
     target_link_libraries(tst_qml_platform
@@ -28,6 +46,9 @@ if(BUILD_TESTING)
             Qt6::Quick
             Qt6::QuickControls2
             Qt6::QuickTest
+            n0metry_components
+            n0metry_layouts
+            n0metry_theme
     )
 
     add_test(
