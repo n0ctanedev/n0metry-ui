@@ -13,7 +13,7 @@ Status terms:
 
 **Status:** Accepted
 
-The project is named N0metry. N0ctaneTeam governs the canonical design laws and engine contracts. Anyone may use N0metry and develop compatible skins and providers.
+The project is named N0metry. N0ctaneTeam governs the canonical mathematical/semantic Design Laws and public QML API/provider contracts. Anyone may use N0metry and develop compatible skins and QML providers.
 
 ## D-002 — N0metry is an ecosystem
 
@@ -85,7 +85,7 @@ Global settings are shared across compatible applications; provider settings rem
 
 **Status:** Accepted
 
-Providers expose machine-readable configuration metadata. The N0metry settings application discovers those options and generates suitable controls. The central configuration manager validates changes, handles schema migration, and publishes live updates to compatible applications.
+QML provider implementations expose their supported settings metadata through the agreed provider contract. The N0metry settings application discovers those options and generates suitable controls. The Linux host/configuration service validates changes, handles schema migration, and propagates live updates to compatible application engines.
 
 ## D-013 — Geometry direction
 
@@ -131,7 +131,7 @@ Performance settings control rendering restrictions and quality (for example blu
 
 **Status:** Accepted
 
-Community creators may develop compatible skins and providers using existing contracts. New canonical primitives, output fields, or design laws must be proposed and reviewed through a pull request. Prefer extending existing abstractions over duplicating them.
+Community creators may develop compatible skins and providers using existing contracts. New canonical primitives, public QML API/provider properties, or Design Laws must be proposed and reviewed through a pull request. Prefer extending existing abstractions over duplicating them.
 
 ## D-019 — Renderer separation
 

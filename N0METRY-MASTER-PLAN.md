@@ -827,7 +827,7 @@ The active runtime does not use a portable JavaScript Engine, ESM provider root,
 
 A design token is a named, typed, reusable value with one documented meaning. The proposed model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values.
 
-Token identifiers, types, units, semantic meanings, ownership, and derivation rules belong to the specification. Providers populate only their engine-defined category outputs. Components consume semantic or role tokens and MUST NOT use provider-private internals as shared design values.
+Token identifiers, types, units, semantic meanings, ownership, and derivation rules belong to the Design Laws. QML providers expose the values/objects for their category behind N0metry's public facades. Components consume semantic or role tokens and MUST NOT use provider-private internals as shared design values.
 
 Every token has one type and explicit unit/interpretation. Aliases and derived-token references must be acyclic. Domain transforms have one owner and one point of application: Dimensions owns dimensional scaling; Color owns color derivation and contrast; Geometry owns shape/region construction; the specification owns Surface role meaning; Material owns paint definitions; Effects owns effect parameters. Renderers do not reapply provider or global transformations.
 
@@ -835,11 +835,11 @@ The proposed conceptual namespace is documented in the Design Token System page;
 
 ## 20.3 Shared vocabulary
 
-Use Provider Category for one canonical responsibility and Category Layer for an independently addressable provider implementation of that responsibility. A Provider Group is a source-level directory that may contain several category-layer entry files; it is not itself a provider category or a settled archive/install format. Provider Output is the validated declarative result; a Skin selects one active category layer per provider category; and a Resolved Generation is one coherent validated snapshot. Surface is a specification-owned role vocabulary, not a provider category or provider output.
+A **Provider Category** is one of the seven canonical responsibilities. A **Provider Implementation** is an installed QML module/type/object/Component set implementing one category. A **Skin** selects one implementation per category and its provider-level settings. A **Stable Facade** is the public N0metry QML type/property surface that hides provider identity. A **Design Token** is a specification-owned named, typed semantic value; it is not a provider package, module, QML singleton, serialized output, or resolved runtime generation. **Surface** remains a specification-owned role vocabulary, not a provider category.
 
-A Design Token is distinct from a provider output: some provider outputs are token-addressable values, while others are structured vector shapes, assets, or motion data. Semantic tokens describe intent, not the raw color or dimension currently assigned to that intent.
+An implementation may use private QML helper objects, mathematical calculations, resources, or internal data structures. These are not universal N0metry token types or public provider-output records. Semantic tokens describe intent, not the raw color or dimension currently assigned to that intent.
 
-The full working glossary and proposed additions are in [Core terminology](/foundations/terminology/).
+The active definitions are in [Core terminology](/foundations/terminology/).
 
 ## 20.4 Historical layer and scripting architecture (superseded by D-131/D-132)
 
@@ -850,27 +850,27 @@ The active model uses actual QML modules, types, objects and Components. N0metry
 Reusable semantic principles retained from the former proposal are explicit provider-category ownership, one active implementation per provider category in a selected skin, acyclic provider dependencies, package/default/user-setting separation, and N0metry-owned stable public contracts. Their actual QML object types, package manifests, settings metadata and lifecycles are defined in the numbered migration steps.
 
 
-## 20.5 V1 color architecture
+## 20.5 V1 Color architecture
 
-The built-in default V1 Color provider is **N0ir**, using one fully saturated sRGB seed and the locked OKLCH calculation under D-102–D-104. Historical N0ir/Prism experiments are retained in the decision record, but Prism's earlier dual-seed prototype is not a current built-in provider requirement. Color derivation belongs to the selected Color layer, not to the Engine; third-party Color providers MAY use another algorithm while publishing the same canonical semantic contract.
+The built-in default V1 Color provider is **N0ir**, using one fully saturated sRGB seed and the locked OKLCH calculation under D-102–D-104. Historical N0ir/Prism experiments are retained in the decision record, but Prism's earlier dual-seed prototype is not a current built-in provider requirement. Color derivation belongs to the selected Color provider, not to the QML runtime; third-party Color providers MAY use another algorithm while preserving the canonical semantic roles and applicable Color-law conformance.
 
-The canonical Color registry contains 21 IDs. D-127 defines the complete category output shape: every role contains Light and Dark appearances, and each appearance contains Expressive and Restrained typed sRGB/straight-alpha literals. N0ir retains the locked Expressive 1.00 and Restrained 0.62 scales. The API preserves all four values and does not decide whether Expressive/Restrained selection is global or component-specific; that context remains open.
+The canonical Color registry contains exactly 21 IDs. Every role retains Light and Dark palette values, and each appearance retains Expressive and Restrained variants. N0ir preserves the locked Expressive 1.00 and Restrained 0.62 scales. This summary preserves palette coverage, not D-127's retired typed JSON output shape. The exact QML Theme/Color facade and component/provider property contract are finalized by the ordered public API steps; selection of Expressive/Restrained remains an open context decision until then.
 
-Components consume semantic Color roles rather than provider-private hex values. Material uses canonical Color references or typed literal Color inputs inside its fill expression. The Color System continues to own token meaning, N0ir calculations, gamut mapping, contrast, and accessibility checks. Material owns paint sampling and its established alpha/compositing rules. Wallpaper extraction and advanced wallpaper-driven dynamic color generation remain V2. See [Color System](/design-laws/color/) and [Material and Color Provider API V1](/reference/material-color-api-v1/).
+Components consume semantic Color roles rather than provider-private hex values. Material uses canonical Color-role references or typed literal Color inputs in its QML paint semantics. The Color System owns token meaning, N0ir calculations, gamut mapping, contrast, and accessibility checks. Material owns paint sampling and the established alpha/compositing laws. Wallpaper extraction and advanced wallpaper-driven dynamic Color generation remain V2. See [Color System](/design-laws/color/) and [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/).
 
 
 ## 20.6 Architecture gaps and risks
 
-The first cross-domain review identified the following high-priority gaps:
+The current Linux/QML design-risk register identifies these high-priority gaps:
 
-- No previously defined typed token registry, creating value drift and duplicate meanings.
-- No formal provider dependency graph, allowing hidden dependencies or cycles.
-- Unspecified JavaScript-provider isolation, host capabilities, and resource limits for untrusted provider source.
-- Unclear ownership of dimensional/color transformations, creating double-application risk.
-- Incomplete semantic color pairings and alpha-aware contrast validation.
-- No finalized token/provider/API versioning and deprecation policy.
-- No agreed atomic publication or last-known-good failure behavior.
-- Unmodeled renderer capability differences and fallback semantics.
+- No completed public QML module/type inventory and versioning policy.
+- Provider object ownership, activation/replacement, failure and last-known-good lifetime remain to be specified.
+- QML import paths load trusted code; provider provenance/trust and package policy remain open.
+- Global settings must remain coherent across independent QQmlEngine instances.
+- Geometry mathematics may exceed a convenient Qt Quick drawing facility; fidelity and performance must be validated rather than weakening the law.
+- N0ir QML implementation must preserve its exact mathematical reference and golden palette.
+- Provider dependency, global/provider settings, explicit-zero/false overrides, accessibility and component contract details remain open.
+- Offscreen CI must not be mistaken for real Wayland/X11, GPU, input, scaling or accessibility verification.
 
 These are design risks, not claims of current implementation defects. See [Architecture Risks and Design Gaps](/foundations/architecture-risks/).
 
@@ -1384,6 +1384,8 @@ When a decision changes, update the master plan and decision register. Update PR
 
 # Part X — Historical portable Engine architecture model (superseded by D-131/D-132)
 
+> **HISTORICAL / NOT ACTIVE.** The following diagrams and principles describe the old compiled-generation/renderer architecture. They are retained as project history only. The active four-layer boundary is in Section 20.1 and the public [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) page.
+
 ## 48. Full logical architecture
 
 The logical architecture is:
@@ -1482,6 +1484,8 @@ Renderers MUST respect supported quality/resource constraints and provide docume
 ---
 
 # Part XII — Historical open decisions and research (reconcile against D-131/D-132)
+
+> **HISTORICAL.** The unresolved portable Engine, JavaScript root, JSON-generation, and renderer questions in this part are not active project blockers. The current active open contracts and order are listed only in MIGRATION-PLAN.md.
 
 The following items are intentionally not finalized. Agents must not silently invent them.
 
