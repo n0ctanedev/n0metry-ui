@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Owner-directed Linux/QML-native architecture migration — M01–M04 complete and checkpointed; M05 is active.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
+**Owner-directed Linux/QML-native architecture migration — M01–M04 complete and checkpointed; M05 component/primitive API proposal drafted and awaiting owner review.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
 
 The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/Geometry calculations remain platform-independent where meaningful. The seven provider responsibility domains remain the working model. The full ordered scope, acceptance criteria and checkpoint rules are in [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
 
@@ -15,13 +15,17 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - **Migration branch:** `Migration`, created from main at `7ac41d7035e62c3b4caafca22c48ee675e3e0afe`.
 - **Migration PR:** [#37 — docs: plan Linux/QML-native N0metry architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37) (draft, intentionally unmerged).
 - **Migration plan:** [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
-- **Execution checkpoint:** M01–M04 are complete and checkpointed; next step is **M05 — Define canonical component and primitive contracts**. M01 audit: [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md). M02 platform contract: [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx). M03 ownership/classification: [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md) and [Design Law and Runtime Boundaries](src/content/docs/foundations/architecture-boundaries.mdx). M04 namespace baseline: [Public QML Namespace](src/content/docs/foundations/qml-namespace.mdx) and D-133 in `DECISIONS.md`.
+- **Execution checkpoint:** M01–M04 are complete and checkpointed. M05's property-level catalogue is drafted; its next action is **owner review of the public component/primitive API**. Do not begin M06 until this gate is resolved. M01 audit: [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md). M02 platform contract: [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx). M03 ownership/classification: [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md) and [Design Law and Runtime Boundaries](src/content/docs/foundations/architecture-boundaries.mdx). M04 namespace baseline: [Public QML Namespace](src/content/docs/foundations/qml-namespace.mdx) and D-133 in `DECISIONS.md`. M05 proposal: [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx).
 - **Workflow:** exactly one migration step at a time. Verify it, mark its checkbox, update this status/roadmap as appropriate, commit the checkpoint to `Migration`, and verify the branch head before starting the next step.
 - **Migration PR:** keep draft and unmerged until all steps are complete and the owner reviews the final migration.
 - **Legacy draft PR #35:** contains the old compiled-JSON envelope and package/configuration proposals. Inspect and reconcile reusable configuration/package concepts; do not merge its JSON generation contract into the QML design.
 - **Legacy draft PR #36:** contains the old Geometry JavaScript/JSON API proposal. Preserve reusable mathematical laws, not the JS constructor/JSON serialization contract.
 - **Migration scope is documentation-first:** the plan PR does not implement the runtime or any provider.
 - **Current repository website:** Astro/Starlight documentation remains a separate documentation-site build; that does not imply a N0metry Web UI runtime.
+
+## M05 public component/primitive API — owner review pending
+
+The initial M05 API catalogue has been drafted at [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx). It proposes a minimal Components set (Button, CheckBox, RadioButton, Switch, TextField, TextArea, Slider, ProgressBar), Layouts set (Row, Column, Grid, Flow, ScrollRegion), and Primitives set (Surface, Divider). It defines property/signal contracts, child composition, common states, focus/accessibility behavior, sizing negotiation, application overrides, provider-private boundaries, and selective Qt Quick Templates usage. Dialog/menu/tooltip and advanced controls are deliberately deferred. M05 remains incomplete until the owner reviews or revises this long-lived public ABI proposal. No product component/provider implementation has been added; M06 is blocked by this review gate.
 
 ## M04 public QML namespace — complete
 
