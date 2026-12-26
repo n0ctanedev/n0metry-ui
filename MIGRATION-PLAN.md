@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01 audit and checkpoint are complete; implementation migration has not started.
+> **Status:** Owner-directed architecture rewrite plan; M01–M02 are complete and checkpointed; product runtime/provider implementation has not started.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01 complete; M02 platform baseline selected and smoke fixture added; CI verification pending |
-| Active step | **M02 — Freeze the supported Linux/Qt/QML platform baseline** |
-| Last completed step | **M01 — Audit the existing architecture and create a supersession map** |
-| Current blocker | M02 CI smoke verification must pass before M02 can be checkpointed complete |
+| Migration status | In progress; M01–M02 complete and checkpointed |
+| Active step | **M03 — Reconcile platform-independent design laws and platform-dependent runtime** |
+| Last completed step | **M02 — Freeze the supported Linux/Qt/QML platform baseline** |
+| Current blocker | None recorded |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -702,7 +702,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Any unresolved distribution/compositor gaps are explicit.
 - No provider implementation is started.
 
-- [ ] M02 complete
+- [x] M02 complete
 
 ### M03 — Reconcile platform-independent design laws and platform-dependent runtime
 
@@ -1082,7 +1082,8 @@ Append one record after every completed migration step. Do not overwrite earlier
 |---|---|---|---|---|---|
 | Handover plan | Complete | Created with this migration PR | `MIGRATION-PLAN.md`, contributor/state guidance | Repository architecture and Qt/QML source audit | Execution begins at M01 |
 | M01 | Complete | e6f8a2407730979ab855e95cd1690422a61bbec7 | MIGRATION-SUPERSESSION-MAP.md, MIGRATION-PLAN.md, PROJECT-STATE.md, ROADMAP.md | Remote GitHub tree/PR/branch review; 49-file inventory; source/test and public-doc review; 22-page internal-route audit | No implementation changes; one probable stale docs route recorded for later cleanup. |
-| M02–M18 | Not started | — | — | — | Continue strict sequential workflow |
+| M02 | Complete | d90d891b2bc750e1e2c003bb7f18397f501a3386 | .github/workflows/qml-platform-smoke.yml, tests/qml-platform-smoke/, src/content/docs/foundations/platform-baseline.mdx, src/content/docs/foundations/index.mdx, MIGRATION-PLAN.md, PROJECT-STATE.md, ROADMAP.md | Qt 6.12.1 on Ubuntu 24.04; CMake 3.31.6; Ninja 1.13.2; GCC 13.3.0; qmllint/qmlformat 6.12.1; QML module build and generated lint target passed; CTest 1/1 passed; Astro docs build passed | Product runtime/provider implementation not started; actual Wayland/X11, GPU and Quickshell integration remain future verification. |
+| M03–M18 | Not started | — | — | — | Continue strict sequential workflow |
 
 Use this template for each new record:
 

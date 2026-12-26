@@ -1,8 +1,6 @@
 name: QML platform smoke
 
 on:
-  push:
-    branches: [Migration]
   pull_request:
     branches: [main]
   workflow_dispatch:

@@ -5,7 +5,7 @@ description: Supported Linux desktop assumptions, Qt/QML versions, build tooling
 
 **Baseline revision:** 1.0  
 **Decision date:** 2026-12-26  
-**Status:** Platform baseline selected; CI smoke verification is pending.
+**Status:** Verified by CI on Ubuntu 24.04 x86_64 with Qt 6.12.1.
 
 This document defines the V1 platform and build baseline for the **N0metry Linux desktop runtime**. It does not define a browser/Web renderer. The Astro/Starlight documentation site remains a separate project.
 
@@ -106,7 +106,25 @@ The initial CI smoke lane is:
 
 The workflow records the resolved Qt, CMake, Ninja, GCC, `qmllint`, and `qmlformat` versions in its job output and uploads a toolchain-version artifact. The smoke fixture is test infrastructure only.
 
-**Verification status:** Pending the first run of the QML platform workflow on the Migration PR head. Do not treat a successful Astro documentation build as Qt/QML verification.
+**Measured CI toolchain (December 26, 2026):**
+
+| Tool | Measured version |
+|---|---:|
+| Runner | Ubuntu 24.04 x86_64 |
+| Qt | 6.12.1 |
+| CMake | 3.31.6 |
+| Ninja | 1.13.2 |
+| GCC | 13.3.0 |
+| `qmllint` | 6.12.1 |
+| `qmlformat` | 6.12.1 |
+
+**Verification result:** The module configure/build succeeded, the generated `tst_qml_platform_qmllint` target completed successfully, and Qt Quick Test/CTest reported **1/1 passed, 0 failed** using the offscreen platform and software Quick backend.
+
+- [QML platform workflow — push run #1](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881805162) — success.
+- [QML platform workflow — PR run #2](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881809013) — success.
+- [Astro documentation workflow #271](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881808992) — success; documentation build and artifact upload passed, deployment was correctly skipped for this PR.
+
+The two QML runs were duplicate push/PR executions of the same commit. The workflow now relies on the PR event plus manual dispatch to avoid duplicate work on each Migration branch push. This CI verification does not claim real Wayland/X11 compositor, GPU, input, accessibility, or Quickshell integration coverage.
 
 ## 6. Explicit gaps and non-guarantees
 

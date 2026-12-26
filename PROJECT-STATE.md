@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Owner-directed Linux/QML-native architecture migration — M01 complete; M02 platform baseline selected and CI smoke verification in progress.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
+**Owner-directed Linux/QML-native architecture migration — M01–M02 complete and checkpointed; M03 is next.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
 
 The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/Geometry calculations remain platform-independent where meaningful. The seven provider responsibility domains remain the working model. The full ordered scope, acceptance criteria and checkpoint rules are in [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
 
@@ -15,7 +15,7 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - **Migration branch:** `Migration`, created from main at `7ac41d7035e62c3b4caafca22c48ee675e3e0afe`.
 - **Migration PR:** [#37 — docs: plan Linux/QML-native N0metry architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37) (draft, intentionally unmerged).
 - **Migration plan:** [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
-- **Execution checkpoint:** M01 is complete and checkpointed; next step is **M02 — Freeze the supported Linux/Qt/QML platform baseline**. The complete audit is in [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md).
+- **Execution checkpoint:** M01 and M02 are complete and checkpointed; next step is **M03 — Reconcile platform-independent design laws and platform-dependent runtime**. The M01 audit is in [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md); the M02 platform contract is in [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx).
 - **Workflow:** exactly one migration step at a time. Verify it, mark its checkbox, update this status/roadmap as appropriate, commit the checkpoint to `Migration`, and verify the branch head before starting the next step.
 - **Migration PR:** keep draft and unmerged until all steps are complete and the owner reviews the final migration.
 - **Legacy draft PR #35:** contains the old compiled-JSON envelope and package/configuration proposals. Inspect and reconcile reusable configuration/package concepts; do not merge its JSON generation contract into the QML design.
@@ -23,13 +23,15 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - **Migration scope is documentation-first:** the plan PR does not implement the runtime or any provider.
 - **Current repository website:** Astro/Starlight documentation remains a separate documentation-site build; that does not imply a N0metry Web UI runtime.
 
-## M02 platform baseline — verification in progress
+## M02 platform baseline — complete
 
-- Selected Qt 6.12.0 as the minimum Qt API baseline and Qt 6.12.1 as the pinned CI patch.
+- Selected Qt 6.12.0 as the minimum public Qt API baseline and pinned Qt 6.12.1 for CI.
 - Selected CMake 3.25+, Ninja, C++17 for any native host code, Qt Quick Test, `qmllint`, and `qmlformat`.
-- Added a platform support document and a minimal QML module smoke fixture. This is test infrastructure only; no N0metry provider or product module has been implemented.
+- Added [the platform support contract](src/content/docs/foundations/platform-baseline.mdx) and a minimal `N0metry.PlatformSmoke` QML module fixture. This is test infrastructure only; no N0metry provider or product module has been implemented.
 - Quickshell 0.3.2 is tracked as an optional integration reference; it remains outside normal Qt Quick application dependencies and requires a build matching the exact Qt release.
-- The first Ubuntu 24.04 CI run is required before marking M02 complete.
+- CI measured Qt 6.12.1, CMake 3.31.6, Ninja 1.13.2, GCC 13.3.0, and Qt-matched `qmllint`/`qmlformat` 6.12.1. The QML module build and lint target passed; Qt Quick Test/CTest passed 1/1.
+- QML smoke runs [#1](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881805162) and [#2](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881809013), plus the Astro documentation build [#271](https://github.com/n0ctanedev/n0metry-ui/actions/runs/51881808992), passed on the M02 implementation commit.
+- The smoke run uses offscreen/software rendering; real Wayland/X11 session, compositor, GPU, accessibility and Quickshell integration remain future verification.
 
 ## M01 audit result
 

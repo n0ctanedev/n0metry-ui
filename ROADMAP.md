@@ -10,7 +10,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 
 | Migration phase | Steps | Current status |
 |---|---|---|
-| Audit and platform/design boundaries | M01–M03 | In progress — M01 complete; M02 next |
+| Audit and platform/design boundaries | M01–M03 | In progress — M01–M02 complete; M03 next |
 | Public API, providers, runtime and configuration | M04–M10 | Not started |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
@@ -18,6 +18,10 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 ### M01 checkpoint — complete
 
 M01 audited the current 49-file repository snapshot, open legacy PRs and historical architecture branches; recorded a complete file-by-file disposition matrix; separated retained design laws from retired JS/JSON runtime contracts; and identified stale documentation/link references. No runtime or provider implementation was changed. See [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md). The next permitted step is M02 after this checkpoint commit is verified on PR #37.
+
+### M02 checkpoint — complete
+
+M02 selected Qt 6.12.0 as the minimum public API baseline, pinned Qt 6.12.1 for CI, and documented Linux/session support boundaries, required/optional Qt modules, Quickshell separation, and explicit distribution/compositor gaps. A test-only QML module was built on Ubuntu 24.04 with CMake 3.31.6, Ninja 1.13.2, GCC 13.3.0, and Qt's 6.12.1 `qmllint`/`qmlformat`. The generated lint target passed and Qt Quick Test/CTest reported 1/1 passed. Both QML workflow executions and the documentation build passed. See [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx). No product provider or runtime was implemented. **M03 is next.**
 
 The phases below record the **pre-migration architecture roadmap**. They remain historical progress records; their incomplete JavaScript Engine, JSON schema, renderer and Web tasks are superseded by MIGRATION-PLAN.md and MUST NOT be executed as the current roadmap.
 
