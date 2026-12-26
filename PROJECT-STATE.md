@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Owner-directed Linux/QML-native architecture migration — M01 audit completed and checkpointed; M02 is next.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
+**Owner-directed Linux/QML-native architecture migration — M01 complete; M02 platform baseline selected and CI smoke verification in progress.** N0metry is being rewritten as a Linux desktop UI system built primarily with Qt Quick and QML. The public API will use hierarchical QML modules (for example `N0metry.Components`, `N0metry.Layouts`, `N0metry.Theme`), and applications will consume stable canonical N0metry types while N0metry internally wires actual QML provider implementations. No Web renderer, portable JavaScript Engine, JavaScript ESM provider roots, or JSON visual-generation pipeline is part of the new target.
 
 The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/Geometry calculations remain platform-independent where meaningful. The seven provider responsibility domains remain the working model. The full ordered scope, acceptance criteria and checkpoint rules are in [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
 
@@ -22,6 +22,14 @@ The runtime is Qt/QML-dependent. The design laws and N0ir's mathematical Color/G
 - **Legacy draft PR #36:** contains the old Geometry JavaScript/JSON API proposal. Preserve reusable mathematical laws, not the JS constructor/JSON serialization contract.
 - **Migration scope is documentation-first:** the plan PR does not implement the runtime or any provider.
 - **Current repository website:** Astro/Starlight documentation remains a separate documentation-site build; that does not imply a N0metry Web UI runtime.
+
+## M02 platform baseline — verification in progress
+
+- Selected Qt 6.12.0 as the minimum Qt API baseline and Qt 6.12.1 as the pinned CI patch.
+- Selected CMake 3.25+, Ninja, C++17 for any native host code, Qt Quick Test, `qmllint`, and `qmlformat`.
+- Added a platform support document and a minimal QML module smoke fixture. This is test infrastructure only; no N0metry provider or product module has been implemented.
+- Quickshell 0.3.2 is tracked as an optional integration reference; it remains outside normal Qt Quick application dependencies and requires a build matching the exact Qt release.
+- The first Ubuntu 24.04 CI run is required before marking M02 complete.
 
 ## M01 audit result
 

@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01 audit complete and checkpointed |
+| Migration status | In progress; M01 complete; M02 platform baseline selected and smoke fixture added; CI verification pending |
 | Active step | **M02 — Freeze the supported Linux/Qt/QML platform baseline** |
 | Last completed step | **M01 — Audit the existing architecture and create a supersession map** |
-| Current blocker | None recorded |
+| Current blocker | M02 CI smoke verification must pass before M02 can be checkpointed complete |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
