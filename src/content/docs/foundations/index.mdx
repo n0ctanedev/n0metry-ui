@@ -1,30 +1,32 @@
 ---
 title: Foundations
-description: The core concepts, shared vocabulary, and architecture behind N0metry.
+description: The shared design laws, public QML architecture, platform baseline, and Linux host boundaries behind N0metry.
 ---
 
-N0metry's foundations explain the authority model, shared vocabulary, design tokens, provider boundaries, the Linux/Qt platform baseline, and global composition rules.
+N0metry's foundations explain the authority model, shared vocabulary, canonical design laws, public QML API, QML-native providers, Linux host integration, and global configuration.
 
 ## Start with the architecture
 
+[Architecture and Ecosystem Overview](/foundations/architecture/) defines the active Linux desktop + Qt Quick/QML system, stable public facades, provider responsibilities, and host boundary.
+
+[Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) separates mathematical/semantic laws from public component APIs, Qt/QML runtime implementation, and Linux host services.
+
 [Linux and Qt Platform Baseline](/foundations/platform-baseline/) defines the supported Qt generation, Linux/session assumptions, CMake/tooling baseline, required modules, and QML CI smoke environment.
 
-[Architecture and Ecosystem Overview](/foundations/architecture/) explains how the specification, token contracts, providers, skins, global configuration, central composition, components, and renderers fit together.
-
-[Architecture Risks and Design Gaps](/foundations/architecture-risks/) records unresolved cross-domain issues that must be addressed before Engine design.
+[Architecture Risks and Design Gaps](/foundations/architecture-risks/) tracks QML module trust/lifetime, Geometry fidelity/performance, cross-engine configuration, and desktop-integration risks.
 
 ## Shared vocabulary
 
-[Core terminology](/foundations/terminology/) defines the terms used throughout N0metry. The vocabulary distinguishes design tokens, semantic roles, providers/layers, skins, resolved generations, components, and renderers.
+[Core terminology](/foundations/terminology/) defines the active Design Law, QML module, provider object, stable facade, Qt Quick runtime, and Linux host vocabulary.
 
-## Providers and scripting
+## Historical architecture references
 
-[Layers, Providers and Scripting](/foundations/layers-and-scripting/) defines provider roots, JavaScript modules, root-owned composition, typed outputs, dependencies, and security constraints.
+The following pages document superseded JavaScript/JSON architecture decisions. They remain available for traceability and MUST NOT be used as active implementation instructions:
 
-[Engine and Host Integration](/foundations/engine-and-host-integration/) defines the portable Engine architecture, direct host integration, one-file JSON output, and the renderer boundary.
-
-[Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/) defines the V1 provider descriptor, synchronous root invocation, host compile request/result, and JavaScript compatibility baseline.
+- [Layers, Providers and Scripting](/foundations/layers-and-scripting/) — historical JavaScript ESM provider roots and compile contract (D-119–D-126).
+- [Engine and Host Integration](/foundations/engine-and-host-integration/) — historical portable JavaScript Engine and JSON-generation pipeline.
+- [Provider Root and Engine API Contract](/foundations/provider-root-and-engine-api/) — historical default-export/compile(context) provider contract.
 
 ## Design laws
 
-[Design Principles](/design-laws/principles/) establishes the high-level laws that apply across every visual domain. The [Design Laws index](/design-laws/) tracks the individual domain specifications.
+[Design Principles](/design-laws/principles/) defines the high-level semantic rules. The [Design Laws index](/design-laws/) tracks the domain specifications and their relationship to the QML implementation.

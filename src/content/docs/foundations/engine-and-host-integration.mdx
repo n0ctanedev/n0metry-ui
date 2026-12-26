@@ -3,6 +3,8 @@ title: Engine and Host Integration
 description: The portable N0metry Engine API, host integration, provider loading, compilation lifecycle, and single JSON output.
 ---
 
+**Superseded historical architecture reference — not an active implementation contract (D-131/D-132).** This page documents the former portable JavaScript Engine, JavaScript ESM provider-root, and/or JSON visual-generation architecture. Those runtime contracts are superseded by the Linux desktop + Qt Quick/QML architecture. Preserve this page for historical traceability only. Current guidance: [Architecture and Ecosystem Overview](/foundations/architecture/), [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/), and [MIGRATION-PLAN.md](https://github.com/n0ctanedev/n0metry-ui/blob/Migration/MIGRATION-PLAN.md). Do not implement the APIs or examples below as current N0metry runtime behavior.
+
 **Status: Owner-approved Engine architecture and V1 invocation contract (D-119–D-126), with Material/Color typed category APIs specified by D-127.** The Engine is a portable JavaScript design-data compiler. It is not a renderer, framework adapter, daemon requirement, or provider package manager. The APIs and category outputs for Material and Color are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/); other category schemas, metadata/settings, the minimum supported Qt version, and runtime isolation details remain open.
 
 ## 1. The responsibility split
