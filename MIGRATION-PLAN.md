@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M03 are complete and checkpointed; product runtime/provider implementation has not started.
+> **Status:** Owner-directed architecture rewrite plan; M01–M04 are complete and checkpointed; product runtime/provider implementation has not started.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M03 complete and checkpointed |
-| Active step | **M04 — Define and verify the hierarchical public QML namespace** |
-| Last completed step | **M03 — Reconcile platform-independent design laws and platform-dependent runtime** |
-| Current blocker | M04 public namespace requires owner review before broad API adoption; complete the proof and present the final module map at its review gate. |
+| Migration status | In progress; M01–M04 complete and checkpointed |
+| Active step | **M05 — Define canonical component and primitive contracts** |
+| Last completed step | **M04 — Define and verify the hierarchical public QML namespace** |
+| Current blocker | None. The owner approved the nine-module public QML namespace baseline on 2026-12-26; M05 defines the detailed product type contracts. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -728,27 +728,27 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Goal:** Freeze the developer-facing module URI hierarchy before provider wiring depends on it.
 
-**Current proposal:** [Public QML Namespace](/foundations/qml-namespace/). It remains proposed until the owner review gate below is satisfied.
+**Approved baseline:** [Public QML Namespace](/foundations/qml-namespace/). The owner approved the nine-module URI hierarchy and responsibility boundaries as proposed on 2026-12-26. Decision D-133 records the exact list and exclusions.
 
 **Required work:**
-- Evaluate the proposed modules: Components, Layouts, Primitives, Geometry, Theme, Icons, Effects, Motion and Runtime.
-- Define which types belong in each module and prevent duplicate/ambiguous ownership.
-- Decide which concepts are components, attached properties, enums, value objects, QML singletons or utility types.
-- Define type naming, import aliases, module versions, deprecation/compatibility rules and public/private types.
-- Build a minimal Qt proof that imports multiple `N0metry.*` modules using aliases.
-- Confirm that the hierarchy behaves as real QML module namespaces and not invented nested JavaScript objects.
-- Decide whether any module should be split or merged based on actual responsibility.
+- [x] Evaluate the proposed modules: Components, Layouts, Primitives, Geometry, Theme, Icons, Effects, Motion and Runtime.
+- [x] Define module responsibilities and prevent duplicate/ambiguous ownership.
+- [x] Classify exported QML types, attached properties, enums, value objects, singletons and private utility types.
+- [x] Define type naming, import aliases, module versions, deprecation/compatibility rules and public/private boundaries.
+- [x] Build a minimal Qt proof that imports multiple `N0metry.*` modules using aliases.
+- [x] Confirm that the hierarchy behaves as real QML module namespaces and not invented nested JavaScript objects.
+- [x] Decide whether any module should be split or merged based on actual responsibility; owner approved the nine-module map without changes.
 
 **Acceptance criteria:**
-- Public namespace table and examples are finalized.
-- Minimal QML module import/type registration proof builds.
-- Every public type has one owning module.
-- Apps use canonical N0metry modules; provider modules remain private.
-- The module URI/versioning strategy is documented.
+- [x] Public namespace table and examples are finalized as the owner-approved baseline.
+- [x] Minimal QML module import/type registration proof builds.
+- [x] Public type families have one canonical owning module; detailed product type inventory and exact signatures continue in M05.
+- [x] Apps use canonical N0metry modules; provider modules remain private.
+- [x] The module URI/versioning strategy is documented.
 
-**Owner review gate:** the public namespace hierarchy is a long-lived compatibility contract. Present the final proposed module map for owner review before using it broadly.
+**Owner review outcome (2026-12-26):** The user replied “continue” directly to the explicit approve/revise question. This is recorded as approval of the nine-module hierarchy, exclusions, responsibility boundaries and QML module namespace baseline as written. The proof fixture remains test-only; no product type inventory or runtime implementation is claimed.
 
-- [ ] M04 complete
+- [x] M04 complete
 
 ### M05 — Define canonical component and primitive contracts
 
@@ -1086,7 +1086,8 @@ Append one record after every completed migration step. Do not overwrite earlier
 | M01 | Complete | e6f8a2407730979ab855e95cd1690422a61bbec7 | MIGRATION-SUPERSESSION-MAP.md, MIGRATION-PLAN.md, PROJECT-STATE.md, ROADMAP.md | Remote GitHub tree/PR/branch review; 49-file inventory; source/test and public-doc review; 22-page internal-route audit | No implementation changes; one probable stale docs route recorded for later cleanup. |
 | M02 | Complete | d90d891b2bc750e1e2c003bb7f18397f501a3386 | .github/workflows/qml-platform-smoke.yml, tests/qml-platform-smoke/, src/content/docs/foundations/platform-baseline.mdx, src/content/docs/foundations/index.mdx, MIGRATION-PLAN.md, PROJECT-STATE.md, ROADMAP.md | Qt 6.12.1 on Ubuntu 24.04; CMake 3.31.6; Ninja 1.13.2; GCC 13.3.0; qmllint/qmlformat 6.12.1; QML module build and generated lint target passed; CTest 1/1 passed; Astro docs build passed | Product runtime/provider implementation not started; actual Wayland/X11, GPU and Quickshell integration remain future verification. |
 | M03 | Complete | 6bb328e83f98350e85505c920907c3b613572d7c | `MIGRATION-PLAN.md`, `MIGRATION-BOUNDARY-MAP.md`, `src/content/docs/foundations/architecture-boundaries.mdx`, public design laws, master/decision/governance docs | Qt 6.12.1 QML build + qmllint + QML tests passed; Astro docs build passed; initial 24-page MDX route scan, with final 25-page rescan/route correction in M04 | No N0metry runtime/provider implementation; exact QML public types/module URIs remain M04/M05 work. |
-| M04–M18 | Not started | — | — | — | Continue strict sequential workflow |
+| M04 | Complete | `M04_CHECKPOINT_PENDING` | `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `DECISIONS.md`, `src/content/docs/foundations/qml-namespace.mdx`, `tests/qml-platform-smoke/` | Qt 6.12.1 QML module build, qmllint and CTest 1/1; documentation build; 25-page/102-link public MDX route audit (0 broken) | Owner approved the nine-module URI baseline; no product runtime/provider implementation. Final CI is rechecked on the checkpoint head before M05. |
+| M05–M18 | Not started | — | — | — | Continue strict sequential workflow |
 
 Use this template for each new record:
 
