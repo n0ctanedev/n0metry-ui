@@ -2,6 +2,21 @@
 
 This roadmap tracks the order of work. A milestone is complete only when its deliverables are reviewed, internally consistent, and the relevant documentation is updated. A drafted page is not an approved law.
 
+## Active program — Linux/QML-native architecture migration
+
+The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRATION-PLAN.md). That file is the single source of truth for the ordered M01–M18 migration steps, step acceptance criteria, checkboxes and checkpoint log.
+
+**Execution rule:** complete exactly one numbered step at a time. Do not begin the next step until the current step has passed its acceptance criteria, been marked complete in MIGRATION-PLAN.md, had the current-state/checkpoint updated, and been committed to the same `Migration` branch/PR. The migration PR remains draft and unmerged until the complete plan receives owner review.
+
+| Migration phase | Steps | Current status |
+|---|---|---|
+| Audit and platform/design boundaries | M01–M03 | Not started |
+| Public API, providers, runtime and configuration | M04–M10 | Not started |
+| QML implementation and provider migration | M11–M15 | Not started |
+| Desktop integration, hardening and closure | M16–M18 | Not started |
+
+The phases below record the **pre-migration architecture roadmap**. They remain historical progress records; their incomplete JavaScript Engine, JSON schema, renderer and Web tasks are superseded by MIGRATION-PLAN.md and MUST NOT be executed as the current roadmap.
+
 ## Phase 0 — Repository and documentation foundation
 
 - [x] Establish repository identity and documentation structure.
