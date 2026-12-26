@@ -10,7 +10,7 @@ This is the active architecture authority for the migration. N0metry V1 is a Lin
 
 The architecture has four ownership layers:
 
-1. **Mathematical/semantic Design Laws:** canonical meanings and outcomes, including Geometry, Color/N0ir, Material, Surface/Color roles, dimensions, interaction states, accessibility, typography, iconography, effects, and motion. These laws remain independent of QML syntax wherever their meaning can be stated without a platform.
+1. **Mathematical/semantic Design Laws:** canonical meanings and outcomes, including Geometry, Color/N0ir, Material, Surface/Color roles, dimensions, interaction states, accessibility, typography, iconography, effects, motion, and semantic SFX event meaning. These laws remain independent of QML syntax wherever their meaning can be stated without a platform.
 2. **Public QML API:** canonical hierarchical modules, exported types, component properties/signals/states, layouts, instance overrides, and stable N0metry facades. This API is intentionally Qt/QML-dependent.
 3. **Qt/QML runtime and providers:** QML module loading/registration, provider selection/wiring/lifetime, actual QML types/objects/Components, and Qt Quick rendering.
 4. **Linux host/system integration:** persistence, file watching, import paths, installed package locations, process/session services, and shared configuration coordination across independent QML engines.
@@ -18,6 +18,12 @@ The architecture has four ownership layers:
 N0metry selects and wires provider implementations behind stable public facades. Providers supply actual QML objects/types/Components, not JavaScript roots that return serialized category data. C++ is permitted only for justified Qt/Linux host duties and is not a second provider UI language.
 
 Pure mathematical calculations MAY be isolated, tested, or reused by unrelated software. That does not create a supported non-Qt N0metry runtime, a public cross-platform provider ABI, or a Web renderer. Reuse MUST preserve the applicable canonical laws. See [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) and [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md).
+
+### Owner-directed extension recorded 2026-12-26 (D-134/D-135)
+
+The active provider model has **eight** categories: Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. SFX is the audio-feedback provider, distinct from visual Effects and Motion. N0metry-owned Components dispatch semantic interaction events; the selected SFX provider supplies customizable event-to-sound mappings and QML-native playback. Users can replace/reset provider-default sounds and adjust master/per-event enablement and volume through provider-level overrides while installed package defaults remain immutable.
+
+The revised M05 public API proposal also adds DialogSurface, SidebarSurface and FloatingPanelSurface primitives, plus Dialog, Sidebar, FloatingPanel, Menu and MenuItem semantic Components. These types reuse the existing 25 Surface roles; specialized surface primitives do not add role IDs or own overlay interaction semantics. The exact public ABI remains subject to the M05 owner-review gate. See D-134, D-135 and [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx).
 
 The remaining sections preserve earlier project history. Any conflict between an older proposal and this boundary is resolved in favor of D-131/D-132 and MIGRATION-PLAN.md.
 
