@@ -259,7 +259,6 @@ ProgressBar is informational and not focusable by default. **from** must be less
 | Member | Type / default | Contract |
 |---|---|---|
 | **title** | string = "" | Dialog title and default accessible name where no explicit Accessible.name is supplied. |
-| **modal** | bool = true | A modal Dialog blocks interaction with the owning window's background and contains keyboard focus. |
 | **open** | bool = false | Requests the dialog to be shown/hidden. |
 | **dismissOnEscape** | bool = true | Escape rejects/closes the dialog through the canonical dismissal path. |
 | **dismissOnBackdropClick** | bool = false | Backdrop clicks do not silently discard a dialog by default. |
@@ -267,7 +266,7 @@ ProgressBar is informational and not focusable by default. **from** must be less
 | **accepted()**, **rejected()** | signals | Report the semantic completion path after the dialog accepts/rejects. |
 | **opened()**, **closed()** | signals | Report completed visibility transitions. |
 
-Dialog MUST transfer focus into its content on open, keep focus within the modal when **modal** is true, expose an accessible dialog role/name, and restore focus to the invoking control when closed if that control remains valid. Accept/reject actions and Escape use one semantic completion path each; providers render the surface but do not invent result behavior.
+The V1 Dialog is modal by definition: it MUST transfer focus into its content on open, keep focus within the dialog, expose an accessible dialog role/name, and restore focus to the invoking control when closed if that control remains valid. Non-modal transient content uses FloatingPanel instead. Accept/reject actions and Escape use one semantic completion path each; providers render the surface but do not invent result behavior.
 
 ### 4.10 Sidebar
 
