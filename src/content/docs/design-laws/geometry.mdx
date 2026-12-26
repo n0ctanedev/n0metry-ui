@@ -5,6 +5,8 @@ description: The vector shape, edge, corner, smoothing, coordinate, and path law
 
 **Status: Owner-approved Geometry direction (D-043/D-047–D-092, 2026-12-17).** Geometry definitions are associated with the fixed, specification-owned Surface role vocabulary; the selected Material layer paints those role-addressed regions. Corner power follows one canonical linear cut-to-round morph across all Geometry Providers, from an exact 45-degree chamfer to an exact circular arc, using one radius/extent parameter. Smoothing affects joins only. The canonical path model supports shape-local `nu` coordinates, normalized outer bounds, SVG-like commands including full elliptical arcs, affine transforms, compound contours with non-zero winding and arbitrary valid nesting. Inner geometry is built from true inward parallel offsets; offset intersections are trimmed, concave topology is resolved where possible, and oversized insets are proportionally constrained. Geometry owns path and stroke alignment; Material paints Geometry-defined regions. Invalid geometry fails the candidate generation atomically. The Surface catalogue now includes a semantic `frame.*` family, but this does not finalize Geometry's separate Frame concept, which remains deferred; notches are not Geometry features. Exact typed schemas, numerical algorithms and validation tolerances remain open. This specification is renderer-independent.
 
+**Provider API proposal:** [Geometry Provider API V1 — Proposal](/reference/geometry-provider-api-v1/) translates the approved laws into proposed typed records and an output shape. It is pending owner review and is not yet a frozen API.
+
 ## 1. Purpose
 
 The Geometry System defines the shape language shared by all N0metry-compatible applications.
@@ -237,7 +239,7 @@ Stroke alignment remains centered by default. An explicitly defined canonical se
 
 The Geometry Provider is responsible for generating requested vector geometry, applying the canonical corner morph and smoothing semantics, and constructing valid edge and corner features. It MAY define custom shape profiles, but all profiles MUST use the canonical engine-owned shape/path model and obey shared coordinates, dimensions, contours, interpolation, continuity, validity, and output rules.
 
-The provider may perform internal calculations in Lua. Its compile entry point MUST submit values through the engine-defined Geometry API and output contract.
+The provider may perform internal calculations in its JavaScript ESM root and statically imported helper modules. Its synchronous compile entry point MUST submit values through the engine-defined Geometry API and output contract.
 
 The N0metry Engine is responsible for:
 
@@ -247,7 +249,7 @@ The N0metry Engine is responsible for:
 - Composing the Geometry Provider output with other active providers.
 - Publishing ready-to-render geometry data in the compiled bundle.
 
-Qt and Quickshell renderers consume the prepared geometry. They MUST NOT execute the provider's Lua calculations or independently reconstruct provider geometry.
+Qt and Quickshell renderers consume the prepared geometry. They MUST NOT execute provider calculations or independently reconstruct provider geometry.
 
 ## 10. Draft conformance requirements
 

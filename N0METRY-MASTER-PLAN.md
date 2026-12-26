@@ -837,7 +837,7 @@ The host calls the Engine API directly, owns file observation/scheduling and out
 
 Cross-category-layer dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. Exactly one category layer is active per canonical provider category in a resolved skin. Surface is a specification-owned role vocabulary, not a provider category. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
 
-Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. Material and Color category API signatures/types/output schemas are specified by D-127. The exact API contracts for Geometry, Effects, Typography, Iconography, and Motion, provider metadata/settings and dependency compatibility, minimum supported Qt/Quickshell version, host module-loading interface, runtime isolation, and whole-generation JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/), [Engine and Host Integration](/foundations/engine-and-host-integration/), and [Material and Color Provider API V1](/reference/material-color-api-v1/).
+Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. Material and Color category API signatures/types/output schemas are specified by D-127. A draft Geometry category API is documented in [Geometry Provider API V1 — Proposal](/reference/geometry-provider-api-v1/) and awaits owner review. Effects, Typography, Iconography, and Motion API contracts, provider metadata/settings and dependency compatibility, minimum supported Qt/Quickshell version, host module-loading interface, runtime isolation, and whole-generation JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/), [Engine and Host Integration](/foundations/engine-and-host-integration/), and [Material and Color Provider API V1](/reference/material-color-api-v1/).
 
 
 ## 20.5 V1 color architecture
@@ -1484,8 +1484,8 @@ The following items are intentionally not finalized. Agents must not silently in
 
 ## 66. Provider API and compiled JSON contracts
 
-- Exact n0 namespaces, constructors, argument signatures, and TypeScript types for Geometry, Effects, Typography, Iconography, and Motion; Material and Color category contracts are specified by D-127.
-- Remaining canonical category output fields, data types, units, and validation rules for Geometry, Effects, Typography, Iconography, and Motion; Material and Color output schemas are specified by D-127.
+- Geometry type names, serialized fields, transform representation, and constructor surface in the draft [Geometry Provider API V1 — Proposal](/reference/geometry-provider-api-v1/) pending owner review; Effects, Typography, Iconography, and Motion n0 namespaces, constructors, signatures, and TypeScript types remain open. Material and Color category contracts are specified by D-127.
+- Final approval of Geometry's candidate category output structure and validation rules; Effects, Typography, Iconography, and Motion output fields, types, units, and validation rules remain open. Material and Color output schemas are specified by D-127.
 - Full metadata/settings schema and supported settings controls.
 - Cross-category dependency compatibility/range declarations and provider API compatibility policy.
 - Whole-generation JSON schema, required fields, versioning, and migrations.
@@ -1493,7 +1493,7 @@ The following items are intentionally not finalized. Agents must not silently in
 - Numeric representation, deterministic serialization, and asset reference/embedding strategy.
 - Basic actionable-log formatting and source-location details.
 
-The provider root descriptor, synchronous compile(context) entry, createEngine()/engine.compile(request) host API, and ES2016 ESM baseline are specified in D-124–D-126. Material and Color category API signatures/types and JSON representations are specified in D-127. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine boundary.
+The provider root descriptor, synchronous compile(context) entry, createEngine()/engine.compile(request) host API, and ES2016 ESM baseline are specified in D-124–D-126. Material and Color category API signatures/types and JSON representations are specified in D-127. Geometry's API remains a review proposal, not an accepted contract. Renderer adapter ABI and Engine graphics-capability negotiation are outside the Engine boundary.
 
 ## 67. Configuration
 
@@ -1739,6 +1739,7 @@ Current human-facing content under `src/content/docs/` includes:
 - Foundations: architecture, architecture risks, Engine/host integration, provider-root/Engine API, layers/providers/scripting, terminology, and their cross-references.
 - Design laws: Design Principles, Dimensions and Spacing, Geometry, the locked N0ir Color System, Color Perception, the Color Visualizer guide, the canonical 25-role Surface registry, the Materials V1 paint/rendering law, and the typed Design Token System.
 - Reference: [Material and Color Provider API V1](/reference/material-color-api-v1/), which specifies D-127's TypeScript-facing authoring operations, complete category outputs, validation/error behavior, and portable JSON payloads.
+- Proposal: [Geometry Provider API V1 — Proposal](/reference/geometry-provider-api-v1/), which drafts the Geometry authoring records, complete Surface-role output, validation, and JSON representation pending owner review.
 
 The canonical Surface and Color registries are approved and closed. The Color provider's built-in V1 default is N0ir; older Prism and multi-model experiments remain historical rather than active built-in V1 options. Material/Color authoring and category output schemas are specified by D-127. The exact APIs for other provider categories, whole-generation JSON schema/versioning, provider metadata/settings/compatibility, host integration matrix, runtime isolation, and numeric conformance remain open.
 
@@ -1777,11 +1778,11 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 
 ## 83. Immediate next actions for the next agent
 
-The current D-127 workstream is [PR #34 — docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. Its specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
+D-127 is complete in [PR #34 — docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), merged at `7ac41d7035e62c3b4caafca22c48ee675e3e0afe`. Its specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/). The current category API proposal is Geometry Provider API V1 on `architecture/geometry-provider-api-v1`.
 
 Before changing that contract, read the current Material, Color, Surface, token, provider-root, Engine/host, and decision-register documents. Preserve D-124–D-126 and the renderer boundary. Material must retain its four V1 paint kinds and exactly `{ fill, opacity }`; Color must retain the closed 21-token output with both appearances and both variants. Do not add a Color variant selector while global-versus-component selection remains unresolved.
 
-The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; complete JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented API is not a shipped runtime.
+The remaining tasks after D-127 are the Geometry API proposal awaiting owner review, Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; complete JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation.
 
 # Part XV — The project in one paragraph
 
