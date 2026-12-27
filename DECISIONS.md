@@ -1228,7 +1228,7 @@ This decision expands D-134's initial event families and does not add a public `
 
 **Status:** Owner-directed architecture clarification for the M05 public Component contract (2026-12-27); must be incorporated before M05 can pass owner review.
 
-Every canonical N0metry QML Component MUST define its own canonical semantic bindings internally. In particular, its exact Surface-role bindings and SFX-event bindings are fixed by the N0metry-owned Component definition. They are not runtime configuration, provider overrides, skin data, app-authored properties, or user-configurable component metadata.
+Every canonical N0metry Component MUST define its canonical semantic bindings internally. In particular, each provider-supplied QML implementation of that Component hardcodes its exact Surface-role bindings and SFX-event bindings as required by the N0metry-owned Component specification. They are not runtime configuration, provider overrides, skin data, app-authored properties, or user-configurable component metadata.
 
 ### Component-owned binding manifest
 
@@ -1239,11 +1239,12 @@ Each public Component definition MUST include a reviewed, immutable internal man
 - The interaction/state transition that triggers each event, plus the permitted typed input/context variants.
 - The Component family identity used for matching, diagnostics, and conformance tests.
 
-The manifest lives in the canonical QML Component implementation or immutable implementation data generated from its reviewed specification. It MUST NOT be loaded from `global.json`, provider settings, skin configuration, user files, or runtime override maps. It MUST NOT be publicly writable or replaceable through a property, attached property, style selector, provider setting, or application callback.
+The manifest lives in the QML Component implementation supplied by the selected Components provider, or in immutable implementation data generated from N0metry's reviewed specification. It MUST NOT be loaded from `global.json`, provider settings, skin configuration, user files, or runtime override maps. It MUST NOT be publicly writable or replaceable through a property, attached property, style selector, provider setting, or application callback.
 
 ### Strict responsibility split
 
-- **N0metry Component definition:** owns the canonical component semantics and hardcodes its Surface-role and SFX-event bindings.
+- **N0metry Component specification:** owns canonical component semantics and dictates each Component's exact Surface-role and SFX-event bindings.
+- **Components provider implementation:** supplies the actual QML Component and hardcodes those specified bindings in the component implementation; it MUST conform and cannot redefine them.
 - **Geometry, Material, Color and visual Effects providers:** resolve the visual result for the exact Surface roles supplied by the Component. They MUST NOT choose a different role or change the region's semantic identity.
 - **SFX provider:** resolves an event ID and typed context already dispatched by the Component to an audio asset and playback behavior. It MUST NOT add, remove, rename, retime, or redirect the Component's event bindings. It may suppress sound playback under the selected playback policy without modifying the semantic event.
 - **Runtime:** coordinates QML Components and selected providers while preserving the immutable binding manifest.
