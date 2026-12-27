@@ -12,11 +12,11 @@ The approved [public QML namespace](/foundations/qml-namespace/) determines modu
 The contract follows the four-layer boundary:
 
 1. **Design Laws** own canonical semantic meaning: Surface and Color vocabularies, component roles, interaction/state transitions, event identities, dimensional rules, and accessibility outcomes.
-2. **Public QML Components** expose the stable application-facing types, supported properties/signals, child composition, and documented instance values. Their N0metry-owned QML definitions contain immutable internal bindings to canonical Surface roles and SFX event IDs.
+2. **Public QML Components** expose the stable application-facing types, supported properties/signals, child composition, and documented instance values. Their QML implementations, supplied by the selected Components provider, contain immutable internal bindings to canonical Surface roles and SFX event IDs.
 3. **QML providers/runtime** supply the selected Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX implementations. They resolve the visual/audio output for the fixed bindings; they do not rewrite the bindings or decide component semantics.
 4. **Linux host services** provide shared settings, system accessibility preferences, input/session integration, and coordination between QML engines.
 
-The canonical Component definition is the authority for its own semantics. The public QML API MUST NOT expose a way to replace its internal Surface-role or SFX-event bindings. A provider MUST NOT decide whether a control is checked, invalid, disabled, busy, focused, or activatable. A skin/provider may change resolved visual or audio presentation while preserving the canonical meaning and binding identity.
+The N0metry Component specification is the authority for canonical semantics; each provider-supplied QML implementation of that Component must conform to it and hardcode the specified bindings. The public QML API MUST NOT expose a way to replace its internal Surface-role or SFX-event bindings. A provider MUST NOT decide whether a control is checked, invalid, disabled, busy, focused, or activatable. A skin/provider may change resolved visual or audio presentation while preserving the canonical meaning and binding identity.
 
 The shared construction model remains:
 
@@ -317,14 +317,14 @@ The researched `QtMultimedia.SoundEffect` candidate supports source, loops, mute
 
 ## 3.5 Canonical Component-owned Surface and SFX bindings
 
-Every public semantic Component MUST contain its canonical visual-role and SFX-event bindings inside the N0metry-owned QML Component definition. These bindings are part of the Component's semantic implementation, not runtime configuration.
+Every public semantic Component MUST contain its canonical visual-role and SFX-event bindings inside its QML Component implementation, supplied by the selected Components provider and conforming to the N0metry-owned semantic specification. These bindings are part of the Component's semantic implementation, not runtime configuration.
 
 The internal binding manifest is fixed for each exported Component type and MUST declare:
 
 - **Surface bindings:** the exact canonical `n0.surface.*` role assigned to each internal visual region owned by the Component. A composite Component may bind more than one region (for example, a primary control body and a separate focus-indicator region). A region keeps its assigned role across hover, press, focus-visible, disabled, checked, busy, and other states; state context changes the provider-resolved treatment, not the region's semantic role.
 - **SFX bindings:** the exact canonical event IDs from Section 3.4 that the Component dispatches, the state/gesture transition that triggers each event, and the allowed typed context variants. A Button's press, release, click, accepted activation, and optional checkable-state transition are distinct fixed bindings.
 
-The binding manifest is authored in the trusted QML Component implementation (or generated as immutable implementation data from the reviewed specification). It is not a public property, attached property, mutable object, runtime-loaded mapping file, provider setting, skin setting, or entry in `global.json`. No application, user configuration, skin, runtime override, or selected category provider may replace, add, remove, rename, or reassign these bindings.
+The binding manifest is authored as fixed data in the trusted QML Component implementation supplied by a Components provider (or generated as immutable implementation data from the reviewed N0metry specification). It is not a public property, attached property, mutable object, runtime-loaded mapping file, provider setting, skin setting, or entry in `global.json`. No application, user configuration, skin, runtime override, or selected category provider may replace, add, remove, rename, or reassign these bindings.
 
 **Provider responsibilities are deliberately separate:**
 
