@@ -193,7 +193,7 @@ A committed state transition emits the relevant semantic event once. For example
 | **RadioButton** | Hover/focus/press lifecycle, select/deselect, group-selection change. |
 | **Switch** | Hover/focus/press lifecycle, toggle activate/deactivate. |
 | **Slider / value controls** | Focus/press lifecycle, value-change begin/step/commit/cancel, increase/decrease variants, min/max boundary attempt. |
-| **TextField / TextArea** | Focus enter/leave, edit begin/commit/cancel/clear, accepted/submit, validation accept/reject. Printable-key cues are separately configurable and never include typed text. |
+| **TextField / TextArea** | Focus enter/leave, edit begin/commit/cancel/clear, accepted/submit, validation accept/reject. Printable-key sounds are Response-channel cues and never include typed text; they are excluded by the Events preset. |
 | **ComboBox / chooser, if later added to the public inventory** | Open/close, option highlight, select/commit, cancel, and disabled-attempt. |
 | **Menu / MenuItem** | Menu open/close, item hover/focus, item activate, check/uncheck, submenu cues when a future submenu contract exists. Menu uses menu-specific open/close events rather than also emitting generic FloatingPanel open/close events. |
 | **Dialog** | Open/close, accept/reject, Escape dismissal, backdrop dismissal when enabled, and validation/feedback results. |
@@ -296,7 +296,27 @@ Every canonical SFX event ID MUST belong to exactly one of these three N0metry-d
 | **Attentions** | Cues intended to attract the user's attention to a message, overlay, or external outcome. | Notifications, alerts, informational/success/warning/error feedback, and Dialog, popup, Menu, or FloatingPanel presentation/dismissal cues. |
 | **Response** | Cosmetic, low-level feedback that makes input and pointer interaction feel responsive but does not communicate an action result. | Keyboard typing/key feedback, hover/focus feedback, pointer/gamepad press phases, navigation ticks, and cosmetic scroll/gesture cues. |
 
-A Dialog's presentation cue belongs to **Attentions**; an action taken inside it belongs to **Events**. A physical key/press/hover cue belongs to **Response**; an accepted keyboard activation or button action belongs to **Events**. Providers MUST use the canonical channel assignment and MUST NOT move events between channels or introduce extra user-facing channel groups.
+A Dialog's presentation cue belongs to **Attentions**; its accept/reject action belongs to **Events**. A Menu or popup opening/closing cue belongs to **Attentions**; a MenuItem activation/check belongs to **Events**. A physical key down/up/repeat, pointer button down/up, hover/focus, navigation tick, or cosmetic gesture cue belongs to **Response**; a recognized click, accepted keyboard/gamepad confirm, shortcut action, or committed control state/value/edit result belongs to **Events**. Providers MUST use the canonical channel assignment and MUST NOT move events between channels or introduce extra user-facing channel groups.
+
+The channel is derived from the canonical event ID, not from the input device or a provider's chosen sound asset. Typed variants (such as mouse versus keyboard, primary versus secondary action, or control kind) may select a different audio file, but they never move an event to another channel.
+
+| Event family / phase | Channel |
+|---|---|
+| `pointer.button.down/up/cancel`, pointer hover, long-press/drag/scroll gesture phases | **Response** |
+| `pointer.click.single/double/multiple/context` | **Events** |
+| `keyboard.key.down/up/repeat`, keyboard navigation movement | **Response** |
+| `keyboard.shortcut.invoke`, accepted keyboard confirm/cancel | **Events** |
+| `gamepad.button.down/up/repeat`, gamepad navigation movement | **Response** |
+| Accepted gamepad confirm/cancel | **Events** |
+| `control.hover.*`, `control.focus.*`, `control.press.*`, hold/repeat | **Response** |
+| `control.click.*`, `control.activate`, toggle/check/uncheck, select/deselect | **Events** |
+| Value-change begin/step/cancel and edit begin/cancel | **Response** |
+| Committed value change, edit commit/clear, validation accept/reject, expand/collapse | **Events** |
+| Chooser/Menu/Dialog/Sidebar/FloatingPanel/notification presentation and dismissal lifecycle | **Attentions** |
+| Dialog accept/reject and MenuItem activate/check/uncheck | **Events** |
+| Informational/success/warning/error feedback and user-visible operation/notification outcomes | **Attentions** |
+
+The table assigns every event family in the V1 catalogue to one channel. Where a component-specific family reuses a generic event, it inherits that generic event ID's channel. A separately defined semantic result (for example Dialog accept) uses its own assigned channel. No event may be double-counted across channels.
 
 **Presets**
 
