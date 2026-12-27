@@ -191,16 +191,16 @@ A committed state transition emits the relevant semantic event once. For example
 | Component family | Available semantic cues |
 |---|---|
 | **Button** (and a future ToolButton only if added by a reviewed public API extension) | Hover enter/leave, focus enter/leave, press begin/end/cancel/hold/repeat, single/double/multiple/context click, activate, and toggle activate/deactivate when checkable. |
-| **CheckBox** | Hover/focus/press lifecycle, check/uncheck, validation accept/reject where applicable. |
+| **CheckBox** | Hover/focus/press lifecycle and check/uncheck. The approved CheckBox API has no validator or validation-message property. |
 | **RadioButton** | Hover/focus/press lifecycle, select/deselect, group-selection change. |
 | **Switch** | Hover/focus/press lifecycle, toggle activate/deactivate. |
 | **Slider / value controls** | Focus/press lifecycle and value-change begin/step/commit/cancel with increase/decrease context. Reaching a clamped minimum/maximum without a value change emits no separate boundary event; V1 defines no boundary-attempt event ID. |
 | **TextField / TextArea** | Focus enter/leave and edit begin/commit/clear. TextField maps accepted input to the edit-commit event; its configured validator may emit validation accept/reject. TextArea has no independent submit or validator API in this baseline. Printable-key sounds are host input cues in Response and never include typed text; they are excluded by the Events preset. |
 | **ComboBox / chooser, if later added to the public inventory** | Open/close, option highlight, select/commit, cancel, and disabled-attempt. |
 | **Menu / MenuItem** | Menu open/close, item hover/focus, item activate, and check/uncheck. Menu uses menu-specific open/close events rather than also emitting generic FloatingPanel open/close events. Submenu cues remain deferred. |
-| **Dialog** | Open/close, accept/reject, Escape dismissal, backdrop dismissal when enabled, and validation/feedback results. |
-| **Sidebar** | Docked expand/collapse or Overlay open/close; modal Overlay dismissal has its own context variant. |
-| **FloatingPanel** | Open/close, outside-press dismissal, Escape dismissal, anchor/placement fallback where a visible semantic outcome exists. |
+| **Dialog** | Open/close, accept/reject, Escape dismissal, and backdrop dismissal when enabled. Host/application feedback or validation outcomes may occur while a Dialog is presented, but they are separate outcome events, not Dialog-owned bindings. |
+| **Sidebar** | Docked expand/collapse or Overlay open/close. A modal Overlay adds the existing scrim Surface role; its lifecycle still uses the same Sidebar Overlay event IDs and the declared `presentation=Overlay` variant. |
+| **FloatingPanel** | Open/close, outside-press dismissal and Escape dismissal. Anchor/placement fallback does not dispatch a separate event. |
 | **ScrollRegion / draggable surface** | Host input integration dispatches scroll begin/step/end and, where drag-to-scroll is recognized, drag begin/end/cancel with the active ScrollRegion target context. High-frequency movement is coalesced rather than played per frame. |
 
 
