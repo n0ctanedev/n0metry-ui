@@ -1200,20 +1200,18 @@ Variant matching MUST be deterministic and may select different sounds for a gen
 - SFX is not a global keystroke or pointer logger. Keyboard events are considered only when the focused N0metry component handles/accepts them.
 - Never send typed text, password/clipboard contents, arbitrary key text/codepoints, raw native scan codes, user-entered values, file/document names, URLs, pointer coordinates or accessibility text in an SFX event.
 - Printable typing is represented only by a coarse `keyClass=printable`, never by the entered character.
-- Raw key-repeat, hover, focus, pointer phases, disabled-attempt, scroll steps and other high-frequency cues are individually configurable but silent by default in the base provider profile.
+- Raw key-repeat, hover, focus, pointer phases, disabled-attempt and scroll-step cues belong to the Response channel. They are omitted by the Events preset and remain available through All sounds or a custom channel selection; no per-event enable toggle is exposed.
 - Accessibility/programmatic invocations are distinguishable from physical input and remain silent by default unless the user opts in.
 
 ### Routing, fallback and composition
 
-The provider resolves exact event+component+input-device+key/button+gesture+state mappings before progressively less-specific event/control/source mappings, the event default, family default and finally silence. Missing/unsupported assets fall back or remain silent; they never block input.
+The provider resolves exact event+component+input-device+key/button+gesture+state mappings before progressively less-specific event/control/source mappings, the event default, family default and finally silence. A valid user local-file override for an exact canonical event ID takes precedence over provider mappings for that event. Missing/unsupported assets fall back or remain silent; they never block input.
 
-Gesture composition MUST be configurable as `all`, `preferSemantic`, `preferPhysical`, `semanticOnly` or `physicalOnly`. This lets a user intentionally hear press + release + click + activation, or suppress low-level precursor cues in favor of one semantic activation sound. Runtime correlation ensures each input phase/event is dispatched once. Repeat and scroll-step events support cooldown, maximum rate and coalescing.
+The provider uses a deterministic gesture-cue composition policy to avoid duplicate feedback where appropriate. This is playback implementation behavior, not a per-event-family user control. Every canonical event remains dispatched exactly as required by the Component contract. Repeat and scroll-step events support provider-side cooldown, maximum rate and coalescing.
 
 ### Provider controls
 
-The user MUST be able to customize master enable/mute and gain; per-family playback enable/gain; per-event selected asset, playback enablement, gain and reset; and per-variant audio-asset/gain choices. The provider supports sound banks/profiles, multiple alternate assets per event with fixed/sequential/round-robin/random selection, preview of exact mappings and fallback resolution, import/validation of user-owned replacement sounds, and reset at event/group/provider scope. These controls affect only the sound response to a canonical event; they MUST NOT change which Component emits it, its canonical event ID, trigger phase, or state-transition association.
-
-Playback controls include cooldown/rate limiting, repeat coalescing, event priority, voice concurrency, and overlap/restart/ignore behavior. Unsupported controls must be reported unavailable rather than simulated. Package-owned defaults stay immutable; user mappings/assets remain in the provider settings/asset domain. Global system audio-device selection remains a host/desktop responsibility.
+D-138 defines the current user-facing playback model and supersedes any conflicting control detail in this decision: provider audio assets/mappings in `data.d/`; user remapping of any canonical event ID to a compatible local SFX file; three N0metry volume channels (Events, Attentions, Response); and the All sounds, Events, and None presets. The user receives exactly one gain control per channel and no per-event/per-variant gain or enable matrix. Provider package mappings and backend policies remain provider-owned. Preview, validation and reset of event asset overrides remain available.
 
 ### Backend limitation
 
@@ -1249,7 +1247,7 @@ The manifest lives in the QML Component implementation (which may be provider/pa
 - **SFX provider:** resolves an event ID and typed context already dispatched by the Component to an audio asset and playback behavior. It MUST NOT add, remove, rename, retime, or redirect the Component's event bindings. It may suppress sound playback under the selected playback policy without modifying the semantic event.
 - **Runtime:** coordinates QML Components and selected providers while preserving the immutable binding manifest.
 
-Provider-level sound banks, audio-asset selection, per-event/per-variant gain, mute, playback enablement, variation, cooldown and voice policy remain valid playback-presentation controls. They do not constitute permission to alter the canonical SFX dispatch contract. Silencing playback does not erase the event or change the interaction outcome.
+Provider-owned event/variant audio mappings and user remapping of an event to a compatible local sound file customize playback only. The user-facing volume model is limited to the Events, Attentions and Response channels; per-event/per-variant gain controls and per-event enable toggles are not part of the V1 settings surface. Presets may silence one or more channels without erasing dispatched events or changing interaction outcomes. Provider-side cooldown and voice policies remain implementation details.
 
 ### Application authoring boundary
 
@@ -1264,3 +1262,42 @@ The current M05 proposal binds Button's primary action region to `n0.surface.int
 A different semantic role/event set requires a separately specified canonical Component or an explicit Design Law/public API revision with compatibility review. No runtime override is permitted.
 
 This decision clarifies D-134/D-135/D-136 without adding a provider category, public QML module, or new Surface-role identifier. It does not authorize product implementation before M05 owner review is completed.
+
+---
+
+## D-138 — SFX asset mappings, playback presets and three-channel volume model
+
+**Status:** Owner-directed SFX configuration decision (2026-12-27); supersedes conflicting user-control details in D-136 and D-137.
+
+The SFX provider's installed package supplies its default audio assets in the SFX category's `data.d/` directory and declares mappings from canonical `n0.sfx.*` event IDs and typed variants to those assets. Installed assets and default mappings are package-owned and remain immutable. The SFX provider resolves the event already dispatched by the canonical Component; it cannot add, remove, retime, rename, or redirect the event.
+
+Users may remap any canonical event ID to any compatible SFX file already present on the local system. The user-owned mapping takes precedence over the provider's mappings for that event and is stored in the selected provider's user-owned settings. It does not mutate installed package data. Resetting the override restores the provider's full event/variant mapping and fallback chain. File compatibility is determined by the active audio backend; unsupported or missing user files fall back to provider mappings or silence.
+
+### Fixed volume channels
+
+Every canonical SFX event ID belongs to exactly one N0metry-defined channel:
+
+1. **Events** — direct interaction and semantic action results, including button clicks/activation, accepted actions, toggles, checks, selections, committed value changes, and verification/validation acceptance or rejection.
+2. **Attentions** — cues that request the user's attention, including notifications, alerts, informational/success/warning/error feedback, and Dialog, popup, Menu, or FloatingPanel presentation/dismissal.
+3. **Response** — cosmetic, low-level interaction feedback, including keyboard typing/key sounds, hover/focus, physical press/release phases, navigation ticks, and cosmetic scroll/gesture cues.
+
+The channel assignment is part of N0metry's canonical event taxonomy. Providers cannot recategorize an event or add a new user-facing volume channel. A Dialog's appearance/dismissal is Attentions; an action performed inside it is Events. A physical key/hover/press cue is Response; an accepted keyboard activation is Events.
+
+### Playback presets
+
+The settings surface exposes exactly these presets:
+
+- **All sounds:** enables Events, Attentions and Response.
+- **Events:** enables Events and Attentions but excludes Response. This includes notification/attention cues while omitting cosmetic typing, hover and similar Response sounds.
+- **None:** disables playback on all three channels.
+
+Presets only control channel playback eligibility. They never alter Component event dispatch, event identity, asset mapping, or the stored gain values. Switching presets preserves all three channel volumes. A manually customized combination that matches none of the named presets is shown as a custom selection.
+
+### Volume controls and boundary
+
+N0metry exposes exactly three independent volume controls—one gain each for Events, Attentions and Response. A channel gain applies uniformly to every event assigned to that channel. There are no per-event, per-event-family or per-variant gain controls, and no per-event playback-enable matrix. Per-event asset remapping remains allowed and is separate from volume. The desktop/system master volume remains a host desktop responsibility; N0metry does not add a fourth master-gain slider.
+
+Provider-side asset preparation, rate limiting, repeat coalescing, priority, voice concurrency and overlap policy remain implementation behavior. The settings surface may preview a provider mapping or user override, validate a selected local file, reset one event mapping, or reset all user SFX overrides. None of these operations may change Component-owned event IDs, triggers, eligibility, ordering or semantic meaning.
+
+This decision does not add a provider category or public QML module and does not alter D-137's immutable Component-binding rule. It refines only the audio-asset and playback-preference boundary for the M05 SFX proposal and later M08/M09/M14 implementation work.
+
