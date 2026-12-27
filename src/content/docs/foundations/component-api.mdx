@@ -557,9 +557,9 @@ ProgressBar is informational and not focusable by default. It has no user activa
 - **menuItem.check/uncheck** — only for a checkable MenuItem's committed unchecked→checked or checked→unchecked transition; Events, with the corresponding state transition.
 - MenuItem does not also emit generic control.activate, control.check/uncheck, or control.toggle.*; menu-specific semantic IDs prevent duplicate action cues.
 
-#### 3.5.1.4 Catalogue events intentionally not bound to these V1 Components
+#### 3.5.1.4 Catalogue events and Component-event relationships intentionally unbound in V1
 
-The following canonical events remain valid catalogue entries with their channel fixed by Section 3.4.8, but are not emitted by the thirteen Components in this inventory:
+These entries document canonical event IDs that are either owned by the host/outcome integration path or intentionally unbound for the named V1 Component(s). Where an event remains bound by another V1 Component, that narrower scope is stated explicitly. Every listed ID retains exactly one fixed channel in Section 3.4.8:
 
 - Host input events pointer.*, keyboard.*, and gamepad.* are dispatched by the input-integration path, not duplicated by Component implementations.
 - control.disabled.attempt is optional in the generic catalogue; no current V1 Component opts into it. Disabled controls suppress activation and no public opt-in setting exists.
