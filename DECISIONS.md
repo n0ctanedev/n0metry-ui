@@ -1303,3 +1303,17 @@ Provider-side asset preparation, rate limiting, repeat coalescing, priority, voi
 
 This decision does not add a provider category or public QML module and does not alter D-137's immutable Component-binding rule. It refines only the audio-asset and playback-preference boundary for the M05 SFX proposal and later M08/M09/M14 implementation work.
 
+---
+
+## D-139 — Owner approval of the M05 Component and Primitive API baseline
+
+**Status:** Owner-approved API baseline (2026-12-27).
+
+The owner explicitly approved the revised M05 [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx) proposal as the baseline for the public QML Component/Primitive contract. Approval includes the proposed Component and Layout/Primitive API inventory and property/signal model, the Dialog/Sidebar/FloatingPanel/Menu/MenuItem additions and their visual-only specialized Surface primitives, the rule that QML implementations hardcode immutable canonical Surface-role and SFX-event bindings, and the D-138 SFX asset/remapping/three-channel/preset model.
+
+This decision clears the M05 owner-review gate for the proposal as it stands. It does **not** claim that product QML Components or providers are implemented, and it does **not** waive the M05 technical closure requirements.
+
+Before M05 can be marked complete or M06 can begin, the migration MUST document and verify the actual exhaustive V1 Component binding inventory. For every canonical Component, it must list every internal visual region and exact canonical Surface role; every SFX event ID, dispatch trigger/phase and eligible typed variants; and the one fixed Events/Attentions/Response channel assigned to each event. Any missing assignment is a specification gap to resolve in the approved contract, not an invitation for runtime/provider/application overrides. The completed matrix must be checked against the interaction, state, accessibility and channel taxonomy contracts.
+
+This decision approves the M05 public API baseline and authorizes completion of the remaining M05 acceptance work. It does not authorize skipping M05, starting M06 early, implementing product runtime/providers ahead of their numbered migration steps, merging PR #37, or changing the owner-directed sequential checkpoint workflow.
+
