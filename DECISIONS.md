@@ -1169,7 +1169,7 @@ This requirement does not add a public module URI or change D-133's nine-module 
 
 **Status:** Owner-directed expansion of the M05 SFX specification (2026-12-26); the exact provider QML entry/playback service remains a later migration contract.
 
-The SFX event catalogue is not limited to a small set of generic clicks. N0metry MUST define and route both **low-level device interaction phases** and **high-level semantic Component outcomes**, with per-event and per-variant customization. The complete event table is in [Public Component and Primitive API — Sound-feedback event contract](src/content/docs/foundations/component-api.mdx); the controlling migration requirements are in `MIGRATION-PLAN.md`.
+The SFX event catalogue is not limited to a small set of generic clicks. N0metry MUST define and route both **low-level device interaction phases** and **high-level semantic Component outcomes**. Every canonical QML Component hard-binds its event IDs, dispatch triggers, and eligible variants; per-event/per-variant customization applies only to the SFX provider's audio response. The complete event table is in [Public Component and Primitive API — Sound-feedback event contract](src/content/docs/foundations/component-api.mdx); the controlling migration requirements are in `MIGRATION-PLAN.md`.
 
 ### Event families
 
@@ -1211,7 +1211,7 @@ Gesture composition MUST be configurable as `all`, `preferSemantic`, `preferPhys
 
 ### Provider controls
 
-The user MUST be able to customize master enable/mute and gain; per-family enable/gain; per-event enable, selected asset, gain and reset; and per-variant overrides. The provider supports sound banks/profiles, multiple alternate assets per event with fixed/sequential/round-robin/random selection, preview of exact mappings and fallback resolution, import/validation of user-owned replacement sounds, and reset at event/group/provider scope.
+The user MUST be able to customize master enable/mute and gain; per-family playback enable/gain; per-event selected asset, playback enablement, gain and reset; and per-variant audio-asset/gain choices. The provider supports sound banks/profiles, multiple alternate assets per event with fixed/sequential/round-robin/random selection, preview of exact mappings and fallback resolution, import/validation of user-owned replacement sounds, and reset at event/group/provider scope. These controls affect only the sound response to a canonical event; they MUST NOT change which Component emits it, its canonical event ID, trigger phase, or state-transition association.
 
 Playback controls include cooldown/rate limiting, repeat coalescing, event priority, voice concurrency, and overlap/restart/ignore behavior. Unsupported controls must be reported unavailable rather than simulated. Package-owned defaults stay immutable; user mappings/assets remain in the provider settings/asset domain. Global system audio-device selection remains a host/desktop responsibility.
 
@@ -1220,3 +1220,46 @@ Playback controls include cooldown/rate limiting, repeat coalescing, event prior
 Qt 6.12 `QtMultimedia.SoundEffect` is a researched implementation candidate for short low-latency cues. It exposes source, loops, mute, playing/status, and volume and is intended for uncompressed audio (typically WAV); mono/stereo and 48 kHz are the documented preferred constraints. Do not promise pitch/rate shifting without a backend that explicitly supports it. Common sounds should be prepared/preloaded so playback does not perform blocking asset I/O on the interaction path. The exact playback object/voice-pool contract remains a future provider/runtime step.
 
 This decision expands D-134's initial event families and does not add a public `N0metry.Audio` module or change the eight provider categories/nine public QML modules. It does not authorize product implementation before the M05 owner-review gate is resolved.
+
+
+---
+
+## D-137 — Immutable Component-owned Surface and SFX bindings
+
+**Status:** Owner-directed architecture clarification for the M05 public Component contract (2026-12-27); must be incorporated before M05 can pass owner review.
+
+Every canonical N0metry QML Component MUST define its own canonical semantic bindings internally. In particular, its exact Surface-role bindings and SFX-event bindings are fixed by the N0metry-owned Component definition. They are not runtime configuration, provider overrides, skin data, app-authored properties, or user-configurable component metadata.
+
+### Component-owned binding manifest
+
+Each public Component definition MUST include a reviewed, immutable internal manifest that specifies:
+
+- The exact canonical `n0.surface.*` role for every internal visual region.
+- The exact canonical `n0.sfx.*` event IDs emitted by the Component.
+- The interaction/state transition that triggers each event, plus the permitted typed input/context variants.
+- The Component family identity used for matching, diagnostics, and conformance tests.
+
+The manifest lives in the canonical QML Component implementation or immutable implementation data generated from its reviewed specification. It MUST NOT be loaded from `global.json`, provider settings, skin configuration, user files, or runtime override maps. It MUST NOT be publicly writable or replaceable through a property, attached property, style selector, provider setting, or application callback.
+
+### Strict responsibility split
+
+- **N0metry Component definition:** owns the canonical component semantics and hardcodes its Surface-role and SFX-event bindings.
+- **Geometry, Material, Color and visual Effects providers:** resolve the visual result for the exact Surface roles supplied by the Component. They MUST NOT choose a different role or change the region's semantic identity.
+- **SFX provider:** resolves an event ID and typed context already dispatched by the Component to an audio asset and playback behavior. It MUST NOT add, remove, rename, retime, or redirect the Component's event bindings. It may suppress sound playback under the selected playback policy without modifying the semantic event.
+- **Runtime:** coordinates QML Components and selected providers while preserving the immutable binding manifest.
+
+Provider-level sound banks, audio-asset selection, per-event/per-variant gain, mute, playback enablement, variation, cooldown and voice policy remain valid playback-presentation controls. They do not constitute permission to alter the canonical SFX dispatch contract. Silencing playback does not erase the event or change the interaction outcome.
+
+### Application authoring boundary
+
+Application developers compose imported N0metry Components and set only documented Component properties, action/signal handlers, enabled/visible/checked/value/busy state, accessible labels, sizing and layout constraints. They do not assign Surface roles, SFX event IDs, event triggers, Material/Color/Geometry values, sound assets, provider identities, or skin selectors to a canonical Component.
+
+The standalone `Primitives.Surface.role` property may remain for explicitly authored low-level Surface composition; it MUST NOT provide a path to override a semantic Component's internal regions. Specialized surface primitives retain their already-fixed roles.
+
+### Explicit examples and completion rule
+
+The current M05 proposal binds Button's primary action region to `n0.surface.interactive.primary` and its visible focus indicator to `n0.surface.frame.focus`. D-135's Dialog, Sidebar, FloatingPanel and Menu Surface assignments remain canonical and immutable. The complete binding inventory for every V1 Component MUST be documented and reviewed before M05 is approved; missing assignments are specification gaps, not runtime extension points.
+
+A different semantic role/event set requires a separately specified canonical Component or an explicit Design Law/public API revision with compatibility review. No runtime override is permitted.
+
+This decision clarifies D-134/D-135/D-136 without adding a provider category, public QML module, or new Surface-role identifier. It does not authorize product implementation before M05 owner review is completed.
