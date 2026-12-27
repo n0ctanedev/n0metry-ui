@@ -11,18 +11,18 @@ The approved [public QML namespace](/foundations/qml-namespace/) determines modu
 
 The contract follows the four-layer boundary:
 
-1. **Design Laws** own canonical visual meaning, state semantics, dimensional rules, and accessibility outcomes.
-2. **Public QML types** own stable names, properties, signals, child composition, and application-overridable values.
-3. **QML providers/runtime** supply visual objects and execute the approved behavior behind the stable facade.
+1. **Design Laws** own canonical semantic meaning: Surface and Color vocabularies, component roles, interaction/state transitions, event identities, dimensional rules, and accessibility outcomes.
+2. **Public QML Components** expose the stable application-facing types, supported properties/signals, child composition, and documented instance values. Their N0metry-owned QML definitions contain immutable internal bindings to canonical Surface roles and SFX event IDs.
+3. **QML providers/runtime** supply the selected Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX implementations. They resolve the visual/audio output for the fixed bindings; they do not rewrite the bindings or decide component semantics.
 4. **Linux host services** provide shared settings, system accessibility preferences, input/session integration, and coordination between QML engines.
 
-The component API MUST NOT become a second design-law authority. A provider MUST NOT decide whether a control is checked, invalid, disabled, busy, focused, or activatable. A skin may change the visual treatment while preserving the canonical meaning and behavior.
+The canonical Component definition is the authority for its own semantics. The public QML API MUST NOT expose a way to replace its internal Surface-role or SFX-event bindings. A provider MUST NOT decide whether a control is checked, invalid, disabled, busy, focused, or activatable. A skin/provider may change resolved visual or audio presentation while preserving the canonical meaning and binding identity.
 
 The shared construction model remains:
 
-**Canonical Surface role + Geometry region + Material paint + Color values → QML Primitive → Semantic Component → Application composition**
+**Canonical Component binding → Surface role → Geometry region + Material paint + Color values → rendered Component; canonical SFX event → SFX provider playback**
 
-A component reuses existing abstractions; it does not independently recreate the project's corners, borders, fills, semantic colors, or effects.
+A component reuses existing abstractions; it does not independently recreate the project's corners, borders, fills, semantic colors, effects, or sound-event semantics.
 
 ## 2. Initial public type inventory
 
@@ -51,23 +51,27 @@ A typical declarative composition uses only the canonical public module imports 
 import QtQuick
 import N0metry.Components 1.0 as Components
 import N0metry.Layouts 1.0 as Layouts
-import N0metry.Primitives 1.0 as Primitives
 
-Primitives.Surface {
-    role: "n0.surface.background.panel"
+Layouts.Column {
+    spacing: 12
 
-    Layouts.Column {
-        Components.TextField {
-            placeholderText: "Project name"
-        }
-        Components.Button {
-            text: "Create project"
-        }
+    Components.TextField {
+        id: projectName
+
+        placeholderText: "Project name"
+        width: 240
+    }
+
+    Components.Button {
+        text: "Create project"
+        enabled: projectName.text.trim().length > 0
+        width: 180
+        onClicked: createProject(projectName.text)
     }
 }
 ~~~
 
-This illustrates ownership and child composition only. It is not a runnable example until the product QML types are implemented and the proposal is approved.
+This is the intended application-authoring shape: compose canonical Components, set documented semantic values and action handlers, and use ordinary sizing/layout properties. The Button's Surface roles, Geometry/Material/Color resolution, and SFX event bindings are internal to the N0metry Component and are not authored or overridden here. The example remains illustrative until the product QML types are implemented and the proposal is approved.
 
 ### 3.1 Common object and control behavior
 
@@ -131,7 +135,7 @@ The general Interaction and Accessibility Design Law pages are currently planned
 
 Every interactive public Component MUST route eligible input and semantic interaction events through one N0metry-owned SFX dispatch path. The dispatch path is independent of the active SFX provider. Components do not call a provider directly and never expose provider IDs, audio backend objects, filesystem paths, or provider-specific sound names to application code.
 
-The event catalogue is intentionally richer than the default sound map. Every event below is individually addressable, can be mapped to a different sound, and can also be disabled or mapped to silence. The SFX provider does not decide whether an interaction happened: it only chooses how an already-classified event sounds.
+The event catalogue is intentionally richer than the default sound map. Every event below is individually addressable, can be mapped to a different sound, and can also be silenced by the playback policy. The canonical Component definition fixes which event IDs it emits and when; the SFX provider only resolves the received event to an audio asset/playback result. Provider settings may customize that audio presentation, but MUST NOT replace, reassign, add, remove, or retime the Component's event bindings.
 
 #### 3.4.1 Device-level event catalogue
 
@@ -246,7 +250,7 @@ Every event may carry a bounded, typed variant context. The first version of the
 | `stateTransition` | A typed semantic transition such as `inactiveToActive`, `activeToInactive`, `uncheckedToChecked`, `checkedToUnchecked`, `collapsedToExpanded`, `expandedToCollapsed`, `closedToOpen`, or `openToClosed`. |
 | `valueDirection` | `increase`, `decrease`, or `other`; it does not expose the actual value. |
 
-The context may also identify a stable canonical control variant if the public API defines one. No unbounded app-provided string, provider ID, style class, widget label, or asset path is accepted as a variant selector.
+The context may also identify a stable canonical control variant if the N0metry Component definition declares one. Component kind/role selectors are derived from the immutable Component definition, not from an application-supplied runtime property. No unbounded app-provided string, provider ID, style class, widget label, or asset path is accepted as a variant selector.
 
 **Privacy boundary:** SFX events MUST NOT contain typed text, password content, clipboard contents, arbitrary key text/code points, raw native scan codes, user-entered values, document names, URLs, pointer coordinates, or accessibility text. Printable-key sounds may be selected by the coarse `keyClass=printable` selector only. Keyboard events are considered only when handled/accepted by the focused N0metry component; the SFX system is not a global keystroke logger.
 
@@ -266,7 +270,7 @@ Removing one unmatched selector at a time MUST preserve deterministic precedence
 
 #### 3.4.7 Event ordering, deduplication and cue composition
 
-Low-level input events and high-level semantic control events are distinct and intentionally available. A Button press can therefore have separate press, release, click, activation, and toggle cues. Each can be customized independently; the provider does not have to play all of them.
+Low-level input events and high-level semantic control events are distinct and intentionally available. A Button press can therefore have separate press, release, click, activation, and toggle cues. The Component implementation fixes the eligible event IDs and the interaction phase that dispatches each one. The SFX provider may choose whether/how those received events are audible, but it cannot change the Component's dispatch semantics.
 
 The SFX provider MUST support a configurable gesture composition policy per event family/control group:
 
@@ -282,23 +286,25 @@ Repeat, scroll-step, and other burst-prone events MUST support a per-event coold
 
 #### 3.4.8 Provider customization surface
 
-The SFX provider settings MUST expose:
+The SFX provider settings MUST expose playback-presentation controls for the canonical events received from Components:
 
 - **Master controls:** provider enable/mute, master gain, and reset-to-provider-default.
-- **Event groups:** enable/disable and group gain for pointer, keyboard, gamepad, controls, overlays, notifications, and feedback.
-- **Per-event settings:** enable, selected sound asset, gain, and reset.
-- **Per-variant settings:** separate sound/gain/enable overrides for pointer device/button, keyboard kind/key class/key identity, control kind/role, gesture, and state transition.
-- **Sound banks:** bundled provider defaults, user-created profiles/banks, and a default-bank selector. Changing banks does not mutate the installed package.
+- **Event groups:** enable/disable playback and group gain for pointer, keyboard, gamepad, controls, overlays, notifications, and feedback. Disabling playback MUST NOT disable or alter Component event dispatch.
+- **Per-event settings:** selected sound asset, playback enablement, gain, and reset for a fixed canonical event ID.
+- **Per-variant settings:** separate sound/gain/playback-enable choices for typed pointer-device/button, keyboard-kind/key-class/key-identity, Component-kind/role, gesture, and state-transition variants. These settings select the audio response to a fixed event; they do not change which Component emits it.
+- **Sound banks:** bundled provider defaults, user-created profiles/banks, and a default-bank selector. Changing banks does not mutate the installed package or Component definitions.
 - **Variation:** an event may map to one sound or a set of alternatives with a provider-declared selection strategy such as fixed, sequential, round-robin, or random. The selected strategy must be deterministic where a reproducible preview/test is requested.
 - **Playback behavior:** configurable cooldown/rate-limit, repeat coalescing, priority, maximum concurrent voices, and whether a new cue overlaps, replaces, or is ignored while the same cue is playing. Unsupported backend options must be hidden or reported as unavailable, not simulated.
-- **Preview and management:** audition event/variant mappings, import/replace a user sound, validate it before activation, reset one event/group/all provider settings, and preview the resolved fallback chain.
+- **Preview and management:** audition event/variant mappings, import/replace a user sound, validate it before activation, reset one event/group/all provider playback settings, and preview the resolved fallback chain.
 - **Diagnostics:** report missing/unsupported assets and playback-backend failures without exposing private paths to normal component APIs.
+
+**Hard boundary:** These controls customize audio presentation only. They MUST NOT replace the Component's canonical event IDs, event eligibility, event ordering, state-transition association, input-source classification, or dispatch conditions.
 
 The user-facing volume control SHOULD use a perceptual/non-linear control curve even though the normalized stored gain remains in the backend's supported range. Provider defaults remain immutable under `/usr/share`; user mappings and imported assets remain in the provider's user-owned settings/asset area. Global system audio device selection remains a host/desktop responsibility, not an SFX provider setting.
 
 #### 3.4.9 Defaults, failure and accessibility
 
-All events exist in the catalogue whether or not a provider maps them. Hover, raw key-down/up/repeat, focus, pointer press/release, scroll-step, and disabled-attempt sounds are available but SHOULD be disabled by default unless a provider deliberately chooses a sound profile with that behavior. A user may enable any of them independently.
+All events exist in the catalogue whether or not a provider maps them. Hover, raw key-down/up/repeat, focus, pointer press/release, scroll-step, and disabled-attempt sounds are available but SHOULD be playback-disabled by default unless the active provider profile deliberately enables them. A user may enable their audio output independently; this does not alter whether or when the owning Component dispatches the canonical event.
 
 If no SFX provider is selected, the provider is disabled, the system is muted, an asset is unavailable, or the audio backend fails, the component's semantic action and visual/accessibility feedback continue normally. Sound is supplementary and MUST NOT be the only indication of state, validation, success, failure, or focus.
 
@@ -308,6 +314,34 @@ Qt's `PointerDevice`, `HoverHandler`, `TapHandler`, `Keys/KeyEvent`, and Qt Quic
 
 The researched `QtMultimedia.SoundEffect` candidate supports source, loops, muted, playing/status, and volume, and is intended for low-latency short feedback sounds from uncompressed audio (typically WAV). Its documented recommendation is mono/stereo and 48 kHz sampling where possible. The V1 provider SHOULD validate imported replacement sounds against the actual selected backend. Do not promise per-sound pitch/rate-shift controls unless a later selected backend explicitly supports them. Qt Multimedia remains a feature dependency of SFX, not an unconditional dependency of all N0metry applications.
 
+
+## 3.5 Canonical Component-owned Surface and SFX bindings
+
+Every public semantic Component MUST contain its canonical visual-role and SFX-event bindings inside the N0metry-owned QML Component definition. These bindings are part of the Component's semantic implementation, not runtime configuration.
+
+The internal binding manifest is fixed for each exported Component type and MUST declare:
+
+- **Surface bindings:** the exact canonical `n0.surface.*` role assigned to each internal visual region owned by the Component. A composite Component may bind more than one region (for example, a primary control body and a separate focus-indicator region). A region keeps its assigned role across hover, press, focus-visible, disabled, checked, busy, and other states; state context changes the provider-resolved treatment, not the region's semantic role.
+- **SFX bindings:** the exact canonical event IDs from Section 3.4 that the Component dispatches, the state/gesture transition that triggers each event, and the allowed typed context variants. A Button's press, release, click, accepted activation, and optional checkable-state transition are distinct fixed bindings.
+
+The binding manifest is authored in the trusted QML Component implementation (or generated as immutable implementation data from the reviewed specification). It is not a public property, attached property, mutable object, runtime-loaded mapping file, provider setting, skin setting, or entry in `global.json`. No application, user configuration, skin, runtime override, or selected category provider may replace, add, remove, rename, or reassign these bindings.
+
+**Provider responsibilities are deliberately separate:**
+
+- The canonical Component owns interaction semantics and selects its fixed Surface-role and SFX-event identifiers.
+- Geometry, Material, Color, and visual Effects providers resolve the shape, paint, semantic values, and optional visual treatment for the selected Surface roles.
+- The SFX provider resolves a received canonical event ID and typed variant to an audio asset and playback behavior.
+- The runtime coordinates those providers but MUST NOT rewrite the Component's binding manifest.
+
+A provider MUST implement the canonical Component contract. It may not quietly substitute another Surface role, attach an extra SFX event, suppress a required semantic event, or change an event's trigger. If an alternative semantic treatment is required, it needs a separately specified canonical Component/type or an explicit Design Law/API revision with compatibility review—not a runtime override.
+
+**Application authoring is intentionally limited to the public Component API.** Application code composes imported Components and sets documented behavior/content properties (such as `text`, `enabled`, `checked`, `value`, `busy`, action/signal handlers, accessible labels), explicit `width`/`height`, and layout constraints. It does not assign `surfaceRole`, `surfaceRoles`, `sfxEvent`, `sfxEvents`, `sfxProfile`, sound asset, Material, Color, Geometry, provider, or skin selectors to a canonical Component.
+
+The existing `Primitives.Surface.role` property remains available only when an application intentionally composes a standalone low-level Surface primitive. It cannot modify, replace, or reach into the internal bindings of a semantic Component. Specialized `DialogSurface`, `SidebarSurface`, and `FloatingPanelSurface` already have fixed roles and expose no role override.
+
+**Examples already fixed by this proposal:** `Button` uses `n0.surface.interactive.primary` for its primary action region; its visible focus indicator uses the shared `n0.surface.frame.focus` region. `Dialog` uses `n0.surface.overlay.modal` and the existing `n0.surface.overlay.scrim`; `Sidebar` uses existing `n0.surface.background.panel`/`background.raised` roles and uses `n0.surface.overlay.scrim` only for a modal Overlay presentation; `FloatingPanel` and `Menu` use `n0.surface.overlay.popover`. M05 MUST enumerate the complete per-component binding inventory for the remaining V1 Components before the ABI is approved; an unassigned binding is a specification gap, not a runtime override point.
+
+The Component-specific event families in Section 3.4.3 are fixed dispatch contracts for their listed Component types. For example, Button binds hover/focus and press lifecycle events, click classification, accepted activation, and toggle activate/deactivate only when `checkable`; CheckBox binds check/uncheck; RadioButton binds select/deselect; Switch binds toggle activate/deactivate; and the overlay/menu types bind their explicit lifecycle/result events. The SFX provider maps those canonical events to sound; it does not decide which of them the Component emits.
 
 ## 4. Component contracts
 
@@ -325,7 +359,7 @@ Property names below are proposed canonical QML API names. Standard QML property
 | **toggled(bool checked)** | signal | Emitted when persistent checked state changes. |
 | **pressed()**, **released()** | signals | Report transient activation press/release. They do not replace **clicked()**. |
 
-A Button is focusable and accessible by default when enabled. A purely decorative item must not be implemented as a Button. The initial contract has no arbitrary background, icon asset path, or provider-style property.
+A Button is focusable and accessible by default when enabled. A purely decorative item must not be implemented as a Button. The Button implementation hard-binds its primary action region to `n0.surface.interactive.primary` and uses the shared `n0.surface.frame.focus` region for visible focus. It dispatches the fixed Button SFX events defined in Sections 3.4.2–3.4.3. None of those bindings is a public property or a runtime override. The initial contract has no arbitrary background, icon asset path, or provider-style property.
 
 ### 4.2 CheckBox
 
@@ -516,7 +550,7 @@ The approved scale order is applied exactly once: UI scale → eligible density 
 
 | Property | Type / default | Contract |
 |---|---|---|
-| **role** | **string**; required | One of the exact closed V1 **n0.surface.*** identifiers. Unknown/private IDs are invalid. |
+| **role** | **string**; required | One of the exact closed V1 **n0.surface.*** identifiers for a standalone Surface primitive. This property never overrides the fixed role bindings inside a semantic Component. Unknown/private IDs are invalid. |
 | **padding** | real | Interior spacing in **nu**; default resolved from the shared dimensional spacing roles and global context; Surface role identity does not itself define a padding value. |
 | **leftPadding**, **rightPadding**, **topPadding**, **bottomPadding** | real; each defaults to **padding** | Optional per-edge overrides in **nu**. |
 | default child property | QML child items | Content placed inside the semantic region. |
@@ -553,14 +587,14 @@ Focus-indicator rendering is a shared internal primitive consumed by focusable c
 
 ## 7. Application override versus runtime ownership
 
-| Application may set | Runtime/provider owns |
+| Application may set | Runtime/provider owns and must preserve |
 |---|---|
-| Text/value, placeholder, checked state, range/value, **enabled**, **visible**, explicit **width**/**height**, layout constraints, accessible name/description, validation state/message, child content on documented containers. | Active skin/provider identity, canonical Surface/Color registries, provider defaults and implementation objects, private component subtrees, geometry construction internals, Material paint objects, effect backend, focus/activation semantics, canonical state transitions, system accessibility preference input. |
+| Text/value, placeholder, checked state, range/value, **enabled**, **visible**, explicit **width**/**height**, layout constraints, accessible name/description, validation state/message, action/signal handlers, and child content on documented containers. | The immutable per-Component Surface-role and SFX-event binding manifest; active skin/provider identity; canonical Surface/Color registries; provider defaults and implementation objects; private component subtrees; geometry construction; Material paint; Color resolution; effect/audio backends; focus/activation semantics; canonical state transitions; and system accessibility preference input. |
 | Explicit instance sizing and documented semantic properties. | Defaults derived from global N0metry context where not explicitly overridden by the component's contract. |
 
-A public instance override changes that instance's documented value only. It MUST NOT mutate global configuration, a provider's installed defaults, another component instance, or the active skin.
+A public instance override changes only that instance's documented public property or signal-handler behavior. It MUST NOT mutate global configuration, a provider's installed defaults, another component instance, or the active skin. It also MUST NOT alter the Component's internal Surface-role or SFX-event bindings.
 
-No generic style, background, contentItem, indicator, delegate, provider, or skin selector is part of the stable component API. Semantic customization belongs in supported public properties; deeper visual composition belongs in provider packages.
+No `surfaceRole`, `surfaceRoles`, `sfxEvent`, `sfxEvents`, `sfxProfile`, Material/Color/Geometry, audio-asset, provider, skin, or generic style selector is part of the canonical Component API. The `Primitives.Surface.role` property is scoped to an explicitly authored standalone primitive and cannot override an internal Component region. Semantic customization belongs in the supported Component properties; visual/audio resolution belongs to the selected providers.
 
 ## 8. Qt Quick implementation strategy
 
