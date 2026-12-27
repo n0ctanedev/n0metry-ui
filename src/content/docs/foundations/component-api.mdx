@@ -194,12 +194,12 @@ A committed state transition emits the relevant semantic event once. For example
 | **CheckBox** | Hover/focus/press lifecycle and check/uncheck. The approved CheckBox API has no validator or validation-message property. |
 | **RadioButton** | Hover/focus/press lifecycle, select/deselect, group-selection change. |
 | **Switch** | Hover/focus/press lifecycle, toggle activate/deactivate. |
-| **Slider / value controls** | Focus/press lifecycle and value-change begin/step/commit/cancel with increase/decrease context. Reaching a clamped minimum/maximum without a value change emits no separate boundary event; V1 defines no boundary-attempt event ID. |
-| **TextField / TextArea** | Focus enter/leave and edit begin/commit/clear. TextField maps accepted input to the edit-commit event; its configured validator may emit validation accept/reject. TextArea has no independent submit or validator API in this baseline. Printable-key sounds are host input cues in Response and never include typed text; they are excluded by the Events preset. |
+| **Slider / value controls** | Focus/press lifecycle and value-change begin/step/commit with increase/decrease context. The V1 Slider API does not define a value rollback/cancel operation; `control.value.change.cancel` remains in the generic catalogue for a future control with an explicit rollback contract. Reaching a clamped minimum/maximum without a value change emits no separate boundary event; V1 defines no boundary-attempt event ID. |
+| **TextField / TextArea** | Focus enter/leave and edit begin/clear. TextField maps its accepted/editing-finished boundary to `control.edit.commit` and its configured validator may emit validation accept/reject. TextArea has no independent submit, validator, editing-finished or edit-commit boundary in this baseline. Printable-key sounds are host input cues in Response and never include typed text; they are excluded by the Events preset. |
 | **ComboBox / chooser, if later added to the public inventory** | Open/close, option highlight, select/commit, cancel, and disabled-attempt. |
 | **Menu / MenuItem** | Menu open/close, item hover/focus, item activate, and check/uncheck. Menu uses menu-specific open/close events rather than also emitting generic FloatingPanel open/close events. Submenu cues remain deferred. |
 | **Dialog** | Open/close, accept/reject, Escape dismissal, and backdrop dismissal when enabled. Host/application feedback or validation outcomes may occur while a Dialog is presented, but they are separate outcome events, not Dialog-owned bindings. |
-| **Sidebar** | Docked expand/collapse or Overlay open/close. A modal Overlay adds the existing scrim Surface role; its lifecycle still uses the same Sidebar Overlay event IDs and the declared `presentation=Overlay` variant. |
+| **Sidebar** | Overlay open/close. A modal Overlay adds the existing scrim Surface role; its lifecycle still uses the same Sidebar Overlay event IDs and the declared `presentation=Overlay` variant. Docked `expanded` is application-controlled layout state and has no intrinsic expand/collapse action in the approved V1 API. |
 | **FloatingPanel** | Open/close, outside-press dismissal and Escape dismissal. Anchor/placement fallback does not dispatch a separate event. |
 | **ScrollRegion / draggable surface** | Host input integration dispatches scroll begin/step/end and, where drag-to-scroll is recognized, drag begin/end/cancel with the active ScrollRegion target context. High-frequency movement is coalesced rather than played per frame. |
 
@@ -508,7 +508,7 @@ Each entry below is an exact Component-owned event set. In this subsection, even
 - **control.focus.enter/leave** — focus transitions; Response.
 - **control.edit.begin** — once on the first user-originated text mutation in an editing session; Response; no text or value is included.
 - **control.edit.clear** — when a user-originated edit changes non-empty content to empty; Events.
-- **control.edit.commit** — when a changed editing session completes through the component's normal finish boundary (focus leaves); Events. No event is emitted for an untouched session or programmatic text assignment.
+- The V1 TextArea contract has no editing-finished/submit boundary. Text changes are live property updates, so TextArea does not bind `control.edit.commit`; focus loss alone does not synthesize a commit event.
 - The V1 TextArea contract has no validator or submit/rollback operation. Its invalid and validationMessage properties update visual/accessibility state only; no control.validation.* or control.edit.cancel event is synthesized from those property assignments.
 
 **Slider — controlKind=slider**
@@ -518,7 +518,7 @@ Each entry below is an exact Component-owned event set. In this subsection, even
 - **control.value.change.begin** — once on the first effective user-originated value change in an adjustment session; Response.
 - **control.value.change.step** — for each effective intermediate adjustment while the user is changing the value; Response, with valueDirection and applicable pointer/keyboard/gamepad variants. Playback may be coalesced by the provider; Component dispatch remains deterministic.
 - **control.value.change.commit** — once when adjustment ends with a changed committed value; Events, with valueDirection. No commit event is emitted when final value equals session initial value.
-- **control.value.change.cancel** — only when the host/input gesture is canceled and the Component rolls the adjustment back to the session's initial value; Response. A value clamped at from/to with no effective change emits no separate boundary event.
+- The V1 Slider has no explicit value rollback/cancel operation, so it does not bind `control.value.change.cancel`. The independent physical press lifecycle may still emit `control.press.cancel` when the input interaction is canceled. A value clamped at `from`/`to` with no effective change emits no separate boundary event.
 
 **ProgressBar — no Component SFX binding**
 
@@ -534,9 +534,8 @@ ProgressBar is informational and not focusable by default. It has no user activa
 
 **Sidebar — controlKind=sidebar**
 
-- Docked presentation only: **sidebar.expand** when expanded changes false→true and **sidebar.collapse** when it changes true→false; Events, with stateTransition=collapsedToExpanded or expandedToCollapsed and the declared Component variant `Docked`.
 - Overlay presentation only: **sidebar.open** on open false→true and **sidebar.close** on open true→false; Attentions, with stateTransition=closedToOpen or openToClosed and the declared Component variant `Overlay`.
-- Escape/outside-press dismissal emits Overlay sidebar.close only after the visibility transition completes. A Docked Sidebar does not emit Overlay open/close events; an Overlay Sidebar does not emit Docked expand/collapse events. A programmatic state assignment carries inputSource=programmatic.
+- Escape/outside-press dismissal emits Overlay sidebar.close only after the visibility transition completes. A Docked Sidebar does not emit Overlay open/close events. Programmatic Overlay visibility changes carry `inputSource=programmatic`; the Docked `expanded` property is silent when synchronized by the application.
 
 **FloatingPanel — controlKind=floatingPanel**
 
@@ -565,9 +564,12 @@ The following canonical events remain valid catalogue entries with their channel
 - Host input events pointer.*, keyboard.*, and gamepad.* are dispatched by the input-integration path, not duplicated by Component implementations.
 - control.disabled.attempt is optional in the generic catalogue; no current V1 Component opts into it. Disabled controls suppress activation and no public opt-in setting exists.
 - control.open/close remains for a future canonical chooser/ComboBox; no such Component is in the approved V1 inventory.
-- control.expand/collapse is not used by these Components; Sidebar has its own Docked sidebar.expand/collapse IDs.
+- control.expand/collapse is not used by these Components. Sidebar-specific sidebar.expand/collapse IDs remain canonical but are intentionally unbound by the V1 Sidebar because it has no intrinsic expand/collapse interaction.
 - feedback.*, operation.*, and notification.* are application/host-level semantic outcome events, not events inferred from a Component's property changes. Their fixed channel is Attentions. A future notification/feedback Component requires its own approved immutable manifest before it may dispatch them.
 - control.edit.cancel is not bound by TextField or TextArea because neither approved editing contract defines a distinct rollback action. It remains available for a future Component with an explicit cancellation contract.
+- control.edit.commit is not bound by TextArea because the approved API has no editing-finished/submit boundary; TextField alone binds it to its documented acceptance/finish path.
+- control.value.change.cancel is not bound by the V1 Slider because the approved API defines no value rollback/cancel action. Its physical control.press.cancel phase remains separate.
+- sidebar.expand and sidebar.collapse keep their canonical Events-channel assignments but are not bound by the V1 Sidebar: expanded is an application-controlled layout property and no intrinsic interactive expand/collapse action is part of the approved API. Property synchronization remains silent.
 
 This is not an unassigned channel map: every canonical event family retains its one fixed channel in Section 3.4.8, and every V1 Component-owned event above maps to exactly one channel. Events listed here are deliberately owned by the host/input/outcome boundary or remain unused by the present V1 Component inventory.
 
