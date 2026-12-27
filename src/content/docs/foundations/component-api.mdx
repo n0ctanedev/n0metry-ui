@@ -308,15 +308,16 @@ The channel is derived from the canonical event ID, not from the input device or
 | `keyboard.shortcut.invoke`, accepted keyboard confirm/cancel | **Events** |
 | `gamepad.button.down/up/repeat`, gamepad navigation movement | **Response** |
 | Accepted gamepad confirm/cancel | **Events** |
-| `control.hover.*`, `control.focus.*`, `control.press.*`, hold/repeat | **Response** |
+| `control.hover.*`, `control.focus.*`, `control.press.*`, hold/repeat, disabled-attempt | **Response** |
 | `control.click.*`, `control.activate`, toggle/check/uncheck, select/deselect | **Events** |
 | Value-change begin/step/cancel and edit begin/cancel | **Response** |
 | Committed value change, edit commit/clear, validation accept/reject, expand/collapse | **Events** |
-| Chooser/Menu/Dialog/Sidebar/FloatingPanel/notification presentation and dismissal lifecycle | **Attentions** |
-| Dialog accept/reject and MenuItem activate/check/uncheck | **Events** |
+| Chooser open/close, Menu open/close, Dialog open/close/dismissal, Sidebar Overlay open/close, FloatingPanel open/close/dismissal, notification presentation/dismissal | **Attentions** |
+| Dialog accept/reject, MenuItem activate/check/uncheck, committed editor submit, and docked Sidebar expand/collapse | **Events** |
 | Informational/success/warning/error feedback and user-visible operation/notification outcomes | **Attentions** |
 
 The table assigns every event family in the V1 catalogue to one channel. Where a component-specific family reuses a generic event, it inherits that generic event ID's channel. A separately defined semantic result (for example Dialog accept) uses its own assigned channel. No event may be double-counted across channels.
+The event-family mapping above is the canonical V1 channel assignment table; a Component may emit only the event IDs allowed by its reviewed immutable binding manifest. The channel assignment is attached to each event ID, not inferred from whichever device or control variant produced it.
 
 **Presets**
 
