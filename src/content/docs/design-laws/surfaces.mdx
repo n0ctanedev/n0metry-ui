@@ -134,7 +134,7 @@ The shared Interaction and component specifications own state meaning, applicabi
 
 Each QML implementation of a canonical N0metry Component, supplied by the selected Components provider, MUST hard-bind its internal visual regions to the exact Surface role IDs required by the N0metry Component specification. Those role bindings are immutable Component semantics: they are not selected by application properties, skin files, user/system configuration, runtime override maps, or Geometry/Material/Color provider settings. A provider supplies the values/implementation for a role; it does not choose which role a Component means. A state transition changes the resolved treatment of the same region, not its canonical role. A request for another role requires a separately specified Component semantic or a reviewed Design Law/API change.
 
-N0metry UI state behavior remains in scope; unrelated sound-effect behavior is not part of the N0metry provider model. This rule does not introduce a Surface provider or new role IDs. The fixed 25-role registry remains specification-owned.
+N0metry UI state behavior remains in scope. SFX is governed separately by the canonical event taxonomy and the distinct SFX provider category; SFX dispatch does not alter Surface role identity. The V1 Component-to-Surface and Component-to-SFX binding inventory is maintained in [Public Component and Primitive API](/foundations/component-api/). This rule does not introduce a Surface provider or new role IDs. The fixed 25-role registry remains specification-owned.
 
 ## 7. Recommended canonical Color pairings
 
