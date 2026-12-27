@@ -256,7 +256,9 @@ The context may also identify a stable canonical control variant if the N0metry 
 
 #### 3.4.6 Variant matching and fallback
 
-A provider may define a sound mapping at any supported specificity. The runtime resolves the best match using this order:
+The SFX provider declares mappings from canonical event IDs and typed variants to its packaged sound assets. A user MAY override the asset for any exact canonical event ID with a compatible local audio file. A user event override takes precedence over the provider's variant-aware mappings for that event; resetting the override restores the provider's full mapping/fallback behavior. A missing, invalid, or unsupported user-selected file is ignored and the provider mapping is tried instead.
+
+When no valid user event override exists, the runtime resolves the provider mapping using this order:
 
 1. Exact event ID plus all matching component, input-device, pointer/key/button, gesture, and state selectors.
 2. Event ID plus component kind and input source/device.
@@ -266,45 +268,61 @@ A provider may define a sound mapping at any supported specificity. The runtime 
 6. Event-family default mapping.
 7. Silence.
 
-Removing one unmatched selector at a time MUST preserve deterministic precedence. A missing or invalid asset resolves to the next valid fallback or silence; it never delays or blocks the interaction.
+Removing one unmatched selector at a time MUST preserve deterministic precedence. A missing or invalid provider asset resolves to the next valid fallback or silence; it never delays or blocks the interaction.
 
 #### 3.4.7 Event ordering, deduplication and cue composition
 
-Low-level input events and high-level semantic control events are distinct and intentionally available. A Button press can therefore have separate press, release, click, activation, and toggle cues. The Component implementation fixes the eligible event IDs and the interaction phase that dispatches each one. The SFX provider may choose whether/how those received events are audible, but it cannot change the Component's dispatch semantics.
+Low-level input events and high-level semantic control events remain distinct. A Button gesture may dispatch press, release, click, activation, and toggle events, each with its own immutable event ID. The Component implementation dispatches each required phase exactly once. The SFX provider's packaged mapping determines which events have default sounds and may use a deterministic provider-defined cue-composition policy to avoid redundant playback. This policy changes only playback; it MUST NOT suppress, reorder, retime, or alter the Component's event dispatch.
 
-The SFX provider MUST support a configurable gesture composition policy per event family/control group:
+Single/double/multiple-click recognition MUST emit one terminal semantic click classification per recognized gesture. A single-click cue is deferred or replaced when a double/multiple sequence is recognized; the same gesture MUST NOT produce both terminal classifications. A canceled press never becomes a successful click/activation. A release is not rewritten as a cancel, and a long-press is not also treated as a click unless the Component contract explicitly defines both outcomes.
 
-- `all` — play every enabled mapped phase/event.
-- `preferSemantic` — when a semantic activation/state event occurs, suppress its configured low-level precursor cues for the same gesture.
-- `preferPhysical` — prefer physical key/pointer phase cues and suppress the configured semantic duplicate.
-- `semanticOnly` — ignore low-level device cues for that group.
-- `physicalOnly` — ignore high-level semantic cues for that group.
+Repeat, scroll-step, and other burst-prone events MUST support provider-side cooldown, maximum-rate and coalescing behavior. Providers may define event priority and voice/overlap behavior. These are playback implementation policies, not additional per-event user settings. Sound playback is non-blocking and best-effort.
 
-A physical press/release, recognized click, semantic activation, and state transition MUST each be dispatched at most once. When single/double recognition is enabled, one terminal click classification is emitted for the recognized sequence: a single-click cue is deferred until the double-click window expires, or a double/multiple cue replaces it; the same sequence MUST NOT emit both single and double/multiple semantic click cues. Physical down/up cues may still be independently selected by the composition policy. The runtime correlates events belonging to one gesture internally; no public component needs to invent a gesture identifier. A canceled press never emits a successful click/activation. A release is not rewritten as a cancel, and a long-press is not also treated as a click unless the component contract explicitly defines both outcomes.
+#### 3.4.8 Provider assets, user remapping and playback controls
 
-Repeat, scroll-step, and other burst-prone events MUST support a per-event cooldown, maximum rate, and coalescing policy. Providers may define event priority and voice/overlap behavior. Sound playback is non-blocking and best-effort.
+**Provider-supplied assets and mappings**
 
-#### 3.4.8 Provider customization surface
+The installed SFX provider package MAY ship sound-effect files in its category package's `data.d/` directory (for example, `/usr/share/n0metry/providers/<owner.pkg_name>/sfx/data.d/`). The provider declares mappings from the canonical `n0.sfx.*` event IDs and supported typed variants to those packaged files. The provider's installed assets and default mappings are package-owned and immutable at runtime.
 
-The SFX provider settings MUST expose playback-presentation controls for the canonical events received from Components:
+A user MAY remap any canonical event ID to any compatible SFX file already available on the local system. The user-owned event mapping is stored in the selected provider's user settings and points to the selected local file; it does not overwrite or modify the installed provider package or its `data.d/` assets. A user override applies to that event ID across its typed variants. Removing/resetting the override restores the provider's original event/variant mapping and fallback chain. The selected backend's supported formats remain authoritative; an arbitrary file that the backend cannot decode is not a valid sound asset.
 
-- **Master controls:** provider enable/mute, master gain, and reset-to-provider-default.
-- **Event groups:** enable/disable playback and group gain for pointer, keyboard, gamepad, controls, overlays, notifications, and feedback. Disabling playback MUST NOT disable or alter Component event dispatch.
-- **Per-event settings:** selected sound asset, playback enablement, gain, and reset for a fixed canonical event ID.
-- **Per-variant settings:** separate sound/gain/playback-enable choices for typed pointer-device/button, keyboard-kind/key-class/key-identity, Component-kind/role, gesture, and state-transition variants. These settings select the audio response to a fixed event; they do not change which Component emits it.
-- **Sound banks:** bundled provider defaults, user-created profiles/banks, and a default-bank selector. Changing banks does not mutate the installed package or Component definitions.
-- **Variation:** an event may map to one sound or a set of alternatives with a provider-declared selection strategy such as fixed, sequential, round-robin, or random. The selected strategy must be deterministic where a reproducible preview/test is requested.
-- **Playback behavior:** configurable cooldown/rate-limit, repeat coalescing, priority, maximum concurrent voices, and whether a new cue overlaps, replaces, or is ignored while the same cue is playing. Unsupported backend options must be hidden or reported as unavailable, not simulated.
-- **Preview and management:** audition event/variant mappings, import/replace a user sound, validate it before activation, reset one event/group/all provider playback settings, and preview the resolved fallback chain.
-- **Diagnostics:** report missing/unsupported assets and playback-backend failures without exposing private paths to normal component APIs.
+**N0metry-owned playback channels**
 
-**Hard boundary:** These controls customize audio presentation only. They MUST NOT replace the Component's canonical event IDs, event eligibility, event ordering, state-transition association, input-source classification, or dispatch conditions.
+Every canonical SFX event ID MUST belong to exactly one of these three N0metry-defined volume channels. Channel assignment is part of the normative event taxonomy, not a provider or user extension point.
 
-The user-facing volume control SHOULD use a perceptual/non-linear control curve even though the normalized stored gain remains in the backend's supported range. Provider defaults remain immutable under `/usr/share`; user mappings and imported assets remain in the provider's user-owned settings/asset area. Global system audio device selection remains a host/desktop responsibility, not an SFX provider setting.
+| Channel | Purpose | Representative events |
+|---|---|---|
+| **Events** | Direct user interactions and semantic action results. | Button clicks/activation, accepted actions, toggles, check/uncheck, select/deselect, committed value changes, and validation/verification accept or reject. |
+| **Attentions** | Cues intended to attract the user's attention to a message, overlay, or external outcome. | Notifications, alerts, informational/success/warning/error feedback, and Dialog, popup, Menu, or FloatingPanel presentation/dismissal cues. |
+| **Response** | Cosmetic, low-level feedback that makes input and pointer interaction feel responsive but does not communicate an action result. | Keyboard typing/key feedback, hover/focus feedback, pointer/gamepad press phases, navigation ticks, and cosmetic scroll/gesture cues. |
+
+A Dialog's presentation cue belongs to **Attentions**; an action taken inside it belongs to **Events**. A physical key/press/hover cue belongs to **Response**; an accepted keyboard activation or button action belongs to **Events**. Providers MUST use the canonical channel assignment and MUST NOT move events between channels or introduce extra user-facing channel groups.
+
+**Presets**
+
+The user-facing SFX settings expose these playback presets:
+
+- **All sounds:** enables Events, Attentions, and Response.
+- **Events:** enables Events and Attentions, while excluding Response. This intentionally keeps button/action and notification/attention cues while omitting cosmetic typing, hover, and similar response sounds.
+- **None:** disables playback on all three channels.
+
+The preset controls channel playback eligibility only. It does not change Component dispatch, event IDs, asset mappings, or stored channel volumes. Changing presets MUST preserve each channel's independently stored gain. Manual channel-level changes that no longer match a named preset are represented as a custom selection.
+
+**Volume controls**
+
+The N0metry SFX settings expose exactly three independent volume controls: one gain for Events, one for Attentions, and one for Response. Each channel gain applies uniformly to every mapped event in that channel. There are no per-event, per-event-family, or per-variant volume sliders, gain overrides, or enable toggles. Per-event asset remapping remains available, but it does not create a per-event volume control. The desktop/system audio master volume remains the host desktop's responsibility; N0metry does not add a fourth master-gain slider.
+
+The user-facing channel controls SHOULD use a perceptual/non-linear curve while storing a normalized gain supported by the selected backend. Provider defaults remain immutable under `/usr/share`; user channel gains and event-to-local-file overrides remain in the selected provider's user-owned settings domain.
+
+**Preview, validation and provider-owned playback policy**
+
+The settings UI MAY audition the current provider mapping or a user's event override and MUST validate a selected file against the active playback backend before activation. A user can reset one event mapping or all SFX overrides to the provider defaults. Playback preparation, rate limiting, repeat coalescing, voice concurrency, priority, and overlap/restart/ignore behavior remain provider/backend implementation policies; they are not exposed as a large matrix of per-event or per-variant controls.
+
+**Hard boundary:** These controls customize audio presentation only. They MUST NOT replace the Component's canonical event IDs, event eligibility, event ordering, state-transition association, input-source classification, or dispatch conditions. Disabling a channel or selecting the None preset MUST NOT disable or alter Component event dispatch.
 
 #### 3.4.9 Defaults, failure and accessibility
 
-All events exist in the catalogue whether or not a provider maps them. Hover, raw key-down/up/repeat, focus, pointer press/release, scroll-step, and disabled-attempt sounds are available but SHOULD be playback-disabled by default unless the active provider profile deliberately enables them. A user may enable their audio output independently; this does not alter whether or when the owning Component dispatches the canonical event.
+All events exist in the catalogue whether or not a provider maps them. Response events such as keyboard typing, hover/focus, physical press/release, navigation movement and cosmetic scroll cues are excluded by the Events preset and are available when the user selects All sounds or a custom channel selection. The None preset disables all SFX playback. These playback choices do not alter whether or when the owning Component dispatches the canonical event.
 
 If no SFX provider is selected, the provider is disabled, the system is muted, an asset is unavailable, or the audio backend fails, the component's semantic action and visual/accessibility feedback continue normally. Sound is supplementary and MUST NOT be the only indication of state, validation, success, failure, or focus.
 
