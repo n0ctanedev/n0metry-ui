@@ -1283,6 +1283,8 @@ Every canonical SFX event ID belongs to exactly one N0metry-defined channel:
 
 The channel assignment is part of N0metry's canonical event taxonomy. Providers cannot recategorize an event or add a new user-facing volume channel. A Dialog's appearance/dismissal is Attentions; an action performed inside it is Events. A physical key/hover/press cue is Response; an accepted keyboard activation is Events.
 
+The complete normative event-family-to-channel table is maintained in [Public Component and Primitive API — SFX channel assignments](src/content/docs/foundations/component-api/). In particular, raw input phases and hover/focus are Response; recognized clicks and accepted activations are Events; overlay/notification presentation is Attentions; and explicit acceptance/rejection or committed action results use Events. Channel membership is fixed by event ID, not by provider, asset, or input variant.
+
 ### Playback presets
 
 The settings surface exposes exactly these presets:
