@@ -66,7 +66,7 @@ The package/category path retains the established owner-directed root:
             <Provider QML entry and category types>
 ```
 
-The host adds the category's `qml/` directory as an import root. It does not add the entire `/usr/share/n0metry/providers/` tree indiscriminately, and it does not expose provider import roots to application code. The `qmldir`, module plugin, `.qmltypes` and QML resources are installed together under the URI-derived module directory.
+The host adds only the selected category's `qml/` directory as an import root to the `QQmlEngine` used by N0metry's runtime/facades; it does not add the entire `/usr/share/n0metry/providers/` tree indiscriminately. **Qt import paths are engine-wide.** Any QML document running in that same engine is technically able to import a private provider URI if it knows the URI. Therefore `N0metryProvider.*` is private by API/governance convention and unsupported for application use, not a technical access-control barrier or sandbox. Application-facing code is expected to consume only stable `N0metry.*` facades. Hard isolation would require a separate process/engine boundary and is not claimed by this M06 proof. The `qmldir`, module plugin, `.qmltypes` and QML resources are installed together under the URI-derived module directory.
 
 The category package owns `metadata.json`, `defaults.json`, and its `data.d/` assets. The exact full manifest/package lifecycle is M09. The exact settings schema, default/user merge behavior and migrations are M08. The QML entry exposes the provider's settings metadata for discovery; the host/configuration service remains responsible for reading files and validating effective settings.
 
@@ -136,7 +136,7 @@ A canonical public facade consumes the selected provider's typed `Provider` entr
 
 The M06 fixture demonstrates the consumption boundary with a test-only `N0metry.Components.Probe` facade. Because the proof selects one fixed fixture package, its QML source statically imports `N0metryProvider.n0ctanedev.n0ir.Material`, creates that `Provider` entry, and instantiates `surfaceImplementation` through a QML `Loader`. This fixed import is test-only, not the production provider-selection design. In production, M07's runtime must supply the selected provider entry/factory to the stable facade without hard-coding a provider package in the facade or changing application imports. The application-facing namespace test imports `N0metry.Components`, `N0metry.Layouts` and `N0metry.Theme` only; it does not import the provider module.
 
-A separate provider-contract test imports the private URI to inspect the entry metadata and factory directly. That is test code, not an application import example. Production applications MUST NOT receive provider IDs, private QML types, filesystem paths, raw provider metadata or category-specific implementation objects through the stable public facade unless a later public API explicitly defines a safe semantic property.
+A separate provider-contract test imports the private URI to inspect the entry metadata and factory directly. That is test code, not an application import example. Production applications MUST NOT be coupled to provider IDs, private QML types, filesystem paths, raw provider metadata or category-specific implementation objects through the stable public facade unless a later public API explicitly defines a safe semantic property. Because Qt import paths are shared by every QML document in one `QQmlEngine`, this is an API policy boundary rather than a security/visibility mechanism: a document with knowledge of `N0metryProvider.*` and access to that engine can attempt the import. The provider package/import-root trust boundary is described in Section 9.
 
 M06 proves the typed factory and facade boundary. It does not finalize the runtime's provider-switch strategy, candidate activation, object replacement, asynchronous creation, rollback, or last-known-good behavior; those are M07.
 
@@ -182,7 +182,7 @@ The minimum host duties are:
 - Instantiate the `Provider` type, validate its declared metadata, and make the entry available to the N0metry runtime/facade.
 - Report Qt module/import/instantiation errors with package context.
 
-No dynamic `qmlRegisterType()` mutation is required. Provider QML modules are ordinary versioned Qt modules loaded from installed import roots. Qt treats QML import paths as trusted code; this design does not sandbox third-party QML or reduce the permissions of code loaded into an application.
+No dynamic `qmlRegisterType()` mutation is required. Provider QML modules are ordinary versioned Qt modules loaded from installed import roots. `QQmlEngine::addImportPath()` applies to that whole engine, so QML documents sharing it can technically resolve the private URI if they know it; the private prefix is not an isolation boundary. Qt treats QML import paths as trusted code; this design does not sandbox third-party QML or reduce the permissions of code loaded into an application.
 
 ## 10. Verified Qt 6.12 implementation proof
 
