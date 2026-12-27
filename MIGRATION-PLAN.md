@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M04 are complete and checkpointed; M05 component/primitive proposal has been revised with owner-directed overlay surfaces and SFX support and remains awaiting owner review; product runtime/provider implementation has not started.
+> **Status:** Owner-directed architecture rewrite plan; M01–M04 are complete and checkpointed; the revised M05 Component/Primitive API baseline was explicitly approved by the owner on 2026-12-27 (D-139); M05 technical closure remains in progress for the exhaustive per-Component Surface/SFX binding inventory; product runtime/provider implementation has not started.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M04 complete and checkpointed; revised M05 proposal awaiting owner review |
-| Active step | **M05 — Owner review of revised component, primitive and SFX contracts** |
+| Migration status | In progress; M01–M04 complete; M05 API baseline owner-approved; exhaustive Component binding inventory remains before M05 closure |
+| Active step | **M05 — Complete the approved Component/Primitive contracts and binding inventory** |
 | Last completed step | **M04 — Define and verify the hierarchical public QML namespace** |
-| Current blocker | Owner review is required for the revised M05 public component/primitive/SFX ABI proposal before M05 can be marked complete or M06 can begin. |
+| Current blocker | The owner approved the revised M05 API baseline. M05 cannot close until the exhaustive per-Component Surface-role and SFX-event binding inventory is documented and verified; M06 remains blocked until that technical acceptance work is complete. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -359,7 +359,7 @@ The ownership split is strict: the provider-supplied QML Component implements th
 
 The developer-facing model is composition of imported Components plus documented behavior/content, action handlers, enabled/visible/checked/value state, dimensions, accessibility labels, and layout constraints. A Button internally supplies its primary Surface role and press/release/click/activation/toggle event bindings; the application does not pass those identifiers. If different canonical semantics are needed, they require a separately specified Component type or a reviewed specification/API revision, not a runtime override.
 
-The initial proposal explicitly binds Button's primary action region to `n0.surface.interactive.primary` and its visible focus indicator to `n0.surface.frame.focus`. D-135's Dialog, Sidebar, FloatingPanel and Menu role assignments remain fixed. The complete binding inventory for every remaining V1 Component must be enumerated before M05 approval; gaps are unresolved specification work, not permission to inject mappings at runtime.
+The initial proposal explicitly binds Button's primary action region to `n0.surface.interactive.primary` and its visible focus indicator to `n0.surface.frame.focus`. D-135's Dialog, Sidebar, FloatingPanel and Menu role assignments remain fixed. The complete binding inventory for every V1 Component must be enumerated before M05 can be marked complete; gaps are unresolved specification work, not permission to inject mappings at runtime.
 
 ## 5. Runtime and engine replacement
 
@@ -832,7 +832,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Goal:** Decide what application developers can rely on when instantiating N0metry components.
 
-**Draft deliverable:** [Public Component and Primitive API](/foundations/component-api/). This is a concrete, property-level proposal for the initial Components, Layouts and Primitives APIs. It is not a shipped implementation or an approved ABI until the owner reviews it.
+**Approved API baseline:** [Public Component and Primitive API](/foundations/component-api/), approved by the owner on 2026-12-27 (D-139). It defines the property-level public Component, Layout and Primitive contract. It is an approved specification baseline, not a shipped implementation or evidence that product QML types/providers exist.
 
 **Required work:**
 - [x] Inventory initial component families and primitive vs semantic component boundaries.
@@ -844,13 +844,14 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Define privacy boundaries for keyboard/input events and no raw user-content or coordinate collection.
 - [x] Define provider-owned SFX assets/mappings in the package `data.d/` directory, user remapping of any canonical event to a compatible local file, the fixed Events/Attentions/Response channel taxonomy, All sounds/Events/None presets, exactly three channel-level volume controls, and preview/validation/reset without per-event or per-variant volume controls.
 - [x] Define immutable per-Component Surface-role and SFX-event bindings as internal QML implementation data; prohibit application/runtime/provider overrides of those bindings.
-- [x] Require an exhaustive role/event binding inventory for every V1 Component before M05 approval; record incomplete mappings as specification gaps, not runtime extension points.
+- [x] Define the requirement for an exhaustive role/event binding inventory for every V1 Component; record incomplete mappings as specification gaps, not runtime extension points.
+- [ ] Complete and verify the actual per-Component inventory: every internal visual region's exact Surface role, every SFX event ID, dispatch trigger/phase, eligible typed variants, and fixed Events/Attentions/Response channel.
 - [x] Define width/height, implicit sizing, attached layout constraints and responsive priority.
 - [x] Define application-overridable versus immutable Component semantics and runtime/provider-controlled resolution.
 - [x] Decide where Qt Quick Templates are useful and where N0metry uses QML-native composition.
 - [x] Define public API compatibility and deprecation rules.
 - [x] Keep provider implementations and product component code out of this step.
-- [ ] Obtain explicit owner review of the property-level public ABI proposal.
+- [x] Obtain explicit owner review of the property-level public ABI proposal — approved by the owner on 2026-12-27 (D-139).
 
 **Acceptance assessment:**
 - [x] A component/API catalogue exists with property-level contracts for the initial V1 component inventory.
@@ -859,17 +860,20 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Layout, sizing, keyboard, accessibility and focus behavior are accounted for; unresolved numeric/accessibility law details are explicitly deferred.
 - [x] Specialized overlay surfaces are separated from semantic Component lifecycle/focus/dismissal behavior.
 - [x] Surface-role and SFX-event identities/triggers/component-specific dispatch are hard-bound by each canonical QML Component; Geometry/Material/Color and SFX providers resolve presentation only.
+- [ ] The actual binding inventory covers every V1 Component with no missing role/event/channel assignments.
 - [x] SFX playback presentation remains provider-owned and user-customizable through provider `data.d/` mappings, user local-file overrides per canonical event, three channel gains, and All sounds/Events/None presets; no per-event/per-variant gain or dispatch override exists.
 - [x] The SFX catalogue distinguishes device phases from semantic control outcomes and offers deterministic fallback plus duplicate-suppression policies.
 - [x] Event context is typed/closed and excludes typed content, password data, raw key text/scan codes, pointer coordinates and arbitrary application strings.
 - [x] No provider implementations are ported.
-- [ ] Owner review accepts or revises the proposed public type/property/signal contract.
+- [x] Owner review accepts the proposed public type/property/signal contract as the M05 baseline (2026-12-27, D-139).
 
 **Important scope decisions in the revised proposal:** the original control and layout sets remain unchanged. The Components inventory now also proposes Dialog, Sidebar, FloatingPanel, Menu and MenuItem; Primitives now also propose DialogSurface, SidebarSurface and FloatingPanelSurface. Specialized surfaces provide visual containers only; semantic Components own lifecycle, focus, dismissal, placement, navigation and accessibility. Every QML implementation of a canonical N0metry Component hardcodes its Surface-role and SFX-event bindings as required by N0metry's specification, whether framework-bundled or provider/package-supplied; applications and runtime/provider overrides cannot replace them. The SFX provider's package `data.d/` assets and event mappings establish defaults; user local-file overrides apply per canonical event. The three fixed volume channels are Events, Attentions and Response; All sounds enables all three, Events enables Events+Attentions but excludes Response, and None disables all playback. No per-event/per-variant volume controls are exposed. The test-only M04 type named Stack is not a product type and remains excluded. Tooltip, Menu submenus/type-ahead, advanced selection and window-level shell components remain deferred.
 
-**Owner review gate:** The repository's contribution rules require owner review for new canonical public contracts. Do not mark M05 complete and do not start M06 until the owner approves this proposal or specifies revisions. If approved, record the exact decision in DECISIONS.md, update the proposal to its approved status, check the final acceptance box, and checkpoint M05.
+**Owner review outcome (2026-12-27, D-139):** The owner explicitly approved the revised M05 Component/Primitive API proposal as the baseline, including the overlay Components/primitives, immutable Component-owned Surface/SFX bindings, and D-138's provider `data.d/` assets, local-file event remapping, Events/Attentions/Response channels, three channel gains, and All sounds/Events/None presets. This approval clears the M05 owner-review gate; it does not waive the remaining technical acceptance work.
 
-**Current checkpoint:** The proposal has been revised on the Migration branch to include owner-directed specialized surfaces, overlay Components, and the eighth SFX provider category. The new owner direction fixes Surface-role and SFX-event bindings inside each QML implementation of a canonical N0metry Component, whether framework-bundled or provider/package-supplied; runtime/provider settings may customize audio presentation only, never component semantics. The latest SFX direction records provider `data.d/` assets and mappings, per-event local-file remapping, and exactly three channel gains with All sounds/Events/None presets. No product QML component/provider implementation has been introduced. Explicit owner review of the complete revised public ABI remains the M05 blocker; M06 must not begin until that gate is resolved.
+**M05 closure gate:** Before checking M05 complete or beginning M06, finish the actual exhaustive V1 Component binding inventory. For every Component, enumerate every internal visual region and its exact canonical Surface role, every SFX event ID and dispatch trigger/phase, its eligible typed variants, and its single fixed volume channel. Ensure the inventory agrees with the interaction/state contract, the channel-assignment table in `component-api.mdx`, D-137 and D-138. Resolve any gaps in the specification, not through runtime overrides. Then rerun the M05 acceptance audit, synchronize all status documents, commit a durable checkpoint, and verify it is on PR #37. Do not ask the owner to approve the same API again unless a material specification change requires a new decision.
+
+**Current checkpoint:** The M05 Component/Primitive API baseline was explicitly approved by the owner on 2026-12-27 (D-139), including the D-138 three-channel SFX model. Provider packages supply `data.d/` assets and event mappings; users may remap canonical events to local files; volume is controlled only by Events, Attentions and Response gains plus All sounds/Events/None presets. No product QML component/provider implementation has been introduced. The remaining M05 blocker is completion and verification of the exhaustive per-Component Surface-role/SFX-event/trigger/variant/channel inventory. M06 must not begin until M05's full technical acceptance checklist is complete.
 
 - [ ] M05 complete
 
