@@ -11,7 +11,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M05 complete; M06 provider-module proof and owner review in progress |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M05 complete; M06 proof CI-verified, owner review pending |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
@@ -21,11 +21,11 @@ The owner approved the nine-module public QML URI hierarchy as proposed: `N0metr
 
 The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
 
-**Current M06 action:** Complete CI verification of the installed-provider proof and present the tested private module/entry/facade contract for the explicit owner-review gate. Keep M07 blocked until the owner accepts this core extensibility contract.
+**Current M06 action:** Present the tested private module/entry/facade contract for the explicit owner-review gate. QML platform smoke #108 and documentation build #377 passed on `a30d6c6936562b1b314ba601707347b4ce4fbb99`; the installed provider package, `qmllint` (no QML warnings), and CTest 1/1 are verified. Keep M07 blocked until the owner accepts this core extensibility contract.
 
-### M06 checkpoint — QML provider module proof under test; owner review pending
+### M06 checkpoint — QML provider module proof CI-verified; owner review pending
 
-The M06 proposal is documented in [QML Provider Module and Entry-Object Contract](src/content/docs/foundations/provider-module-contract.mdx). It preserves the existing owner/package identity and installed category layout, derives a private QML module URI from package plus canonical category, and prototypes a root `Provider` object with typed dependency entries, settings metadata, resource URL and typed category `Component` factory. The test harness stages one Material provider under a package-like install prefix, loads it through an installed `qml/` import root, and verifies that a stable `N0metry.Components` facade instantiates the provider implementation while application-facing QML imports only N0metry modules. Metadata/version/dependency validation and missing module/type diagnostics are covered. **This is a test fixture and proposed contract, not a production runtime/provider implementation.** CI result and owner review are required before closing M06; M07 is not started.
+The M06 proposal is documented in [QML Provider Module and Entry-Object Contract](src/content/docs/foundations/provider-module-contract.mdx). It preserves the existing owner/package identity and installed category layout, derives a private QML module URI from package plus canonical category, and prototypes a root `Provider` object with typed dependency entries, settings metadata, resource URL and typed category `Component` factory. The test harness stages one Material provider under a package-like install prefix, loads it through an installed `qml/` import root, and verifies that a stable `N0metry.Components` facade instantiates the provider implementation while application-facing QML imports only N0metry modules. Metadata/version/dependency validation and missing module/type diagnostics are covered. **This is a test fixture and proposed contract, not a production runtime/provider implementation.** QML platform smoke #108 and documentation build #377 passed on verification commit `a30d6c6936562b1b314ba601707347b4ce4fbb99`; the staged installed module/package, `qmllint` with no QML warnings, and CTest 1/1 were verified. The contract remains subject to the M06 owner-review gate; M07 is not started.
 
 ### M05 checkpoint — complete
 

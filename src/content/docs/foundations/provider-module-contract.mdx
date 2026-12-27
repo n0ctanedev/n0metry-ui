@@ -121,12 +121,12 @@ The entry object exposes:
 | `moduleUri` | `string` | Exact private QML URI. |
 | `providerVersion` | `string` | Provider's own release version. |
 | `apiMajor` | `int` | N0metry provider-entry API major. |
-| `dependencies` | read-only `list<ProviderDependency>` | Explicit cross-category dependency declarations. `ProviderDependency.qml` is a private module type with required `category: string` and `apiMajor: int` properties. |
-| `settingsMetadata` | read-only metadata object | Category settings discovery information; full schema semantics are M08. |
+| `dependencies` | `readonly property list<ProviderDependency>` | Explicit cross-category dependency declarations. `ProviderDependency.qml` is a private module type with required `category: string` and `apiMajor: int` properties. The list property's binding cannot be replaced, but its helper-object properties are not recursively frozen by QML `readonly`. |
+| `settingsMetadata` | `readonly property var` | Category settings discovery information; `readonly` protects the property binding, not nested JavaScript object members. Full schema semantics are M08. |
 | category-specific factories | QML `Component` properties | Typed factories for actual category implementation objects/types. |
 | package resources | QML `url` values and/or host-resolved asset IDs | Resource access without exposing host filesystem authority through a public facade. |
 
-Identity, version, dependency-list and settings-metadata properties are read-only at the entry-object boundary. Each typed dependency value is constructed from its required fields and treated as immutable provider metadata after entry creation. The provider exposes only category-appropriate typed `Component` factory properties; M06 does not define one untyped universal component bag or arbitrary object map. Factory names and interfaces must belong to the relevant category contract. The prototype uses `surfaceImplementation: Component` for one Material-provider implementation.
+Identity and version are primitive read-only properties. The `dependencies` list and `settingsMetadata` use read-only property bindings, but QML `readonly` does not deep-freeze referenced objects or the properties of nested helper objects. The host MUST therefore treat all provider-declared metadata as untrusted input: validate it at load, copy the required values into host-owned records, and use that validated snapshot for compatibility decisions rather than retaining a live mutable metadata object. The M06 test proves metadata shape and host/entry equality; a production snapshot owner/lifecycle remains runtime integration work. The provider exposes only category-appropriate typed `Component` factory properties; M06 does not define one untyped universal component bag or arbitrary object map. Factory names and interfaces must belong to the relevant category contract. The prototype uses `surfaceImplementation: Component` for one Material-provider implementation.
 
 The entry's QML module can contain additional private helper types. Those helpers are implementation details and are not application-facing public types.
 
@@ -163,7 +163,7 @@ The host performs these checks before it makes an entry available to a facade:
 4. Validate provider release syntax, supported `apiMajor`, dependency shape and `dataDirectory`.
 5. Add only the intended trusted category `qml/` root to the `QQmlEngine` import paths.
 6. Load the named `Provider` type from the declared module URI and inspect its QML component status/errors.
-7. Instantiate the entry and verify that its read-only identity/version/API/dependency fields agree with the host-readable metadata. Verify that `settingsMetadata` is present/readable; detailed schema validation and migration remain M08.
+7. Instantiate the entry and verify that its identity/version/API/dependency fields agree with the host-readable metadata. Snapshot the validated metadata values rather than relying on mutable nested QML/JavaScript object state. Verify that `settingsMetadata` is present/readable; detailed schema validation and migration remain M08.
 8. Verify that required category-specific `Component` factory properties are present and usable for the category contract.
 
 Diagnostics SHOULD include the package ID, category, module URI, validation phase, and the originating `QQmlError` file/line/column/description where available. A missing module, missing entry type, plugin load failure, malformed metadata, API-major mismatch, identity mismatch, invalid dependency declaration or unusable required factory is a provider-load failure. The host MUST NOT treat a failed provider as a partially usable implementation.
@@ -199,6 +199,9 @@ The prototype under `tests/qml-platform-smoke/N0metryProvider/n0ctanedev/n0ir/Ma
 CI uses the pinned Qt 6.12.1 / Ubuntu 24.04 toolchain. The proof is offscreen module-loading and QML component coverage, not real desktop/session coverage and not a production provider runtime.
 
 ## References
+
+QML's `readonly` modifier prevents reassignment of a property value or binding after initialization; it does not make an object graph recursively immutable. The metadata snapshot rule above is therefore intentional. See [Qt 6.12 QML object attributes](https://doc.qt.io/qt-6.12/qtqml-syntax-objectattributes.html).
+
 
 - [Qt 6.12 — `qt_add_qml_module`](https://doc.qt.io/qt-6.12/qt-add-qml-module.html)
 - [Qt 6.12 — QML module CMake integration](https://doc.qt.io/qt-6.12/qtqml-modules-cmake-integration.html)
