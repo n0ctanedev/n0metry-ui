@@ -3,8 +3,10 @@ qt_add_library(n0metry_components SHARED)
 qt_add_qml_module(n0metry_components
     URI N0metry.Components
     VERSION 1.0
-    # Use the generated plugin: the importing test executable loads this module
-    # through the same file-system qmldir/plugin path used by downstream apps.
+    IMPORT_PATH
+        "${N0METRY_PROVIDER_TEST_BUILD_IMPORT_ROOT}"
+    DEPENDENCIES
+        TARGET n0metry_provider_material
     QML_FILES
         Probe.qml
 )

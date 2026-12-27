@@ -29,6 +29,9 @@ TestCase {
         compare(stack.objectName, "layoutsStack")
         compare(stack.spacing, 6)
         compare(Theme.Palette.accent, "#00e5ff")
-        compare(Theme.Palette.marker, 612)
+    }
+
+    function test_stableFacadeUsesPrivateProviderImplementation() {
+        compare(probe.providerImplementationId, "n0ir.material.surface")
     }
 }

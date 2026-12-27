@@ -1,0 +1,210 @@
+---
+title: QML Provider Module and Entry-Object Contract
+description: M06 prototype contract for installed QML provider modules, private entry objects, typed Component factories, and stable N0metry facades.
+---
+
+**Status:** M06 tested-contract proposal. This specification and the installed-provider proof are being presented for the explicit M06 owner-review gate. It does not claim that a production provider loader, runtime selector, or any of the eight category providers has shipped.
+
+## 1. Scope and authority
+
+A category-layer provider is an installable QML module that exposes one root `Provider` entry object and the category's actual QML types/objects/Components. The public N0metry facade remains the application-facing API. Provider module URIs are private implementation imports, not additional public N0metry modules.
+
+This replaces the superseded JavaScript `provider.mjs` root/descriptor and `compile(context)` contract. The existing package identity and installation-root convention from D-129/D-130 are retained; the category entry implementation is QML-native. The eight provider categories remain Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. Surface remains a canonical semantic registry, not a provider category.
+
+M06 defines module identity, the entry-object shape, metadata discovery and a runnable proof. M07 owns provider discovery/activation, object replacement, Loader lifecycle and last-known-good composition. M08 owns full settings schemas and configuration resolution. M09 owns package manifests, trust and package lifecycle.
+
+## 2. Package and module identity
+
+A provider package/group keeps the owner-confirmed `<owner.pkg_name>` identity. For example, package `n0ctanedev.n0ir` may contain one or more category directories. The category-layer identity is the package identity plus exactly one canonical category.
+
+The proposed package identity grammar is two case-sensitive QML-identifier segments joined by one dot:
+
+- `owner`: `[A-Za-z][A-Za-z0-9_]*`
+- `pkg_name`: `[A-Za-z][A-Za-z0-9_]*`
+- canonical package ID: `<owner>.<pkg_name>`
+
+This keeps the package identity directly mappable to the QML URI without lossy replacement or collisions. Hyphens, additional dots inside either segment, and punctuation that is not valid in a QML module identifier are not allowed by this proposed provider identity grammar. The operating-system package's display name may differ; it MUST declare the canonical N0metry package ID.
+
+The proposed private QML module URI is:
+
+```text
+N0metryProvider.<owner>.<pkg_name>.<Category>
+```
+
+The final segment is the canonical category spelling: `Geometry`, `Material`, `Color`, `Effects`, `Typography`, `Iconography`, `Motion`, or `SFX`. The category's on-disk directory remains its lower-case slug (`geometry/`, `material/`, `color/`, `effects/`, `typography/`, `iconography/`, `motion/`, or `sfx/`).
+
+For example:
+
+- Package ID: `n0ctanedev.n0ir`
+- Category directory: `material/`
+- Private QML URI: `N0metryProvider.n0ctanedev.n0ir.Material`
+- QML module import version: `1.0`
+- Provider release version: `1.0.0`
+- Provider API major: `1`
+
+These are three different version concepts. The QML module version controls Qt's import compatibility. The provider release version identifies the installed implementation release. The provider API major declares which N0metry entry/metadata contract the provider implements. A matching QML import version alone does not prove provider API compatibility.
+
+`N0metryProvider.*` is a reserved private provider-module namespace; it is not a tenth public `N0metry.*` module. Applications MUST NOT import it. The nine approved public module URIs remain unchanged, and this does not introduce the excluded public `N0metry.Providers.*` module family.
+
+## 3. Installed category layout
+
+The package/category path retains the established owner-directed root:
+
+```text
+/usr/share/n0metry/providers/<owner.pkg_name>/<category>/
+  metadata.json
+  defaults.json
+  data.d/
+    <package-owned assets>
+  qml/
+    N0metryProvider/
+      <owner>/
+        <pkg_name>/
+          <Category>/
+            qmldir
+            <QML plugin and module files>
+            <Provider QML entry and category types>
+```
+
+The host adds the category's `qml/` directory as an import root. It does not add the entire `/usr/share/n0metry/providers/` tree indiscriminately, and it does not expose provider import roots to application code. The `qmldir`, module plugin, `.qmltypes` and QML resources are installed together under the URI-derived module directory.
+
+The category package owns `metadata.json`, `defaults.json`, and its `data.d/` assets. The exact full manifest/package lifecycle is M09. The exact settings schema, default/user merge behavior and migrations are M08. The QML entry exposes the provider's settings metadata for discovery; the host/configuration service remains responsible for reading files and validating effective settings.
+
+## 4. Host-readable provider metadata
+
+Each category package provides one `metadata.json` index with the identity required to locate and validate its QML module. The M06 prototype shape is:
+
+```json
+{
+  "schemaVersion": 1,
+  "packageId": "n0ctanedev.n0ir",
+  "category": "Material",
+  "moduleUri": "N0metryProvider.n0ctanedev.n0ir.Material",
+  "entryType": "Provider",
+  "providerVersion": "1.0.0",
+  "apiMajor": 1,
+  "dependencies": [
+    { "category": "Color", "apiMajor": 1 }
+  ],
+  "dataDirectory": "data.d/"
+}
+```
+
+The required fields are:
+
+| Field | Contract |
+|---|---|
+| `schemaVersion` | Version of the host-readable metadata format. |
+| `packageId` | Canonical `owner.pkg_name` identity. |
+| `category` | Exactly one canonical provider category. |
+| `moduleUri` | Exact private URI derived from package identity and category. |
+| `entryType` | Root QML type name; M06 uses `Provider`. |
+| `providerVersion` | Provider release in semantic `major.minor.patch` form. |
+| `apiMajor` | N0metry provider-entry API major supported by the provider. |
+| `dependencies` | Array of explicit cross-category dependencies, each naming a canonical `category` and required `apiMajor`. The QML entry exposes the same data as `list<ProviderDependency>` using a typed helper QML type with required `category` and `apiMajor` properties. |
+| `dataDirectory` | Relative package-owned asset directory; M06 uses `data.d/`. |
+
+A provider package may contain more than one category directory; each category has its own metadata, module, defaults, settings metadata and data directory. Package identity is shared across those category entries; category-layer identity is never inferred from package identity alone.
+
+Cross-category dependencies are semantic dependencies, not permission to import another provider's private QML module or source. The dependency graph MUST be explicit and acyclic, and every declared category/API requirement must be satisfiable by the selected composition. M07 owns resolution against active providers and the runtime dependency graph; M09 owns package acquisition/compatibility lifecycle.
+
+## 5. QML entry-object contract
+
+The module exports one named root type, `Provider`. The host or an internal N0metry module instantiates it once per provider object needed by that engine. The entry is a QML object, not a JavaScript descriptor, singleton, JSON output document, or provider root function.
+
+The entry object exposes:
+
+| Property | Type | Meaning |
+|---|---|---|
+| `packageId` | `string` | Exact `owner.pkg_name` package identity. |
+| `category` | `string` | Exact canonical category name. |
+| `moduleUri` | `string` | Exact private QML URI. |
+| `providerVersion` | `string` | Provider's own release version. |
+| `apiMajor` | `int` | N0metry provider-entry API major. |
+| `dependencies` | read-only `list<ProviderDependency>` | Explicit cross-category dependency declarations. `ProviderDependency.qml` is a private module type with required `category: string` and `apiMajor: int` properties. |
+| `settingsMetadata` | read-only metadata object | Category settings discovery information; full schema semantics are M08. |
+| category-specific factories | QML `Component` properties | Typed factories for actual category implementation objects/types. |
+| package resources | QML `url` values and/or host-resolved asset IDs | Resource access without exposing host filesystem authority through a public facade. |
+
+Identity, version, dependency-list and settings-metadata properties are read-only at the entry-object boundary. Each typed dependency value is constructed from its required fields and treated as immutable provider metadata after entry creation. The provider exposes only category-appropriate typed `Component` factory properties; M06 does not define one untyped universal component bag or arbitrary object map. Factory names and interfaces must belong to the relevant category contract. The prototype uses `surfaceImplementation: Component` for one Material-provider implementation.
+
+The entry's QML module can contain additional private helper types. Those helpers are implementation details and are not application-facing public types.
+
+## 6. Stable facade consumption
+
+A canonical public facade consumes the selected provider's typed `Provider` entry and category `Component` factory while the application imports only the public N0metry module. The facade MUST NOT expose provider IDs, URIs or implementation types to the application.
+
+The M06 fixture demonstrates the consumption boundary with a test-only `N0metry.Components.Probe` facade. Because the proof selects one fixed fixture package, its QML source statically imports `N0metryProvider.n0ctanedev.n0ir.Material`, creates that `Provider` entry, and instantiates `surfaceImplementation` through a QML `Loader`. This fixed import is test-only, not the production provider-selection design. In production, M07's runtime must supply the selected provider entry/factory to the stable facade without hard-coding a provider package in the facade or changing application imports. The application-facing namespace test imports `N0metry.Components`, `N0metry.Layouts` and `N0metry.Theme` only; it does not import the provider module.
+
+A separate provider-contract test imports the private URI to inspect the entry metadata and factory directly. That is test code, not an application import example. Production applications MUST NOT receive provider IDs, private QML types, filesystem paths, raw provider metadata or category-specific implementation objects through the stable public facade unless a later public API explicitly defines a safe semantic property.
+
+M06 proves the typed factory and facade boundary. It does not finalize the runtime's provider-switch strategy, candidate activation, object replacement, asynchronous creation, rollback, or last-known-good behavior; those are M07.
+
+## 7. Module dependencies, settings and resources
+
+Two dependency mechanisms must remain separate:
+
+- **Qt QML module dependencies** describe imports needed to compile/resolve QML module types and are represented by Qt's QML module metadata/tooling.
+- **N0metry semantic provider dependencies** describe cross-category Design Law/provider requirements and appear in `metadata.json` and the entry object's typed `dependencies` property.
+
+A provider MUST NOT import another provider's private module to obtain category output. It consumes only the N0metry-owned category capability/facade defined by that contract. Provider dependencies are explicit, version-compatible and acyclic.
+
+The entry object's `settingsMetadata` exposes category-specific setting descriptions to the N0metry settings/configuration system. Package `defaults.json` remains immutable. The host/configuration service later reads the defaults and user-owned override files and validates their effective values; M06 does not define schema migration, nested merge semantics, UI generation, or configuration watching.
+
+Package-owned files are under `data.d/`. A QML provider module may additionally embed selected resources into its Qt resource collection for safe QML URL resolution. A module resource URL is not a replacement for the package's canonical asset identity or the host's installed-file resolution policy. The test installs a package marker resource in `data.d/` and includes it in the QML module resources to prove that the entry can publish a resource URL without giving the application a filesystem path.
+
+## 8. Load-time validation and diagnostics
+
+The host performs these checks before it makes an entry available to a facade:
+
+1. Read and parse `metadata.json`; reject unsupported schema versions or malformed required fields.
+2. Validate that `packageId` has exactly two valid QML-identifier segments.
+3. Validate that `moduleUri` exactly matches `N0metryProvider.<owner>.<pkg_name>.<Category>` and that category is one canonical provider category.
+4. Validate provider release syntax, supported `apiMajor`, dependency shape and `dataDirectory`.
+5. Add only the intended trusted category `qml/` root to the `QQmlEngine` import paths.
+6. Load the named `Provider` type from the declared module URI and inspect its QML component status/errors.
+7. Instantiate the entry and verify that its read-only identity/version/API/dependency fields agree with the host-readable metadata. Verify that `settingsMetadata` is present/readable; detailed schema validation and migration remain M08.
+8. Verify that required category-specific `Component` factory properties are present and usable for the category contract.
+
+Diagnostics SHOULD include the package ID, category, module URI, validation phase, and the originating `QQmlError` file/line/column/description where available. A missing module, missing entry type, plugin load failure, malformed metadata, API-major mismatch, identity mismatch, invalid dependency declaration or unusable required factory is a provider-load failure. The host MUST NOT treat a failed provider as a partially usable implementation.
+
+The M06 test harness validates installed metadata, cross-checks the typed dependency list against the host-readable dependency array, exercises an unsupported API-major value, and asks Qt to load both an uninstalled provider URI and an unexported entry type to confirm useful errors. Production diagnostic codes/records and last-known-good recovery are later runtime work.
+
+## 9. What requires the Linux host
+
+QML can implement the provider entry object, category Components, internal composition, metadata properties and typed factories. No provider UI logic needs C++.
+
+The minimum host duties are:
+
+- Obtain the category's installed package path from the package/install or provider-discovery service.
+- Read and validate host-readable metadata/settings files and package resources.
+- Add the trusted category `qml/` directory using `QQmlEngine::addImportPath()`.
+- Instantiate the `Provider` type, validate its declared metadata, and make the entry available to the N0metry runtime/facade.
+- Report Qt module/import/instantiation errors with package context.
+
+No dynamic `qmlRegisterType()` mutation is required. Provider QML modules are ordinary versioned Qt modules loaded from installed import roots. Qt treats QML import paths as trusted code; this design does not sandbox third-party QML or reduce the permissions of code loaded into an application.
+
+## 10. Verified Qt 6.12 implementation proof
+
+The prototype under `tests/qml-platform-smoke/N0metryProvider/n0ctanedev/n0ir/Material/`:
+
+- Builds a real QML provider module with URI `N0metryProvider.n0ctanedev.n0ir.Material` and a `Provider` root type.
+- Stages the package at `<build>/provider-install/share/n0metry/providers/n0ctanedev.n0ir/material/` with `metadata.json`, `defaults.json`, `data.d/`, and the QML module under `qml/`.
+- Runs `cmake --install` into the staging prefix, then has the C++ test host add that installed category `qml/` directory to each test `QQmlEngine`.
+- Instantiates the facade through `N0metry.Components` without provider imports in the application-facing namespace test.
+- Inspects the entry metadata/factory in a separate provider-contract test.
+- Checks metadata/API incompatibility diagnostics, an uninstalled-module error, and a missing-entry-type error.
+- Uses Qt's generated `qmldir`, `.qmltypes` and module plugin; it does not dynamically register or mutate public QML types.
+
+CI uses the pinned Qt 6.12.1 / Ubuntu 24.04 toolchain. The proof is offscreen module-loading and QML component coverage, not real desktop/session coverage and not a production provider runtime.
+
+## References
+
+- [Qt 6.12 — `qt_add_qml_module`](https://doc.qt.io/qt-6.12/qt-add-qml-module.html)
+- [Qt 6.12 — QML module CMake integration](https://doc.qt.io/qt-6.12/qtqml-modules-cmake-integration.html)
+- [Qt 6.12 — QML import paths](https://doc.qt.io/qt-6.12/qtqml-syntax-imports.html)
+- [Qt 6.12 — `QQmlEngine::addImportPath`](https://doc.qt.io/qt-6.12/qqmlengine.html)
+- [Qt 6.12 — `Component` QML type](https://doc.qt.io/qt-6.12/qml-qtqml-component.html)
+- [Qt 6.12 — QML object properties and typed list properties](https://doc.qt.io/qt-6.12/qtqml-syntax-objectattributes.html)
+- [Qt 6.12 — `QQmlComponent`](https://doc.qt.io/qt-6.12/qqmlcomponent.html)
+- [Qt 6.12 — Qt Quick Test setup hooks](https://doc.qt.io/qt-6.12/qtquicktest-index.html)

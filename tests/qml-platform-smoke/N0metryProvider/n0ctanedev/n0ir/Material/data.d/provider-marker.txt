@@ -1,0 +1,1 @@
+N0metry provider package resource fixture.

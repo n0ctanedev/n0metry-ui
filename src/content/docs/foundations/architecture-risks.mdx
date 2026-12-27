@@ -11,7 +11,7 @@ description: QML runtime, provider composition, Geometry, shared configuration, 
 |---|---|---|---|
 | Critical | Public facade leaks provider-specific types or names. | Applications become coupled to N0ir or another provider and cannot switch skins safely. | Keep stable N0metry QML facade types and make provider object selection internal. |
 | Critical | Provider QML object lifetime is not defined. | Replaced provider objects leave stale bindings/references, partial components, or mixed skin state. | Define ownership, activation, replacement, failure, and last-known-good behavior before dynamic switching. |
-| Critical | QML module registration/import paths are ambiguous or conflict. | Types resolve from the wrong module/version or different applications load inconsistent implementations. | Define canonical module URIs, versioning, registration and trusted import paths; test with independent QQmlEngine instances. |
+| Critical | QML module registration/import paths are ambiguous or conflict. | Types resolve from the wrong module/version or different applications load inconsistent implementations. | The M06 private provider URI/version proposal and installed-path proof are documented in [QML Provider Module and Entry-Object Contract](/foundations/provider-module-contract/) and await owner review; activation/version coexistence remains subject to M07/M09. |
 | Critical | Global settings are treated as QML-engine-local state. | Separate applications disagree because QML singletons are scoped to individual QQmlEngine instances. | Keep persistence and cross-engine coordination in the Linux host/runtime boundary; a QML singleton alone is not a system-wide service. |
 | Critical | Arbitrary provider QML is assumed to be sandboxed. | Imported code can execute with the capabilities of the hosting application. | Treat installed QML modules/import paths as trusted code. Define provider provenance/trust and avoid unsupported sandbox claims. |
 | High | Mathematical Geometry laws are confused with a convenient Qt drawing API. | Shapes are distorted, offsets are approximate without a bound, or responsive dimensions weaken approved mathematics. | Preserve law semantics; evaluate Qt Quick Shapes and other QML-native paths empirically. Add a narrow native helper only with evidence and approval. |
@@ -42,7 +42,7 @@ description: QML runtime, provider composition, Geometry, shared configuration, 
 1. Every semantic token and role has one owner, one type, and one meaning.
 2. Every mathematical transform is applied once and at its designated boundary.
 3. QML public APIs do not leak provider-private implementation details.
-4. All provider selections use the seven category ownership boundaries.
+4. All provider selections use the eight canonical provider-category ownership boundaries.
 5. A failed provider activation cannot expose a partially switched skin.
 6. Independent QQmlEngine instances observe coherent global configuration.
 7. QML import paths and installed providers are treated as trusted code.
@@ -64,4 +64,4 @@ description: QML runtime, provider composition, Geometry, shared configuration, 
 
 ## 5. Deferred and open items
 
-The register does not decide final QML module URI/version scheme, complete public type inventory, provider object activation API, C++ helper boundaries, provider package/archive/manifest design, QML trust policy, last-known-good mechanics, global configuration service implementation, numerical Geometry approximation bounds, or tested compositor/device matrix. Those remain assigned to their ordered migration steps.
+The M06 private provider-module URI, entry-object shape and installed import-path proof are documented as a tested proposal awaiting owner review; they are not yet a production-wide accepted ABI. Provider activation/replacement and last-known-good mechanics remain M07; configuration and settings resolution remain M08; package manifests/trust/lifecycle remain M09. C++ helper boundaries, numerical Geometry approximation bounds, and the tested compositor/device matrix remain assigned to their later migration steps.

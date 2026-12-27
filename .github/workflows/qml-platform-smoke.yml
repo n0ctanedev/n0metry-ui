@@ -59,6 +59,11 @@ jobs:
       - name: Build
         run: cmake --build build/qml-platform-smoke --parallel
 
+      - name: Install staged provider package fixture
+        run: |
+          cmake --install build/qml-platform-smoke \
+            --prefix build/qml-platform-smoke/provider-install
+
       - name: Run qmllint target
         run: cmake --build build/qml-platform-smoke --target tst_qml_platform_qmllint
 
