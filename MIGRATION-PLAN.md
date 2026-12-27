@@ -314,13 +314,13 @@ Variant selectors are closed, validated, and extensible only through a reviewed 
 - Event context MUST NOT contain typed text, password content, clipboard data, arbitrary key text/code points, raw native scan codes, entered values, document names, URLs, pointer coordinates, or accessibility text.
 - Printable typing can be coarsely classified as `keyClass=printable` without recording which character was typed.
 - Programmatic/accessibility invocations remain distinguishable from physical input and are silent by default unless the user opts in.
-- Hover, focus, raw key-down/up/repeat, pointer press/release, disabled-attempt, scroll-step, and other high-frequency cues are individually configurable but SHOULD be playback-disabled by default in the provider's base profile. This does not disable Component event dispatch.
+- Hover, focus, raw key-down/up/repeat, pointer press/release, disabled-attempt, scroll-step, and other high-frequency cues are assigned to the Response channel. The Events preset excludes Response; All sounds includes it. Channel selection never disables Component event dispatch.
 
 **Routing and fallback**
 
 - Resolve the most specific event+variant mapping first: exact event/control/input-device/button-or-key/gesture/state; then event+control+input source/device; then event+control; then event+input source/device; then event default; then event-family default; finally silence.
 - Missing, unsupported, or failed assets resolve to the next valid fallback or silence. Input processing never waits for asset loading.
-- The provider exposes configurable playback composition: `all`, `preferSemantic`, `preferPhysical`, `semanticOnly`, and `physicalOnly`. It may suppress audio cues under the selected playback policy without changing the underlying canonical event dispatch.
+- The provider may apply deterministic playback-side cue composition (for example, preferring one semantic cue over redundant physical-phase cues). This is provider/backend behavior, not a per-event-family user control, and it never suppresses or changes canonical Component event dispatch.
 - Repeat, scroll-step, and burst-prone events support per-event cooldown, maximum rate, and coalescing. Event priority, maximum simultaneous voices, and overlap/restart/ignore behavior are provider playback settings.
 - The exact QML playback service lifetime, per-engine/shared-host coordination, and event transport type remain for M06/M07; do not invent an arbitrary callback contract.
 
@@ -334,7 +334,7 @@ Variant selectors are closed, validated, and extensible only through a reviewed 
 - Settings may preview a resolved provider/user mapping, validate a selected local file, reset one event mapping or reset all SFX overrides to the provider defaults. User file references and channel gains live in the provider's user-owned SFX settings; they never mutate installed package data.
 - Cooldown/rate limiting, repeat coalescing, event priority, maximum simultaneous voices and overlap/restart/ignore behavior remain provider/backend playback policies, not a detailed user-facing per-event settings matrix.
 
-These controls customize only the audio response to already-dispatched canonical events. They MUST NOT change event IDs, Component triggers, event-channel assignments, or semantic meaning.
+Every event's fixed channel assignment is specified with the SFX taxonomy in [Public Component and Primitive API — channel assignments](src/content/docs/foundations/component-api/). These controls customize only the audio response to already-dispatched canonical events. They MUST NOT change event IDs, Component triggers, event-channel assignments, or semantic meaning.
 
 **QML/audio implementation boundary**
 
@@ -577,7 +577,7 @@ QML icon components, semantic icon identifiers, provider assets and sizing/optic
 QML animations, Behaviors, Transitions, timing/easing presets, state transitions and reduced-motion behavior.
 
 ### SFX
-QML-native sound-event mapping, sound-bank resources, and low-latency playback objects. SFX consumes specification-owned semantic event IDs; it MUST NOT own control activation/toggle/selection semantics. Provider-level settings customize event-to-asset mapping, enablement and gain. User-imported replacement sounds remain user-owned and are resolved by the host. Playback is best-effort, non-blocking, and supplementary to visual/accessibility feedback.
+QML-native event-to-audio mapping, provider-packaged `data.d/` sound assets, and low-latency playback objects. SFX consumes specification-owned semantic event IDs; it MUST NOT own control activation/toggle/selection semantics. Users may remap an event to a compatible local file; playback settings expose exactly three N0metry gains (Events, Attentions, Response) and All sounds/Events/None presets. There are no per-event/per-variant gains or enable toggles. Playback is best-effort, non-blocking, and supplementary to visual/accessibility feedback.
 
 No category may redefine canonical component properties or another category's responsibilities. The QML provider contracts must be typed/documented and version-compatible.
 
