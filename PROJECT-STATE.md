@@ -29,7 +29,7 @@ The M05 API catalogue is maintained at [Public Component and Primitive API](src/
 
 ## M04 public QML namespace — complete
 
-The owner approved the nine-module URI hierarchy and responsibility boundaries as proposed. D-133 records the exact public module list and the exclusions. The QML platform smoke fixture proves real dotted module imports, per-document aliases, exported QML types, and a Theme singleton using Qt 6.12.1. Both CI workflows passed on the preceding implementation head; the final M04 documentation/checkpoint head is verified before M05 begins. A follow-up audit covered all 25 public MDX pages and 102 internal links with 0 broken routes. This is a namespace/API-baseline decision only: no product QML modules, runtime, or provider implementation has shipped. Exact type, property, signal, accessibility, and composition contracts are M05 work.
+The owner approved the nine-module URI hierarchy and responsibility boundaries as proposed. D-133 records the exact public module list and exclusions. The QML platform smoke fixture proves real dotted module imports, per-document aliases, exported QML types, and a Theme singleton using Qt 6.12.1. The 25-page/102-link audit found no broken routes. This remains a namespace and API-baseline specification only: no product QML modules, runtime, or provider implementation has shipped. The M05 Component/Primitive type, property, interaction, accessibility and composition contracts were approved under D-139; provider module/entry-object loading is M06.
 
 ## M03 design-law/runtime boundary — complete
 

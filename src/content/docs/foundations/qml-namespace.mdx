@@ -43,7 +43,7 @@ Layouts own the arrangement and sizing of child content; Components own the mean
 
 Geometry owns explicit shape/region abstractions whose use is meaningful to application or component authors. Primitives own the semantic visual item that consumes a region. Geometry must not become a second component catalogue, and Primitives must not expose provider-private path records or numerical implementation structures.
 
-Direct geometry APIs should remain smaller than the mathematical Geometry model: the Design Law can support complex contours and offsets without requiring every application to author raw path commands. The minimum public Geometry surface is an M05/M10 compatibility question after this module boundary is approved.
+Direct geometry APIs should remain smaller than the mathematical Geometry model: the Design Law can support complex contours and offsets without requiring every application to author raw path commands. The minimum public Geometry authoring surface remains a later domain/API compatibility question; it must preserve the mathematical Geometry laws without exposing unnecessary raw path machinery.
 
 ### Theme versus provider categories
 
@@ -145,13 +145,13 @@ The M04 smoke fixture builds three **test-only** QML modules with real URIs:
 - `N0metry.Layouts` exporting a test-only `Stack` item.
 - `N0metry.Theme` exporting a test-only `Palette` singleton.
 
-The QML test imports all three through distinct aliases and instantiates/reads their exported types. This proves dotted module imports, alias qualification, module dependency metadata, and singleton use with the selected Qt 6.12 toolchain. The fixture does not implement or freeze the proposed product types.
+The QML test imports all three through distinct aliases and instantiates/reads their exported types. This proves dotted module imports, alias qualification, module dependency metadata, and singleton use with the selected Qt 6.12 toolchain. The fixture does not implement the owner-approved product types or claim that product QML implementations have shipped.
 
-The proof is maintained under `tests/qml-platform-smoke/N0metry/` and is built by the existing Qt platform smoke workflow. A passing build/test proves the proposed module mechanics, not the final namespace map or the shipped N0metry runtime.
+The proof is maintained under `tests/qml-platform-smoke/N0metry/` and is built by the existing Qt platform smoke workflow. A passing build/test proves Qt module-import mechanics for the test fixture; it does not prove shipped product QML implementations, provider discovery, or runtime selection.
 
 ## 9. Owner approval and scope
 
-The owner approved the nine-module URI hierarchy and responsibility map on 2026-12-26. The approved modules are `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`. The excluded top-level namespaces and the public/private boundaries described above remain part of this baseline. The initial exported type/property inventory and component contracts are proposed in [Public Component and Primitive API](/foundations/component-api/) for M05 owner review. Exact Theme singleton contents and later provider/runtime exports remain assigned to their designated steps. Changes to a top-level URI or its responsibility require an explicit compatibility decision.
+The owner approved the nine-module URI hierarchy and responsibility map on 2026-12-26. The approved modules are `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`. The excluded top-level namespaces and the public/private boundaries described above remain part of this baseline. The public Component/Primitive type/property inventory and interaction contracts are approved under D-139 and recorded in [Public Component and Primitive API](/foundations/component-api/). Exact Theme singleton contents and provider/runtime exports remain assigned to their designated migration steps. Changes to a top-level URI or its responsibility require an explicit compatibility decision.
 
 ## References
 
@@ -162,4 +162,4 @@ The owner approved the nine-module URI hierarchy and responsibility map on 2026-
 - [Qt 6.12 — QML singletons](https://doc.qt.io/qt-6/qml-singleton.html)
 
 
-The approved namespace baseline and owner gate closure are recorded in `DECISIONS.md` as D-133. The M05 component/primitive API proposal is a separate reviewable contract and does not alter the nine module URIs.
+The approved namespace baseline and owner gate closure are recorded in `DECISIONS.md` as D-133. The M05 Component/Primitive API baseline is separately approved under D-139 and does not alter the nine module URIs.
