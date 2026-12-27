@@ -11,7 +11,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | In progress — M04 complete; M05 proposal revised with overlay surfaces and SFX provider/event contracts; owner review pending |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04 complete; M05 API baseline approved; exhaustive Component binding inventory remains before M05 closure |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
@@ -21,13 +21,13 @@ The owner approved the nine-module public QML URI hierarchy as proposed: `N0metr
 
 The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
 
-**Next permitted action:** Owner review of the [M05 Public Component and Primitive API proposal](src/content/docs/foundations/component-api.mdx). M06 remains blocked until that review is resolved.
+**Next permitted action:** Complete the exhaustive per-Component Surface-role/SFX-event/trigger/variant/channel inventory required by the owner-approved [M05 Public Component and Primitive API](src/content/docs/foundations/component-api.mdx). M06 remains blocked until all M05 acceptance criteria are verified.
 
-### M05 checkpoint — proposal drafted; owner review pending
+### M05 checkpoint — API baseline approved; technical closure pending
 
 The M05 catalogue is documented in [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx). In addition to the original eight controls and five layouts, it proposes Dialog, Sidebar, FloatingPanel, Menu and MenuItem Components; Primitives now include DialogSurface, SidebarSurface and FloatingPanelSurface alongside Surface and Divider. Specialized surface containers are separate from semantic overlay lifecycle, focus, keyboard, dismissal and accessibility behavior. Every QML implementation backing a canonical Component hardcodes its exact internal Surface-role and SFX-event bindings as defined by N0metry, whether framework-bundled or provider/package-supplied; app code, runtime configuration, skins and selected category providers cannot override them. Geometry/Material/Color resolve the fixed roles, while SFX resolves fixed event IDs to audio. The eighth SFX provider exposes pointer/keyboard/gamepad phases, control-specific events, typed device/key/button/control/state variants, deterministic fallback and provider-side cue composition. Provider packages ship audio in `data.d/` and map it to canonical events; users may remap any event to a compatible local SFX file. Playback has exactly three channels—Events, Attentions and Response—with All sounds, Events (Events + Attentions, no Response), and None presets plus one volume gain per channel. No per-event/per-variant gain controls are exposed. D-136/D-137/D-138 record the taxonomy, immutable bindings and playback-preference model. The 25 canonical Surface roles remain unchanged. Qt Quick Controls Popup/Dialog/Drawer/Menu and Qt Multimedia SoundEffect are implementation candidates, not shipped dependencies or implementations. Tooltip, Menu submenus/type-ahead, custom path authoring, icon registry details, theme singleton member names, exact accessibility dimensions and incomplete Interaction/Accessibility laws remain deferred.
 
-**Status:** Documentation proposal checkpoint only. Owner review is required for this public ABI; M05 is not complete, and M06 must not begin before the owner approves or revises the proposal. No product QML code or provider implementation was added.
+**Status:** Documentation/specification checkpoint; owner approval recorded in D-139 (2026-12-27). M05 is not complete until the exhaustive per-Component Surface-role/SFX-event/trigger/variant/channel inventory and remaining acceptance checks are verified. M06 must not begin early. No product QML code or provider implementation was added.
 
 ### M01 checkpoint — complete
 
