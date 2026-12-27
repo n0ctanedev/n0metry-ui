@@ -130,7 +130,11 @@ N0metry retains its internal UI state specifications. Hover, pressed/active, foc
 
 A state changes the current visual/behavioral context of a component; it does not change the semantic identity of the region. For example, a primary button remains `n0.surface.interactive.primary` while idle, hovered, pressed, focused, or disabled. The Surface registry MUST NOT grow one canonical role for every component-state combination.
 
-The shared Interaction and component specifications own state meaning, applicability, combinations, precedence, keyboard behavior, and non-color cues. Color and Material laws define how the resolved context affects appearance. This does not introduce an Interaction/Interactivity provider category. N0metry UI state behavior remains in scope; unrelated sound-effect behavior is not part of the N0metry provider model.
+The shared Interaction and component specifications own state meaning, applicability, combinations, precedence, keyboard behavior, and non-color cues. Color and Material laws define how the resolved context affects appearance. This does not introduce an Interaction/Interactivity provider category.
+
+Each canonical QML Component MUST bind its internal visual regions to exact Surface role IDs in the N0metry-owned Component definition. Those role bindings are immutable Component semantics: they are not selected by application properties, skin files, user/system configuration, runtime override maps, or Geometry/Material/Color provider settings. A provider supplies the values/implementation for a role; it does not choose which role a Component means. A state transition changes the resolved treatment of the same region, not its canonical role. A request for another role requires a separately specified Component semantic or a reviewed Design Law/API change.
+
+N0metry UI state behavior remains in scope; unrelated sound-effect behavior is not part of the N0metry provider model. This rule does not introduce a Surface provider or new role IDs. The fixed 25-role registry remains specification-owned.
 
 ## 7. Recommended canonical Color pairings
 
