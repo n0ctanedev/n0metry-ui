@@ -290,16 +290,16 @@ Do not use filesystem scanning inside each component. Provider discovery/activat
 
 SFX is a distinct eighth provider category. It is not part of visual Effects, does not define Motion, and does not own interaction semantics. It provides actual QML-native sound-bank/playback objects behind the stable N0metry runtime boundary.
 
-The complete proposed event catalogue, control-family coverage, typed variant selectors, and routing precedence are documented in [Public Component and Primitive API — Sound-feedback event contract](/foundations/component-api/). That catalogue is specification-owned by N0metry; provider packages supply mappings/assets and never decide whether an interaction is semantically valid.
+The complete event catalogue, control-family coverage, typed variant selectors, and routing precedence are documented in [Public Component and Primitive API — Sound-feedback event contract](/foundations/component-api/). N0metry-owned QML Components hard-bind their canonical event IDs and dispatch conditions. Provider packages supply sound assets and playback behavior for those fixed events; they never decide whether an interaction is semantically valid or rewrite the Component's event bindings.
 
 **Ownership and event families**
 
-- N0metry Design Laws/public Components own event eligibility, event identity, ordering, cancellation, and the meaning of every interaction.
+- N0metry Design Laws define canonical semantics; each N0metry-owned QML Component hardcodes the exact SFX event IDs, event triggers, and eligible variants it dispatches. These bindings are not runtime configuration.
 - The catalogue contains **device-level events** for pointer hover/button down/up/cancel/single/double/multiple/context click/long-press/drag/scroll; keyboard key down/up/auto-repeat/shortcut/navigation/confirm/cancel; and supported gamepad button/navigation/confirm/cancel events. Key location (main/keypad) and tap-count variants are typed selectors.
 - It contains **component-level events** for hover/focus enter/leave, press begin/end/cancel/hold/repeat, single/double/context click, accepted activation, toggle activate/deactivate, check/uncheck, select/deselect, value-change begin/step/commit/cancel, edit begin/commit/cancel/clear, expand/collapse, open/close, validation accept/reject, and disabled-attempt.
 - Component-specific families cover Button (and future ToolButton only if added by reviewed API), CheckBox, RadioButton, Switch, Slider/value controls, TextField/TextArea, future approved ComboBox/chooser types, Menu/MenuItem, Dialog, Sidebar, FloatingPanel, ScrollRegion and draggable surfaces.
 - Outcome events cover informational/success/warning/error feedback, user-visible asynchronous operation start/complete/fail/cancel, and notification arrival/dismissal.
-- A physical input phase and its semantic control result are separate event types by design. A user may independently customize press, release, click, activation, and resulting toggle cues. The provider exposes a gesture-composition policy to select all cues, prefer semantic events, prefer physical events, semantic-only, or physical-only; this prevents accidental duplicate audio while retaining fine-grained control.
+- A physical input phase and its semantic control result are separate fixed event types by design. The Component implementation determines which eligible phases it dispatches. The provider's gesture-composition and playback policy may choose which received cues are audible, but MUST NOT change event identity, trigger phase, or Component semantics.
 - A Menu uses menu-specific open/close events instead of also emitting generic FloatingPanel open/close cues. Single/double/multiple click recognition emits one terminal click classification per gesture; a single-click cue is deferred or replaced when a double/multiple sequence is recognized, so one gesture cannot produce both semantic click cues. A canceled press never becomes a successful click/activation. A release is not silently rewritten as cancellation. The runtime correlates low-level and semantic events internally and dispatches each phase once.
 
 **Typed event context and variants**
@@ -314,22 +314,22 @@ Variant selectors are closed, validated, and extensible only through a reviewed 
 - Event context MUST NOT contain typed text, password content, clipboard data, arbitrary key text/code points, raw native scan codes, entered values, document names, URLs, pointer coordinates, or accessibility text.
 - Printable typing can be coarsely classified as `keyClass=printable` without recording which character was typed.
 - Programmatic/accessibility invocations remain distinguishable from physical input and are silent by default unless the user opts in.
-- Hover, focus, raw key-down/up/repeat, pointer press/release, disabled-attempt, scroll-step, and other high-frequency cues are individually configurable but SHOULD be disabled by default in the provider's base profile.
+- Hover, focus, raw key-down/up/repeat, pointer press/release, disabled-attempt, scroll-step, and other high-frequency cues are individually configurable but SHOULD be playback-disabled by default in the provider's base profile. This does not disable Component event dispatch.
 
 **Routing and fallback**
 
 - Resolve the most specific event+variant mapping first: exact event/control/input-device/button-or-key/gesture/state; then event+control+input source/device; then event+control; then event+input source/device; then event default; then event-family default; finally silence.
 - Missing, unsupported, or failed assets resolve to the next valid fallback or silence. Input processing never waits for asset loading.
-- The provider exposes configurable gesture composition: `all`, `preferSemantic`, `preferPhysical`, `semanticOnly`, and `physicalOnly`.
+- The provider exposes configurable playback composition: `all`, `preferSemantic`, `preferPhysical`, `semanticOnly`, and `physicalOnly`. It may suppress audio cues under the selected playback policy without changing the underlying canonical event dispatch.
 - Repeat, scroll-step, and burst-prone events support per-event cooldown, maximum rate, and coalescing. Event priority, maximum simultaneous voices, and overlap/restart/ignore behavior are provider playback settings.
 - The exact QML playback service lifetime, per-engine/shared-host coordination, and event transport type remain for M06/M07; do not invent an arbitrary callback contract.
 
-**Provider customization**
+**Provider playback customization**
 
 - Master controls: provider enable/mute, master gain, and reset-to-default.
-- Event-group controls: separate enable/gain for pointer, keyboard, gamepad, controls, overlays, notifications, and feedback.
-- Per-event and per-variant controls: enable, selected asset, gain, and reset. Users can override only one combination (for example Button + mouse primary press) without changing the generic event.
-- Sound banks: immutable installed defaults, user-created banks/profiles, and an active default-bank selector. Changing a bank never mutates package-owned data.
+- Event-group controls: separate playback enable/gain for pointer, keyboard, gamepad, controls, overlays, notifications, and feedback. Disabling playback never disables event dispatch in a Component.
+- Per-event and per-variant controls: selected asset, playback enablement, gain, and reset for fixed canonical event IDs. Users may customize the sound response for one combination (for example Button + mouse-primary press), but cannot change the Component's event ID, trigger or binding.
+- Sound banks: immutable installed defaults, user-created banks/profiles, and an active default-bank selector. Changing a bank never mutates package-owned data or Component definitions.
 - Variation: an event may map to one asset or multiple alternatives selected by a declared fixed, sequential, round-robin, or random strategy. Preview/test mode must be reproducible.
 - Playback behavior: cooldown/rate-limit, repeat coalescing, priority, max concurrent voices, and overlap/restart/ignore policy. Unsupported backend controls MUST be reported unavailable, not simulated.
 - Preview and management: audition a single event/variant, audition its resolved fallback, import/replace a user-owned sound, validate before activation, and reset per event/group/all provider settings.
@@ -345,6 +345,22 @@ Installed defaults remain immutable under `/usr/share`; user mappings and import
 - Preload/prepare commonly used cues so input handling never performs blocking file I/O or waits for audio decode/load.
 
 Sound playback is non-blocking and best-effort. Missing providers/assets, muted preferences, unavailable audio output, unsupported formats, or backend errors never cancel interactions or remove visual/accessibility feedback. Sound MUST NOT be the only channel for state or outcome. No new `N0metry.Audio` public module is introduced; applications consume canonical Components and the runtime dispatches to the selected SFX provider.
+
+### 4.5 Canonical Component-owned role and SFX bindings
+
+Every public semantic Component is defined with an immutable internal binding manifest in its N0metry-owned QML implementation (or generated as immutable implementation data from the reviewed specification). The manifest fixes:
+
+- Every internal visual region's exact canonical `n0.surface.*` role.
+- Every SFX event ID the Component emits, the exact semantic/interaction phase that triggers it, and its allowed typed context variants.
+- The Component-family identity used for variant matching and diagnostics.
+
+The binding manifest is not a public property, attached property, mutable QML object, runtime mapping file, provider setting, skin setting, or entry in `global.json`. Applications may set documented Component properties and connect action handlers, but cannot assign Surface/SFX identifiers or replace dispatch conditions. No selected category provider, skin, runtime override, or host configuration may rewrite the binding manifest.
+
+The ownership split is strict: the QML Component selects canonical Surface and SFX IDs; Geometry/Material/Color/Effects resolve the visual result for those Surface IDs; SFX resolves audio output for the dispatched event IDs; the runtime coordinates providers without changing either binding. A provider may customize presentation for a canonical role/event, but may not silently substitute a different role/event, add or suppress a required semantic dispatch, or change its trigger.
+
+The developer-facing model is composition of imported Components plus documented behavior/content, action handlers, enabled/visible/checked/value state, dimensions, accessibility labels, and layout constraints. A Button internally supplies its primary Surface role and press/release/click/activation/toggle event bindings; the application does not pass those identifiers. If different canonical semantics are needed, they require a separately specified Component type or a reviewed specification/API revision, not a runtime override.
+
+The initial proposal explicitly binds Button's primary action region to `n0.surface.interactive.primary` and its visible focus indicator to `n0.surface.frame.focus`. D-135's Dialog, Sidebar, FloatingPanel and Menu role assignments remain fixed. The complete binding inventory for every remaining V1 Component must be enumerated before M05 approval; gaps are unresolved specification work, not permission to inject mappings at runtime.
 
 ## 5. Runtime and engine replacement
 
@@ -827,9 +843,11 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Define the detailed SFX event catalogue for pointer, keyboard, gamepad, component phases, toggles, selection, overlays, operations and feedback.
 - [x] Define closed event-context variants, device/key/button/control roles, deterministic mapping fallback, and gesture-level event deduplication/composition.
 - [x] Define privacy boundaries for keyboard/input events and no raw user-content or coordinate collection.
-- [x] Define master/group/event/variant settings, sound banks, asset preview/import/reset, rate limiting, coalescing, priority and overlap controls without exposing provider/audio internals.
+- [x] Define playback-only master/group/event/variant settings, sound banks, asset preview/import/reset, rate limiting, coalescing, priority and overlap controls without exposing provider/audio internals or changing Component event bindings.
+- [x] Define immutable per-Component Surface-role and SFX-event bindings as internal QML implementation data; prohibit application/runtime/provider overrides of those bindings.
+- [x] Require an exhaustive role/event binding inventory for every V1 Component before M05 approval; record incomplete mappings as specification gaps, not runtime extension points.
 - [x] Define width/height, implicit sizing, attached layout constraints and responsive priority.
-- [x] Define application-overridable versus runtime/provider-controlled properties.
+- [x] Define application-overridable versus immutable Component semantics and runtime/provider-controlled resolution.
 - [x] Decide where Qt Quick Templates are useful and where N0metry uses QML-native composition.
 - [x] Define public API compatibility and deprecation rules.
 - [x] Keep provider implementations and product component code out of this step.
@@ -841,17 +859,18 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] State/interaction meaning remains N0metry-owned and is not delegated to a visual provider.
 - [x] Layout, sizing, keyboard, accessibility and focus behavior are accounted for; unresolved numeric/accessibility law details are explicitly deferred.
 - [x] Specialized overlay surfaces are separated from semantic Component lifecycle/focus/dismissal behavior.
-- [x] Sound-event semantics remain N0metry-owned; SFX playback and customizable sound mappings remain provider-owned.
+- [x] Surface-role and SFX-event identities/triggers/component-specific dispatch are hard-bound by each canonical QML Component; Geometry/Material/Color and SFX providers resolve presentation only.
+- [x] SFX playback presentation remains provider-owned and user-customizable without changing Component event dispatch, canonical role assignments, or semantic state transitions.
 - [x] The SFX catalogue distinguishes device phases from semantic control outcomes and offers deterministic fallback plus duplicate-suppression policies.
 - [x] Event context is typed/closed and excludes typed content, password data, raw key text/scan codes, pointer coordinates and arbitrary application strings.
 - [x] No provider implementations are ported.
 - [ ] Owner review accepts or revises the proposed public type/property/signal contract.
 
-**Important scope decisions in the revised proposal:** the original control and layout sets remain unchanged. The Components inventory now also proposes Dialog, Sidebar, FloatingPanel, Menu and MenuItem; Primitives now also propose DialogSurface, SidebarSurface and FloatingPanelSurface. Specialized surfaces provide visual containers only; semantic Components own lifecycle, focus, dismissal, placement, navigation and accessibility. The SFX event-dispatch contract and provider-customizable sound bank are included. The test-only M04 type named Stack is not a product type and remains excluded. Tooltip, Menu submenus/type-ahead, advanced selection and window-level shell components remain deferred.
+**Important scope decisions in the revised proposal:** the original control and layout sets remain unchanged. The Components inventory now also proposes Dialog, Sidebar, FloatingPanel, Menu and MenuItem; Primitives now also propose DialogSurface, SidebarSurface and FloatingPanelSurface. Specialized surfaces provide visual containers only; semantic Components own lifecycle, focus, dismissal, placement, navigation and accessibility. Every canonical QML Component internally hardcodes its Surface-role and SFX-event bindings; applications and runtime/provider overrides cannot replace them. The SFX provider-customizable sound bank changes playback presentation only, never event identity or dispatch semantics. The test-only M04 type named Stack is not a product type and remains excluded. Tooltip, Menu submenus/type-ahead, advanced selection and window-level shell components remain deferred.
 
 **Owner review gate:** The repository's contribution rules require owner review for new canonical public contracts. Do not mark M05 complete and do not start M06 until the owner approves this proposal or specifies revisions. If approved, record the exact decision in DECISIONS.md, update the proposal to its approved status, check the final acceptance box, and checkpoint M05.
 
-**Current checkpoint:** The proposal has been revised on the Migration branch to include owner-directed specialized surfaces, overlay Components, and the eighth SFX provider category with user-customizable sound mappings. No product QML component/provider implementation has been introduced. Explicit owner review of the complete revised public ABI remains the M05 blocker; M06 must not begin until that gate is resolved.
+**Current checkpoint:** The proposal has been revised on the Migration branch to include owner-directed specialized surfaces, overlay Components, and the eighth SFX provider category. The new owner direction fixes Surface-role and SFX-event bindings inside each N0metry-owned QML Component; runtime/provider settings may customize audio presentation only, never component semantics. No product QML component/provider implementation has been introduced. Explicit owner review of the complete revised public ABI remains the M05 blocker; M06 must not begin until that gate is resolved.
 
 - [ ] M05 complete
 
@@ -1058,14 +1077,15 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Implement typography role/theme objects and text components.
 - Port or define icon provider modules and asset handling.
 - Implement animation/transition/Behavior providers and reduced-motion behavior.
-- Implement the full SFX event/variant registry, QML playback objects, default sound bank and user-overridable mappings.
-- Implement exact and fallback variant resolution, gesture composition/deduplication, event-group/per-event gains, per-variant assets, audition/import/reset UX, rate limiting, coalescing, priority and voice/overlap policies.
+- Implement the full SFX event/variant registry and QML playback objects against the immutable event bindings emitted by canonical Components; implement the default sound bank and user-overridable audio-asset mappings.
+- Implement exact and fallback audio-variant resolution, gesture playback composition/deduplication, event-group/per-event gains, per-variant assets, audition/import/reset UX, rate limiting, coalescing, priority and voice/overlap policies. Do not expose a route for runtime settings to alter Component event IDs, event triggers, or Surface-role bindings.
 - Validate Qt Multimedia/backend capabilities, imported formats, preloading, failure recovery and bounded audio resource use.
 - Connect UI scale, density, text scale and accessibility requirements correctly.
 - Verify category dependency/ownership boundaries.
 
 **Acceptance criteria:**
-- All eight provider categories have a working QML provider contract, including the detailed SFX event catalogue, input variants, user-customizable sound banks and graceful playback fallback.
+- All eight provider categories have a working QML provider contract, including SFX playback for the fixed Component-owned event catalogue, typed input variants, user-customizable audio presentation, and graceful playback fallback.
+- Every canonical Component has an exhaustive immutable Surface-role/SFX-event binding manifest, with no runtime or provider override path.
 - Their APIs are consumed through canonical N0metry facades.
 - Assets and font/icon loading are validated in an installed module.
 - Motion preferences and accessibility states are respected.
