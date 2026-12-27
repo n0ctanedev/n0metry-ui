@@ -191,6 +191,7 @@ The prototype under `tests/qml-platform-smoke/N0metryProvider/n0ctanedev/n0ir/Ma
 - Builds a real QML provider module with URI `N0metryProvider.n0ctanedev.n0ir.Material` and a `Provider` root type.
 - Stages the package at `<build>/provider-install/share/n0metry/providers/n0ctanedev.n0ir/material/` with `metadata.json`, `defaults.json`, `data.d/`, and the QML module under `qml/`.
 - Runs `cmake --install` into the staging prefix, then has the C++ test host add that installed category `qml/` directory to each test `QQmlEngine`.
+- Removes the provider's build-tree module output after `qmllint` and before CTest, so runtime tests cannot silently resolve the provider from the build tree; the only provider module available to the runtime is the staged installed package.
 - Instantiates the facade through `N0metry.Components` without provider imports in the application-facing namespace test.
 - Inspects the entry metadata/factory in a separate provider-contract test.
 - Checks metadata/API incompatibility diagnostics, an uninstalled-module error, and a missing-entry-type error.

@@ -67,6 +67,11 @@ jobs:
       - name: Run qmllint target
         run: cmake --build build/qml-platform-smoke --target tst_qml_platform_qmllint
 
+      - name: Remove provider build-tree module before runtime tests
+        run: |
+          rm -rf build/qml-platform-smoke/provider-build
+          test ! -e build/qml-platform-smoke/provider-build
+
       - name: Run QML tests
         run: ctest --test-dir build/qml-platform-smoke --output-on-failure
 
