@@ -1401,6 +1401,10 @@ A Component's internal Surface region binds only its canonical role ID. N0metry'
 
 Canonical role meanings and the role-to-category capability mapping belong to N0metry's Surface specification/runtime registry. Provider QML files export actual implementations; they do not mint new Surface roles.
 
+### Canonical SFX token identity
+
+Each canonical `n0.sfx.*` token is the identity of one distinct event, not a generic sound category or a sound-file identifier. For example, `n0.sfx.pointer.hover.enter` means the pointer entered a hoverable target, while `n0.sfx.pointer.hover.leave` means it left; they are separate event tokens and may map to different clips. The selected SFX provider uses the exact event token as a mapping key to a relative audio-file path inside its package `data.d/` tree (and may refine the selected file using the allowed typed context variants). A user override associates that same canonical token with a compatible local audio-file path. The token and Component binding never change when the file path is remapped.
+
 ### Engine-owned SFX dispatch
 
 A canonical Component requests a semantic SFX event through one private, Engine-owned SFX dispatch service. The service is callable from the trusted N0metry Component implementation but is not an application-facing audio API or a public `N0metry.Audio` module. A conceptual call is `SfxDispatcher.dispatch(eventId, context)`; the exact QML/C++ object exposure and signature are implementation details for M07.

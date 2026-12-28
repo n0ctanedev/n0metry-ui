@@ -3,7 +3,7 @@ title: QML Provider Package and Entry-Object Contract
 description: Owner-approved flat provider package layout, file-loaded QML entry object, directory exports, and metadata/default ownership.
 ---
 
-**Status:** Owner-approved M06 package-layout and entry-root direction (D-141, 2026-12-29). The previous URI-derived QML-module proof does not prove this revised layout. M06 remains active until the installed file-loaded root, directory imports, selected-provider facade path, metadata validation, and failure behavior are implemented and CI-verified. No production provider loader or category provider is claimed to have shipped.
+**Status:** M06 complete — owner-approved D-141 flat package/root contract, verified by installed-path Qt 6.12.1 smoke #52364716810 and documentation build #52364716803 on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML job passed configure/build, staged install, public/package lint, source-hidden installed-path runtime testing and CTest 1/1. This is a test-only package/facade proof; no production provider loader, selector or category implementation is claimed to have shipped.
 
 ## 1. Scope and authority
 
@@ -11,7 +11,7 @@ A provider package is one category implementation loaded by the N0metry QML runt
 
 The eight provider categories remain Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. Surface is a canonical semantic role registry, not a provider category. N0metry owns the Component definitions, their immutable Surface-role/SFX-event manifests, the canonical token vocabularies and the runtime resolvers. Providers implement category capabilities only.
 
-M06 owns the category-provider package/entry/loading contract and a runnable installed-path proof. M07 owns discovery, selection, activation, facade delegation, SFX dispatch integration and last-known-good runtime lifecycle. M08 owns settings/configuration resolution. M09 owns package manifests, trust and package lifecycle.
+M06 owns the category-provider package/entry/loading contract and its verified installed-path proof. M07 now owns discovery, selection, activation, facade delegation, Surface-role resolution, Engine SFX dispatch and last-known-good runtime lifecycle. M08 owns settings/configuration resolution. M09 owns package manifests, trust and package lifecycle.
 
 ## 2. Canonical package identity and installed layout
 
@@ -176,7 +176,7 @@ A provider QML export is an implementation capability, not the owner of the toke
 
 The canonical Color registry similarly defines `n0.color.*` meanings; the active Color provider supplies their resolved values. A Color provider can expose those values through one real `Palette.qml` implementation without copying the token registry into multiple files.
 
-A Component dispatches only canonical `n0.sfx.*` event IDs. The selected SFX provider maps those IDs plus permitted typed context variants to package asset references. It does not determine when the Component emits an event and does not directly control Component behavior. The Engine's shared SFX dispatcher and playback service own event policy and audio execution.
+A Component dispatches only canonical `n0.sfx.*` event IDs. Each token identifies one distinct event: for example, `n0.sfx.pointer.hover.enter` and `n0.sfx.pointer.hover.leave` are different events. The selected SFX provider uses the exact token as a mapping key to a relative audio-file path in `data.d/`, optionally refined by permitted typed context variants. A user remap associates the same token with a compatible local file. The token identifies the event; the provider-owned path identifies which clip represents it. The SFX provider does not determine when the Component emits an event or control Component behavior. The Engine's shared SFX dispatcher and playback service own event policy and audio execution.
 
 No application imports a provider type or calls a provider factory directly. The stable public N0metry facade keeps that dependency internal.
 
@@ -197,20 +197,20 @@ Diagnostics SHOULD include package ID, category, failing phase and the originati
 
 The runtime MUST preserve the last-known-good active composition when a candidate provider fails. The complete candidate-selection, activation, replacement and rollback behavior is M07; M06 proves the package root and entry contract.
 
-## 9. Required M06 proof after D-141
+## 9. Verified M06 installed-path proof (D-141)
 
-The current URI-derived module proof is a historical prototype and is insufficient for this owner-approved file-loaded package layout. The revised proof must:
+The replacement proof is implemented in `providers/n0ctanedev.n0ir/Material/` and `tests/qml-platform-smoke/`. It demonstrates:
 
-- Stage a real category package using the exact flat package structure from Section 2.
-- Load the staged `Provider.qml` by installed file URL through `QQmlComponent`.
-- Demonstrate that `Provider.qml` imports `qml/` and that a public export can use a private `data.d/qml/` helper.
-- Validate `metadata.json` identity, API/dependencies and `defaults.json`/settings-metadata separation without duplicate root fields or a repeated dependency list.
-- Expose a real typed `Component` factory and instantiate it through a stable N0metry facade without application code importing provider internals.
-- Remove/disable the build-tree source before the installed-path test and verify that the test still passes.
-- Exercise missing root/import/export, malformed metadata and incompatible API diagnostics.
-- Run QML smoke, `qmllint` and documentation CI successfully.
+- [x] Stage a real category package using the exact flat package structure from Section 2.
+- [x] Load the staged `Provider.qml` by installed file URL through `QQmlComponent`.
+- [x] Demonstrate that `Provider.qml` imports `qml/` and that a public export can use a private `data.d/qml/` helper.
+- [x] Validate `metadata.json` identity, API/dependencies and `defaults.json`/settings-metadata separation without duplicate root fields or a repeated dependency list.
+- [x] Expose a real typed `Component` factory and instantiate it through a stable N0metry facade without application code importing provider internals.
+- [x] Remove/disable the build-tree source before the installed-path test and verify that the test still passes.
+- [x] Exercise missing root/import/export, malformed metadata and incompatible API diagnostics.
+- [x] Run QML smoke, `qmllint` and documentation CI successfully.
 
-Do not mark M06 complete until this revised proof and the owner-review gate both pass. M07 remains blocked until then.
+**M06 verification:** Qt 6.12.1 QML platform smoke #52364716810 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The workflow configured/built the project, installed the staged package, linted public and provider package QML, removed the build-tree ProviderSupport module, hid the source package directory, and ran CTest successfully (1/1). Documentation build #52364716803 passed on the same head. The owner approved the package and Engine/Component contracts on 2026-12-29. M06 is complete; M07 is the next active step.
 
 ## 10. Explicit non-goals
 

@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M05 are complete and checkpointed; M06 is active. The original installed QML provider-module/entry-object proof passed Qt 6.12.1 smoke #110 and documentation build #379, with the synchronized baseline rechecked in smoke #111 and docs build #380. D-140 owner-directed refinements now separate settings metadata from defaults and move `ProviderDependency` into one shared private support module; the revised installed-only proof passed QML platform smoke #52257323100 and documentation build #52257323154 on head `d857dafecc7ff7493efe5f5f2d9eff6bea1f445a` before the M06 owner-review gate. No production runtime/provider implementation has shipped.
+> **Status:** Owner-directed architecture rewrite plan; M01–M06 are complete and checkpointed; M07 is active. The D-141 flat provider package contract and D-142 Component/Engine ownership contract were approved on 2026-12-29. The revised installed-path Material package proof passed Qt 6.12.1 QML platform smoke #52364716810 and documentation build #52364716803 on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML job verified build, staged installation, provider/package lint, removal of the build-tree shared dependency module, and runtime tests while the source provider directory was hidden; CTest passed 1/1. This is a test-only contract proof, not a shipped production runtime/provider loader.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M05 complete; M06 owner-directed contract refinements active |
-| Active step | **M06 — Define the QML provider package and entry-object contract** |
-| Last completed step | **M05 — Define canonical Component and Primitive contracts, including the exhaustive immutable binding inventory** |
-| Current blocker | D-141 now locks the flat `Provider.qml` package root and relative directory-import layout. The previous URI-derived module proof no longer proves the approved shape; M06 must replace/retest the installed file-loaded root, factories, metadata/dependency handling and stable facade path before its technical gate can close. M07 remains blocked until that proof passes and M06 is accepted. |
+| Migration status | In progress; M01–M06 complete; M07 active |
+| Active step | **M07 — Design the QML runtime, facade delegation and activation lifecycle** |
+| Last completed step | **M06 — Define and verify the flat QML provider package and entry-object contract** |
+| Current blocker | M07 must define per-engine provider composition, automatic Surface-role resolution, shared Engine SFX dispatch and failure-safe activation/last-known-good behavior. The production runtime remains unimplemented; product code follows the ordered M11–M15 implementation milestones. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -322,7 +322,7 @@ Variant selectors are closed, validated, and extensible only through a reviewed 
 - Missing, unsupported, or failed assets resolve to the next valid fallback or silence. Input processing never waits for asset loading.
 - The provider may apply deterministic playback-side cue composition (for example, preferring one semantic cue over redundant physical-phase cues). This is provider/backend behavior, not a per-event-family user control, and it never suppresses or changes canonical Component event dispatch.
 - Repeat, scroll-step, and burst-prone events support per-event cooldown, maximum rate, and coalescing. Event priority, maximum simultaneous voices, and overlap/restart/ignore behavior are provider playback settings.
-- The exact QML playback service lifetime, per-engine/shared-host coordination, and event transport type remain for M06/M07; do not invent an arbitrary callback contract.
+- The exact QML playback service lifetime, per-engine/shared-host coordination, and event transport type belong to M07; SFX provider token-to-audio-file mappings and the Qt Multimedia playback implementation are delivered in M14.
 
 **Provider assets, local overrides and playback controls**
 
@@ -873,39 +873,39 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **M05 closure gate — PASSED:** The exhaustive thirteen-Component binding inventory in Section 3.5.1 of `component-api.mdx` was audited against every V1 Component contract, the closed 25-role Surface catalogue, the canonical SFX event catalogue and fixed channel table, and D-137/D-138. It records all internal Surface regions and their exact roles; all Component-owned event IDs, trigger/phase and typed context; and the single fixed channel per event. Fourteen canonical Surface roles are used by the V1 Components. Host-dispatched input and host/application outcomes are separately owned; V1-unbound catalogue relationships (including TextArea edit-commit, Slider value-cancel, and Docked Sidebar expand/collapse) are explicit and retain their canonical channel assignments. No runtime override, new role, event, provider category, or public module was introduced. The inventory checkpoint `9d285b7d678b4053c14fffacd27bc533b9dc3abe` is on PR #37; documentation run #372 and Qt 6.12.1 QML platform smoke run #103 passed on that exact commit. The generated documentation artifact was inspected. D-139 already clears the owner-review gate; do not request duplicate approval.
 
-**Current checkpoint:** M05 is complete. The approved API baseline and exhaustive thirteen-Component Surface/SFX manifest are committed on `Migration`; all internal regions, fixed roles, event triggers/phases, typed selectors and channel assignments are specified. The audit also records host-input/outcome ownership, intentionally unbound V1 event relationships, and every Layout/Primitive boundary. The 25-role registry and canonical SFX IDs/channels remain closed and unchanged. Documentation build #372 and Qt 6.12.1 QML smoke #103 passed on inventory commit `9d285b7d678b4053c14fffacd27bc533b9dc3abe`. Provider package `data.d/` defaults, local-file remapping, three channel gains and All sounds/Events/None presets are unchanged. No product QML Component/provider implementation has been introduced. M06 is active; the provider-module proof is being verified for its explicit owner-review gate.
+**Current checkpoint:** M06 is complete. The owner approved the flat `providers/<owner>.<pkg_group_name>/<pkg>/` package and fixed `Provider.qml` root (D-141), and the Component-owned immutable Surface/SFX manifest plus Engine-owned SFX dispatcher boundary (D-142). The installed-path Material proof now loads `Provider.qml` by file URL, imports flat `qml/` exports and a private `data.d/qml/` helper, and instantiates the implementation through a stable `N0metry.Components` test facade without a provider URI import. The QML workflow hid the source package during CTest and removed the build-tree shared support module; QML smoke #52364716810 passed with CTest 1/1 and the docs build #52364716803 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The fixture is test-only; no production provider loader, Engine, or product Component has shipped. M07 is now active.
 
 - [x] M05 complete
 
 ### M06 — Define the QML provider package and entry-object contract
 
-**Goal:** Specify how an installed category-provider package exposes actual QML implementations through the approved flat package layout and fixed `Provider.qml` root.
+**Goal:** Specify and verify how an installed category-provider package exposes actual QML implementations through the approved flat package layout and fixed `Provider.qml` root.
 
-**Required work:**
-- Define the `providers/<owner>.<pkg_group_name>/<pkg>/` package identity and install layout.
-- Load the fixed package-root `Provider.qml` by installed file URL; do not use a provider URI-derived module tree.
-- Expose actual category implementations through typed QML `Component` factories in the root entry.
-- Keep provider exports flat in `qml/`; keep private QML helpers and assets under `data.d/`.
-- Use relative QML directory imports for `qml/` and `data.d/qml/`; define optional directory-listing `qmldir` files without inventing a module URI.
-- Test a stable N0metry facade instantiating an implementation from the installed package without application code importing provider internals.
-- Define metadata identity/API/dependencies, settings discovery, assets and validation with no repeated identity/dependency/default fields in `Provider.qml`.
-- Keep `metadata.json` as the sole identity/dependency source, `Provider.qml` as the implementation/factory root, and immutable `defaults.json` as the sole installed default-values source.
-- Keep shared provider-contract value types once in the framework-owned private `N0metryPrivate.ProviderSupport` module; the shared dependency type represents host-validated metadata rather than duplicating a provider's dependency declaration.
-- Define load-time validation and useful failure diagnostics.
-- Define which parts can be implemented entirely in QML and what minimum host assistance is required.
+**Completed work:**
+- [x] Define the `providers/<owner>.<pkg_group_name>/<pkg>/` package identity and install layout.
+- [x] Load the fixed package-root `Provider.qml` by installed file URL; do not use a provider URI-derived module tree.
+- [x] Expose an actual category implementation through a typed QML `Component` factory in the root entry.
+- [x] Keep provider exports flat in `qml/`; keep private QML helpers and assets under `data.d/`.
+- [x] Use relative QML directory imports for `qml/` and `data.d/qml/`, with directory-listing `qmldir` files and no provider module URI.
+- [x] Test a stable N0metry facade instantiating the implementation from the installed package without a provider import in application-facing QML.
+- [x] Define metadata identity/API/dependencies, settings discovery, assets and validation without repeated identity/dependency/default fields in `Provider.qml`.
+- [x] Keep `metadata.json` as the sole identity/dependency source, `Provider.qml` as the implementation/factory root, and immutable `defaults.json` as the sole installed default-values source.
+- [x] Keep shared provider-contract value types once in the framework-owned private `N0metryPrivate.ProviderSupport` module; the shared dependency type represents host-validated metadata rather than a duplicate provider declaration.
+- [x] Define load-time validation and useful failure diagnostics.
+- [x] Define QML-only package work and the minimum host assistance required.
 
 **Acceptance criteria:**
-- A runnable installed-package proof loads the root `Provider.qml` from its staged installed path by file URL.
-- The proof successfully resolves flat public exports and private `data.d/qml/` helpers.
-- A stable N0metry facade instantiates a real provider implementation without application code importing provider internals.
-- Metadata, API compatibility, dependencies, settings/default ownership and failure behavior are documented and tested.
-- The test passes after the build-tree provider source is removed or made unavailable.
-- No dynamic type registration mutation or provider URI-derived module tree is required.
-- The exact provider entry-object/component contract is recorded and testable.
+- [x] A runnable installed-package proof loads the root `Provider.qml` from its staged installed path by file URL.
+- [x] The proof resolves flat public exports and private `data.d/qml/` helpers.
+- [x] A stable N0metry facade instantiates the real provider implementation without application code importing provider internals.
+- [x] Metadata, API compatibility, dependencies, settings/default ownership and failure behavior are documented and tested.
+- [x] The test passes after the provider source directory is hidden and the build-tree shared support module is removed.
+- [x] No dynamic type registration mutation or provider URI-derived module tree is required.
+- [x] The exact provider entry-object/component contract is recorded and testable.
 
-**Owner review gate:** present the revised installed-path proof and this flat package/entry contract before scaling it to all eight categories.
+**Owner review outcome (2026-12-29):** The owner approved D-141's flat package/root-file/directory-export contract and D-142's Component/Engine responsibility boundary, then instructed that they be finalized and implemented. The revised one-category installed-path proof passed Qt 6.12.1 QML platform smoke #52364716810 and documentation build #52364716803 on `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML workflow completed configure/build, staged install, QML lint, hidden-source installed-only runtime testing, and CTest 1/1. The proof remains test infrastructure; it does not claim a production provider selector or product runtime.
 
-- [ ] M06 complete — leave unchecked until the tested contract is reviewed at the explicit owner-review gate.
+- [x] M06 complete
 
 ### M07 — Design the QML runtime, facade delegation and activation lifecycle
 
@@ -915,12 +915,14 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Specify per-QML-engine initialization and runtime context.
 - Define provider discovery, active skin resolution and one-provider-per-category activation.
 - Define stable facade delegation to selected provider QML components.
+- Define the N0metry-owned Surface-role resolver: each Component region supplies one canonical `n0.surface.*` role, and the resolver binds the selected Geometry and Material implementations automatically, with Material consuming selected Color values where required.
 - Test `Loader`/`sourceComponent` or another appropriate QML composition mechanism.
 - Define candidate load, validation, activation, failure and last-known-good behavior.
 - Define provider-switch behavior without re-registering public QML types.
 - Define diagnostics and runtime readiness/status.
 - Define how QML engine reload/recreation affects components and active providers.
 - Define one private, Engine-owned SFX dispatcher callable by the N0metry Component implementation; Components dispatch bound event IDs and context, never provider calls or audio-player objects.
+- Define every canonical `n0.sfx.*` token as the identity of one distinct event (for example, pointer hover-enter and hover-leave are separate tokens). The selected SFX provider maps that exact token plus supported typed variants to a package audio-file path; a user override maps the same token to a compatible local file.
 - Define the SFX path from Component dispatch through canonical channel/preset/gain policy, user/provider asset mapping, and a shared non-blocking audio playback backend.
 - Keep host-owned pointer/keyboard/gamepad input events separate from Component-owned semantic control events and prevent duplicate dispatch.
 
@@ -1208,8 +1210,9 @@ Append one record after every completed migration step. Do not overwrite earlier
 | M03 | Complete | 6bb328e83f98350e85505c920907c3b613572d7c | `MIGRATION-PLAN.md`, `MIGRATION-BOUNDARY-MAP.md`, `src/content/docs/foundations/architecture-boundaries.mdx`, public design laws, master/decision/governance docs | Qt 6.12.1 QML build + qmllint + QML tests passed; Astro docs build passed; initial 24-page MDX route scan, with final 25-page rescan/route correction in M04 | No N0metry runtime/provider implementation; exact QML public types/module URIs remain M04/M05 work. |
 | M04 | Complete | `91e745244b33a16d29b78f7da43301bce6be40df` | `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `DECISIONS.md`, `src/content/docs/foundations/qml-namespace.mdx`, `tests/qml-platform-smoke/` | Qt 6.12.1 QML module build, qmllint and CTest 1/1 passed on implementation head `ffe631e5d9534134569fcf127016263e284d22e3` (QML/CMake/test inputs are unchanged in the documentation checkpoint); documentation build passed on `fbd569cc504175d5005cf1b84181339e73eb3b17` (run #51892680729); 25-page/102-link public MDX route audit (0 broken) | Owner approved the nine-module URI baseline; no product runtime/provider implementation. |
 | M05 | COMPLETE — D-139 baseline and exhaustive immutable binding inventory verified | Inventory checkpoint: `9d285b7d678b4053c14fffacd27bc533b9dc3abe`; closure/status checkpoint: this synchronized M05 completion commit | `src/content/docs/foundations/component-api.mdx` Section 3.5.1, `src/content/docs/design-laws/surfaces.mdx`, `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `AGENTS.md`, `N0METRY-MASTER-PLAN.md` | Official Qt 6.12 Slider, TextInput/TextField, TextArea, AbstractButton, Popup and MenuItem contracts reviewed; source-level role/event/channel audit; generated Astro documentation artifact inspected; documentation run #372 and Qt 6.12.1 QML smoke run #103 passed on inventory checkpoint; no product QML Components/providers introduced | The D-139 approved API baseline is exhaustively inventoried for all thirteen V1 Components: every internal visual region and exact canonical Surface role; every bound SFX event and dispatch trigger/phase; typed context selectors; and one fixed channel per event. Fourteen of the 25 canonical Surface roles are used. Host input and outcome events are separate; TextArea edit-commit, Slider value-cancel, and Docked Sidebar expand/collapse are explicitly unbound where the approved V1 API has no corresponding action/finish/rollback semantics. Layout/Primitive boundaries are audited. No new role/event/category/module or runtime override was added. M05 is closed; M06 is the next step. |
-| M06 | IN PROGRESS — D-141 flat package layout owner-approved; replacement proof pending | Historical prototype commits: `1996c61121e675039c68f80611a8addd11064c2c`, `a30d6c6936562b1b314ba601707347b4ce4fbb99`, `1a0b3e3707ec178350810cd09c9c922269156e3c`, `15b1729255a0a4d29c25f367c6b1b8e26bc4835f` | Legacy `tests/qml-platform-smoke/` provider module/facade proof and provider contract docs; current D-141 changes in `DECISIONS.md`, `MIGRATION-PLAN.md`, Component API and provider package contract | Historical QML smoke #110/#111 and #52257323100 plus docs builds #379/#380/#52257323154 passed for the superseded URI-derived module layout only. Documentation build #52361402006 passed for the D-141 contract docs. These runs do not verify the flat file-loaded package. Replacement QML proof has not yet been implemented or run; M07 remains blocked | Approved package uses `providers/<owner>.<pkg_group_name>/<pkg>/Provider.qml`, `metadata.json`, `defaults.json`, flat `qml/` exports and private `data.d/`. Runtime loads the installed root by file URL and uses relative directory imports. Metadata owns identity/dependencies; Provider.qml exposes factories/settings metadata only; defaults.json owns installed values. Old URI/plugin/module-root tests must be replaced with installed root, directory-import, factory/facade and failure tests. No production provider loader or category provider is shipped. |
-| M07–M18 | Not started | — | — | — | Continue strict sequential workflow |
+| M06 | COMPLETE — D-141 flat package/root contract owner-approved and installed-path proof CI-verified | Implementation checkpoint: `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`; synchronized closeout checkpoint: current M06 closeout commit | `providers/n0ctanedev.n0ir/Material/`; `tests/qml-platform-smoke/`; `src/content/docs/foundations/provider-module-contract.mdx`; `MIGRATION-PLAN.md`, `DECISIONS.md`, `AGENTS.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `N0METRY-MASTER-PLAN.md` | QML platform smoke #52364716810 passed Qt 6.12.1 configure/build, staged install, QML/package lint, shared-support build-tree removal, source-directory-hidden installed-path CTest (1/1); docs build #52364716803 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. Earlier URI-based smoke evidence is historical only. | One real Material category fixture uses the approved flat package root with file-loaded `Provider.qml`, public `qml/` exports, private `data.d/qml/` helper, metadata-only identity/dependencies, and defaults-only `defaults.json`. A test-only stable facade receives the typed factory from the host composition and does not import a provider module. This is a tested package/facade contract, not a production provider loader/runtime. |
+| M07 | ACTIVE — QML runtime, facade delegation, Surface-role resolution and Engine SFX dispatch | — | Runtime/provider lifecycle, role resolver, event dispatcher, test fixtures and M07 design contract | Implementation and tests pending | Define candidate composition, per-engine ownership, stable facade delegation, automatic Geometry/Material resolution from canonical Surface roles, and Component-to-Engine SFX dispatch; keep product provider/Component implementations in their assigned M12–M15 steps. |
+| M08–M18 | Not started | — | — | — | Continue strict sequential workflow |
 
 Use this template for each new record:
 
