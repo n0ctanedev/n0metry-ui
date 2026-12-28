@@ -4,9 +4,12 @@ qt_add_qml_module(n0metry_provider_material
     URI N0metryProvider.n0ctanedev.n0ir.Material
     VERSION 1.0
     OUTPUT_DIRECTORY "${N0METRY_PROVIDER_TEST_MODULE_BUILD_DIRECTORY}"
+    IMPORT_PATH
+        "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}"
+    DEPENDENCIES
+        TARGET n0metry_provider_support
     QML_FILES
         Provider.qml
-        ProviderDependency.qml
         MaterialImplementation.qml
     RESOURCES
         data.d/provider-marker.txt
