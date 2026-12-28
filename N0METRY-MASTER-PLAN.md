@@ -37,13 +37,17 @@ The flat provider package layout is now approved and tested: `providers/<owner>.
 
 Every semantic Component is N0metry/framework-owned and carries an immutable binding manifest: one canonical Surface role per internal visual region and exact SFX event tokens/triggers/context. A Surface role automatically resolves the active Geometry and Material provider implementations, with Material consuming Color values when required. Each canonical `n0.sfx.*` token is one distinct event identity; the selected SFX provider maps the exact token to a package audio-file path (and may support typed variants), while a user override maps the same token to a compatible local file. A private Engine dispatcher receives the event token and a shared playback service performs audio playback. These are the owner-approved M07 runtime responsibilities; production implementation remains on the sequential migration roadmap.
 
+### Owner-directed M07 runtime and dispatch work (2026-12-29)
+
+The active M07 runtime contract is documented in [QML Runtime, Provider Composition and SFX Dispatch](src/content/docs/foundations/qml-runtime-and-dispatch.mdx). Each `QQmlEngine` owns its provider snapshot, Surface resolver, SFX dispatcher and shared-per-engine playback service; shared Linux host services distribute validated settings/configuration snapshots but do not share live QML QObjects across engines. Provider changes are candidate transactions: publish the replacement snapshot only after validation and preserve the last-known-good snapshot on failure. Each canonical Surface role resolves the selected Geometry and Material factories by one matching role/export key. Each `n0.sfx.*` token is one distinct event identity and the SFX provider maps that exact token to a file path; same-token user overrides change only that path. The test-only M07 fixture covers switching, rollback, role pairing and dispatch/path mapping. It uses a mock playback service; real SFX package mappings and Qt Multimedia remain M14 implementation work. Production Components/providers remain assigned to their numbered milestones.
+
 The remaining sections preserve earlier project history. Any conflict between an older proposal and this boundary is resolved in favor of D-131/D-132 and MIGRATION-PLAN.md.
 
 > **Purpose:** This is the comprehensive project-context file for N0metry. It preserves the vision, rationale, accepted decisions, technical direction, design requirements, deferred ideas, open questions, documentation plan, and execution order discussed with the project owner. It is written so a future human or AI agent can continue the work without reconstructing the conversation.
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-29 (D-141 flat provider package approved and CI-verified; D-142 Component/Engine Surface/SFX ownership recorded; M06 complete, M07 active; legacy architecture sections retained for historical context)  
+> **Last consolidated:** 2026-12-29 (D-141 flat provider package and D-142 Component/Engine ownership finalized; M06 complete; M07 runtime/facade/SFX dispatch design and test proof implemented; legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  

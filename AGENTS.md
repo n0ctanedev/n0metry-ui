@@ -123,3 +123,10 @@ The documentation site uses Astro, Starlight, and Starlight-N0ct. Its visual the
 - Canonical public path: `public/logos/n0metry.svg`; Starlight source: `src/assets/n0metry.svg`; favicon paths: `public/favicons/n0metry.svg` and `public/favicon.svg`.
 - Do not create a separate monitor lockup, alternate standalone mark, yellow variant, or alternate logo palette unless the owner explicitly asks for one.
 - Keep the N0ctane documentation theme palette in `n0ct.config.mjs` separate from the owner-supplied logo artwork.
+
+
+- M07 defines one private runtime context per `QQmlEngine`: its provider snapshot, Surface-role resolver, SFX dispatcher and shared-per-engine playback service are engine-local. Shared desktop services distribute validated settings/configuration snapshots; do not share live QML QObjects across engines.
+- M07 candidate provider composition MUST be validated off to the side and published atomically; a failed candidate MUST retain the last-known-good provider snapshot/generation. Stable public facades switch internal Component factories without type re-registration or public provider selectors.
+- Surface-role resolution matches the selected Geometry and Material factory by the same canonical Surface-role/export key. Material may consume Color values through N0metry Theme; a Component supplies only its immutable `surface_role`.
+- The private SFX dispatcher receives the exact distinct `n0.sfx.*` event token and validated context. The selected provider maps that token to a package audio-file path; a user override maps the same token to a local file. The per-engine shared playback service owns playback; Components never create players or call providers.
+- The M07 QML runtime and dispatch prototype is test-only. It does not claim the production Engine, full Geometry/Material role coverage, SFX package, Qt Multimedia playback or public Components have shipped; those are implemented and validated in their numbered milestones.
