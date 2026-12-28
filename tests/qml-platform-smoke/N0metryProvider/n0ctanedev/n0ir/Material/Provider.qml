@@ -1,4 +1,5 @@
 import QtQml
+import N0metryPrivate.ProviderSupport 1.0
 
 QtObject {
     readonly property string packageId: "n0ctanedev.n0ir"
@@ -24,7 +25,7 @@ QtObject {
             {
                 name: "opacityScale",
                 type: "real",
-                defaultValue: 1.0
+                description: "Multiplier applied to Material provider output opacity."
             }
         ]
     })
