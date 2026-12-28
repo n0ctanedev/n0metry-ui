@@ -76,6 +76,7 @@ TestCase {
     function init() {
         dispatcher.preset = "All sounds"
         dispatcher.userMappings = ({})
+        sfxProviderFixture.lastRequestedEventToken = ""
         playbackFixture.reset()
         dispatchedSpy.clear()
         skippedSpy.clear()
