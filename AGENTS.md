@@ -79,6 +79,8 @@ The owner has directed a full architecture migration to a Linux desktop + Qt Qui
 
 - Public APIs are versioned QML modules under the canonical N0metry namespace hierarchy, as finalized by the migration plan.
 - Provider implementations are QML modules/types/objects/Components, not JavaScript ESM roots returning category JSON.
+- Shared provider-contract helper types belong in a framework-owned private QML module (currently `N0metryPrivate.ProviderSupport`); do not copy them into every provider package or add them to the application-facing nine-module API without explicit approval.
+- Provider `settingsMetadata` describes setting names/types/descriptions/constraints only; the provider package's `defaults.json` is the sole source of installed default values.
 - Do not create a standalone JavaScript Engine, provider `.mjs` entry, `compile(context)` provider API, or full JSON visual-generation envelope.
 - QML's built-in JavaScript expression syntax may be used inside QML documents when appropriate, but prefer declarative QML properties, bindings, signals, states and animations. Do not split provider logic into standalone JavaScript files.
 - Provider roots expose real QML implementation objects through the finalized provider contract. The N0metry runtime loads/selects them; public facades delegate to the active provider.
