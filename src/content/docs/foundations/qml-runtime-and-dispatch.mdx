@@ -1,0 +1,98 @@
+---
+title: QML Runtime, Provider Composition and SFX Dispatch
+description: M07 runtime lifecycle, per-engine provider snapshots, automatic Surface-role resolution, and Engine-owned SFX event dispatch.
+---
+
+**Status:** M07 runtime design and test-only proof (2026-12-29). The QML fixtures under `tests/qml-platform-smoke/N0metryPrivate/Runtime/` verify provider switching, last-known-good retention, matching Surface-role factories, and exact-token SFX dispatch. They are not a production runtime or audio backend.
+
+## 1. Ownership
+
+Each `QQmlEngine` owns one private N0metry runtime context. It owns that engine's active provider snapshot, Surface-role resolver, SFX dispatcher, and one playback-service instance shared by all N0metry Components using that engine.
+
+The Linux desktop host owns trusted package discovery, persistence, file watching, and cross-engine propagation of validated settings/configuration snapshots. Live QML QObjects, provider entries, Component instances, dispatchers, and playback objects MUST NOT be shared across different QML engines.
+
+Applications continue to import the nine stable `N0metry.*` modules. They do not import provider packages, private runtime modules, or use a public provider/audio service locator. The public `N0metry.Runtime` module remains diagnostics/status only. Private QML naming is an API/governance boundary, not a sandbox.
+
+## 2. Runtime initialization and composition
+
+The host creates the Engine runtime context before loading any application QML that can instantiate N0metry Components. Components MUST NOT scan directories, read package metadata, load providers, own provider selection, or create per-component audio players.
+
+The host's trusted provider catalogue locates each selected flat package, validates `metadata.json`, loads its fixed `Provider.qml` root by installed file URL, validates the typed factories/settings metadata, and resolves explicit acyclic dependencies. Exactly one provider entry may be active for each category in a composition.
+
+Candidate activation is transactional:
+
+1. Load candidate entries/resources off to the side.
+2. Validate package identity/API/dependencies, category uniqueness, required factories, and complete Geometry/Material role coverage.
+3. Publish one immutable category-keyed provider snapshot and increment the runtime generation only after every check succeeds.
+4. On any failure, retain the previous snapshot and generation, emit a diagnostic, and discard the failed candidate. On initial failure, expose an unavailable/not-ready state rather than a partial composition.
+
+Stable public facade/type registrations never change. Facades switch their private implementation `Component`/Loader bindings behind the existing public type. Component state machines, public properties/signals, accessibility semantics, and immutable binding manifests remain N0metry-owned. Hot-swapping every in-flight edit/press/transition without interruption remains an M17 compatibility test.
+
+## 3. Automatic Surface-role resolution
+
+Every internal visual region declares one immutable canonical `n0.surface.*` role. The N0metry-owned role registry maps each role to one category export key. The resolver obtains the selected Geometry and Material factories using that **same export key**:
+
+```text
+Component visual region
+  -> canonical n0.surface.* role
+  -> N0metry Surface-role registry
+  -> matching Geometry + Material factories
+  -> Material consumes Color values via N0metry Theme
+  -> optional role-required visual Effects
+  -> rendered region
+```
+
+Both Geometry and Material factories MUST exist for the exact role. Unknown, duplicate, missing, or mismatched role coverage is a composition failure; the runtime MUST NOT substitute a nearby role or infer mappings from filenames. A conforming active Geometry/Material composition covers all 25 canonical Surface roles. The Component does not select Geometry, Material, Color or Effects providers.
+
+The exact Geometry-object-to-paint-object interface is finalized with the M12/M13 implementation contracts. M07 fixes role identity, matching, and category ownership without assuming every geometry implementation exposes the same Qt render-path type.
+
+## 4. SFX event-token dispatch and file mapping
+
+Each canonical `n0.sfx.*` token identifies one distinct event. The token is the event's canonical code/name, not an audio path or generic sound category. For example:
+
+- `n0.sfx.pointer.hover.enter` — pointer entered a hoverable target.
+- `n0.sfx.pointer.hover.leave` — pointer left a hoverable target.
+
+They are different events and can map to different clips. The selected SFX provider uses the exact token as a mapping key to a relative audio-file path under its `data.d/`. Permitted typed variants can select a more specific file. A user override maps the **same token** to a compatible local file path. Remapping changes the clip only; it never changes event identity or the Component's trigger.
+
+The private per-engine dispatcher is called by trusted N0metry Component implementation with the exact token and validated typed context. It:
+
+1. Rejects an unknown token or invalid context schema without asking a provider to interpret it.
+2. Records the canonical event exactly once, regardless of playback eligibility.
+3. Derives Events/Attentions/Response from N0metry-owned event data; a provider cannot reassign the channel.
+4. Applies All sounds/Events/None and the corresponding channel gain. Events enables Events and Attentions, excluding Response.
+5. Prefers a valid user token-to-local-file override; otherwise asks the active SFX provider to map the exact token and permitted variants to its package file path.
+6. Sends the resolved file path and gain to one playback service shared by all Components in that engine.
+
+Muted channels, missing/unsupported audio, unavailable devices, or playback failures result in silence/diagnostics only. They MUST NOT cancel the event, block input, change the token, or alter Component state. Provider/backend cooldown, coalescing, priority, and voice-overlap rules affect audible playback only. Host-owned device input events and Component-owned semantic events remain separate.
+
+## 5. Engine and desktop lifetimes
+
+Per-engine provider entries, runtime objects, dispatch queues, playback voices and QML Components are created and destroyed with their `QQmlEngine`. Shared desktop host services publish validated immutable configuration/settings snapshots or change notifications; each engine updates its own QML objects from those snapshots.
+
+M08 owns persistence schemas, merge/migration and cross-process configuration notification. M09 owns trusted provider package discovery/installation/lifecycle. M14 implements the full SFX package token-to-file map and actual Qt Multimedia/backend playback. M17 validates resource lifetime and rapid provider changes under real desktop/session conditions.
+
+## 6. M07 test proof and limits
+
+The test-only `N0metryPrivate.Runtime` module verifies:
+
+- One active category-keyed provider snapshot can be replaced behind the same stable facade.
+- A failed candidate preserves the last-known-good provider and generation.
+- One canonical Surface role resolves matching Geometry and Material factories using the same export key.
+- Hover-enter and hover-leave are separate tokens and map to separate audio-file paths.
+- A user override changes the file path associated with the same token.
+- The Events preset suppresses Response playback without suppressing event dispatch.
+- Unknown tokens and missing mappings do not call playback.
+
+The SFX tests use a mock playback service and illustrative file-path strings; they do not open or play media. This is not a production registry/selector, complete 25-role runtime, SFX package, Qt Multimedia backend, or shipped public Component implementation. Those remain in their assigned migration milestones.
+
+## References
+
+- [QML Provider Package and Entry-Object Contract](/foundations/provider-module-contract/)
+- [Public Component and Primitive API](/foundations/component-api/)
+- [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/)
+- [Surface Roles](/design-laws/surfaces/)
+- [Qt 6.12 — QQmlEngine](https://doc.qt.io/qt-6.12/qqmlengine.html)
+- [Qt 6.12 — QQmlComponent](https://doc.qt.io/qt-6.12/qqmlcomponent.html)
+- [Qt 6.12 — QML Component](https://doc.qt.io/qt-6.12/qml-qtqml-component.html)
+- [Qt 6.12 — SoundEffect](https://doc.qt.io/qt-6.12/qml-qtmultimedia-soundeffect.html)
