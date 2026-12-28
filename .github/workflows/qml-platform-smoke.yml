@@ -75,14 +75,18 @@ jobs:
       - name: Prove provider loads only from staged installation
         run: |
           set -euo pipefail
-          hidden="$RUNNER_TEMP/provider-source-hidden"
-          mv providers/n0ctanedev.n0ir/Material "$hidden"
+          hidden_primary="$RUNNER_TEMP/provider-primary-source-hidden"
+          hidden_alternate="$RUNNER_TEMP/provider-alternate-source-hidden"
+          mv providers/n0ctanedev.n0ir/Material "$hidden_primary"
+          mv providers/n0ctanedev.n0irAlt/Material "$hidden_alternate"
           restore() {
-            mkdir -p providers/n0ctanedev.n0ir
-            mv "$hidden" providers/n0ctanedev.n0ir/Material
+            mkdir -p providers/n0ctanedev.n0ir providers/n0ctanedev.n0irAlt
+            mv "$hidden_primary" providers/n0ctanedev.n0ir/Material
+            mv "$hidden_alternate" providers/n0ctanedev.n0irAlt/Material
           }
           trap restore EXIT
           test ! -e providers/n0ctanedev.n0ir/Material
+          test ! -e providers/n0ctanedev.n0irAlt/Material
           ctest --test-dir build/qml-platform-smoke --output-on-failure
           restore
           trap - EXIT

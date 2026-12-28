@@ -38,6 +38,25 @@ if(BUILD_TESTING)
         "${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_DIR}/metadata.json"
     )
 
+    # A second installed Material candidate proves provider switching behind
+    # the same application-facing Component facade.
+    set(N0METRY_PROVIDER_ALT_PACKAGE_GROUP "n0ctanedev.n0irAlt")
+    set(N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/${N0METRY_PROVIDER_ALT_PACKAGE_GROUP}/Material"
+    )
+    set(N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_RELATIVE
+        "share/n0metry/providers/${N0METRY_PROVIDER_ALT_PACKAGE_GROUP}/Material"
+    )
+    set(N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_DIR
+        "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/${N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_RELATIVE}"
+    )
+    set(N0METRY_PROVIDER_ALT_ROOT_FILE
+        "${N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_DIR}/Provider.qml"
+    )
+    set(N0METRY_PROVIDER_ALT_METADATA_FILE
+        "${N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_DIR}/metadata.json"
+    )
+
     set(N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT
         "${CMAKE_CURRENT_BINARY_DIR}/provider-support-build"
     )
@@ -52,6 +71,7 @@ if(BUILD_TESTING)
     )
 
     add_subdirectory(N0metryPrivate/ProviderSupport)
+    add_subdirectory(N0metryPrivate/Runtime)
     add_subdirectory(N0metry/Components)
     add_subdirectory(N0metry/Layouts)
     add_subdirectory(N0metry/Theme)
@@ -79,6 +99,26 @@ if(BUILD_TESTING)
         DESTINATION
             "${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_RELATIVE}/data.d"
     )
+    install(
+        FILES
+            "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/Provider.qml"
+            "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/metadata.json"
+            "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/defaults.json"
+        DESTINATION
+            "${N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_RELATIVE}"
+    )
+    install(
+        DIRECTORY
+            "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/qml/"
+        DESTINATION
+            "${N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_RELATIVE}/qml"
+    )
+    install(
+        DIRECTORY
+            "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/data.d/"
+        DESTINATION
+            "${N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_RELATIVE}/data.d"
+    )
 
     qt_add_executable(tst_qml_platform
         tst_qml_platform.cpp
@@ -87,6 +127,8 @@ if(BUILD_TESTING)
     set_source_files_properties(
         qml-tests/tst_namespace.qml
         qml-tests/tst_provider_entry.qml
+        qml-tests/tst_runtime_lifecycle.qml
+        qml-tests/tst_sfx_dispatch.qml
         PROPERTIES
             QT_QML_SKIP_QMLDIR_ENTRY TRUE
     )
@@ -98,6 +140,7 @@ if(BUILD_TESTING)
             "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}"
         DEPENDENCIES
             TARGET n0metry_provider_support
+            TARGET n0metry_runtime
             TARGET n0metry_components
             TARGET n0metry_layouts
             TARGET n0metry_theme
@@ -105,6 +148,8 @@ if(BUILD_TESTING)
             qml/PlatformSurface.qml
             qml-tests/tst_namespace.qml
             qml-tests/tst_provider_entry.qml
+            qml-tests/tst_runtime_lifecycle.qml
+            qml-tests/tst_sfx_dispatch.qml
     )
 
     target_link_libraries(tst_qml_platform
@@ -122,6 +167,10 @@ if(BUILD_TESTING)
             N0METRY_PROVIDER_TEST_ROOT_FILE="${N0METRY_PROVIDER_TEST_ROOT_FILE}"
             N0METRY_PROVIDER_TEST_METADATA_FILE="${N0METRY_PROVIDER_TEST_METADATA_FILE}"
             N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT="${N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT}"
+            N0METRY_PROVIDER_ALT_PACKAGE_GROUP="${N0METRY_PROVIDER_ALT_PACKAGE_GROUP}"
+            N0METRY_PROVIDER_ALT_PACKAGE_DIR="${N0METRY_PROVIDER_ALT_PACKAGE_INSTALL_DIR}"
+            N0METRY_PROVIDER_ALT_ROOT_FILE="${N0METRY_PROVIDER_ALT_ROOT_FILE}"
+            N0METRY_PROVIDER_ALT_METADATA_FILE="${N0METRY_PROVIDER_ALT_METADATA_FILE}"
     )
 
     add_dependencies(tst_qml_platform
@@ -129,6 +178,7 @@ if(BUILD_TESTING)
         n0metry_layoutsplugin
         n0metry_themeplugin
         n0metry_provider_supportplugin
+        n0metry_runtimeplugin
     )
 
     # Provider files are deliberately outside qt_add_qml_module(): lint them
@@ -142,6 +192,8 @@ if(BUILD_TESTING)
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/Provider.qml"
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/qml/SurfaceBackgroundCanvas.qml"
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/data.d/qml/MaterialHelpers.qml"
+            "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/Provider.qml"
+            "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/qml/SurfaceBackgroundCanvas.qml"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         VERBATIM
     )

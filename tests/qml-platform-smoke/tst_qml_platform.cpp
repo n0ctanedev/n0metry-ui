@@ -229,6 +229,47 @@ public slots:
         }
         materialProvider->setParent(engine);
 
+        const QString alternatePackageDirectory = QString::fromUtf8(N0METRY_PROVIDER_ALT_PACKAGE_DIR);
+        const QString alternateMetadataPath = QString::fromUtf8(N0METRY_PROVIDER_ALT_METADATA_FILE);
+        const QString alternateEntryPath = QString::fromUtf8(N0METRY_PROVIDER_ALT_ROOT_FILE);
+        const QString alternatePackageGroup = QString::fromUtf8(N0METRY_PROVIDER_ALT_PACKAGE_GROUP);
+
+        QString alternateMetadataDiagnostic;
+        const QJsonObject alternateMetadata =
+            readJsonObject(alternateMetadataPath, &alternateMetadataDiagnostic);
+        if (!alternateMetadataDiagnostic.isEmpty()) {
+            qFatal("%s", qPrintable(alternateMetadataDiagnostic));
+        }
+
+        alternateMetadataDiagnostic = validateProviderMetadata(
+            alternateMetadata,
+            alternatePackageGroup,
+            QFileInfo(alternatePackageDirectory).fileName()
+        );
+        if (!alternateMetadataDiagnostic.isEmpty()) {
+            qFatal("Alternate installed Material metadata failed validation: %s",
+                   qPrintable(alternateMetadataDiagnostic));
+        }
+
+        if (!QFileInfo::exists(alternateEntryPath)
+            || !QFileInfo::exists(QDir(alternatePackageDirectory).filePath(QStringLiteral("qml/qmldir")))) {
+            qFatal("Alternate installed provider package is incomplete at %s.",
+                   qPrintable(alternatePackageDirectory));
+        }
+
+        QQmlComponent alternateProviderEntry(engine, QUrl::fromLocalFile(alternateEntryPath));
+        if (alternateProviderEntry.isError()) {
+            qFatal("Could not load alternate installed Provider.qml: %s",
+                   qPrintable(alternateProviderEntry.errorString()));
+        }
+
+        QObject *alternateMaterialProvider = alternateProviderEntry.create(engine->rootContext());
+        if (!alternateMaterialProvider) {
+            qFatal("Could not instantiate alternate installed Provider.qml: %s",
+                   qPrintable(alternateProviderEntry.errorString()));
+        }
+        alternateMaterialProvider->setParent(engine);
+
         QVariantMap hostDiagnostics;
         hostDiagnostics.insert(QStringLiteral("metadataValid"), true);
         hostDiagnostics.insert(QStringLiteral("metadataDiagnostic"), metadataDiagnostic);
@@ -255,6 +296,8 @@ public slots:
                 QStringLiteral("N0metryPrivate/ProviderSupport/qmldir")
             )));
         hostDiagnostics.insert(QStringLiteral("materialProvider"), QVariant::fromValue(materialProvider));
+        hostDiagnostics.insert(QStringLiteral("alternateMaterialProvider"), QVariant::fromValue(alternateMaterialProvider));
+        hostDiagnostics.insert(QStringLiteral("alternateMetadataValid"), true);
         engine->rootContext()->setContextProperty(QStringLiteral("providerTestHost"), hostDiagnostics);
     }
 };
