@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M06 complete; M07 active |
-| Active step | **M07 — Design the QML runtime, facade delegation and activation lifecycle** |
-| Last completed step | **M06 — Define and verify the flat QML provider package and entry-object contract** |
-| Current blocker | M07 must define per-engine provider composition, automatic Surface-role resolution, shared Engine SFX dispatch and failure-safe activation/last-known-good behavior. The production runtime remains unimplemented; product code follows the ordered M11–M15 implementation milestones. |
+| Migration status | In progress; M01–M07 complete; M08 active |
+| Active step | **M08 — Finalize global configuration and provider settings for QML** |
+| Last completed step | **M07 — Design the QML runtime, facade delegation and activation lifecycle** |
+| Current blocker | M08 must define the global/provider settings schemas, precedence, persistence, atomic updates, validation, recovery, and cross-engine configuration propagation. The QML runtime and SFX dispatch in M07 are design/test contracts; production provider/runtime/audio work remains in M11–M15. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -909,35 +909,37 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 ### M07 — Design the QML runtime, facade delegation and activation lifecycle
 
-**Goal:** Replace the JavaScript Engine/JSON generation model with the actual runtime lifecycle.
+**Goal:** Replace the JavaScript Engine/JSON generation model with the QML-native runtime lifecycle and define the private Component-to-Engine event dispatch path.
 
-**Required work:**
-- Specify per-QML-engine initialization and runtime context.
-- Define provider discovery, active skin resolution and one-provider-per-category activation.
-- Define stable facade delegation to selected provider QML components.
-- Define the N0metry-owned Surface-role resolver: each Component region supplies one canonical `n0.surface.*` role, and the resolver binds the selected Geometry and Material implementations automatically, with Material consuming selected Color values where required.
-- Test `Loader`/`sourceComponent` or another appropriate QML composition mechanism.
-- Define candidate load, validation, activation, failure and last-known-good behavior.
-- Define provider-switch behavior without re-registering public QML types.
-- Define diagnostics and runtime readiness/status.
-- Define how QML engine reload/recreation affects components and active providers.
-- Keep engine-affine provider entries, Component instances, dispatcher and playback-service objects within one `QQmlEngine`; define shared-host settings/configuration propagation without cross-engine QObject sharing.
-- Test a provider switch and a rejected candidate behind one stable facade, retaining the last-known-good provider snapshot.
-- Test the Engine SFX dispatcher with exact event-token keys, provider file paths, same-token local-file overrides, mute/preset behavior and missing/unknown token handling without pulling the full M14 audio backend forward.
-- Define one private, Engine-owned SFX dispatcher callable by the N0metry Component implementation; Components dispatch bound event IDs and context, never provider calls or audio-player objects.
-- Define every canonical `n0.sfx.*` token as the identity of one distinct event (for example, pointer hover-enter and hover-leave are separate tokens). The selected SFX provider maps that exact token plus supported typed variants to a package audio-file path; a user override maps the same token to a compatible local file.
-- Define the SFX path from Component dispatch through canonical channel/preset/gain policy, user/provider asset mapping, and a shared non-blocking audio playback backend.
-- Keep host-owned pointer/keyboard/gamepad input events separate from Component-owned semantic control events and prevent duplicate dispatch.
+**Completed work:**
+- [x] Specify per-`QQmlEngine` initialization, private runtime context, and engine-affine object lifetime.
+- [x] Define trusted provider discovery, candidate category composition, and one-provider-per-category activation.
+- [x] Define stable facade delegation to selected provider QML Components without public provider selection or type re-registration.
+- [x] Define the N0metry-owned Surface-role resolver: each Component region supplies one canonical `n0.surface.*` role, and the resolver binds Geometry and Material implementations by the same role/export key, with Material consuming selected Color values where required.
+- [x] Prove `Loader`/`sourceComponent` composition behind the same stable test facade while switching between two installed Material providers.
+- [x] Define candidate load, validation, activation, failure diagnostics, and last-known-good behavior.
+- [x] Verify rejected candidate composition does not replace the active provider snapshot or increment its generation.
+- [x] Define Engine readiness/diagnostics and QML-engine recreation/destruction boundaries.
+- [x] Separate per-engine provider/dispatcher/playback objects from shared Linux host configuration and settings services; live QML QObjects are not shared between engines.
+- [x] Define one private Engine-owned SFX dispatcher called from the N0metry Component implementation; Components pass event tokens/context and never call providers or own audio-player objects.
+- [x] Define each canonical `n0.sfx.*` token as one distinct event identity, including separate hover-enter and hover-leave tokens; define exact-token provider audio-file mappings and same-token user overrides.
+- [x] Define canonical channel/preset/gain filtering, provider/user file resolution, shared per-engine playback service, and best-effort non-blocking failure behavior.
+- [x] Keep host-owned pointer/keyboard/gamepad events distinct from Component-owned semantic events and prevent duplicate dispatch.
+- [x] Add QML test fixtures for provider switching/last-known-good, same-role Geometry/Material factory resolution, Component-originated dispatch, exact token-to-file mapping, user remapping, presets, and unknown/missing event handling.
 
 **Acceptance criteria:**
-- Runtime lifecycle diagram and state model exist.
-- A provider can be switched through runtime composition without changing application imports.
-- Failure does not publish a half-updated component set.
-- No generic compiled JSON generation remains as the visual runtime's core.
-- Per-engine responsibilities are separated from shared desktop responsibilities.
-- A test fixture proves candidate provider switching/last-known-good retention, same-role Geometry/Material factory pairing, and exact-token SFX file mapping/dispatch without adding a public provider or audio API.
+- [x] Runtime lifecycle diagram and state model exist.
+- [x] A provider switches through runtime composition without changing application imports.
+- [x] A rejected candidate does not publish a partial component/provider set.
+- [x] No generic compiled JSON generation remains as the visual runtime's core.
+- [x] Per-engine responsibilities are separated from shared desktop responsibilities.
+- [x] A test fixture proves provider switching/last-known-good retention, same-role Geometry/Material factory pairing, and exact-token SFX file mapping/dispatch without adding a public provider or audio API.
 
-- [ ] M07 complete
+**Verification (2026-12-29):** The current-head Qt 6.12.1 QML platform smoke workflow #52367798089 and documentation build #52367798147 both passed on `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c`. The QML job configured and built the test modules, staged both installed Material candidates, linted QML, removed the build-tree ProviderSupport module, hid both source package directories, and ran CTest 1/1 successfully. The SFX test invokes the private dispatcher through the test Component and uses a mock playback service; it does not claim actual audio output.
+
+**Implementation boundary:** M07 completes the runtime/facade/dispatch architecture contract and its test-only proof. It does not ship a production Engine/provider selector, full 25-role Geometry/Material providers, SFX provider assets or Qt Multimedia backend. Those remain in the numbered implementation milestones M11–M15 (with real SFX playback in M14).
+
+- [x] M07 complete
 
 ### M08 — Finalize global configuration and provider settings for QML
 
@@ -948,7 +950,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Preserve provider defaults at `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`.
 - Preserve provider user overrides at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`.
 - Define schemas, validation, defaults and merge behavior independently for the two domains.
-- Define how settings metadata is exposed from QML provider modules, including SFX channel presets/gains and user-owned per-event local-file mappings.
+- Define how settings metadata is exposed from file-loaded QML `Provider.qml` roots, including SFX channel presets/gains and user-owned per-event local-file mappings.
 - Define how provider settings are retained for inactive installed providers.
 - Define file permissions, atomic writes, schema migration and corruption recovery.
 - Define SFX provider defaults/user overrides, three channel gains, All sounds/Events/None presets, per-event local-file mapping overrides, and how selected system files are referenced/validated without mutating installed package data.
@@ -1215,8 +1217,8 @@ Append one record after every completed migration step. Do not overwrite earlier
 | M04 | Complete | `91e745244b33a16d29b78f7da43301bce6be40df` | `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `DECISIONS.md`, `src/content/docs/foundations/qml-namespace.mdx`, `tests/qml-platform-smoke/` | Qt 6.12.1 QML module build, qmllint and CTest 1/1 passed on implementation head `ffe631e5d9534134569fcf127016263e284d22e3` (QML/CMake/test inputs are unchanged in the documentation checkpoint); documentation build passed on `fbd569cc504175d5005cf1b84181339e73eb3b17` (run #51892680729); 25-page/102-link public MDX route audit (0 broken) | Owner approved the nine-module URI baseline; no product runtime/provider implementation. |
 | M05 | COMPLETE — D-139 baseline and exhaustive immutable binding inventory verified | Inventory checkpoint: `9d285b7d678b4053c14fffacd27bc533b9dc3abe`; closure/status checkpoint: this synchronized M05 completion commit | `src/content/docs/foundations/component-api.mdx` Section 3.5.1, `src/content/docs/design-laws/surfaces.mdx`, `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `AGENTS.md`, `N0METRY-MASTER-PLAN.md` | Official Qt 6.12 Slider, TextInput/TextField, TextArea, AbstractButton, Popup and MenuItem contracts reviewed; source-level role/event/channel audit; generated Astro documentation artifact inspected; documentation run #372 and Qt 6.12.1 QML smoke run #103 passed on inventory checkpoint; no product QML Components/providers introduced | The D-139 approved API baseline is exhaustively inventoried for all thirteen V1 Components: every internal visual region and exact canonical Surface role; every bound SFX event and dispatch trigger/phase; typed context selectors; and one fixed channel per event. Fourteen of the 25 canonical Surface roles are used. Host input and outcome events are separate; TextArea edit-commit, Slider value-cancel, and Docked Sidebar expand/collapse are explicitly unbound where the approved V1 API has no corresponding action/finish/rollback semantics. Layout/Primitive boundaries are audited. No new role/event/category/module or runtime override was added. M05 is closed; M06 is the next step. |
 | M06 | COMPLETE — D-141 flat package/root contract owner-approved and installed-path proof CI-verified | Implementation checkpoint: `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`; synchronized closeout checkpoint: current M06 closeout commit | `providers/n0ctanedev.n0ir/Material/`; `tests/qml-platform-smoke/`; `src/content/docs/foundations/provider-module-contract.mdx`; `MIGRATION-PLAN.md`, `DECISIONS.md`, `AGENTS.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `N0METRY-MASTER-PLAN.md` | QML platform smoke #52364716810 passed Qt 6.12.1 configure/build, staged install, QML/package lint, shared-support build-tree removal, source-directory-hidden installed-path CTest (1/1); docs build #52364716803 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. Earlier URI-based smoke evidence is historical only. | One real Material category fixture uses the approved flat package root with file-loaded `Provider.qml`, public `qml/` exports, private `data.d/qml/` helper, metadata-only identity/dependencies, and defaults-only `defaults.json`. A test-only stable facade receives the typed factory from the host composition and does not import a provider module. This is a tested package/facade contract, not a production provider loader/runtime. |
-| M07 | ACTIVE — runtime/facade contract and test-only prototype implemented; CI-verified; milestone closeout pending owner review | Implementation/test commit: `4fcaa9e6888d4b4925f00b5e45d0320e7ff7b259` | `tests/qml-platform-smoke/N0metryPrivate/Runtime/`; alternate installed Material provider fixture; `src/content/docs/foundations/qml-runtime-and-dispatch.mdx`; handover and migration docs | Qt 6.12.1 QML platform smoke #52366756027 and docs build #52366756215 passed on the same head. The QML workflow staged both Material provider candidates, removed build-tree ProviderSupport, hid both source package directories and passed CTest 1/1. | Test-only per-engine composition switches installed providers behind the same facade, retains last-known-good on failure, pairs Geometry/Material factories by canonical Surface role, and routes distinct SFX event tokens to provider file paths/user overrides through a mock shared playback service. No production Engine, complete 25-role resolver, SFX provider or Qt Multimedia output is claimed. |
-| M08–M18 | Not started | — | — | — | Continue strict sequential workflow |
+| M07 | COMPLETE — runtime/facade/Surface-resolution/SFX-dispatch contract and test-only proof CI-verified | Implementation/test head: `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c` | `tests/qml-platform-smoke/N0metryPrivate/Runtime/`; alternate installed Material provider fixture; Component dispatch seam; `src/content/docs/foundations/qml-runtime-and-dispatch.mdx`; synchronized plan/roadmap/state/master/governance docs | Qt 6.12.1 QML platform smoke #52367798089 and docs build #52367798147 passed on current head. The QML workflow staged both Material candidates, linted, removed build-tree ProviderSupport, hid both source package directories, and passed CTest 1/1. | Test-only per-engine provider composition switches installed providers behind the stable facade, retains last-known-good on failure, pairs Geometry/Material factories by Surface role, and routes distinct SFX event tokens through Component → private dispatcher → exact provider/user file mapping → mock shared playback service. Production Engine, complete 25-role providers, SFX package and actual playback remain later implementation milestones. |
+| M08 | ACTIVE — finalize global configuration and provider settings for QML | — | Global/provider settings schema, precedence, persistence, validation, atomic update/recovery and cross-engine propagation specification/tests | Pending | Continue with independent global and provider settings domains; preserve installed defaults and the approved package-relative provider settings path. |
 
 Use this template for each new record:
 

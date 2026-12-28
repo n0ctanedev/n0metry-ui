@@ -1427,7 +1427,7 @@ This decision clarifies D-137/D-138 without changing the canonical event vocabul
 
 ## D-143 — Per-engine provider composition and Engine SFX dispatch lifecycle
 
-**Status:** M07 runtime architecture proposal and test contract (2026-12-29); production runtime implementation remains in the ordered migration steps.
+**Status:** M07 design contract finalized and its test-only proof CI-verified (2026-12-29); production runtime implementation remains in the ordered migration steps.
 
 ### Per-engine runtime ownership
 

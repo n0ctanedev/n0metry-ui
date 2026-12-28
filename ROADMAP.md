@@ -11,7 +11,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M06 complete; M07 runtime proof and design in progress |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M07 complete; M08 active |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
@@ -21,7 +21,7 @@ The owner approved the nine-module public QML URI hierarchy as proposed: `N0metr
 
 The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
 
-**Current M07 action:** The runtime/facade contract and test-only proof are now in place. One Engine context belongs to each `QQmlEngine`; it owns provider snapshots, the Surface-role resolver, dispatcher and shared per-engine playback service, while shared desktop services publish validated configuration snapshots. Candidate provider sets activate atomically and preserve the last-known-good generation on failure. The Surface resolver binds Geometry and Material factories under the same canonical role key. The SFX dispatcher receives the exact distinct event token, resolves the provider's token-to-file mapping (or same-token user override), and submits it to the per-engine playback service. QML smoke #52366756027 and docs build #52366756215 passed on implementation head `4fcaa9e6888d4b4925f00b5e45d0320e7ff7b259`; actual Qt Multimedia playback and complete SFX provider mappings remain M14, while production Components/providers remain on M12–M15.
+**Current M08 action:** Finalize two independent configuration domains: the global N0metry configuration at `~/.local/share/n0metry/global.json`, and provider-specific settings scoped to the installed category package identity. Define schemas, defaults/override precedence, validation, atomic writes, file permissions, migration/corruption recovery, and cross-process/cross-engine notifications. Preserve `defaults.json` as the sole installed-default source; provider settings never mutate installed packages. Include the SFX Events/Attentions/Response gains, All sounds/Events/None presets and per-event token-to-local-file overrides without changing event identities.
 
 ### M06 checkpoint — complete; flat provider package contract tested
 
@@ -29,9 +29,13 @@ D-141 locks the provider source/install shape at `providers/<owner>.<pkg_group_n
 
 The revised Material fixture is installed from the flat source package, loaded by `QQmlComponent` from its staged install path, and consumed through a stable test-only `N0metry.Components` facade. CI hides the source package before the runtime test and removes the build-tree ProviderSupport module, proving installed-path use. QML platform smoke #52364716810 passed Qt 6.12.1 configure/build, staged install, QML lint, and CTest 1/1; documentation build #52364716803 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The old URI-derived proof is historical only. M06 is complete, and M07 is active. This remains test infrastructure, not a production provider loader/runtime.
 
-### M07 runtime/facade and dispatch proof — design/prototype implemented; production runtime remains pending
+### M07 checkpoint — complete; runtime/facade and dispatch contract verified
 
-The runtime contract is documented in [QML Runtime, Provider Composition and SFX Dispatch](src/content/docs/foundations/qml-runtime-and-dispatch.mdx). The test-only private QML runtime fixture models one category-keyed active snapshot per engine, atomic replacement/last-known-good retention, same-role Geometry/Material factory pairing, and exact-token SFX dispatch to file-path mappings. A second installed Material candidate exercises provider switching behind the same stable `N0metry.Components.Probe` facade. The SFX test uses a mock playback service; it does not play audio. QML platform smoke #52366756027 and documentation build #52366756215 passed on head `4fcaa9e6888d4b4925f00b5e45d0320e7ff7b259`. Actual production runtime, full provider selection, SFX package mappings and Qt Multimedia playback remain unshipped and are assigned to their later numbered implementation milestones.
+The M07 contract is documented in [QML Runtime, Provider Composition and SFX Dispatch](src/content/docs/foundations/qml-runtime-and-dispatch.mdx). It defines one private runtime context per `QQmlEngine`, atomic provider candidate activation/last-known-good retention, stable facade delegation, same-key Geometry/Material resolution from canonical Surface roles, and a private Engine SFX dispatcher. Each `n0.sfx.*` token is one distinct event identity; the selected SFX provider maps the exact token to an audio-file path, while a same-token user override changes only the path. The test-only QML fixture switches between two installed Material candidates, rejects a broken candidate without publishing it, checks Surface-role factory pairing, and invokes the dispatcher from the test Component. Qt 6.12.1 QML smoke #52367798089 and docs build #52367798147 passed on current head `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c`; the QML job hid both provider sources, removed the build-tree shared support module and passed CTest 1/1. The playback service is mocked; this does not claim a production Engine, full 25-role provider composition, SFX package or real audio backend. Those remain in M11–M15, with Qt Multimedia/SFX playback in M14.
+
+### M08 checkpoint — active
+
+M08 now owns global/provider settings schemas, validation, precedence, persistence, atomic update/recovery, SFX presets/gains and cross-engine propagation. The provider package path and `defaults.json` ownership are already fixed by D-141; do not introduce duplicate defaults or mutate installed provider data.
 
 ### M05 checkpoint — complete
 
