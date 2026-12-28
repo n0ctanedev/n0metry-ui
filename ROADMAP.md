@@ -11,7 +11,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M05 complete; M06 D-140 refinements in updated CI, owner review pending |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M05 complete; M06 D-140 refinements CI-verified, owner review pending |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
@@ -21,7 +21,7 @@ The owner approved the nine-module public QML URI hierarchy as proposed: `N0metr
 
 The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
 
-**Current M06 action:** Verify the owner-directed D-140 refinements before presenting the revised provider contract for review. Setting metadata now describes names/types/descriptions/constraints without default values; immutable `defaults.json` is the sole installed-default source. `ProviderDependency` is one shared type in the framework-owned private `N0metryPrivate.ProviderSupport` module, not copied into each category. The test installs that module separately and removes both shared/provider build-tree outputs before runtime tests. The updated CI run is pending; keep M07 blocked.
+**Current M06 action:** Verify the owner-directed D-140 refinements before presenting the revised provider contract for review. Setting metadata now describes names/types/descriptions/constraints without default values; immutable `defaults.json` is the sole installed-default source. `ProviderDependency` is one shared type in the framework-owned private `N0metryPrivate.ProviderSupport` module, not copied into each category. The test installs that module separately and removes both shared/provider build-tree outputs before runtime tests. QML platform smoke #52257323100 and documentation build #52257323154 passed on the same final D-140 head; keep M07 blocked pending owner review.
 
 ### M06 checkpoint — owner-directed provider contract refinements; CI verification pending
 
