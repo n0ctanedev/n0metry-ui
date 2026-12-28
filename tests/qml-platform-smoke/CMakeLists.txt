@@ -18,6 +18,12 @@ if(BUILD_TESTING)
     # used by /usr/share/n0metry/providers/<owner.pkg_name>/<category>/.
     set(N0METRY_PROVIDER_TEST_PACKAGE_ID "n0ctanedev.n0ir")
     set(N0METRY_PROVIDER_TEST_CATEGORY_SLUG "material")
+    set(N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT
+        "${CMAKE_CURRENT_BINARY_DIR}/provider-support-build"
+    )
+    set(N0METRY_PROVIDER_SUPPORT_MODULE_BUILD_DIRECTORY
+        "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}/N0metryPrivate/ProviderSupport"
+    )
     set(N0METRY_PROVIDER_TEST_BUILD_IMPORT_ROOT
         "${CMAKE_CURRENT_BINARY_DIR}/provider-build"
     )
@@ -26,6 +32,12 @@ if(BUILD_TESTING)
     )
     set(N0METRY_PROVIDER_TEST_INSTALL_PREFIX
         "${CMAKE_CURRENT_BINARY_DIR}/provider-install"
+    )
+    set(N0METRY_PROVIDER_SUPPORT_MODULE_INSTALL_RELATIVE
+        "share/n0metry/qml/N0metryPrivate/ProviderSupport"
+    )
+    set(N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT
+        "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/share/n0metry/qml"
     )
     set(N0METRY_PROVIDER_TEST_CATEGORY_INSTALL_RELATIVE
         "share/n0metry/providers/${N0METRY_PROVIDER_TEST_PACKAGE_ID}/${N0METRY_PROVIDER_TEST_CATEGORY_SLUG}"
@@ -40,6 +52,7 @@ if(BUILD_TESTING)
         "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/${N0METRY_PROVIDER_TEST_CATEGORY_INSTALL_RELATIVE}/metadata.json"
     )
 
+    add_subdirectory(N0metryPrivate/ProviderSupport)
     add_subdirectory(N0metryProvider/n0ctanedev/n0ir/Material)
 
     add_subdirectory(N0metry/Components)
@@ -62,7 +75,9 @@ if(BUILD_TESTING)
         VERSION 1.0
         IMPORT_PATH
             "${N0METRY_PROVIDER_TEST_BUILD_IMPORT_ROOT}"
+            "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}"
         DEPENDENCIES
+            TARGET n0metry_provider_support
             TARGET n0metry_components
             TARGET n0metry_layouts
             TARGET n0metry_theme
@@ -85,6 +100,7 @@ if(BUILD_TESTING)
         PRIVATE
             N0METRY_PROVIDER_IMPORT_ROOT="${N0METRY_PROVIDER_TEST_QML_IMPORT_ROOT}"
             N0METRY_PROVIDER_METADATA_FILE="${N0METRY_PROVIDER_TEST_METADATA_FILE}"
+            N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT="${N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT}"
     )
 
     add_dependencies(tst_qml_platform
@@ -92,6 +108,7 @@ if(BUILD_TESTING)
         n0metry_layoutsplugin
         n0metry_themeplugin
         n0metry_provider_materialplugin
+        n0metry_provider_supportplugin
     )
 
     add_test(
