@@ -3,7 +3,7 @@ title: QML Provider Module and Entry-Object Contract
 description: M06 prototype contract for installed QML provider modules, private entry objects, typed Component factories, and stable N0metry facades.
 ---
 
-**Status:** M06 tested-contract proposal. This specification and the installed-provider proof are being presented for the explicit M06 owner-review gate. It does not claim that a production provider loader, runtime selector, or any of the eight category providers has shipped.
+**Status:** M06 tested-contract proposal, updated with owner-directed D-140 responsibility decisions; the revised installed-provider proof is undergoing CI verification before the explicit owner-review gate. It does not claim that a production provider loader, runtime selector, or any of the eight category providers has shipped.
 
 ## 1. Scope and authority
 
@@ -71,7 +71,7 @@ The package/category path retains the established owner-directed root:
             <Provider QML entry and category types>
 ```
 
-The host adds only the selected category's `qml/` directory as an import root to the `QQmlEngine` used by N0metry's runtime/facades; it does not add the entire `/usr/share/n0metry/providers/` tree indiscriminately. **Qt import paths are engine-wide.** Any QML document running in that same engine is technically able to import a private provider URI if it knows the URI. Therefore `N0metryProvider.*` is private by API/governance convention and unsupported for application use, not a technical access-control barrier or sandbox. Application-facing code is expected to consume only stable `N0metry.*` facades. Hard isolation would require a separate process/engine boundary and is not claimed by this M06 proof. The `qmldir`, module plugin, `.qmltypes` and QML resources are installed together under the URI-derived module directory.
+The host adds only the selected category's `qml/` directory and the framework-owned `/usr/share/n0metry/qml/` shared-module root to the `QQmlEngine` used by N0metry's runtime/facades; it does not add the entire `/usr/share/n0metry/providers/` tree indiscriminately. **Qt import paths are engine-wide.** Any QML document running in that same engine is technically able to import a private provider URI if it knows the URI. Therefore `N0metryProvider.*` is private by API/governance convention and unsupported for application use, not a technical access-control barrier or sandbox. Application-facing code is expected to consume only stable `N0metry.*` facades. Hard isolation would require a separate process/engine boundary and is not claimed by this M06 proof. The `qmldir`, module plugin, `.qmltypes` and QML resources are installed together under the URI-derived module directory.
 
 The category package owns `metadata.json`, `defaults.json`, and its `data.d/` assets. The shared framework module `N0metryPrivate.ProviderSupport` owns reusable provider-contract helper types. The exact full manifest/package lifecycle is M09. The exact settings schema, default/user merge behavior and migrations are M08. The QML entry exposes settings descriptions/types/constraints for discovery; `defaults.json` is the sole source of installed default values, and the host/configuration service reads and validates the effective settings.
 
