@@ -1317,3 +1317,19 @@ Before M05 can be marked complete or M06 can begin, the migration MUST document 
 
 This decision approves the M05 public API baseline and authorizes completion of the remaining M05 acceptance work. It does not authorize skipping M05, starting M06 early, implementing product runtime/providers ahead of their numbered migration steps, merging PR #37, or changing the owner-directed sequential checkpoint workflow.
 
+---
+
+## D-140 — Provider settings/default ownership and shared dependency type
+
+**Status:** Owner-directed M06 architecture decision (2026-12-28).
+
+Provider metadata and configuration have distinct owners:
+
+- `metadata.json` owns provider identity, category, release/API compatibility, dependency declarations and package asset-directory identity.
+- The provider entry's `settingsMetadata` describes setting names, data types, human-readable descriptions and applicable constraints. It MUST NOT repeat default values.
+- The category package's immutable `defaults.json` is the sole source of installed default values. The host/configuration service reads it separately, validates values against the settings metadata, and later resolves user-owned overrides. Full schema, merge and migration behavior remains M08.
+- A duplicated default in both `settingsMetadata` and `defaults.json` is a contract error; packaging/tests SHOULD detect drift rather than picking one silently.
+
+The typed `ProviderDependency` QML helper is framework-owned shared infrastructure, not a category-provider implementation. It is defined once and exported from the private `N0metryPrivate.ProviderSupport` QML module. Provider modules import that shared type and expose `list<ProviderDependency>`; individual provider packages MUST NOT carry private copies of the helper. The shared module is installed with N0metry's QML runtime and is not an additional application-facing `N0metry.*` module.
+
+This decision does not change the nine approved public QML module URIs, the eight provider categories, the provider package identity, or the M06/M07 scope boundary. The private shared module is a framework implementation dependency, not a sandbox or security boundary.
