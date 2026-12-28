@@ -1421,3 +1421,36 @@ Components MUST NOT load audio assets, create per-component audio players, call 
 Host input integration may dispatch the separate device-level input event catalogue through the same Engine dispatcher. It MUST NOT duplicate those events in semantic Components. Component-owned `control.*` events and host-owned `pointer.*`, `keyboard.*`, and `gamepad.*` events remain distinct.
 
 This decision clarifies D-137/D-138 without changing the canonical event vocabulary, three fixed channels, All sounds/Events/None presets, provider categories, or public QML modules. It explicitly supersedes D-137's allowance that the Component implementation itself may be provider/package-supplied: the canonical Component state machine and its binding manifest are framework/N0metry-owned, while category providers supply only the resolved category capabilities. It does not select a final audio backend or public API; those remain implementation details for their numbered migration steps.
+
+
+---
+
+## D-143 — Per-engine provider composition and Engine SFX dispatch lifecycle
+
+**Status:** M07 runtime architecture proposal and test contract (2026-12-29); production runtime implementation remains in the ordered migration steps.
+
+### Per-engine runtime ownership
+
+Each `QQmlEngine` receives one N0metry Engine runtime context before any application QML that can instantiate N0metry Components is loaded. The context owns that engine's active provider snapshot, Surface-role resolver, private SFX dispatcher and one playback-service instance shared by all N0metry Components in that engine. A live QML QObject/Component/provider-entry object MUST NOT be shared across different `QQmlEngine` instances.
+
+The Linux desktop host owns trusted package discovery roots, persistence, file watching and shared settings/configuration coordination. It distributes validated immutable snapshots or change notifications to live engines; it does not share engine-affine QML objects. The public `N0metry.Runtime` module remains diagnostics/status only and is not a provider registry, service locator or audio API.
+
+### Atomic provider composition
+
+The host discovers and validates installed flat category packages, loads their `Provider.qml` roots by file URL, resolves declared acyclic dependencies, and creates a candidate category-keyed provider snapshot. Exactly one entry may be active for each category. The candidate remains unpublished until required provider roots, API/dependency constraints, category uniqueness and required Surface coverage validate.
+
+A successful activation publishes one new snapshot/generation for the target engine. Any failure preserves the previous valid snapshot and generation; initial failure leaves the engine unavailable for Components requiring missing capabilities. Stable public QML facade types are not re-registered: internal `Loader`/Component bindings change behind the existing facade. Component state machines and the immutable binding manifest remain N0metry-owned.
+
+### Surface-role resolution
+
+The N0metry-owned Surface-role registry maps a canonical `n0.surface.*` role to one category export key. The resolver obtains the Geometry and Material `Component` factories for that same key and rejects missing/mismatched coverage. A conforming composition covers all 25 closed Surface roles in both categories. Material consumes Color values through the N0metry Theme/Color capability. The exact geometry-object/paint-object interface is finalized with M12/M13 implementation contracts; this decision freezes role identity, matching and category ownership only.
+
+### SFX dispatch and event-token identity
+
+Each `n0.sfx.*` token identifies one distinct event. The private per-engine dispatcher accepts the exact token plus validated typed context from the N0metry Component, records the event once, derives its fixed Events/Attentions/Response channel from N0metry-owned data, applies the All sounds/Events/None preset and channel gain, then resolves the audio file. A valid user override keyed by that same event token takes precedence; otherwise the selected SFX provider maps the exact token and permitted variants to a package audio-file path under `data.d/`.
+
+The dispatcher submits the resolved file path and gain to the one playback service shared by Components in that engine. Components never load audio, call the SFX provider or create player instances. Muted channels, unknown/missing mappings, unsupported assets or playback failures cannot cancel the semantic event or block the originating interaction. SFX provider mappings do not change token identity or trigger timing.
+
+### Proof and implementation boundaries
+
+The M07 test proof covers candidate switching, last-known-good retention, one canonical role resolving matching Geometry/Material factories, distinct hover-enter/hover-leave token mappings, local-file override priority, preset gating and missing/unknown event handling. It uses a mock playback service and does not claim actual audio output. Full SFX mappings/assets and the Qt Multimedia playback backend remain M14 work; production runtime/Component implementation remains on the designated M11–M15 path.
