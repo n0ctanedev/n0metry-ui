@@ -174,7 +174,7 @@ N0metry Component
       → host audio system
 ```
 
-The dispatcher validates the event and applies channel eligibility, preset, gain, rate limiting, coalescing and other Engine-owned playback policy. A valid user event-to-local-file override takes precedence over the selected SFX provider's mapping; otherwise the provider resolves the canonical event ID and bounded variants to a packaged asset reference using the fallback order below. The shared audio playback service loads/plays the resolved asset asynchronously. The SFX provider maps events to assets; it does not own a separate audio player for every Component.
+The dispatcher validates the event and applies canonical channel eligibility, preset and gain. A valid user event-to-local-file override takes precedence over the selected SFX provider's mapping; otherwise the provider resolves the canonical event ID and bounded variants to a packaged asset reference using the fallback order below. The shared audio playback service loads/plays the resolved asset asynchronously. Provider/backend playback policy—such as cooldown, maximum rate, coalescing, priority, voice concurrency and overlap—remains implementation behavior under D-138. The SFX provider maps events to assets; it does not own a separate audio player for every Component.
 
 A dispatched event remains a dispatched event even when its channel is muted, the preset is None, no mapping exists, or the audio device is unavailable. Those conditions may produce silence but MUST NOT change event identity, event order, interaction result, or Component state. Missing/invalid assets and playback errors MUST NOT block or fail the originating interaction.
 

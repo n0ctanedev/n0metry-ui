@@ -1408,9 +1408,9 @@ A canonical Component requests a semantic SFX event through one private, Engine-
 The runtime path is:
 
 1. The Component completes the canonical state/interaction phase and dispatches its bound event ID plus bounded context exactly once.
-2. The Engine SFX dispatcher validates the event and applies the canonical channel, preset, gain, burst/coalescing and playback-eligibility policy.
+2. The Engine SFX dispatcher validates the event and applies the canonical channel, preset, gain and playback-eligibility policy.
 3. The resolver applies a valid user event-to-local-file override where present; otherwise it asks the selected SFX provider's mapping to resolve the event ID and typed context to a package asset reference, using the canonical fallback order.
-4. A shared non-blocking audio playback backend receives the resolved asset reference and gain/channel parameters and performs playback through the host audio system.
+4. A shared non-blocking audio playback backend receives the resolved asset reference and gain/channel parameters and performs playback through the host audio system. Provider/backend playback policy—such as cooldown, maximum rate, coalescing, priority, voice concurrency and overlap—is implementation behavior under D-138; it may affect audible playback only and MUST NOT change the Component's event dispatch.
 
 Components MUST NOT load audio assets, create per-component audio players, call the SFX provider directly, or instantiate/use an audio backend. The SFX provider resolves event mappings; the shared Engine/audio service performs playback. A canonical event is dispatched even when its channel is muted or its event has no playable mapping; policy may result in silence without changing Component semantics. Missing/invalid assets, unavailable devices and playback failures MUST NOT block or fail the originating interaction.
 
