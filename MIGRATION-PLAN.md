@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M05 are complete and checkpointed; M06 is active. The one-category installed QML provider-module/entry-object proof passed Qt 6.12.1 smoke #110 and documentation build #379 on proof commit `1a0b3e3707ec178350810cd09c9c922269156e3c`, including removal of the provider build tree before CTest; the tested contract awaits the explicit M06 owner-review gate. No production runtime/provider implementation has shipped.
+> **Status:** Owner-directed architecture rewrite plan; M01–M05 are complete and checkpointed; M06 is active. The original installed QML provider-module/entry-object proof passed Qt 6.12.1 smoke #110 and documentation build #379, with the synchronized baseline rechecked in smoke #111 and docs build #380. D-140 owner-directed refinements now separate settings metadata from defaults and move `ProviderDependency` into one shared private support module; the revised installed-only proof is undergoing CI verification before the M06 owner-review gate. No production runtime/provider implementation has shipped.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M05 complete; M06 prototype/owner review active |
+| Migration status | In progress; M01–M05 complete; M06 owner-directed contract refinements active |
 | Active step | **M06 — Define the QML provider module and entry-object contract** |
 | Last completed step | **M05 — Define canonical Component and Primitive contracts, including the exhaustive immutable binding inventory** |
-| Current blocker | M06 owner-review gate. The installed-only QML provider module, typed entry object, metadata validation and stable-facade proof are tested and CI-verified; present the proposed private URI/entry contract for owner review. M07 remains blocked pending that approval. |
+| Current blocker | The revised M06 installed-only proof must pass CI after D-140's settings/default responsibility split and shared `N0metryPrivate.ProviderSupport` module. Then present the revised private URI/entry contract for owner review. M07 remains blocked. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -888,6 +888,8 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Test module discovery/loading from an installed provider path.
 - Test a stable N0metry facade instantiating one provider-supplied QML implementation.
 - Define metadata, API compatibility, dependency declarations, resource/assets and settings discovery.
+- Separate settings descriptions/types/constraints from installed defaults: `settingsMetadata` MUST NOT repeat values owned by immutable `defaults.json`.
+- Define shared provider-contract value types once in a framework-owned private QML module instead of copying helper QML files into each category provider.
 - Define load-time validation and useful failure diagnostics.
 - Define which parts can be implemented entirely in QML and what minimum host assistance is required.
 
