@@ -10,6 +10,16 @@ Item {
     property color accent: "transparent"
     property Component implementationFactory
 
+    // Test-only hook: real N0metry Components receive the private Engine
+    // dispatcher internally and do not expose an application-facing SFX API.
+    property var testSfxDispatcher
+
+    function dispatchTestSfxEvent(eventToken, context) {
+        if (!testSfxDispatcher)
+            return false
+        return testSfxDispatcher.dispatch(eventToken, context || ({}))
+    }
+
     readonly property string providerImplementationId:
         implementationLoader.item ? implementationLoader.item.objectName : ""
     readonly property color providerResolvedFill:
