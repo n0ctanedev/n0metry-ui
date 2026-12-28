@@ -275,22 +275,22 @@ Not every provider must return a visual `Item`. Color and other non-visual categ
 
 The migration agent MUST validate:
 
-- How installed provider QML modules are discovered.
-- How their QML import URIs and plugin/type registration are resolved.
-- How a provider entry object is instantiated.
-- How typed QML `Component` references or exported types are safely supplied to a stable facade.
-- How module versions and dependencies are checked.
-- How module load/creation errors are reported.
-- How the selected provider can change without re-registering an already-used public QML type.
-- Whether providers are compiled into Qt resources, installed as QML modules, or loaded from trusted filesystem module paths.
+- How trusted installed provider package roots are discovered from the host's package/manifest catalogue.
+- How `metadata.json` is validated and the fixed `Provider.qml` root is loaded by installed file URL.
+- How relative `qml/` and `data.d/qml/` directory imports resolve without a provider-specific module URI/plugin.
+- How typed QML `Component` references from the active provider snapshot are supplied to stable public facades.
+- How provider release/API versions and acyclic category dependencies are checked.
+- How root, import, factory and object-creation errors are diagnosed.
+- How a category provider can be replaced without re-registering an already-used public QML type.
+- How candidate provider snapshots are validated/published atomically and how the last-known-good set is retained on failure.
 
-Do not use filesystem scanning inside each component. Provider discovery/activation happens at the runtime boundary and produces a stable resolved provider registry for the QML engine.
+Do not use filesystem scanning inside each Component. Provider discovery/activation happens at the host/runtime boundary and produces a stable per-engine provider snapshot for QML facades.
 
 ### 4.4 SFX provider and semantic sound feedback
 
-SFX is a distinct eighth provider category. It is not part of visual Effects, does not define Motion, and does not own interaction semantics. It provides actual QML-native sound-bank/playback objects behind the stable N0metry runtime boundary.
+SFX is a distinct eighth provider category. It is not part of visual Effects, does not define Motion, and does not own interaction semantics. It provides QML-native token-to-audio-file mapping objects behind the stable N0metry runtime boundary; the Engine's shared per-engine playback service owns actual playback.
 
-The complete event catalogue, control-family coverage, typed variant selectors, and routing precedence are documented in [Public Component and Primitive API — Sound-feedback event contract](/foundations/component-api/). Each QML implementation backing a public Component hardcodes the canonical event IDs and dispatch conditions required by N0metry's Component specification, whether that implementation is framework-bundled or supplied through an active provider/package. Provider packages supply sound assets and playback behavior for those fixed events; they never decide whether an interaction is semantically valid or rewrite the Component's event bindings.
+The complete event catalogue, control-family coverage, typed variant selectors, and routing precedence are documented in [Public Component and Primitive API — Sound-feedback event contract](/foundations/component-api/). The framework/N0metry-owned Component implementation hardcodes the canonical event IDs and dispatch conditions required by N0metry's Component specification. Provider packages supply sound assets and map each exact event token to an audio-file path/variant; the Engine dispatcher and playback service perform playback. Providers never decide whether an interaction is semantically valid or rewrite the Component's event bindings.
 
 **Ownership and event families**
 
@@ -322,7 +322,7 @@ Variant selectors are closed, validated, and extensible only through a reviewed 
 - Missing, unsupported, or failed assets resolve to the next valid fallback or silence. Input processing never waits for asset loading.
 - The provider may apply deterministic playback-side cue composition (for example, preferring one semantic cue over redundant physical-phase cues). This is provider/backend behavior, not a per-event-family user control, and it never suppresses or changes canonical Component event dispatch.
 - Repeat, scroll-step, and burst-prone events support per-event cooldown, maximum rate, and coalescing. Event priority, maximum simultaneous voices, and overlap/restart/ignore behavior are provider playback settings.
-- The exact QML playback service lifetime, per-engine/shared-host coordination, and event transport type belong to M07; SFX provider token-to-audio-file mappings and the Qt Multimedia playback implementation are delivered in M14.
+- M07 defines one runtime/dispatcher/playback-service instance per `QQmlEngine`, shared by that engine's Components; shared desktop services distribute validated settings/configuration snapshots but do not share live QML QObjects across engines. M14 implements the full SFX token-to-file provider map and the Qt Multimedia playback backend.
 
 **Provider assets, local overrides and playback controls**
 
@@ -921,6 +921,9 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Define provider-switch behavior without re-registering public QML types.
 - Define diagnostics and runtime readiness/status.
 - Define how QML engine reload/recreation affects components and active providers.
+- Keep engine-affine provider entries, Component instances, dispatcher and playback-service objects within one `QQmlEngine`; define shared-host settings/configuration propagation without cross-engine QObject sharing.
+- Test a provider switch and a rejected candidate behind one stable facade, retaining the last-known-good provider snapshot.
+- Test the Engine SFX dispatcher with exact event-token keys, provider file paths, same-token local-file overrides, mute/preset behavior and missing/unknown token handling without pulling the full M14 audio backend forward.
 - Define one private, Engine-owned SFX dispatcher callable by the N0metry Component implementation; Components dispatch bound event IDs and context, never provider calls or audio-player objects.
 - Define every canonical `n0.sfx.*` token as the identity of one distinct event (for example, pointer hover-enter and hover-leave are separate tokens). The selected SFX provider maps that exact token plus supported typed variants to a package audio-file path; a user override maps the same token to a compatible local file.
 - Define the SFX path from Component dispatch through canonical channel/preset/gain policy, user/provider asset mapping, and a shared non-blocking audio playback backend.
@@ -932,6 +935,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Failure does not publish a half-updated component set.
 - No generic compiled JSON generation remains as the visual runtime's core.
 - Per-engine responsibilities are separated from shared desktop responsibilities.
+- A test fixture proves candidate provider switching/last-known-good retention, same-role Geometry/Material factory pairing, and exact-token SFX file mapping/dispatch without adding a public provider or audio API.
 
 - [ ] M07 complete
 
