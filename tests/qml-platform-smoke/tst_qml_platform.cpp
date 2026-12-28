@@ -106,16 +106,31 @@ public slots:
     void qmlEngineAvailable(QQmlEngine *engine)
     {
         const QString importRoot = QString::fromUtf8(N0METRY_PROVIDER_IMPORT_ROOT);
+        const QString supportImportRoot = QString::fromUtf8(N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT);
         const QString metadataPath = QString::fromUtf8(N0METRY_PROVIDER_METADATA_FILE);
         const QString moduleDirectory = QDir(importRoot).filePath(
             QStringLiteral("N0metryProvider/n0ctanedev/n0ir/Material")
+        );
+        const QString supportModuleDirectory = QDir(supportImportRoot).filePath(
+            QStringLiteral("N0metryPrivate/ProviderSupport")
         );
 
         if (!QFileInfo::exists(QDir(moduleDirectory).filePath(QStringLiteral("qmldir")))) {
             qFatal("Installed provider qmldir is missing from %s.", qPrintable(moduleDirectory));
         }
 
+        const bool sharedSupportModuleFilesPresent =
+            QFileInfo::exists(QDir(supportModuleDirectory).filePath(QStringLiteral("qmldir")))
+            && QFileInfo::exists(QDir(supportModuleDirectory).filePath(
+                QStringLiteral("n0metry_provider_support.qmltypes")
+            ));
+        if (!sharedSupportModuleFilesPresent) {
+            qFatal("Installed shared provider-support QML module is incomplete at %s.",
+                   qPrintable(supportModuleDirectory));
+        }
+
         engine->addImportPath(importRoot);
+        engine->addImportPath(supportImportRoot);
 
         QFile metadataFile(metadataPath);
         if (!metadataFile.open(QIODevice::ReadOnly)) {
@@ -138,14 +153,35 @@ public slots:
         }
 
         const QString categoryDirectory = QFileInfo(metadataPath).absolutePath();
+        const QString defaultsPath = QDir(categoryDirectory).filePath(QStringLiteral("defaults.json"));
         const bool packageFilesPresent =
-            QFileInfo::exists(QDir(categoryDirectory).filePath(QStringLiteral("defaults.json")))
+            QFileInfo::exists(defaultsPath)
             && QFileInfo::exists(QDir(categoryDirectory).filePath(
                 QStringLiteral("data.d/provider-marker.txt")
             ));
         if (!packageFilesPresent) {
             qFatal("Installed provider package is missing defaults.json or data.d/ assets.");
         }
+
+        QFile defaultsFile(defaultsPath);
+        if (!defaultsFile.open(QIODevice::ReadOnly)) {
+            qFatal("Could not read provider defaults at %s: %s",
+                   qPrintable(defaultsPath), qPrintable(defaultsFile.errorString()));
+        }
+        QJsonParseError defaultsParseError;
+        const QJsonDocument defaultsDocument =
+            QJsonDocument::fromJson(defaultsFile.readAll(), &defaultsParseError);
+        if (defaultsParseError.error != QJsonParseError::NoError || !defaultsDocument.isObject()) {
+            qFatal("Invalid provider defaults at %s: %s",
+                   qPrintable(defaultsPath), qPrintable(defaultsParseError.errorString()));
+        }
+        const QJsonValue defaultOpacityScaleValue =
+            defaultsDocument.object().value(QStringLiteral("opacityScale"));
+        const bool defaultsValid = defaultOpacityScaleValue.isDouble();
+        if (!defaultsValid) {
+            qFatal("Provider defaults must define numeric opacityScale independently of settings metadata.");
+        }
+        const double defaultOpacityScale = defaultOpacityScaleValue.toDouble();
 
         QJsonObject incompatibleMetadata = metadata;
         incompatibleMetadata.insert(QStringLiteral("apiMajor"), 2);
@@ -192,6 +228,9 @@ public slots:
         hostDiagnostics.insert(QStringLiteral("missingEntryTypeRejected"), missingEntryTypeRejected);
         hostDiagnostics.insert(QStringLiteral("missingEntryTypeDiagnostic"), missingEntryTypeDiagnostic);
         hostDiagnostics.insert(QStringLiteral("packageFilesPresent"), packageFilesPresent);
+        hostDiagnostics.insert(QStringLiteral("sharedSupportModuleFilesPresent"), sharedSupportModuleFilesPresent);
+        hostDiagnostics.insert(QStringLiteral("defaultsValid"), defaultsValid);
+        hostDiagnostics.insert(QStringLiteral("defaultOpacityScale"), defaultOpacityScale);
         hostDiagnostics.insert(QStringLiteral("metadataPackageId"), metadata.value("packageId").toString());
         hostDiagnostics.insert(QStringLiteral("metadataCategory"), metadata.value("category").toString());
         hostDiagnostics.insert(QStringLiteral("metadataModuleUri"), metadata.value("moduleUri").toString());
