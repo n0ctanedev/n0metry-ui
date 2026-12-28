@@ -14,24 +14,35 @@ include(CTest)
 if(BUILD_TESTING)
     set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml")
 
-    # One installed package/category fixture is staged under the same layout
-    # used by /usr/share/n0metry/providers/<owner.pkg_name>/<category>/.
-    set(N0METRY_PROVIDER_TEST_PACKAGE_ID "n0ctanedev.n0ir")
-    set(N0METRY_PROVIDER_TEST_CATEGORY_SLUG "material")
+    # M06 proves one real category package using the owner-approved flat
+    # source/install layout. Providers are file-loaded, not imported as
+    # URI-derived QML modules.
+    set(N0METRY_PROVIDER_TEST_PACKAGE_GROUP "n0ctanedev.n0ir")
+    set(N0METRY_PROVIDER_TEST_CATEGORY "Material")
+    set(N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/${N0METRY_PROVIDER_TEST_PACKAGE_GROUP}/${N0METRY_PROVIDER_TEST_CATEGORY}"
+    )
+    set(N0METRY_PROVIDER_TEST_INSTALL_PREFIX
+        "${CMAKE_CURRENT_BINARY_DIR}/provider-install"
+    )
+    set(N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_RELATIVE
+        "share/n0metry/providers/${N0METRY_PROVIDER_TEST_PACKAGE_GROUP}/${N0METRY_PROVIDER_TEST_CATEGORY}"
+    )
+    set(N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_DIR
+        "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_RELATIVE}"
+    )
+    set(N0METRY_PROVIDER_TEST_ROOT_FILE
+        "${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_DIR}/Provider.qml"
+    )
+    set(N0METRY_PROVIDER_TEST_METADATA_FILE
+        "${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_DIR}/metadata.json"
+    )
+
     set(N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT
         "${CMAKE_CURRENT_BINARY_DIR}/provider-support-build"
     )
     set(N0METRY_PROVIDER_SUPPORT_MODULE_BUILD_DIRECTORY
         "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}/N0metryPrivate/ProviderSupport"
-    )
-    set(N0METRY_PROVIDER_TEST_BUILD_IMPORT_ROOT
-        "${CMAKE_CURRENT_BINARY_DIR}/provider-build"
-    )
-    set(N0METRY_PROVIDER_TEST_MODULE_BUILD_DIRECTORY
-        "${N0METRY_PROVIDER_TEST_BUILD_IMPORT_ROOT}/N0metryProvider/n0ctanedev/n0ir/Material"
-    )
-    set(N0METRY_PROVIDER_TEST_INSTALL_PREFIX
-        "${CMAKE_CURRENT_BINARY_DIR}/provider-install"
     )
     set(N0METRY_PROVIDER_SUPPORT_MODULE_INSTALL_RELATIVE
         "share/n0metry/qml/N0metryPrivate/ProviderSupport"
@@ -39,25 +50,35 @@ if(BUILD_TESTING)
     set(N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT
         "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/share/n0metry/qml"
     )
-    set(N0METRY_PROVIDER_TEST_CATEGORY_INSTALL_RELATIVE
-        "share/n0metry/providers/${N0METRY_PROVIDER_TEST_PACKAGE_ID}/${N0METRY_PROVIDER_TEST_CATEGORY_SLUG}"
-    )
-    set(N0METRY_PROVIDER_TEST_QML_IMPORT_ROOT
-        "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/${N0METRY_PROVIDER_TEST_CATEGORY_INSTALL_RELATIVE}/qml"
-    )
-    set(N0METRY_PROVIDER_TEST_MODULE_INSTALL_RELATIVE
-        "${N0METRY_PROVIDER_TEST_CATEGORY_INSTALL_RELATIVE}/qml/N0metryProvider/n0ctanedev/n0ir/Material"
-    )
-    set(N0METRY_PROVIDER_TEST_METADATA_FILE
-        "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/${N0METRY_PROVIDER_TEST_CATEGORY_INSTALL_RELATIVE}/metadata.json"
-    )
 
     add_subdirectory(N0metryPrivate/ProviderSupport)
-    add_subdirectory(N0metryProvider/n0ctanedev/n0ir/Material)
-
     add_subdirectory(N0metry/Components)
     add_subdirectory(N0metry/Layouts)
     add_subdirectory(N0metry/Theme)
+
+    # The fixture package is installed as ordinary files. No provider QML
+    # plugin, URI-derived module directory, or build-tree provider import path
+    # is created.
+    install(
+        FILES
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/Provider.qml"
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/metadata.json"
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/defaults.json"
+        DESTINATION
+            "${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_RELATIVE}"
+    )
+    install(
+        DIRECTORY
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/qml/"
+        DESTINATION
+            "${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_RELATIVE}/qml"
+    )
+    install(
+        DIRECTORY
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/data.d/"
+        DESTINATION
+            "${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_RELATIVE}/data.d"
+    )
 
     qt_add_executable(tst_qml_platform
         tst_qml_platform.cpp
@@ -74,14 +95,12 @@ if(BUILD_TESTING)
         URI N0metry.PlatformSmoke
         VERSION 1.0
         IMPORT_PATH
-            "${N0METRY_PROVIDER_TEST_BUILD_IMPORT_ROOT}"
             "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}"
         DEPENDENCIES
             TARGET n0metry_provider_support
             TARGET n0metry_components
             TARGET n0metry_layouts
             TARGET n0metry_theme
-            TARGET n0metry_provider_material
         QML_FILES
             qml/PlatformSurface.qml
             qml-tests/tst_namespace.qml
@@ -98,8 +117,10 @@ if(BUILD_TESTING)
 
     target_compile_definitions(tst_qml_platform
         PRIVATE
-            N0METRY_PROVIDER_IMPORT_ROOT="${N0METRY_PROVIDER_TEST_QML_IMPORT_ROOT}"
-            N0METRY_PROVIDER_METADATA_FILE="${N0METRY_PROVIDER_TEST_METADATA_FILE}"
+            N0METRY_PROVIDER_TEST_PACKAGE_GROUP="${N0METRY_PROVIDER_TEST_PACKAGE_GROUP}"
+            N0METRY_PROVIDER_TEST_PACKAGE_DIR="${N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_DIR}"
+            N0METRY_PROVIDER_TEST_ROOT_FILE="${N0METRY_PROVIDER_TEST_ROOT_FILE}"
+            N0METRY_PROVIDER_TEST_METADATA_FILE="${N0METRY_PROVIDER_TEST_METADATA_FILE}"
             N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT="${N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT}"
     )
 
@@ -107,9 +128,24 @@ if(BUILD_TESTING)
         n0metry_componentsplugin
         n0metry_layoutsplugin
         n0metry_themeplugin
-        n0metry_provider_materialplugin
         n0metry_provider_supportplugin
     )
+
+    # Provider files are deliberately outside qt_add_qml_module(): lint them
+    # as local-directory-import QML sources, not as a QML module.
+    find_program(QMLLINT_EXECUTABLE NAMES qmllint REQUIRED)
+    add_custom_target(tst_provider_package_qmllint
+        COMMAND
+            "${QMLLINT_EXECUTABLE}"
+            -I "${QT_QML_OUTPUT_DIRECTORY}"
+            -I "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}"
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/Provider.qml"
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/qml/SurfaceBackgroundCanvas.qml"
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/data.d/qml/MaterialHelpers.qml"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        VERBATIM
+    )
+    add_dependencies(tst_qml_platform_qmllint tst_provider_package_qmllint)
 
     add_test(
         NAME qml-platform-smoke

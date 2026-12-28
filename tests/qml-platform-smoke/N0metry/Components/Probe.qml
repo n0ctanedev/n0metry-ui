@@ -1,21 +1,26 @@
 import QtQuick
-import N0metryProvider.n0ctanedev.n0ir.Material 1.0 as N0irMaterial
 
+// Test-only stable-facade fixture. The host supplies the selected provider's
+// typed Component factory; the application-facing type imports only
+// N0metry.Components and never imports a provider package.
 Item {
+    id: root
+
     property string label: ""
     property color accent: "transparent"
+    property Component implementationFactory
 
     readonly property string providerImplementationId:
         implementationLoader.item ? implementationLoader.item.objectName : ""
-
-    N0irMaterial.Provider {
-        id: providerEntry
-    }
+    readonly property color providerResolvedFill:
+        implementationLoader.item ? implementationLoader.item.resolvedFill : "transparent"
+    readonly property real providerResolvedRadius:
+        implementationLoader.item ? implementationLoader.item.radius : 0
 
     Loader {
         id: implementationLoader
 
         anchors.fill: parent
-        sourceComponent: providerEntry.surfaceImplementation
+        sourceComponent: root.implementationFactory
     }
 }

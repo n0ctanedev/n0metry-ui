@@ -1,68 +1,64 @@
 import QtQuick
 import QtTest
 
-import N0metryProvider.n0ctanedev.n0ir.Material 1.0 as N0irMaterial
+import N0metryPrivate.ProviderSupport 1.0 as ProviderSupport
 
 TestCase {
-    name: "N0metryProviderEntryContract"
+    name: "N0metryProviderPackageContract"
 
-    N0irMaterial.Provider {
-        id: provider
+    ProviderSupport.ProviderDependency {
+        id: parsedDependency
+
+        category: "Color"
+        apiMajor: 1
     }
 
-    function test_installedProviderEntryMetadata() {
-        compare(provider.packageId, "n0ctanedev.n0ir")
-        compare(provider.category, "Material")
-        compare(provider.moduleUri, "N0metryProvider.n0ctanedev.n0ir.Material")
-        compare(provider.providerVersion, "1.0.0")
-        compare(provider.apiMajor, 1)
+    function test_installedFlatProviderEntry() {
+        verify(providerTestHost.metadataValid)
+        compare(providerTestHost.metadataDiagnostic, "")
+        compare(providerTestHost.metadataPackageId, "n0ctanedev.n0ir")
+        compare(providerTestHost.metadataCategory, "Material")
+        compare(providerTestHost.metadataProviderVersion, "1.0.0")
+        compare(providerTestHost.metadataApiMajor, 1)
+        compare(providerTestHost.metadataDependencyCount, 1)
+        compare(providerTestHost.metadataDependencies[0].category, parsedDependency.category)
+        compare(providerTestHost.metadataDependencies[0].apiMajor, parsedDependency.apiMajor)
 
-        compare(provider.dependencies.length, 1)
-        compare(provider.dependencies[0].category, "Color")
-        compare(provider.dependencies[0].apiMajor, 1)
-
-        compare(provider.settingsMetadata.schemaVersion, 1)
-        compare(provider.settingsMetadata.properties.length, 1)
-        const opacityScaleSetting = provider.settingsMetadata.properties[0]
-        compare(opacityScaleSetting.name, "opacityScale")
-        compare(opacityScaleSetting.type, "real")
-        verify(opacityScaleSetting.description.length > 0)
-        verify(!("defaultValue" in opacityScaleSetting))
+        verify(providerTestHost.packageFilesPresent)
         verify(providerTestHost.defaultsValid)
         compare(providerTestHost.defaultOpacityScale, 1.0)
         verify(providerTestHost.sharedSupportModuleFilesPresent)
 
-        verify(provider.markerAsset.toString().indexOf("data.d/provider-marker.txt") >= 0)
-        verify(provider.surfaceImplementation !== null)
+        const provider = providerTestHost.materialProvider
+        verify(provider !== null)
+        verify(provider.surfaceBackgroundCanvas !== null)
+        verify(provider.settingsMetadata !== null)
+        compare(provider.settingsMetadata.schemaVersion, 1)
+        compare(provider.settingsMetadata.properties.length, 1)
+        compare(provider.settingsMetadata.properties[0].name, "opacityScale")
+        compare(provider.settingsMetadata.properties[0].type, "real")
+        verify(provider.settingsMetadata.properties[0].description.length > 0)
+        verify(!("defaultValue" in provider.settingsMetadata.properties[0]))
+
+        // Identity, category, release, API, dependency declarations, module
+        // URI and data-directory naming are not repeated on Provider.qml.
+        verify(!("packageId" in provider))
+        verify(!("category" in provider))
+        verify(!("providerVersion" in provider))
+        verify(!("apiMajor" in provider))
+        verify(!("dependencies" in provider))
+        verify(!("moduleUri" in provider))
     }
 
-    function test_typedComponentFactoryCreatesProviderImplementation() {
-        const implementation = provider.surfaceImplementation.createObject(null)
-        verify(implementation !== null)
-        compare(implementation.objectName, "n0ir.material.surface")
-        implementation.destroy()
+    function test_metadataRejectsDuplicatedOrMismatchedFields() {
+        verify(providerTestHost.duplicateMetadataFieldRejected)
+        verify(providerTestHost.packagePathMismatchRejected)
+        verify(providerTestHost.incompatibleApiRejected)
+        verify(providerTestHost.malformedDependencyRejected)
     }
 
-    function test_hostMetadataAndFailureDiagnostics() {
-        verify(providerTestHost.metadataValid)
-        compare(providerTestHost.metadataDiagnostic, "")
-        verify(providerTestHost.packageFilesPresent)
-
-        compare(providerTestHost.metadataPackageId, provider.packageId)
-        compare(providerTestHost.metadataCategory, provider.category)
-        compare(providerTestHost.metadataModuleUri, provider.moduleUri)
-        compare(providerTestHost.metadataProviderVersion, provider.providerVersion)
-        compare(providerTestHost.metadataApiMajor, provider.apiMajor)
-        compare(providerTestHost.metadataDependencyCount, provider.dependencies.length)
-        compare(providerTestHost.metadataDependencies[0].category, provider.dependencies[0].category)
-        compare(providerTestHost.metadataDependencies[0].apiMajor, provider.dependencies[0].apiMajor)
-
-        verify(providerTestHost.incompatibleApiDiagnostic.indexOf("API major mismatch") >= 0)
-        verify(providerTestHost.missingProviderRejected)
-        verify(providerTestHost.missingModuleDiagnostic.indexOf(
-            "N0metryProvider.n0ctanedev.missing.Material"
-        ) >= 0)
-        verify(providerTestHost.missingEntryTypeRejected)
-        verify(providerTestHost.missingEntryTypeDiagnostic.indexOf("MissingProvider") >= 0)
+    function test_missingInstalledEntryReportsFileLoadFailure() {
+        verify(providerTestHost.missingEntryRejected)
+        verify(providerTestHost.missingEntryDiagnostic.indexOf("MissingProvider.qml") >= 0)
     }
 }

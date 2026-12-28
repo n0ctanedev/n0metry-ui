@@ -64,18 +64,28 @@ jobs:
           cmake --install build/qml-platform-smoke \
             --prefix build/qml-platform-smoke/provider-install
 
-      - name: Run qmllint target
+      - name: Lint public modules and flat provider package files
         run: cmake --build build/qml-platform-smoke --target tst_qml_platform_qmllint
 
-      - name: Remove build-tree provider modules before runtime tests
+      - name: Remove build-tree shared module before installed-path tests
         run: |
-          rm -rf build/qml-platform-smoke/provider-build
           rm -rf build/qml-platform-smoke/provider-support-build
-          test ! -e build/qml-platform-smoke/provider-build
           test ! -e build/qml-platform-smoke/provider-support-build
 
-      - name: Run QML tests
-        run: ctest --test-dir build/qml-platform-smoke --output-on-failure
+      - name: Prove provider loads only from staged installation
+        run: |
+          set -euo pipefail
+          hidden="$RUNNER_TEMP/provider-source-hidden"
+          mv providers/n0ctanedev.n0ir/Material "$hidden"
+          restore() {
+            mkdir -p providers/n0ctanedev.n0ir
+            mv "$hidden" providers/n0ctanedev.n0ir/Material
+          }
+          trap restore EXIT
+          test ! -e providers/n0ctanedev.n0ir/Material
+          ctest --test-dir build/qml-platform-smoke --output-on-failure
+          restore
+          trap - EXIT
 
       - name: Upload toolchain record
         if: always()

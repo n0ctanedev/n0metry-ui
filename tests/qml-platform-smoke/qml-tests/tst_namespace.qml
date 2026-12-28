@@ -12,8 +12,11 @@ TestCase {
         id: probe
 
         objectName: "componentsProbe"
+        width: 160
+        height: 72
         label: "component-module"
         accent: Theme.Palette.accent
+        implementationFactory: providerTestHost.materialProvider.surfaceBackgroundCanvas
     }
 
     Layouts.Stack {
@@ -31,7 +34,9 @@ TestCase {
         compare(Theme.Palette.accent, "#00e5ff")
     }
 
-    function test_stableFacadeUsesPrivateProviderImplementation() {
-        compare(probe.providerImplementationId, "n0ir.material.surface")
+    function test_stableFacadeUsesInstalledProviderImplementation() {
+        compare(probe.providerImplementationId, "n0ir.material.surface.background.canvas")
+        compare(probe.providerResolvedFill, "#00e5ff")
+        compare(probe.providerResolvedRadius, 10)
     }
 }
