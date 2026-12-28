@@ -12,11 +12,11 @@ The approved [public QML namespace](/foundations/qml-namespace/) determines modu
 The contract follows the four-layer boundary:
 
 1. **Design Laws** own canonical semantic meaning: Surface and Color vocabularies, component roles, interaction/state transitions, event identities, dimensional rules, and accessibility outcomes.
-2. **Public QML Components** expose the stable application-facing types, supported properties/signals, child composition, and documented instance values. Their QML implementations, supplied by the active provider/package where applicable, contain immutable internal bindings to canonical Surface roles and SFX event IDs.
+2. **Public QML Components** expose the stable application-facing types, supported properties/signals, child composition, and documented instance values. The Component state machine and its immutable Surface/SFX binding manifest are N0metry-owned framework implementation. Category-provider QML supplies only the selected Geometry, Material, Color, Effects, Typography, Iconography, Motion or SFX capabilities consumed behind those bindings; a category provider does not supply or replace the semantic Component itself.
 3. **QML providers/runtime** supply the selected Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX implementations. They resolve the visual/audio output for the fixed bindings; they do not rewrite the bindings or decide component semantics.
 4. **Linux host services** provide shared settings, system accessibility preferences, input/session integration, and coordination between QML engines.
 
-The N0metry Component specification is the authority for canonical semantics; each provider-supplied QML implementation of that Component must conform to it and hardcode the specified bindings. The public QML API MUST NOT expose a way to replace its internal Surface-role or SFX-event bindings. A provider MUST NOT decide whether a control is checked, invalid, disabled, busy, focused, or activatable. A skin/provider may change resolved visual or audio presentation while preserving the canonical meaning and binding identity.
+The N0metry Component specification is the authority for canonical semantics, and the framework-owned Component implementation hardcodes the specified bindings. The public QML API MUST NOT expose a way to replace its internal Surface-role or SFX-event bindings. Category providers implement only the category capabilities resolved behind those bindings; they do not provide a substitute Component state machine or manifest. A provider MUST NOT decide whether a control is checked, invalid, disabled, busy, focused, or activatable. A skin/provider may change resolved visual or audio presentation while preserving the canonical meaning and binding identity.
 
 The shared construction model remains:
 
@@ -131,11 +131,54 @@ Focusable reusable components MUST use a proper focus scope so a component's int
 
 The general Interaction and Accessibility Design Law pages are currently planned rather than complete. This approved API baseline establishes the minimum control contract; it does not claim those full design domains are finalized.
 
+### 3.3.1 Internal Surface-role binding and automatic resolution
+
+Each internal visual region in a semantic Component binds one immutable canonical `n0.surface.*` role. A Component with more than one independent region declares one role for each region—for example, a control body and its focus indicator are separate regions with their own canonical roles. The Component does not set Geometry or Material provider names and does not construct raw geometry or paint values.
+
+The internal resolution path is:
+
+```text
+Component visual region
+  → canonical Surface-role ID
+  → N0metry Surface-role resolver
+      ├─ selected Geometry provider implementation
+      └─ selected Material provider implementation
+           └─ selected Color provider values, as required
+  → rendered region
+```
+
+The role resolver owns the mapping from a canonical Surface role to the required category capabilities. Geometry and Material implementations are therefore automatically bound from the Component's role token. Material may consume Color-provider semantic values; the Component does not bind a Color provider itself. Effects are composed only when the canonical role/runtime contract requires them. Provider selection and category export identifiers remain runtime implementation details.
+
+The canonical Component keeps this binding private and immutable. The public standalone `Primitives.Surface.role` property is an intentional low-level authoring point; it does not expose or override the internal regions of semantic Components.
+
 ### 3.4 Sound-feedback event contract
 
-Every interactive public Component MUST route its eligible semantic interaction events through one N0metry-owned SFX dispatch path. Host input integration separately dispatches the device-level input events described in Section 3.4.1. The dispatch path is independent of the active SFX provider. Components do not call a provider directly and never expose provider IDs, audio backend objects, filesystem paths, or provider-specific sound names to application code.
+Every interactive public Component MUST route its eligible semantic interaction events through one private, Engine-owned SFX dispatcher. The dispatcher is callable from the trusted N0metry Component implementation, but is not an application-facing audio API or a public `N0metry.Audio` module. A Component requests dispatch of its already-bound canonical event ID and bounded context; it does not ask a provider or backend to play a file directly. Host input integration separately dispatches the device-level input events described in Section 3.4.1 through the same Engine service. Components never expose provider IDs, audio backend objects, filesystem paths, or provider-specific sound names to application code.
 
 The event catalogue is intentionally richer than the default sound map. Every canonical event ID has a distinct mapping identity and may receive its own compatible asset mapping; there is no per-event mute/enable control. Playback eligibility is controlled only by the fixed All sounds/Events/None presets and the Events/Attentions/Response gains, while provider-side playback policies may coalesce or omit a cue as an implementation detail. The canonical Component definition fixes which event IDs it emits and when; the SFX provider only resolves already-dispatched events to audio assets/playback. Provider settings may customize that audio presentation, but MUST NOT replace, reassign, add, remove, or retime Component event bindings.
+
+
+
+#### 3.4.0 Engine dispatch and playback boundary
+
+The internal call is conceptually `SfxDispatcher.dispatch(eventId, context)`; the exact QML/C++ exposure and signature belong to the Engine implementation step. The Component calls it once at the exact phase in its immutable binding manifest (for example, after an accepted activation or a committed toggle). Dispatch is non-blocking and best-effort.
+
+The runtime pipeline is:
+
+```text
+N0metry Component
+  → private Engine SFX dispatcher
+      → canonical event/channel/preset/gain policy
+      → event override or selected SFX-provider mapping
+      → shared audio playback service/backend
+      → host audio system
+```
+
+The dispatcher validates the event and applies channel eligibility, preset, gain, rate limiting, coalescing and other Engine-owned playback policy. A valid user event-to-local-file override takes precedence over the selected SFX provider's mapping; otherwise the provider resolves the canonical event ID and bounded variants to a packaged asset reference using the fallback order below. The shared audio playback service loads/plays the resolved asset asynchronously. The SFX provider maps events to assets; it does not own a separate audio player for every Component.
+
+A dispatched event remains a dispatched event even when its channel is muted, the preset is None, no mapping exists, or the audio device is unavailable. Those conditions may produce silence but MUST NOT change event identity, event order, interaction result, or Component state. Missing/invalid assets and playback errors MUST NOT block or fail the originating interaction.
+
+Components MUST NOT construct per-instance `SoundEffect`/player objects, load provider files, resolve local filesystem paths, or call the active SFX provider directly. Device-level input events are sent by host input integration; semantic `control.*` events are sent by the owning Component. The two streams MUST NOT be duplicated.
 
 #### 3.4.1 Device-level event catalogue
 

@@ -1333,3 +1333,87 @@ Provider metadata and configuration have distinct owners:
 The typed `ProviderDependency` QML helper is framework-owned shared infrastructure, not a category-provider implementation. It is defined once and exported from the private `N0metryPrivate.ProviderSupport` QML module. Provider modules import that shared type and expose `list<ProviderDependency>`; individual provider packages MUST NOT carry private copies of the helper. The shared module is installed with N0metry's QML runtime and is not an additional application-facing `N0metry.*` module.
 
 This decision does not change the nine approved public QML module URIs, the eight provider categories, the provider package identity, or the M06/M07 scope boundary. The private shared module is a framework implementation dependency, not a sandbox or security boundary.
+
+
+---
+
+## D-141 — Flat provider package root and directory-export layout
+
+**Status:** Owner-approved M06 provider package layout (2026-12-29).
+
+Every category provider package MUST use one predictable, flat package shape:
+
+```text
+providers/
+└── <owner>.<pkg_group_name>/
+    └── <pkg>/
+        ├── Provider.qml
+        ├── metadata.json
+        ├── defaults.json
+        ├── qml/
+        │   ├── qmldir
+        │   └── <provider-export QML files>
+        └── data.d/
+            ├── qml/
+            │   └── <private helper QML files>
+            └── <private assets and data>
+```
+
+The installed equivalent is `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/`. One `<pkg>` directory is one category-provider package (for example, `Material/`, `Geometry/`, `Color/`, or `SFX/`).
+
+### File ownership
+
+- **`Provider.qml`** is the fixed root entry object. It exposes the provider's actual category-specific QML `Component` factories and non-default settings descriptions where required. It MUST NOT repeat package identity, category, release/API version, dependency declarations, or default values.
+- **`metadata.json`** is the sole package metadata source for package identity, category, provider release/API compatibility, and cross-category dependency declarations. The package path locates the metadata; metadata is validated against that path.
+- **`defaults.json`** is the sole source of immutable installed default setting values. `settingsMetadata` describes names, types, descriptions and constraints only.
+- **`qml/`** contains the provider's QML exports, flat at this level. Each Geometry/Material export file implements one provider role implementation; for a Material or Geometry role implementation, one file defines one thing. These exports are available to the provider entry/runtime, not directly to application imports.
+- **`data.d/`** contains private package-owned implementation data and assets. Private helper QML, where needed, lives in `data.d/qml/`; audio, textures, gradients and other assets live under this directory. Private helpers MUST NOT be re-exported as public provider exports.
+
+The category/provider directory names and fixed entry filename are conventions, not duplicated fields in `Provider.qml`. The metadata schema MUST NOT add `moduleUri`, `entryType`, or `dataDirectory` merely to repeat these fixed conventions.
+
+### QML loading
+
+The runtime reads and validates `metadata.json`, locates the package, and loads the fixed root `Provider.qml` from its installed file URL using `QQmlComponent`. The root imports its public export directory by a relative directory import (for example, `import "./qml" as Exports`). Provider implementation files may import private helpers from `../data.d/qml` by relative directory import. A directory-listing `qmldir` MAY restrict which types are exported from either directory; it is not an identified QML module definition.
+
+This approved layout has no URI-derived `N0metryProvider/<owner>/<package>/<Category>/` nesting, no provider-specific module URI, and no requirement for a provider plugin or generated `.qmltypes` file. The fixed root entry is file-loaded; the directories are imported locally from that entry and its implementation files. Qt documents local QML directory imports and loading a `QQmlComponent` from a file URL: [Directory imports](https://doc.qt.io/qt-6/qtqml-syntax-directoryimports.html) and [QQmlComponent](https://doc.qt.io/qt-6.12/qqmlcomponent.html).
+
+A directory import does not create an application-facing module namespace or versioned public API. The word "public" for `qml/` means exported from the provider package to the N0metry provider/runtime contract only. Applications continue to import stable `N0metry.*` facades. Provider QML remains trusted executable code; this layout is not a sandbox.
+
+### No duplicated declarations
+
+The provider's dependency list appears only in `metadata.json`. The shared framework-owned `N0metryPrivate.ProviderSupport.ProviderDependency` value type remains a single shared runtime representation for validated dependency records; providers do not repeat the declarations in a `Provider.qml` list. Provider identity and implementation exports are likewise not repeated as root properties plus metadata. The category root exposes factories; N0metry's canonical role/event registries own semantic token meaning and resolution.
+
+This decision supersedes the M06 module-URI, URI-derived installation path, root-identity-property, and duplicated entry-dependency-list portions of the earlier M06 prototype and D-140 implementation proposal. D-140's separation of metadata, settings descriptions and defaults remains in force. The earlier module-based proof is not proof of this revised layout; M06 must replace/realign the fixture, test the installed file-loaded root and relative directory imports, and pass CI before its technical acceptance gate can close.
+
+---
+
+## D-142 — Component-owned Surface/SFX bindings and Engine SFX dispatch
+
+**Status:** Owner-directed architecture decision (2026-12-29); runtime implementation belongs to M07 and later SFX implementation steps.
+
+Every canonical public Component MUST own an immutable internal binding manifest as part of its N0metry-defined implementation. For every internal visual region, the Component declares exactly one canonical `n0.surface.*` role. A Component may contain multiple visual regions and therefore multiple Surface-role bindings. For each semantic SFX event it may emit, the same Component definition records the canonical `n0.sfx.*` event ID, the exact state transition/interaction phase that triggers it, and the permitted bounded context selectors.
+
+The binding manifest is N0metry-owned component implementation data. It MUST NOT be application-writable, provider-replaceable, skin-configurable, user-overridable, or loaded from runtime settings. Category providers do not supply or redefine Component semantics, state machines, Surface-role assignments or SFX-event timing. The Component implementation is framework/N0metry-owned; selected providers implement the category capabilities resolved behind its bindings.
+
+### Surface-role resolution
+
+A Component's internal Surface region binds only its canonical role ID. N0metry's Surface-role resolver automatically composes the selected Geometry implementation and selected Material implementation for that role. Material may consume semantic Color values from the selected Color provider; visual Effects participate only where the canonical role/runtime composition requires them. The Component does not select providers, provide raw geometry/paint/color data, or manually wire category implementations. The provider cannot substitute a different role. The public standalone `Primitives.Surface.role` remains available for explicitly authored low-level surfaces, but cannot override a semantic Component's internal regions.
+
+Canonical role meanings and the role-to-category capability mapping belong to N0metry's Surface specification/runtime registry. Provider QML files export actual implementations; they do not mint new Surface roles.
+
+### Engine-owned SFX dispatch
+
+A canonical Component requests a semantic SFX event through one private, Engine-owned SFX dispatch service. The service is callable from the trusted N0metry Component implementation but is not an application-facing audio API or a public `N0metry.Audio` module. A conceptual call is `SfxDispatcher.dispatch(eventId, context)`; the exact QML/C++ object exposure and signature are implementation details for M07.
+
+The runtime path is:
+
+1. The Component completes the canonical state/interaction phase and dispatches its bound event ID plus bounded context exactly once.
+2. The Engine SFX dispatcher validates the event and applies the canonical channel, preset, gain, burst/coalescing and playback-eligibility policy.
+3. The resolver applies a valid user event-to-local-file override where present; otherwise it asks the selected SFX provider's mapping to resolve the event ID and typed context to a package asset reference, using the canonical fallback order.
+4. A shared non-blocking audio playback backend receives the resolved asset reference and gain/channel parameters and performs playback through the host audio system.
+
+Components MUST NOT load audio assets, create per-component audio players, call the SFX provider directly, or instantiate/use an audio backend. The SFX provider resolves event mappings; the shared Engine/audio service performs playback. A canonical event is dispatched even when its channel is muted or its event has no playable mapping; policy may result in silence without changing Component semantics. Missing/invalid assets, unavailable devices and playback failures MUST NOT block or fail the originating interaction.
+
+Host input integration may dispatch the separate device-level input event catalogue through the same Engine dispatcher. It MUST NOT duplicate those events in semantic Components. Component-owned `control.*` events and host-owned `pointer.*`, `keyboard.*`, and `gamepad.*` events remain distinct.
+
+This decision clarifies D-137/D-138 without changing the canonical event vocabulary, three fixed channels, All sounds/Events/None presets, provider categories, or public QML modules. It does not select a final audio backend or public API; those remain implementation details for their numbered migration steps.

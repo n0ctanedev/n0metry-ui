@@ -19,7 +19,7 @@ This plan governs the complete N0metry architecture migration from the previous 
 | Migration status | In progress; M01–M05 complete; M06 owner-directed contract refinements active |
 | Active step | **M06 — Define the QML provider module and entry-object contract** |
 | Last completed step | **M05 — Define canonical Component and Primitive contracts, including the exhaustive immutable binding inventory** |
-| Current blocker | M06 owner review of the revised private URI/entry contract. D-140's settings/default responsibility split and shared `N0metryPrivate.ProviderSupport` module are implemented and CI-verified; M07 remains blocked pending owner acceptance. |
+| Current blocker | D-141 now locks the flat `Provider.qml` package root and relative directory-import layout. The previous URI-derived module proof no longer proves the approved shape; M06 must replace/retest the installed file-loaded root, factories, metadata/dependency handling and stable facade path before its technical gate can close. M07 remains blocked until that proof passes and M06 is accepted. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -438,8 +438,8 @@ Provider-level settings are defined by each installed provider/category package 
 
 The current owner-directed layout is:
 
-- Installed provider defaults under `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
-- User overrides under `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
+- Installed provider defaults under `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`.
+- User overrides under `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`.
 
 The exact package identifier, category directory, metadata, settings schema, merge semantics, and migration rules must be finalized during the provider/configuration steps.
 
@@ -877,30 +877,33 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 - [x] M05 complete
 
-### M06 — Define the QML provider module and entry-object contract
+### M06 — Define the QML provider package and entry-object contract
 
-**Goal:** Specify how providers expose actual QML implementations.
+**Goal:** Specify how an installed category-provider package exposes actual QML implementations through the approved flat package layout and fixed `Provider.qml` root.
 
 **Required work:**
-- Define provider package identity and module URI conventions.
-- Prototype a provider QML module exporting a root/entry type.
-- Prototype how that entry exposes category-supplied QML types or typed `Component` references.
-- Test module discovery/loading from an installed provider path.
-- Test a stable N0metry facade instantiating one provider-supplied QML implementation.
-- Define metadata, API compatibility, dependency declarations, resource/assets and settings discovery.
-- Separate settings descriptions/types/constraints from installed defaults: `settingsMetadata` MUST NOT repeat values owned by immutable `defaults.json`.
-- Define shared provider-contract value types once in a framework-owned private QML module instead of copying helper QML files into each category provider.
+- Define the `providers/<owner>.<pkg_group_name>/<pkg>/` package identity and install layout.
+- Load the fixed package-root `Provider.qml` by installed file URL; do not use a provider URI-derived module tree.
+- Expose actual category implementations through typed QML `Component` factories in the root entry.
+- Keep provider exports flat in `qml/`; keep private QML helpers and assets under `data.d/`.
+- Use relative QML directory imports for `qml/` and `data.d/qml/`; define optional directory-listing `qmldir` files without inventing a module URI.
+- Test a stable N0metry facade instantiating an implementation from the installed package without application code importing provider internals.
+- Define metadata identity/API/dependencies, settings discovery, assets and validation with no repeated identity/dependency/default fields in `Provider.qml`.
+- Keep `metadata.json` as the sole identity/dependency source, `Provider.qml` as the implementation/factory root, and immutable `defaults.json` as the sole installed default-values source.
+- Keep shared provider-contract value types once in the framework-owned private `N0metryPrivate.ProviderSupport` module; the shared dependency type represents host-validated metadata rather than duplicating a provider's dependency declaration.
 - Define load-time validation and useful failure diagnostics.
 - Define which parts can be implemented entirely in QML and what minimum host assistance is required.
 
 **Acceptance criteria:**
-- A runnable provider module proof exists.
-- A QML facade successfully uses an implementation from a provider module without application code importing the provider.
-- Module identity/version/dependency and failure behavior are documented.
-- No dynamic type registration mutation is required.
+- A runnable installed-package proof loads the root `Provider.qml` from its staged installed path by file URL.
+- The proof successfully resolves flat public exports and private `data.d/qml/` helpers.
+- A stable N0metry facade instantiates a real provider implementation without application code importing provider internals.
+- Metadata, API compatibility, dependencies, settings/default ownership and failure behavior are documented and tested.
+- The test passes after the build-tree provider source is removed or made unavailable.
+- No dynamic type registration mutation or provider URI-derived module tree is required.
 - The exact provider entry-object/component contract is recorded and testable.
 
-**Owner review gate:** provider modules and the facade are the core extensibility mechanism. Present the tested contract before scaling it to all eight categories.
+**Owner review gate:** present the revised installed-path proof and this flat package/entry contract before scaling it to all eight categories.
 
 - [ ] M06 complete — leave unchecked until the tested contract is reviewed at the explicit owner-review gate.
 
@@ -917,6 +920,9 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Define provider-switch behavior without re-registering public QML types.
 - Define diagnostics and runtime readiness/status.
 - Define how QML engine reload/recreation affects components and active providers.
+- Define one private, Engine-owned SFX dispatcher callable by the N0metry Component implementation; Components dispatch bound event IDs and context, never provider calls or audio-player objects.
+- Define the SFX path from Component dispatch through canonical channel/preset/gain policy, user/provider asset mapping, and a shared non-blocking audio playback backend.
+- Keep host-owned pointer/keyboard/gamepad input events separate from Component-owned semantic control events and prevent duplicate dispatch.
 
 **Acceptance criteria:**
 - Runtime lifecycle diagram and state model exist.
@@ -933,8 +939,8 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Required work:**
 - Preserve the owner-directed global configuration file `~/.local/share/n0metry/global.json`.
-- Preserve provider defaults at `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
-- Preserve provider user overrides at `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
+- Preserve provider defaults at `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`.
+- Preserve provider user overrides at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`.
 - Define schemas, validation, defaults and merge behavior independently for the two domains.
 - Define how settings metadata is exposed from QML provider modules, including SFX channel presets/gains and user-owned per-event local-file mappings.
 - Define how provider settings are retained for inactive installed providers.
@@ -1006,8 +1012,8 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 **Required work:**
 - Add the selected CMake/Qt module structure.
 - Set up canonical N0metry public QML modules.
-- Set up the provider module loading test fixture.
-- Configure QML module resources, import paths and versioning.
+- Set up the flat provider package-root and directory-export loading test fixture.
+- Configure public N0metry QML modules, provider file-root loading, directory imports and compatibility versioning.
 - Add `qmllint` and `qmlformat` validation.
 - Add Qt Quick Test/Qt Test as appropriate.
 - Add a reproducible Linux CI build for the chosen Qt matrix.
