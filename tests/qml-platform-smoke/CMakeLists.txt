@@ -197,7 +197,7 @@ if(BUILD_TESTING)
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         VERBATIM
     )
-    add_dependencies(tst_qml_platform_qmllint tst_provider_package_qmllint)
+    add_dependencies(tst_qml_platform_qmllint tst_provider_package_qmllint n0metry_runtime_qmllint)
 
     add_test(
         NAME qml-platform-smoke
