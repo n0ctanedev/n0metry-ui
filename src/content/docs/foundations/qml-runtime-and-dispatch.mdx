@@ -84,7 +84,7 @@ The test-only `N0metryPrivate.Runtime` module verifies:
 - The Events preset suppresses Response playback without suppressing event dispatch.
 - Unknown tokens and missing mappings do not call playback.
 
-The SFX tests use a mock playback service and illustrative file-path strings; they do not open or play media. This is not a production registry/selector, complete 25-role runtime, SFX package, Qt Multimedia backend, or shipped public Component implementation. Those remain in their assigned migration milestones.
+The SFX test Component invokes the private dispatcher hook with the exact event token; the test does not expose a public SFX property or provider selector. The mock playback service and illustrative file-path strings do not open or play media. This is not a production registry/selector, complete 25-role runtime, SFX package, Qt Multimedia backend, or shipped public Component implementation. Those remain in their assigned migration milestones.
 
 ## References
 
