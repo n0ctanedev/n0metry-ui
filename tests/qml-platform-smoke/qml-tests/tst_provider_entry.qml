@@ -23,7 +23,14 @@ TestCase {
 
         compare(provider.settingsMetadata.schemaVersion, 1)
         compare(provider.settingsMetadata.properties.length, 1)
-        compare(provider.settingsMetadata.properties[0].name, "opacityScale")
+        const opacityScaleSetting = provider.settingsMetadata.properties[0]
+        compare(opacityScaleSetting.name, "opacityScale")
+        compare(opacityScaleSetting.type, "real")
+        verify(opacityScaleSetting.description.length > 0)
+        verify(!("defaultValue" in opacityScaleSetting))
+        verify(providerTestHost.defaultsValid)
+        compare(providerTestHost.defaultOpacityScale, 1.0)
+        verify(providerTestHost.sharedSupportModuleFilesPresent)
 
         verify(provider.markerAsset.toString().indexOf("data.d/provider-marker.txt") >= 0)
         verify(provider.surfaceImplementation !== null)
