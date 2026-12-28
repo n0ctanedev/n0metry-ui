@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 
+import N0metry.Components 1.0 as Components
 import N0metryPrivate.Runtime 1.0 as Runtime
 
 TestCase {
@@ -61,6 +62,12 @@ TestCase {
         playbackService: playbackFixture
     }
 
+    Components.Probe {
+        id: testComponent
+
+        testSfxDispatcher: dispatcher
+    }
+
     SignalSpy {
         id: dispatchedSpy
         target: dispatcher
@@ -83,11 +90,11 @@ TestCase {
     }
 
     function test_distinctEventTokensMapToDistinctAudioFilePaths() {
-        verify(dispatcher.dispatch("n0.sfx.pointer.hover.enter", ({
+        verify(testComponent.dispatchTestSfxEvent("n0.sfx.pointer.hover.enter", ({
             inputSource: "pointer",
             pointerDevice: "mouse"
         })))
-        verify(dispatcher.dispatch("n0.sfx.pointer.hover.leave", ({
+        verify(testComponent.dispatchTestSfxEvent("n0.sfx.pointer.hover.leave", ({
             inputSource: "pointer",
             pointerDevice: "mouse"
         })))
@@ -107,7 +114,7 @@ TestCase {
             "n0.sfx.pointer.hover.enter": "/home/test/Sounds/hover-custom.wav"
         })
 
-        verify(dispatcher.dispatch(eventToken, ({})))
+        verify(testComponent.dispatchTestSfxEvent(eventToken, ({})))
 
         compare(playbackFixture.playCount, 1)
         compare(playbackFixture.lastEventToken, eventToken)
@@ -118,7 +125,7 @@ TestCase {
     function test_eventsPresetSilencesResponseWithoutSuppressingDispatch() {
         dispatcher.preset = "Events"
 
-        verify(dispatcher.dispatch("n0.sfx.pointer.hover.enter", ({})))
+        verify(testComponent.dispatchTestSfxEvent("n0.sfx.pointer.hover.enter", ({})))
 
         compare(dispatchedSpy.count, 1)
         compare(playbackFixture.playCount, 0)
@@ -127,7 +134,7 @@ TestCase {
     }
 
     function test_missingMappingDoesNotCancelSemanticEvent() {
-        verify(dispatcher.dispatch("n0.sfx.control.activate", ({})))
+        verify(testComponent.dispatchTestSfxEvent("n0.sfx.control.activate", ({})))
 
         compare(dispatchedSpy.count, 1)
         compare(playbackFixture.playCount, 0)
@@ -135,7 +142,7 @@ TestCase {
     }
 
     function test_unknownEventTokenIsRejected() {
-        verify(!dispatcher.dispatch("n0.sfx.pointer.unknown", ({})))
+        verify(!testComponent.dispatchTestSfxEvent("n0.sfx.pointer.unknown", ({})))
 
         compare(dispatchedSpy.count, 0)
         compare(playbackFixture.playCount, 0)
