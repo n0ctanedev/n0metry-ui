@@ -3,7 +3,7 @@ title: QML Provider Module and Entry-Object Contract
 description: M06 prototype contract for installed QML provider modules, private entry objects, typed Component factories, and stable N0metry facades.
 ---
 
-**Status:** M06 tested-contract proposal, updated with owner-directed D-140 responsibility decisions; the revised installed-provider proof is undergoing CI verification before the explicit owner-review gate. It does not claim that a production provider loader, runtime selector, or any of the eight category providers has shipped.
+**Status:** M06 tested-contract proposal, updated with owner-directed D-140 responsibility decisions. The revised installed-only proof passed Qt 6.12.1 QML platform smoke #52257323100 and documentation build #52257323154 on commit `d857dafecc7ff7493efe5f5f2d9eff6bea1f445a`; the explicit owner-review gate remains open. It does not claim that a production provider loader, runtime selector, or any of the eight category providers has shipped.
 
 ## 1. Scope and authority
 
@@ -222,6 +222,8 @@ The prototype under `tests/qml-platform-smoke/N0metryProvider/n0ctanedev/n0ir/Ma
 - Keeps setting descriptions/types in `Provider.qml` and the default value only in `defaults.json`; the test cross-checks both sides independently.
 - Runs `cmake --install` into the staging prefix, then has the C++ test host add that installed category `qml/` directory to each test `QQmlEngine`.
 - Removes both the provider and shared-support build-tree module outputs after `qmllint` and before CTest, so runtime tests can resolve the dependency helper and provider only from their staged installed locations.
+- Qt 6.12.1 QML smoke #52257323100 passed on the final D-140 head: configure, build, shared/provider staged installs, `qmllint`, deletion of both build-tree modules, and CTest 1/1 all succeeded.
+- Documentation build #52257323154 passed on the same head; its generated provider-contract page was downloaded and inspected.
 - Instantiates the facade through `N0metry.Components` without provider imports in the application-facing namespace test.
 - Inspects the entry metadata/factory in a separate provider-contract test.
 - Checks metadata/API incompatibility diagnostics, an uninstalled-module error, and a missing-entry-type error.
