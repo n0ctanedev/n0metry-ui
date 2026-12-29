@@ -1010,7 +1010,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Goal:** Retain the project's valuable mathematical/semantic work while removing incompatible implementation contracts.
 
-**Working audit:** [M10 Design-Law / QML Reconciliation Matrix](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen requested domains and cross-cutting provider/performance boundaries, records Qt 6.12 Geometry/Material/Effects constraints, and logs five owner choices plus two downstream implementation/conformance gaps in [D-146](DECISIONS.md#d-146--m10-design-law-and-qt-quick-reconciliation-register). Source corrections also align SFX, skin/settings ownership, N0ir provider identity, Geometry Frame/notch deferrals and the QML API boundary.
+**Working audit:** [M10 Design-Law / QML Reconciliation Matrix](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen requested domains and cross-cutting provider/performance boundaries, records Qt 6.12 Geometry/Material/Effects constraints, and records the five owner outcomes in D-147 plus two downstream implementation/conformance gaps in [D-146](DECISIONS.md#d-146--m10-design-law-and-qt-quick-reconciliation-register). The Color/Material laws now use provider-computed `tint1`/`tint2` pairs; source corrections also align SFX, skin/settings ownership, N0ir provider identity, Geometry Frame/notch deferrals and the QML API boundary.
 
 **Required work:**
 - [x] Audit Geometry, Dimensions and Spacing, Color, Surface Roles, Material, Effects, Typography, Iconography, Motion, SFX, Components, Interaction and Accessibility; record each domain's retain/revise/supersede/defer disposition.
@@ -1018,11 +1018,11 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Replace active provider-output JSON schemas with QML component/object contracts; retain M08 settings and M09 package/skin JSON only for their explicit persistence/manifest roles.
 - [x] Replace renderer-owned visual implementation language with Qt Quick/QML implementation language where appropriate.
 - [x] Retain canonical role/token meaning and map mandatory Geometry/Material role coverage to exact-key QML provider/runtime contracts.
-- [x] Preserve the exact N0ir formulas/default values and regression snapshot; no N0ir formula or expected palette value is modified in M10.
-- [x] Identify Qt fidelity gaps and record them in the matrix and D-146, distinguishing five owner choices from two downstream QML/Geometry conformance tasks; no unresolved behavior is silently selected.
+- [x] Preserve the exact N0ir formulas/default values and regression snapshot; map the existing first/second outputs to Tint 1/Tint 2 without changing formulas or expected values.
+- [x] Identify Qt fidelity gaps and record them in the matrix and D-146; record D-147 owner outcomes and keep the two downstream QML/Geometry conformance tasks separate from semantic decisions.
 - [x] Reconcile Geometry Frame/notch deferrals; Frame remains deferred and notches remain withdrawn.
 
-**Final-head verification (2026-12-29):** Documentation build #52477564604 passed on `835a74dac4c8ff127015b23e03170d160aedad44` and generated the complete 61-page site including the M09 provider/skin lifecycle route. Qt 6.12.1 QML platform smoke #52477564745 also passed on the same head: configure, build, staged provider install, public/flat-provider QML lint, source-hidden installed-path test, and toolchain artifact upload. M10 remains active only for the five owner decisions M10-OD-01…05; M10-OD-06/07 remain downstream implementation/conformance work.
+**Previous final-head verification (2026-12-29):** Documentation build #52477564604 and Qt 6.12.1 QML platform smoke #52477564745 passed on `835a74dac4c8ff127015b23e03170d160aedad44` and generated 61 docs pages. D-147 and the named-tint Visualizer/model changes require fresh documentation and QML platform checks on the resulting head. M10-OD-06/07 remain downstream implementation/conformance work.
 
 **Acceptance criteria:**
 - [x] A domain-by-domain compatibility matrix exists.
@@ -1031,13 +1031,14 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] No approved mathematical law is silently dropped.
 - [x] Public design laws and runtime implementation specifications are separated.
 
-- [ ] Owner reviews and accepts or explicitly defers the five owner choices M10-OD-01 through M10-OD-05 in D-146. M10-OD-06/07 are assigned downstream to QML API and Geometry conformance work; they do not require a new semantic decision.
-- [x] Documentation build and route/link checks pass on the final M10 head.
+- [x] Owner reviews and accepts or explicitly defers the five owner choices M10-OD-01 through M10-OD-05 in D-146/D-147; OD-06/07 remain downstream QML API and Geometry conformance work.
+- [ ] Documentation build and route/link checks pass on the updated M10 head.
+- [ ] Qt 6.12.1 QML platform smoke passes on the same updated M10 head.
 - [ ] M10 complete
 
 ### M11 — Establish the native QML build, module and CI foundation
 
-**Goal:** Create the actual build/test foundation after the architecture contracts are accepted.
+**Goal:** Create the actual build/test foundation after the architecture contracts are accepted and the updated M10 documentation/QML verification gates pass.
 
 **Required work:**
 - Add the selected CMake/Qt module structure.
