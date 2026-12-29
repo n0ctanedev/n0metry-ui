@@ -149,7 +149,7 @@ test("Neon overdrive above 100 increases chromatic luminosity progressively", ()
   assert.ok(channel(c.value, 1) <= 65 && channel(c.value, 2) <= 65,
     "maximum overdrive must remain visibly red, not pastel pink: " + c.value);
   assert.ok(Math.abs(c.oklch.c - c.maxChroma) < 0.003,
-    "Expressive action should remain at the final-tone gamut boundary");
+Tint 1 output should remain at the final-tone gamut boundary
 });
 
 test("Neon overdrive fills additional gamut headroom for restrained chromatic roles", () => {
