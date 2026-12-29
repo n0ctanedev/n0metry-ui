@@ -1,21 +1,12 @@
 import QtQuick
 
-
-
 import "./qml" as Exports
 
-
-
 QtObject {
-
     id: provider
-
-
 
     // Set only by the trusted host after validating the provider settings.
     property var settings: ({})
-
-
 
     readonly property Component standardShape: Component {
         Exports.StandardShape {
@@ -23,16 +14,12 @@ QtObject {
         }
     }
 
-
-
     // Private role-aware capability used by N0metry Components, not app code.
     readonly property Component surfaceShape: Component {
         Exports.StandardShape {
             settings: provider.settings
         }
     }
-
-
 
     // Recursive schema only. Actual installed values live in defaults.json.
     readonly property var settingsMetadata: ({
@@ -288,5 +275,4 @@ QtObject {
                 }
             ]
         })
-
 }
