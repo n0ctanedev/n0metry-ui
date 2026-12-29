@@ -48,13 +48,19 @@ The normative contract is [Global Configuration and Provider Settings](src/conte
 The contract defines strict schema/version validation, explicit migrations, invalid-file recovery, owner-only permissions, locked atomic writes, last-valid publication and cross-process/cross-engine notification without a mandatory daemon. The test-only M08 fixture creates two independent `QQmlEngine` instances with distinct adapters, publishes one valid global snapshot update, and verifies both observe it; an invalid appearance update is rejected with an actionable diagnostic while both engines retain the last valid revision. This is not a production persistence/file-watching service or Settings UI. Production host integration remains M16, SFX backend M14 and hardening M17. Qt 6.12.1 QML platform smoke #52472991084 and documentation build #52472991112 passed on `315963a37c96411a26b3557b9d4d57b862301e36`; M08 is complete and M09 package/skin/trust/lifecycle specification is active.
 
 
+### M09 provider packages, skin compositions and lifecycle — active (2026-12-29)
+
+The proposed QML-native package/lifecycle contract is [Provider Packages, Skin Compositions and Lifecycle](src/content/docs/foundations/provider-packages-and-skin-lifecycle.mdx), recorded in D-145. Provider groups contain a subset of the eight independently versioned category packages and are described by provider-group.json; each category retains the M06 flat Provider.qml/metadata.json/defaults.json/qml/data.d layout. Skin packs use a separate skin.json with one exact package/version/API reference per canonical category. The runtime resolves complete eight-category compositions and acyclic category dependencies before activation. Users may deconstruct a skin, replace categories and save custom compositions under ~/.local/share/n0metry/skins/ without changing installed packages or copying provider settings.
+
+V1 discovery is restricted to system package roots. The OS package manager owns installation/authentication/transactions; the host validates root ownership, path containment, manifests and QML roots. Provider QML is trusted executable code, not a sandbox. Update/removal, last-known-good handling, dormant missing references and explicit-only orphan settings cleanup are documented. SFX package mappings remain exact-token and data.d-contained; the packaged low-latency profile is WAV/PCM mono/stereo with 48 kHz recommended and active-backend MIME validation. The contract is still under M09 verification: docs CI and route/link audit must pass before the checkpoint is closed. Do not advance to M10.
+
 The remaining sections preserve earlier project history. Any conflict between an older proposal and this boundary is resolved in favor of D-131/D-132 and MIGRATION-PLAN.md.
 
 > **Purpose:** This is the comprehensive project-context file for N0metry. It preserves the vision, rationale, accepted decisions, technical direction, design requirements, deferred ideas, open questions, documentation plan, and execution order discussed with the project owner. It is written so a future human or AI agent can continue the work without reconstructing the conversation.
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract CI-verified; M01–M08 checkpointed; M09 package lifecycle specification active; legacy architecture sections retained for historical context)  
+> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract CI-verified; D-145 package/skin lifecycle contract proposed; M01–M08 checkpointed; M09 verification active; legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
