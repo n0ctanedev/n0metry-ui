@@ -129,6 +129,7 @@ if(BUILD_TESTING)
         qml-tests/tst_provider_entry.qml
         qml-tests/tst_runtime_lifecycle.qml
         qml-tests/tst_sfx_dispatch.qml
+        qml-tests/tst_configuration_snapshots.qml
         PROPERTIES
             QT_QML_SKIP_QMLDIR_ENTRY TRUE
     )
@@ -150,6 +151,7 @@ if(BUILD_TESTING)
             qml-tests/tst_provider_entry.qml
             qml-tests/tst_runtime_lifecycle.qml
             qml-tests/tst_sfx_dispatch.qml
+        qml-tests/tst_configuration_snapshots.qml
     )
 
     target_link_libraries(tst_qml_platform
