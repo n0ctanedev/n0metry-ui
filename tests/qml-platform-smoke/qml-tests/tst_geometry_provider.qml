@@ -24,7 +24,7 @@ TestCase {
             fillRule: QuickShapes.ShapePath.WindingFill
             fillColor: "#ffffff"
             strokeColor: "transparent"
-            QuickShapes.PathSvg {
+            PathSvg {
                 path: shape.outerPathData
             }
         }
@@ -32,7 +32,7 @@ TestCase {
             fillRule: QuickShapes.ShapePath.WindingFill
             fillColor: "#222222"
             strokeColor: "transparent"
-            QuickShapes.PathSvg {
+            PathSvg {
                 path: shape.borderPathData
             }
         }
