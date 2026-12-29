@@ -296,8 +296,9 @@ A setting without an explicit application behavior MUST NOT trigger a guessed re
 M08 defines configuration ownership, paths, schemas, merge semantics, validation, migration, persistence, recovery, concurrency and cross-engine propagation. It does not ship the production configuration coordinator, settings UI, provider manager, skin selection or audio backend.
 
 - M09 defines provider/skin package lifecycle, trust, orphaned settings and package cleanup.
-- M11 implements the native QML build/runtime integration and production host configuration service.
+- M11 establishes the native QML build/runtime foundation and retains the cross-engine contract test.
 - M14 implements the production SFX asset/backend path and validates supported local-file formats.
+- M16 integrates the production configuration coordinator, persistence and file-change propagation with independent Qt Quick applications and Quickshell.
 - M17 hardens concurrent processes, filesystem races, permission handling, engine teardown and performance.
 
 ## References
