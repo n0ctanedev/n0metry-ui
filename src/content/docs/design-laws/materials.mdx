@@ -405,3 +405,10 @@ Qt Quick-native APIs, shader formats, GPU/CPU selection, and fallback mechanisms
 - [Material and Color Provider API V1](/reference/material-color-api-v1/) — superseded historical JavaScript/JSON API
 - [Design Principles](/design-laws/principles/)
 - [Layers, Providers and Scripting](/foundations/layers-and-scripting/)
+
+
+## 8. Public Color consumption boundary
+
+Material implementation consumes the read-only public Color records; it does not invoke Color-generation functions or duplicate semantic values. The public QML palette is available as `Theme.Palette.tokens["n0.color.<role>"].tint1` / `tint2`. A Material provider may choose which tint or how to compose the approved paint kind, but the Color provider remains solely responsible for the color values and their contrast/chroma derivation.
+
+The current N0ir Material canvas example reads `n0.color.background.canvas.tint1` from `N0metry.Theme 1.0`; it no longer depends on a test-only `Palette.accent` placeholder. Geometry remains the independent coverage/mask owner. Effects remain separate and are not inferred from Material paint options.

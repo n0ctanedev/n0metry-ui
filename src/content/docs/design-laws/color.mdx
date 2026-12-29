@@ -464,3 +464,22 @@ A conforming Color Provider and consumer:
 - [Design Token System](/design-laws/design-tokens/)
 - [Material and Color Provider API V1](/reference/material-color-api-v1/)
 - [Core Terminology](/foundations/terminology/)
+
+
+## 9. QML provider and public palette implementation boundary
+
+The installed Color provider is the sole owner of calculated role values and its provider-specific tint relationship. N0metry global settings (`appearance.mode`, `color.seed`, `color.chroma`, `color.contrast`, and `color.neon`) are resolved by the host and supplied as one runtime snapshot; they MUST NOT be copied into the Color provider's `defaults.json` or provider-owned settings. The N0ir provider has no local Color defaults.
+
+The stable application-facing surface is `N0metry.Theme 1.0`:
+
+```qml
+import N0metry.Theme 1.0 as Theme
+
+Rectangle {
+    color: Theme.Palette.tokens["n0.color.action.primary"].tint1
+}
+```
+
+Each of the 21 canonical `n0.color.<role>` token records supplies typed Qt Color values named `tint1` and `tint2`. The public palette and tint-pair records are immutable. The API exposes no color algorithm, seed mutation, role registration, or provider-selection control to app code. Material consumes the published values; it MUST NOT recalculate OKLCH, contrast, chroma, Neon, or tint pairing.
+
+The QML-native N0ir implementation is checked against the exact V1 Light/Dark snapshots. The test host loads the Color provider from its staged installed package, verifies metadata and an empty provider-default document, and injects N0metry global controls separately from provider settings. This is a test-host/provider proof, not the production Runtime selector.
