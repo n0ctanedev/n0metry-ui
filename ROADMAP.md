@@ -11,8 +11,8 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M09 complete; M10 active |
-| QML implementation and provider migration | M11–M15 | Not started |
+| Public API, providers, runtime and configuration | M04–M10 | Complete — all design/API/provider contracts checkpointed |
+| QML implementation and provider migration | M11–M15 | In progress — M11 complete; M12 Geometry proof-of-concept next |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
 ### M04 checkpoint — complete
@@ -41,7 +41,15 @@ The M08 two-domain configuration contract is [Global Configuration and Provider 
 
 The M09 contract is [Provider Packages, Skin Compositions and Lifecycle](src/content/docs/foundations/provider-packages-and-skin-lifecycle.mdx), recorded in D-145. Documentation build #52474159471 passed on candidate head `772f6736f8d5697f33acbc227a5f68f40ad98f25` and generated the route. All four internal foundation links were verified against existing files. QML platform smoke #52474159553 passed configure/build, staged package installation, QML lint and source-hidden installed-path test. This is a specification/verification checkpoint, not production package-manager, provider-loader, sandbox or audio-backend implementation.
 
-**M10 complete (2026-12-29):** D-147 records the owner's decisions. The Color/Material laws and N0ir Visualizer use provider-computed `tint1`/`tint2` pairs; Runtime supplies accessibility context while Color owns color adaptation; numeric target/focus dimensions remain deferred to platform-independent Design Laws. Documentation build #52485640714 and Qt 6.12.1 QML platform smoke #52485640762 passed on candidate head `5a4b60c516e30d3380b7e9ac8b9870a10c758970`. **Next: M11 — native QML build, modules and CI foundation.**
+**M10 complete (2026-12-29):** D-147 records the owner's decisions. The Color/Material laws and N0ir Visualizer use provider-computed `tint1`/`tint2` pairs; Runtime supplies accessibility context while Color owns color adaptation; numeric target/focus dimensions remain deferred to platform-independent Design Laws. Documentation build #52485640714 and Qt 6.12.1 QML platform smoke #52485640762 passed on candidate head `5a4b60c516e30d3380b7e9ac8b9870a10c758970`.
+
+### M11 checkpoint — complete (2026-12-29)
+
+The native project entry point is the root `CMakeLists.txt`, with the `linux-qt-6.12` Ninja preset and Qt 6.12.1 pinned CI. Nine canonical public URI packages are built and installed at version 1.0 under `src/qml/N0metry/<Module>/`; they remain plugin-only shells and intentionally export no placeholder product types. M04's old Probe/Stack/Palette smoke modules are now test-only `N0metry.Test.*` packages. The private test Runtime target is distinct from the public `N0metry.Runtime` target.
+
+The workflow installs all nine public packages, removes their build-tree copies and hides the two provider source roots before testing. It then imports the public modules from the staged installation and executes the existing staged flat-provider discovery/load/instantiation test. Public/test and provider QML lint passes. The formatter checks all QML files with Qt 6.12 `qmlformat` and enforces canonical output for the three minimal new fixture QML files. QML platform smoke [#52533067608](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067608) and docs build [#52533067523](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067523) both passed on `ce7e66154e796d2995ad79663ed4f25233ce5012`; CTest reported 1/1 passed. These are build/module/test foundations only, not production Component, provider selector or Runtime implementations.
+
+**Next: M12 — Geometry provider proof-of-concept.**
 
 ### M05 checkpoint — complete
 

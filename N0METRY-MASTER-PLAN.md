@@ -56,7 +56,14 @@ V1 discovery is restricted to system package roots. The OS package manager owns 
 
 ### M10 Design-Law / QML reconciliation — complete (2026-12-29)
 
-The working matrix is [M10-DESIGN-LAW-RECONCILIATION.md](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen M10 domains plus cross-cutting performance and provider/configuration boundaries. D-147 records the owner's choices: software scene-graph rendering is a reduced/basic fallback; missing effects use hybrid degradation; every canonical Color token publishes provider-computed `tint1` and `tint2` in Light/Dark; Runtime exposes read-only accessibility context while the Color provider owns color contrast/accessibility adaptation; numeric target/focus geometry is deferred to platform-independent Design Laws. The Color/Material laws, configuration and N0ir Visualizer use the tint-pair model. Documentation build #52485640714 and Qt 6.12.1 QML platform smoke #52485640762 both passed on candidate head `5a4b60c516e30d3380b7e9ac8b9870a10c758970`. M10 is checkpointed complete; M11 is next.
+**M10 complete:** the working matrix is [M10-DESIGN-LAW-RECONCILIATION.md](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen M10 domains plus cross-cutting performance and provider/configuration boundaries. D-147 records the owner's choices: software scene-graph rendering is a reduced/basic fallback; missing effects use hybrid degradation; every canonical Color token publishes provider-computed `tint1` and `tint2` in Light/Dark; Runtime exposes read-only accessibility context while the Color provider owns color contrast/accessibility adaptation; numeric target/focus geometry is deferred to platform-independent Design Laws. The Color/Material laws, configuration and N0ir Visualizer use the tint-pair model. Documentation build #52485640714 and Qt 6.12.1 QML platform smoke #52485640762 both passed on head `5a4b60c516e30d3380b7e9ac8b9870a10c758970`.
+
+### M11 Native QML build/module foundation — complete (2026-12-29)
+
+The root CMake project and `linux-qt-6.12` Ninja preset build nine versioned 1.0 public URI packages under `src/qml/N0metry/`. They are plugin-only module shells with no placeholder product APIs; application-facing types are added only by their later implementation milestones. Test-only Probe/Stack/Palette modules use `N0metry.Test.*` URIs, and the private test Runtime target is distinct from the public `N0metry.Runtime` module.
+
+Qt 6.12.1 CI installs the public packages and provider fixtures, removes the build-tree public module copies and ProviderSupport module, hides the two provider source roots, then proves that all public URIs and the existing flat provider packages still load from the staged install. `qmllint` and `qmlformat` validation pass. QML platform smoke [#52533067608](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067608) and docs build [#52533067523](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067523) passed on `ce7e66154e796d2995ad79663ed4f25233ce5012`; CTest reported 1/1 passed. M11 establishes the build/test foundation only; it does not claim production Components, a provider selector or the production Runtime. **M12 Geometry provider proof-of-concept is next.**
+
 
 The remaining sections preserve earlier project history. Any conflict between an older proposal and this boundary is resolved in favor of D-131/D-132 and MIGRATION-PLAN.md.
 
@@ -64,7 +71,7 @@ The remaining sections preserve earlier project history. Any conflict between an
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract CI-verified; D-145 package/skin lifecycle contract CI-verified; D-147 owner decisions recorded; M01–M10 checkpointed; M11 native QML build/module foundation next; legacy architecture sections retained for historical context)  
+> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract CI-verified; D-145 package/skin lifecycle contract CI-verified; D-147 owner decisions recorded; M01–M11 checkpointed; M12 Geometry provider proof-of-concept next; legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  

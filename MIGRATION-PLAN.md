@@ -1059,7 +1059,12 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Existing documentation CI/build remains healthy.
 - Tested Qt version is recorded.
 
-- [ ] M11 complete
+- [x] M11 complete
+
+**M11 checkpoint (2026-12-29):** The root CMake project and `linux-qt-6.12` Ninja preset now build the nine approved public QML URI packages at version 1.0. The packages are plugin-only module shells with no placeholder product APIs. The old smoke-only Probe/Stack/Palette modules are isolated under `N0metry.Test.*`; the private Runtime test target no longer collides with public `N0metry.Runtime`. CI installs the public modules to a staging prefix, removes their build-tree copies, hides both provider source packages, removes the build-tree ProviderSupport module, and then imports all nine public modules and loads the staged flat provider packages through the existing test facade. `qmllint` runs on public/test modules and provider files. Qt 6.12.1 `qmlformat` parses all 20 repository QML files and enforces canonical formatting on the three minimal new fixture files; the carried-forward Probe facade remains parser-checked without unrelated style churn.
+
+**Final-head verification:** QML platform workflow [#52533067608](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067608) and documentation workflow [#52533067523](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067523) both passed on `ce7e66154e796d2995ad79663ed4f25233ce5012`. Root configure/build, staged installation, lint, formatting validation and source-hidden installed-path tests passed; CTest reported **1/1 passed, 0 failed**. The documentation site built and its artifact uploaded. This proves the build/module/import foundation only; it does not claim production Components, a production provider selector, or the production Runtime have shipped.
+
 
 ### M12 — Implement the Geometry provider proof-of-concept
 
