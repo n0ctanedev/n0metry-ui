@@ -68,7 +68,17 @@ N0metry-owned schema defaults
 
 There is no `/etc/n0metry` layer, no `~/.config/n0metry` layer, and no application-local N0metry config. A missing `global.json` means the N0metry-owned defaults are effective. The file contains only user overrides, not a second copy of the full default schema.
 
-The global schema is owned by N0metry, not by a provider. For example, `appearance.mode` is a global setting with the canonical values `light` and `dark`; its N0metry default is `dark`. Additional global keys may be added only when their scope and semantics are defined by an approved N0metry contract. A provider cannot add arbitrary keys to this schema.
+The global schema is owned by N0metry, not by a provider. Its V1 appearance inputs include:
+
+| Global setting ID | Type / constraint | N0metry default |
+|---|---|---|
+| `appearance.mode` | `light` or `dark` | `dark` |
+| `color.seed` | Fully saturated sRGB `#RRGGBB` source seed | `#FF0000` |
+| `color.chroma` | Finite number, 0–100 | `100` |
+| `color.contrast` | Finite number, 0–100 | `100` |
+| `color.neon` | Finite number, 0–300 | `100` |
+
+These are N0metry-owned global inputs. The selected Color provider receives them as read-only global context and MUST NOT redeclare, shadow, or override them in `settingsMetadata` or `defaults.json`. The N0ir values above preserve its locked V1 baseline. Expressive/Restrained variant selection remains a separate context decision for M10; it is not silently added as another persisted global key. Additional global keys may be added only when their scope and semantics are defined by an approved N0metry contract. A provider cannot add arbitrary keys to this schema.
 
 ### 2.2 Provider resolution
 
@@ -106,7 +116,7 @@ Normative rules:
 - The file does not contain provider identities, skin composition, provider settings, Component bindings, arbitrary QML values or application-specific sections.
 - The global schema default is defined once by N0metry. It is not copied into the user file simply because a user opens Settings.
 
-The `appearance.mode` example is a real global setting. This M08 contract does not prematurely settle Color-provider-specific calculation inputs or the global-versus-provider scope of any Color control whose ownership is still being reconciled by the Color law/M10.
+The global Color inputs above remain N0metry-owned even when a third-party Color provider is selected. Provider-specific settings are additional category controls, not a duplicate home for `color.seed`, `color.chroma`, `color.contrast` or `color.neon`. The global-versus-component Expressive/Restrained variant selection remains open for M10.
 
 ## 4. Provider settings document and metadata
 
