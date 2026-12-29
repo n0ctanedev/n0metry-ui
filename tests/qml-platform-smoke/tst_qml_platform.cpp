@@ -15,8 +15,153 @@
 #include <QStringList>
 #include <QUrl>
 #include <QVariantMap>
+#include <utility>
+
+class SharedGlobalSettingsFixture final : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantMap snapshot READ snapshot NOTIFY snapshotChanged)
+
+public:
+    explicit SharedGlobalSettingsFixture(QObject *parent = nullptr)
+        : QObject(parent)
+    {
+    }
+
+    QVariantMap snapshot() const
+    {
+        return m_snapshot;
+    }
+
+    void publish(QVariantMap snapshot)
+    {
+        if (m_snapshot == snapshot) {
+            return;
+        }
+
+        m_snapshot = std::move(snapshot);
+        emit snapshotChanged(m_snapshot);
+    }
+
+signals:
+    void snapshotChanged(const QVariantMap &snapshot);
+
+private:
+    QVariantMap m_snapshot;
+};
+
+class EngineGlobalSettingsSnapshot final : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantMap snapshot READ snapshot NOTIFY snapshotChanged)
+
+public:
+    explicit EngineGlobalSettingsSnapshot(
+        SharedGlobalSettingsFixture *source,
+        QObject *parent = nullptr
+    )
+        : QObject(parent)
+    {
+        connect(source, &SharedGlobalSettingsFixture::snapshotChanged,
+                this, &EngineGlobalSettingsSnapshot::setSnapshot);
+        setSnapshot(source->snapshot());
+    }
+
+    QVariantMap snapshot() const
+    {
+        return m_snapshot;
+    }
+
+public slots:
+    void setSnapshot(const QVariantMap &snapshot)
+    {
+        if (m_snapshot == snapshot) {
+            return;
+        }
+
+        m_snapshot = snapshot;
+        emit snapshotChanged(m_snapshot);
+    }
+
+signals:
+    void snapshotChanged(const QVariantMap &snapshot);
+
+private:
+    QVariantMap m_snapshot;
+};
 
 namespace {
+
+bool verifyCrossEngineGlobalSnapshot(QQmlEngine *firstEngine, QString *diagnostic)
+{
+    SharedGlobalSettingsFixture sharedSource;
+    sharedSource.publish({
+        {QStringLiteral("appearance.mode"), QStringLiteral("dark")},
+        {QStringLiteral("revision"), 1}
+    });
+
+    auto *firstSnapshot = new EngineGlobalSettingsSnapshot(&sharedSource, firstEngine);
+    QQmlEngine secondEngine;
+    auto *secondSnapshot = new EngineGlobalSettingsSnapshot(&sharedSource, &secondEngine);
+
+    firstEngine->rootContext()->setContextProperty(
+        QStringLiteral("globalSettings"), firstSnapshot
+    );
+    secondEngine.rootContext()->setContextProperty(
+        QStringLiteral("globalSettings"), secondSnapshot
+    );
+
+    const QByteArray observerQml = R"(
+        import QtQml
+        QtObject {
+            property var observed: globalSettings.snapshot
+        }
+    )";
+
+    QQmlComponent firstObserverComponent(firstEngine);
+    firstObserverComponent.setData(observerQml, QUrl(QStringLiteral("inmemory:/first-settings-observer.qml")));
+    QObject *firstObserver = firstObserverComponent.create(firstEngine->rootContext());
+    if (!firstObserver) {
+        *diagnostic = QStringLiteral("First QML engine could not create its settings observer: %1")
+            .arg(firstObserverComponent.errorString());
+        return false;
+    }
+    firstObserver->setParent(firstEngine);
+
+    QQmlComponent secondObserverComponent(&secondEngine);
+    secondObserverComponent.setData(observerQml, QUrl(QStringLiteral("inmemory:/second-settings-observer.qml")));
+    QObject *secondObserver = secondObserverComponent.create(secondEngine.rootContext());
+    if (!secondObserver) {
+        *diagnostic = QStringLiteral("Second QML engine could not create its settings observer: %1")
+            .arg(secondObserverComponent.errorString());
+        return false;
+    }
+    secondObserver->setParent(&secondEngine);
+
+    const QVariantMap updatedSnapshot = {
+        {QStringLiteral("appearance.mode"), QStringLiteral("light")},
+        {QStringLiteral("revision"), 2}
+    };
+    sharedSource.publish(updatedSnapshot);
+
+    const QVariantMap firstObserved = firstObserver->property("observed").toMap();
+    const QVariantMap secondObserved = secondObserver->property("observed").toMap();
+    const bool distinctEngineObjects = firstSnapshot != secondSnapshot
+        && firstObserver != secondObserver;
+    const bool bothEnginesUpdated = firstObserved == updatedSnapshot
+        && secondObserved == updatedSnapshot;
+
+    if (!distinctEngineObjects || !bothEnginesUpdated) {
+        *diagnostic = QStringLiteral(
+            "Independent QML engines did not receive the same immutable global snapshot "
+            "through distinct engine-owned adapters."
+        );
+        return false;
+    }
+
+    diagnostic->clear();
+    return true;
+}
 
 QString validateProviderMetadata(
     const QJsonObject &metadata,
@@ -270,8 +415,19 @@ public slots:
         }
         alternateMaterialProvider->setParent(engine);
 
+        QString crossEngineDiagnostic;
+        const bool crossEngineGlobalSnapshotConsistent =
+            verifyCrossEngineGlobalSnapshot(engine, &crossEngineDiagnostic);
+        if (!crossEngineGlobalSnapshotConsistent) {
+            qFatal("Cross-engine global configuration proof failed: %s",
+                   qPrintable(crossEngineDiagnostic));
+        }
+
         QVariantMap hostDiagnostics;
         hostDiagnostics.insert(QStringLiteral("metadataValid"), true);
+        hostDiagnostics.insert(QStringLiteral("crossEngineGlobalSnapshotConsistent"),
+            crossEngineGlobalSnapshotConsistent);
+        hostDiagnostics.insert(QStringLiteral("crossEngineDiagnostic"), crossEngineDiagnostic);
         hostDiagnostics.insert(QStringLiteral("metadataDiagnostic"), metadataDiagnostic);
         hostDiagnostics.insert(QStringLiteral("metadataPackageId"), metadata.value(QStringLiteral("packageId")).toString());
         hostDiagnostics.insert(QStringLiteral("metadataCategory"), metadata.value(QStringLiteral("category")).toString());
