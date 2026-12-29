@@ -1537,7 +1537,7 @@ The complete proposed contract, manifest examples, resolution and failure behavi
 
 ## D-146 — M10 design-law and Qt Quick reconciliation register
 
-**Status:** Proposed for owner review (2026-12-29). This record captures the M10 audit and its remaining decisions/gaps. It does not approve new visual semantics, change an accepted law, or authorize implementation to silently choose unresolved behavior.
+**Status:** Owner-reviewed; the five owner choices are resolved or explicitly deferred by D-147 (2026-12-29). D-146 records the M10 reconciliation and remaining downstream implementation/conformance gaps.
 
 The audit matrix is `M10-DESIGN-LAW-RECONCILIATION.md`. It classifies Geometry, Dimensions/Spacing, Color, Surface/Tokens, Material, Effects, Typography, Iconography, Motion, SFX, Components, Interaction and Accessibility, plus cross-cutting provider/runtime/performance boundaries.
 
@@ -1556,25 +1556,74 @@ Qt Quick Shapes offers an RHI triangulation path and a documented software-backe
 
 Stock Qt facilities are implementation candidates, not the authority for Design Law semantics. Material/Geometry implementations must prove conformance. The software-backend limitation of shader effects must not be misreported as a lack of all Shape support.
 
-### Open owner decisions
+### Owner decision outcomes (D-147)
 
-1. **M10-OD-01 — Production backend profile:** Is Qt Quick's software scene-graph backend supported as a full-fidelity production configuration, or only as a reduced/basic fallback? D-117 already requires GPU and CPU/raster Material paths to preserve the approved compositing semantics; this question concerns the complete visual system and backend-dependent Effects capability.
-2. **M10-OD-02 — Missing-effect behavior:** When an approved effect is unavailable or exceeds resource limits, which user-visible degradation/diagnostic policy is permitted? Input, state, focus and accessibility must remain functional; a semantically different effect must not be substituted silently.
-3. **M10-OD-03 — Expressive/Restrained selection:** Which scope selects the N0ir Expressive and Restrained variants (global setting, component context, skin policy, or another owner-selected mechanism)? The two variants remain mandatory. This was already left open in D-127 and D-144; no default precedence is inferred here.
-4. **M10-OD-04 — High-contrast/forced-colors precedence:** How must system accessibility palette modes interact with selected Color-provider semantic output while preserving role meaning and the N0ir regression baseline? No forced-colors support claim is made until the rule and tests exist.
-5. **M10-OD-05 — Numeric accessibility targets:** What are the canonical minimum target size/separation and focus-indicator thickness/offset rules, including per-component applicability? Existing WCAG contrast requirements and semantic focus behavior remain; no new global dimensions are invented.
+1. **M10-OD-01 — Production backend profile: B accepted.** The Qt Quick software scene-graph backend is a reduced/basic compatibility fallback, not a full-fidelity production rendering target. Core application operation and already-approved Design Law semantics remain requirements where the backend can support them; backend-limited optional effects follow OD-02.
+2. **M10-OD-02 — Missing-effect behavior: C accepted.** Optional effects may use an approved lower-cost equivalent that preserves the specified meaning, or be omitted with an actionable diagnostic. If a composition requires an unavailable effect, reject that candidate and retain the last-known-good composition. No semantically different effect is silently substituted; input, state, focus, accessibility and core content remain functional.
+3. **M10-OD-03 — Color output redesign accepted.** The former Expressive/Restrained selection model is retired. Each of the 21 canonical `n0.color.*` tokens supplies `tint1` and `tint2` in both Light and Dark appearances. The selected Color provider computes both; Material chooses one or both to form paints/gradients. No universal tonal relationship is imposed on the slots, and no global/component tint selector exists.
+4. **M10-OD-04 — Accessibility ownership direction accepted.** N0metry Runtime exposes read-only accessibility context/properties to provider layers. The selected Color provider owns its color contrast/accessibility controls and decides how to adapt its tint pair from that context. Detailed platform-mode precedence is not specified here and remains for the applicable platform-independent Color/Accessibility laws; Runtime does not independently replace the Color provider's semantic palette.
+5. **M10-OD-05 — Numeric accessibility targets explicitly deferred.** Target size/separation, focus-indicator thickness/offset and related numeric accessibility geometry are assigned to the platform-independent Dimensions/Accessibility Design Laws. M10 selects no new numeric values. Existing approved WCAG Color contrast requirements remain unchanged.
 
 ### Downstream implementation/conformance gaps (not new semantic decisions)
 
-- **M10-OD-06 — QML value/property signatures:** D-106 and D-116 already settle Material orientation semantics (local versus viewport-aligned, including full affine behavior and singular-transform diagnostics). Only the exact typed QML context property/value signatures remain for public API/runtime work. The Color variant context remains coupled to M10-OD-03. The superseded JavaScript/JSON API in D-127 is not revived.
+- **M10-OD-06 — QML value/property signatures:** D-106 and D-116 settle Material orientation semantics (local versus viewport-aligned, full-affine behavior and singular-transform diagnostics). The exact typed QML access to `tint1`/`tint2` and Runtime accessibility context remains public API/runtime work; it does not reopen the approved semantic direction or revive D-127's superseded JavaScript/JSON API.
 - **M10-OD-07 — Geometry numerical conformance:** D-051, D-083 and D-084 already make G2/G1 feasibility and adaptive-offset error bounds mandatory while leaving numeric tolerances and their combination rule open. Geometry implementation/conformance work must measure and propose the numeric profile; it must not change the accepted topology/offset laws without owner approval.
 
 ### Verification
 
-The M10 documentation build #52477564604 and Qt 6.12.1 QML platform smoke #52477564745 both passed on final audit head `835a74dac4c8ff127015b23e03170d160aedad44` (2026-12-29). The documentation build generated 61 pages, including the provider/skin lifecycle route; the QML workflow passed configure, build, staged provider install, lint and source-hidden installed-path test. This is verification of the documentation and existing QML platform/provider fixture, not proof that future M10 laws or production providers have been implemented. D-146 remains proposed pending owner review of the five unresolved choices.
+The previous M10 documentation build #52477564604 and Qt 6.12.1 QML platform smoke #52477564745 passed on head `835a74dac4c8ff127015b23e03170d160aedad44`. They are prior-head evidence only. D-147's updates to the Color/Material laws, M10 owner ledger and the named-tint Visualizer require fresh docs/route and Qt 6.12.1 platform verification on the resulting Migration head. These workflows verify documentation and the existing provider fixture, not production Color/Material providers or a production accessibility bridge.
 
 ### Disposition
 
-M10 is a specification reconciliation milestone. The audit is ready for owner review; the five owner decisions above remain open and must be resolved or explicitly deferred before the implementation steps that depend on them are frozen. The two downstream implementation gaps remain assigned to their respective API and Geometry conformance work. No M11 implementation may treat this proposed record as approval of any open option.
+M10 is a specification reconciliation milestone. Its five owner choices are resolved or explicitly deferred under D-147. The two downstream implementation gaps remain assigned to later QML API/runtime and Geometry conformance work. M10 may be checkpointed complete only after the updated documentation build and Qt 6.12.1 QML platform smoke pass on the same Migration head. M11 must not start before that verification and the checkpoint commit.
 
 The decision does not change PR #37's draft/open/unmerged governance or the sequential migration checkpoint process.
+
+---
+
+## D-147 — Owner decisions: Color tint pairs, accessibility ownership and QML fallback policy
+
+**Status:** Owner-approved (2026-12-29). This decision resolves or explicitly defers M10-OD-01 through M10-OD-05 in D-146. It does not alter the closed 21-token Color registry, the 25-role Surface registry, the approved Material paint/compositing laws, or the Linux/QML-native architecture.
+
+### D-147.1 — Software-rendering backend profile (M10-OD-01)
+
+The Qt Quick software scene-graph backend is supported as a **reduced/basic compatibility fallback**, not as a full-fidelity production rendering target. The application must remain usable, and already-approved Design Law semantics remain mandatory where the backend supports them. Backend-dependent Effects that cannot be provided follow D-147.2. This does not remove D-117's requirement for a conforming CPU/raster Material path; software-backend Effects limitations are a separate capability boundary.
+
+### D-147.2 — Effect degradation (M10-OD-02)
+
+Use the hybrid policy:
+
+- An optional effect MAY use an explicitly approved lower-cost equivalent that preserves its specified meaning; otherwise it MAY be omitted with an actionable diagnostic.
+- If an active composition marks an effect as required and the current backend/device cannot provide it within supported resource limits, reject that candidate composition and retain the last-known-good composition.
+- Effect failure MUST NOT disable or alter input, state, focus, accessibility, or core content. A semantically different effect MUST NOT be substituted silently.
+
+The future Effects law must define optional/required semantics and approved degradation tiers before a production Effects provider can claim conformance.
+
+### D-147.3 — Color tint-pair output contract (M10-OD-03)
+
+The former Expressive/Restrained selection model is superseded. Every one of the 21 canonical `n0.color.*` tokens MUST publish two values in each supported appearance: `tint1` and `tint2`. Both values are computed and supplied by the active Color provider; the consumer does not select between two separately activated palette variants.
+
+The tint slot names are semantic identifiers only. They do not prescribe that Tint 1 is lighter, darker, more saturated, less saturated, primary, secondary, or more prominent than Tint 2. A Color provider MAY produce a light/dark tonal pair, two coordinated accents, or another provider-defined pair that conforms to the semantic token's meaning and applicable Color/accessibility laws. The relationship is owned by the Color provider.
+
+Material owns paint composition. A Material provider MAY use either tint for a solid paint or both as stops/inputs for a themed gradient or another approved paint expression. Material MUST NOT recalculate, normalize, or redefine the Color provider's tint values. The exact public QML value/property shape for addressing a token's two tint slots is downstream API work.
+
+The built-in N0ir provider retains its current mathematical snapshot for this checkpoint: the existing first output is exposed as Tint 1 and the existing second output as Tint 2. Its current calculation scales (1.00 and 0.62) remain N0ir-specific implementation parameters, not universal semantics for other Color providers. No N0ir formula or expected numeric value is changed by this decision. A future change to N0ir's tint-generation relationship requires a separate Color-law revision and regression update.
+
+Light and Dark remain first-class, independently designed appearances. Tint 1 and Tint 2 are both available in each appearance. There is no global, skin-level, or component-level Tint 1/Tint 2 selection setting. Users configure the supported Color-layer inputs (for N0ir: seed, Chroma, Contrast and Neon); they do not directly edit the derived token tint values.
+
+### D-147.4 — Accessibility context and Color-provider ownership (M10-OD-04)
+
+N0metry Runtime MUST expose read-only accessibility context/properties to provider layers. The active Color provider owns its color contrast/accessibility controls and MAY use the runtime-provided context to produce an adapted tint pair. Runtime MUST NOT independently override or replace the Color provider's semantic palette as a second Color engine. The exact Runtime QML property names/value shape and provider-consumption contract are downstream API/runtime work.
+
+This decision does not specify detailed platform-mode precedence or claim that a production Linux accessibility bridge is already implemented. Those semantics belong in the applicable platform-independent Color/Accessibility Design Laws.
+
+### D-147.5 — Numeric accessibility geometry deferred (M10-OD-05)
+
+Numeric target size, target separation, focus-indicator thickness/offset, and related accessibility geometry are explicitly deferred to the platform-independent Dimensions and Accessibility Design Laws. M10 selects no new numeric values. Already-approved WCAG Color contrast requirements remain in force.
+
+### Migration consequences
+
+- Update the Color, Material, Design Token and configuration specifications to use tint-pair semantics and Color-provider ownership consistently.
+- Keep M10-OD-06 (typed QML tint/accessibility-context properties) and M10-OD-07 (Geometry numeric conformance) as later implementation/conformance tasks.
+- Complete M10 only after the updated documentation build and Qt 6.12.1 QML platform smoke pass on the same `Migration` branch head.
+- Keep migration PR #37 draft and unmerged; do not modify `main`.
