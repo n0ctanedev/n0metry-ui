@@ -142,3 +142,10 @@ The documentation site uses Astro, Starlight, and Starlight-N0ct. Its visual the
 Do not expose provider style choices as application-instance properties. The Geometry facade inherits Qt Quick Item sizing/layout state and exposes read-only computed outputs only. Corner/power/smoothing/border, shape families and profile assignment belong in the selected Geometry provider's recursive `settingsMetadata` and `defaults.json`. The provider must map every fixed canonical Surface role to one of its local profiles; a square-only provider may map all roles to its square profile. The framework supplies role IDs internally. Do not freeze or rewrite provisional M10-OD-07 mathematics as part of this API correction.
 
 M12 is reopened until the corrected facade, provider package, tests and docs pass CI on the same head. Only then start M13 on the existing `Migration` branch/PR. M13 may implement N0ir Color/Material independently of the unresolved Geometry numeric-conformance gap, while preserving approved palette snapshots and D-147's tint-pair contract.
+
+
+## D-148 Geometry API rule (2026-12-30)
+
+Do not expose provider style choices as application-instance properties. The Geometry facade inherits Qt Quick Item sizing/layout state and exposes read-only computed outputs only. Corner/power/smoothing/border, shape families and profile assignment belong in the selected Geometry provider's recursive `settingsMetadata` and `defaults.json`. The provider must map every fixed canonical Surface role to one of its local profiles; a square-only provider may map all roles to its square profile. The framework supplies role IDs internally. Do not freeze or rewrite provisional M10-OD-07 mathematics as part of this API correction.
+
+M12 is reopened until the corrected facade, provider package, tests and docs pass CI on the same head. Only then start M13 on the existing `Migration` branch/PR. M13 may implement N0ir Color/Material independently of the unresolved Geometry numeric-conformance gap, while preserving approved palette snapshots and D-147's tint-pair contract.

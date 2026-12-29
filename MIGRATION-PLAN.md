@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M11 are complete and checkpointed. M12 is reopened for the D-148 Geometry API/provider-settings correction; M13 follows the corrected M12 checkpoint. The D-141 flat provider package contract and D-142 Component/Engine ownership contract remain in force. M11's final QML platform smoke [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360189) and documentation build [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360217) passed on `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3`. M12 adds one public `N0metry.Geometry.Shape` facade backed by the installed N0ir Geometry package and is verified by source-hidden Qt 6.12.1 tests. The intermediate profile, smoothing construction and adaptive approximation remain provisional under M10-OD-07; M12 does not claim full Geometry conformance or production Runtime/provider selection. D-148 additionally requires every shape-specific value and role/profile assignment to be provider-owned, never an application-instance setter.
+> **Status:** Owner-directed architecture rewrite plan; M01–M11 are complete and checkpointed. M12 is reopened for the D-148 Geometry API/provider-settings correction; M13 follows the corrected M12 checkpoint.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -19,7 +19,7 @@ This plan governs the complete N0metry architecture migration from the previous 
 | Migration status | In progress; M01–M11 complete; M12 correction active |
 | Active step | **M12 correction — move shape styling and profile selection entirely into Geometry provider settings** |
 | Last completed step | **M11 — Implement the native Qt/QML CMake and public-module foundation** |
-| Current blocker | M12's original facade exposed provider-specific style setters to application code. D-148 corrects that API/ownership boundary before M13. M10-OD-07 remains a downstream Geometry numerical-conformance gap; it does not block independent Color-provider implementation. Multi-instance workload and physical GPU/window-system performance remain M17 hardening. |
+| Current blocker | M12's original facade exposed provider-specific style setters to application code. D-148 corrects that API/ownership boundary before M13. M10-OD-07 remains a downstream Geometry numerical-conformance gap; it does not block independent Color-provider implementation. Multi-instance and physical GPU/window-system performance remain M17 hardening. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
