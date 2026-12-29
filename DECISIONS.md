@@ -1495,3 +1495,39 @@ A process-local host coordinator publishes validated snapshots to every engine i
 
 The M08 test-only fixture creates two independent QML engines, gives each a distinct adapter, updates the shared global snapshot, and verifies both engines observe the same revision. It also rejects an invalid appearance update while retaining the previous valid snapshot. This is an architecture proof, not the production file watcher/persistence implementation.
 
+
+
+---
+
+## D-145 — QML provider packages, skin composition and lifecycle
+
+**Status:** M09 migration contract proposed in PR #37 (2026-12-29); final owner review remains part of migration closure.
+
+The active QML migration uses an installable provider-group containing one or more of the eight category-provider packages. A category package retains the M06 flat root and is the independently versioned/API-compatible unit. A skin pack is a separate named manifest that resolves to one explicitly selected provider package for each of Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. A package group may provide only a subset; a complete skin composition may combine more than one group.
+
+### Package identity and manifests
+
+- The system provider root is `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/`. Each group contains a strict `provider-group.json` inventory and canonical category-named child directories.
+- `provider-group.json` records only the exact category directory inventory. It MUST NOT duplicate provider identity, release/API compatibility, dependencies, settings metadata or installed defaults already owned by the child category package.
+- Each category directory retains the M06 files: `Provider.qml`, `metadata.json`, values-only `defaults.json`, flat public `qml/` exports and private `data.d/`.
+- Category `metadata.json` remains the sole source for group/package identity, category, provider implementation version, category API major and category dependencies. Dependencies name another canonical category and the exact required API major; cycles, duplicate/self dependencies and unresolved/mismatched dependencies reject the whole composition.
+- The system skin root is `/usr/share/n0metry/skins/<owner>.<skin_name>/skin.json`. Its complete eight-key provider map pins the exact category package identity, provider version and API major. Missing/extra keys, missing packages or version/API mismatch make the pack unselectable.
+- Provider implementation version, category API major, settings schema version, manifest schema version and OS distribution package version are independent version domains.
+
+### Editable composition and settings ownership
+
+The user-owned composition store is `~/.local/share/n0metry/skins/<owner>.<composition_name>.json`. A saved composition contains the same complete eight-category provider map and may retain an optional source-skin identity for provenance. Its provider map is authoritative. Editing replaces category references without changing installed provider/skin files. Provider settings remain at the M08 package/category paths; M09 introduces no per-skin settings overrides. If a referenced package disappears or becomes incompatible, the saved composition remains on disk as unresolved/dormant rather than being silently rewritten or partially activated.
+
+### Trust and lifecycle
+
+- V1 provider and skin package discovery is limited to the system roots under `/usr/share/n0metry/`. The OS package manager/administrator owns installation, repository authentication, update, filesystem transaction and removal. N0metry does not add a parallel downloader, archive installer or package-signature scheme.
+- System package trees must be root-owned and not group/world writable. The host canonicalizes paths, rejects escaping symlinks/traversal, validates strict manifests, loads only the fixed `Provider.qml` root by local file URL, and does not add package-controlled global QML import paths.
+- Provider QML is trusted executable code running with the N0metry process permissions. QML is not a sandbox; no generic isolation guarantee is made.
+- Candidate updates validate fully before atomic runtime activation. M07 last-known-good remains active on candidate failure. Filesystem rollback belongs to the OS package manager; N0metry does not promise cross-distribution rollback.
+- Package removal leaves provider settings and custom compositions intact. Missing references are reported unresolved; orphan settings are deleted only through explicit user cleanup.
+
+### SFX assets
+
+The selected SFX provider maps exact N0metry-owned event IDs and approved typed variants to package-relative media paths contained within its own `data.d/`. User overrides remain same-token local-file paths governed by M08 and never alter event meaning or trigger. The low-latency packaged baseline is uncompressed WAV/PCM, mono or stereo, with 48 kHz recommended. The actual Qt Multimedia backend must verify supported MIME types and prepare/load status; unsupported mappings fall through the event fallback chain to silence. Linux playback requires an available PipeWire or PulseAudio backend. Actual playback, backend negotiation and resource limits remain M14/M17 work.
+
+The complete proposed contract, manifest examples, resolution and failure behavior are documented in [Provider Packages, Skin Compositions and Lifecycle](/foundations/provider-packages-and-skin-lifecycle/). It adapts D-129/D-130's package-group and editable-composition direction to QML and the eight-category provider model; it does not adopt the superseded JavaScript ESM provider root or compiled-generation JSON envelope.
