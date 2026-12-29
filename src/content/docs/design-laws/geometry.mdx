@@ -311,7 +311,7 @@ $$
 
 The parameter is used directly: $t=P_c$, with no easing or provider remapping. At $P_c=0$, $x+y=r$ is the exact 45-degree chamfer line. At $P_c=1$, the curve is the exact quarter-circle of radius $r$, centred at $(r,r)$. The edge intercept remains $r$ throughout the morph. This is a mathematically continuous candidate family, not an owner-approved canonical intermediate profile.
 
-For $0<P_c<1$, the candidate adaptively fits cubic segments to the profile. Its provisional stopping rule is
+For $0\lt P_c\lt 1$, the candidate adaptively fits cubic segments to the profile. Its provisional stopping rule is
 
 $$
 \delta=0.005\ \mathrm{nu}+10^{-4}\max(W,H)\ \mathrm{nu},
