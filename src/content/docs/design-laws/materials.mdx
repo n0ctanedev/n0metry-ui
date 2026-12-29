@@ -40,7 +40,7 @@ Effects owns shadows, glow, blur, lighting, and quality controls. Material MUST 
 
 The owning component supplies the applicable N0metry UI state context (for example hover, pressed, focus-visible, disabled, selected, checked, expanded, invalid, or busy/loading) under the shared Interaction and component laws. The Surface role ID remains stable across those states; state variants do not create additional Surface registry entries or provider categories. The state context may affect the resolved Material/Color appearance, but it does not create a new semantic Material or Surface role. The exact QML state-to-paint property/context contract is defined by the later public component API.
 
-Qt Quick owns execution of the canonical paint and composition equations. A provider exposes declarative QML Material properties and objects; it MUST NOT publish executable GLSL, SPIR-V, shader closures, framework-specific drawing snippets, or an alternate compositor.
+Qt Quick owns execution of the canonical paint and composition equations. A provider exposes declarative QML Material properties and objects; it MUST NOT publish executable GLSL, SPIR-V, shader closures, framework-specific drawing snippets, or an alternate compositor. This does not mean that every stock Qt Quick gradient type automatically satisfies the equations: the stock Gradient/ShapeGradient APIs do not expose the law's explicit linear-light-sRGB/OKLab interpolation-space selector. The runtime implementation MUST verify conformance and supply an internal evaluator/rendering path where the selected stock facility is insufficient.
 
 ## 3. Canonical Material evaluation model
 
@@ -377,7 +377,7 @@ Identical resolved inputs MUST produce equivalent paint samples and composite ou
 
 ## 17. Still-open Material contract decisions
 
-The V1 paint semantics, orientation behavior, working/compositing space, source-over equations, role coverage, root-owned provider composition, and typed Material/Color category schemas are specified. The following remain open and MUST NOT be silently frozen:
+The V1 paint semantics, orientation behavior, working/compositing space, source-over equations, role coverage, and provider-category responsibilities are specified. The exact typed QML Material/Color object and property contracts remain public-API/implementation work; they are not JSON provider-output schemas. The following remain open and MUST NOT be silently frozen:
 
 - The QML component-to-Material orientation-context property contract; the local and viewport-aligned semantics themselves are fixed by D-106/D-116.
 - The global-versus-component Expressive/Restrained selection context used when a canonical Color reference is consumed. The token reference and four precomputed values are fixed; selection policy is not.
