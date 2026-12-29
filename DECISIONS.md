@@ -1640,3 +1640,16 @@ Application-facing Geometry primitives expose only universal Qt Quick Item/layou
 The active Geometry provider owns its complete profile vocabulary, all shape-specific parameters, and the mapping from the fixed N0metry-owned 25 canonical Surface roles to provider-local profile IDs. The provider root declares the recursive settings schema; installed values live only in its `defaults.json`, with user changes represented only by the provider's M08 partial override document. A provider may map every role to a square/no-corner profile without changing the application API.
 
 The trusted N0metry Component/runtime supplies its immutable Surface role to the role-aware provider factory. Provider configuration may choose the visual geometry for that role but MUST NOT create, rename, redefine, omit, or remap the semantic identity of the role. Unknown or missing role mappings fail closed. This decision changes the public input/ownership boundary only; it does not approve or alter the provisional M12 intermediate profile, G1/G2 claims, tolerance values, parallel-offset laws, or general topology requirements.
+
+
+---
+
+## D-148 — Geometry visual configuration belongs to providers, not application instances
+
+**Status:** Owner-directed (2026-12-30).
+
+Application-facing Geometry primitives expose only universal Qt Quick Item/layout inputs, including ordinary sizing dimensions and implicit dimensions. They do not expose writable corner, smoothing, border, shape-family, profile, or canonical Surface-role selectors. Public Geometry facades may expose read-only computed geometry/path, validity, and diagnostic outputs.
+
+The active Geometry provider owns its complete profile vocabulary, all shape-specific parameters, and the mapping from the fixed N0metry-owned 25 canonical Surface roles to provider-local profile IDs. The provider root declares the recursive settings schema; installed values live only in its `defaults.json`, with user changes represented only by the provider's M08 partial override document. A provider may map every role to a square/no-corner profile without changing the application API.
+
+The trusted N0metry Component/runtime supplies its immutable Surface role to the role-aware provider factory. Provider configuration may choose the visual geometry for that role but MUST NOT create, rename, redefine, omit, or remap the semantic identity of the role. Unknown or missing role mappings fail closed. This decision changes the public input/ownership boundary only; it does not approve or alter the provisional M12 intermediate profile, G1/G2 claims, tolerance values, parallel-offset laws, or general topology requirements.

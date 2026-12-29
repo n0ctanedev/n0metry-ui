@@ -128,3 +128,8 @@ M10 may be checkpointed only when all of the following hold:
 ### Owner-directed Geometry API correction (2026-12-30, D-148)
 
 M12 is reopened to correct the application/provider boundary. The public Geometry facade accepts only universal Qt Quick Item/layout inputs and exposes read-only computed outputs. Shape-specific values—including corner extent/power/smoothing, border width/alignment, profile definitions and role/profile assignments—are owned by the selected Geometry provider's recursive settings schema and installed `defaults.json`. The provider maps the fixed 25 canonical Surface roles to its own profile IDs. N0ir's example includes rounded and square profiles; a square-only provider can map every role to square. The framework retains ownership of Surface-role identity. This correction does not resolve or freeze M10-OD-07 mathematics.
+
+
+### Owner-directed Geometry API correction (2026-12-30, D-148)
+
+M12 is reopened to correct the application/provider boundary. The public Geometry facade accepts only universal Qt Quick Item/layout inputs and exposes read-only computed outputs. Shape-specific values—including corner extent/power/smoothing, border width/alignment, profile definitions and role/profile assignments—are owned by the selected Geometry provider's recursive settings schema and installed `defaults.json`. The provider maps the fixed 25 canonical Surface roles to its own profile IDs. N0ir's example includes rounded and square profiles; a square-only provider can map every role to square. The framework retains ownership of Surface-role identity. This correction does not resolve or freeze M10-OD-07 mathematics.
