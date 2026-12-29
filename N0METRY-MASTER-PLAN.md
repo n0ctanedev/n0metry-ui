@@ -54,13 +54,17 @@ The proposed QML-native package/lifecycle contract is [Provider Packages, Skin C
 
 V1 discovery is restricted to system package roots. The OS package manager owns installation/authentication/transactions; the host validates root ownership, path containment, manifests and QML roots. Provider QML is trusted executable code, not a sandbox. Update/removal, last-known-good handling, dormant missing references and explicit-only orphan settings cleanup are documented. SFX package mappings remain exact-token and data.d-contained; the packaged low-latency profile is WAV/PCM mono/stereo with 48 kHz recommended and active-backend MIME validation. Documentation build #52474159471 and Qt 6.12.1 QML platform smoke #52474159553 passed on candidate head `772f6736f8d5697f33acbc227a5f68f40ad98f25`. The new route was generated and each internal foundation target was verified. M09 is checkpointed complete; M10 design-law reconciliation is active. This is a specification milestone only, not production package installation/loading or audio playback.
 
+### M10 Design-Law / QML reconciliation — active (2026-12-29)
+
+The working matrix is [M10-DESIGN-LAW-RECONCILIATION.md](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen M10 domains, plus cross-cutting performance and provider/configuration boundaries. It retains approved Geometry, Dimensions, Color, Surface and Material semantics; preserves the N0ir V1 formulas and palette snapshot; separates QML public API/object contracts from math/semantic authority; and records Qt Quick Shapes triangulation/curve-flattening constraints, the stock Gradient interpolation gap, scene-graph thread constraints and software-backend Effect limitations. The SFX/provider, withdrawn-notch and Geometry serialized-path contradictions were corrected in active documents. Effects, Typography, Iconography and Motion remain deferred because their full laws are not yet approved; Interaction and Accessibility remain partially specified in Component/Principles contracts. Seven M10 owner decisions/gaps remain to be accepted or explicitly deferred, and final docs/route CI is pending. Do not advance to M11.
+
 The remaining sections preserve earlier project history. Any conflict between an older proposal and this boundary is resolved in favor of D-131/D-132 and MIGRATION-PLAN.md.
 
 > **Purpose:** This is the comprehensive project-context file for N0metry. It preserves the vision, rationale, accepted decisions, technical direction, design requirements, deferred ideas, open questions, documentation plan, and execution order discussed with the project owner. It is written so a future human or AI agent can continue the work without reconstructing the conversation.
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract CI-verified; D-145 package/skin lifecycle contract CI-verified; M01–M09 checkpointed; M10 design-law reconciliation active; legacy architecture sections retained for historical context)  
+> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract CI-verified; D-145 package/skin lifecycle contract CI-verified; M01–M09 checkpointed; M10 design-law reconciliation active (matrix drafted; seven owner decision gaps pending); legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
