@@ -1022,7 +1022,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Identify Qt fidelity gaps and record them in the matrix and D-146; record D-147 owner outcomes and keep the two downstream QML/Geometry conformance tasks separate from semantic decisions.
 - [x] Reconcile Geometry Frame/notch deferrals; Frame remains deferred and notches remain withdrawn.
 
-**Previous final-head verification (2026-12-29):** Documentation build #52477564604 and Qt 6.12.1 QML platform smoke #52477564745 passed on `835a74dac4c8ff127015b23e03170d160aedad44` and generated 61 docs pages. D-147 and the named-tint Visualizer/model changes require fresh documentation and QML platform checks on the resulting head. M10-OD-06/07 remain downstream implementation/conformance work.
+**Final-head verification (2026-12-29):** Documentation build [#52485640714](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52485640714) and Qt 6.12.1 QML platform smoke [#52485640762](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52485640762) both passed on candidate head `5a4b60c516e30d3380b7e9ac8b9870a10c758970`. The documentation workflow passed the Color regression tests, built the full Astro site and uploaded the Pages artifact. The QML workflow passed Qt 6.12.1 configure/build, staged provider installation, public/flat-provider QML lint and source-hidden installed-path testing. M10-OD-06/07 remain downstream implementation/conformance work.
 
 **Acceptance criteria:**
 - [x] A domain-by-domain compatibility matrix exists.
@@ -1032,9 +1032,9 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Public design laws and runtime implementation specifications are separated.
 
 - [x] Owner reviews and accepts or explicitly defers the five owner choices M10-OD-01 through M10-OD-05 in D-146/D-147; OD-06/07 remain downstream QML API and Geometry conformance work.
-- [ ] Documentation build and route/link checks pass on the updated M10 head.
-- [ ] Qt 6.12.1 QML platform smoke passes on the same updated M10 head.
-- [ ] M10 complete
+- [x] Documentation build and route/link checks pass on the updated M10 head.
+- [x] Qt 6.12.1 QML platform smoke passes on the same updated M10 head.
+- [x] M10 complete
 
 ### M11 — Establish the native QML build, module and CI foundation
 
