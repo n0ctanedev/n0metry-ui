@@ -1022,6 +1022,8 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Identify Qt fidelity gaps and record them in the matrix and D-146, distinguishing five owner choices from two downstream QML/Geometry conformance tasks; no unresolved behavior is silently selected.
 - [x] Reconcile Geometry Frame/notch deferrals; Frame remains deferred and notches remain withdrawn.
 
+**Final-head verification (2026-12-29):** Documentation build #52477564604 passed on `835a74dac4c8ff127015b23e03170d160aedad44` and generated the complete 61-page site including the M09 provider/skin lifecycle route. Qt 6.12.1 QML platform smoke #52477564745 also passed on the same head: configure, build, staged provider install, public/flat-provider QML lint, source-hidden installed-path test, and toolchain artifact upload. M10 remains active only for the five owner decisions M10-OD-01…05; M10-OD-06/07 remain downstream implementation/conformance work.
+
 **Acceptance criteria:**
 - [x] A domain-by-domain compatibility matrix exists.
 - [x] Every audited rule is retained, revised, superseded or deferred with rationale.
@@ -1030,7 +1032,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Public design laws and runtime implementation specifications are separated.
 
 - [ ] Owner reviews and accepts or explicitly defers the five owner choices M10-OD-01 through M10-OD-05 in D-146. M10-OD-06/07 are assigned downstream to QML API and Geometry conformance work; they do not require a new semantic decision.
-- [ ] Documentation build and route/link checks pass on the final M10 head.
+- [x] Documentation build and route/link checks pass on the final M10 head.
 - [ ] M10 complete
 
 ### M11 — Establish the native QML build, module and CI foundation
