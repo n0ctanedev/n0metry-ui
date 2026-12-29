@@ -12,7 +12,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
 | Public API, providers, runtime and configuration | M04–M10 | Complete — all design/API/provider contracts checkpointed |
-| QML implementation and provider migration | M11–M15 | In progress — M11–M12 complete; M13 Color/Material/Effects next after owner review |
+| QML implementation and provider migration | M11–M15 | In progress — M11–M12 complete; M13 Color/Material active; Effects law pending |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
 ### M04 checkpoint — complete
@@ -21,7 +21,7 @@ The owner approved the nine-module public QML URI hierarchy as proposed: `N0metr
 
 The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
 
-**Next M13 action (owner-review gated):** Port N0ir Color and implement Material/Effects providers only after the owner reviews the completed M12 Geometry proof, including its provisional intermediate profile/smoothing/approximation choices and its measured performance limits. M12's checkpoint is complete; no M13 implementation is included in this PR update.
+**M13 active:** Port N0ir Color and implement Material against the approved Geometry/Color/Material contracts. Effects remains a separate capability; no Effects behavior is invented while its Design Law is absent. M10-OD-07 stays provisional and does not block Color/Material.
 
 ### M06 checkpoint — complete; flat provider package contract tested
 
@@ -51,13 +51,13 @@ The workflow installs all nine public packages, removes their build-tree copies 
 
 **Next: M13 — Port N0ir Color and implement Material/Effects providers (pending owner review of M12).**
 
-### M12 checkpoint — complete (2026-12-29)
+### M12 checkpoint — complete after D-148 correction (2026-12-30)
 
-The M12 proof consists of one public `N0metry.Geometry.Shape` facade and an installed `n0ctanedev.n0ir/Geometry` QML provider with immutable defaults, a flat QML export and a private geometry math helper. It demonstrates per-instance dimensions and overrides, exact zero/chamfer/circular corner endpoints, direct power progression, shared small-size constraints, smoothing joins, true parallel offsets for unsmoothed supported endpoints, invalid-input rejection and dynamic QML rendering. The test host injects a staged provider factory/defaults/resolved smoothing input; it is not the production Runtime or selector.
+The corrected M12 public `N0metry.Geometry.Shape` inherits universal Qt Quick Item sizing/layout inputs and exposes only read-only computed outputs. It has no application-facing corner, smoothing, border, profile or Surface-role setters. The installed N0ir Geometry provider owns its recursive settings schema, rounded/square named profiles, and complete assignment for all 25 canonical Surface roles. A square-only provider can map every role to square without changing app code. The test host supplies the validated provider settings snapshot; it is not the production Runtime or selector.
 
-Qt 6.12.1 QML platform smoke [#52584899913](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52584899913) passed on implementation commit `0bf8d56cf04ab73763d3aceb0f94d9cb52851398`: 46 Qt Quick Test cases passed, CTest 1/1, and lint/format/source-hidden installed-path checks passed. On the documented Ubuntu 24.04 x86_64 software/offscreen runner (Xeon Platinum 8370C, 4 logical CPUs), the test recorded 10 ms intermediate and circular-border static renders, 202 ms animation completion, and 2.299 s median / 2.319 s maximum for 256 regenerations per round. This is a single-shape software/offscreen measurement, not physical GPU or multi-shape certification; the approximately 9 ms per-regeneration cost remains a performance consideration for M17.
+Qt 6.12.1 QML platform smoke [#52610517331](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52610517331) and docs build [#52610517318](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52610517318) passed on corrected head `d4bb38c8d2b68ccb03e8b98c1457cb2fec1974f7`: 48 Qt Quick Test cases, CTest 1/1, lint/format and source-hidden installed-path tests all passed. Software/offscreen timings were 10 ms for each static render and 84–85 ms per 256 dimension regenerations. This is not GPU or multi-shape certification.
 
-The intermediate superellipse-like profile, smoothing construction/range and numerical approximation values remain proposals under M10-OD-07, not canonical law. G2, general compound/hole/self-intersection offsets and disconnected components are unsupported; positive border offsets for smoothed/intermediate profiles are rejected. See the [Geometry Design Law](/design-laws/geometry/) and [QML Runtime/Facade proof](/foundations/qml-runtime-and-dispatch/). M13 remains gated on owner review of this proof and its open mathematical choices.
+The intermediate superellipse-like profile, smoothing construction/range and numerical approximation values remain proposals under M10-OD-07, not canonical law. G2, general compound/hole/self-intersection offsets and disconnected components are unsupported; positive border offsets for smoothed/intermediate profiles are rejected. See the [Geometry Design Law](/design-laws/geometry/) and [QML Runtime/Facade proof](/foundations/qml-runtime-and-dispatch/). M10-OD-07 remains open; this correction does not freeze its provisional mathematical choices. M13 Color/Material work can proceed independently.
 
 ### M05 checkpoint — complete
 
@@ -349,7 +349,7 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 
 ## 2026-12-30 — D-148 Geometry provider ownership correction
 
-M12 is reopened to remove all shape-specific writable properties from the public Geometry facade. App code supplies universal Qt Quick Item sizing/layout inputs; Geometry providers own named profiles, corner/smoothing/border parameters, and the full mapping to N0metry's fixed 25 Surface roles. N0ir's fixture includes rounded and square profiles. A square-only provider can map every role to square without an API change. M12 must be reverified before M13 starts. M10-OD-07 remains a separate provisional numerical-conformance gap.
+M12 is reopened to remove all shape-specific writable properties from the public Geometry facade. App code supplies universal Qt Quick Item sizing/layout inputs; Geometry providers own named profiles, corner/smoothing/border parameters, and the full mapping to N0metry's fixed 25 Surface roles. N0ir's fixture includes rounded and square profiles. A square-only provider can map every role to square without an API change. M12's corrected checkpoint is verified on #52610517331/#52610517318. M10-OD-07 remains a separate provisional numerical-conformance gap.
 
 
 ## 2026-12-30 — D-148 Geometry provider ownership correction

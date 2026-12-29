@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M11 are complete and checkpointed. M12 is reopened for the D-148 Geometry API/provider-settings correction; M13 follows the corrected M12 checkpoint.
+> **Status:** Owner-directed architecture rewrite plan; M01–M12 are complete and checkpointed. M13 is active on the existing Migration branch/PR.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M11 complete; M12 correction active |
-| Active step | **M12 correction — move shape styling and profile selection entirely into Geometry provider settings** |
-| Last completed step | **M11 — Implement the native Qt/QML CMake and public-module foundation** |
-| Current blocker | M12's original facade exposed provider-specific style setters to application code. D-148 corrects that API/ownership boundary before M13. M10-OD-07 remains a downstream Geometry numerical-conformance gap; it does not block independent Color-provider implementation. Multi-instance and physical GPU/window-system performance remain M17 hardening. |
+| Migration status | In progress; M01–M12 complete; M13 active |
+| Active step | **M13 — Port N0ir Color and implement Material provider; Effects behavior remains gated on an approved Effects law** |
+| Last completed step | **M12 — Correct Geometry API/provider ownership and verify installed provider** |
+| Current blocker | No blocker for Color/Material implementation. The Effects category has no approved Effects Design Law page yet; do not invent effect algorithms or presets. M10-OD-07 remains a separate provisional Geometry numerical-conformance gap; multi-instance and physical GPU/window-system performance remain M17 hardening. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -1089,17 +1089,17 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Performance is measured on the hardware/software class documented by the platform baseline; results and unsupported physical GPU/window-system claims are recorded explicitly.
 - Any advanced geometry law not yet supported is clearly listed; do not claim complete conformance prematurely.
 
-**Owner review gate:** show the corrected Geometry API and provider settings contract before broad provider porting. M10-OD-07 remains open and must not be silently frozen.
+**M12 owner-direction gate satisfied:** the corrected public Geometry API and provider-owned settings contract are implemented and CI-verified. M10-OD-07 remains open and must not be silently frozen.
 
-- [ ] M12 complete — reopened for D-148 application API/provider-settings correction
+- [x] M12 complete
 
-**M12 implementation proof (initial checkpoint 2026-12-29; API correction active 2026-12-30):** One symmetric four-corner rectangle profile is implemented as the installed `providers/n0ctanedev.n0ir/Geometry/` QML package. Under D-148 the app-facing facade is corrected to expose only universal Qt Quick Item sizing/layout inputs and read-only computed outputs. Shape parameters, named profiles and the complete mapping from canonical Surface roles to provider-local profiles now live in the Geometry provider's recursive settings schema and installed `defaults.json`. N0ir includes rounded and square profiles; a square-only provider may map every role to square. The test host validates the installed profile map and supplies the effective settings snapshot to the provider root. The source-hidden tests cover all 25 canonical role mappings, provider-owned profile changes, dimension changes, provisional corner construction and offsets, invalid provider values, rendering, animation and repeated regeneration.
+**M12 corrected implementation (checkpoint 2026-12-30):** One symmetric four-corner rectangle profile is implemented as the installed `providers/n0ctanedev.n0ir/Geometry/` QML package. Under D-148 the app-facing facade is corrected to expose only universal Qt Quick Item sizing/layout inputs and read-only computed outputs. Shape parameters, named profiles and the complete mapping from canonical Surface roles to provider-local profiles now live in the Geometry provider's recursive settings schema and installed `defaults.json`. N0ir includes rounded and square profiles; a square-only provider may map every role to square. The test host validates the installed profile map and supplies the effective settings snapshot to the provider root. The source-hidden tests cover all 25 canonical role mappings, provider-owned profile changes, dimension changes, provisional corner construction and offsets, invalid provider values, rendering, animation and repeated regeneration.
 
-**Verification:** Qt 6.12.1 QML platform smoke [#52584899913](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52584899913) passed on implementation commit `0bf8d56cf04ab73763d3aceb0f94d9cb52851398`. Configure/build, staged install, generated/provider `qmllint`, repository `qmlformat`, build-tree removal and source-hidden installed-path test all passed. Qt Quick Test reported **46 passed, 0 failed, 0 skipped**; CTest reported **1/1 passed**. The test ran on Ubuntu 24.04 x86_64, Qt 6.12.1, CMake 3.31.6, Ninja 1.13.2 and GCC 13.3.0. The software/offscreen benchmark recorded 10 ms for the intermediate static render, 10 ms for the circular-border render, 202 ms for a 180 ms power animation, and a median 2,299 ms / maximum 2,319 ms for 256 combined property regenerations per round (three rounds; approximately 8.98–9.06 ms per regeneration). This is a bounded single-shape software/offscreen measurement, not a GPU or multi-shape workload certification.
+**Verification:** Qt 6.12.1 QML platform smoke [#52610517331](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52610517331) and documentation build [#52610517318](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52610517318) both passed on corrected commit `d4bb38c8d2b68ccb03e8b98c1457cb2fec1974f7`. Configure/build, staged install, generated/provider `qmllint`, repository `qmlformat`, build-tree removal and source-hidden installed-path tests all passed. Qt Quick Test reported **48 passed, 0 failed, 0 skipped**; CTest reported **1/1 passed**. The runner used Ubuntu 24.04 x86_64, Qt 6.12.1, CMake 3.31.6, Ninja 1.13.2 and GCC 13.3.0. Software/offscreen measurements recorded 10 ms for the intermediate static render, 10 ms for the circular-border render, and 84–85 ms for 256 width/height regenerations per round (three rounds; approximately 0.33 ms per regeneration). These are single-shape software/offscreen measurements, not GPU or multi-shape certification.
 
 **Known limits / owner review:** The superellipse-like intermediate profile, smoothing range/construction, G1 tolerance, sampled cubic deviation threshold and six-decimal path formatting are implementation proposals, not frozen canonical law. G2 is not claimed. The reported curve deviation is sampled, not a certified global/Hausdorff bound. Positive-width borders for intermediate-power or smoothed corners are rejected; analytic parallel offsets are limited to unsmoothed circle and non-degenerate chamfer endpoints. Full compound/hole/self-intersection offset reconstruction and disconnected components remain unsupported. The production provider selector/Runtime and system smoothing resolver are not implemented by this test harness. The observed regeneration cost is non-trivial; multiple simultaneous shapes and physical GPU/window-system paths remain M17 performance work.
 
-**Next step:** complete the D-148 API/provider-settings correction, pass source-hidden QML and documentation CI on the same commit, and checkpoint M12. M10-OD-07 remains an independent Geometry numerical-conformance gap and must not be silently frozen.
+**M12 result:** D-148's application/provider boundary correction is implemented and checkpointed. M10-OD-07 remains an independent Geometry numerical-conformance gap and must not be silently frozen.
 
 ### M13 — Port N0ir Color and implement Material/Effects providers
 
@@ -1111,9 +1111,11 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Preserve the exact default palette unless an owner-approved design change is made.
 - Create QML palette/theme objects consumable through the public Theme API.
 - Implement Material visuals that consume Geometry and Color through documented contracts.
-- Implement Effects as separate QML provider components.
+- Keep Effects a separate provider category. No concrete Effects behavior/presets are implemented until an Effects Design Law is written and approved; the repository currently has no such law.
 - Verify contrast, opacity, gradient, compositing and state appearance in the actual Qt Quick renderer.
 - Keep Neon/vibrance mathematics distinct from glow/effects.
+
+**Effects boundary:** the Effects category remains independent from Geometry, Material and Color. There is no approved Effects Design Law page in the current specification set; implement no shadows, glow, blur, lighting or fallback presets until that contract is authored and approved.
 
 **Acceptance criteria:**
 - N0ir's default palette matches approved baseline snapshots.

@@ -81,7 +81,7 @@ The remaining sections preserve earlier project history. Any conflict between an
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract CI-verified; D-145 package/skin lifecycle contract CI-verified; D-147 owner decisions recorded; M01–M12 checkpointed; M13 next after owner review of the M12 Geometry proof; legacy architecture sections retained for historical context)  
+> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract CI-verified; D-145 package/skin lifecycle contract CI-verified; D-147 owner decisions recorded; M01–M12 checkpointed; M13 Color/Material active after D-148 Geometry correction; legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
@@ -2613,3 +2613,10 @@ That 2026-12-24 update preceded D-127. Material and Color constructor signatures
 - **D-126 — Runtime baseline:** the Engine bundle and transpiled provider roots target ECMAScript 2016 ESM. This does not choose a minimum Qt/Quickshell release.
 
 The following remain open: exact n0 API signatures, metadata/settings/category-output schemas, provider ID/version/dependency compatibility, host module-loader details, minimum Qt/Quickshell and end-to-end compatibility matrix, complete JSON schema/versioning and asset strategy, provider execution isolation and resource limits, Color appearance/variant context, and numeric conformance details. Expressive/Restrained selection as global versus per-component is still undecided. Provider packaging/install/distribution remains a separate workstream.
+
+
+## 2026-12-30 — D-148 M12 completion and M13 start
+
+M12's corrected QML Geometry boundary is checkpointed on `d4bb38c8d2b68ccb03e8b98c1457cb2fec1974f7` and verified by Qt 6.12.1 QML smoke #52610517331 plus docs build #52610517318. The public Shape has universal Qt Quick Item sizing/layout inputs only; providers own all shape-specific settings, named profiles and the mapping from all 25 canonical Surface roles. N0ir includes rounded/square profiles. The suite passed 48 QML test cases and CTest 1/1. M10-OD-07 remains open.
+
+M13 is active. Port N0ir Color into QML-native provider code and expose the approved tint-pair palette through the public Theme module; then implement Material consumption against its existing law. Effects stays separate, but no Effects behavior/presets may be invented while the repository lacks an approved Effects Design Law.
