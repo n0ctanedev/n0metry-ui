@@ -1,0 +1,299 @@
+---
+title: Provider Packages, Skin Compositions and Lifecycle
+description: M09 QML-native provider-group manifests, category package compatibility, skin composition, trust, update/removal and SFX asset policy.
+---
+
+**Status:** M09 migration contract proposed in PR #37. It adapts the owner-confirmed D-129/D-130 package-group and editable-composition direction to the eight-category QML architecture. It does not revive the superseded JavaScript provider roots, compiled-generation JSON envelope, or portable JavaScript Engine.
+
+## 1. Vocabulary and ownership
+
+N0metry distinguishes four related objects:
+
+| Term | Meaning | Authority |
+|---|---|---|
+| Provider group | One installable distribution package/group that contains one or more category packages. | OS package manager for installation/version; provider-group.json for category inventory. |
+| Category provider package | One category-specific implementation with a Provider.qml root. | metadata.json, defaults.json, Provider.qml, qml/ and data.d/. |
+| Skin pack | A named, installable composition preset that selects one category provider for every canonical category. | skin.json. |
+| Custom composition | A user-owned editable/saved mapping of category providers, optionally retaining the source skin identity. | User composition document; never installed package files. |
+
+The eight provider categories are **Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX**. A provider group may contain any non-empty subset. A category provider package implements exactly one category. A skin pack is not a ninth category and does not itself replace any category implementation.
+
+A resolved composition MUST select exactly one compatible category provider for each of the eight categories. It may combine category packages from multiple provider groups. A group/package name alone is not the resolved composition.
+
+Ownership stays split:
+- The OS package manager installs, updates and removes trusted system packages.
+- The N0metry host discovers and validates installed package records and trusted paths.
+- The N0metry runtime resolves the selected eight-category composition, validates compatibility/dependencies, and activates it transactionally per QQmlEngine.
+- The N0metry settings service owns provider user settings and custom composition files.
+- The public N0metry QML API remains stable; applications never import provider package QML directly.
+
+## 2. Provider group and category package layout
+
+The V1 system installation root is:
+
+~~~text
+/usr/share/n0metry/
+├── providers/
+│   └── <owner>.<pkg_group_name>/
+│       ├── provider-group.json
+│       ├── Geometry/
+│       │   ├── Provider.qml
+│       │   ├── metadata.json
+│       │   ├── defaults.json
+│       │   ├── qml/
+│       │   └── data.d/
+│       ├── Material/
+│       │   └── ...
+│       └── SFX/
+│           └── ...
+└── skins/
+    └── <owner>.<skin_name>/
+        └── skin.json
+~~~
+
+Each category package retains the M06 flat structure exactly:
+
+~~~text
+providers/<owner>.<pkg_group_name>/<pkg>/
+├── Provider.qml
+├── metadata.json
+├── defaults.json
+├── qml/       # flat public category exports; provider-runtime only
+└── data.d/    # private helpers, assets and category-owned data
+~~~
+
+The category directory name is the canonical pkg value, including its exact casing. It is one of the eight canonical names, not a free-form alias. No nested qml/N0metryProvider/... hierarchy or per-provider module URI is introduced.
+
+### 2.1 Provider-group manifest
+
+provider-group.json is a small strict-JSON inventory for the group directory. It does not duplicate category package identity, versions, API compatibility, dependencies, settings metadata or defaults; those remain owned by each child package's existing metadata.json, Provider.qml and defaults.json.
+
+Example:
+
+~~~json
+{
+  "schemaVersion": 1,
+  "categories": ["Geometry", "Material", "Color"]
+}
+~~~
+
+Rules:
+- schemaVersion is the provider-group manifest format version.
+- categories is a non-empty, duplicate-free array of canonical category directory names.
+- The array MUST match the category directories present in the group exactly. Missing, extra, duplicated, unknown or incorrectly cased entries invalidate the group inventory.
+- Each listed child package MUST contain the fixed M06 files/directories and pass the M06 category-package checks.
+- The group identity is the exact <owner>.<pkg_group_name> directory name. Each child metadata.json.packageId MUST match it.
+- The group manifest does not define a separate provider API version. Each category package carries its own providerVersion and apiMajor.
+- Distribution package version/release is owned by the OS package manager, not duplicated in N0metry JSON.
+
+This deliberately leaves provider/category details in one authoritative place. The group manifest only answers which category package directories belong to the installed group.
+
+### 2.2 Category metadata and compatibility
+
+The category metadata.json retains the M06 schema:
+
+~~~json
+{
+  "schemaVersion": 1,
+  "packageId": "n0ctanedev.n0ir",
+  "category": "Material",
+  "providerVersion": "1.0.0",
+  "apiMajor": 1,
+  "dependencies": [
+    { "category": "Color", "apiMajor": 1 }
+  ]
+}
+~~~
+
+Compatibility rules:
+- packageId MUST equal the containing provider-group directory identity.
+- category MUST exactly equal the category directory name.
+- providerVersion is a semantic major.minor.patch package implementation version. It identifies the selected implementation version; it does not replace API compatibility.
+- apiMajor is the category provider-entry API major. A runtime can activate a package only when its supported category API major matches the package's declared major.
+- Each dependency names one other canonical category and the exact required apiMajor. It cannot depend on its own category, repeat a dependency category, or form a cycle.
+- The selected composition MUST contain the required category provider, and that selected provider's API major MUST match the dependency requirement. A dependency is resolved against the effective composition, not by importing another provider's private QML path.
+- The runtime baseline is Qt 6.12.0 or newer within Qt 6 as recorded in the platform baseline. A package that uses a Qt API unavailable in the running minimum baseline is non-conforming; do not invent a second Qt-version field until an actual supported-version compatibility need is established.
+- A missing category, unknown API major, mismatch, cycle, invalid metadata or incomplete provider root rejects the whole candidate composition. There is no partial activation or silent substitution.
+
+The manifest schema version, provider providerVersion, category apiMajor, settings schema version and OS package version are separate version domains. They MUST NOT be conflated.
+
+## 3. Skin-pack manifest and eight-category selection
+
+A skin pack is installed under:
+
+~~~text
+/usr/share/n0metry/skins/<owner>.<skin_name>/skin.json
+~~~
+
+The directory name supplies the skin identity. The system package manager owns the package's distribution version. The manifest is a complete, explicit category map:
+
+~~~json
+{
+  "schemaVersion": 1,
+  "providers": {
+    "Geometry": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Material": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Color": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Effects": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Typography": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Iconography": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Motion": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "SFX": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 }
+  }
+}
+~~~
+
+The example illustrates the complete manifest shape; the named package references must exist and pass validation before the skin can be applied.
+
+Normative rules:
+- schemaVersion is the skin-manifest format version.
+- providers MUST contain exactly the eight canonical category keys—no missing, extra, aliased or duplicated category entries.
+- Each value names the provider-group identity, exact provider implementation version and category API major to select for that category.
+- A skin may reference one group or multiple groups. Every referenced category package must already be installed and trusted; the manifest does not download, execute install scripts, or expand arbitrary archives.
+- The exact provider version is pinned. An update that changes a referenced provider version requires a compatible skin-pack update or an explicit user composition update; the runtime MUST NOT silently substitute a different version.
+- A skin manifest cannot change canonical Component properties, interaction semantics, Surface roles, Color token meanings, SFX event IDs/triggers/channels, global settings or provider settings.
+- A pack is selectable only when all eight category entries resolve and all package/API/dependency checks pass.
+
+The UI applies a skin pack as one user-visible choice. The runtime resolves it to the explicit mapping, validates all eight roots and dependencies, and then activates the full candidate composition through M07's last-known-good lifecycle. The UI does not parse package internals or implement a second composition resolver.
+
+## 4. Custom compositions and user edits
+
+Users can inspect/deconstruct a selected skin into its eight category providers, replace a category provider, validate the result, and save it as a separate custom composition. Editing MUST NOT write into or mutate the installed skin pack or provider package.
+
+Saved custom compositions live at:
+
+~~~text
+~/.local/share/n0metry/skins/<owner>.<composition_name>.json
+~~~
+
+The file uses the same schemaVersion and exact eight-category providers map as skin.json, with one optional source reference:
+
+~~~json
+{
+  "schemaVersion": 1,
+  "sourceSkin": "n0ctanedev.n0ir",
+  "providers": {
+    "Geometry": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Material": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Color": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Effects": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Typography": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Iconography": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "Motion": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 },
+    "SFX": { "packageId": "n0ctanedev.n0ir", "providerVersion": "1.0.0", "apiMajor": 1 }
+  }
+}
+~~~
+
+Rules:
+- providers is authoritative. The optional sourceSkin records provenance only and never overrides any selected category reference.
+- A composition without a source skin omits sourceSkin.
+- Replacing one category changes only that category's provider reference; all other category references remain unchanged.
+- The saved composition stores provider identities and exact implementation/API versions, not copies of package code, assets, defaults or provider settings.
+- Provider settings continue to be stored by the M08 provider/category identity path. There are no per-skin copies or overrides of provider settings in M09.
+- A saved composition whose provider is removed or no longer compatible is retained as an unresolved/dormant composition with a diagnostic. It is not silently rewritten, deleted or partially activated.
+- The composition directory inherits the M08 owner-only permission policy. Writes are validated and atomic; an invalid edit does not replace the previous saved composition.
+- Users may duplicate/save under another composition name. The source skin pack remains untouched.
+
+This contract defines the durable document shape and path, not a Settings UI layout or production composition editor.
+
+## 5. Trusted package roots and code execution boundary
+
+V1 uses system-installed package roots only:
+- Providers: /usr/share/n0metry/providers/
+- Skin manifests: /usr/share/n0metry/skins/
+
+The OS package manager or administrator installs package files into these roots. N0metry does not define a second downloader, archive installer, package-signature system or arbitrary user QML import path in V1. Distribution repository/package authenticity follows the configured OS package-manager trust policy. A locally installed package is trusted only because the system administrator deliberately installed it through that same system boundary.
+
+Before loading any provider code, the host MUST:
+1. Canonicalize the provider root and selected package paths and verify that each remains beneath the configured trusted root.
+2. Reject symlinks or path traversal that escape the trusted root or the selected category package.
+3. Verify that the package root and package files are not writable by an untrusted group/other user; a system package tree MUST be root-owned and not group/world writable.
+4. Parse and validate group/skin/category manifests as strict UTF-8 JSON with exact schema, allowed keys, canonical category names and duplicate-key rejection.
+5. Validate that the selected Provider.qml, public qml/ directory and private data.d/ tree are contained in the package directory.
+6. Load the fixed Provider.qml by full local file URL. Permit only the required Qt/N0metry imports and the provider's own relative qml/ and data.d/qml/ directory imports; do not add a package-controlled path to a global QML import path.
+7. Validate the actual QML component status/errors, required category factories and settings metadata before activation.
+
+Provider QML is trusted executable code running with the permissions of the N0metry process. **QML loading is not a sandbox.** N0metry does not claim to isolate malicious provider code from the user's files, processes or session. Users must install providers only from sources they trust. A future per-user provider root, explicit trust-grant UI, package signatures or isolation design requires a separately reviewed contract; none is implied by this V1 policy.
+
+## 6. Install, update, rollback and removal lifecycle
+
+The OS package manager owns download, repository authentication, package transaction, filesystem installation, update and removal. N0metry owns runtime discovery, validation and activation. The N0metry UI MUST NOT mutate files beneath /usr/share/n0metry/.
+
+**Install**
+- Package-manager installation places the provider group and/or skin pack in its fixed root.
+- The host refreshes the package catalogue, validates manifests and category package contents, and records actionable diagnostics for invalid/untrusted packages.
+- A provider package is discoverable only after its group manifest and child category manifests agree and all required files exist.
+- A skin pack is selectable only after all eight provider references resolve to installed trusted packages and pass compatibility/dependency checks.
+- No candidate is exposed as active while it is only partially installed or validated.
+
+**Update**
+- An update is treated as a new package candidate. The host/runtime revalidates its group inventory, category metadata, exact versions, dependencies, QML roots, exports, defaults and settings metadata.
+- A currently active composition remains last-known-good until a complete replacement candidate validates and is atomically activated.
+- If validation fails, the runtime keeps the existing in-memory composition for that engine, rejects the new candidate and reports the failing package/phase. It never mixes old and new category packages into a partially updated generation.
+- The OS package manager owns filesystem rollback. N0metry does not promise a cross-distribution rollback mechanism or retain a second copy of installed QML. If the package manager cannot restore a prior package version, the user must reinstall a compatible version or choose another composition.
+- A skin manifest pinned to a different provider version becomes unresolved until its pack or user composition is updated; no version drift is silently accepted.
+
+**Removal**
+- Removing a provider group makes its category packages unavailable for new composition resolution. A saved skin/custom composition that references it becomes unresolved and remains on disk.
+- A running engine retains its last-known-good in-memory snapshot until it can safely replace it; a new engine/process MUST NOT load a package that is no longer installed/trusted. If the selected composition cannot be completely resolved after restart, N0metry exposes a not-ready/unresolved state and asks the user to select or reinstall a compatible composition rather than activating a partial set.
+- Provider settings under ~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json are retained after package removal. M09 does not automatically delete orphan settings.
+- Explicit user cleanup may remove orphaned provider settings after showing the provider identity and affected files. Cleanup is never an implicit side effect of package removal or skin switching.
+- Removing a skin-pack package does not delete custom compositions derived from it. The optional sourceSkin reference may become historical provenance; the saved provider map remains authoritative and is resolved independently.
+
+The host/package manager MUST report which package or manifest blocked activation. It MUST NOT silently select a different provider based only on display name, directory order or category similarity.
+
+## 7. SFX provider asset and file-mapping policy
+
+SFX is a first-class category package with the same M06 root, metadata, defaults and flat export structure. Its mapping implementation is actual QML/provider code; packaged media and private helper data remain under data.d/.
+
+A provider maps exact N0metry-owned n0.sfx.* event IDs, optionally refined by the approved typed variant context, to a package-relative media path under its own data.d/ tree. The path is resolved by the host relative to that package's data directory and MUST remain within that directory after canonicalization. It cannot use an absolute path, URL, parent traversal or another provider's package path. The Component owns the event's meaning, trigger/phase and fixed channel; the SFX provider only supplies the media mapping.
+
+Packaged media baseline for the low-latency feedback path:
+- Uncompressed WAV/PCM.
+- Mono or stereo; multi-channel files are invalid for the low-latency SoundEffect path.
+- 48 kHz is the recommended package sample rate.
+- Each mapping/variant resolves to one bounded local media file; size/duration and resource-budget limits are finalized in M17.
+
+Qt 6.12 QSoundEffect is documented for low-latency uncompressed sounds (typically WAV), supports mono/stereo media and recommends 48 kHz. It exposes supportedMimeTypes(); therefore format support MUST still be checked against the actual runtime/backend rather than inferred from a filename extension. Optional formats and user-provided overrides are accepted only when the active backend reports/validates support. The runtime MUST NOT claim MP3, Ogg, Opus or another compressed format as a universal SFX baseline.
+
+For a missing, unreadable, invalid or unsupported user override, the dispatcher falls back to the selected provider's exact-event/typed-variant mapping, then the canonical fallback chain defined by the event contract, then silence. A missing/unsupported package asset follows the same mapping fallback and produces an actionable diagnostic. Audio failure never blocks the originating input, changes the event token or alters Component behavior.
+
+Qt Multimedia on Linux requires PipeWire or PulseAudio; PipeWire is recommended by Qt. The M14 backend work MUST validate device absence, service absence, file decode/prepare failure, backend-reported MIME support, voice reuse and non-blocking playback on the supported target. M09 defines the package/asset contract and does not ship the backend.
+
+## 8. Failure and compatibility matrix
+
+| Condition | Required behavior |
+|---|---|
+| Invalid group manifest or unlisted category directory | Reject that provider group; do not expose its child packages. |
+| Invalid category metadata, defaults or settings metadata | Reject that category package and any skin/composition depending on it. |
+| Missing Provider.qml, export, helper or required asset | Reject the provider candidate or affected mapping with source-aware diagnostics. |
+| Unknown category, extra/missing skin map entry or version mismatch | Reject the full composition; never activate a partial composition. |
+| Dependency absent, wrong API major or cyclic | Reject the full candidate composition. |
+| Provider root escapes trusted path or is writable by untrusted users | Do not execute it. |
+| Provider QML load/instantiation error | Keep last-known-good composition; on first load expose not-ready state. |
+| Package update invalidates current pin | Keep current engine snapshot; mark the on-disk selection unresolved for next activation. |
+| Package removed while referenced | Retain saved reference/settings; expose unresolved state, never auto-delete or substitute. |
+| SFX override or package media is unsupported/unavailable | Fall back through the event mapping chain, finally silence; never block Component behavior. |
+
+## 9. Explicit boundaries
+
+- M06 owns the flat per-category Provider.qml root and installed-path package proof.
+- M07 owns per-engine runtime selection/activation, stable facade delegation, last-known-good retention and Component-to-Engine SFX dispatch.
+- M08 owns provider settings/global configuration schemas, persistence, user settings retention and cross-engine snapshot propagation.
+- M09 owns provider-group/skin manifests, composition documents, package compatibility/dependencies, system trust roots and package lifecycle semantics.
+- M10 reconciles the mathematical/semantic laws with the QML-native implementation contracts.
+- M11–M15 implement the production host/runtime/provider/component path; M14 implements real SFX assets/backend playback.
+- M16 integrates production configuration and independent Qt Quick/Quickshell consumers.
+- M17 validates performance, package lifecycle, filesystem races, trust assumptions, engine teardown and SFX resource budgets.
+- M18 performs final documentation reconciliation and migration closure.
+
+## References
+
+- [QML Provider Package and Entry-Object Contract](/foundations/provider-module-contract/) — M06 category package root.
+- [QML Runtime, Provider Composition and SFX Dispatch](/foundations/qml-runtime-and-dispatch/) — M07 activation and dispatch.
+- [Global Configuration and Provider Settings](/foundations/configuration-and-settings/) — M08 settings ownership and persistence.
+- [Linux and Qt Platform Baseline](/foundations/platform-baseline/) — Qt 6.12 minimum.
+- [Qt 6.12 QSoundEffect](https://doc.qt.io/qt-6.12/qsoundeffect.html)
+- [Qt 6.12 SoundEffect QML type](https://doc.qt.io/qt-6.12/qml-qtmultimedia-soundeffect.html)
+- [Qt Multimedia on Linux](https://doc.qt.io/qt-6/qtmultimedia-linux.html)
