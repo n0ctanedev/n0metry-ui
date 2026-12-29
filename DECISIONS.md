@@ -1531,3 +1531,46 @@ The user-owned composition store is `~/.local/share/n0metry/skins/<owner>.<compo
 The selected SFX provider maps exact N0metry-owned event IDs and approved typed variants to package-relative media paths contained within its own `data.d/`. User overrides remain same-token local-file paths governed by M08 and never alter event meaning or trigger. The low-latency packaged baseline is uncompressed WAV/PCM, mono or stereo, with 48 kHz recommended. The actual Qt Multimedia backend must verify supported MIME types and prepare/load status; unsupported mappings fall through the event fallback chain to silence. Linux playback requires an available PipeWire or PulseAudio backend. Actual playback, backend negotiation and resource limits remain M14/M17 work.
 
 The complete proposed contract, manifest examples, resolution and failure behavior are documented in [Provider Packages, Skin Compositions and Lifecycle](/foundations/provider-packages-and-skin-lifecycle/). It adapts D-129/D-130's package-group and editable-composition direction to QML and the eight-category provider model; it does not adopt the superseded JavaScript ESM provider root or compiled-generation JSON envelope.
+
+
+---
+
+## D-146 — M10 design-law and Qt Quick reconciliation register
+
+**Status:** Proposed for owner review (2026-12-29). This record captures the M10 audit and its remaining decisions/gaps. It does not approve new visual semantics, change an accepted law, or authorize implementation to silently choose unresolved behavior.
+
+The audit matrix is `M10-DESIGN-LAW-RECONCILIATION.md`. It classifies Geometry, Dimensions/Spacing, Color, Surface/Tokens, Material, Effects, Typography, Iconography, Motion, SFX, Components, Interaction and Accessibility, plus cross-cutting provider/runtime/performance boundaries.
+
+### Reconciliation outcome
+
+- The canonical provider model contains eight categories: Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. Surface remains a specification-owned role registry; Interaction and Accessibility remain cross-cutting specification domains, not provider categories.
+- Provider implementations are QML types, objects, properties and Components behind stable N0metry facades. No provider publishes a generic JSON render tree, JSON category-output map, JavaScript constructor API, renderer-neutral path record or compiled-generation envelope.
+- M08 global/provider JSON and M09 package/skin JSON remain valid for their limited purposes: persistent user configuration and trusted installed-package/composition manifests. Neither is a visual-render payload.
+- The approved Geometry, Dimensions, Color/N0ir, Surface and Material equations/semantic requirements are retained. The N0ir formulas, coefficients, default inputs and exact 21-role palette regression are not modified.
+- Effects, Typography, Iconography and Motion remain planned laws; Interaction and Accessibility remain partially specified. M10 does not invent their missing parameters or behavior.
+- Active-source contradictions corrected during M10 include the SFX eighth-category listing, provider settings paths/skin ownership, N0ir's identity as the default Color provider rather than a complete skin, withdrawn Geometry notch examples, and the obsolete request for a canonical serialized Geometry path schema.
+
+### Qt 6.12 fidelity findings
+
+Qt Quick Shapes offers an RHI triangulation path and a documented software-backend QPainter path; changing path data can retriangulate and curves are flattened. QQuickPaintedItem normally renders into a QImage before texture upload, with an OpenGL-only framebuffer-object option from Qt 6.9. Qt Quick gradients expose stops, spread and spatial parameters but do not document a selectable linear-light-sRGB/OKLab interpolation space equivalent to the accepted Material law. MultiEffect combines common effects in a shader; blur and shadow are costly. ShaderEffect effects are not rendered by the software scene-graph backend.
+
+Stock Qt facilities are implementation candidates, not the authority for Design Law semantics. Material/Geometry implementations must prove conformance. The software-backend limitation of shader effects must not be misreported as a lack of all Shape support.
+
+### Open owner decisions
+
+1. **M10-OD-01 — Production backend profile:** Is Qt Quick's software scene-graph backend supported as a full-fidelity production configuration, or only as a reduced/basic fallback? D-117 already requires GPU and CPU/raster Material paths to preserve the approved compositing semantics; this question concerns the complete visual system and backend-dependent Effects capability.
+2. **M10-OD-02 — Missing-effect behavior:** When an approved effect is unavailable or exceeds resource limits, which user-visible degradation/diagnostic policy is permitted? Input, state, focus and accessibility must remain functional; a semantically different effect must not be substituted silently.
+3. **M10-OD-03 — Expressive/Restrained selection:** Which scope selects the N0ir Expressive and Restrained variants (global setting, component context, skin policy, or another owner-selected mechanism)? The two variants remain mandatory. This was already left open in D-127 and D-144; no default precedence is inferred here.
+4. **M10-OD-04 — High-contrast/forced-colors precedence:** How must system accessibility palette modes interact with selected Color-provider semantic output while preserving role meaning and the N0ir regression baseline? No forced-colors support claim is made until the rule and tests exist.
+5. **M10-OD-05 — Numeric accessibility targets:** What are the canonical minimum target size/separation and focus-indicator thickness/offset rules, including per-component applicability? Existing WCAG contrast requirements and semantic focus behavior remain; no new global dimensions are invented.
+
+### Downstream implementation/conformance gaps (not new semantic decisions)
+
+- **M10-OD-06 — QML value/property signatures:** D-106 and D-116 already settle Material orientation semantics (local versus viewport-aligned, including full affine behavior and singular-transform diagnostics). Only the exact typed QML context property/value signatures remain for public API/runtime work. The Color variant context remains coupled to M10-OD-03. The superseded JavaScript/JSON API in D-127 is not revived.
+- **M10-OD-07 — Geometry numerical conformance:** D-051, D-083 and D-084 already make G2/G1 feasibility and adaptive-offset error bounds mandatory while leaving numeric tolerances and their combination rule open. Geometry implementation/conformance work must measure and propose the numeric profile; it must not change the accepted topology/offset laws without owner approval.
+
+### Disposition
+
+M10 is a specification reconciliation milestone. The audit is ready for owner review; the five owner decisions above remain open and must be resolved or explicitly deferred before the implementation steps that depend on them are frozen. The two downstream implementation gaps remain assigned to their respective API and Geometry conformance work. No M11 implementation may treat this proposed record as approval of any open option.
+
+The decision does not change PR #37's draft/open/unmerged governance or the sequential migration checkpoint process.
