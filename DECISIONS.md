@@ -1569,6 +1569,10 @@ Stock Qt facilities are implementation candidates, not the authority for Design 
 - **M10-OD-06 — QML value/property signatures:** D-106 and D-116 already settle Material orientation semantics (local versus viewport-aligned, including full affine behavior and singular-transform diagnostics). Only the exact typed QML context property/value signatures remain for public API/runtime work. The Color variant context remains coupled to M10-OD-03. The superseded JavaScript/JSON API in D-127 is not revived.
 - **M10-OD-07 — Geometry numerical conformance:** D-051, D-083 and D-084 already make G2/G1 feasibility and adaptive-offset error bounds mandatory while leaving numeric tolerances and their combination rule open. Geometry implementation/conformance work must measure and propose the numeric profile; it must not change the accepted topology/offset laws without owner approval.
 
+### Verification
+
+The M10 documentation build #52477564604 and Qt 6.12.1 QML platform smoke #52477564745 both passed on final audit head `835a74dac4c8ff127015b23e03170d160aedad44` (2026-12-29). The documentation build generated 61 pages, including the provider/skin lifecycle route; the QML workflow passed configure, build, staged provider install, lint and source-hidden installed-path test. This is verification of the documentation and existing QML platform/provider fixture, not proof that future M10 laws or production providers have been implemented. D-146 remains proposed pending owner review of the five unresolved choices.
+
 ### Disposition
 
 M10 is a specification reconciliation milestone. The audit is ready for owner review; the five owner decisions above remain open and must be resolved or explicitly deferred before the implementation steps that depend on them are frozen. The two downstream implementation gaps remain assigned to their respective API and Geometry conformance work. No M11 implementation may treat this proposed record as approval of any open option.
