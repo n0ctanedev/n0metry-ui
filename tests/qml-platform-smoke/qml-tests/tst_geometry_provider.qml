@@ -64,7 +64,7 @@ TestCase {
     }
 
     function updateSelectedProfile(overrides) {
-        const settings = cloneSettings(baselineSettings)
+        const settings = cloneSettings(provider.settings)
         const profile = settings.profiles[settings.defaultProfile]
         Object.keys(overrides).forEach(function (key) {
             profile[key] = overrides[key]
@@ -211,7 +211,8 @@ TestCase {
     function test_providerOwnedSmoothingChangesOnlyCornerJoins() {
         updateSelectedProfile({
             cornerPower: 0.5,
-            cornerSmoothing: 0
+            cornerSmoothing: 0,
+            borderWidth: 0
         })
         const sharp = shape.outerPathData
         updateSelectedProfile({
