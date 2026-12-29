@@ -1501,7 +1501,7 @@ The M08 test-only fixture creates two independent QML engines, gives each a dist
 
 ## D-145 — QML provider packages, skin composition and lifecycle
 
-**Status:** M09 migration contract proposed in PR #37 (2026-12-29); final owner review remains part of migration closure.
+**Status:** M09 package/skin lifecycle specification complete and CI-verified in PR #37 on 2026-12-29 (documentation build #52474159471 and Qt 6.12.1 QML platform smoke #52474159553, candidate head `772f6736f8d5697f33acbc227a5f68f40ad98f25`). Final owner review remains part of migration closure.
 
 The active QML migration uses an installable provider-group containing one or more of the eight category-provider packages. A category package retains the M06 flat root and is the independently versioned/API-compatible unit. A skin pack is a separate named manifest that resolves to one explicitly selected provider package for each of Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. A package group may provide only a subset; a complete skin composition may combine more than one group.
 
