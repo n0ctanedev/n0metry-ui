@@ -1548,7 +1548,7 @@ The audit matrix is `M10-DESIGN-LAW-RECONCILIATION.md`. It classifies Geometry, 
 - M08 global/provider JSON and M09 package/skin JSON remain valid for their limited purposes: persistent user configuration and trusted installed-package/composition manifests. Neither is a visual-render payload.
 - The approved Geometry, Dimensions, Color/N0ir, Surface and Material equations/semantic requirements are retained. The N0ir formulas, coefficients, default inputs and exact 21-role palette regression are not modified.
 - Effects, Typography, Iconography and Motion remain planned laws; Interaction and Accessibility remain partially specified. M10 does not invent their missing parameters or behavior.
-- Active-source contradictions corrected during M10 include the SFX eighth-category listing, provider settings paths/skin ownership, N0ir's identity as the default Color provider rather than a complete skin, withdrawn Geometry notch examples, and the obsolete request for a canonical serialized Geometry path schema.
+- Active-source contradictions corrected during M10 include the SFX eighth-category listing, provider settings paths/skin ownership, N0ir's identity as the default Color provider rather than a complete skin, withdrawn Geometry notch examples, and the obsolete request for a canonical serialized Geometry path schema. The public QML namespace overview now describes eight categories, and the Component API SFX example uses `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/SFX/data.d/` with canonical package casing.
 
 ### Qt 6.12 fidelity findings
 
