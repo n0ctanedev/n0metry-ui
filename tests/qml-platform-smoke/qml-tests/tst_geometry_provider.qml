@@ -229,19 +229,28 @@ TestCase {
         shape.cornerPower = 0.5
         shape.borderWidth = 0
         verify(shape.geometryValid, shape.diagnostic)
+        const intermediateStarted = Date.now()
         verify(waitForRendering(renderer, 5000))
+        const intermediateElapsed = Date.now() - intermediateStarted
+        console.log("M12_GEOMETRY_RENDER backend=software-offscreen case=intermediate elapsed_ms=" + intermediateElapsed)
         shape.cornerPower = 1
         shape.borderWidth = 5
         shape.borderAlignment = "center"
         verify(shape.geometryValid, shape.diagnostic)
+        const borderStarted = Date.now()
         verify(waitForRendering(renderer, 5000))
+        const borderElapsed = Date.now() - borderStarted
+        console.log("M12_GEOMETRY_RENDER backend=software-offscreen case=circular-border elapsed_ms=" + borderElapsed)
     }
     function test_animatedPowerChanges() {
         shape.cornerPower = 0
+        const animationStarted = Date.now()
         powerAnimation.start()
         tryVerify(function () {
             return !powerAnimation.running
         }, 3000)
+        const animationElapsed = Date.now() - animationStarted
+        console.log("M12_GEOMETRY_ANIMATION backend=software-offscreen elapsed_ms=" + animationElapsed)
         compare(shape.cornerPower, 1)
         verify(shape.geometryValid, shape.diagnostic)
     }
