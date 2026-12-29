@@ -329,7 +329,7 @@ Repeat, scroll-step, and other burst-prone events MUST support provider-side coo
 
 **Provider-supplied assets and mappings**
 
-The installed SFX provider package MAY ship sound-effect files in its category package's `data.d/` directory (for example, `/usr/share/n0metry/providers/<owner.pkg_name>/sfx/data.d/`). The provider declares mappings from the canonical `n0.sfx.*` event IDs and supported typed variants to those packaged files. The provider's installed assets and default mappings are package-owned and immutable at runtime.
+The installed SFX provider package MAY ship sound-effect files in its category package's `data.d/` directory (for example, `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/SFX/data.d/`). The provider declares mappings from the canonical `n0.sfx.*` event IDs and supported typed variants to those packaged files. The provider's installed assets and default mappings are package-owned and immutable at runtime.
 
 A user MAY remap any canonical event ID to any compatible SFX file already available on the local system. The user-owned event mapping is stored in the selected provider's user settings and points to the selected local file; it does not overwrite or modify the installed provider package or its `data.d/` assets. A user override applies to that event ID across its typed variants. Removing/resetting the override restores the provider's original event/variant mapping and fallback chain. The selected backend's supported formats remain authoritative; an arbitrary file that the backend cannot decode is not a valid sound asset.
 
