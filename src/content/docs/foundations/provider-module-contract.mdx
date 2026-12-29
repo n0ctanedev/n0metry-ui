@@ -188,22 +188,30 @@ Geometry/
         └── GeometryMath.qml
 ```
 
-Its fixed root exposes one actual typed factory:
+Its fixed root exposes a standalone `standardShape` factory, an internal role-aware `surfaceShape` factory, and recursive `settingsMetadata`. The provider settings snapshot is supplied by the trusted host:
 
 ```qml
 import QtQuick
 import "./qml" as Exports
 
 QtObject {
+    id: provider
+    property var settings: ({})
+
     readonly property Component standardShape: Component {
-        Exports.StandardShape {}
+        Exports.StandardShape { settings: provider.settings }
+    }
+    readonly property Component surfaceShape: Component {
+        Exports.StandardShape { settings: provider.settings }
     }
 }
 ```
 
-The package metadata identifies the Geometry category and declares no category dependencies. `defaults.json` is the sole source of its corner extent, power, border-width and alignment defaults; the resolved corner-smoothing value remains a system input supplied by the host. `StandardShape.qml` is a flat public package export. Its QML math helper is private under `data.d/qml/`.
+The package's `defaults.json` owns a named profile table and a profile assignment for all 25 canonical Surface roles. Its `settingsMetadata` recursively declares each profile member and allowed profile ID; it never duplicates default values. N0ir includes rounded and square profiles. A provider designed for a square visual language can map every role to the square profile.
 
-The application-facing type is `N0metry.Geometry.Shape`; it creates the selected provider's `standardShape` Component internally and forwards width, height, corner extent/power/smoothing and border properties. Applications do not import `./qml`, `Provider.qml`, or a provider-specific URI. The M12 test harness loads this package from its staged install path and injects an engine context map for the facade. The source-hidden proof passed Qt 6.12.1 QML platform smoke [#52584899913](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52584899913), including the public facade and Geometry tests (46 Qt Quick Test cases passed, CTest 1/1). That harness is not a production loader/selector; the production Runtime remains a later milestone.
+The application-facing `N0metry.Geometry.Shape` facade inherits ordinary Qt Quick Item inputs (width/height, implicit dimensions, visibility/enabled and layout behavior). It does not forward any shape-specific input. Its path, validity and diagnostic results are read-only. Only trusted N0metry Components use the private role-aware factory, supplying the immutable canonical Surface role already bound by the framework. App code cannot select a profile or override corner/border construction.
+
+The M12 test host loads this provider from its staged installed path, validates the profile table and all 25 role mappings, applies the effective settings snapshot to the provider entry and injects only the provider into the facade's test context. This remains test-host proof, not a production Runtime/selector.
 
 ## 7. Provider exports and canonical token resolution
 

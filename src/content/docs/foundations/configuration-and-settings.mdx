@@ -141,6 +141,10 @@ readonly property var settingsMetadata: ({
 
 The `schemaVersion` here is the provider-settings schema version. It is distinct from `metadata.json`'s package-metadata `schemaVersion`, and from the N0metry global document version. The settings property descriptors define names, types, descriptions, constraints, enum values where relevant, and the setting's supported apply behavior. They MUST NOT contain defaults.
 
+Object-valued settings use a recursive `properties` descriptor. Every child member MUST be explicitly declared with its name, type, description and applicable constraints; nested objects use another `properties` list. String choices use `enumValues`. Undeclared object members are rejected. An object setting is structured provider configuration, not an unrestricted JSON bag.
+
+Geometry providers use this contract for their profile bank and canonical Surface-role mapping: schema metadata declares profile fields and allowed profile IDs, while installed `defaults.json` supplies the actual profile values and role assignments. The Surface-role vocabulary remains N0metry-owned; the Geometry provider owns only the visual profile assigned to each role. Application QML receives neither profile IDs nor profile parameters as writable properties.
+
 Supported values are JSON data only: booleans, integers, finite numbers, strings, enumerated strings, typed color literals and explicitly declared structured values. A setting descriptor MUST state its exact type and constraints. Unknown property names and undeclared object members are rejected; arrays replace atomically rather than merging by index.
 
 ### 4.2 Installed defaults

@@ -88,7 +88,7 @@ The SFX test Component invokes the private dispatcher hook with the exact event 
 
 ## 7. M12 Geometry facade proof and current boundary
 
-The M12 public Geometry export is `N0metry.Geometry.Shape`. Its staged installed-provider test passed Qt 6.12.1 QML platform smoke [#52584899913](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52584899913): the source provider was hidden and the suite reported 46 passed, 0 failed; this remains a test-host proof rather than a production Runtime/selector. Application-facing QML uses the stable module and never imports a provider package:
+The M12 public Geometry export is `N0metry.Geometry.Shape`. Its revised app-facing contract inherits universal Qt Quick Item inputs and never imports a provider package:
 
 ```qml
 import N0metry.Geometry 1.0
@@ -96,17 +96,12 @@ import N0metry.Geometry 1.0
 Shape {
     width: 180
     height: 110
-    cornerExtent: 12
-    cornerPower: 0.5
-    cornerSmoothing: 0
-    borderWidth: 0
-    borderAlignment: "center"
 }
 ```
 
-The facade forwards per-instance dimensions and the corner/border properties to the active provider's `standardShape` Component. Provider defaults are read from the host-resolved immutable `defaults.json`; an explicit instance assignment takes precedence, including an explicit numeric zero. Smoothing is supplied as an already-resolved N0metry-wide value rather than being duplicated in the provider defaults. The facade exposes validity/diagnostic state, effective constrained dimensions and read-only outer/inner/border path values for this proof.
+Width/height and the rest of Qt's native Item/layout contract are application inputs. There are no writable corner, smoothing, border, profile, or Surface-role properties. The facade publishes read-only computed paths and validity/diagnostic outputs. The installed Geometry provider owns named profiles, each profile's shape parameters, the standalone default profile, and the mapping from all 25 N0metry-owned canonical Surface roles to provider-local profile IDs. Trusted N0metry Components use the provider's internal role-aware factory with their immutable role identity; app code cannot set or change that identity. A square-only provider can map all roles to its square profile.
 
-For M12 tests only, `ProviderTestSetup` loads `Geometry/Provider.qml` from the staged installed package, validates `metadata.json`, reads `defaults.json`, and injects a `n0metryRuntime` context map containing the provider entry, defaults and a resolved zero smoothing baseline. The public QML type creates the provider Component through a Loader. CI hides the Geometry source directory before CTest, so this exercises the installed package. This context map is a test harness seam, **not** the production M07 Runtime, provider catalogue, settings resolver or selector.
+For M12 tests only, `ProviderTestSetup` loads `Geometry/Provider.qml` from the staged installed package, validates `metadata.json`, reads the nested profile/settings JSON, checks the complete 25-role mapping, and applies the resolved snapshot to the provider entry. The `n0metryRuntime` test context contains the provider entry only; no global corner-smoothing input is injected. CI hides the Geometry source directory before CTest, so this exercises the installed package. This context map is a test harness seam, **not** the production M07 Runtime, provider catalogue, settings resolver or selector.
 
 The QML rendering test uses Qt Quick Shapes with SVG path input and a non-zero winding fill for the border ring. This exercises the actual Qt 6.12.1 shape renderer under the existing software/offscreen CI path. It does not certify a physical GPU/window-system backend. The provider remains geometry-only: the test's fill colours belong to the renderer fixture, not the Geometry provider.
 
