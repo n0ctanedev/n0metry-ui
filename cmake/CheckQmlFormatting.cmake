@@ -34,8 +34,6 @@ foreach(qml_file IN LISTS QML_FILES)
         string(REPLACE "\r\n" "\n" formatted_content "${formatted_content}")
 
         if(NOT formatted_content STREQUAL source_content)
-            string(HEX "${formatted_content}" formatted_hex)
-            message(STATUS "QMLFORMAT_HEX:${qml_file}:${formatted_hex}")
             string(APPEND formatting_failures
                 "\n--- qmlformat output for ${qml_file} ---\n${formatted_content}\n"
             )
