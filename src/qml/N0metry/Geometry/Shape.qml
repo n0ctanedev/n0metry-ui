@@ -16,9 +16,13 @@ Item {
         if (!_factory)
             return "The active Geometry provider has no standardShape factory."
         if (_implementation.status === Loader.Error)
-            return "The Geometry provider component failed to load."
+            return "The Geometry provider component failed to load: "
+                + (_factory ? _factory.errorString() : "no factory")
+        if (_implementation.status === Loader.Loading)
+            return "The Geometry provider component is still loading."
         if (!_implementation.item)
-            return "The Geometry provider component has not been instantiated."
+            return "The Geometry provider component has not been instantiated (Loader status "
+                + _implementation.status + ")."
         return _implementation.item.diagnostic
     }
 

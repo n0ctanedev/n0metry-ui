@@ -85,7 +85,8 @@ TestCase {
         baselineSettings = cloneSettings(provider.settings)
         verify(tryVerify(function () {
             return shape.providerReady && shape.geometryValid
-        }, 3000, shape.diagnostic))
+        }, 3000, "Provider ready=" + shape.providerReady
+            + ", valid=" + shape.geometryValid + ", diagnostic=" + shape.diagnostic))
         compare(shape.width, 180)
         compare(shape.height, 110)
         verify(shape.outerPathData.length > 0)
