@@ -1,6 +1,6 @@
 import QtQuick
 import "../data.d/qml" as Internal
-import N0metry.Theme 1.0 as Theme
+import N0metry.Test.Theme 1.0 as Theme
 
 Rectangle {
     id: root

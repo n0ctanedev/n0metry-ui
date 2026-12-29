@@ -8,6 +8,7 @@ endif()
 
 set(checked_count 0)
 set(format_checked_count 0)
+set(formatting_failures "")
 foreach(qml_file IN LISTS QML_FILES)
     if(NOT EXISTS "${qml_file}")
         message(FATAL_ERROR "QML source disappeared after configure: ${qml_file}")
@@ -33,12 +34,12 @@ foreach(qml_file IN LISTS QML_FILES)
         string(REPLACE "\r\n" "\n" formatted_content "${formatted_content}")
 
         if(NOT formatted_content STREQUAL source_content)
-            message(FATAL_ERROR
-                "New M11 QML source is not formatted: ${qml_file}\n"
-                "Run qmlformat -i \"${qml_file}\" with the repository .qmlformat.ini."
+            string(APPEND formatting_failures
+                "\n--- qmlformat output for ${qml_file} ---\n${formatted_content}\n"
             )
+        else()
+            math(EXPR format_checked_count "${format_checked_count} + 1")
         endif()
-        math(EXPR format_checked_count "${format_checked_count} + 1")
     endif()
 
     math(EXPR checked_count "${checked_count} + 1")
@@ -47,3 +48,8 @@ endforeach()
 message(STATUS
     "qmlformat parsed ${checked_count} QML files and confirmed canonical formatting for ${format_checked_count} new M11 files."
 )
+if(NOT formatting_failures STREQUAL "")
+    message(FATAL_ERROR
+        "New M11 QML fixtures need canonical formatting. Apply the qmlformat outputs below:\n${formatting_failures}"
+    )
+endif()
