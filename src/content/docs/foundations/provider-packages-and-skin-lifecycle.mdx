@@ -82,7 +82,7 @@ Rules:
 - categories is a non-empty, duplicate-free array of canonical category directory names.
 - The array MUST match the category directories present in the group exactly. Missing, extra, duplicated, unknown or incorrectly cased entries invalidate the group inventory.
 - Each listed child package MUST contain the fixed M06 files/directories and pass the M06 category-package checks.
-- The group identity is the exact <owner>.<pkg_group_name> directory name. Each child metadata.json.packageId MUST match it.
+- The group identity is the exact &lt;owner&gt;.&lt;pkg_group_name&gt; directory name. Each child metadata.json.packageId MUST match it.
 - The group manifest does not define a separate provider API version. Each category package carries its own providerVersion and apiMajor.
 - Distribution package version/release is owned by the OS package manager, not duplicated in N0metry JSON.
 
@@ -115,7 +115,7 @@ Compatibility rules:
 - The runtime baseline is Qt 6.12.0 or newer within Qt 6 as recorded in the platform baseline. A package that uses a Qt API unavailable in the running minimum baseline is non-conforming; do not invent a second Qt-version field until an actual supported-version compatibility need is established.
 - A missing category, unknown API major, mismatch, cycle, invalid metadata or incomplete provider root rejects the whole candidate composition. There is no partial activation or silent substitution.
 
-The manifest schema version, provider providerVersion, category apiMajor, settings schema version and OS package version are separate version domains. They MUST NOT be conflated.
+The group/skin manifest schema version, category providerVersion, category apiMajor, provider-settings schema version and OS package version are separate version domains. They MUST NOT be conflated.
 
 ## 3. Skin-pack manifest and eight-category selection
 
@@ -237,7 +237,7 @@ The OS package manager owns download, repository authentication, package transac
 **Removal**
 - Removing a provider group makes its category packages unavailable for new composition resolution. A saved skin/custom composition that references it becomes unresolved and remains on disk.
 - A running engine retains its last-known-good in-memory snapshot until it can safely replace it; a new engine/process MUST NOT load a package that is no longer installed/trusted. If the selected composition cannot be completely resolved after restart, N0metry exposes a not-ready/unresolved state and asks the user to select or reinstall a compatible composition rather than activating a partial set.
-- Provider settings under ~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json are retained after package removal. M09 does not automatically delete orphan settings.
+- Provider settings under ~/.local/share/n0metry/&lt;owner&gt;.&lt;pkg_group_name&gt;/&lt;pkg&gt;.json are retained after package removal. M09 does not automatically delete orphan settings.
 - Explicit user cleanup may remove orphaned provider settings after showing the provider identity and affected files. Cleanup is never an implicit side effect of package removal or skin switching.
 - Removing a skin-pack package does not delete custom compositions derived from it. The optional sourceSkin reference may become historical provenance; the saved provider map remains authoritative and is resolved independently.
 
