@@ -1,6 +1,3 @@
-/home/runner/work/n0metry-ui/n0metry-ui/providers/n0ctanedev.n0ir/Geometry/qml/StandardShape.qml
----
-
 import QtQuick
 
 import "../data.d/qml" as Internal

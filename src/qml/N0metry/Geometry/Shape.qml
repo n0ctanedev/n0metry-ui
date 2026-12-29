@@ -1,6 +1,3 @@
-/home/runner/work/n0metry-ui/n0metry-ui/src/qml/N0metry/Geometry/Shape.qml
----
-
 import QtQuick
 
 

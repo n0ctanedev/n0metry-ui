@@ -1,6 +1,3 @@
-/home/runner/work/n0metry-ui/n0metry-ui/tests/qml-platform-smoke/qml-tests/tst_geometry_provider.qml
----
-
 import QtQuick
 
 import QtQuick.Shapes as QuickShapes

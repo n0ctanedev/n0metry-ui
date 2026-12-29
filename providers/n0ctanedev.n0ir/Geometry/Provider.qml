@@ -1,6 +1,3 @@
-/home/runner/work/n0metry-ui/n0metry-ui/providers/n0ctanedev.n0ir/Geometry/Provider.qml
----
-
 import QtQuick
 
 import "./qml" as Exports
