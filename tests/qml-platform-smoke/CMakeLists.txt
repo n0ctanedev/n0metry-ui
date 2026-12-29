@@ -299,7 +299,6 @@ if(BUILD_TESTING)
             "${N0METRY_GEOMETRY_PROVIDER_SOURCE_DIR}/qml/StandardShape.qml"
             "${N0METRY_GEOMETRY_PROVIDER_SOURCE_DIR}/data.d/qml/GeometryMath.qml"
             "${N0METRY_COLOR_PROVIDER_SOURCE_DIR}/Provider.qml"
-            "${N0METRY_COLOR_PROVIDER_SOURCE_DIR}/data.d/qml/ColorMath.js"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         VERBATIM
     )
