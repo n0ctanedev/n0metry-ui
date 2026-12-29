@@ -149,7 +149,7 @@ A token MUST be transformed only by the domain that owns that transformation.
 Examples:
 
 - The Dimensions and Spacing domain owns global UI scale, density eligibility, text scale, and Qt Quick logical-coordinate conversion.
-- The Color domain owns palette derivation, contrast correction, and color-space/gamut handling.
+- The Color domain owns palette derivation, both tint values for every canonical token, contrast/accessibility adaptation, and color-space/gamut handling.
 - Geometry owns shape and region construction, not a second dimensional multiplier.
 - Surface owns only its canonical role identifiers and meanings. It does not own shape construction, Material paint, opacity, or Color derivation.
 - Material owns typed fill expressions and Material opacity for Geometry-defined regions.
