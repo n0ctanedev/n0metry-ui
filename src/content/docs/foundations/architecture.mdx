@@ -86,7 +86,7 @@ The eight provider domains remain separate:
 
 A provider exposes actual QML types, objects, properties and Components. It is not a JavaScript module returning a serialized category description. N0metry owns the stable public facade and internally selects/wires the provider implementation. Category ownership MUST remain separate; a monolithic provider MUST NOT absorb unrelated domains.
 
-The active skin selects one provider implementation for each of the eight categories. The SFX provider responds to N0metry-owned semantic events; it does not own control interaction semantics. Surface and Color role meanings remain specification-owned and are not redefined by a provider.
+A complete skin pack or custom composition selects exactly one provider implementation for each of the eight categories. The SFX provider responds to N0metry-owned semantic events; it does not own control interaction semantics. Surface and Color role meanings remain specification-owned and are not redefined by a provider.
 
 ## 5. Stable facades and provider selection
 
@@ -100,9 +100,9 @@ The exact QML object loading, lifetime, replacement, and failure/last-known-good
 
 Global appearance and provider-level settings are independent domains.
 
-- Global configuration: ~/.local/share/n0metry/global.json.
-- Provider defaults: `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
-- Provider user overrides: `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
+- Global configuration: `~/.local/share/n0metry/global.json`.
+- Provider defaults: `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`.
+- Provider user overrides: `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`.
 
 The global configuration is shared by compatible applications. Provider settings remain scoped to their provider and category. A QML singleton is scoped to one QQmlEngine; it is not, by itself, a cross-process or machine-wide configuration service. Linux host integration owns persistence, watching, validation orchestration, and propagation to independent application engines. Exact configuration lifecycle details belong to the configuration step.
 
@@ -116,11 +116,11 @@ Quickshell provides shell-specific integration for panels, widgets, lock screens
 
 ## 8. Design Laws and mathematical reuse
 
-The Geometry, Color, Material, Dimensions, Surface, Interaction, Accessibility, Typography, Iconography, Effects, and Motion laws define meaning and expected outcomes. They do not define QML class names, Qt API calls, module URIs, CMake targets, provider storage files, or Linux service protocols.
+The Geometry, Color, Material, Dimensions, Surface, Interaction, Accessibility, Typography, Iconography, Effects, Motion and SFX laws define meaning and expected outcomes. They do not define QML class names, Qt API calls, module URIs, CMake targets, provider storage files, or Linux service protocols.
 
 Pure mathematical calculations MAY be isolated, tested, or reused by unrelated software. That reuse does not create a supported non-Qt N0metry runtime, alternate provider ABI, or Web renderer. A non-Qt application is not a conforming N0metry application merely because it reuses a color or geometry formula.
 
-N0ir remains the built-in/default provider skin. Preserve approved OKLCH calculations, exact palette regression, and applicable Geometry laws. The QML implementation must conform to those laws; implementation convenience is not grounds to weaken them.
+N0ir is the built-in/default Color provider. Preserve its approved OKLCH calculations and exact palette regression. Geometry and Surface laws remain N0metry-owned and apply independently of the selected Color provider. The QML implementation must conform to those laws; implementation convenience is not grounds to weaken them.
 
 ## 9. Implementation status
 
