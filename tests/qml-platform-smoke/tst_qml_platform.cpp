@@ -454,13 +454,60 @@ public slots:
         if (!geometryDefaultsDiagnostic.isEmpty()) {
             qFatal("%s", qPrintable(geometryDefaultsDiagnostic));
         }
-        const bool geometryDefaultsValid =
-            geometryDefaults.value(QStringLiteral("cornerExtent")).isDouble()
-            && geometryDefaults.value(QStringLiteral("cornerPower")).isDouble()
-            && geometryDefaults.value(QStringLiteral("borderWidth")).isDouble()
-            && geometryDefaults.value(QStringLiteral("borderAlignment")).isString();
+        const QString defaultProfileId =
+            geometryDefaults.value(QStringLiteral("defaultProfile")).toString();
+        const QJsonObject geometryProfiles = geometryDefaults.value(QStringLiteral("profiles")).toObject();
+        const QJsonObject surfaceProfiles = geometryDefaults.value(QStringLiteral("surfaceProfiles")).toObject();
+        const QStringList canonicalSurfaceRoles = {
+            QStringLiteral("n0.surface.background.canvas"),
+            QStringLiteral("n0.surface.background.content"),
+            QStringLiteral("n0.surface.background.panel"),
+            QStringLiteral("n0.surface.background.raised"),
+            QStringLiteral("n0.surface.background.sunken"),
+            QStringLiteral("n0.surface.overlay.scrim"),
+            QStringLiteral("n0.surface.overlay.modal"),
+            QStringLiteral("n0.surface.overlay.popover"),
+            QStringLiteral("n0.surface.overlay.tooltip"),
+            QStringLiteral("n0.surface.overlay.notification"),
+            QStringLiteral("n0.surface.interactive.primary"),
+            QStringLiteral("n0.surface.interactive.secondary"),
+            QStringLiteral("n0.surface.interactive.quiet"),
+            QStringLiteral("n0.surface.interactive.destructive"),
+            QStringLiteral("n0.surface.frame.subtle"),
+            QStringLiteral("n0.surface.frame.default"),
+            QStringLiteral("n0.surface.frame.strong"),
+            QStringLiteral("n0.surface.frame.focus"),
+            QStringLiteral("n0.surface.feedback.success"),
+            QStringLiteral("n0.surface.feedback.warning"),
+            QStringLiteral("n0.surface.feedback.danger"),
+            QStringLiteral("n0.surface.feedback.information"),
+            QStringLiteral("n0.surface.selection.selected"),
+            QStringLiteral("n0.surface.selection.highlighted"),
+            QStringLiteral("n0.surface.selection.range")
+        };
+        const auto validGeometryProfile = [](const QJsonObject &profile) {
+            const QString alignment = profile.value(QStringLiteral("borderAlignment")).toString();
+            return profile.value(QStringLiteral("cornerExtent")).isDouble()
+                && profile.value(QStringLiteral("cornerPower")).isDouble()
+                && profile.value(QStringLiteral("cornerSmoothing")).isDouble()
+                && profile.value(QStringLiteral("borderWidth")).isDouble()
+                && (alignment == QStringLiteral("inside")
+                    || alignment == QStringLiteral("center")
+                    || alignment == QStringLiteral("outside"));
+        };
+        bool geometryDefaultsValid = !defaultProfileId.isEmpty()
+            && geometryProfiles.contains(defaultProfileId)
+            && validGeometryProfile(geometryProfiles.value(defaultProfileId).toObject())
+            && validGeometryProfile(geometryProfiles.value(QStringLiteral("rounded")).toObject())
+            && validGeometryProfile(geometryProfiles.value(QStringLiteral("square")).toObject())
+            && surfaceProfiles.size() == canonicalSurfaceRoles.size();
+        for (const QString &role : canonicalSurfaceRoles) {
+            const QString profileId = surfaceProfiles.value(role).toString();
+            geometryDefaultsValid = geometryDefaultsValid
+                && !profileId.isEmpty() && geometryProfiles.contains(profileId);
+        }
         if (!geometryDefaultsValid) {
-            qFatal("Geometry defaults.json is missing a typed standard-profile default.");
+            qFatal("Geometry defaults.json must define valid named profiles and map all 25 canonical Surface roles.");
         }
 
         QQmlComponent geometryProviderEntry(engine, QUrl::fromLocalFile(geometryEntryPath));
@@ -475,18 +522,15 @@ public slots:
         }
         geometryProvider->setParent(engine);
 
+        if (!geometryProvider->setProperty("settings", geometryDefaults.toVariantMap())) {
+            qFatal("Installed Geometry provider does not accept its validated settings snapshot.");
+        }
+
         QVariantMap geometryRuntime;
         geometryRuntime.insert(
             QStringLiteral("geometryProvider"),
             QVariant::fromValue(geometryProvider)
         );
-        geometryRuntime.insert(
-            QStringLiteral("geometryDefaults"),
-            geometryDefaults.toVariantMap()
-        );
-        // The global smoothing resolver is not frozen by the Geometry law.
-        // This zero value is the test host's explicit resolved baseline.
-        geometryRuntime.insert(QStringLiteral("cornerSmoothing"), 0.0);
         engine->rootContext()->setContextProperty(
             QStringLiteral("n0metryRuntime"),
             geometryRuntime
