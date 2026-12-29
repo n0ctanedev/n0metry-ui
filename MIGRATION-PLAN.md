@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M08 are complete and checkpointed; M09 is active. The D-141 flat provider package contract and D-142 Component/Engine ownership contract were approved on 2026-12-29. The revised installed-path Material package proof passed Qt 6.12.1 QML platform smoke #52364716810 and documentation build #52364716803 on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML job verified build, staged installation, provider/package lint, removal of the build-tree shared dependency module, and runtime tests while the source provider directory was hidden; CTest passed 1/1. This is a test-only contract proof, not a shipped production runtime/provider loader.
+> **Status:** Owner-directed architecture rewrite plan; M01–M09 are complete and checkpointed; M10 is active. The D-141 flat provider package contract and D-142 Component/Engine ownership contract were approved on 2026-12-29. The revised installed-path Material package proof passed Qt 6.12.1 QML platform smoke #52364716810 and documentation build #52364716803 on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML job verified build, staged installation, provider/package lint, removal of the build-tree shared dependency module, and runtime tests while the source provider directory was hidden; CTest passed 1/1. This is a test-only contract proof, not a shipped production runtime/provider loader.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M08 complete; M09 active |
-| Active step | **M09 — Define skin packages, dependencies, trust and lifecycle** |
-| Last completed step | **M08 — Finalize global configuration and provider settings for QML** |
-| Current M09 focus | Draft the QML-native provider-group/category manifest, eight-category skin composition/custom save contract, trusted system package roots, lifecycle and SFX asset policy; run docs CI and audit links before closing M09. |
+| Migration status | In progress; M01–M09 complete; M10 active |
+| Active step | **M10 — Reconcile every design law with the QML-native implementation** |
+| Last completed step | **M09 — Define skin packages, dependencies, trust and lifecycle** |
+| Current blocker | None. M09 passed documentation build #52474159471 and Qt 6.12.1 QML platform smoke #52474159553 on `772f6736f8d5697f33acbc227a5f68f40ad98f25`; the new route was generated and its four internal foundation targets were verified. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -998,13 +998,13 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] A selectable skin resolves to exactly one compatible provider for each of the eight canonical categories.
 - [x] Provider trust roots, executable-QML boundary and invalid-package failure behavior are documented.
 - [x] The user can edit/save a composition without changing installed package contents.
-- [ ] Documentation build and route/link checks pass on the final M09 head.
+- [x] Documentation build and route/link checks pass on the final M09 head.
 
-**Verification:** The normative draft, foundation index, terminology and D-145 decision record are committed on `Migration`. Documentation CI and route/link verification are pending for the current M09 candidate. Keep M09 active until they pass and the checkpoint is recorded.
+**Verification (2026-12-29):** Documentation build #52474159471 passed on head `772f6736f8d5697f33acbc227a5f68f40ad98f25` and generated `foundations/provider-packages-and-skin-lifecycle/index.html`. The four internal foundation targets (M06 provider package, M07 runtime/dispatch, M08 configuration and Qt platform baseline) were fetched and verified to exist. The Qt 6.12.1 QML platform smoke #52474159553 also passed the complete configure/build/staged-install/lint/source-hidden CTest sequence. M09 is complete at the specification/verification level; it does not claim production package-manager/runtime implementation.
 
 **Implementation boundary:** M09 defines manifests, trust and lifecycle. It does not ship a package manager, provider downloader, production provider catalogue, skin selector/editor, package signature system, QML sandbox or SFX playback backend. Production package discovery/activation is implemented in the assigned runtime milestones; SFX backend is M14 and hardening is M17.
 
-- [ ] M09 complete
+- [x] M09 complete
 
 ### M10 — Reconcile every design law with the QML-native implementation
 
@@ -1235,6 +1235,7 @@ Append one record after every completed migration step. Do not overwrite earlier
 | M06 | COMPLETE — D-141 flat package/root contract owner-approved and installed-path proof CI-verified | Implementation checkpoint: `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`; synchronized closeout checkpoint: current M06 closeout commit | `providers/n0ctanedev.n0ir/Material/`; `tests/qml-platform-smoke/`; `src/content/docs/foundations/provider-module-contract.mdx`; `MIGRATION-PLAN.md`, `DECISIONS.md`, `AGENTS.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `N0METRY-MASTER-PLAN.md` | QML platform smoke #52364716810 passed Qt 6.12.1 configure/build, staged install, QML/package lint, shared-support build-tree removal, source-directory-hidden installed-path CTest (1/1); docs build #52364716803 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. Earlier URI-based smoke evidence is historical only. | One real Material category fixture uses the approved flat package root with file-loaded `Provider.qml`, public `qml/` exports, private `data.d/qml/` helper, metadata-only identity/dependencies, and defaults-only `defaults.json`. A test-only stable facade receives the typed factory from the host composition and does not import a provider module. This is a tested package/facade contract, not a production provider loader/runtime. |
 | M07 | COMPLETE — runtime/facade/Surface-resolution/SFX-dispatch contract and test-only proof CI-verified | Implementation/test head: `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c` | `tests/qml-platform-smoke/N0metryPrivate/Runtime/`; alternate installed Material provider fixture; Component dispatch seam; `src/content/docs/foundations/qml-runtime-and-dispatch.mdx`; synchronized plan/roadmap/state/master/governance docs | Qt 6.12.1 QML platform smoke #52367798089 and docs build #52367798147 passed on current head. The QML workflow staged both Material candidates, linted, removed build-tree ProviderSupport, hid both source package directories, and passed CTest 1/1. | Test-only per-engine provider composition switches installed providers behind the stable facade, retains last-known-good on failure, pairs Geometry/Material factories by Surface role, and routes distinct SFX event tokens through Component → private dispatcher → exact provider/user file mapping → mock shared playback service. Production Engine, complete 25-role providers, SFX package and actual playback remain later implementation milestones. |
 | M08 | COMPLETE — configuration contract and cross-engine proof CI-verified | Checkpoint implementation head: `315963a37c96411a26b3557b9d4d57b862301e36` | `src/content/docs/foundations/configuration-and-settings.mdx`; provider/runtime contract links; `tests/qml-platform-smoke/tst_qml_platform.cpp`; `tests/qml-platform-smoke/qml-tests/tst_configuration_snapshots.qml`; M08 governance docs | Qt 6.12.1 QML platform smoke #52472991084 passed, including configure/build, staged install, QML lint and source-hidden installed-path CTest 1/1; documentation build #52472991112 passed. | D-144 and the test-only two-engine fixture are verified. Production persistence/file watching is M16; SFX backend M14; hardening M17. |
+| M09 | COMPLETE — provider groups, skin composition, trust and lifecycle contract verified | Candidate head: `772f6736f8d5697f33acbc227a5f68f40ad98f25` | `src/content/docs/foundations/provider-packages-and-skin-lifecycle.mdx`; foundations index; terminology; D-145; M09 governance updates | Documentation build #52474159471 passed and generated the new route; all four referenced foundation targets exist. Qt 6.12.1 QML platform smoke #52474159553 also passed its full job. | Provider manifests, complete eight-category skins, custom composition path, version/API pins, dependency graph, system trust boundary, package lifecycle and SFX asset policy are specified. No production manager/sandbox/audio backend is claimed. |
 
 Use this template for each new record:
 
