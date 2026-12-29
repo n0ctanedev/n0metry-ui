@@ -11,7 +11,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M08 complete; M09 active |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M07 complete; M08 active pending QML CI |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
@@ -21,7 +21,7 @@ The owner approved the nine-module public QML URI hierarchy as proposed: `N0metr
 
 The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
 
-**Current M09 action:** Define the installable provider-group/category package manifest, skin composition format, compatibility/dependency rules, trusted package roots, update/rollback/removal behavior, and retention/cleanup of orphaned provider settings. Reconcile reusable concepts from legacy PR #35 without restoring its JavaScript/compiled-JSON runtime. Keep provider QML as trusted code; do not claim sandboxing.
+**Current M08 action:** The independent global/provider settings contract and two-engine QML test fixture are implemented. Finish the Qt 6.12.1 QML smoke run on the final synchronized head, fix any test failures, and only then close M08. The documentation build has passed. Do not begin M09 while the M08 QML acceptance test is pending.
 
 ### M06 checkpoint — complete; flat provider package contract tested
 
@@ -33,13 +33,11 @@ The revised Material fixture is installed from the flat source package, loaded b
 
 The M07 contract is documented in [QML Runtime, Provider Composition and SFX Dispatch](src/content/docs/foundations/qml-runtime-and-dispatch.mdx). It defines one private runtime context per `QQmlEngine`, atomic provider candidate activation/last-known-good retention, stable facade delegation, same-key Geometry/Material resolution from canonical Surface roles, and a private Engine SFX dispatcher. Each `n0.sfx.*` token is one distinct event identity; the selected SFX provider maps the exact token to an audio-file path, while a same-token user override changes only the path. The test-only QML fixture switches between two installed Material candidates, rejects a broken candidate without publishing it, checks Surface-role factory pairing, and invokes the dispatcher from the test Component. Qt 6.12.1 QML smoke #52367798089 and docs build #52367798147 passed on current head `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c`; the QML job hid both provider sources, removed the build-tree shared support module and passed CTest 1/1. The playback service is mocked; this does not claim a production Engine, full 25-role provider composition, SFX package or real audio backend. Those remain in M11–M15, with Qt Multimedia/SFX playback in M14.
 
-### M08 checkpoint — complete
+### M08 checkpoint — active; final QML verification pending
 
-The normative M08 contract is [Global Configuration and Provider Settings](src/content/docs/foundations/configuration-and-settings.mdx), recorded in D-144. Global configuration at `~/.local/share/n0metry/global.json` and provider settings at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json` are separate domains with independent defaults, schemas and precedence. Provider metadata remains descriptions/constraints only; installed `defaults.json` is immutable and authoritative. SFX settings use the three fixed channels, All sounds/Events/None presets (Custom is derived), three gains and same-token local-file remaps. A test-only fixture proves two independent QML engines receive the same validated global snapshot and retain the last-valid snapshot after an invalid update. The production host service is deliberately deferred to M16, SFX backend to M14 and hardening to M17.
+The normative M08 contract is [Global Configuration and Provider Settings](src/content/docs/foundations/configuration-and-settings.mdx), recorded in D-144. The independent global/provider paths, schemas, precedence, settings metadata/default ownership, SFX channel/preset/gain/remapping model, atomic persistence/recovery and cross-process/cross-engine contract are documented. The test-only fixture creates two independent QML engines with distinct adapters and checks synchronized snapshots plus invalid-update retention/diagnostics. Documentation build #52471950354 passed. Qt 6.12.1 QML smoke #52471950362 remains queued behind an earlier runner; M08 stays active until that test passes.
 
-### M09 checkpoint — active
-
-M09 owns provider/skin package manifests, composition, compatibility, trust, installation/update/rollback/removal and orphaned settings lifecycle. Reconcile legacy package concepts without reviving the superseded JS/JSON generation runtime.
+M09 has not started. Do not advance until M08's final QML CI is green.
 
 ### M05 checkpoint — complete
 

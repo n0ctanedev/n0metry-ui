@@ -45,7 +45,7 @@ The M07 contract is documented in [QML Runtime, Provider Composition and SFX Dis
 
 The normative contract is [Global Configuration and Provider Settings](src/content/docs/foundations/configuration-and-settings.mdx), with D-144. Global configuration is stored at `~/.local/share/n0metry/global.json`; provider settings are stored separately at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`, resolved over immutable installed `defaults.json`. Global appearance/Color inputs are N0metry-owned and read-only to providers. Provider `settingsMetadata` describes setting schemas only and never duplicates default values. The SFX settings retain Events/Attentions/Response, exactly three gains, All sounds/Events/None presets and same-token user event-file remaps; installed event mappings/assets remain in provider `data.d/`.
 
-The contract defines strict schema/version validation, explicit migrations, invalid-file recovery, owner-only permissions, locked atomic writes, last-valid publication and cross-process/cross-engine notification without a mandatory daemon. The test-only M08 fixture creates two independent `QQmlEngine` instances with distinct adapters, publishes one valid global snapshot update, and verifies both observe it; an invalid appearance update is rejected with an actionable diagnostic while both engines retain the last valid revision. This is not a production persistence/file-watching service or Settings UI. Production host integration remains M16, SFX backend M14 and hardening M17. M09 is active for provider/skin package lifecycle.
+The contract defines strict schema/version validation, explicit migrations, invalid-file recovery, owner-only permissions, locked atomic writes, last-valid publication and cross-process/cross-engine notification without a mandatory daemon. The test-only M08 fixture creates two independent `QQmlEngine` instances with distinct adapters, publishes one valid global snapshot update, and verifies both observe it; an invalid appearance update is rejected with an actionable diagnostic while both engines retain the last valid revision. This is not a production persistence/file-watching service or Settings UI. Production host integration remains M16, SFX backend M14 and hardening M17. The documentation build passed on the current M08 candidate; the Qt 6.12.1 QML smoke workflow is still queued, so M08 remains active and M09 has not started.
 
 
 The remaining sections preserve earlier project history. Any conflict between an older proposal and this boundary is resolved in favor of D-131/D-132 and MIGRATION-PLAN.md.
@@ -54,7 +54,7 @@ The remaining sections preserve earlier project history. Any conflict between an
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract and cross-engine test proof completed; M01–M08 checkpointed; M09 active; legacy architecture sections retained for historical context)  
+> **Last consolidated:** 2026-12-29 (D-141/D-142 provider and Component contracts finalized; D-144 global/provider settings contract drafted and cross-engine test fixture added; M01–M07 checkpointed; M08 final Qt CI pending; legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  

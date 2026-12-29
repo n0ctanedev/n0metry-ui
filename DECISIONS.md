@@ -1460,7 +1460,7 @@ The M07 test proof covers candidate switching, last-known-good retention, one ca
 
 ## D-144 — Independent global/provider settings schemas and propagation
 
-**Status:** M08 configuration contract finalized; cross-engine test-only snapshot proof CI-verified (2026-12-29). Production persistence/service implementation remains in M11 and later hardening milestones.
+**Status:** M08 configuration contract and cross-engine test-only snapshot fixture implemented (2026-12-29); final Qt CI verification pending. Production persistence/service implementation remains in M16 and later hardening milestones.
 
 N0metry has exactly two independent persistent configuration domains:
 
