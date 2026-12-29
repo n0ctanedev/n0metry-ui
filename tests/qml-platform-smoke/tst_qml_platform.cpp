@@ -526,10 +526,88 @@ public slots:
             qFatal("Installed Geometry provider does not accept its validated settings snapshot.");
         }
 
+        const QString colorPackageDirectory =
+            QString::fromUtf8(N0METRY_COLOR_PROVIDER_PACKAGE_DIR);
+        const QString colorMetadataPath =
+            QString::fromUtf8(N0METRY_COLOR_PROVIDER_METADATA_FILE);
+        const QString colorPackageGroup =
+            QString::fromUtf8(N0METRY_COLOR_PROVIDER_PACKAGE_GROUP);
+        const QString colorEntryPath =
+            QString::fromUtf8(N0METRY_COLOR_PROVIDER_ROOT_FILE);
+        const QString colorDefaultsPath = QDir(colorPackageDirectory).filePath(
+            QStringLiteral("defaults.json")
+        );
+        if (!QFileInfo::exists(colorEntryPath)
+            || !QFileInfo::exists(QDir(colorPackageDirectory).filePath(
+                QStringLiteral("data.d/qml/ColorMath.js")
+            ))
+            || !QFileInfo::exists(QDir(colorPackageDirectory).filePath(
+                QStringLiteral("data.d/qml/qmldir")
+            ))
+            || !QFileInfo::exists(QDir(colorPackageDirectory).filePath(
+                QStringLiteral("qml/qmldir")
+            ))) {
+            qFatal("Installed Color provider package is incomplete at %s.",
+                   qPrintable(colorPackageDirectory));
+        }
+
+        QString colorMetadataDiagnostic;
+        const QJsonObject colorMetadata =
+            readJsonObject(colorMetadataPath, &colorMetadataDiagnostic);
+        if (!colorMetadataDiagnostic.isEmpty()) {
+            qFatal("%s", qPrintable(colorMetadataDiagnostic));
+        }
+        colorMetadataDiagnostic = validateProviderMetadata(
+            colorMetadata,
+            colorPackageGroup,
+            QFileInfo(colorPackageDirectory).fileName()
+        );
+        if (!colorMetadataDiagnostic.isEmpty()) {
+            qFatal("Installed Color provider metadata failed validation: %s",
+                   qPrintable(colorMetadataDiagnostic));
+        }
+
+        QString colorDefaultsDiagnostic;
+        const QJsonObject colorDefaults =
+            readJsonObject(colorDefaultsPath, &colorDefaultsDiagnostic);
+        if (!colorDefaultsDiagnostic.isEmpty()) {
+            qFatal("%s", qPrintable(colorDefaultsDiagnostic));
+        }
+        if (!colorDefaults.isEmpty()) {
+            qFatal("N0metry global Color controls MUST NOT be duplicated in provider defaults.json.");
+        }
+
+        QQmlComponent colorProviderEntry(engine, QUrl::fromLocalFile(colorEntryPath));
+        if (colorProviderEntry.isError()) {
+            qFatal("Could not load installed Color Provider.qml: %s",
+                   qPrintable(colorProviderEntry.errorString()));
+        }
+        QObject *colorProvider = colorProviderEntry.create(engine->rootContext());
+        if (!colorProvider) {
+            qFatal("Could not instantiate installed Color Provider.qml: %s",
+                   qPrintable(colorProviderEntry.errorString()));
+        }
+        colorProvider->setParent(engine);
+
+        QVariantMap colorGlobalSettings;
+        colorGlobalSettings.insert(QStringLiteral("revision"), 0);
+        colorGlobalSettings.insert(QStringLiteral("appearance.mode"), QStringLiteral("dark"));
+        colorGlobalSettings.insert(QStringLiteral("color.seed"), QStringLiteral("#FF0000"));
+        colorGlobalSettings.insert(QStringLiteral("color.chroma"), 100);
+        colorGlobalSettings.insert(QStringLiteral("color.contrast"), 100);
+        colorGlobalSettings.insert(QStringLiteral("color.neon"), 100);
+        if (!colorProvider->setProperty(QStringLiteral("globalSettings"), colorGlobalSettings)) {
+            qFatal("Installed Color provider does not accept the N0metry global settings snapshot.");
+        }
+
         QVariantMap geometryRuntime;
         geometryRuntime.insert(
             QStringLiteral("geometryProvider"),
             QVariant::fromValue(geometryProvider)
+        );
+        geometryRuntime.insert(
+            QStringLiteral("colorProvider"),
+            QVariant::fromValue(colorProvider)
         );
         engine->rootContext()->setContextProperty(
             QStringLiteral("n0metryRuntime"),
