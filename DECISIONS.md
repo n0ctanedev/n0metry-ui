@@ -1472,6 +1472,7 @@ The provider default path is `/usr/share/n0metry/providers/<owner>.<pkg_group_na
 ### Schema and sole-source ownership
 
 - Global setting IDs, meanings, defaults, types and validation are N0metry-owned. Providers cannot add or redefine global keys.
+- The V1 global appearance inputs include `appearance.mode` (light/dark, default dark), `color.seed` (fully saturated sRGB `#RRGGBB`, default `#FF0000`), `color.chroma` (0–100, default 100), `color.contrast` (0–100, default 100), and `color.neon` (0–300, default 100). These preserve the locked N0ir V1 defaults; the selected Color provider receives them as read-only global context and cannot redeclare them as provider settings. Expressive/Restrained variant selection remains open for M10.
 - `global.json` is a versioned partial override document with root keys `schemaVersion` and `settings`; absent keys resolve to N0metry defaults.
 - Provider `settingsMetadata` describes setting names, types, descriptions, constraints, enum members and apply behavior, and carries its own settings-schema version. It MUST NOT contain default values.
 - The package's `defaults.json` is the sole source of installed default setting values. It is a values-only object; provider identity and category remain in `metadata.json`.
