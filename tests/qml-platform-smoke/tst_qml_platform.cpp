@@ -596,7 +596,7 @@ public slots:
         colorGlobalSettings.insert(QStringLiteral("color.chroma"), 100);
         colorGlobalSettings.insert(QStringLiteral("color.contrast"), 100);
         colorGlobalSettings.insert(QStringLiteral("color.neon"), 100);
-        if (!colorProvider->setProperty(QStringLiteral("globalSettings"), colorGlobalSettings)) {
+        if (!colorProvider->setProperty("globalSettings", colorGlobalSettings)) {
             qFatal("Installed Color provider does not accept the N0metry global settings snapshot.");
         }
 
