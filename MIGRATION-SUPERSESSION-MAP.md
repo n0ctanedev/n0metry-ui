@@ -16,10 +16,10 @@ The owner-directed target is a Linux desktop UI framework implemented primarily 
 - The runtime is Linux/QML-dependent. There is no portable TypeScript/JavaScript Engine, JavaScript ESM provider root, compile(context) provider interface, generic JSON visual-generation document, renderer adapter ABI, Web renderer, or platform-neutral UI runtime.
 - Public applications consume canonical hierarchical N0metry QML modules and stable application-facing facades. They do not import N0ir or any other provider to construct ordinary UI.
 - Providers expose actual QML types, objects, and Components. N0metry selects and wires the selected implementation behind its public facade.
-- The seven provider responsibility domains remain Geometry, Material, Color, Effects, Typography, Iconography, and Motion. Category ownership remains separate.
+- The current model has eight provider responsibility domains: Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. This supersedes the seven-category inventory recorded by the initial M01 audit before the Component/SFX and provider-lifecycle decisions.
 - Quickshell is an integration target, not a dependency of ordinary Qt Quick applications. Native Qt/C++ is limited to justified host/system integration.
 - Design laws remain mathematical, visual, semantic, and behavioral authorities independent of QML syntax wherever meaningful. Qt/QML details belong in runtime/provider contracts.
-- N0ir remains the built-in/default provider skin by owner direction. The existing repository contains the N0ir Color calculation implementation and tests; it does not contain a complete seven-category N0ir QML skin yet.
+- N0ir remains the built-in/default Color provider by owner direction. The existing repository contains the N0ir Color calculation implementation and tests; it does not contain a complete eight-category N0ir QML skin yet.
 - The proposed public namespaces include N0metry.Components, N0metry.Layouts, N0metry.Primitives, N0metry.Geometry, N0metry.Theme, N0metry.Icons, N0metry.Effects, N0metry.Motion, and N0metry.Runtime. These are candidates, not finalized exports; exact URIs, registrations, type names, and exports belong to M04.
 
 ## 2. Repository inventory and file-by-file treatment
@@ -63,7 +63,7 @@ The audited recursive Git tree contains **49 tracked files**. The table assigns 
 | src/content/docs/foundations/architecture.mdx | Supersede as active architecture | Rewrite around Linux/Qt Quick/QML, canonical public modules, stable facades, actual QML provider objects/Components, internal provider selection, and limited native host duties. Keep reusable design laws and historical architecture links appropriately. |
 | src/content/docs/foundations/engine-and-host-integration.mdx | Supersede / rewrite | Replace portable JS Engine loading and JSON-generation host integration with QML Engine/module loading, provider composition, shared configuration across independent application engines, and justified C++/Linux host services. |
 | src/content/docs/foundations/index.mdx | Update | Retain foundations navigation but rename/re-describe pages as QML-native runtime documentation when those pages are rewritten. |
-| src/content/docs/foundations/layers-and-scripting.mdx | Supersede / rewrite | Replace the JS ESM root and compile model with actual QML provider modules, QML types/objects/Components, seven category responsibilities, package/skin composition, and facade-owned selection. QML expression JavaScript is not a standalone provider runtime. |
+| src/content/docs/foundations/layers-and-scripting.mdx | Supersede / rewrite | Replace the JS ESM root and compile model with actual QML provider modules, QML types/objects/Components, eight category responsibilities, package/skin composition, and facade-owned selection. QML expression JavaScript is not a standalone provider runtime. |
 | src/content/docs/foundations/provider-root-and-engine-api.mdx | Supersede / rewrite | Retire createEngine(), compile(request), default-export descriptors, compile(context), and JSON results as active contracts. Specify QML module/object/component entry and ownership in its planned replacement. |
 | src/content/docs/foundations/terminology.mdx | Update | Retain shared design-law terms. Replace stale meanings for Engine, provider root, compilation, renderer, host, generation and configuration with QML-native terms; distinguish a QML Engine from the retired portable JavaScript Engine. |
 | src/content/docs/guides/index.mdx | Keep | Empty/planned guide index; add QML development and application-consumption guidance only when those later steps produce real contracts. |
@@ -105,13 +105,13 @@ The following remain design-law requirements even though the old Geometry provid
 
 ### 3.3 Provider, skin and configuration direction
 
-- Keep the seven provider responsibility domains, modular skins, and one selected implementation per provider category in a skin composition.
+- Keep the eight provider responsibility domains, modular skins, and one selected implementation per provider category in a skin composition. A provider group may contain only a subset; a resolved skin composition selects one compatible provider for all eight categories.
 - Applications consume canonical N0metry QML APIs. They never need provider-specific imports to construct normal UI.
 - Provider implementations expose QML objects, components and types. Provider selection is internal to N0metry's stable facades.
 - Preserve independent configuration domains:
   - Global configuration: ~/.local/share/n0metry/global.json.
-  - Provider defaults: /usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json.
-  - Provider user overrides: ~/.local/share/n0metry/<owner.pkg_name>/<category>.json.
+  - Provider defaults: /usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json.
+  - Provider user overrides: ~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json.
 - Do not restore the earlier one-chain /etc/n0metry → ~/.config/n0metry model.
 - Preserve compatible skin/package concepts from PR #35, but package manifest details, package lifecycle, validation and installation remain to be specified. A package is not a provider category and is not a compiled visual-generation envelope.
 - QML module registration, type URIs, provider discovery/selection, global config ownership across independent QQmlEngine instances and the native host boundary remain open until their ordered migration steps.
