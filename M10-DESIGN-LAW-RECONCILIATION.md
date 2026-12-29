@@ -111,7 +111,7 @@ M10 may be checkpointed only when all of the following hold:
 - [x] The stale SFX/provider, Geometry notch/path-serialization and old seven-category/path references are corrected in active guidance.
 - [x] Every unresolved owner choice and downstream implementation/conformance gap is recorded with a safe current rule, source-decision traceability where available, and an explicit owner/action; no missing behavior was silently frozen.
 - [x] Owner review of the M10 decision/gap ledger (D-146/D-147) is complete: OD-01/02 are resolved, OD-03 is superseded by tint-pair semantics, OD-04's ownership direction is accepted with detailed platform precedence deferred, and OD-05 is explicitly deferred to platform-independent Design Laws.
-- [x] Documentation build and route/link checks pass on the final M10 head.
+- [ ] Documentation build and route/link checks pass on the updated M10 head.
 - [x] Qt 6.12.1 QML platform smoke passes on the same final head; this verifies the established QML platform/provider fixture, not implementation of the M10 semantic laws.
 
 **Previous final-head verification (2026-12-29):** Documentation build #52477564604 and Qt 6.12.1 QML platform smoke #52477564745 passed on `835a74dac4c8ff127015b23e03170d160aedad44`. D-147's Color/Material law updates, named-tint Visualizer model and owner-review checkpoint require fresh docs/route and Qt platform verification on the new Migration head.
