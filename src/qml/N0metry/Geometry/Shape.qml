@@ -4,6 +4,8 @@ import QtQuick
 
 // Application-facing facade; provider owns visual styling.
 
+
+
 Item {
 
     id: root
