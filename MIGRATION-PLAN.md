@@ -19,7 +19,7 @@ This plan governs the complete N0metry architecture migration from the previous 
 | Migration status | In progress; M01–M08 complete; M09 active |
 | Active step | **M09 — Define skin packages, dependencies, trust and lifecycle** |
 | Last completed step | **M08 — Finalize global configuration and provider settings for QML** |
-| Current blocker | M08 is complete: Qt 6.12.1 QML platform smoke #52472991084 and documentation build #52472991112 both passed on `315963a37c96411a26b3557b9d4d57b862301e36`. M09 package, skin-composition, trust and lifecycle specification is now active. |
+| Current M09 focus | Draft the QML-native provider-group/category manifest, eight-category skin composition/custom save contract, trusted system package roots, lifecycle and SFX asset policy; run docs CI and audit links before closing M09. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -978,23 +978,31 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Goal:** Specify how Linux desktop users install providers and select a skin composition safely.
 
-**Required work:**
-- Define provider group/package manifest and category module installation layout.
-- Define skin composition and editable custom selection behavior.
-- Define package/API compatibility and category dependencies.
-- Define update, rollback, removal and orphaned-settings behavior.
-- Define trusted provider package roots and provider trust policy.
-- Define how the runtime loads installed providers without treating arbitrary import paths as safe.
-- Define SFX package audio assets under the provider category's `data.d/` directory, provider event/variant mappings, user-owned per-event local-file overrides, supported format policy, and asset-resolution failure behavior.
-- Review the active draft package model and adapt reusable concepts to QML.
-- Do not introduce a generic sandbox claim.
+**Completed contract work:**
+- [x] Define the provider-group inventory manifest at `provider-group.json` without duplicating category-package metadata/defaults.
+- [x] Preserve the M06 category package structure under `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/`.
+- [x] Define the separate system skin root and exact eight-category `skin.json` map.
+- [x] Define category API-major compatibility, exact skin provider-version pins and acyclic category dependency resolution.
+- [x] Define deconstruction, category replacement, custom composition saves and source-skin provenance under the user-owned N0metry data directory.
+- [x] Define system trust roots, OS package-manager ownership, root-owned/non-writable path requirements, path/symlink validation and fixed Provider.qml loading.
+- [x] Explicitly state that provider QML is trusted executable code and is not sandboxed.
+- [x] Define candidate validation/activation, last-known-good behavior, package-manager rollback ownership, removal/unresolved-selection behavior and explicit-only orphan settings cleanup.
+- [x] Define SFX exact-token package-relative data.d mappings, user override behavior, baseline WAV/PCM media profile, runtime MIME validation and silence fallback.
+- [x] Reconcile the owner-confirmed D-129/D-130 provider-group/editable-composition direction with the eight-category QML system; do not adopt the superseded JavaScript/JSON provider runtime.
+
+**Normative draft:** [Provider Packages, Skin Compositions and Lifecycle](src/content/docs/foundations/provider-packages-and-skin-lifecycle.mdx), recorded as proposed migration contract D-145. The draft intentionally leaves cryptographic package signing, per-user provider roots, a N0metry downloader/archive installer, per-skin provider-settings overrides and backend-independent compressed audio formats out of V1. The OS package manager owns package authentication and filesystem transactions; QML trust is not described as a sandbox.
 
 **Acceptance criteria:**
-- Package/provider/skin terminology and responsibilities are unambiguous.
-- Install paths, manifest fields, Provider.qml entry locations and compatibility rules are defined.
-- A skin selection resolves to one compatible provider per category.
-- Provider trust and failure handling are documented.
-- The user can edit/save a composition without changing installed package contents.
+- [x] Provider group, category package, skin pack and custom composition terminology and ownership are unambiguous.
+- [x] Install paths, group/skin manifest shapes, Provider.qml entry locations and compatibility rules are defined.
+- [x] A selectable skin resolves to exactly one compatible provider for each of the eight canonical categories.
+- [x] Provider trust roots, executable-QML boundary and invalid-package failure behavior are documented.
+- [x] The user can edit/save a composition without changing installed package contents.
+- [ ] Documentation build and route/link checks pass on the final M09 head.
+
+**Verification:** The normative draft, foundation index, terminology and D-145 decision record are committed on `Migration`. Documentation CI and route/link verification are pending for the current M09 candidate. Keep M09 active until they pass and the checkpoint is recorded.
+
+**Implementation boundary:** M09 defines manifests, trust and lifecycle. It does not ship a package manager, provider downloader, production provider catalogue, skin selector/editor, package signature system, QML sandbox or SFX playback backend. Production package discovery/activation is implemented in the assigned runtime milestones; SFX backend is M14 and hardening is M17.
 
 - [ ] M09 complete
 
