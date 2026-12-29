@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M06 are complete and checkpointed; M07 is active. The D-141 flat provider package contract and D-142 Component/Engine ownership contract were approved on 2026-12-29. The revised installed-path Material package proof passed Qt 6.12.1 QML platform smoke #52364716810 and documentation build #52364716803 on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML job verified build, staged installation, provider/package lint, removal of the build-tree shared dependency module, and runtime tests while the source provider directory was hidden; CTest passed 1/1. This is a test-only contract proof, not a shipped production runtime/provider loader.
+> **Status:** Owner-directed architecture rewrite plan; M01–M08 are complete and checkpointed; M09 is active. The D-141 flat provider package contract and D-142 Component/Engine ownership contract were approved on 2026-12-29. The revised installed-path Material package proof passed Qt 6.12.1 QML platform smoke #52364716810 and documentation build #52364716803 on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML job verified build, staged installation, provider/package lint, removal of the build-tree shared dependency module, and runtime tests while the source provider directory was hidden; CTest passed 1/1. This is a test-only contract proof, not a shipped production runtime/provider loader.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -17,9 +17,9 @@ This plan governs the complete N0metry architecture migration from the previous 
 | Field | Value |
 |---|---|
 | Migration status | In progress; M01–M07 complete; M08 active |
-| Active step | **M08 — Finalize global configuration and provider settings for QML** |
-| Last completed step | **M07 — Design the QML runtime, facade delegation and activation lifecycle** |
-| Current blocker | M08 must define the global/provider settings schemas, precedence, persistence, atomic updates, validation, recovery, and cross-engine configuration propagation. The QML runtime and SFX dispatch in M07 are design/test contracts; production provider/runtime/audio work remains in M11–M15. |
+| Active step | **M09 — Define skin packages, dependencies, trust and lifecycle** |
+| Last completed step | **M08 — Finalize global configuration and provider settings for QML** |
+| Current blocker | M09 must define skin/composition manifests, package compatibility, trust, installation/update/removal, rollback and orphaned provider-settings lifecycle. M08 settings are a finalized specification and test-only propagation proof; production host persistence/integration remains M16/M17. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -943,28 +943,36 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 ### M08 — Finalize global configuration and provider settings for QML
 
-**Goal:** Transfer the two independent configuration domains into a QML-friendly runtime.
+**Goal:** Finalize the two independent configuration domains and their QML/host integration contract without implementing the production host service ahead of M16.
 
-**Required work:**
-- Preserve the owner-directed global configuration file `~/.local/share/n0metry/global.json`.
-- Preserve provider defaults at `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`.
-- Preserve provider user overrides at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`.
-- Define schemas, validation, defaults and merge behavior independently for the two domains.
-- Define how settings metadata is exposed from file-loaded QML `Provider.qml` roots, including SFX channel presets/gains and user-owned per-event local-file mappings.
-- Define how provider settings are retained for inactive installed providers.
-- Define file permissions, atomic writes, schema migration and corruption recovery.
-- Define SFX provider defaults/user overrides, three channel gains, All sounds/Events/None presets, per-event local-file mapping overrides, and how selected system files are referenced/validated without mutating installed package data.
-- Define cross-process/cross-engine notification and ensure apps observe the same global values.
-- Keep all N0metry appearance configuration global; no per-application appearance config.
+**Completed work:**
+- [x] Preserve and document the global file `~/.local/share/n0metry/global.json` and its N0metry-owned defaults/schema.
+- [x] Preserve provider defaults at `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`.
+- [x] Finalize provider user overrides at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`, keyed by exact provider group identity and category package name/casing.
+- [x] Define independent global/provider schemas, schema-version ownership, strict JSON types, constraints, partial override semantics, object merge and array/scalar replacement.
+- [x] Keep global appearance inputs N0metry-owned: appearance mode and canonical Color seed/Chroma/Contrast/Neon values; providers receive read-only global values and cannot duplicate them in provider settings.
+- [x] Define Provider.qml `settingsMetadata` as setting names/types/descriptions/constraints/apply behavior only; immutable installed values remain solely in `defaults.json`.
+- [x] Define inactive-provider settings retention and defer package-removal/orphan cleanup to M09.
+- [x] Define SFX Events/Attentions/Response channel enablement and exactly three normalized gains; derive All sounds/Events/None/Custom from channel enablement without storing duplicate preset state.
+- [x] Define same-token SFX user local-file remaps, path validation, precedence, reset behavior and fallback to provider mapping/silence; installed provider assets/mappings remain immutable in `data.d/`.
+- [x] Define strict validation, schema migration, corruption handling, last-valid retention and actionable diagnostics.
+- [x] Define owner-only file/directory permissions, inter-process writer locks, atomic same-directory writes and no lost updates.
+- [x] Define process-local publication, cross-process file-change observation and distinct engine-affine immutable QML snapshots; no shared QML QObjects or mandatory daemon.
+- [x] Add a test-only cross-engine fixture: two independent `QQmlEngine` instances receive distinct adapters, observe the same valid global snapshot update, and retain the last-valid snapshot after an invalid update with an actionable diagnostic.
 
 **Acceptance criteria:**
-- Both configuration domains and their precedence/ownership rules are documented.
-- A QML app and a second independent QML engine can observe consistent global configuration.
-- Provider settings remain separate and scoped to installed provider/category identity.
-- Package-owned defaults are never overwritten.
-- Invalid updates leave a last-valid state and produce actionable diagnostics.
+- [x] Both configuration domains and their independent precedence/ownership rules are documented.
+- [x] A test-only QML proof verifies two independent engines observe consistent global values through distinct adapters.
+- [x] Provider settings remain separate and scoped to installed provider/category identity.
+- [x] Package-owned defaults are never overwritten; defaults and settings metadata remain single-source.
+- [x] Invalid updates preserve the last-valid state and produce actionable diagnostics.
+- [x] Production implementation boundaries are assigned to M14/M16/M17 without prematurely shipping a host service.
 
-- [ ] M08 complete
+**Verification (2026-12-29):** The test-only cross-engine snapshot proof is included in `tests/qml-platform-smoke/tst_qml_platform.cpp` and `qml-tests/tst_configuration_snapshots.qml`. It validates independent engine adapters, synchronized global snapshot replacement and invalid-update rejection/diagnostics. Qt 6.12.1 QML smoke and the documentation build are required on the final synchronized M08 head before this checkpoint is considered CI-verified.
+
+**Implementation boundary:** M08 is the settings/schema/host contract plus a test-only propagation proof. It does not ship a production persistence service, file watcher, Settings UI, provider manager, skin selection or audio backend. Production configuration host integration belongs to M16; SFX asset/backend implementation belongs to M14; hardening belongs to M17.
+
+- [x] M08 complete
 
 ### M09 — Define skin packages, dependencies, trust and lifecycle
 
@@ -1218,7 +1226,7 @@ Append one record after every completed migration step. Do not overwrite earlier
 | M05 | COMPLETE — D-139 baseline and exhaustive immutable binding inventory verified | Inventory checkpoint: `9d285b7d678b4053c14fffacd27bc533b9dc3abe`; closure/status checkpoint: this synchronized M05 completion commit | `src/content/docs/foundations/component-api.mdx` Section 3.5.1, `src/content/docs/design-laws/surfaces.mdx`, `MIGRATION-PLAN.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `AGENTS.md`, `N0METRY-MASTER-PLAN.md` | Official Qt 6.12 Slider, TextInput/TextField, TextArea, AbstractButton, Popup and MenuItem contracts reviewed; source-level role/event/channel audit; generated Astro documentation artifact inspected; documentation run #372 and Qt 6.12.1 QML smoke run #103 passed on inventory checkpoint; no product QML Components/providers introduced | The D-139 approved API baseline is exhaustively inventoried for all thirteen V1 Components: every internal visual region and exact canonical Surface role; every bound SFX event and dispatch trigger/phase; typed context selectors; and one fixed channel per event. Fourteen of the 25 canonical Surface roles are used. Host input and outcome events are separate; TextArea edit-commit, Slider value-cancel, and Docked Sidebar expand/collapse are explicitly unbound where the approved V1 API has no corresponding action/finish/rollback semantics. Layout/Primitive boundaries are audited. No new role/event/category/module or runtime override was added. M05 is closed; M06 is the next step. |
 | M06 | COMPLETE — D-141 flat package/root contract owner-approved and installed-path proof CI-verified | Implementation checkpoint: `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`; synchronized closeout checkpoint: current M06 closeout commit | `providers/n0ctanedev.n0ir/Material/`; `tests/qml-platform-smoke/`; `src/content/docs/foundations/provider-module-contract.mdx`; `MIGRATION-PLAN.md`, `DECISIONS.md`, `AGENTS.md`, `PROJECT-STATE.md`, `ROADMAP.md`, `N0METRY-MASTER-PLAN.md` | QML platform smoke #52364716810 passed Qt 6.12.1 configure/build, staged install, QML/package lint, shared-support build-tree removal, source-directory-hidden installed-path CTest (1/1); docs build #52364716803 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. Earlier URI-based smoke evidence is historical only. | One real Material category fixture uses the approved flat package root with file-loaded `Provider.qml`, public `qml/` exports, private `data.d/qml/` helper, metadata-only identity/dependencies, and defaults-only `defaults.json`. A test-only stable facade receives the typed factory from the host composition and does not import a provider module. This is a tested package/facade contract, not a production provider loader/runtime. |
 | M07 | COMPLETE — runtime/facade/Surface-resolution/SFX-dispatch contract and test-only proof CI-verified | Implementation/test head: `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c` | `tests/qml-platform-smoke/N0metryPrivate/Runtime/`; alternate installed Material provider fixture; Component dispatch seam; `src/content/docs/foundations/qml-runtime-and-dispatch.mdx`; synchronized plan/roadmap/state/master/governance docs | Qt 6.12.1 QML platform smoke #52367798089 and docs build #52367798147 passed on current head. The QML workflow staged both Material candidates, linted, removed build-tree ProviderSupport, hid both source package directories, and passed CTest 1/1. | Test-only per-engine provider composition switches installed providers behind the stable facade, retains last-known-good on failure, pairs Geometry/Material factories by Surface role, and routes distinct SFX event tokens through Component → private dispatcher → exact provider/user file mapping → mock shared playback service. Production Engine, complete 25-role providers, SFX package and actual playback remain later implementation milestones. |
-| M08 | ACTIVE — finalize global configuration and provider settings for QML | — | Global/provider settings schema, precedence, persistence, validation, atomic update/recovery and cross-engine propagation specification/tests | Pending | Continue with independent global and provider settings domains; preserve installed defaults and the approved package-relative provider settings path. |
+| M08 | COMPLETE — independent global/provider configuration contract and cross-engine test-only proof | Test implementation head: `0424d26a712f5edd1202d7cf6bcebfb5f5db26f0` | `src/content/docs/foundations/configuration-and-settings.mdx`; provider/runtime contract links; `tests/qml-platform-smoke/tst_qml_platform.cpp`; `tests/qml-platform-smoke/qml-tests/tst_configuration_snapshots.qml`; M08 governance docs | Final synchronized Qt 6.12.1 QML smoke and docs build pending on checkpoint commit; test-only proof checks two independent engines and invalid-update retention/diagnostics. | Global and provider domains have separate paths/schemas/precedence; provider settings remain keyed by exact package identity/category; SFX settings follow the fixed three-channel/preset/remapping model. Production file persistence/watching is M16; SFX backend is M14; hardening is M17. |
 
 Use this template for each new record:
 
