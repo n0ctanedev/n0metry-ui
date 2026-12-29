@@ -68,9 +68,9 @@ Muted channels, missing/unsupported audio, unavailable devices, or playback fail
 
 ## 5. Engine and desktop lifetimes
 
-Per-engine provider entries, runtime objects, dispatch queues, playback voices and QML Components are created and destroyed with their `QQmlEngine`. Shared desktop host services publish validated immutable configuration/settings snapshots or change notifications; each engine updates its own QML objects from those snapshots.
+Per-engine provider entries, runtime objects, dispatch queues, playback voices and QML Components are created and destroyed with their `QQmlEngine`. Shared desktop host services publish validated immutable configuration/settings snapshots or change notifications; each engine updates its own QML objects from those snapshots. M08 defines the global and provider settings domains and their independent persistence/precedence rules.
 
-M08 owns persistence schemas, merge/migration and cross-process configuration notification. M09 owns trusted provider package discovery/installation/lifecycle. M14 implements the full SFX package token-to-file map and actual Qt Multimedia/backend playback. M17 validates resource lifetime and rapid provider changes under real desktop/session conditions.
+M08 owns the separate global/provider schemas, merge/migration, atomic persistence and cross-process configuration notification; see [Global Configuration and Provider Settings](/foundations/configuration-and-settings/). M09 owns trusted provider package discovery/installation/lifecycle. M14 implements the full SFX package token-to-file map and actual Qt Multimedia/backend playback. M17 validates resource lifetime and rapid provider changes under real desktop/session conditions.
 
 ## 6. M07 test proof and limits
 

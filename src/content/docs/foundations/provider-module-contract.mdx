@@ -130,7 +130,7 @@ Required fields:
 
 The host validates that `packageId` matches the parent package-group directory and that `category` matches the category package directory. The metadata is the authoritative identity/dependency record; the path is the deterministic discovery location and is checked against metadata. QML root properties MUST NOT mirror these fields.
 
-The full manifest, package lifecycle, additional compatibility fields, trust, integrity and signatures belong to M09. The exact settings schema and configuration behavior belong to M08.
+The full manifest, package lifecycle, additional compatibility fields, trust, integrity and signatures belong to M09. The settings schema and configuration behavior are finalized in [Global Configuration and Provider Settings](/foundations/configuration-and-settings/).
 
 ## 6. Provider root contract
 
@@ -212,7 +212,11 @@ The replacement proof is implemented in `providers/n0ctanedev.n0ir/Material/` an
 
 **M06 verification:** Qt 6.12.1 QML platform smoke #52364716810 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The workflow configured/built the project, installed the staged package, linted public and provider package QML, removed the build-tree ProviderSupport module, hid the source package directory, and ran CTest successfully (1/1). Documentation build #52364716803 passed on the same head. The owner approved the package and Engine/Component contracts on 2026-12-29. M06 is complete; M07 is the next active step.
 
-## 10. Explicit non-goals
+## 10. Settings and configuration ownership
+
+Provider settings follow the M08 contract in [Global Configuration and Provider Settings](/foundations/configuration-and-settings/). Installed defaults remain in this package's immutable `defaults.json`; the matching user override is stored at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`. The provider root's `settingsMetadata` describes schema/types/constraints only and never duplicates defaults. Global N0metry configuration is a separate read-only input and is not stored in this package.
+
+## 11. Explicit non-goals
 
 - This contract does not define a production third-party QML sandbox.
 - It does not permit applications to import provider `qml/` exports.

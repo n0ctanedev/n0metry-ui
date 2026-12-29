@@ -75,9 +75,9 @@ The former incremental compilation/invalidation model described cached category 
 
 Historical direction used provider defaults, /etc/n0metry/, and ~/.config/n0metry/ in one precedence chain. The active migration keeps two independent domains:
 
-- Global configuration: ~/.local/share/n0metry/global.json.
-- Provider defaults: /usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json.
-- Provider user overrides: ~/.local/share/n0metry/<owner.pkg_name>/<category>.json.
+- Global configuration: `~/.local/share/n0metry/global.json`.
+- Provider defaults: `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`.
+- Provider user overrides: `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`.
 
 Global settings are shared across compatible applications; provider settings remain scoped to one provider/category. Do not restore the old single precedence chain.
 
@@ -1136,7 +1136,7 @@ The provider model expands from seven to **eight** distinct responsibility domai
 - Initial event families cover completed control activation, committed toggles, committed value adjustments, completed text/value commits, committed selection changes, overlay/menu open and close, MenuItem activation, and semantic success/warning/error feedback. Continuous drag frames, raw keystrokes, hover, pointer movement, and focus acquisition are silent by default. Disabled controls, canceled actions, and uncommitted changes do not emit activation/success sounds. A Menu uses its specific menu open/close event instead of also emitting the generic overlay open/close event.
 - Interactive Components dispatch through one runtime-owned event path. No public component exposes provider IDs, raw audio backends, filesystem paths, or provider-specific sound names.
 - The active provider supplies default sound mappings and QML-native playback objects. **Historical setting proposal, superseded by D-138:** the initial draft listed master and per-event enable/volume controls alongside per-event sound replacement. The current owner-directed model is three channel-level gains/presets and per-event local-file remapping only; there are no per-event enable or gain controls. Installed package defaults remain immutable.
-- User overrides use the existing provider-level settings domain at `~/.local/share/n0metry/<owner.pkg_name>/sfx.json`; provider defaults remain at `/usr/share/n0metry/providers/<owner.pkg_name>/sfx/defaults.json`. User-imported replacement sounds are user-owned and resolved by the Linux host asset service. Concrete asset IDs, storage paths, supported formats, validation, preview, and import UX are not frozen by this decision.
+- User overrides use the selected SFX category provider's canonical settings path `~/.local/share/n0metry/<owner>.<pkg_group_name>/SFX.json`; provider defaults remain at `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/SFX/defaults.json`. User-imported replacement sounds are user-owned and resolved by the Linux host asset service. Concrete asset IDs, storage paths, supported formats, validation, preview, and import UX are not frozen by this decision.
 - Sound feedback is supplementary. A missing provider, muted preference, unavailable asset/audio device, or playback error must never block an action or remove its visual/accessibility feedback. Sound must not be the sole way to communicate state or results.
 - Qt 6.12's `QtMultimedia.SoundEffect` is the initial low-latency QML implementation candidate for short feedback sounds. Its use, Qt Multimedia dependency boundary, supported formats, concurrency/voice limits, and Linux backend behavior must be verified in later provider/build/performance steps rather than assumed complete.
 
@@ -1454,3 +1454,43 @@ The dispatcher submits the resolved file path and gain to the one playback servi
 ### Proof and implementation boundaries
 
 The M07 test proof covers candidate switching, last-known-good retention, one canonical role resolving matching Geometry/Material factories, distinct hover-enter/hover-leave token mappings, local-file override priority, preset gating and missing/unknown event handling. It uses a mock playback service and does not claim actual audio output. Full SFX mappings/assets and the Qt Multimedia playback backend remain M14 work; production runtime/Component implementation remains on the designated M11–M15 path.
+
+
+---
+
+## D-144 — Independent global/provider settings schemas and propagation
+
+**Status:** M08 configuration contract finalized; cross-engine test-only snapshot proof CI-verified (2026-12-29). Production persistence/service implementation remains in M11 and later hardening milestones.
+
+N0metry has exactly two independent persistent configuration domains:
+
+1. Global N0metry settings at `~/.local/share/n0metry/global.json`, resolved from N0metry-owned schema defaults plus user overrides.
+2. Provider-specific settings at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`, resolved from the installed category package's immutable `defaults.json` plus that file's user overrides.
+
+The provider default path is `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`. The exact category package directory name and casing are used in the user filename. Global and provider values are not merged into one precedence chain. There is no `/etc/n0metry` or `~/.config/n0metry` layer and no per-application N0metry appearance configuration.
+
+### Schema and sole-source ownership
+
+- Global setting IDs, meanings, defaults, types and validation are N0metry-owned. Providers cannot add or redefine global keys.
+- `global.json` is a versioned partial override document with root keys `schemaVersion` and `settings`; absent keys resolve to N0metry defaults.
+- Provider `settingsMetadata` describes setting names, types, descriptions, constraints, enum members and apply behavior, and carries its own settings-schema version. It MUST NOT contain default values.
+- The package's `defaults.json` is the sole source of installed default setting values. It is a values-only object; provider identity and category remain in `metadata.json`.
+- A provider user file is a versioned partial override document with `schemaVersion` and `settings`. Its version is the provider root's settings-schema version, not the package metadata version.
+- Unknown keys, wrong types, invalid ranges/enums, malformed structured values and unsupported schema versions are rejected, not coerced or partially applied. Object settings merge by declared property; arrays and scalar values replace atomically. Reset removes an override key so the applicable default is restored.
+
+### SFX settings
+
+The selected SFX provider's settings contain exactly three channel records—Events, Attentions and Response—with one channel-enabled boolean and one normalized 0–1 gain each. The All sounds, Events and None presets are represented by their channel-enable combinations; a nonmatching combination is Custom. Presets preserve all three gains. There is no fourth/master N0metry gain and no per-event/per-variant gain or enable matrix.
+
+User event remaps are stored as an `eventOverrides` map keyed by canonical `n0.sfx.*` token, with an absolute local file path as its value. An override applies to that event across permitted variants. It changes only the file path, never the Component event token or trigger. Provider-owned default event/variant mappings and audio assets remain in the installed SFX provider implementation under `data.d/`; user remaps never mutate them.
+
+### Validation, persistence and propagation
+
+The host validates a complete candidate before publishing it. Invalid updates retain the last-valid snapshot and generation. Invalid installed defaults reject the provider candidate; invalid user files are preserved and fall back to last-valid state or validated defaults with actionable diagnostics. Global and provider schema migrations are independent, explicit and deterministic; provider-supplied executable migration code is not run.
+
+The host writes user settings with owner-only directory/file permissions, an inter-process per-document writer lock, and atomic same-directory replacement (`QSaveFile`, with direct-write fallback disabled). It rereads the latest document under the lock before applying a patch, preventing concurrent writers from losing unrelated settings. A failed durable write does not publish a new in-memory snapshot.
+
+A process-local host coordinator publishes validated snapshots to every engine in that process. Other processes watch the configuration parent directory for atomic replacement, reread and validate the complete document, and publish their own snapshots. Every `QQmlEngine` receives a distinct engine-affine read-only adapter; QML/provider QObjects are never shared between engines. There is no mandatory N0metry daemon.
+
+The M08 test-only fixture creates two independent QML engines, gives each a distinct adapter, updates the shared global snapshot, and verifies both engines observe the same revision. It also rejects an invalid appearance update while retaining the previous valid snapshot. This is an architecture proof, not the production file watcher/persistence implementation.
+
