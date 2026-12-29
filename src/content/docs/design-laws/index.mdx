@@ -30,12 +30,13 @@ See [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) f
 | Typography | Font roles, hierarchy, metrics, sizing, and user customization. | Planned |
 | Iconography | Icon style, sizing, stroke/shape conventions, alignment, and icon providers. | Planned |
 | Motion | Animation, transitions, easing, timing, and reduced-motion behavior. | Planned |
+| SFX | Canonical sound-event identity, Component dispatch semantics, channel assignment, and provider asset resolution. | Event/binding contract specified in the Component API; provider assets and playback implementation remain M14/M17 work |
 | Primitives and components | Primitive hierarchy, semantic components, composition, states, and customization boundaries. | Planned |
 | Interaction | Focus, selection, hover, activation, feedback, and input conventions. | Planned |
 | Accessibility | Contrast, keyboard behavior, scaling, assistive technology, and accessibility preferences. | Planned |
 | Performance | Rendering quality, resource limits, effect fallbacks, and performance controls. | Planned |
 
-Each domain document MUST define terminology, normative requirements, constraints, exceptions, and examples. Surface Roles is a fixed design-specification vocabulary, not a provider category. The Interaction domain remains responsible for shared UI state semantics and behavior; it is not a provider category. UI state specifications remain in scope, while sound-effect behavior is outside the N0metry provider model. Surface Roles MUST NOT introduce framework-specific implementation instructions into the canonical Design Laws.
+Each domain document MUST define terminology, normative requirements, constraints, exceptions, and examples. Surface Roles is a fixed design-specification vocabulary, not a provider category. The Interaction domain remains responsible for shared UI state semantics and behavior; it is not a provider category. SFX is a distinct eighth provider category: N0metry owns event identity and immutable Component dispatch, while the selected SFX provider resolves canonical events to assets and playback. Sound remains supplementary and MUST NOT replace visual or accessibility feedback. Surface Roles MUST NOT introduce framework-specific implementation instructions into the canonical Design Laws.
 
 ## Interactive tools
 
