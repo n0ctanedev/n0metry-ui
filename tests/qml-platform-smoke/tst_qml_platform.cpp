@@ -33,14 +33,22 @@ public:
         return m_snapshot;
     }
 
-    void publish(QVariantMap snapshot)
+    bool publish(QVariantMap snapshot)
     {
+        const QString appearance = snapshot.value(QStringLiteral("appearance.mode")).toString();
+        if (appearance != QStringLiteral("light") && appearance != QStringLiteral("dark")) {
+            return false;
+        }
+        if (!snapshot.value(QStringLiteral("revision")).canConvert<int>()) {
+            return false;
+        }
         if (m_snapshot == snapshot) {
-            return;
+            return true;
         }
 
         m_snapshot = std::move(snapshot);
         emit snapshotChanged(m_snapshot);
+        return true;
     }
 
 signals:
@@ -95,10 +103,13 @@ namespace {
 bool verifyCrossEngineGlobalSnapshot(QQmlEngine *firstEngine, QString *diagnostic)
 {
     SharedGlobalSettingsFixture sharedSource;
-    sharedSource.publish({
-        {QStringLiteral("appearance.mode"), QStringLiteral("dark")},
-        {QStringLiteral("revision"), 1}
-    });
+    if (!sharedSource.publish({
+            {QStringLiteral("appearance.mode"), QStringLiteral("dark")},
+            {QStringLiteral("revision"), 1}
+        })) {
+        *diagnostic = QStringLiteral("Could not publish the initial valid global settings snapshot.");
+        return false;
+    }
 
     auto *firstSnapshot = new EngineGlobalSettingsSnapshot(&sharedSource, firstEngine);
     QQmlEngine secondEngine;
@@ -142,13 +153,20 @@ bool verifyCrossEngineGlobalSnapshot(QQmlEngine *firstEngine, QString *diagnosti
         {QStringLiteral("appearance.mode"), QStringLiteral("light")},
         {QStringLiteral("revision"), 2}
     };
-    sharedSource.publish(updatedSnapshot);
+    const bool validUpdatePublished = sharedSource.publish(updatedSnapshot);
+    const QVariantMap invalidSnapshot = {
+        {QStringLiteral("appearance.mode"), QStringLiteral("ultraviolet")},
+        {QStringLiteral("revision"), 3}
+    };
+    const bool invalidUpdateRejected = !sharedSource.publish(invalidSnapshot);
 
     const QVariantMap firstObserved = firstObserver->property("observed").toMap();
     const QVariantMap secondObserved = secondObserver->property("observed").toMap();
     const bool distinctEngineObjects = firstSnapshot != secondSnapshot
         && firstObserver != secondObserver;
-    const bool bothEnginesUpdated = firstObserved == updatedSnapshot
+    const bool bothEnginesUpdated = validUpdatePublished
+        && invalidUpdateRejected
+        && firstObserved == updatedSnapshot
         && secondObserved == updatedSnapshot;
 
     if (!distinctEngineObjects || !bothEnginesUpdated) {
