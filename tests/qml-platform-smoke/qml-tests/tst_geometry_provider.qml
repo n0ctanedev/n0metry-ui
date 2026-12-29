@@ -83,9 +83,7 @@ TestCase {
         verify(provider.settingsMetadata !== null)
         compare(provider.settingsMetadata.schemaVersion, 1)
         baselineSettings = cloneSettings(provider.settings)
-        verify(tryVerify(function () {
-            return shape.providerReady && shape.geometryValid
-        }, 3000, "Provider ready=" + shape.providerReady + ", valid=" + shape.geometryValid + ", diagnostic=" + shape.diagnostic))
+
         compare(shape.width, 180)
         compare(shape.height, 110)
         verify(shape.outerPathData.length > 0)
@@ -103,6 +101,9 @@ TestCase {
     }
 
     function test_publicFacadeExposesUniversalItemInputsOnly() {
+        tryVerify(function () {
+            return shape.providerReady && shape.geometryValid
+        }, 3000, "Provider ready=" + shape.providerReady + ", valid=" + shape.geometryValid + ", diagnostic=" + shape.diagnostic)
         verify(shape.providerReady)
         verify(shape.geometryValid, shape.diagnostic)
         compare(typeof shape.width, "number")
