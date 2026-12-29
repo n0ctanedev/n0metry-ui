@@ -1010,23 +1010,27 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Goal:** Retain the project's valuable mathematical/semantic work while removing incompatible implementation contracts.
 
+**Working audit:** [M10 Design-Law / QML Reconciliation Matrix](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen requested domains and cross-cutting provider/performance boundaries, records Qt 6.12 geometry/material/effect limitations, and logs seven explicit owner decisions/gaps. Source corrections already remove the false SFX exclusion, the withdrawn notch-size example, and Geometry's obsolete canonical serialized-path question.
+
 **Required work:**
-- Audit Geometry, Dimensions and Spacing, Color, Surface Roles, Material, Effects, Typography, Iconography, Motion, SFX, Components, Interaction and Accessibility.
-- Keep mathematical laws independent from QML where meaningful.
-- Replace provider JSON schemas with QML component/object contracts.
-- Replace renderer-owned visual implementation language with Qt Quick/QML implementation language where appropriate.
-- Retain canonical role/token meaning when still useful; review whether old mandatory Geometry/Material JSON map coverage maps to QML object contracts or needs a better object composition model.
-- Preserve exact N0ir formulas/default values and regression snapshots.
-- Identify laws that cannot be implemented faithfully with the chosen Qt APIs and submit those as explicit owner decisions.
-- Reconcile old Geometry Frame/notch deferrals; do not invent new semantics.
+- [x] Audit Geometry, Dimensions and Spacing, Color, Surface Roles, Material, Effects, Typography, Iconography, Motion, SFX, Components, Interaction and Accessibility; record each domain's retain/revise/supersede/defer disposition.
+- [x] Keep mathematical laws independent from QML where meaningful.
+- [x] Replace active provider-output JSON schemas with QML component/object contracts; retain M08 settings and M09 package/skin JSON only for their explicit persistence/manifest roles.
+- [x] Replace renderer-owned visual implementation language with Qt Quick/QML implementation language where appropriate.
+- [x] Retain canonical role/token meaning and map mandatory Geometry/Material role coverage to exact-key QML provider/runtime contracts.
+- [x] Preserve the exact N0ir formulas/default values and regression snapshot; no N0ir formula or expected palette value is modified in M10.
+- [x] Identify Qt fidelity gaps and submit explicit owner decisions in the matrix; owner acceptance/deferral remains pending.
+- [x] Reconcile Geometry Frame/notch deferrals; Frame remains deferred and notches remain withdrawn.
 
 **Acceptance criteria:**
-- A domain-by-domain compatibility matrix exists.
-- Every old rule is retained, revised, superseded or deferred with rationale.
-- No stale JSON-only category payload or renderer-independent path serialization is presented as the new provider API.
-- No approved mathematical law is silently dropped.
-- Public design laws and runtime implementation specifications are separated.
+- [x] A domain-by-domain compatibility matrix exists.
+- [x] Every audited rule is retained, revised, superseded or deferred with rationale.
+- [x] No stale JSON-only category payload or renderer-independent path serialization is presented as the new provider API.
+- [x] No approved mathematical law is silently dropped.
+- [x] Public design laws and runtime implementation specifications are separated.
 
+- [ ] Owner decisions M10-OD-01 through M10-OD-07 accepted or explicitly deferred.
+- [ ] Documentation build and route/link checks pass on the final M10 head.
 - [ ] M10 complete
 
 ### M11 — Establish the native QML build, module and CI foundation
