@@ -33,14 +33,23 @@ public:
         return m_snapshot;
     }
 
-    bool publish(QVariantMap snapshot)
+    bool publish(QVariantMap snapshot, QString *diagnostic = nullptr)
     {
         const QString appearance = snapshot.value(QStringLiteral("appearance.mode")).toString();
         if (appearance != QStringLiteral("light") && appearance != QStringLiteral("dark")) {
+            if (diagnostic) {
+                *diagnostic = QStringLiteral("Global setting 'appearance.mode' must be 'light' or 'dark'.");
+            }
             return false;
         }
         if (!snapshot.value(QStringLiteral("revision")).canConvert<int>()) {
+            if (diagnostic) {
+                *diagnostic = QStringLiteral("Global settings snapshot requires an integer revision.");
+            }
             return false;
+        }
+        if (diagnostic) {
+            diagnostic->clear();
         }
         if (m_snapshot == snapshot) {
             return true;
@@ -100,7 +109,11 @@ private:
 
 namespace {
 
-bool verifyCrossEngineGlobalSnapshot(QQmlEngine *firstEngine, QString *diagnostic)
+bool verifyCrossEngineGlobalSnapshot(
+    QQmlEngine *firstEngine,
+    QString *diagnostic,
+    QString *invalidUpdateDiagnostic
+)
 {
     SharedGlobalSettingsFixture sharedSource;
     if (!sharedSource.publish({
@@ -158,7 +171,8 @@ bool verifyCrossEngineGlobalSnapshot(QQmlEngine *firstEngine, QString *diagnosti
         {QStringLiteral("appearance.mode"), QStringLiteral("ultraviolet")},
         {QStringLiteral("revision"), 3}
     };
-    const bool invalidUpdateRejected = !sharedSource.publish(invalidSnapshot);
+    const bool invalidUpdateRejected = !sharedSource.publish(invalidSnapshot, invalidUpdateDiagnostic)
+        && invalidUpdateDiagnostic && !invalidUpdateDiagnostic->isEmpty();
 
     const QVariantMap firstObserved = firstObserver->property("observed").toMap();
     const QVariantMap secondObserved = secondObserver->property("observed").toMap();
@@ -434,8 +448,11 @@ public slots:
         alternateMaterialProvider->setParent(engine);
 
         QString crossEngineDiagnostic;
+        QString invalidGlobalUpdateDiagnostic;
         const bool crossEngineGlobalSnapshotConsistent =
-            verifyCrossEngineGlobalSnapshot(engine, &crossEngineDiagnostic);
+            verifyCrossEngineGlobalSnapshot(
+                engine, &crossEngineDiagnostic, &invalidGlobalUpdateDiagnostic
+            );
         if (!crossEngineGlobalSnapshotConsistent) {
             qFatal("Cross-engine global configuration proof failed: %s",
                    qPrintable(crossEngineDiagnostic));
@@ -446,6 +463,8 @@ public slots:
         hostDiagnostics.insert(QStringLiteral("crossEngineGlobalSnapshotConsistent"),
             crossEngineGlobalSnapshotConsistent);
         hostDiagnostics.insert(QStringLiteral("crossEngineDiagnostic"), crossEngineDiagnostic);
+        hostDiagnostics.insert(QStringLiteral("invalidGlobalUpdateDiagnostic"),
+            invalidGlobalUpdateDiagnostic);
         hostDiagnostics.insert(QStringLiteral("metadataDiagnostic"), metadataDiagnostic);
         hostDiagnostics.insert(QStringLiteral("metadataPackageId"), metadata.value(QStringLiteral("packageId")).toString());
         hostDiagnostics.insert(QStringLiteral("metadataCategory"), metadata.value(QStringLiteral("category")).toString());
