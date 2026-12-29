@@ -110,6 +110,9 @@ M10 may be checkpointed only when all of the following hold:
 - [x] The stale SFX/provider, Geometry notch/path-serialization and old seven-category/path references are corrected in active guidance.
 - [x] Every unresolved owner choice and downstream implementation/conformance gap is recorded with a safe current rule, source-decision traceability where available, and an explicit owner/action; no missing behavior was silently frozen.
 - [ ] Owner review of the new M10 decision/gap ledger (D-146) is complete; the software-backend profile, effect degradation, Color variant scope, forced-colors precedence and accessibility numeric targets remain open until explicitly resolved or deferred.
-- [ ] Documentation build and route/link checks pass on the final M10 head.
+- [x] Documentation build and route/link checks pass on the final M10 head.
+- [x] Qt 6.12.1 QML platform smoke passes on the same final head; this verifies the established QML platform/provider fixture, not implementation of the M10 semantic laws.
+
+**Final-head verification (2026-12-29):** Documentation build #52477564604 passed on `835a74dac4c8ff127015b23e03170d160aedad44`, generated 61 pages and includes the provider/skin lifecycle route. Qt 6.12.1 QML platform smoke #52477564745 passed on the same head, including configure/build, staged provider installation, public/flat-provider QML lint and the source-hidden installed-path test. The owner-review gate for M10-OD-01…05 remains open.
 
 **Implementation boundary:** M10 is a reconciliation/specification milestone. It does not implement QML Geometry/Material providers, a shader/rendering engine, Effects, Typography, Iconography, Motion, Accessibility bridges or production Components. Those belong to their assigned later implementation/design steps.
