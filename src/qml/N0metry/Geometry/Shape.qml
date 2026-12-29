@@ -2,8 +2,7 @@ import QtQuick
 
 
 
-// Stable application-facing Geometry facade.  All visual styling is
-provider-owned.
+// Application-facing facade; provider owns visual styling.
 
 Item {
 
