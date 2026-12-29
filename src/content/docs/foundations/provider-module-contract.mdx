@@ -3,7 +3,7 @@ title: QML Provider Package and Entry-Object Contract
 description: Owner-approved flat provider package layout, file-loaded QML entry object, directory exports, and metadata/default ownership.
 ---
 
-**Status:** M06 complete — owner-approved D-141 flat package/root contract, verified by installed-path Qt 6.12.1 smoke #52364716810 and documentation build #52364716803 on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML job passed configure/build, staged install, public/package lint, source-hidden installed-path runtime testing and CTest 1/1. This is a test-only package/facade proof; no production provider loader, selector or category implementation is claimed to have shipped.
+**Status:** M06 complete — D-141's flat package/root contract remains authoritative. M12 adds a concrete installed Geometry provider example and tests it through the public `N0metry.Geometry.Shape` facade. The proof is loaded by a test host from the staged package after its source directory is hidden; it does not imply that a production provider selector, host Runtime or cross-engine loader has shipped.
 
 ## 1. Scope and authority
 
@@ -169,6 +169,41 @@ QtObject {
 The names of the exposed factories form the category implementation contract. N0metry's role resolver maps canonical Surface-role identifiers to the appropriate selected Geometry and Material factories; components do not import these factories or name provider packages. Color providers expose their actual palette/value implementation (a one-file `Palette.qml` is valid where the Color contract needs only that file); no redundant modulation layer or dummy wrapper should be added. SFX providers expose a real mapping implementation from canonical event IDs and typed variants to asset references.
 
 A provider root may expose only the factories appropriate to its category. It may use private helpers from `data.d/qml/` and package assets from `data.d/`. Settings metadata is descriptive, not a second configuration store.
+
+### M12 Geometry provider package example
+
+The current proof package is `providers/n0ctanedev.n0ir/Geometry/`:
+
+```text
+Geometry/
+├── Provider.qml
+├── metadata.json
+├── defaults.json
+├── qml/
+│   ├── qmldir
+│   └── StandardShape.qml
+└── data.d/
+    └── qml/
+        ├── qmldir
+        └── GeometryMath.qml
+```
+
+Its fixed root exposes one actual typed factory:
+
+```qml
+import QtQuick
+import "./qml" as Exports
+
+QtObject {
+    readonly property Component standardShape: Component {
+        Exports.StandardShape {}
+    }
+}
+```
+
+The package metadata identifies the Geometry category and declares no category dependencies. `defaults.json` is the sole source of its corner extent, power, border-width and alignment defaults; the resolved corner-smoothing value remains a system input supplied by the host. `StandardShape.qml` is a flat public package export. Its QML math helper is private under `data.d/qml/`.
+
+The application-facing type is `N0metry.Geometry.Shape`; it creates the selected provider's `standardShape` Component internally and forwards width, height, corner extent/power/smoothing and border properties. Applications do not import `./qml`, `Provider.qml`, or a provider-specific URI. The M12 test harness loads this package from its staged install path and injects an engine context map for the facade. That harness is not a production loader/selector; the production Runtime remains a later milestone.
 
 ## 7. Provider exports and canonical token resolution
 

@@ -12,7 +12,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
 | Public API, providers, runtime and configuration | M04–M10 | Complete — all design/API/provider contracts checkpointed |
-| QML implementation and provider migration | M11–M15 | In progress — M11 complete; M12 Geometry proof-of-concept next |
+| QML implementation and provider migration | M11–M15 | In progress — M11 complete; M12 Geometry proof-of-concept active |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
 ### M04 checkpoint — complete
@@ -21,7 +21,7 @@ The owner approved the nine-module public QML URI hierarchy as proposed: `N0metr
 
 The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
 
-**Current M09 action:** The proposed contract is now in [Provider Packages, Skin Compositions and Lifecycle](src/content/docs/foundations/provider-packages-and-skin-lifecycle.mdx) and D-145. It defines provider-group/category manifests, exact eight-category skin composition, custom composition storage, API/version compatibility and dependency resolution, system package trust roots, package-manager-owned update/removal, explicit orphan cleanup and an SFX WAV/PCM profile with backend MIME validation. M08 is complete: QML platform smoke #52472991084 and docs build #52472991112 passed. Finish the current M09 docs build and route/link checks before closing it.
+**Current M12 action:** Implement and verify one N0metry-owned four-corner Geometry profile through the public `N0metry.Geometry.Shape` facade and an installed flat Geometry provider package. Keep the proof limited to the documented rectangle profile; validate explicit zero overrides, resizing, power endpoints/intermediates, smoothing, border alignment and true parallel offsets for supported endpoints. Qt Quick Shapes is the current QML rendering candidate; software/offscreen CI is not GPU/window-system certification. Intermediate profile, smoothing and approximation parameters remain provisional under M10-OD-07 pending owner review.
 
 ### M06 checkpoint — complete; flat provider package contract tested
 
@@ -47,9 +47,9 @@ The M09 contract is [Provider Packages, Skin Compositions and Lifecycle](src/con
 
 The native project entry point is the root `CMakeLists.txt`, with the `linux-qt-6.12` Ninja preset and Qt 6.12.1 pinned CI. Nine canonical public URI packages are built and installed at version 1.0 under `src/qml/N0metry/<Module>/`; they remain plugin-only shells and intentionally export no placeholder product types. M04's old Probe/Stack/Palette smoke modules are now test-only `N0metry.Test.*` packages. The private test Runtime target is distinct from the public `N0metry.Runtime` target.
 
-The workflow installs all nine public packages, removes their build-tree copies and hides the two provider source roots before testing. It then imports the public modules from the staged installation and executes the existing staged flat-provider discovery/load/instantiation test. Public/test and provider QML lint passes. The formatter checks all QML files with Qt 6.12 `qmlformat` and enforces canonical output for the three minimal new fixture QML files. QML platform smoke [#52533067608](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067608) and docs build [#52533067523](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067523) both passed on `ce7e66154e796d2995ad79663ed4f25233ce5012`; CTest reported 1/1 passed. These are build/module/test foundations only, not production Component, provider selector or Runtime implementations.
+The workflow installs all nine public packages, removes their build-tree copies and hides the two provider source roots before testing. It then imports the public modules from the staged installation and executes the existing staged flat-provider discovery/load/instantiation test. Public/test and provider QML lint passes. The formatter checks all QML files with Qt 6.12 `qmlformat` and enforces canonical output for the three minimal new fixture QML files. QML platform smoke [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067608) and docs build [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067523) both passed on `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3`; CTest reported 1/1 passed. These are build/module/test foundations only, not production Component, provider selector or Runtime implementations.
 
-**Next: M12 — Geometry provider proof-of-concept.**
+**Current: M12 — Geometry provider proof-of-concept is active.**
 
 ### M05 checkpoint — complete
 

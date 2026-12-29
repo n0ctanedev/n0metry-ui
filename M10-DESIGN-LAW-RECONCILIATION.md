@@ -89,6 +89,12 @@ The following register records the owner-approved outcomes and downstream implem
 
 M10 records the accepted owner outcomes and downstream implementation/conformance gaps explicitly. Detailed platform-mode precedence and numeric accessibility geometry remain assigned to their platform-independent Design Laws; no implementation may guess those values. A domain's full specification may remain deferred when its index status is Planned, but providers MUST NOT fill the gap with private or inconsistent behavior.
 
+### M12 downstream Geometry evidence (implementation proposal, not a new decision)
+
+M12 implements a single symmetric four-corner rectangle proof through a QML provider and the public Geometry facade. The candidate intermediate profile uses a superellipse exponent `n = 1 + Pc` so the exact chamfer and circular endpoints are retained with the canonical parameter `t = Pc). Cubic fitting uses an additive absolute-plus-size-relative sampling threshold, and the provisional smoothing joins are G1 by shared endpoint tangents. The exact exponent family, tolerance coefficients/combination, sampling strategy, smoothing range and G2 feasibility criteria are still proposed values; M10-OD-07 remains open until owner review.
+
+The provider constructs exact unsmoothed inward/outward parallel offsets only for the endpoint chamfer/circle profiles. It explicitly rejects intermediate-power and smoothed border offsets; it does not implement compound contours, holes, self-intersection region reconstruction or disconnected-component preservation. This is a bounded proof, not a change to D-051/D-083/D-084 or the Geometry law. CI's Qt Quick Shapes exercise is software/offscreen and is not a GPU/window-system performance certification. The exact evidence and public API proposal are recorded in the Geometry, provider-module and QML runtime documents.
+
 ## 6. Targeted source corrections made during M10
 
 - The Design Laws index now lists SFX as a provider-backed domain and states correctly that Interaction is not a provider category. The previous sentence claiming sound-effect behavior was outside the provider model conflicted with M05/M07/M09.

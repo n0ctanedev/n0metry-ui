@@ -14,10 +14,22 @@ import N0metry.Theme 1.0 as Theme
 TestCase {
     name: "N0metryPublicModuleImportSmoke"
 
+    Geometry.Shape {
+        id: geometryFacade
+
+        width: 72
+        height: 48
+    }
+
     function test_allApprovedPublicModulesImport() {
-        // These module shells deliberately export no product types yet.
-        // Successful QML compilation and test execution proves that the
-        // versioned public URIs resolve from the staged installation.
+        // The versioned public URIs resolve from the staged installation.
         verify(true)
+    }
+
+    function test_geometryFacadeIsExportedFromTheStableModule() {
+        tryVerify(function() {
+            return geometryFacade.providerReady && geometryFacade.geometryValid
+        }, 3000, geometryFacade.diagnostic)
+        verify(geometryFacade.outerPathData.length > 0)
     }
 }

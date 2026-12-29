@@ -5,14 +5,14 @@ function(n0metry_add_public_qml_module module_name)
         "${QT_QML_OUTPUT_DIRECTORY}/N0metry/${module_name}"
     )
 
-    # M11 establishes the real, versioned public module package only. It does
-    # not introduce placeholder product types; exported APIs arrive in their
-    # assigned implementation milestones.
+    # M11 establishes the real, versioned public module package. Product
+    # exports are added only by their assigned implementation milestones.
     qt_add_qml_module(${module_target}
         PLUGIN_TARGET ${module_target}
         URI "N0metry.${module_name}"
         VERSION 1.0
         OUTPUT_DIRECTORY "${module_output_directory}"
+        ${ARGN}
     )
 
     set_target_properties(${module_target} PROPERTIES

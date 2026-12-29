@@ -40,6 +40,9 @@ jobs:
         run: |
           {
             echo "Runner: Ubuntu 24.04 x86_64"
+            echo "CPU: $(lscpu | awk -F: '/Model name/ {gsub(/^ +/, "", $2); print $2; exit}')"
+            echo "Logical CPUs: $(nproc)"
+            echo "Memory: $(awk '/MemTotal/ {print $2 " kB"}' /proc/meminfo)"
             echo "Qt: $(qmake -query QT_VERSION)"
             cmake --version | head -n 1
             ninja --version
@@ -85,17 +88,21 @@ jobs:
           set -euo pipefail
           hidden_primary="$RUNNER_TEMP/provider-primary-source-hidden"
           hidden_alternate="$RUNNER_TEMP/provider-alternate-source-hidden"
+          hidden_geometry="$RUNNER_TEMP/provider-geometry-source-hidden"
           mv providers/n0ctanedev.n0ir/Material "$hidden_primary"
           mv providers/n0ctanedev.n0irAlt/Material "$hidden_alternate"
+          mv providers/n0ctanedev.n0ir/Geometry "$hidden_geometry"
           restore() {
             mkdir -p providers/n0ctanedev.n0ir providers/n0ctanedev.n0irAlt
             mv "$hidden_primary" providers/n0ctanedev.n0ir/Material
             mv "$hidden_alternate" providers/n0ctanedev.n0irAlt/Material
+            mv "$hidden_geometry" providers/n0ctanedev.n0ir/Geometry
           }
           trap restore EXIT
           test ! -e providers/n0ctanedev.n0ir/Material
           test ! -e providers/n0ctanedev.n0irAlt/Material
-          ctest --test-dir build --output-on-failure
+          test ! -e providers/n0ctanedev.n0ir/Geometry
+          ctest --test-dir build --output-on-failure --verbose
           restore
           trap - EXIT
 

@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M09 are complete and checkpointed; M10 is active. The D-141 flat provider package contract and D-142 Component/Engine ownership contract were approved on 2026-12-29. The revised installed-path Material package proof passed Qt 6.12.1 QML platform smoke #52364716810 and documentation build #52364716803 on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The QML job verified build, staged installation, provider/package lint, removal of the build-tree shared dependency module, and runtime tests while the source provider directory was hidden; CTest passed 1/1. This is a test-only contract proof, not a shipped production runtime/provider loader.
+> **Status:** Owner-directed architecture rewrite plan; M01–M11 are complete and checkpointed; M12 is active. The D-141 flat provider package contract and D-142 Component/Engine ownership contract remain in force. M11's final QML platform smoke [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360189) and documentation build [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360217) passed on `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3`. Those checks verify the M11 native build/module foundation and test-only provider fixture; they do not claim a production Runtime or provider selector. M12 is implementing one Geometry provider proof-of-concept behind the stable public facade; its numerical profile, smoothing and approximation parameters remain provisional under M10-OD-07 until owner review.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M09 complete; M10 active |
-| Active step | **M10 — Reconcile every design law with the QML-native implementation** |
-| Last completed step | **M09 — Define skin packages, dependencies, trust and lifecycle** |
-| Current blocker | None. M09 passed documentation build #52474159471 and Qt 6.12.1 QML platform smoke #52474159553 on `772f6736f8d5697f33acbc227a5f68f40ad98f25`; the new route was generated and its four internal foundation targets were verified. |
+| Migration status | In progress; M01–M11 complete; M12 active |
+| Active step | **M12 — Implement the Geometry provider proof-of-concept** |
+| Last completed step | **M11 — Establish the native Qt/QML build and public modules** |
+| Current blocker | No blocking owner decision prevents the M12 proof. Intermediate profile construction, smoothing parameters and adaptive-offset tolerances remain implementation proposals under M10-OD-07 and must not be represented as frozen canonical rules. A target GPU/window-system performance claim is outside the current offscreen CI baseline. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -1063,7 +1063,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **M11 checkpoint (2026-12-29):** The root CMake project and `linux-qt-6.12` Ninja preset now build the nine approved public QML URI packages at version 1.0. The packages are plugin-only module shells with no placeholder product APIs. The old smoke-only Probe/Stack/Palette modules are isolated under `N0metry.Test.*`; the private Runtime test target no longer collides with public `N0metry.Runtime`. CI installs the public modules to a staging prefix, removes their build-tree copies, hides both provider source packages, removes the build-tree ProviderSupport module, and then imports all nine public modules and loads the staged flat provider packages through the existing test facade. `qmllint` runs on public/test modules and provider files. Qt 6.12.1 `qmlformat` parses all 20 repository QML files and enforces canonical formatting on the three minimal new fixture files; the carried-forward Probe facade remains parser-checked without unrelated style churn.
 
-**Final-head verification:** QML platform workflow [#52533067608](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067608) and documentation workflow [#52533067523](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52533067523) both passed on `ce7e66154e796d2995ad79663ed4f25233ce5012`. Root configure/build, staged installation, lint, formatting validation and source-hidden installed-path tests passed; CTest reported **1/1 passed, 0 failed**. The documentation site built and its artifact uploaded. This proves the build/module/import foundation only; it does not claim production Components, a production provider selector, or the production Runtime have shipped.
+**Final-head verification:** QML platform workflow [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360189) and documentation workflow [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360217) both passed on `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3`. Root configure/build, staged installation, lint, formatting validation and source-hidden installed-path tests passed; CTest reported **1/1 passed, 0 failed**. The documentation site built and its artifact uploaded. This proves the M11 build/module/import foundation only; it does not claim production Components, a production provider selector, or the production Runtime have shipped.
 
 
 ### M12 — Implement the Geometry provider proof-of-concept

@@ -3,7 +3,7 @@ title: QML Runtime, Provider Composition and SFX Dispatch
 description: M07 runtime lifecycle, per-engine provider snapshots, automatic Surface-role resolution, and Engine-owned SFX event dispatch.
 ---
 
-**Status:** M07 complete — runtime design contract and test-only proof CI-verified on 2026-12-29. The QML fixtures under `tests/qml-platform-smoke/N0metryPrivate/Runtime/` verify provider switching, last-known-good retention, matching Surface-role factories, and exact-token SFX dispatch. They are not a production runtime or audio backend.
+**Status:** M07 runtime/facade contract complete. M12 adds a separate test-only Geometry proof through the stable public facade; its test host injects the installed Geometry entry/defaults and resolved smoothing input. Neither fixture constitutes a production provider selector, production Runtime or audio backend.
 
 ## 1. Ownership
 
@@ -85,6 +85,32 @@ The test-only `N0metryPrivate.Runtime` module verifies:
 - Unknown tokens and missing mappings do not call playback.
 
 The SFX test Component invokes the private dispatcher hook with the exact event token; the test does not expose a public SFX property or provider selector. The mock playback service and illustrative file-path strings do not open or play media. This is not a production registry/selector, complete 25-role runtime, SFX package, Qt Multimedia backend, or shipped public Component implementation. Those remain in their assigned migration milestones.
+
+## 7. M12 Geometry facade proof and current boundary
+
+The M12 public Geometry export is \`N0metry.Geometry.Shape\`. Application-facing QML uses the stable module and never imports a provider package:
+
+\`\`\`qml
+import N0metry.Geometry 1.0
+
+Shape {
+    width: 180
+    height: 110
+    cornerExtent: 12
+    cornerPower: 0.5
+    cornerSmoothing: 0
+    borderWidth: 0
+    borderAlignment: "center"
+}
+\`\`\`
+
+The facade forwards per-instance dimensions and the corner/border properties to the active provider's \`standardShape\` Component. Provider defaults are read from the host-resolved immutable \`defaults.json\`; an explicit instance assignment takes precedence, including an explicit numeric zero. Smoothing is supplied as an already-resolved N0metry-wide value rather than being duplicated in the provider defaults. The facade exposes validity/diagnostic state, effective constrained dimensions and read-only outer/inner/border path values for this proof.
+
+For M12 tests only, \`ProviderTestSetup\` loads \`Geometry/Provider.qml\` from the staged installed package, validates \`metadata.json\`, reads \`defaults.json\`, and injects a \`n0metryRuntime\` context map containing the provider entry, defaults and a resolved zero smoothing baseline. The public QML type creates the provider Component through a Loader. CI hides the Geometry source directory before CTest, so this exercises the installed package. This context map is a test harness seam, **not** the production M07 Runtime, provider catalogue, settings resolver or selector.
+
+The QML rendering test uses Qt Quick Shapes with SVG path input and a non-zero winding fill for the border ring. This exercises the actual Qt 6.12.1 shape renderer under the existing software/offscreen CI path. It does not certify a physical GPU/window-system backend. The provider remains geometry-only: the test's fill colours belong to the renderer fixture, not the Geometry provider.
+
+The current supported border-offset cases are unsmoothed \(P_c=0\) chamfers and \(P_c=1\) circular corners. Positive-width borders for intermediate-power or smoothed corners are rejected with a diagnostic. General compound/hole/self-intersection topology and certified adaptive offset bounds remain unsupported. The intermediate corner profile and sampling/smoothing parameters are documented as provisional in the [Geometry Design Law](/design-laws/geometry/); M10-OD-07 remains open.
 
 ## References
 

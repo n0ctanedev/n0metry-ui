@@ -410,6 +410,88 @@ public slots:
         }
         materialProvider->setParent(engine);
 
+        const QString geometryPackageDirectory =
+            QString::fromUtf8(N0METRY_GEOMETRY_PROVIDER_PACKAGE_DIR);
+        const QString geometryMetadataPath =
+            QString::fromUtf8(N0METRY_GEOMETRY_PROVIDER_METADATA_FILE);
+        const QString geometryPackageGroup =
+            QString::fromUtf8(N0METRY_GEOMETRY_PROVIDER_PACKAGE_GROUP);
+        const QString geometryEntryPath =
+            QString::fromUtf8(N0METRY_GEOMETRY_PROVIDER_ROOT_FILE);
+        const QString geometryDefaultsPath = QDir(geometryPackageDirectory).filePath(
+            QStringLiteral("defaults.json")
+        );
+        if (!QFileInfo::exists(geometryEntryPath)
+            || !QFileInfo::exists(QDir(geometryPackageDirectory).filePath(
+                QStringLiteral("qml/qmldir")
+            ))
+            || !QFileInfo::exists(QDir(geometryPackageDirectory).filePath(
+                QStringLiteral("data.d/qml/qmldir")
+            ))) {
+            qFatal("Installed Geometry provider package is incomplete at %s.",
+                   qPrintable(geometryPackageDirectory));
+        }
+
+        QString geometryMetadataDiagnostic;
+        const QJsonObject geometryMetadata =
+            readJsonObject(geometryMetadataPath, &geometryMetadataDiagnostic);
+        if (!geometryMetadataDiagnostic.isEmpty()) {
+            qFatal("%s", qPrintable(geometryMetadataDiagnostic));
+        }
+        geometryMetadataDiagnostic = validateProviderMetadata(
+            geometryMetadata,
+            geometryPackageGroup,
+            QFileInfo(geometryPackageDirectory).fileName()
+        );
+        if (!geometryMetadataDiagnostic.isEmpty()) {
+            qFatal("Installed Geometry provider metadata failed validation: %s",
+                   qPrintable(geometryMetadataDiagnostic));
+        }
+
+        QString geometryDefaultsDiagnostic;
+        const QJsonObject geometryDefaults =
+            readJsonObject(geometryDefaultsPath, &geometryDefaultsDiagnostic);
+        if (!geometryDefaultsDiagnostic.isEmpty()) {
+            qFatal("%s", qPrintable(geometryDefaultsDiagnostic));
+        }
+        const bool geometryDefaultsValid =
+            geometryDefaults.value(QStringLiteral("cornerExtent")).isDouble()
+            && geometryDefaults.value(QStringLiteral("cornerPower")).isDouble()
+            && geometryDefaults.value(QStringLiteral("borderWidth")).isDouble()
+            && geometryDefaults.value(QStringLiteral("borderAlignment")).isString();
+        if (!geometryDefaultsValid) {
+            qFatal("Geometry defaults.json is missing a typed standard-profile default.");
+        }
+
+        QQmlComponent geometryProviderEntry(engine, QUrl::fromLocalFile(geometryEntryPath));
+        if (geometryProviderEntry.isError()) {
+            qFatal("Could not load installed Geometry Provider.qml: %s",
+                   qPrintable(geometryProviderEntry.errorString()));
+        }
+        QObject *geometryProvider = geometryProviderEntry.create(engine->rootContext());
+        if (!geometryProvider) {
+            qFatal("Could not instantiate installed Geometry Provider.qml: %s",
+                   qPrintable(geometryProviderEntry.errorString()));
+        }
+        geometryProvider->setParent(engine);
+
+        QVariantMap geometryRuntime;
+        geometryRuntime.insert(
+            QStringLiteral("geometryProvider"),
+            QVariant::fromValue(geometryProvider)
+        );
+        geometryRuntime.insert(
+            QStringLiteral("geometryDefaults"),
+            geometryDefaults.toVariantMap()
+        );
+        // The global smoothing resolver is not frozen by the Geometry law.
+        // This zero value is the test host's explicit resolved baseline.
+        geometryRuntime.insert(QStringLiteral("cornerSmoothing"), 0.0);
+        engine->rootContext()->setContextProperty(
+            QStringLiteral("n0metryRuntime"),
+            geometryRuntime
+        );
+
         const QString alternatePackageDirectory = QString::fromUtf8(N0METRY_PROVIDER_ALT_PACKAGE_DIR);
         const QString alternateMetadataPath = QString::fromUtf8(N0METRY_PROVIDER_ALT_METADATA_FILE);
         const QString alternateEntryPath = QString::fromUtf8(N0METRY_PROVIDER_ALT_ROOT_FILE);
