@@ -143,21 +143,25 @@ bool verifyCrossEngineGlobalSnapshot(
     )";
 
     QQmlComponent firstObserverComponent(firstEngine);
-    firstObserverComponent.setData(observerQml, QUrl(QStringLiteral("inmemory:/first-settings-observer.qml")));
+    firstObserverComponent.setData(observerQml, QUrl(QStringLiteral("qrc:/first-settings-observer.qml")));
     QObject *firstObserver = firstObserverComponent.create(firstEngine->rootContext());
     if (!firstObserver) {
-        *diagnostic = QStringLiteral("First QML engine could not create its settings observer: %1")
-            .arg(firstObserverComponent.errorString());
+        *diagnostic = QStringLiteral(
+            "First QML engine could not create its settings observer (status %1): %2"
+        ).arg(static_cast<int>(firstObserverComponent.status()))
+         .arg(firstObserverComponent.errorString());
         return false;
     }
     firstObserver->setParent(firstEngine);
 
     QQmlComponent secondObserverComponent(&secondEngine);
-    secondObserverComponent.setData(observerQml, QUrl(QStringLiteral("inmemory:/second-settings-observer.qml")));
+    secondObserverComponent.setData(observerQml, QUrl(QStringLiteral("qrc:/second-settings-observer.qml")));
     QObject *secondObserver = secondObserverComponent.create(secondEngine.rootContext());
     if (!secondObserver) {
-        *diagnostic = QStringLiteral("Second QML engine could not create its settings observer: %1")
-            .arg(secondObserverComponent.errorString());
+        *diagnostic = QStringLiteral(
+            "Second QML engine could not create its settings observer (status %1): %2"
+        ).arg(static_cast<int>(secondObserverComponent.status()))
+         .arg(secondObserverComponent.errorString());
         return false;
     }
     secondObserver->setParent(&secondEngine);
