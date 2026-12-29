@@ -161,3 +161,18 @@ The owner approved the nine-module URI hierarchy and responsibility map on 2026-
 
 
 The approved namespace baseline and owner gate closure are recorded in `DECISIONS.md` as D-133. The M05 Component/Primitive API baseline is separately approved under D-139 and does not alter the nine module URIs.
+
+
+## M13 first public Theme values
+
+The first real Theme singleton export is `N0metry.Theme 1.0 / Palette`. It exposes the 21 canonical `n0.color.<role>` entries as immutable records with typed `tint1` and `tint2` colors. Example:
+
+```qml
+import N0metry.Theme 1.0 as Theme
+
+Rectangle {
+    color: Theme.Palette.tokens["n0.color.action.primary"].tint1
+}
+```
+
+This is read-only token consumption, not a public seed/chroma/contrast/Neon control surface.

@@ -117,3 +117,8 @@ The current supported border-offset cases are unsmoothed `Pc=1` circular corners
 - [Qt 6.12 — QQmlComponent](https://doc.qt.io/qt-6.12/qqmlcomponent.html)
 - [Qt 6.12 — QML Component](https://doc.qt.io/qt-6.12/qml-qtqml-component.html)
 - [Qt 6.12 — SoundEffect](https://doc.qt.io/qt-6.12/qml-qtmultimedia-soundeffect.html)
+
+
+## M13 Color runtime input
+
+The Color provider receives N0metry's resolved global appearance/color snapshot separately from its own provider settings. In particular, `appearance.mode`, `color.seed`, `color.chroma`, `color.contrast` and `color.neon` are global values; they are not copied into N0ir Color `defaults.json`. The M13 test host injects that global snapshot into the installed Color provider and publishes the same provider to the read-only Theme palette singleton. The production Runtime/selector remains a later migration capability.

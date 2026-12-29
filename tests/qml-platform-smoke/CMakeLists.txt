@@ -322,3 +322,7 @@ if(BUILD_TESTING)
         ENVIRONMENT "QT_QUICK_BACKEND=software;QML_IMPORT_PATH=${N0METRY_PUBLIC_QML_INSTALL_IMPORT_ROOT}:${QT_QML_OUTPUT_DIRECTORY}:${N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT}"
     )
 endif()
+
+if(TARGET tst_qml_platform AND TARGET n0metry_theme)
+    add_dependencies(tst_qml_platform n0metry_theme)
+endif()

@@ -268,3 +268,10 @@ Provider settings follow the M08 contract in [Global Configuration and Provider 
 - It does not define full provider package signatures, update/rollback or package lifecycle (M09).
 - It does not define full provider setting merge/migration behavior (M08).
 - It does not define hot-swap lifecycle, last-known-good composition or per-engine runtime shutdown (M07).
+
+
+## M13 Color provider package
+
+The N0ir Color provider is an installed QML provider package. Its private `data.d/qml/ColorMath.js` contains the QML-side OKLab/OKLCH conversion, gamut mapping, contrast correction and role/tint calculation. Its provider root consumes a resolved N0metry global-settings snapshot and publishes a read-only 21-token map with both tint values. Its provider settings schema is empty and its `defaults.json` is `{}`: global seed, chroma, contrast, Neon and appearance mode are not provider-owned defaults.
+
+The public export is `N0metry.Theme 1.0` singleton `Palette`. App QML reads typed immutable values from `Theme.Palette.tokens["n0.color.<role>"].tint1` or `tint2`. The source-hidden platform fixture loads the installed package and verifies the 21-role Light/Dark snapshots. This test-host injection is not the final production provider selector.

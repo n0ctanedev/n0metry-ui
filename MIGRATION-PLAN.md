@@ -1364,3 +1364,8 @@ The migration is complete only when:
 11. The owner has reviewed the final migration PR.
 
 Until all criteria are met, the migration remains in progress and the PR remains draft/unmerged.
+
+
+## M13 implementation progress — Color provider first slice (2026-12-30)
+
+The first M13 Color implementation slice is on the existing Migration branch: a QML-native N0ir Color package with private OKLCH/gamut/contrast math, a 21-role tint-pair token map, public immutable `N0metry.Theme.Palette`, staged package loading, and exact Light/Dark snapshot tests. N0metry global color settings are injected separately; provider `defaults.json` stays empty. The N0ir Material canvas example consumes the semantic canvas token and uses the Geometry provider's read-only shape path as its mask. This is the initial Color/Material integration, not a completed Material paint engine. Effects behavior remains blocked on an approved Effects law.
