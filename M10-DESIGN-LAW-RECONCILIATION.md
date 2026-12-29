@@ -96,7 +96,7 @@ M10 records these items as open, not resolved. It is acceptable to keep a domain
 - The M01 supersession map's original seven-category audit baseline is identified as historical and superseded by the later eight-category model; its old provider paths are not current install paths.
 - The Design Token System's provider-category list now includes SFX as the eighth category. The shared Principles document uses the complete eight-category skin composition and M08's package-group/category provider settings paths; it no longer suggests per-skin provider-setting copies.
 - The architecture boundary correctly names N0ir as the built-in/default Color provider, not as a complete provider skin; Geometry, Surface and Component semantics remain N0metry-owned.
-- The public QML namespace overview now refers to eight canonical provider categories. The Component API's SFX asset example now uses the exact M06/M09 group/category path and canonical `SFX` casing.
+- The public QML namespace and architecture overview now refer to eight canonical provider categories, use the M08 group/category settings paths, list SFX semantic laws, and identify N0ir as the default Color provider rather than a complete skin. The Component API's SFX asset example uses the exact M06/M09 group/category path and canonical `SFX` casing.
 - Material's conformance notes explicitly warn that stock Qt Quick gradients have not been shown to implement the law's selected interpolation spaces automatically.
 
 ## 7. M10 completion gate
