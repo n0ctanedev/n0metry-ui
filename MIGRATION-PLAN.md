@@ -1010,7 +1010,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 
 **Goal:** Retain the project's valuable mathematical/semantic work while removing incompatible implementation contracts.
 
-**Working audit:** [M10 Design-Law / QML Reconciliation Matrix](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen requested domains and cross-cutting provider/performance boundaries, records Qt 6.12 geometry/material/effect limitations, and logs seven explicit owner decisions/gaps. Source corrections already remove the false SFX exclusion, the withdrawn notch-size example, and Geometry's obsolete canonical serialized-path question.
+**Working audit:** [M10 Design-Law / QML Reconciliation Matrix](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen requested domains and cross-cutting provider/performance boundaries, records Qt 6.12 Geometry/Material/Effects constraints, and logs five owner choices plus two downstream implementation/conformance gaps in [D-146](DECISIONS.md#d-146--m10-design-law-and-qt-quick-reconciliation-register). Source corrections also align SFX, skin/settings ownership, N0ir provider identity, Geometry Frame/notch deferrals and the QML API boundary.
 
 **Required work:**
 - [x] Audit Geometry, Dimensions and Spacing, Color, Surface Roles, Material, Effects, Typography, Iconography, Motion, SFX, Components, Interaction and Accessibility; record each domain's retain/revise/supersede/defer disposition.
@@ -1019,7 +1019,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] Replace renderer-owned visual implementation language with Qt Quick/QML implementation language where appropriate.
 - [x] Retain canonical role/token meaning and map mandatory Geometry/Material role coverage to exact-key QML provider/runtime contracts.
 - [x] Preserve the exact N0ir formulas/default values and regression snapshot; no N0ir formula or expected palette value is modified in M10.
-- [x] Identify Qt fidelity gaps and submit explicit owner decisions in the matrix; owner acceptance/deferral remains pending.
+- [x] Identify Qt fidelity gaps and record them in the matrix and D-146, distinguishing five owner choices from two downstream QML/Geometry conformance tasks; no unresolved behavior is silently selected.
 - [x] Reconcile Geometry Frame/notch deferrals; Frame remains deferred and notches remain withdrawn.
 
 **Acceptance criteria:**
@@ -1029,7 +1029,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - [x] No approved mathematical law is silently dropped.
 - [x] Public design laws and runtime implementation specifications are separated.
 
-- [ ] Owner decisions M10-OD-01 through M10-OD-07 accepted or explicitly deferred.
+- [ ] Owner reviews and accepts or explicitly defers the five owner choices M10-OD-01 through M10-OD-05 in D-146. M10-OD-06/07 are assigned downstream to QML API and Geometry conformance work; they do not require a new semantic decision.
 - [ ] Documentation build and route/link checks pass on the final M10 head.
 - [ ] M10 complete
 
