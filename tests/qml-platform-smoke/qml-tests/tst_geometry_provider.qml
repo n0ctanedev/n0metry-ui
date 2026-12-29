@@ -86,12 +86,6 @@ TestCase {
 
         compare(shape.width, 180)
         compare(shape.height, 110)
-        verify(shape.outerPathData.length > 0)
-        compare(shape.cornerExtent, undefined)
-        compare(shape.cornerPower, undefined)
-        compare(shape.cornerSmoothing, undefined)
-        compare(shape.borderWidth, undefined)
-        compare(shape.borderAlignment, undefined)
     }
 
     function init() {
@@ -106,6 +100,14 @@ TestCase {
         }, 3000, "Provider ready=" + shape.providerReady + ", valid=" + shape.geometryValid + ", diagnostic=" + shape.diagnostic)
         verify(shape.providerReady)
         verify(shape.geometryValid, shape.diagnostic)
+        compare(shape.width, 180)
+        compare(shape.height, 110)
+        verify(shape.outerPathData.length > 0)
+        compare(shape.cornerExtent, undefined)
+        compare(shape.cornerPower, undefined)
+        compare(shape.cornerSmoothing, undefined)
+        compare(shape.borderWidth, undefined)
+        compare(shape.borderAlignment, undefined)
         compare(typeof shape.width, "number")
         compare(typeof shape.height, "number")
         compare(typeof shape.implicitWidth, "number")
