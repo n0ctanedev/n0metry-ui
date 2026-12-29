@@ -1,8 +1,8 @@
 import QtQuick
 
 // Test-only stable-facade fixture. The host supplies the selected provider's
-// typed Component factory; the application-facing type imports only
-// N0metry.Components and never imports a provider package.
+// typed Component factory; the application-facing type imports only this
+// test namespace and never imports a provider package.
 Item {
     id: root
 

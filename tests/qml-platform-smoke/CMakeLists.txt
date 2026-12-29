@@ -1,18 +1,4 @@
-cmake_minimum_required(VERSION 3.25)
-
-project(n0metry_qml_platform_smoke LANGUAGES CXX)
-
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-find_package(Qt6 6.12 REQUIRED COMPONENTS Qml Quick QuickControls2 QuickTest)
-
-qt_standard_project_setup(REQUIRES 6.12)
-
-include(CTest)
-
 if(BUILD_TESTING)
-    set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml")
 
     # M06 proves one real category package using the owner-approved flat
     # source/install layout. Providers are file-loaded, not imported as
@@ -24,6 +10,9 @@ if(BUILD_TESTING)
     )
     set(N0METRY_PROVIDER_TEST_INSTALL_PREFIX
         "${CMAKE_CURRENT_BINARY_DIR}/provider-install"
+    )
+    set(N0METRY_PUBLIC_QML_INSTALL_IMPORT_ROOT
+        "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/qt6/qml"
     )
     set(N0METRY_PROVIDER_TEST_PACKAGE_INSTALL_RELATIVE
         "share/n0metry/providers/${N0METRY_PROVIDER_TEST_PACKAGE_GROUP}/${N0METRY_PROVIDER_TEST_CATEGORY}"
@@ -72,9 +61,9 @@ if(BUILD_TESTING)
 
     add_subdirectory(N0metryPrivate/ProviderSupport)
     add_subdirectory(N0metryPrivate/Runtime)
-    add_subdirectory(N0metry/Components)
-    add_subdirectory(N0metry/Layouts)
-    add_subdirectory(N0metry/Theme)
+    add_subdirectory(N0metry/Test/Components)
+    add_subdirectory(N0metry/Test/Layouts)
+    add_subdirectory(N0metry/Test/Theme)
 
     # The fixture package is installed as ordinary files. No provider QML
     # plugin, URI-derived module directory, or build-tree provider import path
@@ -126,6 +115,7 @@ if(BUILD_TESTING)
 
     set_source_files_properties(
         qml-tests/tst_namespace.qml
+        qml-tests/tst_public_modules.qml
         qml-tests/tst_provider_entry.qml
         qml-tests/tst_runtime_lifecycle.qml
         qml-tests/tst_sfx_dispatch.qml
@@ -138,16 +128,27 @@ if(BUILD_TESTING)
         URI N0metry.PlatformSmoke
         VERSION 1.0
         IMPORT_PATH
+            "${QT_QML_OUTPUT_DIRECTORY}"
             "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}"
         DEPENDENCIES
             TARGET n0metry_provider_support
-            TARGET n0metry_runtime
+            TARGET n0metry_private_runtime
+            TARGET n0metry_test_components
+            TARGET n0metry_test_layouts
+            TARGET n0metry_test_theme
             TARGET n0metry_components
             TARGET n0metry_layouts
+            TARGET n0metry_primitives
+            TARGET n0metry_geometry
             TARGET n0metry_theme
+            TARGET n0metry_icons
+            TARGET n0metry_effects
+            TARGET n0metry_motion
+            TARGET n0metry_runtime
         QML_FILES
             qml/PlatformSurface.qml
             qml-tests/tst_namespace.qml
+            qml-tests/tst_public_modules.qml
             qml-tests/tst_provider_entry.qml
             qml-tests/tst_runtime_lifecycle.qml
             qml-tests/tst_sfx_dispatch.qml
@@ -176,11 +177,20 @@ if(BUILD_TESTING)
     )
 
     add_dependencies(tst_qml_platform
-        n0metry_componentsplugin
-        n0metry_layoutsplugin
-        n0metry_themeplugin
+        n0metry_components
+        n0metry_layouts
+        n0metry_primitives
+        n0metry_geometry
+        n0metry_theme
+        n0metry_icons
+        n0metry_effects
+        n0metry_motion
+        n0metry_runtime
+        n0metry_test_componentsplugin
+        n0metry_test_layoutsplugin
+        n0metry_test_themeplugin
         n0metry_provider_supportplugin
-        n0metry_runtimeplugin
+        n0metry_private_runtimeplugin
     )
 
     # Provider files are deliberately outside qt_add_qml_module(): lint them
@@ -199,7 +209,13 @@ if(BUILD_TESTING)
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         VERBATIM
     )
-    add_dependencies(tst_qml_platform_qmllint tst_provider_package_qmllint n0metry_runtime_qmllint)
+    add_dependencies(tst_qml_platform_qmllint
+        tst_provider_package_qmllint
+        n0metry_test_components_qmllint
+        n0metry_test_layouts_qmllint
+        n0metry_test_theme_qmllint
+        n0metry_private_runtime_qmllint
+    )
 
     add_test(
         NAME qml-platform-smoke
@@ -209,6 +225,6 @@ if(BUILD_TESTING)
     )
 
     set_tests_properties(qml-platform-smoke PROPERTIES
-        ENVIRONMENT "QT_QUICK_BACKEND=software;QML_IMPORT_PATH=${QT_QML_OUTPUT_DIRECTORY}"
+        ENVIRONMENT "QT_QUICK_BACKEND=software;QML_IMPORT_PATH=${N0METRY_PUBLIC_QML_INSTALL_IMPORT_ROOT}:${QT_QML_OUTPUT_DIRECTORY}:${N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT}"
     )
 endif()

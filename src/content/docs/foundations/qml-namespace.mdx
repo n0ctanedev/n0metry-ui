@@ -3,7 +3,7 @@ title: Approved Public QML Namespace
 description: Owner-approved N0metry QML module hierarchy, type ownership, imports, and versioning boundaries.
 ---
 
-**Status:** Owner-approved M04 namespace baseline (2026-12-26), with the M05 public Component/Primitive type and property baseline approved under D-139 (2026-12-27). The nine module URIs and their responsibility boundaries remain unchanged. The approved V1 Component/Primitive inventory is specified in [Public Component and Primitive API](/foundations/component-api/); no product QML module or Component implementation is claimed to have shipped.
+**Status:** Owner-approved M04 namespace baseline (2026-12-26), with the M05 public Component/Primitive type and property baseline approved under D-139 (2026-12-27). M11 adds real, versioned package shells for all nine approved public QML URIs at version 1.0. These modules currently export no placeholder product types; the approved V1 Component/Primitive inventory remains specified in [Public Component and Primitive API](/foundations/component-api/), and product Components are implemented only in their later milestones.
 
 ## 1. Namespace principles
 
@@ -137,17 +137,15 @@ Qt documents that QML module internal versioning has limitations and recommends 
 - Native C++/QML registration helpers are implementation infrastructure, not an extra public API layer.
 - The Astro/Starlight site and its UI components remain documentation tooling, not a Web N0metry module.
 
-## 8. Real Qt module proof
+## 8. Public module packages and test-only import proof
 
-The M04 smoke fixture builds three **test-only** QML modules with real URIs:
+M11 defines the nine approved public QML modules as real, versioned Qt packages under `src/qml/N0metry/<Module>/`. Each package uses its approved URI and import version `1.0`, and is installed under `${CMAKE_INSTALL_LIBDIR}/qt6/qml/N0metry/<Module>/`. These initial packages are plugin-only module shells and intentionally export no placeholder product types. Later implementation milestones add the approved types to their single canonical owner module.
 
-- `N0metry.Components` exporting a test-only `Probe` item.
-- `N0metry.Layouts` exporting a test-only `Stack` item.
-- `N0metry.Theme` exporting a test-only `Palette` singleton.
+The public-module smoke test imports all nine installed module URIs from the staged installation tree. It verifies the generated `qmldir` files, plugin targets, module paths and versioned imports using a fresh QML engine.
 
-The QML test imports all three through distinct aliases and instantiates/reads their exported types. This proves dotted module imports, alias qualification, module dependency metadata, and singleton use with the selected Qt 6.12 toolchain. The fixture does not implement the owner-approved product types or claim that product QML implementations have shipped.
+The older `Probe`, `Stack` and `Palette` examples remain useful test contracts, but are isolated under the explicitly test-only `N0metry.Test.Components`, `N0metry.Test.Layouts` and `N0metry.Test.Theme` URIs at `tests/qml-platform-smoke/N0metry/Test/`. They are not application-facing modules and are never installed as product packages. The separate provider-root fixture continues to hide provider sources and remove the build-tree ProviderSupport module before CTest, proving that provider roots load from their staged package installation.
 
-The proof is maintained under `tests/qml-platform-smoke/N0metry/` and is built by the existing Qt platform smoke workflow. A passing build/test proves Qt module-import mechanics for the test fixture; it does not prove shipped product QML implementations, provider discovery, or runtime selection.
+A passing smoke build proves public module import mechanics and the existing test-only facade/provider fixtures. It does not claim that product Component types, a production provider selector or the full runtime have shipped.
 
 ## 9. Owner approval and scope
 

@@ -19,7 +19,7 @@ N0metry is undergoing an **owner-directed architecture migration** to a Linux de
 - Default provider skin: N0ir.
 - Design laws: mathematical/semantic rules remain independent of QML wherever meaningful.
 - Web renderer and portable JavaScript Engine/JSON provider architecture: not part of the new target.
-- Runtime implementation: not yet started; migration steps are tracked in [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
+- Native foundation: the CMake/Qt build and nine versioned public QML module shells are introduced by M11; these type-empty packages do not claim product Components or providers are implemented. Remaining implementation work is tracked in [MIGRATION-PLAN.md](MIGRATION-PLAN.md).
 
 The migration is deliberately sequential. The next agent must complete one numbered step, verify it, mark and save its checkpoint on the `Migration` branch, and only then proceed to the next step.
 
@@ -27,9 +27,28 @@ The migration is deliberately sequential. The next agent must complete one numbe
 
 The [N0metry Migration Plan](MIGRATION-PLAN.md) is the controlling execution/handover document for the QML-native rewrite, including strict step-by-step checkpoints. The [N0metry Master Plan](N0METRY-MASTER-PLAN.md) retains the wider project history and rationale.
 
+## Native QML build
+
+Requirements: Qt 6.12 or newer within Qt 6, CMake 3.25 or newer, Ninja, and a C++17 compiler.
+
+```sh
+cmake --preset linux-qt-6.12
+cmake --build --preset linux-qt-6.12
+ctest --test-dir build --output-on-failure
+cmake --build build --target tst_qml_platform_qmllint n0metry_qmlformat_check
+```
+
+Install the public QML module packages to a staging prefix:
+
+```sh
+cmake --install build --prefix build/install-root
+```
+
+The public modules retain their approved 1.0 URI baseline. Their product types are added by their assigned migration steps; the module shells are not placeholder product APIs.
+
 ## Documentation
 
-The public documentation is built with Astro, Starlight, and Starlight-N0ct.
+The public documentation is built separately with Astro, Starlight, and Starlight-N0ct.
 
 - [Foundations](src/content/docs/foundations/index.mdx)
 - [Design Laws](src/content/docs/design-laws/index.mdx)

@@ -83,7 +83,7 @@ Sources: [Quickshell 0.3.2 releases](https://github.com/quickshell-mirror/quicks
 | `qmllint` | Required CI tool | QML syntax/static diagnostics. |
 | `qmlformat` | Required authoring tool | Deterministic QML formatting using a repository-owned configuration once the implementation source is introduced. |
 
-The CMake baseline uses `qt_standard_project_setup(REQUIRES 6.12)` and `qt_add_qml_module`. QML modules are registered and packaged by Qt's CMake integration; qmake is not the project build-system baseline.
+The root `CMakeLists.txt` is the native build entry point. `CMakePresets.json` provides the `linux-qt-6.12` Ninja preset. The project uses `qt_standard_project_setup(REQUIRES 6.12)` and `qt_add_qml_module`; public modules are generated under the root `build/qml` import tree and installed under `${CMAKE_INSTALL_LIBDIR}/qt6/qml/N0metry/<Module>`. qmake is not the project build-system baseline.
 
 Sources: [QML CMake integration](https://doc.qt.io/qt-6/qtqml-cmake-integration.html), [qt_add_qml_module](https://doc.qt.io/qt-6/qt-add-qml-module.html), [Qt Quick Controls](https://doc.qt.io/qt-6/qtquickcontrols-index.html), [Qt Quick Layouts](https://doc.qt.io/qt-6/qtquicklayouts-index.html), [Qt Quick Shapes](https://doc.qt.io/qt-6/qtquick-shapes-qmlmodule.html), [Qt Quick Test](https://doc.qt.io/qt-6/qtquicktest-index.html), [qmllint](https://doc.qt.io/qt-6/qtqml-tooling-qmllint.html), [qmlformat](https://doc.qt.io/qt-6/qtqml-tooling-qmlformat.html).
 
@@ -101,10 +101,10 @@ The initial CI smoke lane is:
 | Runtime test environment | Qt offscreen QPA plugin + software Quick backend |
 | QML imports exercised | `QtQuick`, `QtQuick.Controls`, `QtQuick.Layouts`, `QtQuick.Shapes`, and the smoke-test QML module |
 | Test runner | Qt Quick Test + CTest |
-| Static check | Generated `*_qmllint` target |
-| Expected scope | Build a tiny QML module and instantiate it in a QML test. No provider implementation or public product module is introduced by this fixture. |
+| Static check | Generated `*_qmllint` targets for QML modules and flat provider package files. |
+| Expected scope | Build and stage all nine versioned public URI packages, import them from the staged installation, run separate `N0metry.Test.*` fixtures and retain the source-hidden flat-provider package-root proof. Public module shells export no placeholder product types. |
 
-The workflow records the resolved Qt, CMake, Ninja, GCC, `qmllint`, and `qmlformat` versions in its job output and uploads a toolchain-version artifact. The smoke fixture is test infrastructure only.
+The workflow records the resolved Qt, CMake, Ninja, GCC, `qmllint`, and `qmlformat` versions in its job output and uploads a toolchain-version artifact. The repository-owned `.qmlformat.ini` is enforced by a deterministic target that compares Qt-matched `qmlformat` output with committed QML sources. The test-only module/facade and provider fixtures remain separate from product implementations.
 
 **Measured CI toolchain (December 26, 2026):**
 

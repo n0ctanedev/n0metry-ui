@@ -1,9 +1,9 @@
 import QtQuick
 import QtTest
 
-import N0metry.Components 1.0 as Components
-import N0metry.Layouts 1.0 as Layouts
-import N0metry.Theme 1.0 as Theme
+import N0metry.Test.Components 1.0 as Components
+import N0metry.Test.Layouts 1.0 as Layouts
+import N0metry.Test.Theme 1.0 as Theme
 
 TestCase {
     name: "N0metryHierarchicalNamespaceSmoke"
@@ -25,7 +25,7 @@ TestCase {
         objectName: "layoutsStack"
     }
 
-    function test_dottedModulesAndAliasesResolveRealTypes() {
+    function test_dottedModulesAndAliasesResolveRealTestTypes() {
         compare(probe.objectName, "componentsProbe")
         compare(probe.label, "component-module")
         compare(probe.accent, "#00e5ff")

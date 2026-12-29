@@ -1,0 +1,59 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(N0metry LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+include(CTest)
+include(GNUInstallDirs)
+
+set(N0METRY_QT_COMPONENTS
+    Core
+    Qml
+    Quick
+)
+if(BUILD_TESTING)
+    list(APPEND N0METRY_QT_COMPONENTS
+        QuickControls2
+        QuickLayouts
+        QuickTest
+    )
+endif()
+
+find_package(Qt6 6.12 REQUIRED COMPONENTS ${N0METRY_QT_COMPONENTS})
+
+qt_standard_project_setup(REQUIRES 6.12)
+qt_policy(SET QTP0001 NEW)
+
+# Keep generated QML modules in one predictable import root for IDEs, tests,
+# and downstream applications.
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
+
+add_subdirectory(src/qml)
+
+if(BUILD_TESTING)
+    find_program(QMLFORMAT_EXECUTABLE NAMES qmlformat REQUIRED)
+
+    add_subdirectory(tests/qml-platform-smoke)
+
+    file(GLOB_RECURSE N0METRY_QML_SOURCES
+        CONFIGURE_DEPENDS
+        LIST_DIRECTORIES FALSE
+        "${CMAKE_SOURCE_DIR}/src/qml/*.qml"
+        "${CMAKE_SOURCE_DIR}/providers/*.qml"
+        "${CMAKE_SOURCE_DIR}/tests/*.qml"
+    )
+
+    add_custom_target(n0metry_qmlformat_check
+        COMMAND
+            "${CMAKE_COMMAND}"
+            "-DQMLFORMAT_EXECUTABLE=${QMLFORMAT_EXECUTABLE}"
+            "-DQML_FILES=${N0METRY_QML_SOURCES}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/CheckQmlFormatting.cmake"
+        COMMENT "Checking QML formatting with the selected Qt qmlformat"
+        VERBATIM
+    )
+endif()

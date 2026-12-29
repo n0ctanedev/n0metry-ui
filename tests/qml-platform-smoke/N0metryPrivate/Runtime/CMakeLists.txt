@@ -1,6 +1,6 @@
-qt_add_library(n0metry_runtime SHARED)
+qt_add_library(n0metry_private_runtime SHARED)
 
-qt_add_qml_module(n0metry_runtime
+qt_add_qml_module(n0metry_private_runtime
     URI N0metryPrivate.Runtime
     VERSION 1.0
     QML_FILES
@@ -9,7 +9,7 @@ qt_add_qml_module(n0metry_runtime
         SfxDispatcher.qml
 )
 
-target_link_libraries(n0metry_runtime
+target_link_libraries(n0metry_private_runtime
     PRIVATE
         Qt6::Qml
         Qt6::Quick

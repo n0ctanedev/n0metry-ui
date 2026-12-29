@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 
-import N0metry.Components 1.0 as Components
+import N0metry.Test.Components 1.0 as Components
 import N0metryPrivate.Runtime 1.0 as Runtime
 
 TestCase {

@@ -42,7 +42,7 @@ jobs:
             echo "Runner: Ubuntu 24.04 x86_64"
             echo "Qt: $(qmake -query QT_VERSION)"
             cmake --version | head -n 1
-            echo "Ninja: $(ninja --version)"
+            ninja --version
             g++ --version | head -n 1
             python3 --version
             qmllint --version
@@ -50,29 +50,37 @@ jobs:
           } | tee toolchain-versions.txt
           cat toolchain-versions.txt >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Configure
+      - name: Configure root native project
+        run: cmake --preset linux-qt-6.12 -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Build public QML modules and test fixtures
+        run: cmake --build --preset linux-qt-6.12 --parallel
+
+      - name: Stage public modules and provider package fixtures
         run: |
-          cmake -S tests/qml-platform-smoke -B build/qml-platform-smoke -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake --install build \
+            --prefix build/tests/qml-platform-smoke/provider-install
 
-      - name: Build
-        run: cmake --build build/qml-platform-smoke --parallel
+      - name: Lint generated public/test modules and flat provider package files
+        run: cmake --build build --target tst_qml_platform_qmllint
 
-      - name: Install staged provider package fixture
-        run: |
-          cmake --install build/qml-platform-smoke \
-            --prefix build/qml-platform-smoke/provider-install
-
-      - name: Lint public modules and flat provider package files
-        run: cmake --build build/qml-platform-smoke --target tst_qml_platform_qmllint
+      - name: Check repository QML formatting
+        run: cmake --build build --target n0metry_qmlformat_check
 
       - name: Remove build-tree shared module before installed-path tests
         run: |
-          rm -rf build/qml-platform-smoke/provider-support-build
-          test ! -e build/qml-platform-smoke/provider-support-build
+          rm -rf build/tests/qml-platform-smoke/provider-support-build
+          test ! -e build/tests/qml-platform-smoke/provider-support-build
 
-      - name: Prove provider loads only from staged installation
+      - name: Remove build-tree public modules before import test
+        run: |
+          set -euo pipefail
+          for module in Components Layouts Primitives Geometry Theme Icons Effects Motion Runtime; do
+            rm -rf "build/qml/N0metry/$module"
+            test ! -e "build/qml/N0metry/$module"
+          done
+
+      - name: Prove public modules and providers load from staged installations
         run: |
           set -euo pipefail
           hidden_primary="$RUNNER_TEMP/provider-primary-source-hidden"
@@ -87,7 +95,7 @@ jobs:
           trap restore EXIT
           test ! -e providers/n0ctanedev.n0ir/Material
           test ! -e providers/n0ctanedev.n0irAlt/Material
-          ctest --test-dir build/qml-platform-smoke --output-on-failure
+          ctest --test-dir build --output-on-failure
           restore
           trap - EXIT
 
