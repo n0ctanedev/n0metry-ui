@@ -11,7 +11,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 | Migration phase | Steps | Current status |
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
-| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M08 complete; M09 active |
+| Public API, providers, runtime and configuration | M04–M10 | In progress — M04–M09 complete; M10 active |
 | QML implementation and provider migration | M11–M15 | Not started |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
@@ -33,11 +33,15 @@ The revised Material fixture is installed from the flat source package, loaded b
 
 The M07 contract is documented in [QML Runtime, Provider Composition and SFX Dispatch](src/content/docs/foundations/qml-runtime-and-dispatch.mdx). It defines one private runtime context per `QQmlEngine`, atomic provider candidate activation/last-known-good retention, stable facade delegation, same-key Geometry/Material resolution from canonical Surface roles, and a private Engine SFX dispatcher. Each `n0.sfx.*` token is one distinct event identity; the selected SFX provider maps the exact token to an audio-file path, while a same-token user override changes only the path. The test-only QML fixture switches between two installed Material candidates, rejects a broken candidate without publishing it, checks Surface-role factory pairing, and invokes the dispatcher from the test Component. Qt 6.12.1 QML smoke #52367798089 and docs build #52367798147 passed on current head `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c`; the QML job hid both provider sources, removed the build-tree shared support module and passed CTest 1/1. The playback service is mocked; this does not claim a production Engine, full 25-role provider composition, SFX package or real audio backend. Those remain in M11–M15, with Qt Multimedia/SFX playback in M14.
 
-### M08 checkpoint — active; final QML verification pending
+### M08 checkpoint — complete; configuration contract verified
 
-The normative M08 contract is [Global Configuration and Provider Settings](src/content/docs/foundations/configuration-and-settings.mdx), recorded in D-144. The independent global/provider paths, schemas, precedence, settings metadata/default ownership, SFX channel/preset/gain/remapping model, atomic persistence/recovery and cross-process/cross-engine contract are documented. The test-only fixture creates two independent QML engines with distinct adapters and checks synchronized snapshots plus invalid-update retention/diagnostics. Documentation build #52471950354 passed. Qt 6.12.1 QML smoke #52471950362 remains queued behind an earlier runner; M08 stays active until that test passes.
+The M08 two-domain configuration contract is [Global Configuration and Provider Settings](src/content/docs/foundations/configuration-and-settings.mdx), recorded in D-144. Qt 6.12.1 QML platform smoke #52472991084 and documentation build #52472991112 passed on implementation head `315963a37c96411a26b3557b9d4d57b862301e36`. The independent-engine observer test verifies synchronized valid snapshots and invalid-update/last-valid behavior. Production persistence/file watching remains M16; SFX backend M14; hardening M17.
 
-M09 has not started. Do not advance until M08's final QML CI is green.
+### M09 checkpoint — complete; package/skin lifecycle contract verified
+
+The M09 contract is [Provider Packages, Skin Compositions and Lifecycle](src/content/docs/foundations/provider-packages-and-skin-lifecycle.mdx), recorded in D-145. Documentation build #52474159471 passed on candidate head `772f6736f8d5697f33acbc227a5f68f40ad98f25` and generated the route. All four internal foundation links were verified against existing files. QML platform smoke #52474159553 passed configure/build, staged package installation, QML lint and source-hidden installed-path test. This is a specification/verification checkpoint, not production package-manager, provider-loader, sandbox or audio-backend implementation.
+
+**Current M10 action:** Build the domain-by-domain compatibility matrix for Geometry, Dimensions/Spacing, Color, Surface Roles, Material, Effects, Typography, Iconography, Motion, SFX, Components, Interaction and Accessibility. Retain mathematical laws independently of QML where meaningful; replace JSON-only/provider-renderer language with QML object contracts; preserve N0ir regression values; and surface genuine Qt fidelity gaps as owner decisions. Do not start M11 until M10's reconciliation matrix and decision gaps are checkpointed.
 
 ### M05 checkpoint — complete
 
