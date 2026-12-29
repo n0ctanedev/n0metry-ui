@@ -12,7 +12,7 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
 | Public API, providers, runtime and configuration | M04–M10 | Complete — all design/API/provider contracts checkpointed |
-| QML implementation and provider migration | M11–M15 | In progress — M11 complete; M12 Geometry proof-of-concept active |
+| QML implementation and provider migration | M11–M15 | In progress — M11–M12 complete; M13 Color/Material/Effects next after owner review |
 | Desktop integration, hardening and closure | M16–M18 | Not started |
 
 ### M04 checkpoint — complete
@@ -21,7 +21,7 @@ The owner approved the nine-module public QML URI hierarchy as proposed: `N0metr
 
 The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
 
-**Current M12 action:** Implement and verify one N0metry-owned four-corner Geometry profile through the public `N0metry.Geometry.Shape` facade and an installed flat Geometry provider package. Keep the proof limited to the documented rectangle profile; validate explicit zero overrides, resizing, power endpoints/intermediates, smoothing, border alignment and true parallel offsets for supported endpoints. Qt Quick Shapes is the current QML rendering candidate; software/offscreen CI is not GPU/window-system certification. Intermediate profile, smoothing and approximation parameters remain provisional under M10-OD-07 pending owner review.
+**Next M13 action (owner-review gated):** Port N0ir Color and implement Material/Effects providers only after the owner reviews the completed M12 Geometry proof, including its provisional intermediate profile/smoothing/approximation choices and its measured performance limits. M12's checkpoint is complete; no M13 implementation is included in this PR update.
 
 ### M06 checkpoint — complete; flat provider package contract tested
 
@@ -49,7 +49,15 @@ The native project entry point is the root `CMakeLists.txt`, with the `linux-qt-
 
 The workflow installs all nine public packages, removes their build-tree copies and hides the two provider source roots before testing. It then imports the public modules from the staged installation and executes the existing staged flat-provider discovery/load/instantiation test. Public/test and provider QML lint passes. The formatter checks all QML files with Qt 6.12 `qmlformat` and enforces canonical output for the three minimal new fixture QML files. QML platform smoke [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360189) and docs build [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360217) both passed on `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3`; CTest reported 1/1 passed. These are build/module/test foundations only, not production Component, provider selector or Runtime implementations.
 
-**Current: M12 — Geometry provider proof-of-concept is active.**
+**Next: M13 — Port N0ir Color and implement Material/Effects providers (pending owner review of M12).**
+
+### M12 checkpoint — complete (2026-12-29)
+
+The M12 proof consists of one public `N0metry.Geometry.Shape` facade and an installed `n0ctanedev.n0ir/Geometry` QML provider with immutable defaults, a flat QML export and a private geometry math helper. It demonstrates per-instance dimensions and overrides, exact zero/chamfer/circular corner endpoints, direct power progression, shared small-size constraints, smoothing joins, true parallel offsets for unsmoothed supported endpoints, invalid-input rejection and dynamic QML rendering. The test host injects a staged provider factory/defaults/resolved smoothing input; it is not the production Runtime or selector.
+
+Qt 6.12.1 QML platform smoke [#52584899913](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52584899913) passed on implementation commit `0bf8d56cf04ab73763d3aceb0f94d9cb52851398`: 46 Qt Quick Test cases passed, CTest 1/1, and lint/format/source-hidden installed-path checks passed. On the documented Ubuntu 24.04 x86_64 software/offscreen runner (Xeon Platinum 8370C, 4 logical CPUs), the test recorded 10 ms intermediate and circular-border static renders, 202 ms animation completion, and 2.299 s median / 2.319 s maximum for 256 regenerations per round. This is a single-shape software/offscreen measurement, not physical GPU or multi-shape certification; the approximately 9 ms per-regeneration cost remains a performance consideration for M17.
+
+The intermediate superellipse-like profile, smoothing construction/range and numerical approximation values remain proposals under M10-OD-07, not canonical law. G2, general compound/hole/self-intersection offsets and disconnected components are unsupported; positive border offsets for smoothed/intermediate profiles are rejected. See the [Geometry Design Law](/design-laws/geometry/) and [QML Runtime/Facade proof](/foundations/qml-runtime-and-dispatch/). M13 remains gated on owner review of this proof and its open mathematical choices.
 
 ### M05 checkpoint — complete
 

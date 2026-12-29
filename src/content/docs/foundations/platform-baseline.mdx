@@ -128,6 +128,21 @@ The two QML runs were duplicate push/PR executions of the same commit. The workf
 
 **M11 native build verification (December 29, 2026):** QML platform smoke [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360189) and Astro documentation build [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360217) passed on `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3`. The root CMake project built and staged all nine versioned public QML packages. The CI lane removed their build-tree directories, hid both provider source packages and removed the build-tree ProviderSupport module before CTest; the public-module imports and installed flat-provider fixture still passed (CTest 1/1). `qmllint` and Qt 6.12.1 `qmlformat` validation passed. This does not certify a real desktop compositor/GPU path or imply that product Components or a production provider selector have shipped.
 
+**M12 Geometry proof-of-concept verification (December 29, 2026):** QML platform smoke [#52584899913](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52584899913) passed on implementation commit `0bf8d56cf04ab73763d3aceb0f94d9cb52851398`. The public Geometry facade and installed provider passed the source-hidden Qt Quick Test suite: 46 passed, 0 failed, 0 skipped; CTest reported 1/1 passed in 7.37 seconds. Configure/build, staged installation, public/provider `qmllint`, repository `qmlformat`, build-tree module removal and staged installed-path loading all passed.
+
+**Measured runner:** Ubuntu 24.04 x86_64; Intel Xeon Platinum 8370C @ 2.80 GHz; 4 logical CPUs; 16,366,484 kB reported memory; Qt 6.12.1; CMake 3.31.6; Ninja 1.13.2; GCC 13.3.0; `qmllint`/`qmlformat` 6.12.1. All timing tests ran with the Qt offscreen platform plugin and software Quick backend.
+
+| M12 measurement | Result |
+|---|---:|
+| Static intermediate-profile render | 10 ms |
+| Static circular-border render | 10 ms |
+| 180 ms corner-power animation completion | 202 ms |
+| 256 combined dimension/power/extent regenerations — rounds | 2,293 / 2,299 / 2,319 ms |
+| Regeneration round median / maximum | 2,299 / 2,319 ms |
+| Median / maximum per regeneration | approximately 8.98 / 9.06 ms |
+
+These timings are a bounded single-shape software/offscreen baseline. The regeneration cost is non-trivial; it does not demonstrate a safe aggregate budget for many simultaneous shapes, nor does it certify GPU/Wayland/X11 rendering. Multi-instance workload, real-session and GPU-driver measurements remain required in M17. The M12 numerical profile and tolerance proposals remain subject to owner review under M10-OD-07.
+
 ## 6. Explicit gaps and non-guarantees
 
 - Quickshell/compositor integration has not yet been built or run by N0metry CI.

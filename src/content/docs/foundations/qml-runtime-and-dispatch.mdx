@@ -88,7 +88,7 @@ The SFX test Component invokes the private dispatcher hook with the exact event 
 
 ## 7. M12 Geometry facade proof and current boundary
 
-The M12 public Geometry export is `N0metry.Geometry.Shape`. Application-facing QML uses the stable module and never imports a provider package:
+The M12 public Geometry export is `N0metry.Geometry.Shape`. Its staged installed-provider test passed Qt 6.12.1 QML platform smoke [#52584899913](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52584899913): the source provider was hidden and the suite reported 46 passed, 0 failed; this remains a test-host proof rather than a production Runtime/selector. Application-facing QML uses the stable module and never imports a provider package:
 
 ```qml
 import N0metry.Geometry 1.0
