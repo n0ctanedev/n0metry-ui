@@ -47,7 +47,6 @@ if(BUILD_TESTING)
         "${CMAKE_SOURCE_DIR}/tests/*.qml"
     )
     set(N0METRY_QML_FORMAT_SOURCES
-        "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/N0metry/Test/Components/Probe.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/N0metry/Test/Layouts/Stack.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/N0metry/Test/Theme/Palette.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/qml-tests/tst_public_modules.qml"

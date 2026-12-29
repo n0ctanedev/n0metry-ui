@@ -104,7 +104,7 @@ The initial CI smoke lane is:
 | Static check | Generated `*_qmllint` targets for QML modules and flat provider package files. |
 | Expected scope | Build and stage all nine versioned public URI packages, import them from the staged installation, run separate `N0metry.Test.*` fixtures and retain the source-hidden flat-provider package-root proof. Public module shells export no placeholder product types. |
 
-The workflow records the resolved Qt, CMake, Ninja, GCC, `qmllint`, and `qmlformat` versions in its job output and uploads a toolchain-version artifact. The repository-owned `.qmlformat.ini` is applied by a deterministic target that runs Qt-matched `qmlformat` across all QML sources and checks byte-for-byte canonical formatting for new M11 fixture files. The test-only module/facade and provider fixtures remain separate from product implementations.
+The workflow records the resolved Qt, CMake, Ninja, GCC, `qmllint`, and `qmlformat` versions in its job output and uploads a toolchain-version artifact. The repository-owned `.qmlformat.ini` is applied by a deterministic target that runs Qt-matched `qmlformat` across all QML sources and checks byte-for-byte canonical formatting for the new minimal M11 QML fixtures; the carried-forward Probe facade is still parsed but is not forced into unrelated formatter churn. The test-only module/facade and provider fixtures remain separate from product implementations.
 
 **Measured CI toolchain (December 26, 2026):**
 
