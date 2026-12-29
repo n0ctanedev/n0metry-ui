@@ -52,7 +52,7 @@ A component MUST NOT independently recreate shared geometry, corners, borders, f
 
 The appearance system MUST be built from replaceable QML-native providers.
 
-A skin MUST be a composition of selected provider implementations and their configuration, not a monolithic component library. A resolved skin MUST select exactly one provider for each provider category:
+A skin pack or custom composition MUST select exactly one provider implementation for each of the eight canonical provider categories. A skin is not a monolithic component library. Provider settings remain in the M08 global/provider configuration domains and are not copied into per-skin overrides:
 
 - Geometry
 - Material
@@ -61,6 +61,7 @@ A skin MUST be a composition of selected provider implementations and their conf
 - Typography
 - Iconography
 - Motion
+- SFX
 
 The Surface role registry and canonical Color-token registry are specification-owned closed catalogues; neither is selected or redefined by a skin. UI interaction states remain part of N0metry's shared behavioral/component specifications; Interaction is not a provider category.
 
@@ -82,9 +83,9 @@ All compatible applications MUST consume the same effective global N0metry appea
 
 The owner-directed storage scopes are:
 
-- Global configuration: ~/.local/share/n0metry/global.json.
-- Provider defaults: `/usr/share/n0metry/providers/<owner.pkg_name>/<category>/defaults.json`.
-- Provider user overrides: `~/.local/share/n0metry/<owner.pkg_name>/<category>.json`.
+- Global configuration: `~/.local/share/n0metry/global.json`.
+- Provider defaults: `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`.
+- Provider user overrides: `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`.
 
 There MUST NOT be an application-specific N0metry appearance configuration. Provider settings MUST NOT be merged into or treated as global appearance properties. The old provider defaults → /etc → ~/.config precedence chain is superseded.
 
