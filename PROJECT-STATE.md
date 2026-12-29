@@ -255,3 +255,10 @@ The canonical Surface and Color registries and V1 Material paint semantics are o
 - [x] Specify synchronous constructor validation, TypeError/RangeError behavior, complete Engine validation, Color dependency/reference checking, and portable JSON payloads.
 - [x] Preserve open questions: global-versus-component variant selection, whole-generation JSON schema, orientation-context serialization, duplicate-stop tie rule, numeric tolerances, other categories, metadata/dependency schemas, runtime support/isolation.
 - The change is documentation only; no Engine runtime or provider implementation is claimed.
+
+
+## Active owner direction — D-148 Geometry API/provider-settings correction (2026-12-30)
+
+M12 is reopened. The previous public Shape facade exposed writable corner/power/smoothing/border properties; application code must not control provider visual policy. Public Geometry primitives inherit normal Qt Quick Item sizing/layout inputs and expose only read-only computed outputs. Geometry providers own named profiles, every shape-specific parameter, and the complete mapping from the fixed 25 canonical Surface roles to provider-local profile IDs. N0ir's example contains rounded and square profiles. A square-only provider may map every role to its square profile without changing app code.
+
+The corrected M12 implementation and documentation must pass source-hidden QML platform smoke and documentation CI on the same head before M13 starts. M10-OD-07 remains provisional and is not resolved by this API change.

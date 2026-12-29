@@ -345,3 +345,8 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 - [x] Define all 25 canonical Surface IDs in the Material output type and preserve exactly `fill` and `opacity` on every record.
 - [x] Define synchronous argument validation, closed-world Engine validation, error mapping, Color dependency/reference checks, and portable JSON values.
 - [ ] Complete branch review, repository CI, PR merge, and post-merge documentation deployment.
+
+
+## 2026-12-30 — D-148 Geometry provider ownership correction
+
+M12 is reopened to remove all shape-specific writable properties from the public Geometry facade. App code supplies universal Qt Quick Item sizing/layout inputs; Geometry providers own named profiles, corner/smoothing/border parameters, and the full mapping to N0metry's fixed 25 Surface roles. N0ir's fixture includes rounded and square profiles. A square-only provider can map every role to square without an API change. M12 must be reverified before M13 starts. M10-OD-07 remains a separate provisional numerical-conformance gap.
