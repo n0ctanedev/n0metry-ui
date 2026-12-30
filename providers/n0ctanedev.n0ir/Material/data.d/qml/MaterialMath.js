@@ -57,24 +57,30 @@ function sample(stops,t,space) {
 function paintGradient(ctx,w,h,fill,sourceStops) {
     const space=fill.interpolation==="oklab"?"oklab":"linear-srgb"
     const stops=prepare(sourceStops,space)
-    const image=ctx.createImageData(w,h), data=image.data
-    for(let y=0;y<h;++y) for(let x=0;x<w;++x) {
-        const u=(x+0.5)/w, v=(y+0.5)/h
-        let t
-        if(fill.kind==="linear_gradient") {
-            const dx=fill.p1.x-fill.p0.x, dy=fill.p1.y-fill.p0.y
-            t=((u-fill.p0.x)*dx+(v-fill.p0.y)*dy)/(dx*dx+dy*dy)
-        } else {
-            const nx=(u-fill.center.x)/fill.radiusX, ny=(v-fill.center.y)/fill.radiusY
-            t=Math.sqrt(nx*nx+ny*ny)
+    ctx.clearRect(0,0,w,h)
+    ctx.globalAlpha=1
+    for(let y=0;y<h;++y) {
+        const v=(y+0.5)/h
+        for(let x=0;x<w;++x) {
+            const u=(x+0.5)/w
+            let t
+            if(fill.kind==="linear_gradient") {
+                const dx=fill.p1.x-fill.p0.x, dy=fill.p1.y-fill.p0.y
+                t=((u-fill.p0.x)*dx+(v-fill.p0.y)*dy)/(dx*dx+dy*dy)
+            } else {
+                const nx=(u-fill.center.x)/fill.radiusX, ny=(v-fill.center.y)/fill.radiusY
+                t=Math.sqrt(nx*nx+ny*ny)
+            }
+            const c=sample(stops,t,space)
+            // Canvas ImageData's mutable data view is not writable on every
+            // Qt Quick backend. Direct Context2D pixel fills preserve the
+            // exact per-pixel result on the Canvas.Image target.
+            ctx.fillStyle="rgba("+Math.round(clamp(c.r,0,1)*255)+","
+                +Math.round(clamp(c.g,0,1)*255)+","
+                +Math.round(clamp(c.b,0,1)*255)+","+clamp(c.a,0,1)+")"
+            ctx.fillRect(x,y,1,1)
         }
-        const c=sample(stops,t,space), i=(y*w+x)*4
-        data[i]=Math.round(clamp(c.r,0,1)*255)
-        data[i+1]=Math.round(clamp(c.g,0,1)*255)
-        data[i+2]=Math.round(clamp(c.b,0,1)*255)
-        data[i+3]=Math.round(c.a*255)
     }
-    ctx.putImageData(image,0,0)
 }
 function sourceOver(source, paintAlpha, materialOpacity, coverage, destination, destinationAlpha) {
     const a=clamp(paintAlpha*materialOpacity*coverage,0,1), da=clamp(destinationAlpha,0,1)
