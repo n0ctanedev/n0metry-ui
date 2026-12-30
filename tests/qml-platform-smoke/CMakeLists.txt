@@ -295,7 +295,7 @@ if(BUILD_TESTING)
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/Provider.qml"
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/qml/SurfaceBackgroundCanvas.qml"
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/qml/SurfaceMaterial.qml"
-            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/data.d/qml/MaterialHelpers.qml"
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/data.d/qml/MaterialHelpers.js"
             "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/Provider.qml"
             "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/qml/SurfaceBackgroundCanvas.qml"
             "${N0METRY_GEOMETRY_PROVIDER_SOURCE_DIR}/Provider.qml"

@@ -117,7 +117,7 @@ Item {
             fillItem: root.isGradient ? gradientRaster : null
             strokeColor: "transparent"
             strokeWidth: -1
-            Shapes.Shape.PathSvg { path: root.resolvedGeometryPath }
+            Shapes.ShapePath.Shape.PathSvg { path: root.resolvedGeometryPath }
         }
     }
 

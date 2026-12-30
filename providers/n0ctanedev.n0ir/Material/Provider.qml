@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "./qml" as Exports
-import "./data.d/qml" as Internal
+import "./data.d/qml/MaterialHelpers.js" as MaterialHelpers
 import "./data.d/qml/MaterialMath.js" as MaterialMath
 
 QtObject {
@@ -115,9 +115,7 @@ QtObject {
         return MaterialMath.sourceOver(source, paintAlpha, materialOpacity, coverage, destination, destinationAlpha)
     }
 
-    readonly property QtObject materialHelpers: Internal.MaterialHelpers { }
-
-    readonly property var validation: materialHelpers.validateSurfaceDefinitions(
+    readonly property var validation: MaterialHelpers.validateSurfaceDefinitions(
         surfaceDefinitions, surfaceRoleIds, surfaceRoleExportNames, settings
     )
 
