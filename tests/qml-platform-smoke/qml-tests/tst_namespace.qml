@@ -49,6 +49,15 @@ TestCase {
         tryVerify(function () {
             return probe.providerGeometryReady
         }, 3000, "Installed Material Geometry did not become ready: " + probe.implementationObject["geometryMaskDiagnostic"])
+        verify(probe.providerGeometryPath.length > 0,
+               "Geometry path is empty: " + probe.implementationObject["geometryMaskDiagnostic"])
+        tryVerify(function () {
+            return probe.providerRendererStatus === 1
+        }, 3000, "Material Shape did not reach Ready; status="
+               + probe.providerRendererStatus + ", bounds="
+               + JSON.stringify(probe.providerRendererBounds))
+        verify(probe.providerRendererBounds.width > 0,
+               "Material Shape has empty bounds: " + JSON.stringify(probe.providerRendererBounds))
         const rendered = grabImage(probe)
         compare(rendered.width, 160)
         compare(rendered.height, 72)

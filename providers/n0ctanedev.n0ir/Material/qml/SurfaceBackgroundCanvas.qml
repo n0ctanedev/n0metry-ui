@@ -11,12 +11,16 @@ Item {
         geometryMask.geometryValid && geometryMask.outerPathData.length > 0
     readonly property color resolvedFill:
         Theme.Palette.tokens["n0.color.background.canvas"].tint1
+    readonly property string resolvedGeometryPath: geometryMask.outerPathData
+    readonly property int rendererStatus: materialRenderer.status
+    readonly property rect rendererBounds: materialRenderer.boundingRect
     Geometry.Shape {
         id: geometryMask
         anchors.fill: parent
     }
 
     Shapes.Shape {
+        id: materialRenderer
         anchors.fill: parent
 
         Shapes.ShapePath {

@@ -28,6 +28,12 @@ Item {
     readonly property color providerResolvedFill:
         implementationObject && implementationObject["resolvedFill"] !== undefined
             ? implementationObject["resolvedFill"] : "transparent"
+    readonly property string providerGeometryPath:
+        implementationObject ? implementationObject["resolvedGeometryPath"] : ""
+    readonly property int providerRendererStatus:
+        implementationObject ? implementationObject["rendererStatus"] : -1
+    readonly property rect providerRendererBounds:
+        implementationObject ? implementationObject["rendererBounds"] : Qt.rect(0, 0, 0, 0)
     readonly property real providerResolvedRadius:
         implementationObject && implementationObject["radius"] !== undefined
             ? implementationObject["radius"] : 0
