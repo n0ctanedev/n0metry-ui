@@ -102,7 +102,7 @@ Item {
         }
 
         function test_sourceOverNumericConformanceFixture() {
-            const result=provider.sourceOverFixture({r:0.8,g:0.2,b:0.1},1,0.4,0.75,{r:0.05,g:0.06,b:0.08},1)
+            const result=provider.sourceOverFixture({r:0.9063317533440594,g:0.48452920448170694,b:0.3491902126282938},1,0.4,0.75,{r:0.24780052799263164,g:0.2716997588910656,b:0.31330415714736104},1)
             fuzzyCompare(result.alpha,1,0.000001)
             fuzzyCompare(result.premultipliedLinear[0],0.275,0.00001)
             fuzzyCompare(result.premultipliedLinear[1],0.102,0.00001)
