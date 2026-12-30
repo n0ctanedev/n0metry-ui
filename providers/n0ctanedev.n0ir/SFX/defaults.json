@@ -1,0 +1,17 @@
+{
+  "channels": {
+    "Events": {
+      "enabled": true,
+      "gain": 0.8
+    },
+    "Attentions": {
+      "enabled": true,
+      "gain": 0.85
+    },
+    "Response": {
+      "enabled": true,
+      "gain": 0.55
+    }
+  },
+  "eventOverrides": {}
+}
