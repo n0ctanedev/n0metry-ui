@@ -25,8 +25,6 @@ Item {
         implementationObject ? implementationObject.objectName : ""
     readonly property bool providerGeometryReady:
         implementationObject && implementationObject["geometryReady"] === true
-    readonly property var providerRenderItem:
-        implementationObject ? implementationObject["rendererItem"] : null
     readonly property color providerResolvedFill:
         implementationObject && implementationObject["resolvedFill"] !== undefined
             ? implementationObject["resolvedFill"] : "transparent"
