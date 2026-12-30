@@ -49,7 +49,8 @@ TestCase {
         tryVerify(function () {
             return probe.providerGeometryReady
         }, 3000, "Installed Material Geometry did not become ready: " + probe.implementationObject["geometryMaskDiagnostic"])
-        verify(waitForRendering(probe, 5000))
+        verify(probe.providerRenderItem !== null)
+        verify(waitForRendering(probe.providerRenderItem, 5000))
         const rendered = grabImage(probe)
         compare(rendered.width, 160)
         compare(rendered.height, 72)
