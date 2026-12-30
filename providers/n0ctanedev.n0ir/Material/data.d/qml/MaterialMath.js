@@ -54,32 +54,143 @@ function sample(stops,t,space) {
     const last=stops[stops.length-1]
     return unpremultiply(last,last,0,space)
 }
-function paintGradient(ctx,w,h,fill,sourceStops) {
+function traceGeometryPath(ctx, pathData) {
+    const tokens = pathData.match(/[A-Za-z]|[-+]?(?:\\d*\\.\\d+|\\d+\\.?\\d*)(?:[eE][-+]?\\d+)?/g) || []
+    if (tokens.length === 0)
+        throw new Error("Geometry path is empty.")
+
+    let index = 0
+    let command = ""
+    let x = 0
+    let y = 0
+    let subpathX = 0
+    let subpathY = 0
+    ctx.beginPath()
+
+    function number() {
+        if (index >= tokens.length || /^[A-Za-z]$/.test(tokens[index]))
+            throw new Error("Geometry SVG path ended before a required coordinate.")
+        const value = Number(tokens[index++])
+        if (!Number.isFinite(value))
+            throw new Error("Geometry SVG path contains a non-finite coordinate.")
+        return value
+    }
+
+    while (index < tokens.length) {
+        if (/^[A-Za-z]$/.test(tokens[index]))
+            command = tokens[index++]
+
+        switch (command) {
+        case "M":
+            x = number()
+            y = number()
+            ctx.moveTo(x, y)
+            subpathX = x
+            subpathY = y
+            command = "L"
+            break
+        case "L":
+            x = number()
+            y = number()
+            ctx.lineTo(x, y)
+            break
+        case "A": {
+            const rx = Math.abs(number())
+            const ry = Math.abs(number())
+            const rotation = number()
+            const largeArc = number()
+            const sweep = number()
+            const endX = number()
+            const endY = number()
+            if (Math.abs(rx - ry) > 1e-5 || Math.abs(rotation % 360) > 1e-5)
+                throw new Error("M13 Canvas clip currently requires circular, unrotated Geometry arcs.")
+            traceCircularSvgArc(ctx, x, y, rx, largeArc, sweep, endX, endY)
+            x = endX
+            y = endY
+            break
+        }
+        case "Z":
+        case "z":
+            ctx.closePath()
+            x = subpathX
+            y = subpathY
+            command = ""
+            break
+        default:
+            throw new Error("Unsupported Geometry SVG path command '" + command + "'.")
+        }
+    }
+}
+
+function traceCircularSvgArc(ctx, x1, y1, radius, largeArc, sweep, x2, y2) {
+    const dx = x2 - x1
+    const dy = y2 - y1
+    const chord = Math.sqrt(dx * dx + dy * dy)
+    if (chord <= 1e-8 || radius <= 0)
+        throw new Error("Geometry SVG arc has a zero chord or radius.")
+    if (chord > 2 * radius + 1e-4)
+        throw new Error("Geometry SVG arc radius cannot span its endpoints.")
+
+    const mx = (x1 + x2) / 2
+    const my = (y1 + y2) / 2
+    const height = Math.sqrt(Math.max(0, radius * radius - chord * chord / 4))
+    const nx = -dy / chord
+    const ny = dx / chord
+    const wantedLarge = largeArc >= 0.5
+    const wantedSweep = sweep >= 0.5
+
+    for (let sign = -1; sign <= 1; sign += 2) {
+        const cx = mx + sign * nx * height
+        const cy = my + sign * ny * height
+        const startAngle = Math.atan2(y1 - cy, x1 - cx)
+        const endAngle = Math.atan2(y2 - cy, x2 - cx)
+        let delta = endAngle - startAngle
+        if (wantedSweep) {
+            while (delta < 0)
+                delta += Math.PI * 2
+        } else {
+            while (delta > 0)
+                delta -= Math.PI * 2
+        }
+        const isLarge = Math.abs(delta) > Math.PI + 1e-5
+        if (isLarge === wantedLarge) {
+            ctx.arc(cx, cy, radius, startAngle, endAngle, !wantedSweep)
+            return
+        }
+    }
+    throw new Error("Could not resolve the requested Geometry SVG arc sweep.")
+}
+
+function paintGradient(ctx,w,h,fill,sourceStops,geometryPath) {
     const space=fill.interpolation==="oklab"?"oklab":"linear-srgb"
     const stops=prepare(sourceStops,space)
-    ctx.clearRect(0,0,w,h)
-    ctx.globalAlpha=1
-    for(let y=0;y<h;++y) {
-        const v=(y+0.5)/h
-        for(let x=0;x<w;++x) {
-            const u=(x+0.5)/w
-            let t
-            if(fill.kind==="linear_gradient") {
-                const dx=fill.p1.x-fill.p0.x, dy=fill.p1.y-fill.p0.y
-                t=((u-fill.p0.x)*dx+(v-fill.p0.y)*dy)/(dx*dx+dy*dy)
-            } else {
-                const nx=(u-fill.center.x)/fill.radiusX, ny=(v-fill.center.y)/fill.radiusY
-                t=Math.sqrt(nx*nx+ny*ny)
+    ctx.save()
+    try {
+        traceGeometryPath(ctx, geometryPath)
+        ctx.clip()
+        ctx.clearRect(0,0,w,h)
+        ctx.globalAlpha=1
+        for(let y=0;y<h;++y) {
+            const v=(y+0.5)/h
+            for(let x=0;x<w;++x) {
+                const u=(x+0.5)/w
+                let t
+                if(fill.kind==="linear_gradient") {
+                    const dx=fill.p1.x-fill.p0.x, dy=fill.p1.y-fill.p0.y
+                    t=((u-fill.p0.x)*dx+(v-fill.p0.y)*dy)/(dx*dx+dy*dy)
+                } else {
+                    const nx=(u-fill.center.x)/fill.radiusX, ny=(v-fill.center.y)/fill.radiusY
+                    t=Math.sqrt(nx*nx+ny*ny)
+                }
+                const c=sample(stops,t,space)
+                ctx.fillStyle="rgba("+Math.round(clamp(c.r,0,1)*255)+","
+                    +Math.round(clamp(c.g,0,1)*255)+","
+                    +Math.round(clamp(c.b,0,1)*255)+","+clamp(c.a,0,1)+")"
+                ctx.fillRect(x,y,1,1)
             }
-            const c=sample(stops,t,space)
-            // Canvas ImageData's mutable data view is not writable on every
-            // Qt Quick backend. Direct Context2D pixel fills preserve the
-            // exact per-pixel result on the Canvas.Image target.
-            ctx.fillStyle="rgba("+Math.round(clamp(c.r,0,1)*255)+","
-                +Math.round(clamp(c.g,0,1)*255)+","
-                +Math.round(clamp(c.b,0,1)*255)+","+clamp(c.a,0,1)+")"
-            ctx.fillRect(x,y,1,1)
         }
+    } finally {
+        ctx.restore()
     }
 }
 function sourceOver(source, paintAlpha, materialOpacity, coverage, destination, destinationAlpha) {

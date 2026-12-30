@@ -69,16 +69,16 @@ Item {
     objectName: surfaceRole.replace(/^n0\.surface\./, "n0ir.material.surface.")
     readonly property color rendererFill: materialPath.fillColor
     readonly property bool gradientCanvasAvailable: gradientRaster.available
-    readonly property Item rendererItem: materialRenderer
-    readonly property bool rendererFillItemBound: materialPath.fillItem === gradientTexture
+    readonly property Item rendererItem: isGradient ? gradientTexture : materialRenderer
     readonly property Item gradientTextureItem: gradientTexture
     readonly property Item gradientCanvasItem: gradientRaster
     readonly property int gradientCanvasWidth: gradientRaster.width
     readonly property int gradientCanvasHeight: gradientRaster.height
     readonly property int gradientCanvasWidthPixels: gradientRaster.canvasSize.width
     readonly property int gradientCanvasHeightPixels: gradientRaster.canvasSize.height
-    readonly property rect rendererBounds: materialRenderer.boundingRect
-    readonly property int rendererStatus: materialRenderer.status
+    readonly property rect rendererBounds: isGradient
+        ? Qt.rect(0, 0, width, height) : materialRenderer.boundingRect
+    readonly property int rendererStatus: isGradient ? gradientTexture.status : materialRenderer.status
     readonly property real radius: 0
 
     function resolveColor(input) {
@@ -128,7 +128,8 @@ Item {
             if (!root.isGradient || width <= 0 || height <= 0)
                 return
             MaterialMath.paintGradient(getContext("2d"), Math.max(1, Math.ceil(width)),
-                                       Math.max(1, Math.ceil(height)), root.fill, root.resolvedStops)
+                                       Math.max(1, Math.ceil(height)), root.fill,
+                                       root.resolvedStops, root.resolvedGeometryPath)
             root.gradientImageSource = toDataURL("image/png")
         }
     }
@@ -137,7 +138,7 @@ Item {
         id: gradientTexture
 
         parent: root
-        visible: false
+        visible: root.isGradient
         width: root.width
         height: root.height
         source: root.gradientImageSource
@@ -149,13 +150,12 @@ Item {
     Shapes.Shape {
         id: materialRenderer
         anchors.fill: parent
-        visible: root.fill.kind !== "none" && root.resolvedGeometryPath.length > 0
+        visible: root.isSolid && root.resolvedGeometryPath.length > 0
 
         Shapes.ShapePath {
             id: materialPath
             fillRule: Shapes.ShapePath.WindingFill
-            fillColor: root.isSolid ? root.resolvedFill : "transparent"
-            fillItem: root.isGradient ? gradientTexture : null
+            fillColor: root.resolvedFill
             strokeColor: "transparent"
             strokeWidth: -1
             PathSvg { path: root.resolvedGeometryPath }
