@@ -7,6 +7,10 @@ Item {
     id: root
 
     objectName: "n0ir.material.surface.background.canvas"
+    readonly property bool geometryReady:
+        geometryMask.geometryValid && geometryMask.outerPathData.length > 0
+    readonly property color resolvedFill:
+        Theme.Palette.tokens["n0.color.background.canvas"].tint1
 
     Geometry.Shape {
         id: geometryMask
@@ -18,7 +22,7 @@ Item {
 
         Shapes.ShapePath {
             fillRule: Shapes.ShapePath.WindingFill
-            fillColor: Theme.Palette.tokens["n0.color.background.canvas"].tint1
+            fillColor: root.resolvedFill
             strokeColor: "transparent"
 
             PathSvg {

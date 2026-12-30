@@ -20,8 +20,18 @@ Item {
         return testSfxDispatcher.dispatch(eventToken, context || ({}))
     }
 
+    readonly property var implementationObject: implementationLoader.item
     readonly property string providerImplementationId:
-        implementationLoader.item ? implementationLoader.item.objectName : ""
+        implementationObject ? implementationObject.objectName : ""
+    readonly property bool providerGeometryReady:
+        implementationObject && implementationObject["geometryReady"] === true
+    readonly property color providerResolvedFill:
+        implementationObject && implementationObject["resolvedFill"] !== undefined
+            ? implementationObject["resolvedFill"] : "transparent"
+    readonly property real providerResolvedRadius:
+        implementationObject && implementationObject["radius"] !== undefined
+            ? implementationObject["radius"] : 0
+
     Loader {
         id: implementationLoader
 

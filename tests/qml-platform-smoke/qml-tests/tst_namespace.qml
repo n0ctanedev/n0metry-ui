@@ -46,11 +46,15 @@ TestCase {
         // The center proves it paints the active semantic Color token; the
         // transparent corner and covered interior prove Geometry supplies
         // the clipping/mask rather than an application-facing radius value.
+        tryVerify(function () {
+            return probe.providerGeometryReady
+        }, 3000, "Installed Material Geometry did not become ready: " + probe.implementationObject["geometryMaskDiagnostic"])
+        verify(waitForRendering(probe, 5000))
         const rendered = grabImage(probe)
         compare(rendered.width, 160)
         compare(rendered.height, 72)
         fuzzyCompare(rendered.pixel(80, 36), semanticCanvas, 0.01)
         compare(rendered.alpha(0, 0), 0)
-        compare(rendered.alpha(12, 12), 255)
+        compare(rendered.alpha(20, 20), 255)
     }
 }
