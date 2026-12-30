@@ -67,6 +67,11 @@ Item {
                         + " rendererStatus=" + surface.rendererStatus
                         + " imageStatus=" + surface.gradientImageStatus
                         + " sourceLength=" + surface.gradientImageSourceLength
+                        + " firstStop=" + JSON.stringify(surface.gradientDiagnostic)
+                        + " secondStop=" + (surface.resolvedStops.length > 1
+                            ? [surface.resolvedStops[1].color.r,surface.resolvedStops[1].color.g,
+                               surface.resolvedStops[1].color.b,surface.resolvedStops[1].color.a].join(",") : "none")
+                        + " urlPrefix=" + surface.gradientImageSource.slice(0,80)
                         + " canvas=" + surface.gradientCanvasWidth + "x" + surface.gradientCanvasHeight
                         + " canvasPixels=" + surface.gradientCanvasWidthPixels + "x" + surface.gradientCanvasHeightPixels
                         + " texture=" + surface.gradientTextureItem.width + "x" + surface.gradientTextureItem.height

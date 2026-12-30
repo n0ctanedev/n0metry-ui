@@ -32,6 +32,16 @@ Item {
         !isGradient || (gradientImageSource.length > 0 && gradientTexture.status === Image.Ready)
     readonly property int gradientImageStatus: gradientTexture.status
     readonly property int gradientImageSourceLength: gradientImageSource.length
+    readonly property var gradientDiagnostic: {
+        if (resolvedStops.length === 0)
+            return ({ kind: fill.kind, stopCount: 0 })
+        const color = resolvedStops[0].color
+        return ({ kind: fill.kind, stopCount: resolvedStops.length,
+                  r: color.r, g: color.g, b: color.b, a: color.a,
+                  firstPosition: resolvedStops[0].position,
+                  lastPosition: resolvedStops[resolvedStops.length - 1].position })
+    }
+
     readonly property var resolvedStops: {
         const raw = fill.stops || []
         const result = []
