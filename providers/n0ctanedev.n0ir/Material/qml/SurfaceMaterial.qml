@@ -70,6 +70,7 @@ Item {
     readonly property color rendererFill: materialPath.fillColor
     readonly property bool gradientCanvasAvailable: gradientRaster.available
     readonly property Item rendererItem: materialRenderer
+    readonly property bool rendererFillItemBound: materialPath.fillItem === gradientTexture
     readonly property Item gradientTextureItem: gradientTexture
     readonly property Item gradientCanvasItem: gradientRaster
     readonly property int gradientCanvasWidth: gradientRaster.width
