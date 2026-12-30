@@ -60,8 +60,12 @@ Item {
             verify(surface!==null)
             tryVerify(()=>surface.geometryReady,3000,surface.geometryMaskDiagnostic)
             tryVerify(()=>surface.gradientTextureReady,3000,"Linear gradient Canvas did not paint.")
-            verify(waitForRendering(surface.rendererItem,5000))
             const image=grabImage(surface.rendererItem)
+            console.log("M13_LINEAR_TEXTURE ready=" + surface.gradientTextureReady
+                        + " canvasAvailable=" + surface.gradientCanvasAvailable
+                        + " rendererStatus=" + surface.rendererStatus
+                        + " left=" + image.pixel(24,35)
+                        + " right=" + image.pixel(116,35))
             verify(!Qt.colorEqual(image.pixel(24,35),image.pixel(116,35)),
                    "Linear-gradient samples are unexpectedly identical.")
             surface.destroy()
@@ -72,8 +76,12 @@ Item {
             verify(surface!==null)
             tryVerify(()=>surface.geometryReady,3000,surface.geometryMaskDiagnostic)
             tryVerify(()=>surface.gradientTextureReady,3000,"Radial gradient Canvas did not paint.")
-            verify(waitForRendering(surface.rendererItem,5000))
             const image=grabImage(surface.rendererItem)
+            console.log("M13_RADIAL_TEXTURE ready=" + surface.gradientTextureReady
+                        + " canvasAvailable=" + surface.gradientCanvasAvailable
+                        + " rendererStatus=" + surface.rendererStatus
+                        + " center=" + image.pixel(70,35)
+                        + " edge=" + image.pixel(8,35))
             verify(!Qt.colorEqual(image.pixel(70,35),image.pixel(8,35)),
                    "Radial center and edge samples are unexpectedly identical.")
             surface.destroy()

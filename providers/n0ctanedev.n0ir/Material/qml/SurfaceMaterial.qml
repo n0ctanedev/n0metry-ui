@@ -54,6 +54,7 @@ Item {
 
     objectName: surfaceRole.replace(/^n0\.surface\./, "n0ir.material.surface.")
     readonly property color rendererFill: materialPath.fillColor
+    readonly property bool gradientCanvasAvailable: gradientRaster.available
     readonly property Item rendererItem: materialRenderer
     readonly property rect rendererBounds: materialRenderer.boundingRect
     readonly property int rendererStatus: materialRenderer.status
