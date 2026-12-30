@@ -1,1 +1,2 @@
 internal MaterialHelpers MaterialHelpers.qml
+internal MaterialMath MaterialMath.js

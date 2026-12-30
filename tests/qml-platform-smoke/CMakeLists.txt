@@ -198,6 +198,7 @@ if(BUILD_TESTING)
         qml-tests/tst_configuration_snapshots.qml
         qml-tests/tst_geometry_provider.qml
         qml-tests/tst_color_provider.qml
+        qml-tests/tst_material_provider.qml
         PROPERTIES
             QT_QML_SKIP_QMLDIR_ENTRY TRUE
     )
@@ -233,6 +234,7 @@ if(BUILD_TESTING)
             qml-tests/tst_configuration_snapshots.qml
             qml-tests/tst_geometry_provider.qml
             qml-tests/tst_color_provider.qml
+            qml-tests/tst_material_provider.qml
     )
 
     target_link_libraries(tst_qml_platform
@@ -292,6 +294,7 @@ if(BUILD_TESTING)
             -I "${N0METRY_PROVIDER_SUPPORT_BUILD_IMPORT_ROOT}"
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/Provider.qml"
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/qml/SurfaceBackgroundCanvas.qml"
+            "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/qml/SurfaceMaterial.qml"
             "${N0METRY_PROVIDER_TEST_PACKAGE_SOURCE_DIR}/data.d/qml/MaterialHelpers.qml"
             "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/Provider.qml"
             "${N0METRY_PROVIDER_ALT_PACKAGE_SOURCE_DIR}/qml/SurfaceBackgroundCanvas.qml"
