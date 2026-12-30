@@ -82,8 +82,11 @@ Item {
                         + " shapePixels=" + image.pixel(24,35) + "/" + image.pixel(116,35))
             verify(!Qt.colorEqual(image.pixel(24,35),image.pixel(116,35)),
                    "Linear-gradient samples are unexpectedly identical.")
-            compare(image.alpha(0,0), 0)
-            compare(image.alpha(20,20), 255)
+            // Qt Test composites captured items over the white window. An
+            // unpainted Geometry corner therefore appears as opaque white.
+            fuzzyCompare(image.pixel(0,0), Qt.rgba(1,1,1,1), 0.01)
+            verify(!Qt.colorEqual(image.pixel(20,20), Qt.rgba(1,1,1,1)),
+                   "The Geometry-covered gradient interior was not painted.")
             surface.destroy()
         }
 
@@ -103,8 +106,11 @@ Item {
                         + " edge=" + image.pixel(8,35))
             verify(!Qt.colorEqual(image.pixel(70,35),image.pixel(8,35)),
                    "Radial center and edge samples are unexpectedly identical.")
-            compare(image.alpha(0,0), 0)
-            compare(image.alpha(20,20), 255)
+            // Qt Test composites captured items over the white window. An
+            // unpainted Geometry corner therefore appears as opaque white.
+            fuzzyCompare(image.pixel(0,0), Qt.rgba(1,1,1,1), 0.01)
+            verify(!Qt.colorEqual(image.pixel(20,20), Qt.rgba(1,1,1,1)),
+                   "The Geometry-covered radial interior was not painted.")
             surface.destroy()
         }
 
