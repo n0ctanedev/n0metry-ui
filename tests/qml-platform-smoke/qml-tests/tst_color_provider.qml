@@ -116,8 +116,10 @@ TestCase {
         // of expecting JavaScript's typeof operator to return a C++ type name.
         compare(typeof tint1, "object")
         compare(typeof tint2, "object")
-        verify(Qt.colorEqual(tint1, Qt.color(tint1)))
-        verify(Qt.colorEqual(tint2, Qt.color(tint2)))
+        verify(tint1.valid)
+        verify(tint2.valid)
+        verify(Qt.colorEqual(tint1, "#FF0905"))
+        verify(Qt.colorEqual(tint2, "#EA4435"))
         verify(Number.isFinite(tint1.r) && Number.isFinite(tint1.g)
                && Number.isFinite(tint1.b) && Number.isFinite(tint1.a))
         verify(Number.isFinite(tint2.r) && Number.isFinite(tint2.g)
