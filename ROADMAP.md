@@ -355,3 +355,16 @@ M12 is reopened to remove all shape-specific writable properties from the public
 ## 2026-12-30 — D-148 Geometry provider ownership correction
 
 M12 is reopened to remove all shape-specific writable properties from the public Geometry facade. App code supplies universal Qt Quick Item sizing/layout inputs; Geometry providers own named profiles, corner/smoothing/border parameters, and the full mapping to N0metry's fixed 25 Surface roles. N0ir's fixture includes rounded and square profiles. A square-only provider can map every role to square without an API change. M12 must be reverified before M13 starts. M10-OD-07 remains a separate provisional numerical-conformance gap.
+
+
+## 2026-12-30 — M13 N0ir Color and Material provider checkpoint
+
+- [x] Port the approved N0ir OKLCH/gamut/contrast calculations into the installed QML Color provider; preserve Light/Dark snapshots and all 21 canonical token tint pairs.
+- [x] Expose the immutable semantic palette through the public Theme API; keep global Color controls separate from provider defaults.
+- [x] Implement one Material definition and factory for each of the 25 canonical Surface roles, covering no-fill, solid, linear-gradient and elliptical radial-gradient paint.
+- [x] Consume provider Color values without recalculating them; pair Material and Geometry by the exact same canonical Surface ID.
+- [x] Verify Geometry-clipped gradients, alpha/opacity, state presentation, Color snapshots and the linear-light source-over fixture in the installed Qt Quick renderer.
+- [x] Qt 6.12.1 QML platform smoke #52812449350 passed 63/63 Qt Quick Test cases and CTest 1/1; docs build #52812449313 passed on implementation head `db5f0f76f8877db75af0918894db14325c85b977`.
+- [x] Keep Effects behavior/presets absent because no approved Effects Design Law exists.
+
+M10-OD-07 remains provisional. M14 is active: Typography, Iconography, Motion and SFX providers.

@@ -60,26 +60,7 @@ Item {
             verify(surface!==null)
             tryVerify(()=>surface.geometryReady,3000,surface.geometryMaskDiagnostic)
             tryVerify(()=>surface.gradientTextureReady,3000,"Linear gradient Canvas did not paint.")
-            surface.gradientTextureItem.visible = true
-            const textureImage=grabImage(surface.gradientTextureItem)
             const image=grabImage(surface.rendererItem)
-            surface.gradientTextureItem.visible = false
-            console.log("M13_LINEAR_TEXTURE ready=" + surface.gradientTextureReady
-                        + " canvasAvailable=" + surface.gradientCanvasAvailable
-                        + " rendererStatus=" + surface.rendererStatus
-                        + " imageStatus=" + surface.gradientImageStatus
-                        + " sourceLength=" + surface.gradientImageSourceLength
-                        + " fillItemBound=" + surface.rendererFillItemBound
-                        + " firstStop=" + JSON.stringify(surface.gradientDiagnostic)
-                        + " secondStop=" + (surface.resolvedStops.length > 1
-                            ? [surface.resolvedStops[1].color.r,surface.resolvedStops[1].color.g,
-                               surface.resolvedStops[1].color.b,surface.resolvedStops[1].color.a].join(",") : "none")
-                        + " urlPrefix=" + surface.gradientImageSource.slice(0,80)
-                        + " canvas=" + surface.gradientCanvasWidth + "x" + surface.gradientCanvasHeight
-                        + " canvasPixels=" + surface.gradientCanvasWidthPixels + "x" + surface.gradientCanvasHeightPixels
-                        + " texture=" + surface.gradientTextureItem.width + "x" + surface.gradientTextureItem.height
-                        + " texturePixels=" + textureImage.pixel(24,35) + "/" + textureImage.pixel(116,35)
-                        + " shapePixels=" + image.pixel(24,35) + "/" + image.pixel(116,35))
             verify(!Qt.colorEqual(image.pixel(24,35),image.pixel(116,35)),
                    "Linear-gradient samples are unexpectedly identical.")
             // Qt Test composites captured items over the white window. An
@@ -95,15 +76,7 @@ Item {
             verify(surface!==null)
             tryVerify(()=>surface.geometryReady,3000,surface.geometryMaskDiagnostic)
             tryVerify(()=>surface.gradientTextureReady,3000,"Radial gradient Canvas did not paint.")
-            surface.gradientTextureItem.visible = true
-            const textureImage=grabImage(surface.gradientTextureItem)
             const image=grabImage(surface.rendererItem)
-            surface.gradientTextureItem.visible = false
-            console.log("M13_RADIAL_TEXTURE ready=" + surface.gradientTextureReady
-                        + " canvasAvailable=" + surface.gradientCanvasAvailable
-                        + " rendererStatus=" + surface.rendererStatus
-                        + " center=" + image.pixel(70,35)
-                        + " edge=" + image.pixel(8,35))
             verify(!Qt.colorEqual(image.pixel(70,35),image.pixel(8,35)),
                    "Radial center and edge samples are unexpectedly identical.")
             // Qt Test composites captured items over the white window. An

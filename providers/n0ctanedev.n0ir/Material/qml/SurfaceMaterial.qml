@@ -30,17 +30,6 @@ Item {
     property string gradientImageSource: ""
     readonly property bool gradientTextureReady:
         !isGradient || (gradientImageSource.length > 0 && gradientTexture.status === Image.Ready)
-    readonly property int gradientImageStatus: gradientTexture.status
-    readonly property int gradientImageSourceLength: gradientImageSource.length
-    readonly property var gradientDiagnostic: {
-        if (resolvedStops.length === 0)
-            return ({ kind: fill.kind, stopCount: 0 })
-        const color = resolvedStops[0].color
-        return ({ kind: fill.kind, stopCount: resolvedStops.length,
-                  r: color.r, g: color.g, b: color.b, a: color.a,
-                  firstPosition: resolvedStops[0].position,
-                  lastPosition: resolvedStops[resolvedStops.length - 1].position })
-    }
 
     readonly property var resolvedStops: {
         const raw = fill.stops || []
@@ -68,14 +57,7 @@ Item {
 
     objectName: surfaceRole.replace(/^n0\.surface\./, "n0ir.material.surface.")
     readonly property color rendererFill: materialPath.fillColor
-    readonly property bool gradientCanvasAvailable: gradientRaster.available
     readonly property Item rendererItem: isGradient ? gradientTexture : materialRenderer
-    readonly property Item gradientTextureItem: gradientTexture
-    readonly property Item gradientCanvasItem: gradientRaster
-    readonly property int gradientCanvasWidth: gradientRaster.width
-    readonly property int gradientCanvasHeight: gradientRaster.height
-    readonly property int gradientCanvasWidthPixels: gradientRaster.canvasSize.width
-    readonly property int gradientCanvasHeightPixels: gradientRaster.canvasSize.height
     readonly property rect rendererBounds: isGradient
         ? Qt.rect(0, 0, width, height) : materialRenderer.boundingRect
     readonly property int rendererStatus: isGradient ? gradientTexture.status : materialRenderer.status

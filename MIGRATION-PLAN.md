@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M12 are complete and checkpointed. M13 is active on the existing Migration branch/PR.
+> **Status:** Owner-directed architecture rewrite plan; M01–M13 are complete and checkpointed. M14 is active on the existing Migration branch/PR.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M12 complete; M13 active |
-| Active step | **M13 — Port N0ir Color and implement Material provider; Effects behavior remains gated on an approved Effects law** |
-| Last completed step | **M12 — Correct Geometry API/provider ownership and verify installed provider** |
-| Current blocker | No blocker for Color/Material implementation. The Effects category has no approved Effects Design Law page yet; do not invent effect algorithms or presets. M10-OD-07 remains a separate provisional Geometry numerical-conformance gap; multi-instance and physical GPU/window-system performance remain M17 hardening. |
+| Migration status | In progress; M01–M13 complete; M14 active |
+| Active step | **M14 — Port Typography, Iconography, Motion and SFX providers** |
+| Last completed step | **M13 — Port N0ir Color and Material providers; Effects behavior remains gated on an approved Effects law** |
+| Current blocker | No blocker for M14. The Effects category still has no approved Effects Design Law page; do not invent effect algorithms or presets. M10-OD-07 remains a separate provisional Geometry numerical-conformance gap; multi-instance and physical GPU/window-system performance remain M17 hardening. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -1124,7 +1124,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Effects do not redefine Color/Material responsibilities.
 - Visual and numeric regressions are tested.
 
-- [ ] M13 complete
+- [x] M13 complete
 
 ### M14 — Port Typography, Iconography, Motion and SFX providers
 
@@ -1366,6 +1366,15 @@ The migration is complete only when:
 Until all criteria are met, the migration remains in progress and the PR remains draft/unmerged.
 
 
-## M13 implementation progress — Color provider first slice (2026-12-30)
+## M13 implementation checkpoint — 2026-12-30
 
-The first M13 Color implementation slice is on the existing Migration branch: a QML-native N0ir Color package with private OKLCH/gamut/contrast math, a 21-role tint-pair token map, public immutable `N0metry.Theme.Palette`, staged package loading, and exact Light/Dark snapshot tests. N0metry global color settings are injected separately; provider `defaults.json` stays empty. The N0ir Material canvas example consumes the semantic canvas token and uses the Geometry provider's read-only shape path as its mask. This is the initial Color/Material integration, not a completed Material paint engine. Effects behavior remains blocked on an approved Effects law.
+**Status: complete.** N0ir Color and Material are implemented as installed QML provider packages on the existing `Migration` branch.
+
+- **Color:** The QML-native provider ports the approved OKLCH/gamut/contrast calculations, preserves the Light/Dark snapshots, and publishes all 21 canonical Color tokens with provider-computed `tint1` and `tint2`. The immutable public `N0metry.Theme.Palette` exposes typed Qt Colors. Global Color inputs remain N0metry-owned runtime inputs; the Color package's installed `defaults.json` stays empty.
+- **Material:** The provider exposes exactly one `{ fill, opacity }` definition and QML factory for each of the 25 canonical Surface roles. It covers no-fill, solid, linear-gradient and elliptical radial-gradient paint, consumes canonical Color tint values or typed sRGB literals, and supplies provider-owned state presentations and opacity settings.
+- **Ownership:** Material and Geometry are paired by the exact same canonical Surface ID. Solid paint uses Qt Quick Shapes with the Geometry-owned path. Gradient paint uses the approved linear-sRGB/OKLab interpolation and alpha math, rasterized through Canvas and clipped to the Geometry path. The private clip adapter supports the N0ir Geometry path commands M/L/C/A/Z; circular unrotated arcs are supported, while unsupported path commands or non-circular/rotated arcs fail with an explicit diagnostic rather than silently changing the fill.
+- **Effects:** Effects remains a separate provider category. No shadows, glow, blur, lighting, or Effects presets were implemented because no approved Effects Design Law exists.
+
+**Verification on implementation head `db5f0f76f8877db75af0918894db14325c85b977`:** Qt 6.12.1 QML platform smoke [#52812449350](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52812449350) passed on Ubuntu 24.04. Qt Quick Test reported **63 passed, 0 failed, 0 skipped**; CTest reported **1/1 passed**. Documentation build [#52812449313](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52812449313) passed on the same head. Configure/build, staged package installation, QML lint, repository QML formatting, build-tree cleanup, and source-hidden installed-path tests all passed.
+
+M10-OD-07 remains provisional and is not resolved by M13. M14 is now active on the same branch/PR; keep PR #37 draft and unmerged.
