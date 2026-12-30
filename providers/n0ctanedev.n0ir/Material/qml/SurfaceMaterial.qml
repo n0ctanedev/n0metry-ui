@@ -60,6 +60,12 @@ Item {
     readonly property color rendererFill: materialPath.fillColor
     readonly property bool gradientCanvasAvailable: gradientRaster.available
     readonly property Item rendererItem: materialRenderer
+    readonly property Item gradientTextureItem: gradientTexture
+    readonly property Item gradientCanvasItem: gradientRaster
+    readonly property int gradientCanvasWidth: gradientRaster.width
+    readonly property int gradientCanvasHeight: gradientRaster.height
+    readonly property int gradientCanvasWidthPixels: gradientRaster.canvasSize.width
+    readonly property int gradientCanvasHeightPixels: gradientRaster.canvasSize.height
     readonly property rect rendererBounds: materialRenderer.boundingRect
     readonly property int rendererStatus: materialRenderer.status
     readonly property real radius: 0
