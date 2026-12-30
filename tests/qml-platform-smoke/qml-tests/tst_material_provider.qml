@@ -82,6 +82,8 @@ Item {
                         + " shapePixels=" + image.pixel(24,35) + "/" + image.pixel(116,35))
             verify(!Qt.colorEqual(image.pixel(24,35),image.pixel(116,35)),
                    "Linear-gradient samples are unexpectedly identical.")
+            compare(image.alpha(0,0), 0)
+            compare(image.alpha(20,20), 255)
             surface.destroy()
         }
 
@@ -101,6 +103,8 @@ Item {
                         + " edge=" + image.pixel(8,35))
             verify(!Qt.colorEqual(image.pixel(70,35),image.pixel(8,35)),
                    "Radial center and edge samples are unexpectedly identical.")
+            compare(image.alpha(0,0), 0)
+            compare(image.alpha(20,20), 255)
             surface.destroy()
         }
 

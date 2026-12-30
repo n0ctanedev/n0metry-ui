@@ -164,11 +164,11 @@ function traceCircularSvgArc(ctx, x1, y1, radius, largeArc, sweep, x2, y2) {
 function paintGradient(ctx,w,h,fill,sourceStops,geometryPath) {
     const space=fill.interpolation==="oklab"?"oklab":"linear-srgb"
     const stops=prepare(sourceStops,space)
+    ctx.clearRect(0,0,w,h)
     ctx.save()
     try {
         traceGeometryPath(ctx, geometryPath)
         ctx.clip()
-        ctx.clearRect(0,0,w,h)
         ctx.globalAlpha=1
         for(let y=0;y<h;++y) {
             const v=(y+0.5)/h
