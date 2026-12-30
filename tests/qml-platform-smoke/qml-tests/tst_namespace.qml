@@ -63,6 +63,11 @@ TestCase {
         verify(probe.providerRendererBounds.width > 0,
                "Material Shape has empty bounds: " + JSON.stringify(probe.providerRendererBounds))
         const rendered = grabImage(probe)
+        console.log("M13_MATERIAL_PIXELS centerAlpha=" + rendered.alpha(80, 36)
+                    + " cornerAlpha=" + rendered.alpha(0, 0)
+                    + " interiorAlpha=" + rendered.alpha(20, 20)
+                    + " pathElements=" + probe.providerRendererPathElementCount
+                    + " svgPath=" + probe.providerRendererSvgPath)
         compare(rendered.width, 160)
         compare(rendered.height, 72)
         fuzzyCompare(rendered.pixel(80, 36), semanticCanvas, 0.01)

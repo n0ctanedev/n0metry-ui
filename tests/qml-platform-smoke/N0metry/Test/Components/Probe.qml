@@ -31,6 +31,10 @@ Item {
     readonly property color providerRendererFill:
         implementationObject && implementationObject["rendererFill"] !== undefined
             ? implementationObject["rendererFill"] : "transparent"
+    readonly property int providerRendererPathElementCount:
+        implementationObject ? implementationObject["rendererPathElementCount"] : -1
+    readonly property string providerRendererSvgPath:
+        implementationObject ? implementationObject["rendererSvgPath"] : ""
     readonly property string providerGeometryPath:
         implementationObject ? implementationObject["resolvedGeometryPath"] : ""
     readonly property int providerRendererStatus:
