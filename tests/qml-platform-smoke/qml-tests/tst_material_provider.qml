@@ -64,6 +64,8 @@ Item {
             console.log("M13_LINEAR_TEXTURE ready=" + surface.gradientTextureReady
                         + " canvasAvailable=" + surface.gradientCanvasAvailable
                         + " rendererStatus=" + surface.rendererStatus
+                        + " imageStatus=" + surface.gradientImageStatus
+                        + " sourceLength=" + surface.gradientImageSourceLength
                         + " left=" + image.pixel(24,35)
                         + " right=" + image.pixel(116,35))
             verify(!Qt.colorEqual(image.pixel(24,35),image.pixel(116,35)),
