@@ -55,7 +55,7 @@ function sample(stops,t,space) {
     return unpremultiply(last,last,0,space)
 }
 function traceGeometryPath(ctx, pathData) {
-    const tokens = pathData.match(/[A-Za-z]|[-+]?(?:\\d*\\.\\d+|\\d+\\.?\\d*)(?:[eE][-+]?\\d+)?/g) || []
+    const tokens = pathData.match(/[A-Za-z]|[-+]?(?:[0-9]+(?:[.][0-9]+)?|[.][0-9]+)/g) || []
     if (tokens.length === 0)
         throw new Error("Geometry path is empty.")
 
@@ -94,6 +94,18 @@ function traceGeometryPath(ctx, pathData) {
             y = number()
             ctx.lineTo(x, y)
             break
+        case "C": {
+            const c1x = number()
+            const c1y = number()
+            const c2x = number()
+            const c2y = number()
+            const endX = number()
+            const endY = number()
+            ctx.bezierCurveTo(c1x, c1y, c2x, c2y, endX, endY)
+            x = endX
+            y = endY
+            break
+        }
         case "A": {
             const rx = Math.abs(number())
             const ry = Math.abs(number())
