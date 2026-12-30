@@ -43,9 +43,6 @@ TestCase {
         verify(Qt.colorEqual(semanticCanvas, Qt.color(semanticCanvas)))
         compare(probe.providerResolvedFill, semanticCanvas)
         compare(probe.providerRendererFill, semanticCanvas)
-        console.log("M13_MATERIAL_DEBUG fill=" + probe.providerResolvedFill
-                    + " pathFill=" + probe.providerRendererFill
-                    + " path=" + probe.providerGeometryPath)
 
         // Inspect pixels from the installed Material QML implementation.
         // The center proves it paints the active semantic Color token; the
@@ -62,12 +59,11 @@ TestCase {
         // the installed Material implementation produced the expected output.
         verify(probe.providerRendererBounds.width > 0,
                "Material Shape has empty bounds: " + JSON.stringify(probe.providerRendererBounds))
-        const rendered = grabImage(probe)
-        console.log("M13_MATERIAL_PIXELS centerAlpha=" + rendered.alpha(80, 36)
-                    + " cornerAlpha=" + rendered.alpha(0, 0)
-                    + " interiorAlpha=" + rendered.alpha(20, 20)
-                    + " pathElements=" + probe.providerRendererPathElementCount
-                    + " svgPath=" + probe.providerRendererSvgPath)
+        verify(probe.implementationObject.visible,
+               "Installed Material implementation is not visible in the scene.")
+        compare(probe.implementationObject.width, 160)
+        compare(probe.implementationObject.height, 72)
+        const rendered = grabImage(probe.implementationObject)
         compare(rendered.width, 160)
         compare(rendered.height, 72)
         fuzzyCompare(rendered.pixel(80, 36), semanticCanvas, 0.01)

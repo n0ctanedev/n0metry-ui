@@ -12,8 +12,6 @@ Item {
     readonly property color resolvedFill:
         Theme.Palette.tokens["n0.color.background.canvas"].tint1
     readonly property color rendererFill: materialPath.fillColor
-    readonly property int rendererPathElementCount: materialPath.pathElements.length
-    readonly property string rendererSvgPath: svgPath.path
     readonly property string resolvedGeometryPath: geometryMask.outerPathData
     readonly property int rendererStatus: materialRenderer.status
     readonly property rect rendererBounds: materialRenderer.boundingRect
@@ -34,7 +32,6 @@ Item {
             strokeColor: "transparent"
 
             PathSvg {
-                id: svgPath
                 path: geometryMask.outerPathData
             }
         }
