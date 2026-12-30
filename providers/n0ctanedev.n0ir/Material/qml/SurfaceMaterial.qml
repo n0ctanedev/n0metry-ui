@@ -27,6 +27,7 @@ Item {
     readonly property bool isSolid: fill.kind === "solid"
     readonly property real resolvedOpacity: Number(currentDefinition.opacity) * Number(settings.opacityScale === undefined ? 1 : settings.opacityScale)
     readonly property color resolvedFill: isSolid ? resolveColor(fill.color) : "transparent"
+    property bool gradientTextureReady: false
     readonly property var resolvedStops: {
         const raw = fill.stops || []
         const result = []
@@ -70,11 +71,16 @@ Item {
         return Qt.rgba(0, 0, 0, 0)
     }
 
-    onWidthChanged: gradientRaster.requestPaint()
-    onHeightChanged: gradientRaster.requestPaint()
-    onFillChanged: gradientRaster.requestPaint()
-    onResolvedStopsChanged: gradientRaster.requestPaint()
-    Component.onCompleted: gradientRaster.requestPaint()
+    function refreshGradient() {
+        gradientTextureReady = false
+        gradientRaster.requestPaint()
+    }
+
+    onWidthChanged: refreshGradient()
+    onHeightChanged: refreshGradient()
+    onFillChanged: refreshGradient()
+    onResolvedStopsChanged: refreshGradient()
+    Component.onCompleted: refreshGradient()
 
     Loader {
         id: geometryLoader
@@ -91,8 +97,7 @@ Item {
         id: gradientRaster
         width: root.width
         height: root.height
-        visible: root.isGradient
-        opacity: 0
+        visible: false
         renderTarget: Canvas.Image
         renderStrategy: Canvas.Immediate
         contextType: "2d"
@@ -102,6 +107,7 @@ Item {
                 return
             MaterialMath.paintGradient(getContext("2d"), Math.max(1, Math.ceil(width)),
                                        Math.max(1, Math.ceil(height)), root.fill, root.resolvedStops)
+            root.gradientTextureReady = true
         }
     }
 

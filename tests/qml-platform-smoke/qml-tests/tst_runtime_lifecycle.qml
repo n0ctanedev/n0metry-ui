@@ -14,9 +14,10 @@ TestCase {
     QtObject {
         id: geometryProviderFixture
 
-        readonly property Component surfaceBackgroundCanvas: Component {
+        readonly property Component surfaceShape: Component {
             Item {
-                objectName: "fixture.geometry.surface.background.canvas"
+                property string surfaceRole: ""
+                objectName: "fixture.geometry.surface.shape"
             }
         }
     }

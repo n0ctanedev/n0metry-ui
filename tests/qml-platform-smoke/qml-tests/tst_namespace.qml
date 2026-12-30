@@ -75,11 +75,9 @@ Item {
             compare(rendered.width, 160)
             compare(rendered.height, 72)
             fuzzyCompare(rendered.pixel(80, 36), semanticCanvas, 0.01)
-            // Qt Quick Test captures the item composited over the test window,
-            // so transparent areas are observed as the white scene backdrop.
-            // A white corner proves the rounded Geometry path does not paint it;
-            // the interior remains fully covered by Material.
-            fuzzyCompare(rendered.pixel(0, 0), Qt.rgba(1, 1, 1, 1), 0.01)
+            // The N0ir Geometry defaults intentionally map the canvas role
+            // to its square profile; both the corner and interior are painted.
+            fuzzyCompare(rendered.pixel(0, 0), semanticCanvas, 0.01)
             fuzzyCompare(rendered.pixel(20, 20), semanticCanvas, 0.01)
         }
     }

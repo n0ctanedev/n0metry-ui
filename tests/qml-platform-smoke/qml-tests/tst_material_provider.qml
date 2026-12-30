@@ -59,6 +59,7 @@ Item {
             const surface=provider.surfaceInteractivePrimary.createObject(sceneRoot,{width:140,height:70})
             verify(surface!==null)
             tryVerify(()=>surface.geometryReady,3000,surface.geometryMaskDiagnostic)
+            tryVerify(()=>surface.gradientTextureReady,3000,"Linear gradient Canvas did not paint.")
             verify(waitForRendering(surface.rendererItem,5000))
             const image=grabImage(surface.rendererItem)
             verify(!Qt.colorEqual(image.pixel(24,35),image.pixel(116,35)),
@@ -70,6 +71,7 @@ Item {
             const surface=provider.surfaceSelectionHighlighted.createObject(sceneRoot,{width:140,height:70})
             verify(surface!==null)
             tryVerify(()=>surface.geometryReady,3000,surface.geometryMaskDiagnostic)
+            tryVerify(()=>surface.gradientTextureReady,3000,"Radial gradient Canvas did not paint.")
             verify(waitForRendering(surface.rendererItem,5000))
             const image=grabImage(surface.rendererItem)
             verify(!Qt.colorEqual(image.pixel(70,35),image.pixel(8,35)),
