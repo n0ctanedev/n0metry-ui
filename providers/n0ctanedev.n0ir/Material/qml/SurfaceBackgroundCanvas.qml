@@ -11,6 +11,7 @@ Item {
         geometryMask.geometryValid && geometryMask.outerPathData.length > 0
     readonly property color resolvedFill:
         Theme.Palette.tokens["n0.color.background.canvas"].tint1
+    readonly property color rendererFill: materialPath.fillColor
     readonly property string resolvedGeometryPath: geometryMask.outerPathData
     readonly property int rendererStatus: materialRenderer.status
     readonly property rect rendererBounds: materialRenderer.boundingRect
@@ -24,6 +25,8 @@ Item {
         anchors.fill: parent
 
         Shapes.ShapePath {
+            id: materialPath
+
             fillRule: Shapes.ShapePath.WindingFill
             fillColor: root.resolvedFill
             strokeColor: "transparent"

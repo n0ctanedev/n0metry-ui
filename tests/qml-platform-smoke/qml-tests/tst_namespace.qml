@@ -41,6 +41,11 @@ TestCase {
 
         const semanticCanvas = N0metryTheme.Palette.tokens["n0.color.background.canvas"].tint1
         verify(Qt.colorEqual(semanticCanvas, Qt.color(semanticCanvas)))
+        compare(probe.providerResolvedFill, semanticCanvas)
+        compare(probe.providerRendererFill, semanticCanvas)
+        console.log("M13_MATERIAL_DEBUG fill=" + probe.providerResolvedFill
+                    + " pathFill=" + probe.providerRendererFill
+                    + " path=" + probe.providerGeometryPath)
 
         // Inspect pixels from the installed Material QML implementation.
         // The center proves it paints the active semantic Color token; the
