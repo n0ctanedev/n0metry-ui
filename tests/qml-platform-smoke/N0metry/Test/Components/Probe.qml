@@ -22,11 +22,6 @@ Item {
 
     readonly property string providerImplementationId:
         implementationLoader.item ? implementationLoader.item.objectName : ""
-    readonly property color providerResolvedFill:
-        implementationLoader.item ? implementationLoader.item["resolvedFill"] : "transparent"
-    readonly property real providerResolvedRadius:
-        implementationLoader.item ? implementationLoader.item["radius"] : 0
-
     Loader {
         id: implementationLoader
 

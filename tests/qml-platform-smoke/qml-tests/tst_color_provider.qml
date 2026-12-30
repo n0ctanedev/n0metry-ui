@@ -7,7 +7,7 @@ TestCase {
     name: "N0metryColorProvider"
     when: windowShown
 
-    property var provider: n0metryRuntime.colorProvider
+    property var provider: providerTestHost.colorProvider
     property var baselineSettings: ({})
 
     readonly property var snapshots: [
@@ -39,14 +39,14 @@ TestCase {
     }
 
     function withSetting(key, value) {
-        var settings = cloneSettings()
+        const settings = cloneSettings()
         settings[key] = value
         provider.globalSettings = settings
     }
 
     function byteHex(value) {
-        var byte = Math.round(value * 255)
-        var encoded = byte.toString(16).toUpperCase()
+        const byte = Math.round(value * 255)
+        const encoded = byte.toString(16).toUpperCase()
         return encoded.length < 2 ? "0" + encoded : encoded
     }
 
@@ -58,11 +58,11 @@ TestCase {
         withSetting("appearance.mode", appearance)
         compare(Object.keys(Theme.Palette.tokens).length, 21)
         compare(Theme.Palette.tokenIds.length, 21)
-        for (var i = 0; i < snapshots.length; ++i) {
-            var row = snapshots[i]
-            var tokenId = "n0.color." + row[0]
+        for (let i = 0; i < snapshots.length; ++i) {
+            const row = snapshots[i]
+            const tokenId = "n0.color." + row[0]
             verify(Theme.Palette.tokens[tokenId] !== undefined, "Missing " + tokenId)
-            var token = Theme.Palette.tokens[tokenId]
+            const token = Theme.Palette.tokens[tokenId]
             compare(colorHex(token.tint1), row[tintIndex])
             compare(colorHex(token.tint2), row[tintIndex + 1])
         }
@@ -86,29 +86,60 @@ TestCase {
         withSetting("appearance.mode", "dark")
         var baseline = colorHex(Theme.Palette.tokens["n0.color.action.primary"].tint1)
 
-        var settings = cloneSettings()
+        let settings = cloneSettings()
         settings["color.seed"] = "#00C853"
         provider.globalSettings = settings
-        var seeded = colorHex(Theme.Palette.tokens["n0.color.action.primary"].tint1)
+        const seeded = colorHex(Theme.Palette.tokens["n0.color.action.primary"].tint1)
         verify(seeded !== baseline)
 
         settings = cloneSettings()
         settings["color.chroma"] = 0
         provider.globalSettings = settings
-        var neutral = colorHex(Theme.Palette.tokens["n0.color.action.primary"].tint1)
+        const neutral = colorHex(Theme.Palette.tokens["n0.color.action.primary"].tint1)
         verify(neutral !== baseline)
 
         settings = cloneSettings()
         settings["color.neon"] = 0
         provider.globalSettings = settings
-        var noNeon = colorHex(Theme.Palette.tokens["n0.color.action.primary"].tint1)
+        const noNeon = colorHex(Theme.Palette.tokens["n0.color.action.primary"].tint1)
         verify(noNeon !== baseline)
     }
 
     function test_palette_is_immutable_and_exposes_typed_color_pairs() {
-        compare(typeof Theme.Palette.tokens["n0.color.action.primary"].tint1, "color")
-        compare(typeof Theme.Palette.tokens["n0.color.action.primary"].tint2, "color")
-        verify(Object.isFrozen(Theme.Palette.tokens))
-        verify(Object.isFrozen(Theme.Palette.tokens["n0.color.action.primary"]))
+        const tokens = Theme.Palette.tokens
+        const primary = tokens["n0.color.action.primary"]
+        const tint1 = primary.tint1
+        const tint2 = primary.tint2
+
+        // Qt 6.12 exposes QColor value types to QML JavaScript as objects.
+        // Validate them through Qt's QColor conversion/comparison API instead
+        // of expecting JavaScript's typeof operator to return a C++ type name.
+        compare(typeof tint1, "object")
+        compare(typeof tint2, "object")
+        verify(Qt.colorEqual(tint1, Qt.color(tint1)))
+        verify(Qt.colorEqual(tint2, Qt.color(tint2)))
+        verify(Number.isFinite(tint1.r) && Number.isFinite(tint1.g)
+               && Number.isFinite(tint1.b) && Number.isFinite(tint1.a))
+        verify(Number.isFinite(tint2.r) && Number.isFinite(tint2.g)
+               && Number.isFinite(tint2.b) && Number.isFinite(tint2.a))
+
+        verify(Object.isFrozen(tokens))
+        verify(Object.isFrozen(primary))
+        verify(Object.isFrozen(Theme.Palette.tokenIds))
+
+        // Frozen records and the readonly Theme property must preserve both
+        // the token identity and the original QColor values after attempted writes.
+        try {
+            primary.tint1 = Qt.color("#FFFFFF")
+        } catch (error) {
+        }
+        try {
+            tokens["n0.color.action.primary"] = ({ tint1: Qt.color("#FFFFFF"), tint2: tint2 })
+        } catch (error) {
+        }
+
+        verify(tokens["n0.color.action.primary"] === primary)
+        verify(Qt.colorEqual(primary.tint1, tint1))
+        verify(Qt.colorEqual(primary.tint2, tint2))
     }
 }

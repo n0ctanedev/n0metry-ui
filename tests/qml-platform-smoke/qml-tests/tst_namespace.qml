@@ -3,10 +3,12 @@ import QtTest
 
 import N0metry.Test.Components 1.0 as Components
 import N0metry.Test.Layouts 1.0 as Layouts
-import N0metry.Test.Theme 1.0 as Theme
+import N0metry.Test.Theme 1.0 as TestTheme
+import N0metry.Theme 1.0 as N0metryTheme
 
 TestCase {
     name: "N0metryHierarchicalNamespaceSmoke"
+    when: windowShown
 
     Components.Probe {
         id: probe
@@ -15,7 +17,7 @@ TestCase {
         width: 160
         height: 72
         label: "component-module"
-        accent: Theme.Palette.accent
+        accent: TestTheme.Palette.accent
         implementationFactory: providerTestHost.materialProvider.surfaceBackgroundCanvas
     }
 
@@ -36,7 +38,19 @@ TestCase {
 
     function test_stableFacadeUsesInstalledProviderImplementation() {
         compare(probe.providerImplementationId, "n0ir.material.surface.background.canvas")
-        compare(probe.providerResolvedFill, "#00e5ff")
-        compare(probe.providerResolvedRadius, 10)
+
+        const semanticCanvas = N0metryTheme.Palette.tokens["n0.color.background.canvas"].tint1
+        verify(Qt.colorEqual(semanticCanvas, Qt.color(semanticCanvas)))
+
+        // Inspect pixels from the installed Material QML implementation.
+        // The center proves it paints the active semantic Color token; the
+        // transparent corner and covered interior prove Geometry supplies
+        // the clipping/mask rather than an application-facing radius value.
+        const rendered = grabImage(probe)
+        compare(rendered.width, 160)
+        compare(rendered.height, 72)
+        fuzzyCompare(rendered.pixel(80, 36), semanticCanvas, 0.01)
+        compare(rendered.alpha(0, 0), 0)
+        compare(rendered.alpha(12, 12), 255)
     }
 }

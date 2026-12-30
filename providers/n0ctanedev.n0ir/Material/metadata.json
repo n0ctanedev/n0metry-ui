@@ -8,6 +8,10 @@
     {
       "category": "Color",
       "apiMajor": 1
+    },
+    {
+      "category": "Geometry",
+      "apiMajor": 1
     }
   ]
 }

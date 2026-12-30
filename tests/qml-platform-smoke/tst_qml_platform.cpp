@@ -697,6 +697,8 @@ public slots:
                 QStringLiteral("N0metryPrivate/ProviderSupport/qmldir")
             )));
         hostDiagnostics.insert(QStringLiteral("materialProvider"), QVariant::fromValue(materialProvider));
+        hostDiagnostics.insert(QStringLiteral("colorProvider"), QVariant::fromValue(colorProvider));
+        hostDiagnostics.insert(QStringLiteral("geometryProvider"), QVariant::fromValue(geometryProvider));
         hostDiagnostics.insert(QStringLiteral("alternateMaterialProvider"), QVariant::fromValue(alternateMaterialProvider));
         hostDiagnostics.insert(QStringLiteral("alternateMetadataValid"), true);
         engine->rootContext()->setContextProperty(QStringLiteral("providerTestHost"), hostDiagnostics);
