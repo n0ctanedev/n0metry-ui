@@ -37,6 +37,7 @@ Item {
     }
 
     readonly property var geometryMask: geometryLoader.item
+    readonly property var runtimeContext: typeof n0metryRuntime === "undefined" ? null : n0metryRuntime
     readonly property bool geometryReady: geometryMask !== null
         && geometryMask.geometryValid === true && resolvedGeometryPath.length > 0
     readonly property string geometryMaskDiagnostic:
@@ -78,11 +79,11 @@ Item {
     Loader {
         id: geometryLoader
         anchors.fill: parent
-        sourceComponent: typeof n0metryRuntime !== "undefined" && n0metryRuntime.geometryProvider
-            ? n0metryRuntime.geometryProvider.surfaceShape : null
+        sourceComponent: root.runtimeContext && root.runtimeContext.geometryProvider
+            ? root.runtimeContext.geometryProvider.surfaceShape : null
         onLoaded: {
-            if (item)
-                item.surfaceRole = root.surfaceRole
+            if (root.geometryMask)
+                root.geometryMask["surfaceRole"] = root.surfaceRole
         }
     }
 
@@ -116,7 +117,7 @@ Item {
             fillItem: root.isGradient ? gradientRaster : null
             strokeColor: "transparent"
             strokeWidth: -1
-            Shapes.PathSvg { path: root.resolvedGeometryPath }
+            Shapes.Shape.PathSvg { path: root.resolvedGeometryPath }
         }
     }
 

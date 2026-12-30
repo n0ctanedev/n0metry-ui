@@ -115,6 +115,8 @@ QtObject {
         return MaterialMath.sourceOver(source, paintAlpha, materialOpacity, coverage, destination, destinationAlpha)
     }
 
+    readonly property QtObject materialHelpers: Internal.MaterialHelpers { }
+
     readonly property var validation: materialHelpers.validateSurfaceDefinitions(
         surfaceDefinitions, surfaceRoleIds, surfaceRoleExportNames, settings
     )
@@ -130,7 +132,6 @@ QtObject {
         }]
     })
 
-    Internal.MaterialHelpers { id: materialHelpers }
 
     readonly property Component surfaceBackgroundCanvas: Component {
         Exports.SurfaceMaterial {
