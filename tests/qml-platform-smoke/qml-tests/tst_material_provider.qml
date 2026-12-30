@@ -60,7 +60,9 @@ Item {
             verify(surface!==null)
             tryVerify(()=>surface.geometryReady,3000,surface.geometryMaskDiagnostic)
             tryVerify(()=>surface.gradientTextureReady,3000,"Linear gradient Canvas did not paint.")
+            surface.gradientTextureItem.visible = true
             const textureImage=grabImage(surface.gradientTextureItem)
+            surface.gradientTextureItem.visible = false
             const image=grabImage(surface.rendererItem)
             console.log("M13_LINEAR_TEXTURE ready=" + surface.gradientTextureReady
                         + " canvasAvailable=" + surface.gradientCanvasAvailable
@@ -87,7 +89,9 @@ Item {
             verify(surface!==null)
             tryVerify(()=>surface.geometryReady,3000,surface.geometryMaskDiagnostic)
             tryVerify(()=>surface.gradientTextureReady,3000,"Radial gradient Canvas did not paint.")
+            surface.gradientTextureItem.visible = true
             const textureImage=grabImage(surface.gradientTextureItem)
+            surface.gradientTextureItem.visible = false
             const image=grabImage(surface.rendererItem)
             console.log("M13_RADIAL_TEXTURE ready=" + surface.gradientTextureReady
                         + " canvasAvailable=" + surface.gradientCanvasAvailable
