@@ -11,7 +11,7 @@ TestCase {
     name: "N0metryGeometryProvider"
     when: windowShown
 
-    property var provider: n0metryRuntime.geometryProvider
+    property var provider: providerTestHost.geometryProvider
     property var baselineSettings: ({})
 
     readonly property var canonicalSurfaceRoles: ["n0.surface.background.canvas", "n0.surface.background.content", "n0.surface.background.panel", "n0.surface.background.raised", "n0.surface.background.sunken", "n0.surface.overlay.scrim", "n0.surface.overlay.modal", "n0.surface.overlay.popover", "n0.surface.overlay.tooltip", "n0.surface.overlay.notification", "n0.surface.interactive.primary", "n0.surface.interactive.secondary", "n0.surface.interactive.quiet", "n0.surface.interactive.destructive", "n0.surface.frame.subtle", "n0.surface.frame.default", "n0.surface.frame.strong", "n0.surface.frame.focus", "n0.surface.feedback.success", "n0.surface.feedback.warning", "n0.surface.feedback.danger", "n0.surface.feedback.information", "n0.surface.selection.selected", "n0.surface.selection.highlighted", "n0.surface.selection.range"]
@@ -103,21 +103,15 @@ TestCase {
         compare(shape.width, 180)
         compare(shape.height, 110)
         verify(shape.outerPathData.length > 0)
-        compare(shape.cornerExtent, undefined)
-        compare(shape.cornerPower, undefined)
-        compare(shape.cornerSmoothing, undefined)
-        compare(shape.borderWidth, undefined)
-        compare(shape.borderAlignment, undefined)
+        for (const propertyName of ["cornerExtent", "cornerPower", "cornerSmoothing", "borderWidth", "borderAlignment"])
+            compare(shape[propertyName], undefined)
         compare(typeof shape.width, "number")
         compare(typeof shape.height, "number")
         compare(typeof shape.implicitWidth, "number")
         compare(typeof shape.implicitHeight, "number")
         verify(shape.outerPathData.length > 0)
-        compare(shape.cornerExtent, undefined)
-        compare(shape.cornerPower, undefined)
-        compare(shape.cornerSmoothing, undefined)
-        compare(shape.borderWidth, undefined)
-        compare(shape.borderAlignment, undefined)
+        for (const propertyName of ["cornerExtent", "cornerPower", "cornerSmoothing", "borderWidth", "borderAlignment"])
+            compare(shape[propertyName], undefined)
     }
 
     function test_providerOwnsRoundedAndSquareProfiles() {

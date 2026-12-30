@@ -20,9 +20,11 @@ TestCase {
         compare(providerTestHost.metadataCategory, "Material")
         compare(providerTestHost.metadataProviderVersion, "1.0.0")
         compare(providerTestHost.metadataApiMajor, 1)
-        compare(providerTestHost.metadataDependencyCount, 1)
+        compare(providerTestHost.metadataDependencyCount, 2)
         compare(providerTestHost.metadataDependencies[0].category, parsedDependency.category)
         compare(providerTestHost.metadataDependencies[0].apiMajor, parsedDependency.apiMajor)
+        compare(providerTestHost.metadataDependencies[1].category, "Geometry")
+        compare(providerTestHost.metadataDependencies[1].apiMajor, 1)
 
         verify(providerTestHost.packageFilesPresent)
         verify(providerTestHost.defaultsValid)

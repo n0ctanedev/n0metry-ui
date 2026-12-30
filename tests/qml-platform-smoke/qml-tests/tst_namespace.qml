@@ -33,7 +33,7 @@ TestCase {
         compare(probe.accent, "#00e5ff")
         compare(stack.objectName, "layoutsStack")
         compare(stack.spacing, 6)
-        compare(Theme.Palette.accent, "#00e5ff")
+        compare(TestTheme.Palette.accent, "#00e5ff")
     }
 
     function test_stableFacadeUsesInstalledProviderImplementation() {

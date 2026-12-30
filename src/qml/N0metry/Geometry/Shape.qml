@@ -10,8 +10,7 @@ Item {
 
     readonly property var _implementationObject: _implementation.item
     readonly property bool providerReady: _factory !== null && _implementationObject !== null
-    readonly property bool geometryValid:
-        providerReady && _implementationObject["geometryValid"] === true
+    readonly property bool geometryValid: providerReady && _implementationObject["geometryValid"] === true
     readonly property string diagnostic: {
         if (!_runtime)
             return "The N0metry Geometry runtime context is not initialized."
@@ -27,12 +26,9 @@ Item {
     }
 
     // Provider-computed, read-only outputs. No shape-specific setter exists.
-    readonly property string outerPathData:
-        geometryValid ? _implementationObject["outerPathData"] : ""
-    readonly property string innerPathData:
-        geometryValid ? _implementationObject["innerPathData"] : ""
-    readonly property string borderPathData:
-        geometryValid ? _implementationObject["borderPathData"] : ""
+    readonly property string outerPathData: geometryValid ? _implementationObject["outerPathData"] : ""
+    readonly property string innerPathData: geometryValid ? _implementationObject["innerPathData"] : ""
+    readonly property string borderPathData: geometryValid ? _implementationObject["borderPathData"] : ""
 
     Loader {
         id: _implementation
