@@ -1,3 +1,4 @@
+import QtQuick
 import QtQuick as Quick
 
 Item {
