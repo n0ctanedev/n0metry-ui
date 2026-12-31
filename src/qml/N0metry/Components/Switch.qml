@@ -184,7 +184,6 @@ FocusScope {
         }
     }
 
-
     HoverHandler {
         onHoveredChanged: {
             sfx.dispatch(hovered ? "control.hover.enter" : "control.hover.leave", {

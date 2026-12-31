@@ -310,7 +310,6 @@ FocusScope {
         }
     }
 
-
     HoverHandler {
         id: hoverHandler
 
