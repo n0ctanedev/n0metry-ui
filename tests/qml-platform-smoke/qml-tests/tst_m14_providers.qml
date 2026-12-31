@@ -117,9 +117,10 @@ TestCase {
         fuzzyCompare(icon.width, 20, 0.001)
         verify(waitForRendering(icon, 3000), "Icon asset did not reach the Qt Quick renderer.")
         const rendered = grabImage(icon)
-        verify(!rendered.isNull(), "Icon asset produced no rendered image.")
         compare(rendered.width, 20)
         compare(rendered.height, 20)
+        verify(rendered.alpha(10, 10) > 0,
+               "The Close icon did not paint its center stroke.")
 
         icon.name = "not-a-real-icon"
         verify(!icon.valid)
@@ -135,11 +136,14 @@ TestCase {
         verify(icon !== null)
         tryVerify(function () { return icon.available }, 3000)
         compare(icon.width, 18)
-        verify(waitForRendering(icon, 3000), "Public Icon facade did not render its provider asset.")
-        const rendered = grabImage(icon)
-        verify(!rendered.isNull(), "Public Icon facade produced no rendered image.")
         icon.name = "close"
         tryVerify(function () { return icon.available }, 3000)
+        verify(waitForRendering(icon, 3000), "Public Icon facade did not render its provider asset.")
+        const rendered = grabImage(icon)
+        compare(rendered.width, 18)
+        compare(rendered.height, 18)
+        verify(rendered.alpha(9, 9) > 0,
+               "The public Icon facade did not paint the Close icon.")
         icon.name = "missing"
         tryVerify(function () { return !icon.available }, 3000)
         icon.destroy()
