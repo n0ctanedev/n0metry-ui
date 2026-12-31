@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as QtControls
 import QtTest
 
 import N0metry.Components 1.0 as Components
@@ -13,6 +14,7 @@ import N0metry.Runtime 1.0 as Runtime
 import N0metry.Theme 1.0 as Theme
 
 TestCase {
+    id: testCase
     name: "N0metryPublicModuleImportSmoke"
     width: 420
     height: 420
@@ -173,6 +175,47 @@ TestCase {
         Primitives.Divider {}
     }
 
+
+    Component {
+        id: checkBoxFactory
+        Components.CheckBox {}
+    }
+
+    Component {
+        id: radioButtonFactory
+        Components.RadioButton {}
+    }
+
+    Component {
+        id: switchFactory
+        Components.Switch {}
+    }
+
+    Component {
+        id: textFieldFactory
+        Components.TextField {}
+    }
+
+    Component {
+        id: textAreaFactory
+        Components.TextArea {}
+    }
+
+    Component {
+        id: sliderFactory
+        Components.Slider {}
+    }
+
+    Component {
+        id: progressBarFactory
+        Components.ProgressBar {}
+    }
+
+    Component {
+        id: radioGroupFactory
+        QtControls.ButtonGroup {}
+    }
+
     function init() {
         n0metryRuntime.sfxDispatcher.clear()
         buttonClickedSpy.clear()
@@ -242,6 +285,99 @@ TestCase {
                 singleCount += 1
         }
         verify(singleCount === 1, "Expected one terminal single-click event; observed: " + observedIds.join(", "))
+    }
+
+
+    function test_checkboxAndSwitchUseCanonicalToggleSemantics() {
+        const checkBox = checkBoxFactory.createObject(testCase, {
+            x: 12, y: 12, width: 160, height: 40, text: "Accept"
+        })
+        verify(checkBox !== null)
+        compare(checkBox.checked, false)
+        mouseClick(checkBox, Qt.LeftButton)
+        tryCompare(checkBox, "checked", true, 2000)
+        const checkEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+            return entry.eventId === "n0.sfx.control.check"
+        })
+        compare(checkEvents.length, 1)
+
+        n0metryRuntime.sfxDispatcher.clear()
+        const toggle = switchFactory.createObject(testCase, {
+            x: 12, y: 60, width: 180, height: 44, text: "Enable"
+        })
+        verify(toggle !== null)
+        mouseClick(toggle, Qt.LeftButton)
+        tryCompare(toggle, "checked", true, 2000)
+        const toggleEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+            return entry.eventId === "n0.sfx.control.toggle.activate"
+        })
+        compare(toggleEvents.length, 1)
+
+        checkBox.destroy()
+        toggle.destroy()
+    }
+
+    function test_radioButtonGroupIsExclusiveAndProgrammaticSyncIsSilent() {
+        const group = radioGroupFactory.createObject(testCase)
+        const first = radioButtonFactory.createObject(testCase, {
+            x: 12, y: 12, width: 140, height: 40, text: "First", group: group
+        })
+        const second = radioButtonFactory.createObject(testCase, {
+            x: 12, y: 60, width: 140, height: 40, text: "Second", group: group
+        })
+        verify(first !== null && second !== null)
+        first.checked = true
+        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+        mouseClick(second, Qt.LeftButton)
+        tryCompare(second, "checked", true, 2000)
+        compare(first.checked, false)
+        const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            return entry.eventId
+        })
+        verify(ids.indexOf("n0.sfx.control.select") >= 0)
+        verify(ids.indexOf("n0.sfx.control.deselect") >= 0)
+        first.destroy()
+        second.destroy()
+        group.destroy()
+    }
+
+    function test_textInputsKeepApprovedDefaultsAndProgrammaticUpdatesSilent() {
+        const field = textFieldFactory.createObject(testCase, {
+            width: 220, text: "initial", placeholderText: "Name", maximumLength: 12
+        })
+        const area = textAreaFactory.createObject(testCase, {
+            width: 220, height: 120, text: "notes", placeholderText: "Details"
+        })
+        verify(field !== null && area !== null)
+        compare(field.text, "initial")
+        compare(field.maximumLength, 12)
+        compare(field.echoMode, TextInput.Normal)
+        compare(area.text, "notes")
+        compare(area.wrapMode, Text.WordWrap)
+        field.text = "programmatic"
+        area.text = "programmatic"
+        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+        field.destroy()
+        area.destroy()
+    }
+
+    function test_sliderRangeAndProgressSemantics() {
+        const slider = sliderFactory.createObject(testCase, {
+            width: 220, height: 40, from: 5, to: 10, value: 7, stepSize: 1
+        })
+        const progress = progressBarFactory.createObject(testCase, {
+            width: 220, height: 12, from: 0, to: 100, value: 65
+        })
+        verify(slider !== null && progress !== null)
+        compare(slider.value, 7)
+        slider.value = 99
+        compare(slider.value, 10)
+        compare(progress.value, 65)
+        progress.indeterminate = true
+        compare(progress.indeterminate, true)
+        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+        slider.destroy()
+        progress.destroy()
     }
 
     function test_geometryFacadeIsExportedFromTheStableModule() {
