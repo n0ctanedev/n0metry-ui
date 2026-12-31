@@ -389,7 +389,9 @@ Item {
             })
         }
         recentEventTimes = recent
-        const played = playbackServiceObject.play(result.filePath, channelGain(result.channel), id, result.channel)
+        const played = playbackServiceObject.play(
+            result.filePath, channelGain(result.channel), id, result.channel, result.fallbackPath
+        )
         return {
             accepted: true,
             played: played,
@@ -408,7 +410,9 @@ Item {
                 valid: false,
                 diagnostic: "No mapped WAV is available for this event."
             }
-        const played = playbackServiceObject.play(result.filePath, channelGain(result.channel), id, result.channel)
+        const played = playbackServiceObject.play(
+            result.filePath, channelGain(result.channel), id, result.channel, result.fallbackPath
+        )
         return {
             valid: played,
             diagnostic: played ? "Playback requested." : playbackServiceObject.backendDiagnostic

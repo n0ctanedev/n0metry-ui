@@ -29,6 +29,8 @@ Item {
             property int priority: 0
             property double startedAt: 0
             property bool pendingPlayback: false
+            property url fallbackSource: ""
+            property bool fallbackAttempted: false
             loops: 1
 
             onStatusChanged: {
@@ -37,8 +39,7 @@ Item {
                     play()
                     root.playbackStarted(eventId, channel)
                 } else if (status === SoundEffect.Error) {
-                    pendingPlayback = false
-                    root.playbackSkipped(eventId, "The multimedia backend could not load the WAV file.")
+                    root.tryFallbackOrSkip(this)
                 }
                 root.refreshBackendStatus()
             }
@@ -146,7 +147,19 @@ Item {
         return true
     }
 
-    function play(path, gain, eventId, channel) {
+    function tryFallbackOrSkip(voice) {
+        if (voice.fallbackSource.toString().length > 0 && !voice.fallbackAttempted) {
+            voice.fallbackAttempted = true
+            voice.pendingPlayback = true
+            voice.source = voice.fallbackSource
+            return true
+        }
+        voice.pendingPlayback = false
+        playbackSkipped(voice.eventId, "The mapped WAV and its provider-family fallback could not be loaded.")
+        return false
+    }
+
+    function play(path, gain, eventId, channel, fallbackPath) {
         if (!audioOutputAvailable) {
             playbackSkipped(eventId, "No audio output device is available; playback was safely skipped.")
             refreshBackendStatus()
@@ -197,6 +210,10 @@ Item {
         voice.priority = priority
         voice.startedAt = Date.now()
         voice.volume = Math.max(0, Math.min(1, Number(gain) || 0))
+        const fallbackUrl = fallbackPath ? Qt.resolvedUrl(fallbackPath) : ""
+        voice.fallbackSource = fallbackUrl && fallbackUrl.toString() !== resolved.toString()
+            ? fallbackUrl : ""
+        voice.fallbackAttempted = false
         if (voice.source.toString() === resolved.toString() && voice.status === SoundEffect.Ready) {
             voice.play()
             playbackStarted(eventId, channel)
@@ -209,9 +226,7 @@ Item {
             voice.play()
             playbackStarted(eventId, channel)
         } else if (voice.status === SoundEffect.Error) {
-            voice.pendingPlayback = false
-            playbackSkipped(eventId, "The WAV asset is missing, corrupt, or unsupported.")
-            return false
+            return tryFallbackOrSkip(voice)
         }
         return true
     }

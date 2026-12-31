@@ -40,9 +40,12 @@ function contextKey(context) {
 }
 function resolve(id,context,mappings,overrides) {
     var event=eventById[id]
-    if(!event)return {known:false,eventId:id,channel:"",filePath:"",source:"unknown"}
-    if(overrides&&typeof overrides[id]==="string"&&overrides[id].length)
-        return {known:true,eventId:id,channel:event.channel,filePath:overrides[id],source:"user-override"}
+    if(!event)return {known:false,eventId:id,channel:"",filePath:"",fallbackPath:"",source:"unknown"}
+    var familyPath=mappings&&mappings["family:"+event.family]
+    if(overrides&&typeof overrides[id]==="string"&&overrides[id].length) {
+        var overrideFallback=typeof familyPath==="string"&&familyPath!==overrides[id]?familyPath:""
+        return {known:true,eventId:id,channel:event.channel,filePath:overrides[id],fallbackPath:overrideFallback,source:"user-override"}
+    }
     var mapping=mappings&&mappings[id]
     if(mapping) {
         var keys=[]
@@ -58,7 +61,7 @@ function resolve(id,context,mappings,overrides) {
         var device=deviceField?context[deviceField]:""
 
         // The event is already the enclosing mapping key. Variant keys contain
-        // only the selector tuple, in the canonical specificity order.
+        // only the selector tuple, in canonical specificity order.
         var progressive=[]
         if(component&&input&&device)
             progressive.push("controlKind="+component+";inputSource="+input+";"+deviceField+"="+device)
@@ -75,11 +78,17 @@ function resolve(id,context,mappings,overrides) {
 
         for(var j=0;j<keys.length;++j) {
             var candidate=mapping.variants&&mapping.variants[keys[j]]
-            if(candidate)return {known:true,eventId:id,channel:event.channel,filePath:candidate,source:"provider-variant",selector:keys[j]}
+            if(candidate) {
+                var candidateFallback=typeof familyPath==="string"&&familyPath!==candidate?familyPath:""
+                return {known:true,eventId:id,channel:event.channel,filePath:candidate,fallbackPath:candidateFallback,source:"provider-variant",selector:keys[j]}
+            }
         }
-        if(mapping.default)return {known:true,eventId:id,channel:event.channel,filePath:mapping.default,source:"event-default"}
+        if(mapping.default) {
+            var defaultFallback=typeof familyPath==="string"&&familyPath!==mapping.default?familyPath:""
+            return {known:true,eventId:id,channel:event.channel,filePath:mapping.default,fallbackPath:defaultFallback,source:"event-default"}
+        }
     }
-    var family=mappings&&mappings["family:"+event.family]
-    if(typeof family==="string"&&family.length)return {known:true,eventId:id,channel:event.channel,filePath:family,source:"family-default"}
-    return {known:true,eventId:id,channel:event.channel,filePath:"",source:"silent"}
+    if(typeof familyPath==="string"&&familyPath.length)
+        return {known:true,eventId:id,channel:event.channel,filePath:familyPath,fallbackPath:"",source:"family-default"}
+    return {known:true,eventId:id,channel:event.channel,filePath:"",fallbackPath:"",source:"silent"}
 }

@@ -44,6 +44,7 @@ TestCase {
         }
         motion.accessibilityContext = { reducedMotion: false }
         sfx.resetAllOverrides()
+        sfx.recentEventTimes = ({})
         sfx.setPreset("All sounds")
     }
 
@@ -195,6 +196,7 @@ TestCase {
         })
         compare(slider.source, "provider-variant")
         compare(slider.filePath, "../data.d/audio/scroll.wav")
+        compare(slider.fallbackPath, "../data.d/audio/click.wav")
 
         const textField = sfx.resolveEvent("n0.sfx.control.press.begin", {
             controlKind: "textField"
@@ -221,6 +223,7 @@ TestCase {
         })
         compare(contextFallback.source, "provider-variant")
         compare(contextFallback.filePath, "../data.d/audio/scroll.wav")
+        compare(contextFallback.fallbackPath, "../data.d/audio/click.wav")
         compare(contextFallback.selector,
                 "inputSource=pointer;pointerDevice=mouse;controlKind=slider;valueDirection=increase")
 
@@ -277,6 +280,33 @@ TestCase {
         ], { controlKind: "button", inputSource: "pointer", pointerDevice: "mouse" })
         compare(dispatched.composition.eventIds.length, 1)
         compare(dispatched.composition.eventIds[0], "n0.sfx.control.click.double")
+
+        const firstDispatch = sfx.dispatchEvent("n0.sfx.control.activate", {
+            controlKind: "button",
+            inputSource: "programmatic"
+        })
+        verify(firstDispatch.accepted)
+        const secondDispatch = sfx.dispatchEvent("n0.sfx.control.activate", {
+            controlKind: "button",
+            inputSource: "programmatic"
+        })
+        compare(secondDispatch.reason, "coalesced")
+
+        var invalidFinished = false
+        var invalidValid = true
+        var invalidDiagnostic = ""
+        const invalidStarted = sfx.playbackService.validateAsset(
+            sfx.packageRoot + "/metadata.json",
+            function (valid, diagnostic) {
+                invalidFinished = true
+                invalidValid = valid
+                invalidDiagnostic = diagnostic
+            }
+        )
+        verify(invalidStarted)
+        tryVerify(function () { return invalidFinished }, 5000)
+        compare(invalidValid, false)
+        verify(invalidDiagnostic.length > 0)
 
         const realWav = sfx.packageRoot + "/data.d/audio/click.wav"
         const validation = sfx.validateAndSetEventOverride("n0.sfx.control.activate", realWav)

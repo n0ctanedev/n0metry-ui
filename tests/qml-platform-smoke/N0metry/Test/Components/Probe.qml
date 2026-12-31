@@ -32,13 +32,17 @@ Item {
         implementationObject && implementationObject["rendererFill"] !== undefined
             ? implementationObject["rendererFill"] : "transparent"
     readonly property Item providerRendererItem:
-        implementationObject ? implementationObject["rendererItem"] : null
+        implementationObject && implementationObject["rendererItem"] !== undefined
+            ? implementationObject["rendererItem"] : null
     readonly property string providerGeometryPath:
-        implementationObject ? implementationObject["resolvedGeometryPath"] : ""
+        implementationObject && implementationObject["resolvedGeometryPath"] !== undefined
+            ? implementationObject["resolvedGeometryPath"] : ""
     readonly property int providerRendererStatus:
-        implementationObject ? implementationObject["rendererStatus"] : -1
+        implementationObject && implementationObject["rendererStatus"] !== undefined
+            ? implementationObject["rendererStatus"] : -1
     readonly property rect providerRendererBounds:
-        implementationObject ? implementationObject["rendererBounds"] : Qt.rect(0, 0, 0, 0)
+        implementationObject && implementationObject["rendererBounds"] !== undefined
+            ? implementationObject["rendererBounds"] : Qt.rect(0, 0, 0, 0)
     readonly property real providerResolvedRadius:
         implementationObject && implementationObject["radius"] !== undefined
             ? implementationObject["radius"] : 0
