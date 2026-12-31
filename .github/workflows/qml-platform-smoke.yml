@@ -71,6 +71,15 @@ jobs:
       - name: Check repository QML formatting
         run: cmake --build build --target n0metry_qmlformat_check
 
+      - name: Capture exact Button qmlformat output after a formatting failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'QMLFORMAT_BASE64:src/qml/N0metry/Components/Button.qml:'
+          qmlformat src/qml/N0metry/Components/Button.qml | base64 -w0
+          printf '\n'
+
       - name: Remove build-tree shared module before installed-path tests
         run: |
           rm -rf build/tests/qml-platform-smoke/provider-support-build
