@@ -38,7 +38,7 @@ FocusScope {
     Controls.Popup {
         id: scrim
 
-        parent: Overlay.overlay
+        parent: Controls.Overlay.overlay
         x: 0
         y: 0
         width: parent ? parent.width : 0
@@ -57,7 +57,7 @@ FocusScope {
     Controls.Dialog {
         id: dialog
 
-        parent: Overlay.overlay
+        parent: Controls.Overlay.overlay
         title: root.title
         modal: true
         focus: true

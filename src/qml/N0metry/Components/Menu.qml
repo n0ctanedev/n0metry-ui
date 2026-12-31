@@ -21,7 +21,7 @@ Item {
     Controls.Menu {
         id: menu
 
-        parent: Overlay.overlay
+        parent: Controls.Overlay.overlay
 
         background: Private.SurfaceRegion {
             anchors.fill: parent

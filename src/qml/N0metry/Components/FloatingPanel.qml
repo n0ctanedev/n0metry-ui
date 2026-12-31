@@ -58,7 +58,7 @@ FocusScope {
     Controls.Popup {
         id: popup
 
-        parent: Overlay.overlay
+        parent: Controls.Overlay.overlay
         modal: false
         focus: true
         dim: false

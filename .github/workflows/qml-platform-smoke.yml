@@ -78,7 +78,10 @@ jobs:
           set -euo pipefail
           for source in \
             src/qml/N0metry/Components/Button.qml \
+            src/qml/N0metry/Components/ProgressBar.qml \
+            src/qml/N0metry/Components/Slider.qml \
             src/qml/N0metry/Layouts/ScrollRegion.qml \
+            src/qml/N0metryPrivate/Components/ComponentSfx.qml \
             tests/qml-platform-smoke/qml-tests/tst_public_modules.qml; do
             printf 'QMLFORMAT_BASE64:%s:' "$source"
             qmlformat "$source" | base64 -w0

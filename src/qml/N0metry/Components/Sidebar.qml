@@ -76,7 +76,7 @@ FocusScope {
     Controls.Popup {
         id: scrim
 
-        parent: Overlay.overlay
+        parent: Controls.Overlay.overlay
         x: 0
         y: 0
         width: parent ? parent.width : 0
@@ -95,7 +95,7 @@ FocusScope {
     Controls.Drawer {
         id: drawer
 
-        parent: Overlay.overlay
+        parent: Controls.Overlay.overlay
         width: root.width > 0 ? root.width : body.implicitWidth
         height: root.height > 0 ? root.height : (parent ? parent.height : body.implicitHeight)
         edge: internal.physicalEdge
