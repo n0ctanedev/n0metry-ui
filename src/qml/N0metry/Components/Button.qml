@@ -240,7 +240,6 @@ FocusScope {
                 sfx.dispatch(nextChecked ? "control.toggle.activate" : "control.toggle.deactivate", context)
             }
         }
-
     }
 
     // The public facade owns the pointer hit surface; Controls internals do not.
