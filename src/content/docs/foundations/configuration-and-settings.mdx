@@ -73,12 +73,24 @@ The global schema is owned by N0metry, not by a provider. Its V1 appearance inpu
 | Global setting ID | Type / constraint | N0metry default |
 |---|---|---|
 | `appearance.mode` | `light` or `dark` | `dark` |
+| `density.mode` | `compact`, `comfortable` or `spacious` | `comfortable` |
+| `ui.scale` | Integer percentage, 75–200, 5-point steps | `100` |
+| `text.scale` | Integer percentage, 100–200, 5-point steps | `100` |
 | `color.seed` | Fully saturated sRGB `#RRGGBB` source seed | `#FF0000` |
 | `color.chroma` | Finite number, 0–100 | `100` |
 | `color.contrast` | Finite number, 0–100 | `100` |
 | `color.neon` | Finite number, 0–300 | `100` |
 
 These are N0metry-owned global inputs. The selected Color provider receives them as read-only global context and MUST NOT redeclare, shadow, or override them in `settingsMetadata` or `defaults.json`. The N0ir values above preserve its current V1 baseline. Both tint values are calculated by the active Color provider; neither tint is independently selected or directly overridden by the user. Runtime accessibility context is exposed separately as read-only context for provider adaptation, not as a Color-provider-owned replacement palette. Additional global keys may be added only when their scope and semantics are defined by an approved N0metry contract. A provider cannot add arbitrary keys to this schema.
+
+The dimensional preferences in this same N0metry-owned schema follow the approved D-033/D-034 contracts:
+
+- `density.mode` selects Compact (0.875), Comfortable (1.000, default), or Spacious (1.125). Density applies only to roles explicitly marked density-adjustable; it does not scale typography or reduce hard accessibility minima.
+- `ui.scale` defaults to 100%, spans 75%–200%, and changes in 5-percentage-point steps. It scales N0metry-authored dimensions and baseline typography metrics once.
+- `text.scale` defaults to 100%, spans 100%–200%, and changes in 5-percentage-point steps. It applies to resolved text metrics after UI scale; it never shrinks text below the selected base role size.
+
+For typography, the resolved metric is the role's baseline metric multiplied once by global UI scale and once by text scale. The density multiplier is not applied to typography. Providers receive these values as part of the read-only global runtime snapshot; they MUST NOT declare them as provider settings or repeat their multipliers. The host/runtime bridge remains responsible for supplying a validated snapshot.
+
 
 ### 2.2 Provider resolution
 
