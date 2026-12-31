@@ -61,9 +61,7 @@ Controls.MenuItem {
             Text {
                 id: itemLabel
 
-                width: itemContent.width > 0
-                       ? Math.max(0, itemContent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + contentRow.spacing : 0))
-                       : implicitWidth
+                width: itemContent.width > 0 ? Math.max(0, itemContent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + contentRow.spacing : 0)) : implicitWidth
                 text: root.text
                 color: Theme.Palette.tokens["n0.color.text.primary"].tint1
                 font.family: Theme.Typography.role("body").family

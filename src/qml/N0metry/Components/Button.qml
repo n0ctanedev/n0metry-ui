@@ -240,10 +240,7 @@ FocusScope {
                 sfx.dispatch(nextChecked ? "control.toggle.activate" : "control.toggle.deactivate", context)
             }
         }
-
-
     }
-
 
     MouseArea {
         id: pointerArea
@@ -272,7 +269,9 @@ FocusScope {
             if (internal.interactionActive)
                 sfx.dispatch("control.press.cancel", internal.activeContext)
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
             resetInteractionTimer.stop()
         }
 
