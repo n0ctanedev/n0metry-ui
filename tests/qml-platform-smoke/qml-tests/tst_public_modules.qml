@@ -467,9 +467,13 @@ TestCase {
         compare(typeof field.focusVisible, "boolean")
         compare(typeof area.focusVisible, "boolean")
         field.forceActiveFocus(Qt.TabFocusReason)
-        tryVerify(function () { return field.focusVisible })
+        tryVerify(function () {
+            return field.focusVisible
+        })
         field.forceActiveFocus(Qt.MouseFocusReason)
-        tryVerify(function () { return !field.focusVisible })
+        tryVerify(function () {
+            return !field.focusVisible
+        })
         compare(field.text, "initial")
         compare(field.maximumLength, 12)
         compare(field.echoMode, TextInput.Normal)
