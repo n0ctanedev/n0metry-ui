@@ -47,43 +47,35 @@ function resolve(id,context,mappings,overrides) {
     if(mapping) {
         var keys=[]
         var exact=contextKey(context||({}))
-        if(exact)keys.push(id+"|"+exact)
+        if(exact)keys.push(exact)
 
-        // Progressively relax the closed selector context, preserving the
-        // canonical order and exact-event identity.
-        var selectors=contextSelectors
-        for(var count=selectors.length-1;count>=1;--count) {
-            var pairs=[]
-            for(var i=0;i<count;++i) {
-                var selector=selectors[i], value=context&&context[selector]
-                if(value!==undefined&&value!==null&&value!=="")
-                    pairs.push(selector+"="+String(value))
-            }
-            if(pairs.length) {
-                var candidateKey=id+"|"+pairs.join(";")
-                if(keys.indexOf(candidateKey)<0)keys.push(candidateKey)
-            }
-        }
-
-        var control=context&&context.controlKind
+        var component=context&&context.controlKind
         var role=context&&context.controlRole
         var input=context&&context.inputSource
         var deviceField=context&&context.pointerDevice?"pointerDevice":
             context&&context.keyboardKind?"keyboardKind":
             context&&context.gamepadButton?"gamepadButton":""
         var device=deviceField?context[deviceField]:""
-        var explicit=[]
-        if(control&&role)explicit.push("controlKind="+control+";controlRole="+role)
-        if(control)explicit.push("controlKind="+control)
-        if(input&&device)explicit.push("inputSource="+input+";"+deviceField+"="+device)
-        if(input)explicit.push("inputSource="+input)
-        for(var j=0;j<explicit.length;++j) {
-            var explicitKey=id+"|"+explicit[j]
-            if(keys.indexOf(explicitKey)<0)keys.push(explicitKey)
-        }
-        for(var k=0;k<keys.length;++k) {
-            var candidate=mapping.variants&&mapping.variants[keys[k]]
-            if(candidate)return {known:true,eventId:id,channel:event.channel,filePath:candidate,source:"provider-variant",selector:keys[k]}
+
+        // The event is already the enclosing mapping key. Variant keys contain
+        // only the selector tuple, in the canonical specificity order.
+        var progressive=[]
+        if(component&&input&&device)
+            progressive.push("controlKind="+component+";inputSource="+input+";"+deviceField+"="+device)
+        if(component&&role)
+            progressive.push("controlKind="+component+";controlRole="+role)
+        if(component)
+            progressive.push("controlKind="+component)
+        if(input&&device)
+            progressive.push("inputSource="+input+";"+deviceField+"="+device)
+        if(input)
+            progressive.push("inputSource="+input)
+        for(var i=0;i<progressive.length;++i)
+            if(keys.indexOf(progressive[i])<0)keys.push(progressive[i])
+
+        for(var j=0;j<keys.length;++j) {
+            var candidate=mapping.variants&&mapping.variants[keys[j]]
+            if(candidate)return {known:true,eventId:id,channel:event.channel,filePath:candidate,source:"provider-variant",selector:keys[j]}
         }
         if(mapping.default)return {known:true,eventId:id,channel:event.channel,filePath:mapping.default,source:"event-default"}
     }

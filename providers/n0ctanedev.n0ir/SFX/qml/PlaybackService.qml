@@ -10,7 +10,12 @@ Item {
     property var voices: []
     property int voiceCursor: 0
     property var preloadedPaths: []
-    property string backendDiagnostic: "Initializing the Qt Multimedia WAV loader."
+    property string backendDiagnostic: "Initializing the Qt Multimedia backend."
+    readonly property bool audioOutputAvailable: mediaDevices.audioOutputs.length > 0
+
+    MediaDevices {
+        id: mediaDevices
+    }
 
     signal playbackStarted(string eventId, string channel)
     signal playbackSkipped(string eventId, string reason)
@@ -43,9 +48,17 @@ Item {
     Component {
         id: validatorFactory
 
-        SoundEffect {
-            volume: 0
-            loops: 1
+        MediaPlayer {
+            autoPlay: false
+        }
+    }
+
+    Connections {
+        target: mediaDevices
+
+        function onAudioOutputsChanged() {
+            root.applyPreloadedSources()
+            root.refreshBackendStatus()
         }
     }
 
@@ -58,6 +71,10 @@ Item {
     }
 
     function refreshBackendStatus() {
+        if (!audioOutputAvailable) {
+            backendDiagnostic = "No audio output device is available. WAV assets can still be validated; playback will remain silent."
+            return
+        }
         let ready = 0
         let errors = 0
         for (let i = 0; i < voices.length; ++i) {
@@ -76,17 +93,23 @@ Item {
             backendDiagnostic = "Qt Multimedia is preparing the packaged WAV assets."
     }
 
+    function applyPreloadedSources() {
+        if (!audioOutputAvailable)
+            return
+        for (let i = 0; i < preloadedPaths.length && i < voices.length; ++i) {
+            voices[i].volume = 0
+            voices[i].source = Qt.resolvedUrl(preloadedPaths[i])
+        }
+    }
+
     function preload(paths) {
         const unique = []
         for (let i = 0; i < paths.length && unique.length < maxVoices; ++i) {
             if (paths[i] && unique.indexOf(paths[i]) < 0)
                 unique.push(paths[i])
         }
-        for (let i = 0; i < unique.length && i < voices.length; ++i) {
-            voices[i].volume = 0
-            voices[i].source = Qt.resolvedUrl(unique[i])
-        }
         preloadedPaths = unique
+        applyPreloadedSources()
         refreshBackendStatus()
         return unique.length
     }
@@ -100,25 +123,35 @@ Item {
             if (finished)
                 return
             finished = true
+            validator.stop()
             if (onFinished)
                 onFinished(valid, diagnostic)
             validator.destroy()
         }
-        validator.statusChanged.connect(function () {
-            if (validator.status === SoundEffect.Ready)
-                finish(true, "The WAV file loaded successfully with Qt Multimedia.")
-            else if (validator.status === SoundEffect.Error)
-                finish(false, "The file is missing, corrupt, or unsupported by the active Qt Multimedia loader.")
+        validator.mediaStatusChanged.connect(function () {
+            if (validator.mediaStatus === MediaPlayer.LoadedMedia) {
+                finish(true, "The WAV file was parsed and loaded by Qt Multimedia.")
+            } else if (validator.mediaStatus === MediaPlayer.InvalidMedia) {
+                finish(false, validator.errorString || "The WAV file is missing, corrupt, or unsupported.")
+            }
+        })
+        validator.errorOccurred.connect(function (error, errorString) {
+            finish(false, errorString || "The WAV file could not be loaded by Qt Multimedia.")
         })
         validator.source = Qt.resolvedUrl(path)
-        if (validator.status === SoundEffect.Ready)
-            finish(true, "The WAV file loaded successfully with Qt Multimedia.")
-        else if (validator.status === SoundEffect.Error)
-            finish(false, "The file is missing, corrupt, or unsupported by the active Qt Multimedia loader.")
+        if (validator.mediaStatus === MediaPlayer.LoadedMedia)
+            finish(true, "The WAV file was parsed and loaded by Qt Multimedia.")
+        else if (validator.mediaStatus === MediaPlayer.InvalidMedia)
+            finish(false, validator.errorString || "The WAV file is missing, corrupt, or unsupported.")
         return true
     }
 
     function play(path, gain, eventId, channel) {
+        if (!audioOutputAvailable) {
+            playbackSkipped(eventId, "No audio output device is available; playback was safely skipped.")
+            refreshBackendStatus()
+            return false
+        }
         if (!path || voices.length === 0) {
             playbackSkipped(eventId, "No audio path or playback voice is available.")
             return false

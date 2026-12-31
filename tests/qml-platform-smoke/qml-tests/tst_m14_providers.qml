@@ -147,6 +147,13 @@ TestCase {
         compare(sfx.playbackService.preloadedPaths.length, 8)
         verify(Object.isFrozen(sfx.defaultMappings))
         verify(Object.isFrozen(sfx.presetMap))
+        verify(sfx.playbackService.backendDiagnostic.length > 0)
+        if (!sfx.playbackService.audioOutputAvailable) {
+            const unavailable = sfx.playbackService.play(
+                "../data.d/audio/click.wav", 0.2, "n0.sfx.control.activate", "Events"
+            )
+            compare(unavailable, false)
+        }
     }
 
     function test_sfxTypedVariantResolutionAndDeterministicFallback() {
@@ -181,6 +188,17 @@ TestCase {
         })
         compare(contextFallback.source, "provider-variant")
         compare(contextFallback.filePath, "../data.d/audio/scroll.wav")
+        compare(contextFallback.selector,
+                "inputSource=pointer;pointerDevice=mouse;controlKind=slider;valueDirection=increase")
+
+        const relaxedFallback = sfx.resolveEvent("n0.sfx.control.value.change.step", {
+            controlKind: "slider",
+            inputSource: "pointer",
+            pointerDevice: "mouse",
+            valueDirection: "decrease"
+        })
+        compare(relaxedFallback.source, "provider-variant")
+        compare(relaxedFallback.selector, "controlKind=slider")
 
         const unknown = sfx.resolveEvent("n0.sfx.not-a-canonical-event", {})
         compare(unknown.known, false)
