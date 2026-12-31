@@ -146,6 +146,17 @@ if(BUILD_TESTING)
     install(
         FILES
             "${N0METRY_COLOR_PROVIDER_SOURCE_DIR}/Provider.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Typography/Provider.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Typography/qml/TextStyle.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Iconography/Provider.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Iconography/qml/IconAsset.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Iconography/data.d/qml/IconRegistry.js"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Motion/Provider.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/SFX/Provider.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/SFX/qml/PlaybackService.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/SFX/qml/SfxSettingsPanel.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/SFX/data.d/qml/EventRegistry.js"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/SFX/data.d/qml/AudioMappings.js"
             "${N0METRY_COLOR_PROVIDER_SOURCE_DIR}/metadata.json"
             "${N0METRY_COLOR_PROVIDER_SOURCE_DIR}/defaults.json"
         DESTINATION
@@ -185,6 +196,34 @@ if(BUILD_TESTING)
             "${N0METRY_GEOMETRY_PROVIDER_INSTALL_RELATIVE}/data.d"
     )
 
+    # M14 provider categories are verified from the staged installation tree.
+    set(N0METRY_M14_PROVIDER_ROOT
+        "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/share/n0metry/providers/n0ctanedev.n0ir"
+    )
+    foreach(N0METRY_M14_CATEGORY Typography Iconography Motion SFX)
+        set(N0METRY_M14_SOURCE_DIR
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/${N0METRY_M14_CATEGORY}"
+        )
+        set(N0METRY_M14_INSTALL_DIR
+            "share/n0metry/providers/n0ctanedev.n0ir/${N0METRY_M14_CATEGORY}"
+        )
+        install(
+            FILES
+                "${N0METRY_M14_SOURCE_DIR}/Provider.qml"
+                "${N0METRY_M14_SOURCE_DIR}/metadata.json"
+                "${N0METRY_M14_SOURCE_DIR}/defaults.json"
+            DESTINATION "${N0METRY_M14_INSTALL_DIR}"
+        )
+        if(EXISTS "${N0METRY_M14_SOURCE_DIR}/qml")
+            install(DIRECTORY "${N0METRY_M14_SOURCE_DIR}/qml/"
+                DESTINATION "${N0METRY_M14_INSTALL_DIR}/qml")
+        endif()
+        if(EXISTS "${N0METRY_M14_SOURCE_DIR}/data.d")
+            install(DIRECTORY "${N0METRY_M14_SOURCE_DIR}/data.d/"
+                DESTINATION "${N0METRY_M14_INSTALL_DIR}/data.d")
+        endif()
+    endforeach()
+
     qt_add_executable(tst_qml_platform
         tst_qml_platform.cpp
     )
@@ -199,6 +238,7 @@ if(BUILD_TESTING)
         qml-tests/tst_geometry_provider.qml
         qml-tests/tst_color_provider.qml
         qml-tests/tst_material_provider.qml
+        qml-tests/tst_m14_providers.qml
         PROPERTIES
             QT_QML_SKIP_QMLDIR_ENTRY TRUE
     )
@@ -244,6 +284,7 @@ if(BUILD_TESTING)
             Qt6::QuickControls2
             Qt6::QuickTest
             Qt6::QuickShapes
+            Qt6::Multimedia
     )
 
     target_compile_definitions(tst_qml_platform
@@ -265,6 +306,7 @@ if(BUILD_TESTING)
             N0METRY_COLOR_PROVIDER_PACKAGE_DIR="${N0METRY_COLOR_PROVIDER_INSTALL_DIR}"
             N0METRY_COLOR_PROVIDER_ROOT_FILE="${N0METRY_COLOR_PROVIDER_ROOT_FILE}"
             N0METRY_COLOR_PROVIDER_METADATA_FILE="${N0METRY_COLOR_PROVIDER_METADATA_FILE}"
+            N0METRY_M14_PROVIDER_ROOT="${N0METRY_M14_PROVIDER_ROOT}"
     )
 
     add_dependencies(tst_qml_platform

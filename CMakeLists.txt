@@ -12,6 +12,7 @@ include(GNUInstallDirs)
 
 set(N0METRY_QT_COMPONENTS
     Core
+    Multimedia
     Qml
     Quick
 )
@@ -55,6 +56,19 @@ if(BUILD_TESTING)
         "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Geometry/Provider.qml"
         "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Geometry/qml/StandardShape.qml"
         "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Geometry/data.d/qml/GeometryMath.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Typography/Provider.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Typography/qml/TextStyle.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Iconography/Provider.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Iconography/qml/IconAsset.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Motion/Provider.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/SFX/Provider.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/SFX/qml/PlaybackService.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/SFX/qml/SfxSettingsPanel.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Theme/Typography.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Primitives/TextBlock.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Icons/Icon.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Motion/Policy.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Motion/MotionBehavior.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/qml-tests/tst_geometry_provider.qml"
     )
 

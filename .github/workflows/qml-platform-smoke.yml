@@ -34,6 +34,7 @@ jobs:
           target: desktop
           arch: linux_gcc_64
           install-deps: true
+          modules: qtmultimedia
 
       - name: Record toolchain versions
         shell: bash
