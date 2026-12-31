@@ -194,6 +194,22 @@ TestCase {
         verify(Object.isFrozen(sfx.defaultMappings))
         verify(Object.isFrozen(sfx.presetMap))
         verify(sfx.playbackService.backendDiagnostic.length > 0)
+
+        const fallbackVoice = Qt.createQmlObject(
+            'import QtQml; QtObject { property url fallbackSource: "file:///tmp/family.wav"; property url source: ""; property bool fallbackAttempted: false; property bool pendingPlayback: false; property string eventId: "n0.sfx.control.activate" }',
+            sfx.playbackService,
+            "m14-fallback-voice"
+        )
+        verify(fallbackVoice !== null)
+        verify(sfx.playbackService.tryFallbackOrSkip(fallbackVoice))
+        compare(fallbackVoice.fallbackAttempted, true)
+        compare(fallbackVoice.pendingPlayback, true)
+        compare(fallbackVoice.source.toString(), fallbackVoice.fallbackSource.toString())
+        fallbackVoice.fallbackAttempted = true
+        compare(sfx.playbackService.tryFallbackOrSkip(fallbackVoice), false)
+        compare(fallbackVoice.pendingPlayback, false)
+        fallbackVoice.destroy()
+
         if (!sfx.playbackService.audioOutputAvailable) {
             const unavailable = sfx.playbackService.play(
                 "../data.d/audio/click.wav", 0.2, "n0.sfx.control.activate", "Events"
@@ -239,14 +255,39 @@ TestCase {
         compare(contextFallback.selector,
                 "inputSource=pointer;pointerDevice=mouse;controlKind=slider;valueDirection=increase")
 
-        const relaxedFallback = sfx.resolveEvent("n0.sfx.control.value.change.step", {
+        const componentInputFallback = sfx.resolveEvent("n0.sfx.control.value.change.step", {
             controlKind: "slider",
             inputSource: "pointer",
             pointerDevice: "mouse",
-            valueDirection: "decrease"
+            valueDirection: "decrease",
+            gesture: "scroll"
         })
-        compare(relaxedFallback.source, "provider-variant")
-        compare(relaxedFallback.selector, "controlKind=slider")
+        compare(componentInputFallback.source, "provider-variant")
+        compare(componentInputFallback.selector,
+                "inputSource=pointer;pointerDevice=mouse;controlKind=slider")
+
+        const componentFallback = sfx.resolveEvent("n0.sfx.control.value.change.step", {
+            controlKind: "slider",
+            controlRole: "primary"
+        })
+        compare(componentFallback.source, "provider-variant")
+        compare(componentFallback.selector, "controlKind=slider")
+
+        const inputDeviceFallback = sfx.resolveEvent("n0.sfx.pointer.scroll.step", {
+            inputSource: "pointer",
+            pointerDevice: "touchpad",
+            gesture: "scroll"
+        })
+        compare(inputDeviceFallback.source, "provider-variant")
+        compare(inputDeviceFallback.selector,
+                "inputSource=pointer;pointerDevice=touchpad")
+
+        const noVariantFallback = sfx.resolveEvent("n0.sfx.control.activate", {
+            controlKind: "button",
+            controlRole: "primary"
+        })
+        compare(noVariantFallback.source, "event-default")
+        compare(noVariantFallback.filePath, "../data.d/audio/click.wav")
 
         const unknown = sfx.resolveEvent("n0.sfx.not-a-canonical-event", {})
         compare(unknown.known, false)

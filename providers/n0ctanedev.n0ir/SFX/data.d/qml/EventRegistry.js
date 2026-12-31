@@ -53,26 +53,22 @@ function resolve(id,context,mappings,overrides) {
         if(exact)keys.push(exact)
 
         var component=context&&context.controlKind
-        var role=context&&context.controlRole
         var input=context&&context.inputSource
         var deviceField=context&&context.pointerDevice?"pointerDevice":
             context&&context.keyboardKind?"keyboardKind":
             context&&context.gamepadButton?"gamepadButton":""
         var device=deviceField?context[deviceField]:""
 
-        // The event is already the enclosing mapping key. Variant keys contain
-        // only the selector tuple, in canonical specificity order.
+        // Variant maps are event-scoped. Selector order follows the closed
+        // N0metry context vocabulary rather than arbitrary caller object order.
         var progressive=[]
         if(component&&input&&device)
-            progressive.push("controlKind="+component+";inputSource="+input+";"+deviceField+"="+device)
-        if(component&&role)
-            progressive.push("controlKind="+component+";controlRole="+role)
+            progressive.push("inputSource="+input+";"+deviceField+"="+device+";controlKind="+component)
         if(component)
             progressive.push("controlKind="+component)
         if(input&&device)
             progressive.push("inputSource="+input+";"+deviceField+"="+device)
-        if(input)
-            progressive.push("inputSource="+input)
+
         for(var i=0;i<progressive.length;++i)
             if(keys.indexOf(progressive[i])<0)keys.push(progressive[i])
 

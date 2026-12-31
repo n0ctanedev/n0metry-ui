@@ -24,6 +24,8 @@ Item {
         id: voiceFactory
 
         SoundEffect {
+            id: voiceObject
+
             property string eventId: ""
             property string channel: ""
             property int priority: 0
@@ -39,7 +41,7 @@ Item {
                     play()
                     root.playbackStarted(eventId, channel)
                 } else if (status === SoundEffect.Error) {
-                    root.tryFallbackOrSkip(this)
+                    root.tryFallbackOrSkip(voiceObject)
                 }
                 root.refreshBackendStatus()
             }
