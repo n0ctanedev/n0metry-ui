@@ -144,9 +144,10 @@ FocusScope {
 
     MouseArea {
         id: pointerArea
+        objectName: "n0metry-switch-pointer-area"
 
         anchors.fill: parent
-        z: 1
+        z: 10
         enabled: control.enabled
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton

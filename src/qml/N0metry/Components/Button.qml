@@ -244,9 +244,10 @@ FocusScope {
 
     MouseArea {
         id: pointerArea
+        objectName: "n0metry-button-pointer-area"
 
         anchors.fill: parent
-        z: 1
+        z: 10
         enabled: control.enabled
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -298,6 +299,9 @@ FocusScope {
             multipleTapTimer.stop()
             internal.pendingMultipleTapCount = 2
             internal.pendingMultipleContext = context
+            internal.activeContext = context
+            control.forceActiveFocus()
+            control.click()
             sfx.dispatch("control.click.double", context)
             multipleTapTimer.restart()
         }

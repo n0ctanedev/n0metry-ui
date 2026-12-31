@@ -82,6 +82,7 @@ jobs:
             src/qml/N0metry/Components/RadioButton.qml \
             src/qml/N0metry/Components/Switch.qml \
             src/qml/N0metry/Components/MenuItem.qml \
+            src/qml/N0metry/Components/Menu.qml \
             src/qml/N0metry/Components/TextField.qml \
             src/qml/N0metry/Components/TextArea.qml \
             src/qml/N0metry/Components/ProgressBar.qml \
