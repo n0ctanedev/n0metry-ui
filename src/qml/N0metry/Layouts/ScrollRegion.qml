@@ -7,7 +7,7 @@ Item {
     property bool verticalScrollingEnabled: true
     property bool interactive: true
 
-    default property alias contentData: viewport.contentData
+    default property alias contentData: contentRoot.data
 
     readonly property real contentWidth: viewport.contentWidth
     readonly property real contentHeight: viewport.contentHeight
@@ -30,10 +30,17 @@ Item {
                 return Flickable.VerticalFlick
             return Flickable.AutoFlickDirection
         }
-        contentWidth: Math.max(width, childrenRect.width)
-        contentHeight: Math.max(height, childrenRect.height)
+        contentWidth: contentRoot.width
+        contentHeight: contentRoot.height
         boundsBehavior: Flickable.StopAtBounds
         focus: true
+
+        Item {
+            id: contentRoot
+
+            width: Math.max(viewport.width, childrenRect.width)
+            height: Math.max(viewport.height, childrenRect.height)
+        }
 
         Keys.onPressed: function(event) {
             if (!root.interactive)

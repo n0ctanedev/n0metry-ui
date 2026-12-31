@@ -1,5 +1,7 @@
 import QtQuick
+import QtQuick.Layouts
 import QtTest
+
 import N0metry.Components 1.0 as Components
 import N0metry.Effects 1.0 as Effects
 import N0metry.Geometry 1.0 as Geometry
@@ -57,6 +59,7 @@ TestCase {
             Layout.preferredWidth: 40
             Layout.preferredHeight: 24
         }
+
         Item {
             Layout.preferredWidth: 60
             Layout.preferredHeight: 24
@@ -74,6 +77,7 @@ TestCase {
             Layout.preferredWidth: 40
             Layout.preferredHeight: 20
         }
+
         Item {
             Layout.preferredWidth: 60
             Layout.preferredHeight: 30
@@ -94,6 +98,7 @@ TestCase {
             Layout.preferredWidth: 30
             Layout.preferredHeight: 20
         }
+
         Item {
             Layout.preferredWidth: 40
             Layout.preferredHeight: 20
@@ -113,6 +118,7 @@ TestCase {
             width: 50
             height: 20
         }
+
         Item {
             width: 50
             height: 20
@@ -131,22 +137,29 @@ TestCase {
             height: 120
         }
     }
+
     Geometry.Shape {
         id: geometryFacade
         width: 72
         height: 48
     }
+
+    Component {
+        id: dividerFactory
+
+        Primitives.Divider {}
+    }
+
     function test_allApprovedPublicModulesImport() {
-        // The versioned public URIs resolve from the staged installation.
         verify(true)
     }
+
     function test_geometryFacadeIsExportedFromTheStableModule() {
-        tryVerify(function () {
+        tryVerify(function() {
             return geometryFacade.providerReady && geometryFacade.geometryValid
         }, 3000, geometryFacade.diagnostic)
         verify(geometryFacade.outerPathData.length > 0)
     }
-}
 
     function test_layoutTypesNegotiateChildrenWithoutProviderImports() {
         verify(rowLayout.children.length >= 2)
@@ -154,7 +167,7 @@ TestCase {
         compare(gridLayout.columns, 2)
         verify(flowLayout.children.length >= 2)
 
-        tryVerify(function () {
+        tryVerify(function() {
             return rowLayout.children[0].width > 0
                 && columnLayout.children[0].height > 0
                 && gridLayout.children[0].width > 0
@@ -170,7 +183,7 @@ TestCase {
     function test_surfacePrimitiveUsesClosedCanonicalRoleAndProviderFactory() {
         compare(standaloneSurface.role, "n0.surface.background.panel")
         verify(standaloneSurface.roleValid)
-        tryVerify(function () {
+        tryVerify(function() {
             return standaloneSurface.providerReady
         }, 5000, standaloneSurface.diagnostic)
 
@@ -181,13 +194,8 @@ TestCase {
         compare(floatingSurface.surfaceRole, "n0.surface.overlay.popover")
     }
 
-    Component {
-        id: primitivesFactory
-        Primitives.Divider {}
-    }
-
     function test_dividerRestrictsItsSurfaceRoleVocabulary() {
-        const horizontal = primitivesFactory.createObject(testCase, {
+        const horizontal = dividerFactory.createObject(testCase, {
             orientation: Primitives.Divider.Horizontal,
             role: "n0.surface.frame.subtle",
             inset: 6
@@ -201,7 +209,7 @@ TestCase {
         verify(!horizontal.roleValid)
         horizontal.destroy()
 
-        const vertical = primitivesFactory.createObject(testCase, {
+        const vertical = dividerFactory.createObject(testCase, {
             orientation: Primitives.Divider.Vertical,
             role: "n0.surface.frame.strong"
         })
@@ -210,3 +218,4 @@ TestCase {
         compare(vertical.orientation, Primitives.Divider.Vertical)
         vertical.destroy()
     }
+}

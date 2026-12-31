@@ -17,8 +17,10 @@ Item {
     readonly property real providerThickness: {
         const geometry = runtime && runtime.geometryProvider
         const settings = geometry ? geometry.settings : null
-        const profiles = settings ? settings.surfaceProfiles : null
-        const profile = profiles ? profiles[role] : null
+        const surfaceProfiles = settings ? settings.surfaceProfiles : null
+        const profileId = surfaceProfiles ? surfaceProfiles[role] : ""
+        const profiles = settings ? settings.profiles : null
+        const profile = profileId && profiles ? profiles[profileId] : null
         const width = profile && Number.isFinite(profile.borderWidth) ? profile.borderWidth : 0
         return Math.max(0, width)
     }
