@@ -313,7 +313,8 @@ FocusScope {
 
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         acceptedDevices: PointerDevice.AllDevices
-        exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
+        // Observe and classify taps without stealing the MouseArea activation grab.
+        exclusiveSignals: 0
 
         onPressedChanged: {
             if (pressed) {
