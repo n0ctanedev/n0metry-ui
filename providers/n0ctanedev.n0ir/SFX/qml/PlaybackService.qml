@@ -98,8 +98,8 @@ Item {
     }
 
     function applyPreloadedSources() {
-        if (!audioOutputAvailable)
-            return
+        // Source preparation is independent of device availability. A device can
+        // appear after this component completes; preload now and gate only play().
         for (let i = 0; i < preloadedPaths.length && i < voices.length; ++i) {
             voices[i].volume = 0
             voices[i].source = Qt.resolvedUrl(preloadedPaths[i])

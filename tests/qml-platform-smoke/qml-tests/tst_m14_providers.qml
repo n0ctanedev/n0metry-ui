@@ -379,6 +379,20 @@ TestCase {
         const voices = sfx.playbackService.voices
         compare(voices.length, 8)
         wait(5000)
+        const allSourcesAssigned = voices.every(function (voice) {
+            return voice.source.toString().length > 0
+        })
+        verify(allSourcesAssigned,
+            "Preloaded voice sources were not assigned independently of output readiness.")
+        if (!sfx.playbackService.audioOutputAvailable) {
+            compare(sfx.playbackService.play(
+                "../data.d/audio/click.wav",
+                0.8,
+                "n0.sfx.control.activate",
+                "Events"
+            ), false)
+            return
+        }
         const allVoicesReady = voices.every(function (voice) {
             return voice.status === SoundEffect.Ready
         })
