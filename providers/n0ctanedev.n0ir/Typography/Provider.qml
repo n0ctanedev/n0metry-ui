@@ -3,8 +3,12 @@ import "./qml" as Exports
 
 QtObject {
     id: provider
-    property var globalSettings: ({ "ui.scale": 100, "text.scale": 100 })
-    readonly property var roles: ({
+
+    // N0metry-owned global snapshot supplied by the per-engine runtime.
+    // UI and text scale are not provider settings or provider defaults.
+    property var globalContext: null
+
+    readonly property var roles: Object.freeze({
         "display": { family: "Noto Sans", pixelSize: 40, weight: Font.DemiBold, lineHeight: 1.08, letterSpacing: -0.6 },
         "headline": { family: "Noto Sans", pixelSize: 30, weight: Font.DemiBold, lineHeight: 1.12, letterSpacing: -0.35 },
         "title": { family: "Noto Sans", pixelSize: 24, weight: Font.DemiBold, lineHeight: 1.18, letterSpacing: -0.2 },
@@ -16,12 +20,22 @@ QtObject {
         "overline": { family: "Noto Sans", pixelSize: 11, weight: Font.DemiBold, lineHeight: 1.2, letterSpacing: 0.8 },
         "code": { family: "monospace", pixelSize: 14, weight: Font.Normal, lineHeight: 1.35, letterSpacing: 0 }
     })
+
+    function scalePercent(key, minimum) {
+        const value = globalContext ? globalContext[key] : undefined
+        if (typeof value !== "number" || !Number.isFinite(value)
+                || value < minimum || value > 200)
+            return 1
+        return value / 100
+    }
+
     function resolve(roleId) {
-        const base = roles[roleId] || roles.body
-        const uiScale = Number(globalSettings["ui.scale"] === undefined ? 100 : globalSettings["ui.scale"]) / 100
-        const textScale = Number(globalSettings["text.scale"] === undefined ? 100 : globalSettings["text.scale"]) / 100
+        const knownRole = Object.prototype.hasOwnProperty.call(roles, roleId)
+        const base = knownRole ? roles[roleId] : roles.body
+        const uiScale = scalePercent("ui.scale", 75)
+        const textScale = scalePercent("text.scale", 100)
         return Object.freeze({
-            role: roles[roleId] ? roleId : "body",
+            role: knownRole ? roleId : "body",
             family: base.family,
             pixelSize: base.pixelSize * uiScale * textScale,
             weight: base.weight,
@@ -29,6 +43,8 @@ QtObject {
             letterSpacing: base.letterSpacing * uiScale * textScale
         })
     }
-    readonly property var settingsMetadata: ({ schemaVersion: 1, properties: [] })
-    readonly property Component textStyle: Component { Exports.TextStyle {} }
+
+    readonly property Component textStyle: Component {
+        Exports.TextStyle {}
+    }
 }

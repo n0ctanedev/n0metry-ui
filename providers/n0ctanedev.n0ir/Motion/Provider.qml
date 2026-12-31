@@ -2,29 +2,40 @@ import QtQuick
 
 QtObject {
     id: provider
-    property bool reducedMotion: false
+
     property var settings: ({})
-    readonly property var durations: ({
-        "instant": 0,
-        "micro": 70,
-        "standard": 160,
-        "emphasized": 240,
-        "long": 320,
-        "enter": 180,
-        "exit": 130,
-        "loop": 800
-    })
+    property var accessibilityContext: null
+
+    readonly property bool reducedMotion:
+        !!(accessibilityContext && accessibilityContext.reducedMotion === true)
+
     function duration(role) {
         if (reducedMotion)
             return 0
-        return durations[role] === undefined ? durations.standard : durations[role]
+        const durations = settings.durations || ({})
+        const value = durations[role]
+        return typeof value === "number" && Number.isFinite(value) && value >= 0
+            ? value : (typeof durations.standard === "number" ? durations.standard : 0)
     }
-    function enabled() { return !reducedMotion }
+
+    function enabled() {
+        return !reducedMotion
+    }
+
     function easing(role) {
-        if (role === "enter") return Easing.OutCubic
-        if (role === "exit") return Easing.InCubic
-        if (role === "emphasized") return Easing.InOutCubic
-        return Easing.OutQuad
+        if (reducedMotion)
+            return Easing.Linear
+        const names = settings.easing || ({})
+        const easingName = names[role] || names.standard || "outQuad"
+        switch (easingName) {
+        case "linear": return Easing.Linear
+        case "inCubic": return Easing.InCubic
+        case "inOutCubic": return Easing.InOutCubic
+        case "outCubic": return Easing.OutCubic
+        case "inQuad": return Easing.InQuad
+        case "inOutQuad": return Easing.InOutQuad
+        case "outQuad": return Easing.OutQuad
+        default: return Easing.OutQuad
+        }
     }
-    readonly property var settingsMetadata: ({ schemaVersion: 1, properties: [] })
 }
