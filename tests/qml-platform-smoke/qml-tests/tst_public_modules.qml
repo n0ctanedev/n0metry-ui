@@ -336,7 +336,7 @@ TestCase {
         verify(pointerArea !== null, "Button pointer surface was not created.")
         // The public facade owns the hit surface, not the native Controls subtree.
         compare(pointerArea.parent, testButton)
-        verify(pointerArea.visible && pointerArea.enabled && pointerArea.width > 0 && pointerArea.height > 0, "Button pointer surface geometry invalid: visible=" + pointerArea.visible + ", enabled=" + pointerArea.enabled + ", width=" + pointerArea.width + ", height=" + pointerArea.height)
+        verify(pointerArea.visible && pointerArea.enabled && pointerArea.width > 0 && pointerArea.height > 0, "Button pointer surface geometry invalid: visible=" + pointerArea.visible + ", componentVisible=" + testButton.visible + ", componentParentVisible=" + (testButton.parent ? testButton.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + pointerArea.enabled + ", width=" + pointerArea.width + ", height=" + pointerArea.height)
         mouseClick(pointerArea, Qt.LeftButton)
         tryVerify(function () {
             return buttonClickedSpy.count === 1
@@ -368,7 +368,7 @@ TestCase {
         const checkBoxPointerArea = findChild(checkBox, "n0metry-checkbox-pointer-area")
         verify(checkBoxPointerArea !== null, "CheckBox pointer surface was not created.")
         compare(checkBoxPointerArea.parent, checkBox)
-        verify(checkBoxPointerArea.visible && checkBoxPointerArea.enabled && checkBoxPointerArea.width > 0 && checkBoxPointerArea.height > 0, "CheckBox pointer surface geometry invalid: visible=" + checkBoxPointerArea.visible + ", enabled=" + checkBoxPointerArea.enabled + ", width=" + checkBoxPointerArea.width + ", height=" + checkBoxPointerArea.height)
+        verify(checkBoxPointerArea.visible && checkBoxPointerArea.enabled && checkBoxPointerArea.width > 0 && checkBoxPointerArea.height > 0, "CheckBox pointer surface geometry invalid: visible=" + checkBoxPointerArea.visible + ", componentVisible=" + checkBox.visible + ", componentParentVisible=" + (checkBox.parent ? checkBox.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + checkBoxPointerArea.enabled + ", width=" + checkBoxPointerArea.width + ", height=" + checkBoxPointerArea.height)
         mouseClick(checkBoxPointerArea, Qt.LeftButton)
         tryVerify(function () {
             return checkBox.checked === true
@@ -392,7 +392,7 @@ TestCase {
         const switchPointerArea = findChild(toggle, "n0metry-switch-pointer-area")
         verify(switchPointerArea !== null, "Switch pointer surface was not created.")
         compare(switchPointerArea.parent, toggle)
-        verify(switchPointerArea.visible && switchPointerArea.enabled && switchPointerArea.width > 0 && switchPointerArea.height > 0, "Switch pointer surface geometry invalid: visible=" + switchPointerArea.visible + ", enabled=" + switchPointerArea.enabled + ", width=" + switchPointerArea.width + ", height=" + switchPointerArea.height)
+        verify(switchPointerArea.visible && switchPointerArea.enabled && switchPointerArea.width > 0 && switchPointerArea.height > 0, "Switch pointer surface geometry invalid: visible=" + switchPointerArea.visible + ", componentVisible=" + toggle.visible + ", componentParentVisible=" + (toggle.parent ? toggle.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + switchPointerArea.enabled + ", width=" + switchPointerArea.width + ", height=" + switchPointerArea.height)
         mouseClick(switchPointerArea, Qt.LeftButton)
         tryVerify(function () {
             return toggle.checked === true
@@ -432,7 +432,7 @@ TestCase {
         const radioPointerArea = findChild(second, "n0metry-radioButton-pointer-area")
         verify(radioPointerArea !== null, "RadioButton pointer surface was not created.")
         compare(radioPointerArea.parent, second)
-        verify(radioPointerArea.visible && radioPointerArea.enabled && radioPointerArea.width > 0 && radioPointerArea.height > 0, "RadioButton pointer surface geometry invalid: visible=" + radioPointerArea.visible + ", enabled=" + radioPointerArea.enabled + ", width=" + radioPointerArea.width + ", height=" + radioPointerArea.height)
+        verify(radioPointerArea.visible && radioPointerArea.enabled && radioPointerArea.width > 0 && radioPointerArea.height > 0, "RadioButton pointer surface geometry invalid: visible=" + radioPointerArea.visible + ", componentVisible=" + second.visible + ", componentParentVisible=" + (second.parent ? second.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + radioPointerArea.enabled + ", width=" + radioPointerArea.width + ", height=" + radioPointerArea.height)
         mouseClick(radioPointerArea, Qt.LeftButton)
         tryVerify(function () {
             return second.checked === true
@@ -470,9 +470,10 @@ TestCase {
         tryVerify(function () {
             return field.focusVisible
         })
+        testButton.forceActiveFocus(Qt.OtherFocusReason)
         field.forceActiveFocus(Qt.MouseFocusReason)
         tryVerify(function () {
-            return !field.focusVisible
+            return field.activeFocus && !field.focusVisible
         })
         compare(field.text, "initial")
         compare(field.maximumLength, 12)
