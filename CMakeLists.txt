@@ -51,6 +51,8 @@ if(BUILD_TESTING)
     set(N0METRY_QML_FORMAT_SOURCES
         "${CMAKE_SOURCE_DIR}/src/qml/N0metryPrivate/Components/SurfaceRegion.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metryPrivate/Components/ComponentSfx.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metryPrivate/Components/FocusIndicator.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Components/Button.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Layouts/Row.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Layouts/Column.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Layouts/Grid.qml"

@@ -15,6 +15,7 @@
 #include <QStringList>
 #include <QUrl>
 #include <QVariantMap>
+#include <QVariantList>
 #include <utility>
 
 class SharedGlobalSettingsFixture final : public QObject
@@ -105,6 +106,51 @@ signals:
 
 private:
     QVariantMap m_snapshot;
+};
+
+class ComponentSfxDispatcherFixture final : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantList events READ events NOTIFY eventsChanged)
+
+public:
+    explicit ComponentSfxDispatcherFixture(QObject *parent = nullptr)
+        : QObject(parent)
+    {
+    }
+
+    QVariantList events() const
+    {
+        return m_events;
+    }
+
+    Q_INVOKABLE bool dispatch(const QString &eventId, const QVariantMap &context)
+    {
+        if (!eventId.startsWith(QStringLiteral("n0.sfx."))) {
+            return false;
+        }
+        m_events.append(QVariantMap{
+            {QStringLiteral("eventId"), eventId},
+            {QStringLiteral("context"), context}
+        });
+        emit eventsChanged();
+        return true;
+    }
+
+    Q_INVOKABLE void clear()
+    {
+        if (m_events.isEmpty()) {
+            return;
+        }
+        m_events.clear();
+        emit eventsChanged();
+    }
+
+signals:
+    void eventsChanged();
+
+private:
+    QVariantList m_events;
 };
 
 namespace {
@@ -713,7 +759,13 @@ public slots:
         QObject *motionProvider = loadM14Provider(QStringLiteral("Motion"));
         QObject *sfxProvider = loadM14Provider(QStringLiteral("SFX"));
 
+        auto *componentSfxDispatcher = new ComponentSfxDispatcherFixture(engine);
+
         QVariantMap geometryRuntime;
+        geometryRuntime.insert(
+            QStringLiteral("sfxDispatcher"),
+            QVariant::fromValue(componentSfxDispatcher)
+        );
         geometryRuntime.insert(
             QStringLiteral("materialProvider"),
             QVariant::fromValue(materialProvider)
@@ -837,6 +889,8 @@ public slots:
             QFileInfo::exists(QDir(supportImportRoot).filePath(
                 QStringLiteral("N0metryPrivate/ProviderSupport/qmldir")
             )));
+        hostDiagnostics.insert(QStringLiteral("componentSfxDispatcher"),
+            QVariant::fromValue(componentSfxDispatcher));
         hostDiagnostics.insert(QStringLiteral("materialProvider"), QVariant::fromValue(materialProvider));
         hostDiagnostics.insert(QStringLiteral("colorProvider"), QVariant::fromValue(colorProvider));
         hostDiagnostics.insert(QStringLiteral("geometryProvider"), QVariant::fromValue(geometryProvider));

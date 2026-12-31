@@ -16,6 +16,27 @@ TestCase {
     name: "N0metryPublicModuleImportSmoke"
     when: windowShown
 
+    Components.Button {
+        id: testButton
+        x: 12
+        y: 332
+        width: 180
+        height: 44
+        text: "Execute"
+    }
+
+    SignalSpy {
+        id: buttonClickedSpy
+        target: testButton
+        signalName: "clicked"
+    }
+
+    SignalSpy {
+        id: buttonToggledSpy
+        target: testButton
+        signalName: "toggled"
+    }
+
     Primitives.Surface {
         id: standaloneSurface
         x: 12
@@ -150,8 +171,73 @@ TestCase {
         Primitives.Divider {}
     }
 
+    function init() {
+        n0metryRuntime.sfxDispatcher.clear()
+        buttonClickedSpy.clear()
+        buttonToggledSpy.clear()
+        testButton.enabled = true
+        testButton.busy = false
+        testButton.checkable = false
+        testButton.checked = false
+    }
+
     function test_allApprovedPublicModulesImport() {
         verify(true)
+    }
+
+    function test_buttonKeyboardActivationAndToggleDispatchCanonicalEvents() {
+        compare(testButton.text, "Execute")
+        verify(testButton.enabled)
+        verify(testButton.focusVisible === false || testButton.focusVisible === true)
+
+        testButton.checkable = true
+        testButton.forceActiveFocus()
+        keyClick(testButton, Qt.Key_Space)
+
+        tryCompare(buttonClickedSpy, "count", 1, 3000)
+        tryCompare(buttonToggledSpy, "count", 1, 3000)
+        compare(testButton.checked, true)
+
+        const events = n0metryRuntime.sfxDispatcher.events
+        const ids = []
+        for (let i = 0; i < events.length; ++i)
+            ids.push(events[i].eventId)
+        verify(ids.indexOf("n0.sfx.control.press.begin") >= 0)
+        verify(ids.indexOf("n0.sfx.control.press.end") >= 0)
+        verify(ids.indexOf("n0.sfx.control.activate") >= 0)
+        verify(ids.indexOf("n0.sfx.control.toggle.activate") >= 0)
+    }
+
+    function test_buttonProgrammaticCheckedChangeIsSilentAndBusyBlocksActivation() {
+        testButton.checkable = true
+        testButton.checked = true
+        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+
+        testButton.busy = true
+        testButton.forceActiveFocus()
+        keyClick(testButton, Qt.Key_Space)
+        compare(buttonClickedSpy.count, 0)
+        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+    }
+
+    function test_buttonPointerSingleClickIsClassifiedOnce() {
+        mouseClick(testButton, Qt.LeftButton)
+        tryVerify(function() {
+            const events = n0metryRuntime.sfxDispatcher.events
+            for (let i = 0; i < events.length; ++i) {
+                if (events[i].eventId === "n0.sfx.control.click.single")
+                    return true
+            }
+            return false
+        }, 3000)
+
+        const events = n0metryRuntime.sfxDispatcher.events
+        let singleCount = 0
+        for (let i = 0; i < events.length; ++i) {
+            if (events[i].eventId === "n0.sfx.control.click.single")
+                singleCount += 1
+        }
+        compare(singleCount, 1)
     }
 
     function test_geometryFacadeIsExportedFromTheStableModule() {

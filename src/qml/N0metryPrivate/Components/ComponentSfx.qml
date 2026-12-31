@@ -15,9 +15,9 @@ QtObject {
             ? eventId : "n0.sfx." + eventId
         if (!dispatcher || typeof dispatcher.dispatch !== "function")
             return false
-        const eventContext = Object.assign({
+        const eventContext = Object.assign({}, context || ({}), {
             controlKind: controlKind
-        }, context || ({}))
+        })
         return dispatcher.dispatch(canonicalId, eventContext)
     }
 }

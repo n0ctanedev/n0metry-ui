@@ -10,6 +10,7 @@ qt_add_qml_module(n0metry_private_components
     QML_FILES
         SurfaceRegion.qml
         ComponentSfx.qml
+        FocusIndicator.qml
 )
 
 set_target_properties(n0metry_private_components PROPERTIES
