@@ -61,7 +61,7 @@ TestCase {
         ]
         compare(manifestProbe.manifest.component, "button")
         verify(Object.isFrozen(manifestProbe.manifest))
-        compare(Private.ComponentSfx ? names.length : 0, 13)
+        compare(names.length, 13)
 
         let boundEventCount = 0
         for (let i = 0; i < names.length; ++i) {
@@ -100,6 +100,12 @@ TestCase {
                 compare(manifest.events.length, 0)
         }
         verify(boundEventCount > 0)
+        manifestProbe.controlKind = "sidebar"
+        const sidebarOpen = manifestProbe.manifest.events.find(function (entry) {
+            return entry.id === "n0.sfx.sidebar.open"
+        })
+        verify(sidebarOpen !== undefined)
+        verify(sidebarOpen.context.indexOf("presentation") >= 0)
         manifestProbe.controlKind = "checkBox"
         verify(!manifestProbe.dispatch("control.activate", { inputSource: "programmatic" }),
                "A Component dispatched an event outside its immutable manifest.")

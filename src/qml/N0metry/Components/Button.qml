@@ -284,13 +284,6 @@ FocusScope {
             sfx.dispatch("control.press.hold", context)
         }
 
-        onClicked: function (mouse) {
-            if (mouse.button === Qt.RightButton) {
-                sfx.dispatch("control.click.context", internal.pointerContext(pointerTap.point, mouse.button, "tap"))
-            } else {
-                control.click()
-            }
-        }
     }
 
     HoverHandler {
@@ -313,8 +306,9 @@ FocusScope {
 
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         acceptedDevices: PointerDevice.AllDevices
-        // Observe and classify taps without stealing the MouseArea activation grab.
-        exclusiveSignals: 0
+        // Delay terminal click classification to prevent single + double duplication.
+        // DragThreshold uses a passive grab so the surrounding MouseArea can keep press feedback.
+        exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
 
         onPressedChanged: {
             if (pressed) {
@@ -323,6 +317,14 @@ FocusScope {
         }
 
         onTapped: function (eventPoint, button) {
+            if (button === Qt.RightButton) {
+                sfx.dispatch("control.click.context", internal.pointerContext(eventPoint, button, "tap"))
+            } else {
+                // TapHandler is the single pointer activation path. MouseArea retains
+                // press/release feedback but never invokes the Button a second time.
+                internal.activeContext = internal.pointerContext(eventPoint, button, "tap")
+                control.click()
+            }
             if (button !== Qt.RightButton && tapCount >= 3) {
                 internal.pendingMultipleTapCount = tapCount
                 internal.pendingMultipleContext = internal.pointerContext(eventPoint, button, "tap")
