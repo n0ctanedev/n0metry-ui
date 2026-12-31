@@ -194,7 +194,10 @@ TestCase {
 
         testButton.checkable = true
         testButton.forceActiveFocus()
-        keyClick(testButton, Qt.Key_Space)
+        tryVerify(function() {
+            return testButton.activeFocus
+        }, 1000)
+        keyClick(Qt.Key_Space)
 
         tryCompare(buttonClickedSpy, "count", 1, 3000)
         tryCompare(buttonToggledSpy, "count", 1, 3000)
@@ -217,7 +220,7 @@ TestCase {
 
         testButton.busy = true
         testButton.forceActiveFocus()
-        keyClick(testButton, Qt.Key_Space)
+        keyClick(Qt.Key_Space)
         compare(buttonClickedSpy.count, 0)
         compare(n0metryRuntime.sfxDispatcher.events.length, 0)
     }
@@ -225,21 +228,19 @@ TestCase {
     function test_buttonPointerSingleClickIsClassifiedOnce() {
         mouseClick(testButton, Qt.LeftButton)
         tryVerify(function () {
-            const events = n0metryRuntime.sfxDispatcher.events
-            for (let i = 0; i < events.length; ++i) {
-                if (events[i].eventId === "n0.sfx.control.click.single")
-                    return true
-            }
-            return false
-        }, 3000)
+            return buttonClickedSpy.count === 1
+        }, 3000, "The pointer press did not reach the public Button activation path.")
 
         const events = n0metryRuntime.sfxDispatcher.events
         let singleCount = 0
+        const observedIds = []
         for (let i = 0; i < events.length; ++i) {
+            observedIds.push(events[i].eventId)
             if (events[i].eventId === "n0.sfx.control.click.single")
                 singleCount += 1
         }
-        compare(singleCount, 1)
+        verify(singleCount === 1,
+               "Expected one terminal single-click event; observed: " + observedIds.join(", "))
     }
 
     function test_geometryFacadeIsExportedFromTheStableModule() {
@@ -253,10 +254,13 @@ TestCase {
         verify(rowLayout.children.length >= 2)
         verify(columnLayout.children.length >= 2)
         compare(gridLayout.columns, 2)
-        verify(flowLayout.children.length >= 2)
+        verify(flowLayout.implicitWidth > 0)
+        verify(flowLayout.implicitHeight >= 44)
 
         tryVerify(function () {
-            return rowLayout.children[0].width > 0 && columnLayout.children[0].height > 0 && gridLayout.children[0].width > 0
+            return rowLayout.children[0].width > 0
+                && columnLayout.children[0].height > 0
+                && gridLayout.children[0].width > 0
         }, 3000)
 
         verify(scrollRegion.contentWidth >= scrollRegion.width)
@@ -281,7 +285,7 @@ TestCase {
     }
 
     function test_dividerRestrictsItsSurfaceRoleVocabulary() {
-        const horizontal = dividerFactory.createObject(testCase, {
+        const horizontal = dividerFactory.createObject(standaloneSurface, {
             orientation: Primitives.Divider.Horizontal,
             role: "n0.surface.frame.subtle",
             inset: 6
@@ -295,7 +299,7 @@ TestCase {
         verify(!horizontal.roleValid)
         horizontal.destroy()
 
-        const vertical = dividerFactory.createObject(testCase, {
+        const vertical = dividerFactory.createObject(standaloneSurface, {
             orientation: Primitives.Divider.Vertical,
             role: "n0.surface.frame.strong"
         })
