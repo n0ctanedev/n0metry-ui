@@ -143,6 +143,8 @@ FocusScope {
 
     TapHandler {
         acceptedButtons: Qt.LeftButton
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+
         onPressedChanged: {
             if (pressed) {
                 internal.activeContext = {
@@ -152,9 +154,26 @@ FocusScope {
                     pointerButton: "primary",
                     gesture: "tap"
                 }
+                internal.interactionActive = true
                 Private.RadioGroupContext.set(root.group, internal.activeContext)
+                sfx.dispatch("control.press.begin", internal.activeContext)
+            } else if (internal.interactionActive) {
+                sfx.dispatch("control.press.end", internal.activeContext)
+                resetInteractionTimer.start()
+                groupContextReset.start()
             }
         }
+
+        onCanceled: {
+            if (internal.interactionActive)
+                sfx.dispatch("control.press.cancel", internal.activeContext)
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
+            resetInteractionTimer.stop()
+            Private.RadioGroupContext.clear(root.group)
+        }
+
+        onTapped: control.click()
     }
 
     HoverHandler {

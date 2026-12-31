@@ -144,7 +144,7 @@ FocusScope {
         surfaceRole: "n0.surface.interactive.primary"
         stateContext: ({
                 hovered: hoverHandler.hovered,
-                pressed: pointerArea.pressed || control.down,
+                pressed: pointerTap.pressed || control.down,
                 disabled: !control.enabled
             })
     }
@@ -193,12 +193,10 @@ FocusScope {
         }
 
         onPressed: {
-            if (pointerTap.pressed) {
-                internal.activeContext = internal.pointerContext(pointerTap.point, Qt.LeftButton, "tap")
-            } else if (internal.activeContext.inputSource === "unknown") {
-                internal.activeContext = {
-                    inputSource: "unknown"
-                }
+            if (internal.activeContext.inputSource === "pointer")
+                return
+            if (internal.activeContext.inputSource === "unknown") {
+                internal.activeContext = { inputSource: "unknown" }
             }
             internal.interactionActive = true
             sfx.dispatch("control.press.begin", internal.activeContext)
@@ -206,6 +204,8 @@ FocusScope {
         }
 
         onReleased: {
+            if (internal.activeContext.inputSource === "pointer")
+                return
             sfx.dispatch("control.press.end", internal.activeContext)
             root.released()
             resetInteractionTimer.start()
@@ -244,47 +244,6 @@ FocusScope {
         }
     }
 
-    MouseArea {
-        id: pointerArea
-
-        anchors.fill: parent
-        z: 1
-        enabled: root.enabled && !root.busy
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        hoverEnabled: true
-
-        onPressed: function (mouse) {
-            internal.activeContext = internal.pointerContext(pointerTap.point, mouse.button, "tap")
-            internal.interactionActive = true
-            sfx.dispatch("control.press.begin", internal.activeContext)
-            root.pressed()
-        }
-
-        onReleased: {
-            if (internal.interactionActive) {
-                sfx.dispatch("control.press.end", internal.activeContext)
-                root.released()
-                resetInteractionTimer.start()
-            }
-        }
-
-        onCanceled: {
-            if (internal.interactionActive) {
-                sfx.dispatch("control.press.cancel", internal.activeContext)
-                internal.interactionActive = false
-                internal.activeContext = ({
-                        inputSource: "unknown"
-                    })
-                resetInteractionTimer.stop()
-            }
-        }
-
-        onPressAndHold: function (mouse) {
-            const context = internal.pointerContext(pointerTap.point, mouse.button, "longPress")
-            sfx.dispatch("control.press.hold", context)
-        }
-    }
-
     HoverHandler {
         id: hoverHandler
 
@@ -305,28 +264,54 @@ FocusScope {
 
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         acceptedDevices: PointerDevice.AllDevices
-        // Delay terminal click classification to prevent single + double duplication.
-        // DragThreshold uses a passive grab so the surrounding MouseArea can keep press feedback.
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        // Delay terminal click classification so one gesture cannot produce both
+        // single- and double-click semantic events.
         exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
 
         onPressedChanged: {
             if (pressed) {
-                internal.activeContext = internal.pointerContext(point, Qt.LeftButton, "tap")
+                const button = (point.pressedButtons & Qt.RightButton) ? Qt.RightButton : Qt.LeftButton
+                internal.activeContext = internal.pointerContext(point, button, "tap")
+                internal.interactionActive = true
+                sfx.dispatch("control.press.begin", internal.activeContext)
+                root.pressed()
             }
         }
 
+        onCanceled: {
+            if (internal.interactionActive)
+                sfx.dispatch("control.press.cancel", internal.activeContext)
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
+            resetInteractionTimer.stop()
+        }
+
+        onLongPressed: {
+            const button = (point.pressedButtons & Qt.RightButton) ? Qt.RightButton : Qt.LeftButton
+            sfx.dispatch("control.press.hold", internal.pointerContext(point, button, "longPress"))
+        }
+
         onTapped: function (eventPoint, button) {
+            const context = internal.pointerContext(eventPoint, button, "tap")
+            internal.activeContext = context
+            if (internal.interactionActive) {
+                sfx.dispatch("control.press.end", context)
+                root.released()
+            }
+
             if (button === Qt.RightButton) {
-                sfx.dispatch("control.click.context", internal.pointerContext(eventPoint, button, "tap"))
+                sfx.dispatch("control.click.context", context)
+                internal.interactionActive = false
+                resetInteractionTimer.start()
             } else {
-                // TapHandler is the single pointer activation path. MouseArea retains
-                // press/release feedback but never invokes the Button a second time.
-                internal.activeContext = internal.pointerContext(eventPoint, button, "tap")
+                // The handler owns pointer input; AbstractButton.click() runs the
+                // same semantic action path used by keyboard activation.
                 control.click()
             }
             if (button !== Qt.RightButton && tapCount >= 3) {
                 internal.pendingMultipleTapCount = tapCount
-                internal.pendingMultipleContext = internal.pointerContext(eventPoint, button, "tap")
+                internal.pendingMultipleContext = context
                 multipleTapTimer.restart()
             }
         }
