@@ -1,4 +1,7 @@
+
 import QtQuick
+
+
 
 import QtMultimedia
 

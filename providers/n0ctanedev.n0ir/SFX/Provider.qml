@@ -1,8 +1,15 @@
+
 import QtQuick
+
+
 
 import "./data.d/qml/EventRegistry.js" as EventRegistry
 
+
+
 import "./data.d/qml/AudioMappings.js" as AudioMappings
+
+
 
 import "./qml" as Exports
 
