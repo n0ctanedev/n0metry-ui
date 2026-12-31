@@ -7,8 +7,8 @@ Item {
 
     default property alias contentData: menu.contentData
 
-    signal opened()
-    signal closed()
+    signal opened
+    signal closed
 
     implicitWidth: 0
     implicitHeight: 0

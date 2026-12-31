@@ -335,8 +335,9 @@ TestCase {
         mouseClick(testButton, Qt.LeftButton)
         tryVerify(function () {
             return buttonClickedSpy.count === 1
-        }, 3000, "The pointer press did not reach the public Button activation path. SFX events: "
-            + n0metryRuntime.sfxDispatcher.events.map(function (entry) { return entry.eventId }).join(", "))
+        }, 3000, "The pointer press did not reach the public Button activation path. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            return entry.eventId
+        }).join(", "))
 
         const events = n0metryRuntime.sfxDispatcher.events
         let singleCount = 0
@@ -362,8 +363,9 @@ TestCase {
         mouseClick(checkBox, Qt.LeftButton)
         tryVerify(function () {
             return checkBox.checked === true
-        }, 2000, "CheckBox pointer activation missing. SFX events: "
-            + n0metryRuntime.sfxDispatcher.events.map(function (entry) { return entry.eventId }).join(", "))
+        }, 2000, "CheckBox pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            return entry.eventId
+        }).join(", "))
         const checkEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
             return entry.eventId === "n0.sfx.control.check"
         })
@@ -381,8 +383,9 @@ TestCase {
         mouseClick(toggle, Qt.LeftButton)
         tryVerify(function () {
             return toggle.checked === true
-        }, 2000, "Switch pointer activation missing. SFX events: "
-            + n0metryRuntime.sfxDispatcher.events.map(function (entry) { return entry.eventId }).join(", "))
+        }, 2000, "Switch pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            return entry.eventId
+        }).join(", "))
         const toggleEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
             return entry.eventId === "n0.sfx.control.toggle.activate"
         })
@@ -416,8 +419,9 @@ TestCase {
         mouseClick(second, Qt.LeftButton)
         tryVerify(function () {
             return second.checked === true
-        }, 2000, "RadioButton pointer activation missing. SFX events: "
-            + n0metryRuntime.sfxDispatcher.events.map(function (entry) { return entry.eventId }).join(", "))
+        }, 2000, "RadioButton pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            return entry.eventId
+        }).join(", "))
         compare(first.checked, false)
         const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
             return entry.eventId
