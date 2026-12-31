@@ -1,116 +1,75 @@
-
 import QtQuick
-
-
-
 import "./qml" as Exports
 
-
-
 QtObject {
-
     id: provider
 
-
-
-    // N0metry-owned global snapshot supplied by the per-engine runtime.
-    // UI and text scale are not provider settings or provider defaults.
+    property var settings: ({})
+    // N0metry-owned global snapshot; this provider cannot persist or override it.
     property var globalContext: null
 
+    function roleFields() {
+        return [
+            { name: "family", type: "string", description: "Installed font family name or generic Qt font family." },
+            { name: "pixelSize", type: "real", description: "Baseline role size in N0metry logical units.", minimum: 1 },
+            { name: "weight", type: "integer", description: "Qt font weight from 100 through 900.", minimum: 100, maximum: 900 },
+            { name: "lineHeight", type: "real", description: "Proportional line-height factor.", minimum: 0.8, maximum: 3 },
+            { name: "letterSpacing", type: "real", description: "Baseline letter-spacing adjustment." }
+        ]
+    }
 
+    function roleDescriptors() {
+        const names = [
+            "display", "headline", "title", "title.small", "body",
+            "body.strong", "label", "caption", "overline", "code"
+        ]
+        return names.map(function (name) {
+            return {
+                name: name,
+                type: "object",
+                description: "Provider-owned values for the " + name + " typography role.",
+                properties: roleFields()
+            }
+        })
+    }
 
-    readonly property var roles: Object.freeze({
-        "display": {
-            family: "Noto Sans",
-            pixelSize: 40,
-            weight: Font.DemiBold,
-            lineHeight: 1.08,
-            letterSpacing: -0.6
-        },
-        "headline": {
-            family: "Noto Sans",
-            pixelSize: 30,
-            weight: Font.DemiBold,
-            lineHeight: 1.12,
-            letterSpacing: -0.35
-        },
-        "title": {
-            family: "Noto Sans",
-            pixelSize: 24,
-            weight: Font.DemiBold,
-            lineHeight: 1.18,
-            letterSpacing: -0.2
-        },
-        "title.small": {
-            family: "Noto Sans",
-            pixelSize: 20,
-            weight: Font.Medium,
-            lineHeight: 1.22,
-            letterSpacing: -0.1
-        },
-        "body": {
-            family: "Noto Sans",
-            pixelSize: 16,
-            weight: Font.Normal,
-            lineHeight: 1.45,
-            letterSpacing: 0
-        },
-        "body.strong": {
-            family: "Noto Sans",
-            pixelSize: 16,
-            weight: Font.DemiBold,
-            lineHeight: 1.4,
-            letterSpacing: 0
-        },
-        "label": {
-            family: "Noto Sans",
-            pixelSize: 14,
-            weight: Font.Medium,
-            lineHeight: 1.25,
-            letterSpacing: 0.05
-        },
-        "caption": {
-            family: "Noto Sans",
-            pixelSize: 12,
-            weight: Font.Normal,
-            lineHeight: 1.3,
-            letterSpacing: 0.1
-        },
-        "overline": {
-            family: "Noto Sans",
-            pixelSize: 11,
-            weight: Font.DemiBold,
-            lineHeight: 1.2,
-            letterSpacing: 0.8
-        },
-        "code": {
-            family: "monospace",
-            pixelSize: 14,
-            weight: Font.Normal,
-            lineHeight: 1.35,
-            letterSpacing: 0
-        }
+    readonly property var settingsMetadata: ({
+        schemaVersion: 1,
+        properties: [{
+            name: "roles",
+            type: "object",
+            description: "N0ir baseline family, size, weight, line-height and tracking per semantic role.",
+            properties: roleDescriptors()
+        }]
     })
 
-
+    readonly property var roles: settings.roles || ({})
 
     function scalePercent(key, minimum) {
         const value = globalContext ? globalContext[key] : undefined
-        if (typeof value !== "number" || !Number.isFinite(value) || value < minimum || value > 200)
+        if (typeof value !== "number" || !Number.isFinite(value)
+                || value < minimum || value > 200 || value % 5 !== 0)
             return 1
         return value / 100
     }
 
-
-
     function resolve(roleId) {
         const knownRole = Object.prototype.hasOwnProperty.call(roles, roleId)
         const base = knownRole ? roles[roleId] : roles.body
+        if (!base)
+            return {
+                role: "body",
+                family: "sans-serif",
+                pixelSize: 16 * scalePercent("ui.scale", 75) * scalePercent("text.scale", 100),
+                weight: Font.Normal,
+                lineHeight: 1.4,
+                letterSpacing: 0
+            }
         const uiScale = scalePercent("ui.scale", 75)
         const textScale = scalePercent("text.scale", 100)
         return Object.freeze({
             role: knownRole ? roleId : "body",
-            family: base.family,
+            family: base.family || "sans-serif",
             pixelSize: base.pixelSize * uiScale * textScale,
             weight: base.weight,
             lineHeight: base.lineHeight,
@@ -118,10 +77,7 @@ QtObject {
         })
     }
 
-
-
     readonly property Component textStyle: Component {
         Exports.TextStyle {}
     }
-
 }

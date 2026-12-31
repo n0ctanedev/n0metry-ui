@@ -12,12 +12,12 @@ include(GNUInstallDirs)
 
 set(N0METRY_QT_COMPONENTS
     Core
-    Multimedia
     Qml
     Quick
 )
 if(BUILD_TESTING)
     list(APPEND N0METRY_QT_COMPONENTS
+        Multimedia
         QuickControls2
         QuickLayouts
         QuickTest
