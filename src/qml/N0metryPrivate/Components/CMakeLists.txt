@@ -2,6 +2,8 @@ set(N0METRY_PRIVATE_COMPONENTS_OUTPUT
     "${QT_QML_OUTPUT_DIRECTORY}/N0metryPrivate/Components"
 )
 
+set_source_files_properties(RadioGroupContext.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(n0metry_private_components
     PLUGIN_TARGET n0metry_private_components
     URI N0metryPrivate.Components
@@ -11,6 +13,7 @@ qt_add_qml_module(n0metry_private_components
         SurfaceRegion.qml
         ComponentSfx.qml
         ComponentBindings.js
+        RadioGroupContext.qml
         FocusIndicator.qml
 )
 

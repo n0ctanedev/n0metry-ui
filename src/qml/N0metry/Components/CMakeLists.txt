@@ -5,6 +5,7 @@ n0metry_add_public_qml_module(Components
     QML_FILES
         Button.qml
         CheckBox.qml
+        RadioButton.qml
         Switch.qml
         TextField.qml
         TextArea.qml

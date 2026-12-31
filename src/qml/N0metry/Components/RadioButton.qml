@@ -1,0 +1,195 @@
+
+import QtQuick
+import QtQuick.Controls as Controls
+import N0metryPrivate.Components 1.0 as Private
+import N0metry.Theme 1.0 as Theme
+
+FocusScope {
+    id: root
+
+    property string text: ""
+    property bool checked: false
+    property var group: null
+
+    readonly property bool focusVisible: control.visualFocus
+    readonly property var labelStyle: Theme.Typography.role("body")
+
+    signal toggled(bool checked)
+
+    implicitWidth: control.implicitWidth
+    implicitHeight: control.implicitHeight
+    activeFocusOnTab: true
+
+    Accessible.role: Accessible.RadioButton
+    Accessible.name: text
+    Accessible.checked: checked
+    Accessible.focusable: enabled
+    Accessible.focused: activeFocus
+    Accessible.onPressAction: {
+        internal.activeContext = { inputSource: "accessibility", keyboardKind: "accessibility" }
+        internal.interactionActive = true
+        Private.RadioGroupContext.set(root.group, internal.activeContext)
+        control.click()
+        groupContextReset.start()
+        resetInteractionTimer.start()
+    }
+
+    QtObject {
+        id: internal
+        property var activeContext: ({ inputSource: "unknown" })
+        property bool interactionActive: false
+    }
+
+    Private.ComponentSfx {
+        id: sfx
+        controlKind: "radioButton"
+    }
+
+    Controls.RadioButton {
+        id: control
+
+        anchors.fill: parent
+        focus: true
+        text: root.text
+        checked: root.checked
+        enabled: root.enabled
+        Controls.ButtonGroup.group: root.group
+
+        background: Item { visible: false }
+
+        indicator: Item {
+            implicitWidth: 18
+            implicitHeight: 18
+            x: control.mirrored ? control.width - width - control.rightPadding : control.leftPadding
+            y: (control.height - height) / 2
+
+            Private.SurfaceRegion {
+                anchors.fill: parent
+                surfaceRole: "n0.surface.interactive.quiet"
+                stateContext: ({
+                    checked: control.checked,
+                    hovered: control.hovered,
+                    pressed: control.pressed,
+                    disabled: !control.enabled
+                })
+            }
+
+            Private.SurfaceRegion {
+                anchors.centerIn: parent
+                width: 8
+                height: 8
+                visible: control.checked
+                surfaceRole: "n0.surface.selection.selected"
+                stateContext: ({ selected: control.checked })
+            }
+        }
+
+        contentItem: Text {
+            text: root.text
+            font.family: root.labelStyle.family
+            font.pixelSize: root.labelStyle.pixelSize
+            font.weight: root.labelStyle.weight
+            color: Theme.Palette.tokens["n0.color.text.primary"].tint1
+            verticalAlignment: Text.AlignVCenter
+            leftPadding: control.indicator.width + control.spacing
+            elide: Text.ElideRight
+        }
+
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: function(event) {
+            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                internal.activeContext = {
+                    inputSource: "keyboard",
+                    keyboardKind: "unknown",
+                    keyClass: "confirm",
+                    keyIdentity: event.key === Qt.Key_Space ? "space" : event.key === Qt.Key_Return ? "return" : "enter",
+                    isAutoRepeat: event.isAutoRepeat === true
+                }
+            }
+        }
+
+        onPressed: {
+            internal.interactionActive = true
+            Private.RadioGroupContext.set(root.group, internal.activeContext)
+            sfx.dispatch("control.press.begin", internal.activeContext)
+        }
+        onReleased: {
+            sfx.dispatch("control.press.end", internal.activeContext)
+            resetInteractionTimer.start()
+            groupContextReset.start()
+        }
+        onCanceled: {
+            sfx.dispatch("control.press.cancel", internal.activeContext)
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
+            Private.RadioGroupContext.clear(root.group)
+            resetInteractionTimer.stop()
+        }
+        onToggled: {
+            root.checked = control.checked
+            root.toggled(control.checked)
+            if (control.checked && internal.interactionActive) {
+                sfx.dispatch("control.select",
+                             Object.assign({}, internal.activeContext, { stateTransition: "inactiveToActive" }))
+            } else if (!control.checked && root.group) {
+                const groupContext = Private.RadioGroupContext.take(root.group)
+                if (groupContext)
+                    sfx.dispatch("control.deselect", Object.assign({}, groupContext, {
+                        stateTransition: "activeToInactive"
+                    }))
+            }
+        }
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.LeftButton
+        onPressedChanged: {
+            if (pressed) {
+                internal.activeContext = {
+                    inputSource: "pointer",
+                    pointerDevice: "unknown",
+                    pointerType: "unknown",
+                    pointerButton: "primary",
+                    gesture: "tap"
+                }
+                Private.RadioGroupContext.set(root.group, internal.activeContext)
+            }
+        }
+    }
+
+    HoverHandler {
+        onHoveredChanged: {
+            sfx.dispatch(hovered ? "control.hover.enter" : "control.hover.leave", {
+                inputSource: "pointer",
+                pointerDevice: "unknown",
+                pointerType: "unknown"
+            })
+        }
+    }
+
+    Timer {
+        id: resetInteractionTimer
+        interval: 0
+        onTriggered: {
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
+        }
+    }
+
+    Timer {
+        id: groupContextReset
+        interval: 0
+        onTriggered: Private.RadioGroupContext.clear(root.group)
+    }
+
+    Private.FocusIndicator {
+        anchors.fill: parent
+        z: 2
+        focusVisible: control.visualFocus
+    }
+
+    onActiveFocusChanged: sfx.dispatch(activeFocus ? "control.focus.enter" : "control.focus.leave", {
+        inputSource: "unknown",
+        keyboardKind: "unknown"
+    })
+}
