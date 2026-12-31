@@ -46,32 +46,43 @@ Controls.MenuItem {
         }
     }
 
-    contentItem: Row {
+    contentItem: Item {
         id: itemContent
-        spacing: root.shortcut.length > 0 ? 16 : 0
-        implicitWidth: itemLabel.implicitWidth + (shortcutLabel.visible ? spacing + shortcutLabel.implicitWidth : 0)
+
+        implicitWidth: itemLabel.implicitWidth + (shortcutLabel.visible ? contentRow.spacing + shortcutLabel.implicitWidth : 0)
         implicitHeight: Math.max(itemLabel.implicitHeight, shortcutLabel.visible ? shortcutLabel.implicitHeight : 0)
 
-        Text {
-            id: itemLabel
-            width: itemContent.width > 0 ? Math.max(0, itemContent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + itemContent.spacing : 0)) : implicitWidth
-            text: root.text
-            color: Theme.Palette.tokens["n0.color.text.primary"].tint1
-            font.family: Theme.Typography.role("body").family
-            font.pixelSize: Theme.Typography.role("body").pixelSize
-            font.weight: Theme.Typography.role("body").weight
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-        }
+        Row {
+            id: contentRow
 
-        Text {
-            id: shortcutLabel
-            visible: root.shortcut.length > 0
-            text: root.shortcut
-            color: Theme.Palette.tokens["n0.color.text.secondary"].tint1
-            font.family: Theme.Typography.role("caption").family
-            font.pixelSize: Theme.Typography.role("caption").pixelSize
-            verticalAlignment: Text.AlignVCenter
+            anchors.fill: parent
+            spacing: root.shortcut.length > 0 ? 16 : 0
+
+            Text {
+                id: itemLabel
+
+                width: itemContent.width > 0
+                       ? Math.max(0, itemContent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + contentRow.spacing : 0))
+                       : implicitWidth
+                text: root.text
+                color: Theme.Palette.tokens["n0.color.text.primary"].tint1
+                font.family: Theme.Typography.role("body").family
+                font.pixelSize: Theme.Typography.role("body").pixelSize
+                font.weight: Theme.Typography.role("body").weight
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+
+            Text {
+                id: shortcutLabel
+
+                visible: root.shortcut.length > 0
+                text: root.shortcut
+                color: Theme.Palette.tokens["n0.color.text.secondary"].tint1
+                font.family: Theme.Typography.role("caption").family
+                font.pixelSize: Theme.Typography.role("caption").pixelSize
+                verticalAlignment: Text.AlignVCenter
+            }
         }
     }
 
