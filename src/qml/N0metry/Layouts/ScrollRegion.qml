@@ -15,12 +15,18 @@ Item {
     implicitWidth: viewport.implicitWidth
     implicitHeight: viewport.implicitHeight
 
+    Accessible.role: Accessible.Pane
+    Accessible.focusable: enabled
+    Accessible.focused: viewport.activeFocus
+
     Flickable {
         id: viewport
 
         anchors.fill: parent
         clip: true
         interactive: root.interactive
+                     && (root.horizontalScrollingEnabled || root.verticalScrollingEnabled)
+        activeFocusOnTab: true
         flickableDirection: {
             if (root.horizontalScrollingEnabled && root.verticalScrollingEnabled)
                 return Flickable.AutoFlickDirection
@@ -46,13 +52,27 @@ Item {
             if (!root.interactive)
                 return
             switch (event.key) {
+            case Qt.Key_Left:
+                if (root.horizontalScrollingEnabled) {
+                    contentX = Math.max(0, contentX - width)
+                    event.accepted = true
+                }
+                break
+            case Qt.Key_Right:
+                if (root.horizontalScrollingEnabled) {
+                    contentX = Math.min(contentWidth - width, contentX + width)
+                    event.accepted = true
+                }
+                break
             case Qt.Key_PageDown:
+            case Qt.Key_Down:
                 if (root.verticalScrollingEnabled) {
                     contentY = Math.min(contentHeight - height, contentY + height)
                     event.accepted = true
                 }
                 break
             case Qt.Key_PageUp:
+            case Qt.Key_Up:
                 if (root.verticalScrollingEnabled) {
                     contentY = Math.max(0, contentY - height)
                     event.accepted = true
