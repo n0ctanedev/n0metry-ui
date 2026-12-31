@@ -46,10 +46,10 @@ foreach(qml_file IN LISTS QML_FILES)
 endforeach()
 
 message(STATUS
-    "qmlformat parsed ${checked_count} QML files and confirmed canonical formatting for ${format_checked_count} new M11 files."
+    "qmlformat parsed ${checked_count} QML files and confirmed canonical formatting for ${format_checked_count} curated sources."
 )
 if(NOT formatting_failures STREQUAL "")
     message(FATAL_ERROR
-        "New M11 QML fixtures need canonical formatting. Apply the qmlformat outputs below:\n${formatting_failures}"
+        "QML sources in FORMAT_CHECK_FILES need canonical formatting. Apply the qmlformat outputs below:\n${formatting_failures}"
     )
 endif()

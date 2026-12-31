@@ -71,6 +71,26 @@ jobs:
       - name: Check repository QML formatting
         run: cmake --build build --target n0metry_qmlformat_check
 
+      - name: Capture exact Qt qmlformat output after a formatting failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            providers/n0ctanedev.n0ir/Iconography/qml/IconAsset.qml
+            providers/n0ctanedev.n0ir/Motion/Provider.qml
+            providers/n0ctanedev.n0ir/SFX/Provider.qml
+            providers/n0ctanedev.n0ir/SFX/qml/PlaybackService.qml
+            providers/n0ctanedev.n0ir/SFX/qml/SfxSettingsPanel.qml
+            providers/n0ctanedev.n0ir/Typography/Provider.qml
+            src/qml/N0metry/Icons/Icon.qml
+          )
+          for file in "${files[@]}"; do
+            printf 'QMLFORMAT_BASE64:%s:' "$file"
+            qmlformat "$file" | base64 -w0
+            printf '\n'
+          done
+
       - name: Remove build-tree shared module before installed-path tests
         run: |
           rm -rf build/tests/qml-platform-smoke/provider-support-build
