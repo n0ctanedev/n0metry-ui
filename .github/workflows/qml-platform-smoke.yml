@@ -23,7 +23,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build pkg-config libva-drm2
+          sudo apt-get install -y cmake ninja-build pkg-config libva-drm2 pulseaudio pulseaudio-utils
 
       - name: Install Qt 6.12.1
         id: qt
@@ -109,28 +109,94 @@ jobs:
             test ! -e "build/qml/N0metry/$module"
           done
 
-      - name: Prove public modules and providers load from staged installations
+      - name: Prove installed providers and exercise real Qt Multimedia output
+        shell: bash
         run: |
           set -euo pipefail
+
           hidden_primary="$RUNNER_TEMP/provider-primary-source-hidden"
           hidden_alternate="$RUNNER_TEMP/provider-alternate-source-hidden"
           hidden_geometry="$RUNNER_TEMP/provider-geometry-source-hidden"
+          hidden_m14="$RUNNER_TEMP/provider-m14-sources-hidden"
+          capture_file="$RUNNER_TEMP/n0metry-sfx-output.raw"
+          capture_pid=""
+
+          mkdir -p "$hidden_m14"
           mv providers/n0ctanedev.n0ir/Material "$hidden_primary"
           mv providers/n0ctanedev.n0irAlt/Material "$hidden_alternate"
           mv providers/n0ctanedev.n0ir/Geometry "$hidden_geometry"
+          for category in Effects Typography Iconography Motion SFX; do
+            mv "providers/n0ctanedev.n0ir/$category" "$hidden_m14/$category"
+          done
+
           restore() {
+            if [[ -n "$capture_pid" ]]; then
+              kill -INT "$capture_pid" 2>/dev/null || true
+              wait "$capture_pid" 2>/dev/null || true
+              capture_pid=""
+            fi
             mkdir -p providers/n0ctanedev.n0ir providers/n0ctanedev.n0irAlt
             mv "$hidden_primary" providers/n0ctanedev.n0ir/Material
             mv "$hidden_alternate" providers/n0ctanedev.n0irAlt/Material
             mv "$hidden_geometry" providers/n0ctanedev.n0ir/Geometry
+            for category in Effects Typography Iconography Motion SFX; do
+              mv "$hidden_m14/$category" "providers/n0ctanedev.n0ir/$category"
+            done
           }
           trap restore EXIT
+
           test ! -e providers/n0ctanedev.n0ir/Material
           test ! -e providers/n0ctanedev.n0irAlt/Material
           test ! -e providers/n0ctanedev.n0ir/Geometry
+          for category in Effects Typography Iconography Motion SFX; do
+            test ! -e "providers/n0ctanedev.n0ir/$category"
+          done
+
+          pulseaudio --start --exit-idle-time=-1
+          for attempt in $(seq 1 30); do
+            if pactl info >/dev/null 2>&1; then
+              break
+            fi
+            sleep 0.25
+          done
+          pactl info
+          pactl load-module module-null-sink sink_name=n0metry_ci_sink rate=48000 channels=2
+          pactl set-default-sink n0metry_ci_sink
+          pactl list short sinks | grep -F n0metry_ci_sink
+          pactl list short sources | grep -F n0metry_ci_sink.monitor
+
+          : > "$capture_file"
+          parec --device=n0metry_ci_sink.monitor --format=s16le --rate=48000 --channels=2 > "$capture_file" &
+          capture_pid=$!
+          sleep 0.5
+          kill -0 "$capture_pid"
+
           ctest --test-dir build --output-on-failure --verbose
-          restore
-          trap - EXIT
+
+          kill -INT "$capture_pid" 2>/dev/null || true
+          wait "$capture_pid" 2>/dev/null || true
+          capture_pid=""
+
+          python3 - "$capture_file" <<'PY'
+          import array
+          import os
+          import sys
+
+          path = sys.argv[1]
+          with open(path, "rb") as stream:
+              raw = stream.read()
+          if len(raw) % 2:
+              raw = raw[:-1]
+          samples = array.array("h")
+          samples.frombytes(raw)
+          if sys.byteorder != "little":
+              samples.byteswap()
+          peak = max((abs(sample) for sample in samples), default=0)
+          rms = (sum(sample * sample for sample in samples) / len(samples)) ** 0.5 if samples else 0
+          print(f"Captured {len(samples)} PCM samples from n0metry_ci_sink.monitor; peak={peak}, rms={rms:.2f}.")
+          if len(samples) < 1000 or peak < 64 or rms < 2:
+              raise SystemExit("Qt SoundEffect produced no verifiable non-silent output on the virtual PulseAudio sink.")
+          PY
 
       - name: Upload toolchain record
         if: always()

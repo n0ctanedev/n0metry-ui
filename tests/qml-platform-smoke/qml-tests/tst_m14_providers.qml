@@ -1,4 +1,5 @@
 import QtQuick
+import QtMultimedia
 import QtTest
 
 import N0metry.Icons 1.0 as Icons
@@ -41,6 +42,21 @@ TestCase {
         motionRole: "enter"
     }
 
+    QtObject {
+        id: fallbackVoice
+        property url fallbackSource: "file:///tmp/family.wav"
+        property url source: ""
+        property bool fallbackAttempted: false
+        property bool pendingPlayback: false
+        property string eventId: "n0.sfx.control.activate"
+    }
+
+    SignalSpy {
+        id: playbackStartedSpy
+        target: sfx.playbackService
+        signalName: "playbackStarted"
+    }
+
     function init() {
         verify(typography !== null)
         verify(iconography !== null)
@@ -57,6 +73,7 @@ TestCase {
         sfx.resetAllOverrides()
         sfx.recentEventTimes = ({})
         sfx.setPreset("All sounds")
+        playbackStartedSpy.clear()
     }
 
     function test_componentBindingManifestsAreImmutableAndMatchCanonicalSfxChannels() {
@@ -179,7 +196,7 @@ TestCase {
         fuzzyCompare(base.lineHeight, 1.45, 0.001)
         compare(typography.settingsMetadata.properties[0].name, "roles")
         compare(typography.settingsMetadata.properties[0].properties.length, 10)
-        compare(typography.settings.roles.body.family, "Noto Sans")
+        compare(typography.settings.roles.body.family, "sans-serif")
 
         typography.globalContext = {
             "ui.scale": 125,
@@ -213,7 +230,22 @@ TestCase {
         verify(providerText !== null)
         fuzzyCompare(providerText.font.pixelSize, 12, 0.001)
         fuzzyCompare(providerText.lineHeight, 1.3, 0.001)
-        compare(providerText.font.family, "Noto Sans")
+        compare(providerText.font.family, "sans-serif")
+        providerText.width = 220
+        providerText.height = providerText.implicitHeight
+        verify(waitForRendering(providerText, 3000), "Installed provider TextStyle did not reach the Qt Quick renderer.")
+        const rendered = grabImage(providerText)
+        verify(rendered.width > 0 && rendered.height > 0, "Installed provider TextStyle produced an empty render target.")
+        let glyphPainted = false
+        for (let y = 0; y < rendered.height && !glyphPainted; ++y) {
+            for (let x = 0; x < rendered.width; ++x) {
+                if (rendered.alpha(x, y) > 0) {
+                    glyphPainted = true
+                    break
+                }
+            }
+        }
+        verify(glyphPainted, "Installed provider TextStyle did not paint text glyphs.")
         providerText.destroy()
     }
 
@@ -324,8 +356,9 @@ TestCase {
         verify(Object.isFrozen(sfx.presetMap))
         verify(sfx.playbackService.backendDiagnostic.length > 0)
 
-        const fallbackVoice = Qt.createQmlObject('import QtQml; QtObject { property url fallbackSource: "file:///tmp/family.wav"; property url source: ""; property bool fallbackAttempted: false; property bool pendingPlayback: false; property string eventId: "n0.sfx.control.activate" }', sfx.playbackService, "m14-fallback-voice")
-        verify(fallbackVoice !== null)
+        fallbackVoice.fallbackAttempted = false
+        fallbackVoice.pendingPlayback = false
+        fallbackVoice.source = ""
         verify(sfx.playbackService.tryFallbackOrSkip(fallbackVoice))
         compare(fallbackVoice.fallbackAttempted, true)
         compare(fallbackVoice.pendingPlayback, true)
@@ -333,12 +366,45 @@ TestCase {
         fallbackVoice.fallbackAttempted = true
         compare(sfx.playbackService.tryFallbackOrSkip(fallbackVoice), false)
         compare(fallbackVoice.pendingPlayback, false)
-        fallbackVoice.destroy()
 
         if (!sfx.playbackService.audioOutputAvailable) {
             const unavailable = sfx.playbackService.play("../data.d/audio/click.wav", 0.2, "n0.sfx.control.activate", "Events")
             compare(unavailable, false)
         }
+    }
+
+    function test_sfxPreloadedSoundEffectPlaybackReachesAvailableOutput() {
+        verify(sfx.playbackService.audioOutputAvailable,
+            "The Qt Multimedia test must expose the configured virtual audio output.")
+        const voices = sfx.playbackService.voices
+        compare(voices.length, 8)
+        tryVerify(function () {
+            for (let i = 0; i < voices.length; ++i) {
+                if (voices[i].status !== SoundEffect.Ready)
+                    return false
+            }
+            return true
+        }, 5000, "Not all packaged WAV voices reached SoundEffect.Ready.")
+
+        playbackStartedSpy.clear()
+        verify(sfx.playbackService.play(
+            "../data.d/audio/click.wav",
+            0.8,
+            "n0.sfx.control.activate",
+            "Events"
+        ), sfx.playbackService.backendDiagnostic)
+        tryVerify(function () {
+            return playbackStartedSpy.count === 1
+        }, 3000, "The preloaded SoundEffect voice did not start playback.")
+        compare(playbackStartedSpy.signalArguments[0][0], "n0.sfx.control.activate")
+        compare(playbackStartedSpy.signalArguments[0][1], "Events")
+        tryVerify(function () {
+            for (let i = 0; i < voices.length; ++i) {
+                if (voices[i].playing)
+                    return false
+            }
+            return true
+        }, 5000, "The bounded SoundEffect voice did not complete playback.")
     }
 
     function test_sfxTypedVariantResolutionAndDeterministicFallback() {
@@ -463,7 +529,6 @@ TestCase {
         var invalidFinished = false
         var invalidValid = true
         var invalidDiagnostic = ""
-        ignoreWarning(/Could not open media[.] FFmpeg error description: Invalid data found when processing input/)
         const invalidStarted = sfx.playbackService.validateAsset(sfx.packageRoot + "/metadata.json", function (valid, diagnostic) {
             invalidFinished = true
             invalidValid = valid

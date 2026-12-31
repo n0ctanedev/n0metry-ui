@@ -51,8 +51,9 @@ Item {
     Component {
         id: validatorFactory
 
-        MediaPlayer {
-            autoPlay: false
+        SoundEffect {
+            loops: 1
+            volume: 0
         }
     }
 
@@ -131,21 +132,18 @@ Item {
                 onFinished(valid, diagnostic)
             validator.destroy()
         }
-        validator.mediaStatusChanged.connect(function () {
-            if (validator.mediaStatus === MediaPlayer.LoadedMedia) {
-                finish(true, "The WAV file was parsed and loaded by Qt Multimedia.")
-            } else if (validator.mediaStatus === MediaPlayer.InvalidMedia) {
-                finish(false, validator.errorString || "The WAV file is missing, corrupt, or unsupported.")
+        validator.statusChanged.connect(function () {
+            if (validator.status === SoundEffect.Ready) {
+                finish(true, "The WAV file loaded successfully through the QSoundEffect playback class.")
+            } else if (validator.status === SoundEffect.Error) {
+                finish(false, "The WAV file is missing, corrupt, unreadable, or unsupported by QSoundEffect.")
             }
         })
-        validator.errorOccurred.connect(function (error, errorString) {
-            finish(false, errorString || "The WAV file could not be loaded by Qt Multimedia.")
-        })
         validator.source = Qt.resolvedUrl(path)
-        if (validator.mediaStatus === MediaPlayer.LoadedMedia)
-            finish(true, "The WAV file was parsed and loaded by Qt Multimedia.")
-        else if (validator.mediaStatus === MediaPlayer.InvalidMedia)
-            finish(false, validator.errorString || "The WAV file is missing, corrupt, or unsupported.")
+        if (validator.status === SoundEffect.Ready)
+            finish(true, "The WAV file loaded successfully through the QSoundEffect playback class.")
+        else if (validator.status === SoundEffect.Error)
+            finish(false, "The WAV file is missing, corrupt, unreadable, or unsupported by QSoundEffect.")
         return true
     }
 
