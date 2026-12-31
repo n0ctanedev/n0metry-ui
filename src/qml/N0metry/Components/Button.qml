@@ -193,12 +193,11 @@ FocusScope {
         }
 
         onPressed: {
-            if (internal.activeContext.inputSource === "pointer")
-                return
-            if (internal.activeContext.inputSource === "unknown") {
-                internal.activeContext = {
-                    inputSource: "unknown"
-                }
+            if (pointerTap.pressed) {
+                const button = (pointerTap.point.pressedButtons & Qt.RightButton) ? Qt.RightButton : Qt.LeftButton
+                internal.activeContext = internal.pointerContext(pointerTap.point, button, "tap")
+            } else if (internal.activeContext.inputSource === "unknown") {
+                internal.activeContext = { inputSource: "unknown" }
             }
             internal.interactionActive = true
             sfx.dispatch("control.press.begin", internal.activeContext)
@@ -206,8 +205,6 @@ FocusScope {
         }
 
         onReleased: {
-            if (internal.activeContext.inputSource === "pointer")
-                return
             sfx.dispatch("control.press.end", internal.activeContext)
             root.released()
             resetInteractionTimer.start()
@@ -250,7 +247,7 @@ FocusScope {
 
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             acceptedDevices: PointerDevice.AllDevices
-            gesturePolicy: TapHandler.ReleaseWithinBounds
+            gesturePolicy: TapHandler.DragThreshold
             // Delay terminal click classification so one gesture cannot produce both
             // single- and double-click semantic events.
             exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
@@ -259,20 +256,7 @@ FocusScope {
                 if (pressed) {
                     const button = (point.pressedButtons & Qt.RightButton) ? Qt.RightButton : Qt.LeftButton
                     internal.activeContext = internal.pointerContext(point, button, "tap")
-                    internal.interactionActive = true
-                    sfx.dispatch("control.press.begin", internal.activeContext)
-                    root.pressed()
                 }
-            }
-
-            onCanceled: {
-                if (internal.interactionActive)
-                    sfx.dispatch("control.press.cancel", internal.activeContext)
-                internal.interactionActive = false
-                internal.activeContext = ({
-                        inputSource: "unknown"
-                    })
-                resetInteractionTimer.stop()
             }
 
             onLongPressed: {
@@ -283,20 +267,8 @@ FocusScope {
             onTapped: function (eventPoint, button) {
                 const context = internal.pointerContext(eventPoint, button, "tap")
                 internal.activeContext = context
-                if (internal.interactionActive) {
-                    sfx.dispatch("control.press.end", context)
-                    root.released()
-                }
-
-                if (button === Qt.RightButton) {
+                if (button === Qt.RightButton)
                     sfx.dispatch("control.click.context", context)
-                    internal.interactionActive = false
-                    resetInteractionTimer.start()
-                } else {
-                    // The handler owns pointer input; AbstractButton.click() runs the
-                    // same semantic action path used by keyboard activation.
-                    control.click()
-                }
                 if (button !== Qt.RightButton && tapCount >= 3) {
                     internal.pendingMultipleTapCount = tapCount
                     internal.pendingMultipleContext = context
