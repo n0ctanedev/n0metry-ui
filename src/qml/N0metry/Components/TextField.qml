@@ -16,7 +16,6 @@ FocusScope {
     property string validationMessage: ""
 
     readonly property bool focusVisible: control ? (control.activeFocus && (control.focusReason === Qt.TabFocusReason || control.focusReason === Qt.BacktabFocusReason || control.focusReason === Qt.ShortcutFocusReason)) : false
-    readonly property var textStyle: Theme.Typography.role("body")
 
     signal accepted
     signal textEdited
@@ -34,12 +33,27 @@ FocusScope {
 
     QtObject {
         id: internal
+        readonly property var textStyle: Theme.Typography.role("body")
         property var activeContext: ({
                 inputSource: "unknown"
             })
         property bool editSession: false
         property bool editCommitted: false
         property string previousText: ""
+        function finishEdit() {
+            if (!internal.editSession || internal.editCommitted)
+                return
+            if (root.validator !== null) {
+                if (control.acceptableInput)
+                    sfx.dispatch("control.validation.accept", internal.activeContext)
+                else {
+                    sfx.dispatch("control.validation.reject", internal.activeContext)
+                    return
+                }
+            }
+            sfx.dispatch("control.edit.commit", internal.activeContext)
+            internal.editCommitted = true
+        }
     }
 
     Private.ComponentSfx {
@@ -85,9 +99,9 @@ FocusScope {
         maximumLength: root.maximumLength
         validator: root.validator
         enabled: root.enabled
-        font.family: root.textStyle.family
-        font.pixelSize: root.textStyle.pixelSize
-        font.weight: root.textStyle.weight
+        font.family: internal.textStyle.family
+        font.pixelSize: internal.textStyle.pixelSize
+        font.weight: internal.textStyle.weight
         color: Theme.Palette.tokens["n0.color.text.primary"].tint1
         background: Item {
             visible: false
@@ -118,11 +132,11 @@ FocusScope {
             root.textEdited()
         }
         onAccepted: {
-            finishEdit()
+            internal.finishEdit()
             root.accepted()
         }
         onEditingFinished: {
-            finishEdit()
+            internal.finishEdit()
             root.editingFinished()
         }
         onActiveFocusChanged: {
@@ -131,20 +145,7 @@ FocusScope {
         }
     }
 
-    function finishEdit() {
-        if (!internal.editSession || internal.editCommitted)
-            return
-        if (root.validator !== null) {
-            if (control.acceptableInput)
-                sfx.dispatch("control.validation.accept", internal.activeContext)
-            else {
-                sfx.dispatch("control.validation.reject", internal.activeContext)
-                return
-            }
-        }
-        sfx.dispatch("control.edit.commit", internal.activeContext)
-        internal.editCommitted = true
-    }
+
 
     Private.SurfaceRegion {
         id: validationSurface
@@ -167,8 +168,8 @@ FocusScope {
         visible: root.invalid && text.length > 0
         wrapMode: Text.Wrap
         color: Theme.Palette.tokens["n0.color.text.primary"].tint1
-        font.family: root.textStyle.family
-        font.pixelSize: root.textStyle.pixelSize
+        font.family: internal.textStyle.family
+        font.pixelSize: internal.textStyle.pixelSize
     }
 
     TapHandler {

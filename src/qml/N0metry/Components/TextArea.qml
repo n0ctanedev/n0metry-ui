@@ -14,7 +14,6 @@ FocusScope {
     property string validationMessage: ""
 
     readonly property bool focusVisible: control ? (control.activeFocus && (control.focusReason === Qt.TabFocusReason || control.focusReason === Qt.BacktabFocusReason || control.focusReason === Qt.ShortcutFocusReason)) : false
-    readonly property var textStyle: Theme.Typography.role("body")
 
     implicitWidth: control.implicitWidth
     implicitHeight: control.implicitHeight + (validationLabel.visible ? validationLabel.implicitHeight + 6 : 0)
@@ -28,6 +27,7 @@ FocusScope {
 
     QtObject {
         id: internal
+        readonly property var textStyle: Theme.Typography.role("body")
         property var activeContext: ({
                 inputSource: "unknown"
             })
@@ -74,9 +74,9 @@ FocusScope {
         readOnly: root.readOnly
         wrapMode: root.wrapMode
         enabled: root.enabled
-        font.family: root.textStyle.family
-        font.pixelSize: root.textStyle.pixelSize
-        font.weight: root.textStyle.weight
+        font.family: internal.textStyle.family
+        font.pixelSize: internal.textStyle.pixelSize
+        font.weight: internal.textStyle.weight
         color: Theme.Palette.tokens["n0.color.text.primary"].tint1
         background: Item {
             visible: false
@@ -145,8 +145,8 @@ FocusScope {
         visible: root.invalid && text.length > 0
         wrapMode: Text.Wrap
         color: Theme.Palette.tokens["n0.color.text.primary"].tint1
-        font.family: root.textStyle.family
-        font.pixelSize: root.textStyle.pixelSize
+        font.family: internal.textStyle.family
+        font.pixelSize: internal.textStyle.pixelSize
     }
 
     Private.FocusIndicator {

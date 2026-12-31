@@ -13,15 +13,21 @@ Item {
     implicitWidth: 0
     implicitHeight: 0
 
-    readonly property real resolvedContentWidth: {
-        const itemCount = menu.count
-        let widest = 0
-        for (let i = 0; i < itemCount; ++i) {
-            const item = menu.itemAt(i)
-            if (item)
-                widest = Math.max(widest, item.implicitWidth)
+
+
+    QtObject {
+        id: internal
+
+        readonly property real resolvedContentWidth: {
+            const itemCount = menu.count
+            let widest = 0
+            for (let i = 0; i < itemCount; ++i) {
+                const item = menu.itemAt(i)
+                if (item)
+                    widest = Math.max(widest, item.implicitWidth)
+            }
+            return widest
         }
-        return widest
     }
 
     Private.ComponentSfx {
@@ -33,7 +39,7 @@ Item {
         id: menu
 
         parent: Controls.Overlay.overlay
-        contentWidth: root.resolvedContentWidth
+        contentWidth: internal.resolvedContentWidth
 
         background: Private.SurfaceRegion {
             anchors.fill: parent

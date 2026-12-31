@@ -33,6 +33,65 @@ FocusScope {
         id: internal
 
         property var previousFocusItem: null
+        function updatePopupPosition() {
+            if (!popup.parent || !popup.width || !popup.height)
+                return
+    
+            let anchor
+            let anchorWidth = 0
+            let anchorHeight = 0
+            if (root.anchorItem) {
+                anchor = root.anchorItem.mapToItem(popup.parent, 0, 0)
+                anchorWidth = root.anchorItem.width
+                anchorHeight = root.anchorItem.height
+            } else if (root.anchorPoint !== null && anchorPoint !== undefined) {
+                anchor = root.anchorPoint
+            } else {
+                return
+            }
+    
+            const boundsWidth = popup.parent.width
+            const boundsHeight = popup.parent.height
+            const rtl = Qt.application.layoutDirection === Qt.RightToLeft
+            let placement = root.preferredPlacement
+            if (placement === FloatingPanel.Auto) {
+                if (anchor.y + anchorHeight + popup.height <= boundsHeight)
+                    placement = FloatingPanel.Below
+                else if (anchor.y - popup.height >= 0)
+                    placement = FloatingPanel.Above
+                else
+                    placement = rtl ? FloatingPanel.Start : FloatingPanel.End
+            }
+    
+            let x = anchor.x
+            let y = anchor.y + anchorHeight
+            if (placement === FloatingPanel.Above) {
+                y = anchor.y - popup.height
+                if (y < 0 && anchor.y + anchorHeight + popup.height <= boundsHeight)
+                    y = anchor.y + anchorHeight
+            } else if (placement === FloatingPanel.Start) {
+                x = rtl ? anchor.x + anchorWidth : anchor.x - popup.width
+                if ((x < 0 || x + popup.width > boundsWidth)) {
+                    const opposite = rtl ? anchor.x - popup.width : anchor.x + anchorWidth
+                    if (opposite >= 0 && opposite + popup.width <= boundsWidth)
+                        x = opposite
+                }
+            } else if (placement === FloatingPanel.End) {
+                x = rtl ? anchor.x - popup.width : anchor.x + anchorWidth
+                if ((x < 0 || x + popup.width > boundsWidth)) {
+                    const opposite = rtl ? anchor.x + anchorWidth : anchor.x - popup.width
+                    if (opposite >= 0 && opposite + popup.width <= boundsWidth)
+                        x = opposite
+                }
+            } else if (placement === FloatingPanel.Below
+                       && anchor.y + anchorHeight + popup.height > boundsHeight
+                       && anchor.y - popup.height >= 0) {
+                y = anchor.y - popup.height
+            }
+    
+            popup.x = Math.max(0, Math.min(x, Math.max(0, boundsWidth - popup.width)))
+            popup.y = Math.max(0, Math.min(y, Math.max(0, boundsHeight - popup.height)))
+        }
     }
 
     Private.ComponentSfx {
@@ -108,7 +167,7 @@ FocusScope {
     Timer {
         id: positionTimer
         interval: 0
-        onTriggered: root.updatePopupPosition()
+        onTriggered: internal.updatePopupPosition()
     }
 
     Connections {
@@ -121,65 +180,7 @@ FocusScope {
         function onHeightChanged() { positionTimer.restart() }
     }
 
-    function updatePopupPosition() {
-        if (!popup.parent || !popup.width || !popup.height)
-            return
 
-        let anchor
-        let anchorWidth = 0
-        let anchorHeight = 0
-        if (anchorItem) {
-            anchor = anchorItem.mapToItem(popup.parent, 0, 0)
-            anchorWidth = anchorItem.width
-            anchorHeight = anchorItem.height
-        } else if (anchorPoint !== null && anchorPoint !== undefined) {
-            anchor = anchorPoint
-        } else {
-            return
-        }
-
-        const boundsWidth = popup.parent.width
-        const boundsHeight = popup.parent.height
-        const rtl = Qt.application.layoutDirection === Qt.RightToLeft
-        let placement = preferredPlacement
-        if (placement === FloatingPanel.Auto) {
-            if (anchor.y + anchorHeight + popup.height <= boundsHeight)
-                placement = FloatingPanel.Below
-            else if (anchor.y - popup.height >= 0)
-                placement = FloatingPanel.Above
-            else
-                placement = rtl ? FloatingPanel.Start : FloatingPanel.End
-        }
-
-        let x = anchor.x
-        let y = anchor.y + anchorHeight
-        if (placement === FloatingPanel.Above) {
-            y = anchor.y - popup.height
-            if (y < 0 && anchor.y + anchorHeight + popup.height <= boundsHeight)
-                y = anchor.y + anchorHeight
-        } else if (placement === FloatingPanel.Start) {
-            x = rtl ? anchor.x + anchorWidth : anchor.x - popup.width
-            if ((x < 0 || x + popup.width > boundsWidth)) {
-                const opposite = rtl ? anchor.x - popup.width : anchor.x + anchorWidth
-                if (opposite >= 0 && opposite + popup.width <= boundsWidth)
-                    x = opposite
-            }
-        } else if (placement === FloatingPanel.End) {
-            x = rtl ? anchor.x - popup.width : anchor.x + anchorWidth
-            if ((x < 0 || x + popup.width > boundsWidth)) {
-                const opposite = rtl ? anchor.x + anchorWidth : anchor.x - popup.width
-                if (opposite >= 0 && opposite + popup.width <= boundsWidth)
-                    x = opposite
-            }
-        } else if (placement === FloatingPanel.Below
-                   && anchor.y + anchorHeight + popup.height > boundsHeight
-                   && anchor.y - popup.height >= 0) {
-            y = anchor.y - popup.height
-        }
-
-        popup.x = Math.max(0, Math.min(x, Math.max(0, boundsWidth - popup.width)))
-        popup.y = Math.max(0, Math.min(y, Math.max(0, boundsHeight - popup.height)))
-    }
 
     onOpenChanged: {
         if (open) {

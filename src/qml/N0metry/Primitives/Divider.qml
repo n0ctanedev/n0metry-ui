@@ -13,29 +13,25 @@ Item {
     property string role: "n0.surface.frame.subtle"
     property real inset: 0
 
-    readonly property var runtime: typeof n0metryRuntime === "undefined" ? null : n0metryRuntime
-    readonly property real providerThickness: {
-        const geometry = runtime && runtime.geometryProvider
-        const settings = geometry ? geometry.settings : null
-        const surfaceProfiles = settings ? settings.surfaceProfiles : null
-        const profileId = surfaceProfiles ? surfaceProfiles[role] : ""
-        const profiles = settings ? settings.profiles : null
-        const profile = profileId && profiles ? profiles[profileId] : null
-        const width = profile && Number.isFinite(profile.borderWidth) ? profile.borderWidth : 0
-        return Math.max(0, width)
+    QtObject {
+        id: internal
+
+        readonly property bool roleValid: root.role === "n0.surface.frame.subtle"
+            || root.role === "n0.surface.frame.default"
+            || root.role === "n0.surface.frame.strong"
     }
 
-    readonly property bool roleValid: role === "n0.surface.frame.subtle" || role === "n0.surface.frame.default" || role === "n0.surface.frame.strong"
-
-    implicitWidth: orientation === Divider.Horizontal ? 0 : providerThickness
-    implicitHeight: orientation === Divider.Horizontal ? providerThickness : 0
+    implicitWidth: orientation === Divider.Horizontal ? 0 : surfaceRoleRegion.providerBorderWidth
+    implicitHeight: orientation === Divider.Horizontal ? surfaceRoleRegion.providerBorderWidth : 0
 
     Private.SurfaceRegion {
+        id: surfaceRoleRegion
+        objectName: "n0metry-divider-surface-region"
         anchors.fill: parent
         anchors.leftMargin: root.orientation === Divider.Horizontal ? root.inset : 0
         anchors.rightMargin: root.orientation === Divider.Horizontal ? root.inset : 0
         anchors.topMargin: root.orientation === Divider.Vertical ? root.inset : 0
         anchors.bottomMargin: root.orientation === Divider.Vertical ? root.inset : 0
-        surfaceRole: root.roleValid ? root.role : ""
+        surfaceRole: internal.roleValid ? root.role : ""
     }
 }

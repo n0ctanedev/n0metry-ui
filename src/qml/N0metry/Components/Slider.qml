@@ -23,6 +23,18 @@ Controls.Slider {
         property string lastDirection: "other"
         property bool interactionActive: false
         property bool valueChanged: false
+        function finishAdjustment() {
+            if (internal.valueChanged && Math.abs(root.value - internal.initialValue) > 0.0000001) {
+                sfx.dispatch("control.value.change.commit", Object.assign({}, internal.activeContext, {
+                    valueDirection: internal.lastDirection
+                }))
+            }
+            internal.interactionActive = false
+            internal.valueChanged = false
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
+        }
     }
 
     Private.ComponentSfx {
@@ -89,7 +101,7 @@ Controls.Slider {
     }
     Keys.onReleased: function (event) {
         if (event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
-            finishAdjustment()
+            internal.finishAdjustment()
         }
     }
 
@@ -108,7 +120,7 @@ Controls.Slider {
             sfx.dispatch("control.press.begin", internal.activeContext)
         } else if (internal.interactionActive) {
             sfx.dispatch("control.press.end", internal.activeContext)
-            finishAdjustment()
+            internal.finishAdjustment()
         }
     }
 
@@ -127,18 +139,7 @@ Controls.Slider {
         }
     }
 
-    function finishAdjustment() {
-        if (internal.valueChanged && Math.abs(root.value - internal.initialValue) > 0.0000001) {
-            sfx.dispatch("control.value.change.commit", Object.assign({}, internal.activeContext, {
-                valueDirection: internal.lastDirection
-            }))
-        }
-        internal.interactionActive = false
-        internal.valueChanged = false
-        internal.activeContext = ({
-                inputSource: "unknown"
-            })
-    }
+
 
     TapHandler {
         acceptedButtons: Qt.LeftButton

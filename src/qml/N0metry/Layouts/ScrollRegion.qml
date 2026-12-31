@@ -6,6 +6,8 @@ Item {
     property bool horizontalScrollingEnabled: false
     property bool verticalScrollingEnabled: true
     property bool interactive: true
+    property alias contentX: viewport.contentX
+    property alias contentY: viewport.contentY
 
     default property alias contentData: contentRoot.data
 
@@ -21,6 +23,7 @@ Item {
 
     Flickable {
         id: viewport
+        objectName: "n0metry-scroll-region-viewport"
 
         anchors.fill: parent
         clip: true
@@ -48,8 +51,6 @@ Item {
         }
 
         Keys.onPressed: function (event) {
-            if (!root.interactive)
-                return
             switch (event.key) {
             case Qt.Key_Left:
                 if (root.horizontalScrollingEnabled) {

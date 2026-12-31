@@ -42,6 +42,18 @@ FocusScope {
                 return rtl ? Qt.RightEdge : Qt.LeftEdge
             return rtl ? Qt.LeftEdge : Qt.RightEdge
         }
+        function syncPresentation() {
+            if (root.presentation === Sidebar.Overlay && root.open) {
+                if (!drawer.opened && root.modal && root.Window.window)
+                    internal.previousFocusItem = root.Window.window.activeFocusItem
+                if (root.modal)
+                    scrim.open()
+                drawer.open()
+            } else {
+                drawer.close()
+                scrim.close()
+            }
+        }
     }
 
     Private.ComponentSfx {
@@ -144,24 +156,13 @@ FocusScope {
         }
     }
 
-    function syncPresentation() {
-        if (presentation === Sidebar.Overlay && open) {
-            if (!drawer.opened && modal && root.Window.window)
-                internal.previousFocusItem = root.Window.window.activeFocusItem
-            if (modal)
-                scrim.open()
-            drawer.open()
-        } else {
-            drawer.close()
-            scrim.close()
-        }
-    }
 
-    onOpenChanged: syncPresentation()
-    onPresentationChanged: syncPresentation()
+
+    onOpenChanged: internal.syncPresentation()
+    onPresentationChanged: internal.syncPresentation()
     onModalChanged: {
         if (presentation === Sidebar.Docked && modal)
             console.warn("N0metry Sidebar: modal is only valid for Overlay presentation.")
-        syncPresentation()
+        internal.syncPresentation()
     }
 }

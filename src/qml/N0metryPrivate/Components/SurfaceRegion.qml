@@ -40,6 +40,12 @@ Item {
     readonly property bool providerAvailable: runtime !== null && runtime.materialProvider !== undefined && runtime.materialProvider !== null
     readonly property bool resolved: materialLoader.item !== null && materialLoader.item.geometryReady === true
     readonly property string diagnostic: !roleValid ? "Unknown canonical Surface role: " + surfaceRole : !providerAvailable ? "The active Material provider is unavailable." : materialLoader.item && materialLoader.item.geometryMaskDiagnostic ? materialLoader.item.geometryMaskDiagnostic : "The Surface role is waiting for its provider geometry."
+    readonly property real providerBorderWidth: {
+        const material = materialLoader.item
+        const geometry = material && material.geometryMask
+        const width = geometry ? geometry.effectiveBorderWidth : 0
+        return Number.isFinite(width) ? Math.max(0, width) : 0
+    }
 
     Loader {
         id: materialLoader

@@ -11,7 +11,6 @@ FocusScope {
     property var group: null
 
     readonly property bool focusVisible: control.visualFocus
-    readonly property var labelStyle: Theme.Typography.role("body")
 
     signal toggled(bool checked)
 
@@ -38,6 +37,7 @@ FocusScope {
 
     QtObject {
         id: internal
+        readonly property var labelStyle: Theme.Typography.role("body")
         property var activeContext: ({
                 inputSource: "unknown"
             })
@@ -94,9 +94,9 @@ FocusScope {
 
         contentItem: Text {
             text: root.text
-            font.family: root.labelStyle.family
-            font.pixelSize: root.labelStyle.pixelSize
-            font.weight: root.labelStyle.weight
+            font.family: internal.labelStyle.family
+            font.pixelSize: internal.labelStyle.pixelSize
+            font.weight: internal.labelStyle.weight
             color: Theme.Palette.tokens["n0.color.text.primary"].tint1
             verticalAlignment: Text.AlignVCenter
             leftPadding: control.indicator.width + control.spacing

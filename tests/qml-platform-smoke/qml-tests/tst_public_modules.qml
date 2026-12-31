@@ -47,7 +47,7 @@ Item {
         height: 96
         role: "n0.surface.background.panel"
 
-        Primitives.TextBlock {
+        Text {
             text: "Surface content"
             width: 132
         }
@@ -392,6 +392,7 @@ Item {
             })
             verify(checkBox !== null)
             compare(checkBox.checked, false)
+            compare(typeof checkBox.labelStyle, "undefined")
             const checkBoxPointerArea = findChild(checkBox, "n0metry-checkbox-pointer-area")
             verify(checkBoxPointerArea !== null, "CheckBox pointer surface was not created.")
             compare(checkBoxPointerArea.parent.parent, checkBox)
@@ -492,7 +493,10 @@ Item {
             })
             verify(field !== null && area !== null)
             compare(typeof field.focusVisible, "boolean")
+            compare(typeof field.textStyle, "undefined")
+            compare(typeof field.finishEdit, "undefined")
             compare(typeof area.focusVisible, "boolean")
+            compare(typeof area.textStyle, "undefined")
             field.forceActiveFocus(Qt.TabFocusReason)
             tryVerify(function () {
                 return field.focusVisible
@@ -536,6 +540,7 @@ Item {
             compare(slider.to, 10)
             verify(slider.enabled)
             compare(slider.value, 7)
+            compare(typeof slider.finishAdjustment, "undefined")
             slider.value = 99
             compare(slider.value, 10)
             compare(progress.value, 65)
@@ -610,6 +615,7 @@ Item {
                 presentation: Components.Sidebar.Docked
             })
             verify(docked !== null)
+            compare(typeof docked.syncPresentation, "undefined")
             verify(docked.contentData.length > 0)
             compare(docked.contentData[0].parent.parent.parent, docked)
             verify(docked.implicitWidth >= 140)
@@ -658,6 +664,7 @@ Item {
                 preferredPlacement: Components.FloatingPanel.Above
             })
             verify(panel !== null)
+            compare(typeof panel.updatePopupPosition, "undefined")
             let openedCount = 0
             let closedCount = 0
             panel.opened.connect(function () {
@@ -686,6 +693,7 @@ Item {
 
         function test_menuAndMenuItemUseCanonicalLifecycleAndActivation() {
             const menu = menuFactory.createObject(testScene)
+            compare(typeof menu.resolvedContentWidth, "undefined")
             verify(menu !== null)
             compare(menu.contentData.length, 1)
             const menuItem = menu.contentData[0]
@@ -757,6 +765,24 @@ Item {
             verify(scrollRegion.contentWidth >= 240)
             verify(scrollRegion.contentHeight >= 120)
             compare(scrollRegion.interactive, true)
+
+            const scrollViewport = findChild(scrollRegion, "n0metry-scroll-region-viewport")
+            verify(scrollViewport !== null)
+            scrollRegion.interactive = false
+            scrollRegion.contentY = 18
+            fuzzyCompare(scrollRegion.contentY, 18, 0.001)
+            scrollViewport.forceActiveFocus()
+            keyClick(Qt.Key_End)
+            tryVerify(function () {
+                return scrollRegion.contentY >= scrollRegion.contentHeight - scrollRegion.height - 0.001
+            }, 1000, "Keyboard scrolling must remain available when pointer interaction is disabled.")
+            scrollRegion.horizontalScrollingEnabled = true
+            scrollRegion.contentX = 0
+            scrollViewport.forceActiveFocus()
+            keyClick(Qt.Key_Right)
+            tryVerify(function () {
+                return scrollRegion.contentX > 0
+            }, 1000, "Horizontal keyboard scrolling must update the public contentX position.")
         }
 
         function test_surfacePrimitiveUsesClosedCanonicalRoleAndProviderFactory() {
@@ -780,12 +806,17 @@ Item {
                 inset: 6
             })
             verify(horizontal !== null)
-            verify(horizontal.roleValid)
+            const horizontalRegion = findChild(horizontal, "n0metry-divider-surface-region")
+            verify(horizontalRegion !== null)
+            verify(horizontalRegion.roleValid)
+            compare(typeof horizontal.roleValid, "undefined")
+            compare(typeof horizontal.providerThickness, "undefined")
+            compare(typeof horizontal.runtime, "undefined")
             compare(horizontal.orientation, Primitives.Divider.Horizontal)
             compare(horizontal.role, "n0.surface.frame.subtle")
 
             horizontal.role = "n0.surface.background.canvas"
-            verify(!horizontal.roleValid)
+            verify(!horizontalRegion.roleValid)
             horizontal.destroy()
 
             const vertical = dividerFactory.createObject(standaloneSurface, {
@@ -793,7 +824,9 @@ Item {
                 role: "n0.surface.frame.strong"
             })
             verify(vertical !== null)
-            verify(vertical.roleValid)
+            const verticalRegion = findChild(vertical, "n0metry-divider-surface-region")
+            verify(verticalRegion !== null)
+            verify(verticalRegion.roleValid)
             compare(vertical.orientation, Primitives.Divider.Vertical)
             vertical.destroy()
         }
