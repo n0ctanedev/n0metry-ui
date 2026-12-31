@@ -69,6 +69,8 @@ if(BUILD_TESTING)
         "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Icons/Icon.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Motion/Policy.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Motion/MotionBehavior.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Motion/MotionAnimation.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Motion/MotionTransition.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/qml-tests/tst_geometry_provider.qml"
     )
 

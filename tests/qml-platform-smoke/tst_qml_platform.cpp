@@ -707,6 +707,7 @@ public slots:
             return provider;
         };
 
+        QObject *effectsProvider = loadM14Provider(QStringLiteral("Effects"));
         QObject *typographyProvider = loadM14Provider(QStringLiteral("Typography"));
         QObject *iconProvider = loadM14Provider(QStringLiteral("Iconography"));
         QObject *motionProvider = loadM14Provider(QStringLiteral("Motion"));
@@ -720,6 +721,10 @@ public slots:
         geometryRuntime.insert(
             QStringLiteral("colorProvider"),
             QVariant::fromValue(colorProvider)
+        );
+        geometryRuntime.insert(
+            QStringLiteral("effectsProvider"),
+            QVariant::fromValue(effectsProvider)
         );
         geometryRuntime.insert(
             QStringLiteral("typographyProvider"),
@@ -833,6 +838,7 @@ public slots:
         hostDiagnostics.insert(QStringLiteral("geometryProvider"), QVariant::fromValue(geometryProvider));
         hostDiagnostics.insert(QStringLiteral("alternateMaterialProvider"), QVariant::fromValue(alternateMaterialProvider));
         hostDiagnostics.insert(QStringLiteral("alternateMetadataValid"), true);
+        hostDiagnostics.insert(QStringLiteral("effectsProvider"), QVariant::fromValue(effectsProvider));
         hostDiagnostics.insert(QStringLiteral("typographyProvider"), QVariant::fromValue(typographyProvider));
         hostDiagnostics.insert(QStringLiteral("iconProvider"), QVariant::fromValue(iconProvider));
         hostDiagnostics.insert(QStringLiteral("motionProvider"), QVariant::fromValue(motionProvider));

@@ -102,6 +102,8 @@ QtObject {
     }
 
     readonly property Component textStyle: Component {
-        Exports.TextStyle {}
+        Exports.TextStyle {
+            typographyProvider: provider
+        }
     }
 }

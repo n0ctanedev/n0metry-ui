@@ -22,6 +22,16 @@ TestCase {
         text: "M14"
     }
 
+    Motion.MotionAnimation {
+        id: motionAnimationProbe
+        motionRole: "standard"
+    }
+
+    Motion.MotionTransition {
+        id: motionTransitionProbe
+        motionRole: "enter"
+    }
+
     function init() {
         verify(typography !== null)
         verify(iconography !== null)
@@ -70,6 +80,24 @@ TestCase {
         compare(captionProbe.role, "caption")
         fuzzyCompare(captionProbe.font.pixelSize, 12, 0.001)
         fuzzyCompare(captionProbe.lineHeight, 1.3, 0.001)
+
+        const providerText = typography.textStyle.createObject(this, {
+            role: "caption",
+            text: "provider-owned caption"
+        })
+        verify(providerText !== null)
+        fuzzyCompare(providerText.font.pixelSize, 12, 0.001)
+        fuzzyCompare(providerText.lineHeight, 1.3, 0.001)
+        compare(providerText.font.family, "Noto Sans")
+        providerText.destroy()
+    }
+
+    function test_effectsPackageIsInstalledButBehaviorRemainsUnavailableWithoutLaw() {
+        const effects = providerTestHost.effectsProvider
+        verify(effects !== null)
+        compare(effects.available, false)
+        verify(effects.diagnostic.indexOf("No approved Effects Design Law") >= 0)
+        compare(effects.settingsMetadata.properties.length, 0)
     }
 
     function test_installedIconProviderMapsAndRejectsMissingAssets() {
@@ -113,12 +141,17 @@ TestCase {
         compare(Motion.Policy.duration("standard"), 160)
         compare(Motion.Policy.easing("enter"), Easing.OutCubic)
         verify(Motion.Policy.enabled())
+        compare(motionAnimationProbe.duration, 160)
+        compare(motionAnimationProbe.easing.type, Easing.OutQuad)
+        verify(motionTransitionProbe.enabled)
 
         motion.accessibilityContext = { reducedMotion: true }
         compare(Motion.Policy.reducedMotion, true)
         compare(Motion.Policy.duration("standard"), 0)
         compare(Motion.Policy.easing("standard"), Easing.Linear)
         verify(!Motion.Policy.enabled())
+        compare(motionAnimationProbe.duration, 0)
+        verify(!motionTransitionProbe.enabled)
 
         motion.accessibilityContext = { reducedMotion: false }
         compare(Motion.Policy.duration("standard"), 160)

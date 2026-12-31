@@ -200,7 +200,7 @@ if(BUILD_TESTING)
     set(N0METRY_M14_PROVIDER_ROOT
         "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/share/n0metry/providers/n0ctanedev.n0ir"
     )
-    foreach(N0METRY_M14_CATEGORY Typography Iconography Motion SFX)
+    foreach(N0METRY_M14_CATEGORY Effects Typography Iconography Motion SFX)
         set(N0METRY_M14_SOURCE_DIR
             "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/${N0METRY_M14_CATEGORY}"
         )

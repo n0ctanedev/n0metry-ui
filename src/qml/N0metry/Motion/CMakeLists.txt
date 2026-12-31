@@ -4,4 +4,6 @@ n0metry_add_public_qml_module(Motion
     QML_FILES
         Policy.qml
         MotionBehavior.qml
+        MotionAnimation.qml
+        MotionTransition.qml
 )
