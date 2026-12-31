@@ -1,6 +1,4 @@
 import QtQuick
-import N0metryPrivate.Components 1.0 as Private
-
 Item {
     id: root
 
@@ -10,7 +8,7 @@ Item {
     enabled: false
     Accessible.ignored: true
 
-    Private.SurfaceRegion {
+    SurfaceRegion {
         anchors.fill: parent
         surfaceRole: "n0.surface.frame.focus"
     }

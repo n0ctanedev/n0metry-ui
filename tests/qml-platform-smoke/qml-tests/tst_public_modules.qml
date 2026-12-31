@@ -188,7 +188,9 @@ TestCase {
     function test_buttonKeyboardActivationAndToggleDispatchCanonicalEvents() {
         compare(testButton.text, "Execute")
         verify(testButton.enabled)
-        verify(testButton.focusVisible === false || testButton.focusVisible === true)
+        compare(typeof testButton.focusVisible, "boolean")
+        compare(typeof testButton.pointerContext, "undefined")
+        compare(typeof testButton._activeContext, "undefined")
 
         testButton.checkable = true
         testButton.forceActiveFocus()

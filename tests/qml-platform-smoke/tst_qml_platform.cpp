@@ -764,7 +764,7 @@ public slots:
         QVariantMap geometryRuntime;
         geometryRuntime.insert(
             QStringLiteral("sfxDispatcher"),
-            QVariant::fromValue(componentSfxDispatcher)
+            QVariant::fromValue(static_cast<QObject *>(componentSfxDispatcher))
         );
         geometryRuntime.insert(
             QStringLiteral("materialProvider"),

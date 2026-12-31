@@ -18,15 +18,6 @@ FocusScope {
     signal pressed()
     signal released()
 
-    property var _activeContext: ({ inputSource: "unknown" })
-    property var _hoverContext: ({ inputSource: "pointer", pointerDevice: "unknown", pointerType: "unknown" })
-    property bool _interactionActive: false
-    property int _pendingMultipleTapCount: 0
-
-    readonly property var _labelStyle: Theme.Typography.role("label")
-    readonly property color _labelColor: Theme.Palette.tokens["n0.color.text.primary"]
-        ? Theme.Palette.tokens["n0.color.text.primary"].tint1 : "black"
-
     implicitWidth: control.implicitWidth
     implicitHeight: control.implicitHeight
     activeFocusOnTab: true
@@ -37,69 +28,87 @@ FocusScope {
     Accessible.focused: activeFocus
     Accessible.checkable: checkable
     Accessible.checked: checked
-    Accessible.onPressAction: activateFromAccessibility()
+    Accessible.onPressAction: internal.activateFromAccessibility()
 
-    function pointerDeviceName(eventPoint) {
-        if (!eventPoint || !eventPoint.device)
-            return "unknown"
-        switch (eventPoint.device.deviceType) {
-        case PointerDevice.Mouse: return "mouse"
-        case PointerDevice.TouchPad: return "touchpad"
-        case PointerDevice.TouchScreen: return "touchscreen"
-        case PointerDevice.Stylus: return "stylus"
-        case PointerDevice.Airbrush: return "airbrush"
-        case PointerDevice.Puck: return "puck"
-        default: return "unknown"
-        }
-    }
+    QtObject {
+        id: internal
 
-    function pointerTypeName(eventPoint) {
-        if (!eventPoint || !eventPoint.device)
-            return "unknown"
-        switch (eventPoint.device.pointerType) {
-        case PointerDevice.Generic: return "generic"
-        case PointerDevice.Finger: return "finger"
-        case PointerDevice.Pen: return "pen"
-        case PointerDevice.Eraser: return "eraser"
-        case PointerDevice.Cursor: return "cursor"
-        default: return "unknown"
-        }
-    }
-
-    function pointerButtonName(button) {
-        switch (button) {
-        case Qt.LeftButton: return "primary"
-        case Qt.RightButton: return "secondary"
-        case Qt.MiddleButton: return "middle"
-        case Qt.BackButton: return "back"
-        case Qt.ForwardButton: return "forward"
-        case Qt.NoButton: return "none"
-        default: return "other"
-        }
-    }
-
-    function pointerContext(eventPoint, button, gesture) {
-        return {
+        property var activeContext: ({ inputSource: "unknown" })
+        property var hoverContext: ({
             inputSource: "pointer",
-            pointerDevice: pointerDeviceName(eventPoint),
-            pointerType: pointerTypeName(eventPoint),
-            pointerButton: pointerButtonName(button),
-            gesture: gesture || "tap"
-        }
-    }
+            pointerDevice: "unknown",
+            pointerType: "unknown"
+        })
+        property var pendingMultipleContext: ({})
+        property bool interactionActive: false
+        property int pendingMultipleTapCount: 0
+        readonly property var labelStyle: Theme.Typography.role("label")
+        readonly property color labelColor:
+            Theme.Palette.tokens["n0.color.text.primary"]
+                ? Theme.Palette.tokens["n0.color.text.primary"].tint1 : "black"
 
-    function activateFromAccessibility() {
-        if (!enabled || busy)
-            return
-        _activeContext = {
-            inputSource: "accessibility",
-            keyboardKind: "accessibility",
-            keyClass: "confirm",
-            keyIdentity: "other"
+        function pointerDeviceName(eventPoint) {
+            if (!eventPoint || !eventPoint.device)
+                return "unknown"
+            switch (eventPoint.device.deviceType) {
+            case PointerDevice.Mouse: return "mouse"
+            case PointerDevice.TouchPad: return "touchpad"
+            case PointerDevice.TouchScreen: return "touchscreen"
+            case PointerDevice.Stylus: return "stylus"
+            case PointerDevice.Airbrush: return "airbrush"
+            case PointerDevice.Puck: return "puck"
+            default: return "unknown"
+            }
         }
-        _interactionActive = true
-        control.click()
-        resetInteractionTimer.start()
+
+        function pointerTypeName(eventPoint) {
+            if (!eventPoint || !eventPoint.device)
+                return "unknown"
+            switch (eventPoint.device.pointerType) {
+            case PointerDevice.Generic: return "generic"
+            case PointerDevice.Finger: return "finger"
+            case PointerDevice.Pen: return "pen"
+            case PointerDevice.Eraser: return "eraser"
+            case PointerDevice.Cursor: return "cursor"
+            default: return "unknown"
+            }
+        }
+
+        function pointerButtonName(button) {
+            switch (button) {
+            case Qt.LeftButton: return "primary"
+            case Qt.RightButton: return "secondary"
+            case Qt.MiddleButton: return "middle"
+            case Qt.BackButton: return "back"
+            case Qt.ForwardButton: return "forward"
+            case Qt.NoButton: return "none"
+            default: return "other"
+            }
+        }
+
+        function pointerContext(eventPoint, button, gesture) {
+            return {
+                inputSource: "pointer",
+                pointerDevice: pointerDeviceName(eventPoint),
+                pointerType: pointerTypeName(eventPoint),
+                pointerButton: pointerButtonName(button),
+                gesture: gesture || "tap"
+            }
+        }
+
+        function activateFromAccessibility() {
+            if (!root.enabled || root.busy)
+                return
+            activeContext = {
+                inputSource: "accessibility",
+                keyboardKind: "accessibility",
+                keyClass: "confirm",
+                keyIdentity: "other"
+            }
+            interactionActive = true
+            control.click()
+            resetInteractionTimer.start()
+        }
     }
 
     Private.ComponentSfx {
@@ -137,11 +146,11 @@ FocusScope {
 
         contentItem: Text {
             text: root.text
-            color: root._labelColor
-            font.family: root._labelStyle.family
-            font.pixelSize: root._labelStyle.pixelSize
-            font.weight: root._labelStyle.weight
-            font.letterSpacing: root._labelStyle.letterSpacing
+            color: internal.labelColor
+            font.family: internal.labelStyle.family
+            font.pixelSize: internal.labelStyle.pixelSize
+            font.weight: internal.labelStyle.weight
+            font.letterSpacing: internal.labelStyle.letterSpacing
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -154,7 +163,7 @@ FocusScope {
         Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return
                     || event.key === Qt.Key_Enter) {
-                root._activeContext = {
+                internal.activeContext = {
                     inputSource: "keyboard",
                     keyboardKind: "unknown",
                     keyClass: "confirm",
@@ -167,42 +176,44 @@ FocusScope {
 
         onPressed: {
             if (pointerTap.pressed) {
-                root._activeContext = root.pointerContext(pointerTap.point, Qt.LeftButton, "tap")
-            } else if (root._activeContext.inputSource === "unknown") {
-                root._activeContext = { inputSource: "unknown" }
+                internal.activeContext = internal.pointerContext(
+                    pointerTap.point, Qt.LeftButton, "tap"
+                )
+            } else if (internal.activeContext.inputSource === "unknown") {
+                internal.activeContext = { inputSource: "unknown" }
             }
-            root._interactionActive = true
-            sfx.dispatch("control.press.begin", root._activeContext)
+            internal.interactionActive = true
+            sfx.dispatch("control.press.begin", internal.activeContext)
             root.pressed()
         }
 
         onReleased: {
-            sfx.dispatch("control.press.end", root._activeContext)
+            sfx.dispatch("control.press.end", internal.activeContext)
             root.released()
             resetInteractionTimer.start()
         }
 
         onCanceled: {
-            if (root._interactionActive)
-                sfx.dispatch("control.press.cancel", root._activeContext)
-            root._interactionActive = false
-            root._activeContext = ({ inputSource: "unknown" })
+            if (internal.interactionActive)
+                sfx.dispatch("control.press.cancel", internal.activeContext)
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
             resetInteractionTimer.stop()
         }
 
         onClicked: {
-            sfx.dispatch("control.activate", root._activeContext)
+            sfx.dispatch("control.activate", internal.activeContext)
             root.clicked()
-            root._interactionActive = false
-            root._activeContext = ({ inputSource: "unknown" })
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
             resetInteractionTimer.stop()
         }
 
         onToggled: function(checked) {
             root.checked = checked
             root.toggled(checked)
-            if (root.checkable && root._interactionActive) {
-                const context = Object.assign({}, root._activeContext, {
+            if (root.checkable && internal.interactionActive) {
+                const context = Object.assign({}, internal.activeContext, {
                     stateTransition: checked ? "uncheckedToChecked" : "checkedToUnchecked"
                 })
                 sfx.dispatch(checked ? "control.toggle.activate" : "control.toggle.deactivate", context)
@@ -218,10 +229,10 @@ FocusScope {
 
         onHoveredChanged: {
             if (hovered) {
-                root._hoverContext = root.pointerContext(point, Qt.NoButton, "none")
-                sfx.dispatch("control.hover.enter", root._hoverContext)
+                internal.hoverContext = internal.pointerContext(point, Qt.NoButton, "none")
+                sfx.dispatch("control.hover.enter", internal.hoverContext)
             } else {
-                sfx.dispatch("control.hover.leave", root._hoverContext)
+                sfx.dispatch("control.hover.leave", internal.hoverContext)
             }
         }
     }
@@ -229,32 +240,36 @@ FocusScope {
     TapHandler {
         id: pointerTap
 
-        acceptedButtons: Qt.AllButtons
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         acceptedDevices: PointerDevice.AllDevices
         exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
 
         onPressedChanged: {
-            if (pressed)
-                root._activeContext = root.pointerContext(point, Qt.LeftButton, "tap")
+            if (pressed) {
+                internal.activeContext = internal.pointerContext(point, Qt.LeftButton, "tap")
+            }
         }
 
         onLongPressed: {
-            const context = root.pointerContext(point, Qt.LeftButton, "longPress")
+            const context = internal.pointerContext(point, Qt.LeftButton, "longPress")
             sfx.dispatch("control.press.hold", context)
         }
 
         onTapped: function(eventPoint, button) {
             if (button === Qt.RightButton) {
-                sfx.dispatch("control.click.context", root.pointerContext(eventPoint, button, "tap"))
+                sfx.dispatch("control.click.context",
+                    internal.pointerContext(eventPoint, button, "tap"))
             } else if (tapCount >= 3) {
-                root._pendingMultipleTapCount = tapCount
+                internal.pendingMultipleTapCount = tapCount
+                internal.pendingMultipleContext =
+                    internal.pointerContext(eventPoint, button, "tap")
                 multipleTapTimer.restart()
             }
         }
 
         onSingleTapped: function(eventPoint, button) {
             if (button !== Qt.RightButton) {
-                const context = root.pointerContext(eventPoint, button, "tap")
+                const context = internal.pointerContext(eventPoint, button, "tap")
                 context.tapCount = "1"
                 sfx.dispatch("control.click.single", context)
             }
@@ -262,17 +277,17 @@ FocusScope {
 
         onDoubleTapped: function(eventPoint, button) {
             if (button !== Qt.RightButton) {
-                const context = root.pointerContext(eventPoint, button, "doubleTap")
+                const context = internal.pointerContext(eventPoint, button, "doubleTap")
                 context.tapCount = "2"
                 sfx.dispatch("control.click.double", context)
             }
         }
 
         onCanceled: {
-            if (root._interactionActive && control.down) {
-                sfx.dispatch("control.press.cancel", root._activeContext)
-                root._interactionActive = false
-                root._activeContext = ({ inputSource: "unknown" })
+            if (internal.interactionActive && control.down) {
+                sfx.dispatch("control.press.cancel", internal.activeContext)
+                internal.interactionActive = false
+                internal.activeContext = ({ inputSource: "unknown" })
             }
         }
     }
@@ -280,19 +295,18 @@ FocusScope {
     Timer {
         id: multipleTapTimer
 
-        interval: Qt.styleHints.mouseDoubleClickInterval
+        interval: Application.styleHints.mouseDoubleClickInterval
         repeat: false
 
         onTriggered: {
-            if (root._pendingMultipleTapCount >= 3) {
-                const context = Object.assign({}, root._activeContext, {
-                    inputSource: "pointer",
-                    gesture: "tap",
-                    tapCount: root._pendingMultipleTapCount >= 4 ? "4plus" : "3"
+            if (internal.pendingMultipleTapCount >= 3) {
+                const context = Object.assign({}, internal.pendingMultipleContext, {
+                    tapCount: internal.pendingMultipleTapCount >= 4 ? "4plus" : "3"
                 })
                 sfx.dispatch("control.click.multiple", context)
             }
-            root._pendingMultipleTapCount = 0
+            internal.pendingMultipleTapCount = 0
+            internal.pendingMultipleContext = ({})
         }
     }
 
@@ -303,8 +317,8 @@ FocusScope {
         repeat: false
 
         onTriggered: {
-            root._interactionActive = false
-            root._activeContext = ({ inputSource: "unknown" })
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
         }
     }
 
