@@ -47,10 +47,16 @@ Controls.MenuItem {
     }
 
     contentItem: Row {
+        id: itemContent
         spacing: root.shortcut.length > 0 ? 16 : 0
+        implicitWidth: itemLabel.implicitWidth + (shortcutLabel.visible ? spacing + shortcutLabel.implicitWidth : 0)
+        implicitHeight: Math.max(itemLabel.implicitHeight, shortcutLabel.visible ? shortcutLabel.implicitHeight : 0)
 
         Text {
-            width: Math.max(0, parent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + parent.spacing : 0))
+            id: itemLabel
+            width: itemContent.width > 0
+                   ? Math.max(0, itemContent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + itemContent.spacing : 0))
+                   : implicitWidth
             text: root.text
             color: Theme.Palette.tokens["n0.color.text.primary"].tint1
             font.family: Theme.Typography.role("body").family
@@ -84,10 +90,16 @@ Controls.MenuItem {
     }
 
     onHighlightedChanged: {
-        sfx.dispatch(highlighted ? "control.focus.enter" : "control.focus.leave", {
-            inputSource: hovered ? "pointer" : "keyboard",
-            keyboardKind: "unknown"
-        })
+        if (hovered) {
+            sfx.dispatch(highlighted ? "control.focus.enter" : "control.focus.leave", {
+                inputSource: "pointer"
+            })
+        } else {
+            sfx.dispatch(highlighted ? "control.focus.enter" : "control.focus.leave", {
+                inputSource: "keyboard",
+                keyboardKind: "unknown"
+            })
+        }
     }
 
     onPressedChanged: {
