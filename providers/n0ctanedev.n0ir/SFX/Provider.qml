@@ -164,7 +164,7 @@ Item {
             return {valid:false,diagnostic:"Unknown canonical event ID."}
         if(typeof path!=="string"||!path.length||path[0]!=="/")
             return {valid:false,diagnostic:"Use an absolute local file path."}
-        if(!/\\.wav$/i.test(path))
+        if(!/\.wav$/i.test(path))
             return {valid:false,diagnostic:"Only WAV/PCM local audio overrides are supported by this provider."}
         return {valid:true,diagnostic:""}
     }
@@ -223,7 +223,7 @@ Item {
         for(let i=0;i<eventTokens.length;++i) {
             const token=eventTokens[i]
             if(!EventRegistry.isKnownEvent(token))continue
-            const match=token.match(/^n0\\.sfx\\.(pointer|control)\\.click\\.(single|double|multiple)$/)
+            const match=token.match(/^n0\.sfx\.(pointer|control)\.click\.(single|double|multiple)$/)
             if(!match) {
                 preserved.push(token)
                 continue

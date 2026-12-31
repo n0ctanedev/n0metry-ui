@@ -128,9 +128,14 @@ TestCase {
         compare(sfx.eventIds.length, 89)
         compare(new Set(sfx.eventIds).size, sfx.eventIds.length)
         compare(sfx.preset(), "All sounds")
+        verify(Object.isFrozen(sfx.events))
+        verify(Object.isFrozen(sfx.events[0]))
+        verify(Object.isFrozen(sfx.eventIds))
         verify(sfx.channelEnabled("Events"))
         verify(sfx.channelEnabled("Attentions"))
         verify(sfx.channelEnabled("Response"))
+        verify(Object.isFrozen(sfx.channelNames))
+        verify(Object.isFrozen(sfx.presetMap["All sounds"]))
         verify(sfx.hasCompleteEventMappings())
         compare(sfx.channelFor("n0.sfx.control.open"), "Attentions")
         compare(sfx.channelFor("n0.sfx.control.close"), "Attentions")
@@ -139,6 +144,8 @@ TestCase {
         compare(sfx.defaultAssetPaths().length, 8)
         compare(sfx.playbackService.maxVoices, 8)
         compare(sfx.playbackService.preloadedPaths.length, 8)
+        verify(Object.isFrozen(sfx.defaultMappings))
+        verify(Object.isFrozen(sfx.presetMap))
     }
 
     function test_sfxTypedVariantResolutionAndDeterministicFallback() {
