@@ -1,24 +1,42 @@
 import QtQuick
+
 import QtQuick.Layouts
+
 import QtQuick.Controls as QtControls
+
 import QtTest
 
+
+
 import N0metry.Components 1.0 as Components
+
 import N0metry.Effects 1.0 as Effects
+
 import N0metry.Geometry 1.0 as Geometry
+
 import N0metry.Icons 1.0 as Icons
+
 import N0metry.Layouts 1.0 as Layouts
+
 import N0metry.Motion 1.0 as Motion
+
 import N0metry.Primitives 1.0 as Primitives
+
 import N0metry.Runtime 1.0 as Runtime
+
 import N0metry.Theme 1.0 as Theme
 
+
+
 TestCase {
+
     id: testCase
     name: "N0metryPublicModuleImportSmoke"
     width: 420
     height: 420
     when: windowShown
+
+
 
     Components.Button {
         id: testButton
@@ -29,17 +47,23 @@ TestCase {
         text: "Execute"
     }
 
+
+
     SignalSpy {
         id: buttonClickedSpy
         target: testButton
         signalName: "clicked"
     }
 
+
+
     SignalSpy {
         id: buttonToggledSpy
         target: testButton
         signalName: "toggled"
     }
+
+
 
     Primitives.Surface {
         id: standaloneSurface
@@ -49,11 +73,15 @@ TestCase {
         height: 96
         role: "n0.surface.background.panel"
 
+
+
         Primitives.TextBlock {
             text: "Surface content"
             width: 132
         }
     }
+
+
 
     Primitives.DialogSurface {
         id: dialogSurface
@@ -61,17 +89,23 @@ TestCase {
         height: 88
     }
 
+
+
     Primitives.SidebarSurface {
         id: sidebarSurface
         width: 160
         height: 88
     }
 
+
+
     Primitives.FloatingPanelSurface {
         id: floatingSurface
         width: 160
         height: 88
     }
+
+
 
     Layouts.Row {
         id: rowLayout
@@ -80,16 +114,22 @@ TestCase {
         width: 180
         height: 40
 
+
+
         Item {
             Layout.preferredWidth: 40
             Layout.preferredHeight: 24
         }
+
+
 
         Item {
             Layout.preferredWidth: 60
             Layout.preferredHeight: 24
         }
     }
+
+
 
     Layouts.Column {
         id: columnLayout
@@ -98,16 +138,22 @@ TestCase {
         width: 180
         height: 80
 
+
+
         Item {
             Layout.preferredWidth: 40
             Layout.preferredHeight: 20
         }
+
+
 
         Item {
             Layout.preferredWidth: 60
             Layout.preferredHeight: 30
         }
     }
+
+
 
     Layouts.Grid {
         id: gridLayout
@@ -119,16 +165,22 @@ TestCase {
         rowSpacing: 4
         columnSpacing: 6
 
+
+
         Item {
             Layout.preferredWidth: 30
             Layout.preferredHeight: 20
         }
+
+
 
         Item {
             Layout.preferredWidth: 40
             Layout.preferredHeight: 20
         }
     }
+
+
 
     Layouts.Flow {
         id: flowLayout
@@ -139,16 +191,22 @@ TestCase {
         flowDirection: Layouts.Flow.LeftToRight
         spacing: 4
 
+
+
         Item {
             width: 50
             height: 20
         }
+
+
 
         Item {
             width: 50
             height: 20
         }
     }
+
+
 
     Layouts.ScrollRegion {
         id: scrollRegion
@@ -157,11 +215,15 @@ TestCase {
         width: 100
         height: 60
 
+
+
         Item {
             width: 240
             height: 120
         }
     }
+
+
 
     Geometry.Shape {
         id: geometryFacade
@@ -169,11 +231,16 @@ TestCase {
         height: 48
     }
 
+
+
     Component {
         id: dividerFactory
 
+
+
         Primitives.Divider {}
     }
+
 
 
     Component {
@@ -181,40 +248,56 @@ TestCase {
         Components.CheckBox {}
     }
 
+
+
     Component {
         id: radioButtonFactory
         Components.RadioButton {}
     }
+
+
 
     Component {
         id: switchFactory
         Components.Switch {}
     }
 
+
+
     Component {
         id: textFieldFactory
         Components.TextField {}
     }
+
+
 
     Component {
         id: textAreaFactory
         Components.TextArea {}
     }
 
+
+
     Component {
         id: sliderFactory
         Components.Slider {}
     }
+
+
 
     Component {
         id: progressBarFactory
         Components.ProgressBar {}
     }
 
+
+
     Component {
         id: radioGroupFactory
         QtControls.ButtonGroup {}
     }
+
+
 
     function init() {
         n0metryRuntime.sfxDispatcher.clear()
@@ -226,9 +309,13 @@ TestCase {
         testButton.checked = false
     }
 
+
+
     function test_allApprovedPublicModulesImport() {
         verify(true)
     }
+
+
 
     function test_buttonKeyboardActivationAndToggleDispatchCanonicalEvents() {
         compare(testButton.text, "Execute")
@@ -237,6 +324,8 @@ TestCase {
         compare(typeof testButton.pointerContext, "undefined")
         compare(typeof testButton._activeContext, "undefined")
 
+
+
         testButton.checkable = true
         testButton.forceActiveFocus()
         tryVerify(function () {
@@ -244,9 +333,13 @@ TestCase {
         }, 1000)
         keyClick(Qt.Key_Space)
 
+
+
         tryCompare(buttonClickedSpy, "count", 1, 3000)
         tryCompare(buttonToggledSpy, "count", 1, 3000)
         compare(testButton.checked, true)
+
+
 
         const events = n0metryRuntime.sfxDispatcher.events
         const ids = []
@@ -258,10 +351,14 @@ TestCase {
         verify(ids.indexOf("n0.sfx.control.toggle.activate") >= 0)
     }
 
+
+
     function test_buttonProgrammaticCheckedChangeIsSilentAndBusyBlocksActivation() {
         testButton.checkable = true
         testButton.checked = true
         compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+
+
 
         testButton.busy = true
         testButton.forceActiveFocus()
@@ -270,11 +367,15 @@ TestCase {
         compare(n0metryRuntime.sfxDispatcher.events.length, 0)
     }
 
+
+
     function test_buttonPointerSingleClickIsClassifiedOnce() {
         mouseClick(testButton, Qt.LeftButton)
         tryVerify(function () {
             return buttonClickedSpy.count === 1
         }, 3000, "The pointer press did not reach the public Button activation path.")
+
+
 
         const events = n0metryRuntime.sfxDispatcher.events
         let singleCount = 0
@@ -288,9 +389,14 @@ TestCase {
     }
 
 
+
     function test_checkboxAndSwitchUseCanonicalToggleSemantics() {
         const checkBox = checkBoxFactory.createObject(testCase, {
-            x: 12, y: 12, width: 160, height: 40, text: "Accept"
+            x: 12,
+            y: 12,
+            width: 160,
+            height: 40,
+            text: "Accept"
         })
         verify(checkBox !== null)
         compare(checkBox.checked, false)
@@ -301,9 +407,15 @@ TestCase {
         })
         compare(checkEvents.length, 1)
 
+
+
         n0metryRuntime.sfxDispatcher.clear()
         const toggle = switchFactory.createObject(testCase, {
-            x: 12, y: 60, width: 180, height: 44, text: "Enable"
+            x: 12,
+            y: 60,
+            width: 180,
+            height: 44,
+            text: "Enable"
         })
         verify(toggle !== null)
         mouseClick(toggle, Qt.LeftButton)
@@ -313,17 +425,31 @@ TestCase {
         })
         compare(toggleEvents.length, 1)
 
+
+
         checkBox.destroy()
         toggle.destroy()
     }
 
+
+
     function test_radioButtonGroupIsExclusiveAndProgrammaticSyncIsSilent() {
         const group = radioGroupFactory.createObject(testCase)
         const first = radioButtonFactory.createObject(testCase, {
-            x: 12, y: 12, width: 140, height: 40, text: "First", group: group
+            x: 12,
+            y: 12,
+            width: 140,
+            height: 40,
+            text: "First",
+            group: group
         })
         const second = radioButtonFactory.createObject(testCase, {
-            x: 12, y: 60, width: 140, height: 40, text: "Second", group: group
+            x: 12,
+            y: 60,
+            width: 140,
+            height: 40,
+            text: "Second",
+            group: group
         })
         verify(first !== null && second !== null)
         first.checked = true
@@ -341,12 +467,20 @@ TestCase {
         group.destroy()
     }
 
+
+
     function test_textInputsKeepApprovedDefaultsAndProgrammaticUpdatesSilent() {
         const field = textFieldFactory.createObject(testCase, {
-            width: 220, text: "initial", placeholderText: "Name", maximumLength: 12
+            width: 220,
+            text: "initial",
+            placeholderText: "Name",
+            maximumLength: 12
         })
         const area = textAreaFactory.createObject(testCase, {
-            width: 220, height: 120, text: "notes", placeholderText: "Details"
+            width: 220,
+            height: 120,
+            text: "notes",
+            placeholderText: "Details"
         })
         verify(field !== null && area !== null)
         compare(field.text, "initial")
@@ -361,12 +495,23 @@ TestCase {
         area.destroy()
     }
 
+
+
     function test_sliderRangeAndProgressSemantics() {
         const slider = sliderFactory.createObject(testCase, {
-            width: 220, height: 40, from: 5, to: 10, value: 7, stepSize: 1
+            width: 220,
+            height: 40,
+            from: 5,
+            to: 10,
+            value: 7,
+            stepSize: 1
         })
         const progress = progressBarFactory.createObject(testCase, {
-            width: 220, height: 12, from: 0, to: 100, value: 65
+            width: 220,
+            height: 12,
+            from: 0,
+            to: 100,
+            value: 65
         })
         verify(slider !== null && progress !== null)
         compare(slider.value, 7)
@@ -380,12 +525,16 @@ TestCase {
         progress.destroy()
     }
 
+
+
     function test_geometryFacadeIsExportedFromTheStableModule() {
         tryVerify(function () {
             return geometryFacade.providerReady && geometryFacade.geometryValid
         }, 3000, geometryFacade.diagnostic)
         verify(geometryFacade.outerPathData.length > 0)
     }
+
+
 
     function test_layoutTypesNegotiateChildrenWithoutProviderImports() {
         verify(rowLayout.children.length >= 2)
@@ -394,9 +543,13 @@ TestCase {
         verify(flowLayout.implicitWidth > 0)
         verify(flowLayout.implicitHeight >= 44)
 
+
+
         tryVerify(function () {
             return rowLayout.children[0].width > 0 && columnLayout.children[0].height > 0 && gridLayout.children[0].width > 0
         }, 3000)
+
+
 
         verify(scrollRegion.contentWidth >= scrollRegion.width)
         verify(scrollRegion.contentHeight >= scrollRegion.height)
@@ -405,6 +558,8 @@ TestCase {
         compare(scrollRegion.interactive, true)
     }
 
+
+
     function test_surfacePrimitiveUsesClosedCanonicalRoleAndProviderFactory() {
         compare(standaloneSurface.role, "n0.surface.background.panel")
         verify(standaloneSurface.roleValid)
@@ -412,12 +567,16 @@ TestCase {
             return standaloneSurface.providerReady
         }, 5000, standaloneSurface.diagnostic)
 
+
+
         verify(standaloneSurface.implicitWidth > 0)
         verify(standaloneSurface.implicitHeight > 0)
         compare(dialogSurface.surfaceRole, "n0.surface.overlay.modal")
         compare(sidebarSurface.surfaceRole, "n0.surface.background.panel")
         compare(floatingSurface.surfaceRole, "n0.surface.overlay.popover")
     }
+
+
 
     function test_dividerRestrictsItsSurfaceRoleVocabulary() {
         const horizontal = dividerFactory.createObject(standaloneSurface, {
@@ -430,9 +589,13 @@ TestCase {
         compare(horizontal.orientation, Primitives.Divider.Horizontal)
         compare(horizontal.role, "n0.surface.frame.subtle")
 
+
+
         horizontal.role = "n0.surface.background.canvas"
         verify(!horizontal.roleValid)
         horizontal.destroy()
+
+
 
         const vertical = dividerFactory.createObject(standaloneSurface, {
             orientation: Primitives.Divider.Vertical,
@@ -443,4 +606,5 @@ TestCase {
         compare(vertical.orientation, Primitives.Divider.Vertical)
         vertical.destroy()
     }
+
 }
