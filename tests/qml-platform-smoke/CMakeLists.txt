@@ -252,6 +252,7 @@ if(BUILD_TESTING)
         DEPENDENCIES
             TARGET n0metry_provider_support
             TARGET n0metry_private_runtime
+            TARGET n0metry_private_components
             TARGET n0metry_test_components
             TARGET n0metry_test_layouts
             TARGET n0metry_test_theme
@@ -311,6 +312,7 @@ if(BUILD_TESTING)
     )
 
     add_dependencies(tst_qml_platform
+        n0metry_private_components
         n0metry_components
         n0metry_layouts
         n0metry_primitives

@@ -14,14 +14,14 @@ set(N0METRY_QT_COMPONENTS
     Core
     Qml
     Quick
+    QuickControls2
+    QuickLayouts
+    QuickShapes
 )
 if(BUILD_TESTING)
     list(APPEND N0METRY_QT_COMPONENTS
         Multimedia
-        QuickControls2
-        QuickLayouts
         QuickTest
-        QuickShapes
     )
 endif()
 
@@ -49,6 +49,18 @@ if(BUILD_TESTING)
         "${CMAKE_SOURCE_DIR}/tests/*.qml"
     )
     set(N0METRY_QML_FORMAT_SOURCES
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metryPrivate/Components/SurfaceRegion.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metryPrivate/Components/ComponentSfx.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Layouts/Row.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Layouts/Column.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Layouts/Grid.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Layouts/Flow.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Layouts/ScrollRegion.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Primitives/Surface.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Primitives/Divider.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Primitives/DialogSurface.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Primitives/SidebarSurface.qml"
+        "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Primitives/FloatingPanelSurface.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/N0metry/Test/Layouts/Stack.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/N0metry/Test/Theme/Palette.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/qml-tests/tst_public_modules.qml"

@@ -715,6 +715,10 @@ public slots:
 
         QVariantMap geometryRuntime;
         geometryRuntime.insert(
+            QStringLiteral("materialProvider"),
+            QVariant::fromValue(materialProvider)
+        );
+        geometryRuntime.insert(
             QStringLiteral("geometryProvider"),
             QVariant::fromValue(geometryProvider)
         );

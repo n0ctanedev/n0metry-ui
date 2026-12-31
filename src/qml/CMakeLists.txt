@@ -26,4 +26,5 @@ function(n0metry_add_public_qml_module module_name)
     )
 endfunction()
 
+add_subdirectory(N0metryPrivate)
 add_subdirectory(N0metry)
