@@ -1,9 +1,10 @@
+# Create dependency targets before modules that declare them as QML imports.
 set(N0METRY_PUBLIC_MODULE_NAMES
+    Geometry
+    Theme
     Components
     Layouts
     Primitives
-    Geometry
-    Theme
     Icons
     Effects
     Motion
