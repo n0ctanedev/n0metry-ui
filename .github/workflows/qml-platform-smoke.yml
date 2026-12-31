@@ -71,15 +71,6 @@ jobs:
       - name: Check repository QML formatting
         run: cmake --build build --target n0metry_qmlformat_check
 
-      - name: Capture exact public-module test qmlformat output after a formatting failure
-        if: failure()
-        shell: bash
-        run: |
-          set -euo pipefail
-          printf 'QMLFORMAT_BASE64:tests/qml-platform-smoke/qml-tests/tst_public_modules.qml:'
-          qmlformat tests/qml-platform-smoke/qml-tests/tst_public_modules.qml | base64 -w0
-          printf '\n'
-
       - name: Remove build-tree shared module before installed-path tests
         run: |
           rm -rf build/tests/qml-platform-smoke/provider-support-build

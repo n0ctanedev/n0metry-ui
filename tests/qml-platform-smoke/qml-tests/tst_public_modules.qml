@@ -194,7 +194,7 @@ TestCase {
 
         testButton.checkable = true
         testButton.forceActiveFocus()
-        tryVerify(function() {
+        tryVerify(function () {
             return testButton.activeFocus
         }, 1000)
         keyClick(Qt.Key_Space)
@@ -239,8 +239,7 @@ TestCase {
             if (events[i].eventId === "n0.sfx.control.click.single")
                 singleCount += 1
         }
-        verify(singleCount === 1,
-               "Expected one terminal single-click event; observed: " + observedIds.join(", "))
+        verify(singleCount === 1, "Expected one terminal single-click event; observed: " + observedIds.join(", "))
     }
 
     function test_geometryFacadeIsExportedFromTheStableModule() {
@@ -258,9 +257,7 @@ TestCase {
         verify(flowLayout.implicitHeight >= 44)
 
         tryVerify(function () {
-            return rowLayout.children[0].width > 0
-                && columnLayout.children[0].height > 0
-                && gridLayout.children[0].width > 0
+            return rowLayout.children[0].width > 0 && columnLayout.children[0].height > 0 && gridLayout.children[0].width > 0
         }, 3000)
 
         verify(scrollRegion.contentWidth >= scrollRegion.width)
