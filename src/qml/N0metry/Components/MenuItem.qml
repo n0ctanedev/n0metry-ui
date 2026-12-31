@@ -71,12 +71,6 @@ Controls.MenuItem {
         }
     }
 
-    Shortcut {
-        sequence: root.shortcut
-        enabled: root.shortcut.length > 0 && root.enabled
-        onActivated: root.click()
-    }
-
     Accessible.role: Accessible.MenuItem
     Accessible.name: text
     Accessible.description: shortcut
