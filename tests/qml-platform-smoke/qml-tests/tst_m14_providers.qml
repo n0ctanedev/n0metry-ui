@@ -15,6 +15,13 @@ TestCase {
     property var motion: providerTestHost.motionProvider
     property var sfx: providerTestHost.sfxProvider
 
+    Primitives.TextBlock {
+        id: captionProbe
+        visible: false
+        role: "caption"
+        text: "M14"
+    }
+
     function init() {
         verify(typography !== null)
         verify(iconography !== null)
@@ -60,15 +67,9 @@ TestCase {
         compare(role.role, "title")
         fuzzyCompare(role.pixelSize, 24, 0.001)
 
-        const block = Qt.createQmlObject(
-            'import QtQuick; import N0metry.Primitives 1.0; TextBlock { role: "caption"; text: "M14" }',
-            this, "m14-text-block.qml"
-        )
-        verify(block !== null)
-        compare(block.role, "caption")
-        fuzzyCompare(block.font.pixelSize, 12, 0.001)
-        fuzzyCompare(block.lineHeight, 1.3, 0.001)
-        block.destroy()
+        compare(captionProbe.role, "caption")
+        fuzzyCompare(captionProbe.font.pixelSize, 12, 0.001)
+        fuzzyCompare(captionProbe.lineHeight, 1.3, 0.001)
     }
 
     function test_installedIconProviderMapsAndRejectsMissingAssets() {

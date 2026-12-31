@@ -14,20 +14,26 @@ Item {
     readonly property string pathData: valid ? iconMap[name] : ""
     readonly property string diagnostic: valid ? "" : "Icon asset is missing or unsupported: " + name
 
+    width: iconSize
+    height: iconSize
     implicitWidth: iconSize
     implicitHeight: iconSize
 
     Shape {
         id: glyph
-        anchors.fill: parent
+        width: 24
+        height: 24
+        anchors.centerIn: parent
+        scale: root.iconSize / 24
+        transformOrigin: Item.Center
         visible: root.valid
         antialiasing: true
 
         ShapePath {
             strokeColor: root.color
-            strokeWidth: Math.max(1, root.iconSize / 12)
-            strokeCapStyle: ShapePath.RoundCap
-            strokeJoinStyle: ShapePath.RoundJoin
+            strokeWidth: 2
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
             fillColor: "transparent"
 
             PathSvg {
