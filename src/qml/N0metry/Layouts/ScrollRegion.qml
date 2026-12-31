@@ -1,43 +1,26 @@
 import QtQuick
 
-
-
 Item {
-
     id: root
-
-
 
     property bool horizontalScrollingEnabled: false
     property bool verticalScrollingEnabled: true
     property bool interactive: true
 
-
-
     default property alias contentData: contentRoot.data
-
-
 
     readonly property real contentWidth: viewport.contentWidth
     readonly property real contentHeight: viewport.contentHeight
 
-
-
     implicitWidth: viewport.implicitWidth
     implicitHeight: viewport.implicitHeight
-
-
 
     Accessible.role: Accessible.Pane
     Accessible.focusable: enabled
     Accessible.focused: viewport.activeFocus
 
-
-
     Flickable {
         id: viewport
-
-
 
         anchors.fill: parent
         clip: true
@@ -57,18 +40,12 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         focus: true
 
-
-
         Item {
             id: contentRoot
-
-
 
             width: Math.max(viewport.width, childrenRect.width)
             height: Math.max(viewport.height, childrenRect.height)
         }
-
-
 
         Keys.onPressed: function (event) {
             if (!root.interactive)
@@ -117,5 +94,4 @@ Item {
             }
         }
     }
-
 }
