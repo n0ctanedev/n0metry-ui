@@ -193,6 +193,8 @@ FocusScope {
         }
 
         onPressed: {
+            if (internal.activeContext.inputSource === "pointer")
+                return
             if (internal.activeContext.inputSource === "unknown") {
                 internal.activeContext = {
                     inputSource: "unknown"
@@ -204,6 +206,8 @@ FocusScope {
         }
 
         onReleased: {
+            if (internal.activeContext.inputSource === "pointer")
+                return
             sfx.dispatch("control.press.end", internal.activeContext)
             root.released()
             resetInteractionTimer.start()

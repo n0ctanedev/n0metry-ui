@@ -349,6 +349,12 @@ Item {
                 return entry.eventId
             }).join(", "))
 
+            tryVerify(function () {
+                return n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                    return entry.eventId === "n0.sfx.control.click.single"
+                }).length === 1
+            }, 3000, "The single-click classifier did not emit exactly one terminal event after its double-click window.")
+
             const events = n0metryRuntime.sfxDispatcher.events
             let singleCount = 0
             const observedIds = []
@@ -358,6 +364,15 @@ Item {
                     singleCount += 1
             }
             verify(singleCount === 1, "Expected one terminal single-click event; observed: " + observedIds.join(", "))
+            compare(events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.press.begin"
+            }).length, 1)
+            compare(events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.press.end"
+            }).length, 1)
+            compare(events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.activate"
+            }).length, 1)
         }
 
         function test_checkboxAndSwitchUseCanonicalToggleSemantics() {
@@ -434,6 +449,8 @@ Item {
             })
             verify(first !== null && second !== null)
             first.checked = true
+            compare(first.checked, true)
+            compare(second.checked, false)
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
             const radioPointerArea = findChild(second, "n0metry-radioButton-pointer-area")
             verify(radioPointerArea !== null, "RadioButton pointer surface was not created.")

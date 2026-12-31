@@ -7,7 +7,7 @@ FocusScope {
     id: root
 
     property string text: ""
-    property bool checked: false
+    property alias checked: control.checked
     property var group: null
 
     readonly property bool focusVisible: control.visualFocus
@@ -55,7 +55,6 @@ FocusScope {
         anchors.fill: parent
         focus: true
         text: root.text
-        checked: root.checked
         enabled: root.enabled
         Controls.ButtonGroup.group: root.group
 
@@ -140,7 +139,6 @@ FocusScope {
             resetInteractionTimer.stop()
         }
         onToggled: {
-            root.checked = control.checked
             root.toggled(control.checked)
             if (control.checked && internal.interactionActive) {
                 sfx.dispatch("control.select", Object.assign({}, internal.activeContext, {
