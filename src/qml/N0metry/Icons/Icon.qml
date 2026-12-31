@@ -18,6 +18,8 @@ Item {
     readonly property var _runtime: typeof n0metryRuntime === "undefined" ? null : n0metryRuntime
     readonly property var _factory: _runtime && _runtime.iconProvider ? _runtime.iconProvider.iconAsset : null
     readonly property bool available: iconLoader.item ? iconLoader.item.valid : false
+    readonly property string diagnostic: iconLoader.item
+        ? iconLoader.item.diagnostic : "Iconography provider unavailable."
 
 
 

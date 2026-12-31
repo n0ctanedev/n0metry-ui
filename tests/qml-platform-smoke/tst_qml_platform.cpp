@@ -643,10 +643,8 @@ public slots:
             if (!diagnostic.isEmpty()) {
                 qFatal("%s", qPrintable(diagnostic));
             }
-            if ((category == QStringLiteral("Typography") || category == QStringLiteral("Iconography"))
-                && !categoryDefaults.isEmpty()) {
-                qFatal("M14 %s defaults unexpectedly duplicate N0metry-owned settings.",
-                       qPrintable(category));
+            if (category == QStringLiteral("Iconography") && !categoryDefaults.isEmpty()) {
+                qFatal("Iconography defaults must remain empty until provider-owned settings are defined.");
             }
 
             QQmlComponent entry(engine, QUrl::fromLocalFile(entryPath));
@@ -662,6 +660,9 @@ public slots:
             provider->setParent(engine);
 
             if (category == QStringLiteral("Typography")) {
+                if (!provider->setProperty("settings", categoryDefaults.toVariantMap())) {
+                    qFatal("Typography provider does not accept its installed role defaults.");
+                }
                 const QVariantMap globalContext = {
                     {QStringLiteral("ui.scale"), 100},
                     {QStringLiteral("text.scale"), 100},
@@ -682,6 +683,9 @@ public slots:
             } else if (category == QStringLiteral("SFX")) {
                 if (!provider->setProperty("settings", categoryDefaults.toVariantMap())) {
                     qFatal("SFX provider does not accept its installed defaults.");
+                }
+                if (!provider->setProperty("packageRoot", directory)) {
+                    qFatal("SFX provider does not accept its installed package root.");
                 }
                 const QStringList assets = {
                     QStringLiteral("click.wav"), QStringLiteral("error.wav"),

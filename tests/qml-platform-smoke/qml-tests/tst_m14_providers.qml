@@ -35,6 +35,9 @@ TestCase {
         compare(base.role, "body")
         fuzzyCompare(base.pixelSize, 16, 0.001)
         fuzzyCompare(base.lineHeight, 1.45, 0.001)
+        compare(typography.settingsMetadata.properties[0].name, "roles")
+        compare(typography.settingsMetadata.properties[0].properties.length, 10)
+        compare(typography.settings.roles.body.family, "Noto Sans")
 
         typography.globalContext = {
             "ui.scale": 125,
@@ -122,12 +125,20 @@ TestCase {
 
     function test_sfxRegistryHasFixedChannelsAndCompleteCanonicalEvents() {
         compare(sfx.channelNames.join(","), "Events,Attentions,Response")
-        compare(sfx.eventIds.length, 87)
+        compare(sfx.eventIds.length, 89)
         compare(new Set(sfx.eventIds).size, sfx.eventIds.length)
         compare(sfx.preset(), "All sounds")
         verify(sfx.channelEnabled("Events"))
         verify(sfx.channelEnabled("Attentions"))
         verify(sfx.channelEnabled("Response"))
+        verify(sfx.hasCompleteEventMappings())
+        compare(sfx.channelFor("n0.sfx.control.open"), "Attentions")
+        compare(sfx.channelFor("n0.sfx.control.close"), "Attentions")
+        compare(sfx.settingsMetadata.properties[0].properties.length, 3)
+        compare(sfx.settingsMetadata.properties[1].properties.length, 89)
+        compare(sfx.defaultAssetPaths().length, 8)
+        compare(sfx.playbackService.maxVoices, 8)
+        compare(sfx.playbackService.preloadedPaths.length, 8)
     }
 
     function test_sfxTypedVariantResolutionAndDeterministicFallback() {
@@ -148,6 +159,20 @@ TestCase {
         })
         compare(defaultResult.source, "event-default")
         compare(defaultResult.filePath, "../data.d/audio/click.wav")
+
+        const chooserOpen = sfx.resolveEvent("n0.sfx.control.open", {})
+        compare(chooserOpen.known, true)
+        compare(chooserOpen.channel, "Attentions")
+        compare(chooserOpen.filePath, "../data.d/audio/open.wav")
+
+        const contextFallback = sfx.resolveEvent("n0.sfx.control.value.change.step", {
+            controlKind: "slider",
+            inputSource: "pointer",
+            pointerDevice: "mouse",
+            valueDirection: "increase"
+        })
+        compare(contextFallback.source, "provider-variant")
+        compare(contextFallback.filePath, "../data.d/audio/scroll.wav")
 
         const unknown = sfx.resolveEvent("n0.sfx.not-a-canonical-event", {})
         compare(unknown.known, false)
@@ -177,6 +202,32 @@ TestCase {
         verify(!sfx.validateLocalOverride("n0.sfx.unknown", "/tmp/unknown.wav").valid)
         verify(!sfx.validateLocalOverride("n0.sfx.control.activate", "/tmp/unsupported.ogg").valid)
         verify(sfx.validateLocalOverride("n0.sfx.control.activate", "/tmp/custom.wav").valid)
+
+        const composed = sfx.composeGestureEvents([
+            "n0.sfx.pointer.click.single",
+            "n0.sfx.control.click.single",
+            "n0.sfx.control.click.double",
+            "n0.sfx.control.activate"
+        ])
+        compare(composed.eventIds.join(","), "n0.sfx.control.activate,n0.sfx.control.click.double")
+        compare(composed.suppressedEventIds.length, 2)
+        const dispatched = sfx.dispatchGestureEvents([
+            "n0.sfx.pointer.click.single",
+            "n0.sfx.control.click.single",
+            "n0.sfx.control.click.double"
+        ], { controlKind: "button", inputSource: "pointer", pointerDevice: "mouse" })
+        compare(dispatched.composition.eventIds.length, 1)
+        compare(dispatched.composition.eventIds[0], "n0.sfx.control.click.double")
+
+        const realWav = sfx.packageRoot + "/data.d/audio/click.wav"
+        const validation = sfx.validateAndSetEventOverride("n0.sfx.control.activate", realWav)
+        verify(validation.pending, validation.diagnostic)
+        tryVerify(function () {
+            return sfx.lastValidation.eventId === "n0.sfx.control.activate"
+        }, 5000)
+        verify(sfx.lastValidation.valid, sfx.lastValidation.diagnostic)
+        compare(sfx.resolveEvent("n0.sfx.control.activate", {}).source, "user-override")
+        sfx.resetEventOverride("n0.sfx.control.activate")
 
         verify(sfx.setEventOverride("n0.sfx.control.activate", "/tmp/custom.wav").valid)
         const overridden = sfx.resolveEvent("n0.sfx.control.activate", {})
