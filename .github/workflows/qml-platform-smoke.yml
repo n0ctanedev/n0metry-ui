@@ -71,15 +71,6 @@ jobs:
       - name: Check repository QML formatting
         run: cmake --build build --target n0metry_qmlformat_check
 
-      - name: Capture exact Typography qmlformat output after a formatting failure
-        if: failure()
-        shell: bash
-        run: |
-          set -euo pipefail
-          printf 'QMLFORMAT_BASE64:providers/n0ctanedev.n0ir/Typography/qml/TextStyle.qml:'
-          qmlformat providers/n0ctanedev.n0ir/Typography/qml/TextStyle.qml | base64 -w0
-          printf '\n'
-
       - name: Remove build-tree shared module before installed-path tests
         run: |
           rm -rf build/tests/qml-platform-smoke/provider-support-build
