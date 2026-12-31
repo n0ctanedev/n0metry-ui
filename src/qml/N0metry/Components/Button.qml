@@ -144,7 +144,7 @@ FocusScope {
         surfaceRole: "n0.surface.interactive.primary"
         stateContext: ({
                 hovered: hoverHandler.hovered,
-                pressed: pointerTap.pressed || control.down,
+                pressed: pointerArea.pressed || control.down,
                 disabled: !control.enabled
             })
     }
@@ -244,55 +244,70 @@ FocusScope {
             }
         }
 
-        TapHandler {
-            id: pointerTap
 
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            acceptedDevices: PointerDevice.AllDevices
-            gesturePolicy: TapHandler.DragThreshold
-            // Delay terminal click classification so one gesture cannot produce both
-            // single- and double-click semantic events.
-            exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
+    }
 
-            onPressedChanged: {
-                if (pressed) {
-                    const button = (point.pressedButtons & Qt.RightButton) ? Qt.RightButton : Qt.LeftButton
-                    internal.activeContext = internal.pointerContext(point, button, "tap")
-                }
+
+    MouseArea {
+        id: pointerArea
+
+        anchors.fill: parent
+        z: 1
+        enabled: control.enabled
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+
+        onPressed: function (mouse) {
+            const context = internal.pointerContext(mouse, mouse.button, "tap")
+            internal.activeContext = context
+            internal.interactionActive = true
+            sfx.dispatch("control.press.begin", context)
+            root.pressed()
+        }
+
+        onReleased: {
+            sfx.dispatch("control.press.end", internal.activeContext)
+            root.released()
+            resetInteractionTimer.start()
+        }
+
+        onCanceled: {
+            if (internal.interactionActive)
+                sfx.dispatch("control.press.cancel", internal.activeContext)
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
+            resetInteractionTimer.stop()
+        }
+
+        onClicked: function (mouse) {
+            const context = internal.pointerContext(mouse, mouse.button, "tap")
+            internal.activeContext = context
+            if (mouse.button === Qt.RightButton) {
+                sfx.dispatch("control.click.context", context)
+                return
             }
 
-            onLongPressed: {
-                const button = (point.pressedButtons & Qt.RightButton) ? Qt.RightButton : Qt.LeftButton
-                sfx.dispatch("control.press.hold", internal.pointerContext(point, button, "longPress"))
-            }
+            control.forceActiveFocus()
+            control.click()
+            internal.pendingMultipleTapCount += 1
+            internal.pendingMultipleContext = context
+            multipleTapTimer.restart()
+        }
 
-            onTapped: function (eventPoint, button) {
-                const context = internal.pointerContext(eventPoint, button, "tap")
-                internal.activeContext = context
-                if (button === Qt.RightButton)
-                    sfx.dispatch("control.click.context", context)
-                if (button !== Qt.RightButton && tapCount >= 3) {
-                    internal.pendingMultipleTapCount = tapCount
-                    internal.pendingMultipleContext = context
-                    multipleTapTimer.restart()
-                }
-            }
+        onDoubleClicked: function (mouse) {
+            if (mouse.button !== Qt.LeftButton)
+                return
+            const context = internal.pointerContext(mouse, mouse.button, "doubleTap")
+            context.tapCount = "2"
+            multipleTapTimer.stop()
+            internal.pendingMultipleTapCount = 2
+            internal.pendingMultipleContext = context
+            sfx.dispatch("control.click.double", context)
+            multipleTapTimer.restart()
+        }
 
-            onSingleTapped: function (eventPoint, button) {
-                if (button !== Qt.RightButton) {
-                    const context = internal.pointerContext(eventPoint, button, "tap")
-                    context.tapCount = "1"
-                    sfx.dispatch("control.click.single", context)
-                }
-            }
-
-            onDoubleTapped: function (eventPoint, button) {
-                if (button !== Qt.RightButton) {
-                    const context = internal.pointerContext(eventPoint, button, "doubleTap")
-                    context.tapCount = "2"
-                    sfx.dispatch("control.click.double", context)
-                }
-            }
+        onPressAndHold: function (mouse) {
+            sfx.dispatch("control.press.hold", internal.pointerContext(mouse, mouse.button, "longPress"))
         }
     }
 
@@ -318,7 +333,12 @@ FocusScope {
         repeat: false
 
         onTriggered: {
-            if (internal.pendingMultipleTapCount >= 3) {
+            if (internal.pendingMultipleTapCount === 1) {
+                const context = Object.assign({}, internal.pendingMultipleContext, {
+                    tapCount: "1"
+                })
+                sfx.dispatch("control.click.single", context)
+            } else if (internal.pendingMultipleTapCount >= 3) {
                 const context = Object.assign({}, internal.pendingMultipleContext, {
                     tapCount: internal.pendingMultipleTapCount >= 4 ? "4plus" : "3"
                 })
