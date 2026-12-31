@@ -16,16 +16,24 @@ QtObject {
         const canonicalId = eventId.indexOf("n0.sfx.") === 0 ? eventId : "n0.sfx." + eventId
         if (!manifest || !dispatcher || typeof dispatcher.dispatch !== "function")
             return false
-        const bound = manifest.events.some(function (entry) {
-            return entry.id === canonicalId
-        })
-        if (!bound) {
+        var binding = null
+        for (var i = 0; i < manifest.events.length; ++i) {
+            if (manifest.events[i].id === canonicalId) {
+                binding = manifest.events[i]
+                break
+            }
+        }
+        if (!binding) {
             console.warn("N0metry Component " + controlKind + " rejected an unbound SFX event: " + canonicalId)
             return false
         }
-        const eventContext = Object.assign({}, context || ({}), {
-            controlKind: manifest.controlKind
-        })
-        return dispatcher.dispatch(canonicalId, eventContext)
+
+        const validation = ComponentBindings.validateContext(manifest, binding, context || ({}))
+        if (!validation.valid) {
+            console.warn("N0metry Component " + controlKind + " rejected invalid SFX context for "
+                         + canonicalId + ": " + validation.diagnostic)
+            return false
+        }
+        return dispatcher.dispatch(canonicalId, validation.context)
     }
 }

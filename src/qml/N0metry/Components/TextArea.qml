@@ -77,7 +77,7 @@ FocusScope {
             internal.activeContext = {
                 inputSource: "keyboard",
                 keyboardKind: "unknown",
-                keyClass: "other",
+                keyClass: "unknown",
                 keyIdentity: "other",
                 isAutoRepeat: event.isAutoRepeat === true
             }

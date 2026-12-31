@@ -114,6 +114,58 @@ TestCase {
                "A Component dispatched a host-owned outcome event.")
     }
 
+    function test_componentSfxRejectsInvalidTypedAndUnboundContextSelectors() {
+        const dispatcher = n0metryRuntime.sfxDispatcher
+        dispatcher.clear()
+        manifestProbe.controlKind = "button"
+
+        const validContext = {
+            inputSource: "pointer",
+            pointerDevice: "mouse",
+            pointerType: "generic",
+            pointerButton: "primary",
+            gesture: "tap",
+            tapCount: "1"
+        }
+        verify(manifestProbe.dispatch("control.click.single", validContext))
+        compare(dispatcher.events.length, 1)
+        compare(dispatcher.events[0].context.controlKind, "button")
+        compare(dispatcher.events[0].context.pointerDevice, "mouse")
+
+        const acceptedCount = dispatcher.events.length
+        verify(!manifestProbe.dispatch("control.click.single", {
+            inputSource: "pointer",
+            pointerDevice: "telepathy"
+        }))
+        verify(!manifestProbe.dispatch("control.focus.enter", {
+            inputSource: "pointer",
+            pointerDevice: "mouse"
+        }))
+        verify(!manifestProbe.dispatch("control.click.single", {
+            inputSource: "pointer",
+            secretText: "must-not-cross-the-dispatch-boundary"
+        }))
+        verify(!manifestProbe.dispatch("control.click.single", {
+            inputSource: "pointer",
+            controlKind: "sidebar"
+        }))
+        compare(dispatcher.events.length, acceptedCount)
+
+        manifestProbe.controlKind = "sidebar"
+        verify(manifestProbe.dispatch("sidebar.open", {
+            inputSource: "programmatic",
+            stateTransition: "closedToOpen",
+            presentation: "Overlay"
+        }))
+        const overlayCount = dispatcher.events.length
+        verify(!manifestProbe.dispatch("sidebar.open", {
+            inputSource: "programmatic",
+            stateTransition: "closedToOpen",
+            presentation: "Docked"
+        }))
+        compare(dispatcher.events.length, overlayCount)
+    }
+
     function test_typographyRoleFallbackAndGlobalScaleComposition() {
         const base = typography.resolve("body")
         compare(base.role, "body")

@@ -23,11 +23,16 @@ function event(relativeId, channel, trigger, context) {
 
 var hoverContext = ["controlKind", "inputSource", "pointerDevice", "pointerType"]
 var focusContext = ["controlKind", "inputSource", "keyboardKind"]
-var pressContext = ["controlKind", "inputSource", "pointerDevice", "pointerType", "pointerButton", "keyboardKind", "keyClass", "keyIdentity", "isAutoRepeat", "gamepadButton"]
+var inputContext = [
+    "controlKind", "inputSource", "pointerDevice", "pointerType", "pointerButton",
+    "keyboardKind", "keyClass", "keyIdentity", "keyLocation", "isAutoRepeat",
+    "gamepadButton", "gesture", "controlRole"
+]
+var pressContext = inputContext
 var clickContext = ["controlKind", "inputSource", "pointerDevice", "pointerType", "pointerButton", "gesture", "tapCount"]
-var actionContext = ["controlKind", "inputSource"]
-var transitionContext = ["controlKind", "inputSource", "stateTransition"]
-var valueContext = ["controlKind", "inputSource", "valueDirection"]
+var actionContext = inputContext
+var transitionContext = inputContext.concat(["stateTransition"])
+var valueContext = inputContext.concat(["valueDirection"])
 var overlayContext = ["controlKind", "inputSource", "stateTransition"]
 
 var definitions = {
@@ -86,8 +91,8 @@ var definitions = {
             event("control.press.begin", "Response", "selection press begins", pressContext),
             event("control.press.end", "Response", "selection press ends normally", pressContext),
             event("control.press.cancel", "Response", "selection press is canceled", pressContext),
-            event("control.select", "Events", "option becomes the selected group member", ["controlKind", "inputSource", "stateTransition"]),
-            event("control.deselect", "Events", "option loses selection to another group member", ["controlKind", "inputSource", "stateTransition"])
+            event("control.select", "Events", "option becomes the selected group member", transitionContext),
+            event("control.deselect", "Events", "option loses selection to another group member", transitionContext)
         ]
     },
     switch: {
@@ -118,11 +123,11 @@ var definitions = {
         events: [
             event("control.focus.enter", "Response", "field receives focus", focusContext),
             event("control.focus.leave", "Response", "field loses focus", focusContext),
-            event("control.edit.begin", "Response", "first user-originated text mutation in an edit session", ["controlKind", "inputSource"]),
-            event("control.edit.clear", "Events", "user edit changes a non-empty value to empty", ["controlKind", "inputSource"]),
-            event("control.validation.accept", "Events", "configured validator accepts at user commit boundary", ["controlKind", "inputSource"]),
-            event("control.validation.reject", "Events", "configured validator rejects at user commit boundary", ["controlKind", "inputSource"]),
-            event("control.edit.commit", "Events", "edit session is successfully accepted or finished", ["controlKind", "inputSource"])
+            event("control.edit.begin", "Response", "first user-originated text mutation in an edit session", inputContext),
+            event("control.edit.clear", "Events", "user edit changes a non-empty value to empty", inputContext),
+            event("control.validation.accept", "Events", "configured validator accepts at user commit boundary", inputContext),
+            event("control.validation.reject", "Events", "configured validator rejects at user commit boundary", inputContext),
+            event("control.edit.commit", "Events", "edit session is successfully accepted or finished", inputContext)
         ]
     },
     textArea: {
@@ -135,7 +140,7 @@ var definitions = {
         events: [
             event("control.focus.enter", "Response", "text area receives focus", focusContext),
             event("control.focus.leave", "Response", "text area loses focus", focusContext),
-            event("control.edit.begin", "Response", "first user-originated text mutation in an edit session", ["controlKind", "inputSource"]),
+            event("control.edit.begin", "Response", "first user-originated text mutation in an edit session", inputContext),
             event("control.edit.clear", "Events", "user edit changes non-empty content to empty", ["controlKind", "inputSource"])
         ]
     },
@@ -241,4 +246,54 @@ var componentNames = Object.freeze(Object.keys(manifests))
 
 function manifestFor(componentName) {
     return manifests[componentName] || null
+}
+ 
+var contextValueSets = Object.freeze({
+    inputSource: freezeArray(["pointer", "keyboard", "gamepad", "accessibility", "programmatic", "unknown"]),
+    pointerDevice: freezeArray(["mouse", "touchpad", "touchscreen", "stylus", "airbrush", "puck", "unknown"]),
+    pointerType: freezeArray(["generic", "finger", "pen", "eraser", "cursor", "unknown"]),
+    pointerButton: freezeArray(["primary", "secondary", "middle", "back", "forward", "barrel", "eraser", "none", "other"]),
+    keyboardKind: freezeArray(["physical", "onScreen", "accessibility", "remote", "unknown"]),
+    keyClass: freezeArray(["printable", "whitespace", "modifier", "navigation", "editing", "confirm", "cancel", "function", "system", "keypad", "media", "unknown"]),
+    keyIdentity: freezeArray(["enter", "return", "space", "escape", "tab", "backspace", "delete", "arrow", "home", "end", "page", "modifier", "function", "keypad", "other"]),
+    keyLocation: freezeArray(["main", "keypad", "unknown"]),
+    tapCount: freezeArray(["1", "2", "3", "4plus"]),
+    gamepadButton: freezeArray(["confirm", "cancel", "primary", "secondary", "shoulder", "trigger", "dpad", "stickClick", "other"]),
+    gesture: freezeArray(["tap", "doubleTap", "longPress", "drag", "scroll", "none"]),
+    controlKind: freezeArray(["button", "toolButton", "checkBox", "radioButton", "switch", "slider", "textField", "textArea", "comboBox", "menu", "menuItem", "dialog", "sidebar", "floatingPanel", "scrollRegion"]),
+    controlRole: freezeArray(["primary", "secondary", "destructive", "confirm", "cancel", "navigation", "utility"]),
+    stateTransition: freezeArray(["inactiveToActive", "activeToInactive", "uncheckedToChecked", "checkedToUnchecked", "collapsedToExpanded", "expandedToCollapsed", "closedToOpen", "openToClosed"]),
+    valueDirection: freezeArray(["increase", "decrease", "other"]),
+    presentation: freezeArray(["Overlay"])
+})
+
+function validateContext(manifest, eventBinding, context) {
+    var candidate = context === undefined || context === null ? {} : context
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate))
+        return { valid: false, diagnostic: "SFX context must be a plain selector object." }
+
+    var validated = {}
+    var keys = Object.keys(candidate)
+    for (var i = 0; i < keys.length; ++i) {
+        var key = keys[i]
+        var value = candidate[key]
+        if (eventBinding.context.indexOf(key) < 0)
+            return { valid: false, diagnostic: "SFX selector '" + key + "' is not permitted for " + eventBinding.id + "." }
+
+        if (key === "controlKind") {
+            if (value !== manifest.controlKind)
+                return { valid: false, diagnostic: "SFX controlKind is owned by the canonical Component manifest." }
+        } else if (key === "isAutoRepeat") {
+            if (typeof value !== "boolean")
+                return { valid: false, diagnostic: "SFX selector 'isAutoRepeat' must be boolean." }
+        } else {
+            var allowedValues = contextValueSets[key]
+            if (!allowedValues || typeof value !== "string" || allowedValues.indexOf(value) < 0)
+                return { valid: false, diagnostic: "SFX selector '" + key + "' has an unsupported value." }
+        }
+        validated[key] = value
+    }
+
+    validated.controlKind = manifest.controlKind
+    return { valid: true, context: Object.freeze(validated), diagnostic: "" }
 }

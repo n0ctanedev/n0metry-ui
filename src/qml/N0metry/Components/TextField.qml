@@ -88,7 +88,7 @@ FocusScope {
             internal.activeContext = {
                 inputSource: "keyboard",
                 keyboardKind: "unknown",
-                keyClass: event.key === Qt.Key_Return || event.key === Qt.Key_Enter ? "confirm" : "other",
+                keyClass: event.key === Qt.Key_Return || event.key === Qt.Key_Enter ? "confirm" : "unknown",
                 keyIdentity: "other",
                 isAutoRepeat: event.isAutoRepeat === true
             }

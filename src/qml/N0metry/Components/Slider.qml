@@ -60,11 +60,15 @@ Controls.Slider {
 
     Keys.priority: Keys.BeforeItem
     Keys.onPressed: function(event) {
+        if (event.key !== Qt.Key_Left && event.key !== Qt.Key_Right
+                && event.key !== Qt.Key_Up && event.key !== Qt.Key_Down)
+            return
+
         internal.activeContext = {
             inputSource: "keyboard",
             keyboardKind: "unknown",
             keyClass: "navigation",
-            keyIdentity: event.key === Qt.Key_Left || event.key === Qt.Key_Down ? "arrowDown" : "arrowUp",
+            keyIdentity: "arrow",
             isAutoRepeat: event.isAutoRepeat === true
         }
         internal.interactionActive = true
@@ -108,7 +112,6 @@ Controls.Slider {
             internal.previousValue = root.value
         }
     }
-
 
     function finishAdjustment() {
         if (internal.valueChanged && Math.abs(root.value - internal.initialValue) > 0.0000001) {
