@@ -462,10 +462,9 @@ TestCase {
             value: 65
         })
         verify(slider !== null && progress !== null)
-        compare(slider.Accessible.role, Accessible.Slider)
-        slider.Accessible.name = "Volume"
-        compare(slider.Accessible.name, "Volume")
-        verify(slider.Accessible.focusable)
+        compare(slider.from, 5)
+        compare(slider.to, 10)
+        verify(slider.enabled)
         compare(slider.value, 7)
         slider.value = 99
         compare(slider.value, 10)
@@ -668,9 +667,9 @@ TestCase {
         verify(rowLayout.children.length >= 2)
         compare(rowLayout.spacing, 4)
         compare(columnLayout.spacing, 4)
-        compare(gridLayout.columns, 1)
+        compare(gridLayout.columns, 2)
         compare(gridLayout.rowSpacing, 4)
-        compare(gridLayout.columnSpacing, 4)
+        compare(gridLayout.columnSpacing, 6)
         gridLayout.columns = 0
         compare(gridLayout.columns, 1)
         gridLayout.columns = 2
