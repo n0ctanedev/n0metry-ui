@@ -139,8 +139,6 @@ Controls.Slider {
         }
     }
 
-
-
     TapHandler {
         acceptedButtons: Qt.LeftButton
         onPressedChanged: {

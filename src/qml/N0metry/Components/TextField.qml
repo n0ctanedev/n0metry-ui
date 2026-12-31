@@ -145,8 +145,6 @@ FocusScope {
         }
     }
 
-
-
     Private.SurfaceRegion {
         id: validationSurface
         anchors.left: parent.left

@@ -173,8 +173,6 @@ Item {
         anchors.fill: parent
         when: windowShown
 
-
-
         SignalSpy {
             id: buttonClickedSpy
             target: testButton
@@ -186,26 +184,6 @@ Item {
             target: testButton
             signalName: "toggled"
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         Component {
             id: dividerFactory
