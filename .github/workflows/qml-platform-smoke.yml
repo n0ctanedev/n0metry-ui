@@ -81,11 +81,15 @@ jobs:
             src/qml/N0metry/Components/CheckBox.qml \
             src/qml/N0metry/Components/RadioButton.qml \
             src/qml/N0metry/Components/Switch.qml \
+            src/qml/N0metry/Components/MenuItem.qml \
+            src/qml/N0metry/Components/TextField.qml \
+            src/qml/N0metry/Components/TextArea.qml \
             src/qml/N0metry/Components/ProgressBar.qml \
             src/qml/N0metry/Components/Slider.qml \
             src/qml/N0metry/Layouts/ScrollRegion.qml \
             src/qml/N0metryPrivate/Components/ComponentSfx.qml \
-            tests/qml-platform-smoke/qml-tests/tst_public_modules.qml; do
+            tests/qml-platform-smoke/qml-tests/tst_public_modules.qml \
+            tests/qml-platform-smoke/qml-tests/tst_m14_providers.qml; do
             printf 'QMLFORMAT_BASE64:%s:' "$source"
             qmlformat "$source" | base64 -w0
             printf '\n'
