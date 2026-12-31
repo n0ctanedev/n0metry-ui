@@ -22,8 +22,7 @@ Item {
 
     readonly property bool valid: typeof iconMap[name] === "string" && iconMap[name].length > 0
     readonly property string pathData: valid ? iconMap[name] : ""
-    readonly property string diagnostic:
-        valid ? "" : "Icon asset is missing or unsupported: " + name
+    readonly property string diagnostic: valid ? "" : "Icon asset is missing or unsupported: " + name
 
 
 

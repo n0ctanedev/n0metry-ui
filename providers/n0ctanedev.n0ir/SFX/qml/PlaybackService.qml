@@ -1,8 +1,15 @@
+
 import QtQuick
+
 import QtMultimedia
 
+
+
 Item {
+
     id: root
+
+
 
     visible: false
     property int maxVoices: 8
@@ -11,11 +18,17 @@ Item {
     property var preloadedPaths: []
     property string backendDiagnostic: "Initializing the Qt Multimedia WAV loader."
 
+
+
     signal playbackStarted(string eventId, string channel)
     signal playbackSkipped(string eventId, string reason)
 
+
+
     Component {
         id: voiceFactory
+
+
 
         SoundEffect {
             property string eventId: ""
@@ -25,6 +38,8 @@ Item {
             property bool pendingPlayback: false
             loops: 1
 
+
+
             onStatusChanged: {
                 if (status === SoundEffect.Ready && pendingPlayback) {
                     pendingPlayback = false
@@ -32,16 +47,19 @@ Item {
                     root.playbackStarted(eventId, channel)
                 } else if (status === SoundEffect.Error) {
                     pendingPlayback = false
-                    root.playbackSkipped(eventId,
-                        "The multimedia backend could not load the WAV file.")
+                    root.playbackSkipped(eventId, "The multimedia backend could not load the WAV file.")
                 }
                 root.refreshBackendStatus()
             }
         }
     }
 
+
+
     Component {
         id: validatorFactory
+
+
 
         SoundEffect {
             volume: 0
@@ -49,142 +67,159 @@ Item {
         }
     }
 
+
+
     Component.onCompleted: {
-        const pool=[]
-        for(let i=0;i<maxVoices;++i)
+        const pool = []
+        for (let i = 0; i < maxVoices; ++i)
             pool.push(voiceFactory.createObject(root))
-        voices=pool
+        voices = pool
         refreshBackendStatus()
     }
 
+
+
     function refreshBackendStatus() {
-        let ready=0
-        let errors=0
-        for(let i=0;i<voices.length;++i) {
-            if(voices[i].status===SoundEffect.Ready)ready++
-            else if(voices[i].status===SoundEffect.Error)errors++
+        let ready = 0
+        let errors = 0
+        for (let i = 0; i < voices.length; ++i) {
+            if (voices[i].status === SoundEffect.Ready)
+                ready++
+            else if (voices[i].status === SoundEffect.Error)
+                errors++
         }
-        if(ready>0)
-            backendDiagnostic="Qt Multimedia has loaded "+ready+" WAV playback voice(s)."
-        else if(voices.length>0&&errors===voices.length)
-            backendDiagnostic="All playback voices reported a multimedia load/backend error."
-        else if(voices.length===0)
-            backendDiagnostic="No bounded playback voices are available."
+        if (ready > 0)
+            backendDiagnostic = "Qt Multimedia has loaded " + ready + " WAV playback voice(s)."
+        else if (voices.length > 0 && errors === voices.length)
+            backendDiagnostic = "All playback voices reported a multimedia load/backend error."
+        else if (voices.length === 0)
+            backendDiagnostic = "No bounded playback voices are available."
         else
-            backendDiagnostic="Qt Multimedia is preparing the packaged WAV assets."
+            backendDiagnostic = "Qt Multimedia is preparing the packaged WAV assets."
     }
 
+
+
     function preload(paths) {
-        const unique=[]
-        for(let i=0;i<paths.length&&unique.length<maxVoices;++i) {
-            if(paths[i]&&unique.indexOf(paths[i])<0)unique.push(paths[i])
+        const unique = []
+        for (let i = 0; i < paths.length && unique.length < maxVoices; ++i) {
+            if (paths[i] && unique.indexOf(paths[i]) < 0)
+                unique.push(paths[i])
         }
-        for(let i=0;i<unique.length&&i<voices.length;++i) {
-            voices[i].volume=0
-            voices[i].source=Qt.resolvedUrl(unique[i])
+        for (let i = 0; i < unique.length && i < voices.length; ++i) {
+            voices[i].volume = 0
+            voices[i].source = Qt.resolvedUrl(unique[i])
         }
-        preloadedPaths=unique
+        preloadedPaths = unique
         refreshBackendStatus()
         return unique.length
     }
 
-    function validateAsset(path,onFinished) {
-        const validator=validatorFactory.createObject(root)
-        if(!validator)return false
-        let finished=false
-        const finish=function(valid,diagnostic) {
-            if(finished)return
-            finished=true
-            if(onFinished)onFinished(valid,diagnostic)
+
+
+    function validateAsset(path, onFinished) {
+        const validator = validatorFactory.createObject(root)
+        if (!validator)
+            return false
+        let finished = false
+        const finish = function (valid, diagnostic) {
+            if (finished)
+                return
+            finished = true
+            if (onFinished)
+                onFinished(valid, diagnostic)
             validator.destroy()
         }
-        validator.statusChanged.connect(function() {
-            if(validator.status===SoundEffect.Ready)
-                finish(true,"The WAV file loaded successfully with Qt Multimedia.")
-            else if(validator.status===SoundEffect.Error)
-                finish(false,"The file is missing, corrupt, or unsupported by the active Qt Multimedia loader.")
+        validator.statusChanged.connect(function () {
+            if (validator.status === SoundEffect.Ready)
+                finish(true, "The WAV file loaded successfully with Qt Multimedia.")
+            else if (validator.status === SoundEffect.Error)
+                finish(false, "The file is missing, corrupt, or unsupported by the active Qt Multimedia loader.")
         })
-        validator.source=Qt.resolvedUrl(path)
-        if(validator.status===SoundEffect.Ready)
-            finish(true,"The WAV file loaded successfully with Qt Multimedia.")
-        else if(validator.status===SoundEffect.Error)
-            finish(false,"The file is missing, corrupt, or unsupported by the active Qt Multimedia loader.")
+        validator.source = Qt.resolvedUrl(path)
+        if (validator.status === SoundEffect.Ready)
+            finish(true, "The WAV file loaded successfully with Qt Multimedia.")
+        else if (validator.status === SoundEffect.Error)
+            finish(false, "The file is missing, corrupt, or unsupported by the active Qt Multimedia loader.")
         return true
     }
 
-    function play(path,gain,eventId,channel) {
-        if(!path||voices.length===0) {
-            playbackSkipped(eventId,"No audio path or playback voice is available.")
+
+
+    function play(path, gain, eventId, channel) {
+        if (!path || voices.length === 0) {
+            playbackSkipped(eventId, "No audio path or playback voice is available.")
             return false
         }
-        const resolved=Qt.resolvedUrl(path)
-        const priority=channel==="Attentions"?3:channel==="Events"?2:1
-        let voice=null
-        for(let i=0;i<voices.length;++i) {
-            const candidate=voices[(voiceCursor+i)%voices.length]
-            if(!candidate.playing&&!candidate.pendingPlayback
-                    &&candidate.source.toString()===resolved.toString()) {
-                voice=candidate
-                voiceCursor=(voiceCursor+i+1)%voices.length
+        const resolved = Qt.resolvedUrl(path)
+        const priority = channel === "Attentions" ? 3 : channel === "Events" ? 2 : 1
+        let voice = null
+        for (let i = 0; i < voices.length; ++i) {
+            const candidate = voices[(voiceCursor + i) % voices.length]
+            if (!candidate.playing && !candidate.pendingPlayback && candidate.source.toString() === resolved.toString()) {
+                voice = candidate
+                voiceCursor = (voiceCursor + i + 1) % voices.length
                 break
             }
         }
-        if(!voice) {
-            for(let i=0;i<voices.length;++i) {
-                const candidate=voices[(voiceCursor+i)%voices.length]
-                if(!candidate.playing&&!candidate.pendingPlayback) {
-                    voice=candidate
-                    voiceCursor=(voiceCursor+i+1)%voices.length
+        if (!voice) {
+            for (let i = 0; i < voices.length; ++i) {
+                const candidate = voices[(voiceCursor + i) % voices.length]
+                if (!candidate.playing && !candidate.pendingPlayback) {
+                    voice = candidate
+                    voiceCursor = (voiceCursor + i + 1) % voices.length
                     break
                 }
             }
         }
-        if(!voice) {
-            let weakest=voices[0]
-            for(let i=1;i<voices.length;++i) {
-                if(voices[i].priority<weakest.priority
-                        ||(voices[i].priority===weakest.priority
-                            &&voices[i].startedAt<weakest.startedAt))
-                    weakest=voices[i]
+        if (!voice) {
+            let weakest = voices[0]
+            for (let i = 1; i < voices.length; ++i) {
+                if (voices[i].priority < weakest.priority || (voices[i].priority === weakest.priority && voices[i].startedAt < weakest.startedAt))
+                    weakest = voices[i]
             }
-            if(weakest.priority>priority) {
-                playbackSkipped(eventId,"All bounded playback voices are occupied by higher-priority cues.")
+            if (weakest.priority > priority) {
+                playbackSkipped(eventId, "All bounded playback voices are occupied by higher-priority cues.")
                 return false
             }
-            voice=weakest
+            voice = weakest
             voice.stop()
-            voice.pendingPlayback=false
+            voice.pendingPlayback = false
         }
 
-        voice.eventId=eventId
-        voice.channel=channel
-        voice.priority=priority
-        voice.startedAt=Date.now()
-        voice.volume=Math.max(0,Math.min(1,Number(gain)||0))
-        if(voice.source.toString()===resolved.toString()
-                &&voice.status===SoundEffect.Ready) {
+
+
+        voice.eventId = eventId
+        voice.channel = channel
+        voice.priority = priority
+        voice.startedAt = Date.now()
+        voice.volume = Math.max(0, Math.min(1, Number(gain) || 0))
+        if (voice.source.toString() === resolved.toString() && voice.status === SoundEffect.Ready) {
             voice.play()
-            playbackStarted(eventId,channel)
+            playbackStarted(eventId, channel)
             return true
         }
-        voice.pendingPlayback=true
-        voice.source=resolved
-        if(voice.status===SoundEffect.Ready&&voice.pendingPlayback) {
-            voice.pendingPlayback=false
+        voice.pendingPlayback = true
+        voice.source = resolved
+        if (voice.status === SoundEffect.Ready && voice.pendingPlayback) {
+            voice.pendingPlayback = false
             voice.play()
-            playbackStarted(eventId,channel)
-        } else if(voice.status===SoundEffect.Error) {
-            voice.pendingPlayback=false
-            playbackSkipped(eventId,"The WAV asset is missing, corrupt, or unsupported.")
+            playbackStarted(eventId, channel)
+        } else if (voice.status === SoundEffect.Error) {
+            voice.pendingPlayback = false
+            playbackSkipped(eventId, "The WAV asset is missing, corrupt, or unsupported.")
             return false
         }
         return true
     }
 
+
+
     function stopAll() {
-        for(let i=0;i<voices.length;++i) {
-            voices[i].pendingPlayback=false
+        for (let i = 0; i < voices.length; ++i) {
+            voices[i].pendingPlayback = false
             voices[i].stop()
         }
     }
+
 }
