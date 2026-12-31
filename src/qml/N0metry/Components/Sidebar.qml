@@ -1,0 +1,149 @@
+import QtQuick
+import QtQuick.Controls as Controls
+import QtQuick.Window
+import N0metryPrivate.Components 1.0 as Private
+
+FocusScope {
+    id: root
+
+    enum Edge {
+        Start,
+        End
+    }
+
+    enum Presentation {
+        Docked,
+        Overlay
+    }
+
+    property int edge: Sidebar.Start
+    property int presentation: Sidebar.Docked
+    property bool expanded: true
+    property bool open: false
+    property bool modal: false
+    property bool dismissOnEscape: true
+    property bool closeOnOutsidePress: false
+
+    readonly property int physicalEdge: {
+        const rtl = Qt.application.layoutDirection === Qt.RightToLeft
+        if (edge === Sidebar.Start)
+            return rtl ? Qt.RightEdge : Qt.LeftEdge
+        return rtl ? Qt.LeftEdge : Qt.RightEdge
+    }
+
+    implicitWidth: presentation === Sidebar.Docked && expanded ? body.implicitWidth : 0
+    implicitHeight: body.implicitHeight
+
+    default property alias contentData: content.data
+
+    signal opened()
+    signal closed()
+
+    Private.ComponentSfx {
+        id: sfx
+        controlKind: "sidebar"
+    }
+
+    Item {
+        id: body
+
+        width: root.presentation === Sidebar.Docked ? root.width : drawer.width
+        height: root.presentation === Sidebar.Docked ? root.height : drawer.height
+        implicitWidth: content.implicitWidth
+        implicitHeight: content.implicitHeight
+
+        Private.SurfaceRegion {
+            anchors.fill: parent
+            surfaceRole: root.presentation === Sidebar.Docked
+                         ? "n0.surface.background.panel"
+                         : "n0.surface.background.raised"
+        }
+
+        Item {
+            id: content
+
+            anchors.fill: parent
+            implicitWidth: childrenRect.width
+            implicitHeight: childrenRect.height
+        }
+    }
+
+    Controls.Popup {
+        id: scrim
+
+        parent: Overlay.overlay
+        x: 0
+        y: 0
+        width: parent ? parent.width : 0
+        height: parent ? parent.height : 0
+        modal: false
+        focus: false
+        dim: false
+        closePolicy: Controls.Popup.NoAutoClose
+
+        background: Private.SurfaceRegion {
+            anchors.fill: parent
+            surfaceRole: "n0.surface.overlay.scrim"
+        }
+    }
+
+    Controls.Drawer {
+        id: drawer
+
+        parent: Overlay.overlay
+        width: root.width > 0 ? root.width : body.implicitWidth
+        height: root.height > 0 ? root.height : (parent ? parent.height : body.implicitHeight)
+        edge: root.physicalEdge
+        modal: root.presentation === Sidebar.Overlay && root.modal
+        interactive: false
+        dim: false
+        closePolicy: (root.dismissOnEscape ? Controls.Popup.CloseOnEscape
+                                          : Controls.Popup.NoAutoClose)
+                     | (root.closeOnOutsidePress ? Controls.Popup.CloseOnPressOutside
+                                                 : Controls.Popup.NoAutoClose)
+        background: Item {
+            visible: false
+        }
+        contentItem: body
+
+        onOpened: {
+            sfx.dispatch("sidebar.open", {
+                inputSource: "programmatic",
+                stateTransition: "closedToOpen",
+                presentation: "Overlay"
+            })
+            root.opened()
+        }
+
+        onClosed: {
+            if (root.open)
+                root.open = false
+            scrim.close()
+            sfx.dispatch("sidebar.close", {
+                inputSource: "programmatic",
+                stateTransition: "openToClosed",
+                presentation: "Overlay"
+            })
+            root.closed()
+        }
+    }
+
+    function syncPresentation() {
+        if (presentation === Sidebar.Overlay && open) {
+            if (modal)
+                scrim.open()
+            drawer.open()
+        } else {
+            drawer.close()
+            scrim.close()
+        }
+    }
+
+    onOpenChanged: syncPresentation()
+    onPresentationChanged: syncPresentation()
+    onModalChanged: {
+        if (presentation === Sidebar.Docked && modal)
+            console.warn("N0metry Sidebar: modal is only valid for Overlay presentation.")
+        syncPresentation()
+    }
+}

@@ -1,0 +1,189 @@
+import QtQuick
+import QtQuick.Controls as Controls
+import QtQuick.Window
+import N0metryPrivate.Components 1.0 as Private
+
+FocusScope {
+    id: root
+
+    enum Placement {
+        Auto,
+        Above,
+        Below,
+        Start,
+        End
+    }
+
+    property bool open: false
+    property Item anchorItem: null
+    property var anchorPoint: null
+    property int preferredPlacement: FloatingPanel.Auto
+    property bool closeOnOutsidePress: true
+    property bool closeOnEscape: true
+
+    default property alias contentData: content.data
+
+    signal opened()
+    signal closed()
+
+    implicitWidth: popup.implicitWidth
+    implicitHeight: popup.implicitHeight
+
+    QtObject {
+        id: internal
+
+        property var previousFocusItem: null
+    }
+
+    Private.ComponentSfx {
+        id: sfx
+        controlKind: "floatingPanel"
+    }
+
+    Item {
+        id: body
+
+        implicitWidth: content.implicitWidth
+        implicitHeight: content.implicitHeight
+
+        Item {
+            id: content
+
+            anchors.fill: parent
+            implicitWidth: childrenRect.width
+            implicitHeight: childrenRect.height
+        }
+    }
+
+    Controls.Popup {
+        id: popup
+
+        parent: Overlay.overlay
+        modal: false
+        focus: true
+        dim: false
+        padding: 0
+        margins: 0
+        contentItem: body
+        contentWidth: body.implicitWidth
+        contentHeight: body.implicitHeight
+        closePolicy: (root.closeOnEscape ? Controls.Popup.CloseOnEscape
+                                         : Controls.Popup.NoAutoClose)
+                     | (root.closeOnOutsidePress ? Controls.Popup.CloseOnPressOutside
+                                                 : Controls.Popup.NoAutoClose)
+
+        background: Private.SurfaceRegion {
+            anchors.fill: parent
+            surfaceRole: "n0.surface.overlay.popover"
+        }
+
+        onOpened: {
+            sfx.dispatch("floatingPanel.open", {
+                inputSource: "programmatic",
+                stateTransition: "closedToOpen"
+            })
+            root.opened()
+            positionTimer.restart()
+        }
+
+        onClosed: {
+            root.open = false
+            sfx.dispatch("floatingPanel.close", {
+                inputSource: "programmatic",
+                stateTransition: "openToClosed"
+            })
+            root.closed()
+
+            if (internal.previousFocusItem
+                    && typeof internal.previousFocusItem.forceActiveFocus === "function") {
+                internal.previousFocusItem.forceActiveFocus()
+            }
+            internal.previousFocusItem = null
+        }
+    }
+
+    Timer {
+        id: positionTimer
+        interval: 0
+        onTriggered: root.updatePopupPosition()
+    }
+
+    Connections {
+        target: root.anchorItem
+        ignoreUnknownSignals: true
+
+        function onXChanged() { positionTimer.restart() }
+        function onYChanged() { positionTimer.restart() }
+        function onWidthChanged() { positionTimer.restart() }
+        function onHeightChanged() { positionTimer.restart() }
+    }
+
+    function updatePopupPosition() {
+        if (!popup.parent || !popup.width || !popup.height)
+            return
+
+        let anchor
+        let anchorWidth = 0
+        let anchorHeight = 0
+        if (anchorItem) {
+            anchor = anchorItem.mapToItem(popup.parent, 0, 0)
+            anchorWidth = anchorItem.width
+            anchorHeight = anchorItem.height
+        } else if (anchorPoint !== null && anchorPoint !== undefined) {
+            anchor = anchorPoint
+        } else {
+            return
+        }
+
+        const boundsWidth = popup.parent.width
+        const boundsHeight = popup.parent.height
+        const rtl = Qt.application.layoutDirection === Qt.RightToLeft
+        let placement = preferredPlacement
+        if (placement === FloatingPanel.Auto) {
+            if (anchor.y + anchorHeight + popup.height <= boundsHeight)
+                placement = FloatingPanel.Below
+            else if (anchor.y - popup.height >= 0)
+                placement = FloatingPanel.Above
+            else
+                placement = rtl ? FloatingPanel.Start : FloatingPanel.End
+        }
+
+        let x = anchor.x
+        let y = anchor.y + anchorHeight
+        if (placement === FloatingPanel.Above)
+            y = anchor.y - popup.height
+        else if (placement === FloatingPanel.Start)
+            x = rtl ? anchor.x + anchorWidth : anchor.x - popup.width
+        else if (placement === FloatingPanel.End)
+            x = rtl ? anchor.x - popup.width : anchor.x + anchorWidth
+
+        popup.x = Math.max(0, Math.min(x, Math.max(0, boundsWidth - popup.width)))
+        popup.y = Math.max(0, Math.min(y, Math.max(0, boundsHeight - popup.height)))
+    }
+
+    onOpenChanged: {
+        if (open) {
+            if (!anchorItem && (anchorPoint === null || anchorPoint === undefined)) {
+                console.warn("N0metry FloatingPanel: set anchorItem or anchorPoint before opening.")
+                open = false
+                return
+            }
+            if (anchorItem && root.Window.window
+                    && anchorItem.Window.window !== root.Window.window) {
+                console.warn("N0metry FloatingPanel: anchorItem must belong to the same Window.")
+                open = false
+                return
+            }
+            internal.previousFocusItem = root.Window.window
+                    ? root.Window.window.activeFocusItem : null
+            popup.open()
+            positionTimer.restart()
+        } else if (popup.opened) {
+            popup.close()
+        }
+    }
+
+    onAnchorItemChanged: if (open) positionTimer.restart()
+    onAnchorPointChanged: if (open) positionTimer.restart()
+    onPreferredPlacementChanged: if (open) positionTimer.restart()
+}
