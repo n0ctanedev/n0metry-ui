@@ -97,8 +97,6 @@ Controls.Slider {
     }
 
     onValueChanged: {
-        if (root.value !== root.value)
-            root.value = root.value
         if (internal.interactionActive && Math.abs(root.value - internal.previousValue) > 0.0000001) {
             const direction = root.value > internal.previousValue ? "increase" : "decrease"
             internal.lastDirection = direction
