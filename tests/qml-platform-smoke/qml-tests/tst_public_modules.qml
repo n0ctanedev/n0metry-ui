@@ -451,6 +451,10 @@ Item {
             first.checked = true
             compare(first.checked, true)
             compare(second.checked, false)
+            const firstToggleChanges = []
+            first.toggled.connect(function (checked) {
+                firstToggleChanges.push(checked)
+            })
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
             const radioPointerArea = findChild(second, "n0metry-radioButton-pointer-area")
             verify(radioPointerArea !== null, "RadioButton pointer surface was not created.")
@@ -463,6 +467,7 @@ Item {
                 return entry.eventId
             }).join(", "))
             compare(first.checked, false)
+            verify(firstToggleChanges.indexOf(false) >= 0, "The former RadioButton did not emit its toggled(false) transition.")
             const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
                 return entry.eventId
             })
