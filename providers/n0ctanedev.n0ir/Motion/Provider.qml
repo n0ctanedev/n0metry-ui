@@ -1,19 +1,11 @@
-
 import QtQuick
 
-
-
 QtObject {
-
     id: provider
-
-
 
     property var settings: ({})
     // The host supplies the accessibility snapshot to this private root.
     property var accessibilityContext: null
-
-
 
     function durationDescriptors() {
         return ["instant", "micro", "standard", "emphasized", "long", "enter", "exit", "loop"].map(function (name) {
@@ -26,8 +18,6 @@ QtObject {
         })
     }
 
-
-
     function easingDescriptors() {
         return ["enter", "exit", "emphasized", "standard"].map(function (name) {
             return {
@@ -38,8 +28,6 @@ QtObject {
             }
         })
     }
-
-
 
     readonly property var settingsMetadata: ({
             schemaVersion: 1,
@@ -59,11 +47,7 @@ QtObject {
             ]
         })
 
-
-
     readonly property bool reducedMotion: !!(accessibilityContext && accessibilityContext.reducedMotion === true)
-
-
 
     function duration(role) {
         if (reducedMotion)
@@ -73,13 +57,9 @@ QtObject {
         return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : (typeof durations.standard === "number" ? durations.standard : 0)
     }
 
-
-
     function enabled() {
         return !reducedMotion
     }
-
-
 
     function easing(role) {
         if (reducedMotion)
@@ -105,5 +85,4 @@ QtObject {
             return Easing.OutQuad
         }
     }
-
 }

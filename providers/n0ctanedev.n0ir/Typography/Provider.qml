@@ -1,23 +1,13 @@
-
 import QtQuick
-
-
 
 import "./qml" as Exports
 
-
-
 QtObject {
-
     id: provider
-
-
 
     property var settings: ({})
     // N0metry-owned global snapshot; this provider cannot persist or override it.
     property var globalContext: null
-
-
 
     function roleFields() {
         return [
@@ -54,8 +44,6 @@ QtObject {
         ]
     }
 
-
-
     function roleDescriptors() {
         const names = ["display", "headline", "title", "title.small", "body", "body.strong", "label", "caption", "overline", "code"]
         return names.map(function (name) {
@@ -67,8 +55,6 @@ QtObject {
             }
         })
     }
-
-
 
     readonly property var settingsMetadata: ({
             schemaVersion: 1,
@@ -82,11 +68,7 @@ QtObject {
             ]
         })
 
-
-
     readonly property var roles: settings.roles || ({})
-
-
 
     function scalePercent(key, minimum) {
         const value = globalContext ? globalContext[key] : undefined
@@ -94,8 +76,6 @@ QtObject {
             return 1
         return value / 100
     }
-
-
 
     function resolve(roleId) {
         const knownRole = Object.prototype.hasOwnProperty.call(roles, roleId)
@@ -121,10 +101,7 @@ QtObject {
         })
     }
 
-
-
     readonly property Component textStyle: Component {
         Exports.TextStyle {}
     }
-
 }

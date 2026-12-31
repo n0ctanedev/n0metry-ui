@@ -1,17 +1,9 @@
-
 import QtQuick
-
-
 
 import QtMultimedia
 
-
-
 Item {
-
     id: root
-
-
 
     visible: false
     property int maxVoices: 8
@@ -20,17 +12,11 @@ Item {
     property var preloadedPaths: []
     property string backendDiagnostic: "Initializing the Qt Multimedia WAV loader."
 
-
-
     signal playbackStarted(string eventId, string channel)
     signal playbackSkipped(string eventId, string reason)
 
-
-
     Component {
         id: voiceFactory
-
-
 
         SoundEffect {
             property string eventId: ""
@@ -39,8 +25,6 @@ Item {
             property double startedAt: 0
             property bool pendingPlayback: false
             loops: 1
-
-
 
             onStatusChanged: {
                 if (status === SoundEffect.Ready && pendingPlayback) {
@@ -56,20 +40,14 @@ Item {
         }
     }
 
-
-
     Component {
         id: validatorFactory
-
-
 
         SoundEffect {
             volume: 0
             loops: 1
         }
     }
-
-
 
     Component.onCompleted: {
         const pool = []
@@ -78,8 +56,6 @@ Item {
         voices = pool
         refreshBackendStatus()
     }
-
-
 
     function refreshBackendStatus() {
         let ready = 0
@@ -100,8 +76,6 @@ Item {
             backendDiagnostic = "Qt Multimedia is preparing the packaged WAV assets."
     }
 
-
-
     function preload(paths) {
         const unique = []
         for (let i = 0; i < paths.length && unique.length < maxVoices; ++i) {
@@ -116,8 +90,6 @@ Item {
         refreshBackendStatus()
         return unique.length
     }
-
-
 
     function validateAsset(path, onFinished) {
         const validator = validatorFactory.createObject(root)
@@ -145,8 +117,6 @@ Item {
             finish(false, "The file is missing, corrupt, or unsupported by the active Qt Multimedia loader.")
         return true
     }
-
-
 
     function play(path, gain, eventId, channel) {
         if (!path || voices.length === 0) {
@@ -189,8 +159,6 @@ Item {
             voice.pendingPlayback = false
         }
 
-
-
         voice.eventId = eventId
         voice.channel = channel
         voice.priority = priority
@@ -215,13 +183,10 @@ Item {
         return true
     }
 
-
-
     function stopAll() {
         for (let i = 0; i < voices.length; ++i) {
             voices[i].pendingPlayback = false
             voices[i].stop()
         }
     }
-
 }

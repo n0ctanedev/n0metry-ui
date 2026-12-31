@@ -1,31 +1,17 @@
-
 import QtQuick
-
-
 
 import "./data.d/qml/EventRegistry.js" as EventRegistry
 
-
-
 import "./data.d/qml/AudioMappings.js" as AudioMappings
-
-
 
 import "./qml" as Exports
 
-
-
 Item {
-
     id: provider
-
-
 
     visible: false
     width: 0
     height: 0
-
-
 
     // Installed defaults are injected from defaults.json by the host.
     property var settings: ({})
@@ -33,8 +19,6 @@ Item {
     property var recentEventTimes: ({})
     property var pendingOverrideValidations: ({})
     property var lastValidation: ({})
-
-
 
     readonly property var events: EventRegistry.events
     readonly property var eventIds: Object.freeze(events.map(function (event) {
@@ -49,21 +33,13 @@ Item {
     }
     readonly property string backendDiagnostic: playbackServiceObject.backendDiagnostic
 
-
-
     signal localOverrideValidationFinished(string eventId, string path, bool valid, string diagnostic)
-
-
 
     Exports.PlaybackService {
         id: playbackServiceObject
     }
 
-
-
     Component.onCompleted: playbackServiceObject.preload(defaultAssetPaths())
-
-
 
     function overrideSettingDescriptors() {
         return events.map(function (event) {
@@ -74,8 +50,6 @@ Item {
             }
         })
     }
-
-
 
     readonly property var settingsMetadata: ({
             schemaVersion: 1,
@@ -153,13 +127,9 @@ Item {
             ]
         })
 
-
-
     function channelFor(id) {
         return EventRegistry.channelFor(id)
     }
-
-
 
     function defaultAssetPaths() {
         const result = []
@@ -184,8 +154,6 @@ Item {
         return result
     }
 
-
-
     function hasCompleteEventMappings() {
         for (let i = 0; i < eventIds.length; ++i) {
             const mapping = defaultMappings[eventIds[i]]
@@ -195,33 +163,23 @@ Item {
         return true
     }
 
-
-
     function resolveEvent(id, context) {
         return EventRegistry.resolve(id, context || ({}), defaultMappings, settings.eventOverrides || ({}))
     }
-
-
 
     function channelEnabled(name) {
         const item = settings.channels && settings.channels[name]
         return !!(item && item.enabled)
     }
 
-
-
     function channelGain(name) {
         const item = settings.channels && settings.channels[name]
         return item && Number.isFinite(item.gain) ? Math.max(0, Math.min(1, item.gain)) : 0
     }
 
-
-
     function preset() {
         return EventRegistry.presetName(settings.channels)
     }
-
-
 
     function setPreset(name) {
         const presetSettings = EventRegistry.presetChannels[name]
@@ -246,8 +204,6 @@ Item {
         }
     }
 
-
-
     function validateLocalOverride(id, path) {
         if (!EventRegistry.isKnownEvent(id))
             return {
@@ -270,8 +226,6 @@ Item {
         }
     }
 
-
-
     function setEventOverride(id, path) {
         const result = validateLocalOverride(id, path)
         if (!result.valid)
@@ -286,8 +240,6 @@ Item {
             diagnostic: ""
         }
     }
-
-
 
     function validateAndSetEventOverride(id, path) {
         const syntax = validateLocalOverride(id, path)
@@ -333,8 +285,6 @@ Item {
         }
     }
 
-
-
     function resetEventOverride(id) {
         const overrides = Object.assign({}, settings.eventOverrides || ({}))
         delete overrides[id]
@@ -343,15 +293,11 @@ Item {
         })
     }
 
-
-
     function resetAllOverrides() {
         settings = Object.assign({}, settings, {
             eventOverrides: ({})
         })
     }
-
-
 
     // Playback-only gesture composition. Canonical events remain dispatched by
     // the Component; this helper selects one audible terminal click cue.
@@ -390,8 +336,6 @@ Item {
         }
     }
 
-
-
     function dispatchGestureEvents(eventTokens, context) {
         const composition = composeGestureEvents(eventTokens)
         const results = []
@@ -403,8 +347,6 @@ Item {
             playbackResults: results
         }
     }
-
-
 
     function dispatchEvent(id, context) {
         const result = resolveEvent(id, context || ({}))
@@ -457,8 +399,6 @@ Item {
         }
     }
 
-
-
     function audition(id) {
         const result = resolveEvent(id, {
             inputSource: "programmatic"
@@ -474,5 +414,4 @@ Item {
             diagnostic: played ? "Playback requested." : playbackServiceObject.backendDiagnostic
         }
     }
-
 }

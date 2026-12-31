@@ -1,25 +1,15 @@
-
 import QtQuick
-
-
 
 import QtQuick.Controls
 
-
-
 Column {
-
     id: root
-
-
 
     spacing: 12
     property var provider: typeof n0metryRuntime !== "undefined" ? n0metryRuntime.sfxProvider : null
     property string selectedEvent: ""
     property string localPath: ""
     property string statusText: ""
-
-
 
     function updateChannel(name, field, value) {
         if (!provider)
@@ -37,13 +27,9 @@ Column {
         })
     }
 
-
-
     Label {
         text: "Playback preset"
     }
-
-
 
     ComboBox {
         width: 380
@@ -57,28 +43,20 @@ Column {
         }
     }
 
-
-
     Repeater {
         model: ["Events", "Attentions", "Response"]
         delegate: Column {
             required property string modelData
 
-
-
             Label {
                 text: modelData
             }
-
-
 
             CheckBox {
                 text: "Enabled"
                 checked: root.provider ? root.provider.channelEnabled(modelData) : false
                 onToggled: root.updateChannel(modelData, "enabled", checked)
             }
-
-
 
             Slider {
                 from: 0
@@ -89,13 +67,9 @@ Column {
         }
     }
 
-
-
     Label {
         text: "Local WAV override (exact canonical event)"
     }
-
-
 
     ComboBox {
         id: eventPicker
@@ -106,8 +80,6 @@ Column {
             root.selectedEvent = currentText
     }
 
-
-
     TextField {
         width: 380
         placeholderText: "/absolute/path/to/sound.wav"
@@ -115,12 +87,8 @@ Column {
         onTextChanged: root.localPath = text
     }
 
-
-
     Row {
         spacing: 8
-
-
 
         Button {
             text: "Validate and apply"
@@ -130,8 +98,6 @@ Column {
             }
         }
 
-
-
         Button {
             text: "Audition"
             onClicked: {
@@ -140,8 +106,6 @@ Column {
             }
         }
 
-
-
         Button {
             text: "Reset event"
             onClicked: {
@@ -149,8 +113,6 @@ Column {
                 root.statusText = "Event override removed."
             }
         }
-
-
 
         Button {
             text: "Reset all"
@@ -161,30 +123,21 @@ Column {
         }
     }
 
-
-
     Label {
         text: root.provider && root.provider.playbackService ? root.provider.playbackService.backendDiagnostic : "SFX provider unavailable."
         wrapMode: Text.Wrap
     }
-
-
 
     Label {
         text: root.statusText
         wrapMode: Text.Wrap
     }
 
-
-
     Connections {
         target: root.provider
-
-
 
         function onLocalOverrideValidationFinished(eventId, path, valid, diagnostic) {
             root.statusText = valid ? "Validated and applied the WAV override for " + eventId + "." : diagnostic
         }
     }
-
 }
