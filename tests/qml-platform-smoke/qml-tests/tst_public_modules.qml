@@ -334,6 +334,7 @@ TestCase {
     function test_buttonPointerSingleClickIsClassifiedOnce() {
         const pointerArea = findChild(testButton, "n0metry-button-pointer-area")
         verify(pointerArea !== null, "Button pointer surface was not created.")
+        // The public facade owns the hit surface, not the native Controls subtree.
         compare(pointerArea.parent, testButton)
         verify(pointerArea.visible && pointerArea.enabled && pointerArea.width > 0 && pointerArea.height > 0, "Button pointer surface geometry invalid: visible=" + pointerArea.visible + ", enabled=" + pointerArea.enabled + ", width=" + pointerArea.width + ", height=" + pointerArea.height)
         mouseClick(pointerArea, Qt.LeftButton)
