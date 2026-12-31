@@ -138,7 +138,7 @@ FocusScope {
             Private.RadioGroupContext.clear(root.group)
             resetInteractionTimer.stop()
         }
-        onToggled: {
+        onCheckedChanged: {
             root.toggled(control.checked)
             if (control.checked && internal.interactionActive) {
                 sfx.dispatch("control.select", Object.assign({}, internal.activeContext, {
