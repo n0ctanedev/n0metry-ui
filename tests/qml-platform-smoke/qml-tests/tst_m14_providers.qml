@@ -1,0 +1,188 @@
+import QtQuick
+import QtTest
+
+import N0metry.Icons 1.0 as Icons
+import N0metry.Motion 1.0 as Motion
+import N0metry.Primitives 1.0 as Primitives
+import N0metry.Theme 1.0 as Theme
+
+TestCase {
+    name: "N0metryM14Providers"
+    when: windowShown
+
+    property var typography: providerTestHost.typographyProvider
+    property var iconography: providerTestHost.iconProvider
+    property var motion: providerTestHost.motionProvider
+    property var sfx: providerTestHost.sfxProvider
+
+    function init() {
+        verify(typography !== null)
+        verify(iconography !== null)
+        verify(motion !== null)
+        verify(sfx !== null)
+        typography.globalContext = {
+            "ui.scale": 100,
+            "text.scale": 100,
+            "density.mode": "comfortable"
+        }
+        motion.accessibilityContext = { reducedMotion: false }
+        sfx.resetAllOverrides()
+        sfx.setPreset("All sounds")
+    }
+
+    function test_typographyRoleFallbackAndGlobalScaleComposition() {
+        const base = typography.resolve("body")
+        compare(base.role, "body")
+        fuzzyCompare(base.pixelSize, 16, 0.001)
+        fuzzyCompare(base.lineHeight, 1.45, 0.001)
+
+        typography.globalContext = {
+            "ui.scale": 125,
+            "text.scale": 150,
+            "density.mode": "spacious"
+        }
+        const scaled = typography.resolve("body")
+        fuzzyCompare(scaled.pixelSize, 30, 0.001)
+        fuzzyCompare(scaled.letterSpacing, 0, 0.001)
+        // Density never multiplies text metrics.
+        fuzzyCompare(scaled.lineHeight, 1.45, 0.001)
+
+        const fallback = typography.resolve("unknown.role")
+        compare(fallback.role, "body")
+        fuzzyCompare(fallback.pixelSize, 30, 0.001)
+    }
+
+    function test_publicTypographyFacadeAndTextBlockUseResolvedRoles() {
+        const role = Theme.Typography.role("title")
+        compare(role.role, "title")
+        fuzzyCompare(role.pixelSize, 24, 0.001)
+
+        const block = Qt.createQmlObject(
+            'import QtQuick; import N0metry.Primitives 1.0; TextBlock { role: "caption"; text: "M14" }',
+            this, "m14-text-block.qml"
+        )
+        verify(block !== null)
+        compare(block.role, "caption")
+        fuzzyCompare(block.font.pixelSize, 12, 0.001)
+        fuzzyCompare(block.lineHeight, 1.3, 0.001)
+        block.destroy()
+    }
+
+    function test_installedIconProviderMapsAndRejectsMissingAssets() {
+        verify(iconography.hasIcon("close"))
+        verify(iconography.hasIcon("search"))
+        verify(!iconography.hasIcon("not-a-real-icon"))
+
+        const icon = iconography.iconAsset.createObject(this, {
+            name: "close",
+            iconSize: 20,
+            color: "#00E5FF"
+        })
+        verify(icon !== null)
+        verify(icon.valid)
+        compare(icon.pathData, icon.iconMap.close)
+        fuzzyCompare(icon.width, 20, 0.001)
+
+        icon.name = "not-a-real-icon"
+        verify(!icon.valid)
+        compare(icon.pathData, "")
+        icon.destroy()
+    }
+
+    function test_publicIconFacadeTracksNameSizeAndTint() {
+        const icon = Qt.createQmlObject(
+            'import QtQuick; import N0metry.Icons 1.0; Icon { name: "check"; size: 18; color: "#00E5FF" }',
+            this, "m14-icon.qml"
+        )
+        verify(icon !== null)
+        tryVerify(function () { return icon.available }, 3000)
+        compare(icon.width, 18)
+        icon.name = "close"
+        tryVerify(function () { return icon.available }, 3000)
+        icon.name = "missing"
+        tryVerify(function () { return !icon.available }, 3000)
+        icon.destroy()
+    }
+
+    function test_motionPolicyUsesAccessibilityContextAndProviderEasing() {
+        compare(Motion.Policy.reducedMotion, false)
+        compare(Motion.Policy.duration("standard"), 160)
+        compare(Motion.Policy.easing("enter"), Easing.OutCubic)
+        verify(Motion.Policy.enabled())
+
+        motion.accessibilityContext = { reducedMotion: true }
+        compare(Motion.Policy.reducedMotion, true)
+        compare(Motion.Policy.duration("standard"), 0)
+        compare(Motion.Policy.easing("standard"), Easing.Linear)
+        verify(!Motion.Policy.enabled())
+
+        motion.accessibilityContext = { reducedMotion: false }
+        compare(Motion.Policy.duration("standard"), 160)
+    }
+
+    function test_sfxRegistryHasFixedChannelsAndCompleteCanonicalEvents() {
+        compare(sfx.channelNames.join(","), "Events,Attentions,Response")
+        compare(sfx.eventIds.length, 87)
+        compare(new Set(sfx.eventIds).size, sfx.eventIds.length)
+        compare(sfx.preset(), "All sounds")
+        verify(sfx.channelEnabled("Events"))
+        verify(sfx.channelEnabled("Attentions"))
+        verify(sfx.channelEnabled("Response"))
+    }
+
+    function test_sfxTypedVariantResolutionAndDeterministicFallback() {
+        const slider = sfx.resolveEvent("n0.sfx.control.value.change.step", {
+            controlKind: "slider"
+        })
+        compare(slider.source, "provider-variant")
+        compare(slider.filePath, "../data.d/audio/scroll.wav")
+
+        const textField = sfx.resolveEvent("n0.sfx.control.press.begin", {
+            controlKind: "textField"
+        })
+        compare(textField.source, "provider-variant")
+        compare(textField.filePath, "../data.d/audio/key.wav")
+
+        const defaultResult = sfx.resolveEvent("n0.sfx.control.activate", {
+            controlKind: "button"
+        })
+        compare(defaultResult.source, "event-default")
+        compare(defaultResult.filePath, "../data.d/audio/click.wav")
+
+        const unknown = sfx.resolveEvent("n0.sfx.not-a-canonical-event", {})
+        compare(unknown.known, false)
+    }
+
+    function test_sfxPresetsChannelGainsAndEventOverrides() {
+        verify(sfx.setPreset("Events").valid)
+        compare(sfx.preset(), "Events")
+        verify(sfx.channelEnabled("Events"))
+        verify(sfx.channelEnabled("Attentions"))
+        verify(!sfx.channelEnabled("Response"))
+
+        verify(sfx.setPreset("None").valid)
+        compare(sfx.preset(), "None")
+        verify(!sfx.channelEnabled("Events"))
+        verify(!sfx.channelEnabled("Attentions"))
+        verify(!sfx.channelEnabled("Response"))
+
+        verify(sfx.setPreset("All sounds").valid)
+        compare(sfx.preset(), "All sounds")
+        fuzzyCompare(sfx.channelGain("Events"), 0.8, 0.001)
+        fuzzyCompare(sfx.channelGain("Attentions"), 0.85, 0.001)
+        fuzzyCompare(sfx.channelGain("Response"), 0.55, 0.001)
+
+        verify(!sfx.setPreset("per-event-gain").valid)
+        verify(!sfx.validateLocalOverride("n0.sfx.control.activate", "relative.wav").valid)
+        verify(!sfx.validateLocalOverride("n0.sfx.unknown", "/tmp/unknown.wav").valid)
+        verify(!sfx.validateLocalOverride("n0.sfx.control.activate", "/tmp/unsupported.ogg").valid)
+        verify(sfx.validateLocalOverride("n0.sfx.control.activate", "/tmp/custom.wav").valid)
+
+        verify(sfx.setEventOverride("n0.sfx.control.activate", "/tmp/custom.wav").valid)
+        const overridden = sfx.resolveEvent("n0.sfx.control.activate", {})
+        compare(overridden.source, "user-override")
+        compare(overridden.filePath, "/tmp/custom.wav")
+        sfx.resetEventOverride("n0.sfx.control.activate")
+        compare(sfx.resolveEvent("n0.sfx.control.activate", {}).source, "event-default")
+    }
+}

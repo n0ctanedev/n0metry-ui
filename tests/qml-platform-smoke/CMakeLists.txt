@@ -275,6 +275,7 @@ if(BUILD_TESTING)
             qml-tests/tst_geometry_provider.qml
             qml-tests/tst_color_provider.qml
             qml-tests/tst_material_provider.qml
+            qml-tests/tst_m14_providers.qml
     )
 
     target_link_libraries(tst_qml_platform

@@ -600,6 +600,114 @@ public slots:
             qFatal("Installed Color provider does not accept the N0metry global settings snapshot.");
         }
 
+
+        const QString m14ProviderRoot = QString::fromUtf8(N0METRY_M14_PROVIDER_ROOT);
+        const auto loadM14Provider = [&](const QString &category) -> QObject * {
+            const QString directory = QDir(m14ProviderRoot).filePath(category);
+            const QString entryPath = QDir(directory).filePath(QStringLiteral("Provider.qml"));
+            const QString metadataPath = QDir(directory).filePath(QStringLiteral("metadata.json"));
+            const QString defaultsPath = QDir(directory).filePath(QStringLiteral("defaults.json"));
+            if (!QFileInfo::exists(entryPath) || !QFileInfo::exists(metadataPath)
+                || !QFileInfo::exists(defaultsPath)) {
+                qFatal("Installed M14 %s provider package is incomplete at %s.",
+                       qPrintable(category), qPrintable(directory));
+            }
+
+            const QString publicQmlDirectory = QDir(directory).filePath(QStringLiteral("qml"));
+            if (QFileInfo::exists(publicQmlDirectory)
+                && !QFileInfo::exists(QDir(publicQmlDirectory).filePath(QStringLiteral("qmldir")))) {
+                qFatal("Installed M14 %s package is missing its public qml/qmldir.",
+                       qPrintable(category));
+            }
+            const QString privateQmlDirectory = QDir(directory).filePath(QStringLiteral("data.d/qml"));
+            if (QFileInfo::exists(privateQmlDirectory)
+                && !QFileInfo::exists(QDir(privateQmlDirectory).filePath(QStringLiteral("qmldir")))) {
+                qFatal("Installed M14 %s package is missing its private data.d/qml/qmldir.",
+                       qPrintable(category));
+            }
+
+            QString diagnostic;
+            const QJsonObject categoryMetadata = readJsonObject(metadataPath, &diagnostic);
+            if (!diagnostic.isEmpty()) {
+                qFatal("%s", qPrintable(diagnostic));
+            }
+            diagnostic = validateProviderMetadata(
+                categoryMetadata, QStringLiteral("n0ctanedev.n0ir"), category
+            );
+            if (!diagnostic.isEmpty()) {
+                qFatal("Installed M14 %s metadata failed validation: %s",
+                       qPrintable(category), qPrintable(diagnostic));
+            }
+
+            const QJsonObject categoryDefaults = readJsonObject(defaultsPath, &diagnostic);
+            if (!diagnostic.isEmpty()) {
+                qFatal("%s", qPrintable(diagnostic));
+            }
+            if ((category == QStringLiteral("Typography") || category == QStringLiteral("Iconography"))
+                && !categoryDefaults.isEmpty()) {
+                qFatal("M14 %s defaults unexpectedly duplicate N0metry-owned settings.",
+                       qPrintable(category));
+            }
+
+            QQmlComponent entry(engine, QUrl::fromLocalFile(entryPath));
+            if (entry.isError()) {
+                qFatal("Could not load installed M14 %s Provider.qml: %s",
+                       qPrintable(category), qPrintable(entry.errorString()));
+            }
+            QObject *provider = entry.create(engine->rootContext());
+            if (!provider) {
+                qFatal("Could not instantiate installed M14 %s Provider.qml: %s",
+                       qPrintable(category), qPrintable(entry.errorString()));
+            }
+            provider->setParent(engine);
+
+            if (category == QStringLiteral("Typography")) {
+                const QVariantMap globalContext = {
+                    {QStringLiteral("ui.scale"), 100},
+                    {QStringLiteral("text.scale"), 100},
+                    {QStringLiteral("density.mode"), QStringLiteral("comfortable")}
+                };
+                if (!provider->setProperty("globalContext", globalContext)) {
+                    qFatal("Typography provider does not accept N0metry's global context snapshot.");
+                }
+            } else if (category == QStringLiteral("Motion")) {
+                if (!provider->setProperty("settings", categoryDefaults.toVariantMap())) {
+                    qFatal("Motion provider does not accept its installed defaults.");
+                }
+                if (!provider->setProperty("accessibilityContext", QVariantMap{
+                        {QStringLiteral("reducedMotion"), false}
+                    })) {
+                    qFatal("Motion provider does not accept read-only accessibility context.");
+                }
+            } else if (category == QStringLiteral("SFX")) {
+                if (!provider->setProperty("settings", categoryDefaults.toVariantMap())) {
+                    qFatal("SFX provider does not accept its installed defaults.");
+                }
+                const QStringList assets = {
+                    QStringLiteral("click.wav"), QStringLiteral("error.wav"),
+                    QStringLiteral("hover.wav"), QStringLiteral("key.wav"),
+                    QStringLiteral("open.wav"), QStringLiteral("scroll.wav"),
+                    QStringLiteral("success.wav"), QStringLiteral("warning.wav")
+                };
+                for (const QString &asset : assets) {
+                    const QString assetPath = QDir(directory).filePath(
+                        QStringLiteral("data.d/audio/") + asset
+                    );
+                    if (!QFileInfo::exists(assetPath)) {
+                        qFatal("Installed SFX provider is missing package asset %s.",
+                               qPrintable(assetPath));
+                    }
+                }
+            }
+
+            return provider;
+        };
+
+        QObject *typographyProvider = loadM14Provider(QStringLiteral("Typography"));
+        QObject *iconProvider = loadM14Provider(QStringLiteral("Iconography"));
+        QObject *motionProvider = loadM14Provider(QStringLiteral("Motion"));
+        QObject *sfxProvider = loadM14Provider(QStringLiteral("SFX"));
+
         QVariantMap geometryRuntime;
         geometryRuntime.insert(
             QStringLiteral("geometryProvider"),
@@ -608,6 +716,26 @@ public slots:
         geometryRuntime.insert(
             QStringLiteral("colorProvider"),
             QVariant::fromValue(colorProvider)
+        );
+        geometryRuntime.insert(
+            QStringLiteral("typographyProvider"),
+            QVariant::fromValue(typographyProvider)
+        );
+        geometryRuntime.insert(
+            QStringLiteral("iconProvider"),
+            QVariant::fromValue(iconProvider)
+        );
+        geometryRuntime.insert(
+            QStringLiteral("motionProvider"),
+            QVariant::fromValue(motionProvider)
+        );
+        geometryRuntime.insert(
+            QStringLiteral("sfxProvider"),
+            QVariant::fromValue(sfxProvider)
+        );
+        geometryRuntime.insert(
+            QStringLiteral("accessibilityContext"),
+            QVariantMap{{QStringLiteral("reducedMotion"), false}}
         );
         engine->rootContext()->setContextProperty(
             QStringLiteral("n0metryRuntime"),
@@ -701,6 +829,10 @@ public slots:
         hostDiagnostics.insert(QStringLiteral("geometryProvider"), QVariant::fromValue(geometryProvider));
         hostDiagnostics.insert(QStringLiteral("alternateMaterialProvider"), QVariant::fromValue(alternateMaterialProvider));
         hostDiagnostics.insert(QStringLiteral("alternateMetadataValid"), true);
+        hostDiagnostics.insert(QStringLiteral("typographyProvider"), QVariant::fromValue(typographyProvider));
+        hostDiagnostics.insert(QStringLiteral("iconProvider"), QVariant::fromValue(iconProvider));
+        hostDiagnostics.insert(QStringLiteral("motionProvider"), QVariant::fromValue(motionProvider));
+        hostDiagnostics.insert(QStringLiteral("sfxProvider"), QVariant::fromValue(sfxProvider));
         engine->rootContext()->setContextProperty(QStringLiteral("providerTestHost"), hostDiagnostics);
     }
 };
