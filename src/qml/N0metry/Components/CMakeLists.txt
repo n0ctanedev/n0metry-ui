@@ -4,6 +4,12 @@ n0metry_add_public_qml_module(Components
         TARGET n0metry_theme
     QML_FILES
         Button.qml
+        CheckBox.qml
+        Switch.qml
+        TextField.qml
+        TextArea.qml
+        Slider.qml
+        ProgressBar.qml
 )
 
 target_link_libraries(n0metry_components

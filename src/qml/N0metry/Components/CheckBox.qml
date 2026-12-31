@@ -1,0 +1,190 @@
+
+import QtQuick
+import QtQuick.Controls as Controls
+import N0metryPrivate.Components 1.0 as Private
+import N0metry.Theme 1.0 as Theme
+
+FocusScope {
+    id: root
+
+    property string text: ""
+    property bool checked: false
+
+    readonly property bool focusVisible: control.visualFocus
+    readonly property var labelStyle: Theme.Typography.role("body")
+
+    signal toggled(bool checked)
+
+    implicitWidth: control.implicitWidth
+    implicitHeight: control.implicitHeight
+    activeFocusOnTab: true
+
+    Accessible.role: Accessible.CheckBox
+    Accessible.name: text
+    Accessible.checked: checked
+    Accessible.focusable: enabled
+    Accessible.focused: activeFocus
+    Accessible.onPressAction: {
+        internal.activeContext = { inputSource: "accessibility", keyboardKind: "accessibility" }
+        internal.interactionActive = true
+        control.click()
+        resetInteractionTimer.start()
+    }
+
+    QtObject {
+        id: internal
+
+        property var activeContext: ({ inputSource: "unknown" })
+        property bool interactionActive: false
+        property bool editFromPointer: false
+    }
+
+    Private.ComponentSfx {
+        id: sfx
+        controlKind: "checkBox"
+    }
+
+    Private.SurfaceRegion {
+        anchors.fill: parent
+        z: 0
+        surfaceRole: "n0.surface.interactive.quiet"
+        stateContext: ({
+            checked: control.checked,
+            hovered: control.hovered,
+            pressed: control.pressed,
+            disabled: !control.enabled,
+            focusVisible: control.visualFocus
+        })
+    }
+
+    Controls.CheckBox {
+        id: control
+
+        anchors.fill: parent
+        focus: true
+        text: root.text
+        checked: root.checked
+        enabled: root.enabled
+
+        background: Item { visible: false }
+
+        indicator: Item {
+            implicitWidth: 18
+            implicitHeight: 18
+            x: control.mirrored ? control.width - width - control.rightPadding : control.leftPadding
+            y: (control.height - height) / 2
+
+            Private.SurfaceRegion {
+                anchors.fill: parent
+                surfaceRole: "n0.surface.interactive.quiet"
+                stateContext: ({
+                    checked: control.checked,
+                    hovered: control.hovered,
+                    pressed: control.pressed,
+                    disabled: !control.enabled
+                })
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: control.checked ? "✓" : ""
+                color: Theme.Palette.tokens["n0.color.text.primary"].tint1
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+            }
+        }
+
+        contentItem: Text {
+            text: root.text
+            font.family: root.labelStyle.family
+            font.pixelSize: root.labelStyle.pixelSize
+            font.weight: root.labelStyle.weight
+            color: Theme.Palette.tokens["n0.color.text.primary"].tint1
+            verticalAlignment: Text.AlignVCenter
+            leftPadding: control.indicator.width + control.spacing
+            elide: Text.ElideRight
+        }
+
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: function(event) {
+            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                internal.activeContext = {
+                    inputSource: "keyboard",
+                    keyboardKind: "unknown",
+                    keyClass: "confirm",
+                    keyIdentity: event.key === Qt.Key_Space ? "space" : event.key === Qt.Key_Return ? "return" : "enter",
+                    isAutoRepeat: event.isAutoRepeat === true
+                }
+            }
+        }
+
+        onPressed: {
+            internal.interactionActive = true
+            sfx.dispatch("control.press.begin", internal.activeContext)
+        }
+        onReleased: {
+            sfx.dispatch("control.press.end", internal.activeContext)
+            resetInteractionTimer.start()
+        }
+        onCanceled: {
+            sfx.dispatch("control.press.cancel", internal.activeContext)
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
+            resetInteractionTimer.stop()
+        }
+        onToggled: {
+            root.checked = control.checked
+            root.toggled(control.checked)
+            if (internal.interactionActive)
+                sfx.dispatch(control.checked ? "control.check" : "control.uncheck",
+                             Object.assign({}, internal.activeContext, {
+                                 stateTransition: control.checked ? "uncheckedToChecked" : "checkedToUnchecked"
+                             }))
+        }
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.LeftButton
+        onPressedChanged: {
+            if (pressed) {
+                internal.activeContext = {
+                    inputSource: "pointer",
+                    pointerDevice: "unknown",
+                    pointerType: "unknown",
+                    pointerButton: "primary",
+                    gesture: "tap"
+                }
+            }
+        }
+    }
+
+    HoverHandler {
+        onHoveredChanged: {
+            sfx.dispatch(hovered ? "control.hover.enter" : "control.hover.leave", {
+                inputSource: "pointer",
+                pointerDevice: "unknown",
+                pointerType: "unknown"
+            })
+        }
+    }
+
+    Timer {
+        id: resetInteractionTimer
+        interval: 0
+        onTriggered: {
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
+        }
+    }
+
+    Private.FocusIndicator {
+        anchors.fill: parent
+        z: 2
+        focusVisible: control.visualFocus
+    }
+
+    onActiveFocusChanged: sfx.dispatch(activeFocus ? "control.focus.enter" : "control.focus.leave", {
+        inputSource: "unknown",
+        keyboardKind: "unknown"
+    })
+}

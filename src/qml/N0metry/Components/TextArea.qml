@@ -1,0 +1,152 @@
+
+import QtQuick
+import QtQuick.Controls as Controls
+import N0metryPrivate.Components 1.0 as Private
+import N0metry.Theme 1.0 as Theme
+
+FocusScope {
+    id: root
+
+    property string text: ""
+    property string placeholderText: ""
+    property bool readOnly: false
+    property int wrapMode: Text.WordWrap
+    property bool invalid: false
+    property string validationMessage: ""
+
+    readonly property bool focusVisible: control.visualFocus
+    readonly property var textStyle: Theme.Typography.role("body")
+
+    implicitWidth: control.implicitWidth
+    implicitHeight: control.implicitHeight + (validationLabel.visible ? validationLabel.implicitHeight + 6 : 0)
+    activeFocusOnTab: true
+
+    Accessible.role: Accessible.EditableText
+    Accessible.name: "Text area"
+    Accessible.description: invalid ? validationMessage : ""
+    Accessible.focusable: enabled
+    Accessible.focused: activeFocus
+
+    QtObject {
+        id: internal
+        property var activeContext: ({ inputSource: "unknown" })
+        property bool editSession: false
+        property string previousText: ""
+    }
+
+    Private.ComponentSfx {
+        id: sfx
+        controlKind: "textArea"
+    }
+
+    Private.SurfaceRegion {
+        anchors.fill: control
+        z: 0
+        surfaceRole: "n0.surface.frame.default"
+        stateContext: ({ invalid: root.invalid, disabled: !root.enabled, focused: control.visualFocus })
+    }
+
+    Private.SurfaceRegion {
+        anchors.fill: control
+        anchors.margins: 1
+        z: 0
+        surfaceRole: "n0.surface.background.sunken"
+        stateContext: ({ invalid: root.invalid, disabled: !root.enabled, focused: control.visualFocus })
+    }
+
+    Controls.TextArea {
+        id: control
+
+        anchors.fill: parent
+        focus: true
+        text: root.text
+        placeholderText: root.placeholderText
+        readOnly: root.readOnly
+        wrapMode: root.wrapMode
+        enabled: root.enabled
+        font.family: root.textStyle.family
+        font.pixelSize: root.textStyle.pixelSize
+        font.weight: root.textStyle.weight
+        color: Theme.Palette.tokens["n0.color.text.primary"].tint1
+        background: Item { visible: false }
+        Accessible.ignored: true
+
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: function(event) {
+            internal.activeContext = {
+                inputSource: "keyboard",
+                keyboardKind: "unknown",
+                keyClass: "other",
+                keyIdentity: "other",
+                isAutoRepeat: event.isAutoRepeat === true
+            }
+            internal.editSession = true
+        }
+
+        onTextChanged: {
+            if (root.text !== control.text) {
+                if (internal.editSession && !internal.editSession)
+                    sfx.dispatch("control.edit.begin", internal.activeContext)
+                if (internal.editSession && internal.previousText.length > 0 && control.text.length === 0)
+                    sfx.dispatch("control.edit.clear", internal.activeContext)
+                root.text = control.text
+                internal.previousText = control.text
+            }
+        }
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.LeftButton
+        onPressedChanged: {
+            if (pressed) {
+                internal.activeContext = {
+                    inputSource: "pointer",
+                    pointerDevice: "unknown",
+                    pointerType: "unknown",
+                    pointerButton: "primary",
+                    gesture: "tap"
+                }
+                internal.editSession = true
+            }
+        }
+    }
+
+    Private.SurfaceRegion {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: control.bottom
+        height: validationLabel.implicitHeight + 6
+        visible: root.invalid && root.validationMessage.length > 0
+        z: 0
+        surfaceRole: "n0.surface.feedback.danger"
+    }
+
+    Text {
+        id: validationLabel
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: control.bottom
+        anchors.margins: 4
+        text: root.validationMessage
+        visible: root.invalid && text.length > 0
+        wrapMode: Text.Wrap
+        color: Theme.Palette.tokens["n0.color.text.primary"].tint1
+        font.family: root.textStyle.family
+        font.pixelSize: root.textStyle.pixelSize
+    }
+
+    Private.FocusIndicator {
+        anchors.fill: control
+        z: 2
+        focusVisible: control.visualFocus
+    }
+
+    onActiveFocusChanged: {
+        if (activeFocus) {
+            sfx.dispatch("control.focus.enter", { inputSource: "unknown", keyboardKind: "unknown" })
+        } else {
+            sfx.dispatch("control.focus.leave", { inputSource: "unknown", keyboardKind: "unknown" })
+            internal.editSession = false
+        }
+    }
+}
