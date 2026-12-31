@@ -36,744 +36,744 @@ Item {
         anchors.fill: parent
         when: windowShown
 
-    Components.Button {
-        id: testButton
-        x: 12
-        y: 332
-        width: 180
-        height: 44
-        text: "Execute"
-    }
-
-    SignalSpy {
-        id: buttonClickedSpy
-        target: testButton
-        signalName: "clicked"
-    }
-
-    SignalSpy {
-        id: buttonToggledSpy
-        target: testButton
-        signalName: "toggled"
-    }
-
-    Primitives.Surface {
-        id: standaloneSurface
-        x: 12
-        y: 12
-        width: 180
-        height: 96
-        role: "n0.surface.background.panel"
-
-        Primitives.TextBlock {
-            text: "Surface content"
-            width: 132
-        }
-    }
-
-    Primitives.DialogSurface {
-        id: dialogSurface
-        width: 160
-        height: 88
-    }
-
-    Primitives.SidebarSurface {
-        id: sidebarSurface
-        width: 160
-        height: 88
-    }
-
-    Primitives.FloatingPanelSurface {
-        id: floatingSurface
-        width: 160
-        height: 88
-    }
-
-    Layouts.Row {
-        id: rowLayout
-        x: 12
-        y: 124
-        width: 180
-        height: 40
-
-        Item {
-            Layout.preferredWidth: 40
-            Layout.preferredHeight: 24
+        Components.Button {
+            id: testButton
+            x: 12
+            y: 332
+            width: 180
+            height: 44
+            text: "Execute"
         }
 
-        Item {
-            Layout.preferredWidth: 60
-            Layout.preferredHeight: 24
-        }
-    }
-
-    Layouts.Column {
-        id: columnLayout
-        x: 12
-        y: 172
-        width: 180
-        height: 80
-
-        Item {
-            Layout.preferredWidth: 40
-            Layout.preferredHeight: 20
+        SignalSpy {
+            id: buttonClickedSpy
+            target: testButton
+            signalName: "clicked"
         }
 
-        Item {
-            Layout.preferredWidth: 60
-            Layout.preferredHeight: 30
-        }
-    }
-
-    Layouts.Grid {
-        id: gridLayout
-        x: 204
-        y: 124
-        width: 120
-        height: 80
-        columns: 2
-        rowSpacing: 4
-        columnSpacing: 6
-
-        Item {
-            Layout.preferredWidth: 30
-            Layout.preferredHeight: 20
+        SignalSpy {
+            id: buttonToggledSpy
+            target: testButton
+            signalName: "toggled"
         }
 
-        Item {
-            Layout.preferredWidth: 40
-            Layout.preferredHeight: 20
-        }
-    }
+        Primitives.Surface {
+            id: standaloneSurface
+            x: 12
+            y: 12
+            width: 180
+            height: 96
+            role: "n0.surface.background.panel"
 
-    Layouts.Flow {
-        id: flowLayout
-        x: 204
-        y: 212
-        width: 80
-        height: 80
-        flowDirection: Layouts.Flow.LeftToRight
-        spacing: 4
-
-        Item {
-            width: 50
-            height: 20
-        }
-
-        Item {
-            width: 50
-            height: 20
-        }
-    }
-
-    Layouts.ScrollRegion {
-        id: scrollRegion
-        x: 12
-        y: 264
-        width: 100
-        height: 60
-
-        Item {
-            width: 240
-            height: 120
-        }
-    }
-
-    Geometry.Shape {
-        id: geometryFacade
-        width: 72
-        height: 48
-    }
-
-    Component {
-        id: dividerFactory
-
-        Primitives.Divider {}
-    }
-
-    Component {
-        id: checkBoxFactory
-        Components.CheckBox {}
-    }
-
-    Component {
-        id: radioButtonFactory
-        Components.RadioButton {}
-    }
-
-    Component {
-        id: switchFactory
-        Components.Switch {}
-    }
-
-    Component {
-        id: textFieldFactory
-        Components.TextField {}
-    }
-
-    Component {
-        id: textAreaFactory
-        Components.TextArea {}
-    }
-
-    Component {
-        id: sliderFactory
-        Components.Slider {}
-    }
-
-    Component {
-        id: progressBarFactory
-        Components.ProgressBar {}
-    }
-
-    Component {
-        id: radioGroupFactory
-        QtControls.ButtonGroup {}
-    }
-
-    Component {
-        id: dialogFactory
-        Components.Dialog {
-            Rectangle {
-                width: 120
-                height: 64
+            Primitives.TextBlock {
+                text: "Surface content"
+                width: 132
             }
         }
-    }
 
-    Component {
-        id: dockedSidebarFactory
-        Components.Sidebar {
-            Rectangle {
-                width: 140
-                height: 80
+        Primitives.DialogSurface {
+            id: dialogSurface
+            width: 160
+            height: 88
+        }
+
+        Primitives.SidebarSurface {
+            id: sidebarSurface
+            width: 160
+            height: 88
+        }
+
+        Primitives.FloatingPanelSurface {
+            id: floatingSurface
+            width: 160
+            height: 88
+        }
+
+        Layouts.Row {
+            id: rowLayout
+            x: 12
+            y: 124
+            width: 180
+            height: 40
+
+            Item {
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 24
+            }
+
+            Item {
+                Layout.preferredWidth: 60
+                Layout.preferredHeight: 24
             }
         }
-    }
 
-    Component {
-        id: overlaySidebarFactory
-        Components.Sidebar {
-            Rectangle {
-                width: 140
-                height: 80
+        Layouts.Column {
+            id: columnLayout
+            x: 12
+            y: 172
+            width: 180
+            height: 80
+
+            Item {
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 20
+            }
+
+            Item {
+                Layout.preferredWidth: 60
+                Layout.preferredHeight: 30
             }
         }
-    }
 
-    Component {
-        id: floatingPanelFactory
-        Components.FloatingPanel {
-            Rectangle {
-                width: 120
-                height: 60
+        Layouts.Grid {
+            id: gridLayout
+            x: 204
+            y: 124
+            width: 120
+            height: 80
+            columns: 2
+            rowSpacing: 4
+            columnSpacing: 6
+
+            Item {
+                Layout.preferredWidth: 30
+                Layout.preferredHeight: 20
+            }
+
+            Item {
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 20
             }
         }
-    }
 
-    Component {
-        id: menuFactory
-        Components.Menu {
-            Components.MenuItem {
-                text: "Pin"
-                checkable: true
-                shortcut: "Ctrl+K"
+        Layouts.Flow {
+            id: flowLayout
+            x: 204
+            y: 212
+            width: 80
+            height: 80
+            flowDirection: Layouts.Flow.LeftToRight
+            spacing: 4
+
+            Item {
+                width: 50
+                height: 20
+            }
+
+            Item {
+                width: 50
+                height: 20
             }
         }
-    }
 
-    function init() {
-        n0metryRuntime.sfxDispatcher.clear()
-        buttonClickedSpy.clear()
-        buttonToggledSpy.clear()
-        testButton.enabled = true
-        testButton.busy = false
-        testButton.checkable = false
-        testButton.checked = false
-    }
+        Layouts.ScrollRegion {
+            id: scrollRegion
+            x: 12
+            y: 264
+            width: 100
+            height: 60
 
-    function test_allApprovedPublicModulesImport() {
-        verify(true)
-    }
-
-    function test_buttonKeyboardActivationAndToggleDispatchCanonicalEvents() {
-        compare(testButton.text, "Execute")
-        verify(testButton.enabled)
-        compare(typeof testButton.focusVisible, "boolean")
-        compare(typeof testButton.pointerContext, "undefined")
-        compare(typeof testButton._activeContext, "undefined")
-
-        testButton.checkable = true
-        testButton.forceActiveFocus()
-        tryVerify(function () {
-            return testButton.activeFocus
-        }, 1000)
-        keyClick(Qt.Key_Space)
-
-        tryCompare(buttonClickedSpy, "count", 1, 3000)
-        tryCompare(buttonToggledSpy, "count", 1, 3000)
-        compare(testButton.checked, true)
-
-        const events = n0metryRuntime.sfxDispatcher.events
-        const ids = []
-        for (let i = 0; i < events.length; ++i)
-            ids.push(events[i].eventId)
-        verify(ids.indexOf("n0.sfx.control.press.begin") >= 0)
-        verify(ids.indexOf("n0.sfx.control.press.end") >= 0)
-        verify(ids.indexOf("n0.sfx.control.activate") >= 0)
-        verify(ids.indexOf("n0.sfx.control.toggle.activate") >= 0)
-    }
-
-    function test_buttonProgrammaticCheckedChangeIsSilentAndBusyBlocksActivation() {
-        testButton.checkable = true
-        testButton.checked = true
-        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-
-        testButton.busy = true
-        testButton.forceActiveFocus()
-        keyClick(Qt.Key_Space)
-        compare(buttonClickedSpy.count, 0)
-        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-    }
-
-    function test_buttonPointerSingleClickIsClassifiedOnce() {
-        const pointerArea = findChild(testButton, "n0metry-button-pointer-area")
-        verify(pointerArea !== null, "Button pointer surface was not created.")
-        // The public facade owns the hit surface, not the native Controls subtree.
-        compare(pointerArea.parent.parent, testButton)
-        verify(pointerArea.visible && pointerArea.enabled && pointerArea.width > 0 && pointerArea.height > 0, "Button pointer surface geometry invalid: visible=" + pointerArea.visible + ", componentVisible=" + testButton.visible + ", componentParentVisible=" + (testButton.parent ? testButton.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + pointerArea.enabled + ", width=" + pointerArea.width + ", height=" + pointerArea.height)
-        mouseClick(pointerArea, Qt.LeftButton)
-        tryVerify(function () {
-            return buttonClickedSpy.count === 1
-        }, 3000, "The pointer press did not reach the public Button activation path. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
-            return entry.eventId
-        }).join(", "))
-
-        const events = n0metryRuntime.sfxDispatcher.events
-        let singleCount = 0
-        const observedIds = []
-        for (let i = 0; i < events.length; ++i) {
-            observedIds.push(events[i].eventId)
-            if (events[i].eventId === "n0.sfx.control.click.single")
-                singleCount += 1
+            Item {
+                width: 240
+                height: 120
+            }
         }
-        verify(singleCount === 1, "Expected one terminal single-click event; observed: " + observedIds.join(", "))
+
+        Geometry.Shape {
+            id: geometryFacade
+            width: 72
+            height: 48
+        }
+
+        Component {
+            id: dividerFactory
+
+            Primitives.Divider {}
+        }
+
+        Component {
+            id: checkBoxFactory
+            Components.CheckBox {}
+        }
+
+        Component {
+            id: radioButtonFactory
+            Components.RadioButton {}
+        }
+
+        Component {
+            id: switchFactory
+            Components.Switch {}
+        }
+
+        Component {
+            id: textFieldFactory
+            Components.TextField {}
+        }
+
+        Component {
+            id: textAreaFactory
+            Components.TextArea {}
+        }
+
+        Component {
+            id: sliderFactory
+            Components.Slider {}
+        }
+
+        Component {
+            id: progressBarFactory
+            Components.ProgressBar {}
+        }
+
+        Component {
+            id: radioGroupFactory
+            QtControls.ButtonGroup {}
+        }
+
+        Component {
+            id: dialogFactory
+            Components.Dialog {
+                Rectangle {
+                    width: 120
+                    height: 64
+                }
+            }
+        }
+
+        Component {
+            id: dockedSidebarFactory
+            Components.Sidebar {
+                Rectangle {
+                    width: 140
+                    height: 80
+                }
+            }
+        }
+
+        Component {
+            id: overlaySidebarFactory
+            Components.Sidebar {
+                Rectangle {
+                    width: 140
+                    height: 80
+                }
+            }
+        }
+
+        Component {
+            id: floatingPanelFactory
+            Components.FloatingPanel {
+                Rectangle {
+                    width: 120
+                    height: 60
+                }
+            }
+        }
+
+        Component {
+            id: menuFactory
+            Components.Menu {
+                Components.MenuItem {
+                    text: "Pin"
+                    checkable: true
+                    shortcut: "Ctrl+K"
+                }
+            }
+        }
+
+        function init() {
+            n0metryRuntime.sfxDispatcher.clear()
+            buttonClickedSpy.clear()
+            buttonToggledSpy.clear()
+            testButton.enabled = true
+            testButton.busy = false
+            testButton.checkable = false
+            testButton.checked = false
+        }
+
+        function test_allApprovedPublicModulesImport() {
+            verify(true)
+        }
+
+        function test_buttonKeyboardActivationAndToggleDispatchCanonicalEvents() {
+            compare(testButton.text, "Execute")
+            verify(testButton.enabled)
+            compare(typeof testButton.focusVisible, "boolean")
+            compare(typeof testButton.pointerContext, "undefined")
+            compare(typeof testButton._activeContext, "undefined")
+
+            testButton.checkable = true
+            testButton.forceActiveFocus()
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 1000)
+            keyClick(Qt.Key_Space)
+
+            tryCompare(buttonClickedSpy, "count", 1, 3000)
+            tryCompare(buttonToggledSpy, "count", 1, 3000)
+            compare(testButton.checked, true)
+
+            const events = n0metryRuntime.sfxDispatcher.events
+            const ids = []
+            for (let i = 0; i < events.length; ++i)
+                ids.push(events[i].eventId)
+            verify(ids.indexOf("n0.sfx.control.press.begin") >= 0)
+            verify(ids.indexOf("n0.sfx.control.press.end") >= 0)
+            verify(ids.indexOf("n0.sfx.control.activate") >= 0)
+            verify(ids.indexOf("n0.sfx.control.toggle.activate") >= 0)
+        }
+
+        function test_buttonProgrammaticCheckedChangeIsSilentAndBusyBlocksActivation() {
+            testButton.checkable = true
+            testButton.checked = true
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+
+            testButton.busy = true
+            testButton.forceActiveFocus()
+            keyClick(Qt.Key_Space)
+            compare(buttonClickedSpy.count, 0)
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+        }
+
+        function test_buttonPointerSingleClickIsClassifiedOnce() {
+            const pointerArea = findChild(testButton, "n0metry-button-pointer-area")
+            verify(pointerArea !== null, "Button pointer surface was not created.")
+            // The public facade owns the hit surface, not the native Controls subtree.
+            compare(pointerArea.parent.parent, testButton)
+            verify(pointerArea.visible && pointerArea.enabled && pointerArea.width > 0 && pointerArea.height > 0, "Button pointer surface geometry invalid: visible=" + pointerArea.visible + ", componentVisible=" + testButton.visible + ", componentParentVisible=" + (testButton.parent ? testButton.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + pointerArea.enabled + ", width=" + pointerArea.width + ", height=" + pointerArea.height)
+            mouseClick(pointerArea, Qt.LeftButton)
+            tryVerify(function () {
+                return buttonClickedSpy.count === 1
+            }, 3000, "The pointer press did not reach the public Button activation path. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+                return entry.eventId
+            }).join(", "))
+
+            const events = n0metryRuntime.sfxDispatcher.events
+            let singleCount = 0
+            const observedIds = []
+            for (let i = 0; i < events.length; ++i) {
+                observedIds.push(events[i].eventId)
+                if (events[i].eventId === "n0.sfx.control.click.single")
+                    singleCount += 1
+            }
+            verify(singleCount === 1, "Expected one terminal single-click event; observed: " + observedIds.join(", "))
+        }
+
+        function test_checkboxAndSwitchUseCanonicalToggleSemantics() {
+            const checkBox = checkBoxFactory.createObject(testCase, {
+                x: 12,
+                y: 12,
+                width: 160,
+                height: 40,
+                text: "Accept"
+            })
+            verify(checkBox !== null)
+            compare(checkBox.checked, false)
+            const checkBoxPointerArea = findChild(checkBox, "n0metry-checkbox-pointer-area")
+            verify(checkBoxPointerArea !== null, "CheckBox pointer surface was not created.")
+            compare(checkBoxPointerArea.parent.parent, checkBox)
+            verify(checkBoxPointerArea.visible && checkBoxPointerArea.enabled && checkBoxPointerArea.width > 0 && checkBoxPointerArea.height > 0, "CheckBox pointer surface geometry invalid: visible=" + checkBoxPointerArea.visible + ", componentVisible=" + checkBox.visible + ", componentParentVisible=" + (checkBox.parent ? checkBox.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + checkBoxPointerArea.enabled + ", width=" + checkBoxPointerArea.width + ", height=" + checkBoxPointerArea.height)
+            mouseClick(checkBoxPointerArea, Qt.LeftButton)
+            tryVerify(function () {
+                return checkBox.checked === true
+            }, 2000, "CheckBox pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+                return entry.eventId
+            }).join(", "))
+            const checkEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.check"
+            })
+            compare(checkEvents.length, 1)
+
+            n0metryRuntime.sfxDispatcher.clear()
+            const toggle = switchFactory.createObject(testCase, {
+                x: 12,
+                y: 60,
+                width: 180,
+                height: 44,
+                text: "Enable"
+            })
+            verify(toggle !== null)
+            const switchPointerArea = findChild(toggle, "n0metry-switch-pointer-area")
+            verify(switchPointerArea !== null, "Switch pointer surface was not created.")
+            compare(switchPointerArea.parent.parent, toggle)
+            verify(switchPointerArea.visible && switchPointerArea.enabled && switchPointerArea.width > 0 && switchPointerArea.height > 0, "Switch pointer surface geometry invalid: visible=" + switchPointerArea.visible + ", componentVisible=" + toggle.visible + ", componentParentVisible=" + (toggle.parent ? toggle.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + switchPointerArea.enabled + ", width=" + switchPointerArea.width + ", height=" + switchPointerArea.height)
+            mouseClick(switchPointerArea, Qt.LeftButton)
+            tryVerify(function () {
+                return toggle.checked === true
+            }, 2000, "Switch pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+                return entry.eventId
+            }).join(", "))
+            const toggleEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.toggle.activate"
+            })
+            compare(toggleEvents.length, 1)
+
+            checkBox.destroy()
+            toggle.destroy()
+        }
+
+        function test_radioButtonGroupIsExclusiveAndProgrammaticSyncIsSilent() {
+            const group = radioGroupFactory.createObject(testCase)
+            const first = radioButtonFactory.createObject(testCase, {
+                x: 12,
+                y: 12,
+                width: 140,
+                height: 40,
+                text: "First",
+                group: group
+            })
+            const second = radioButtonFactory.createObject(testCase, {
+                x: 12,
+                y: 60,
+                width: 140,
+                height: 40,
+                text: "Second",
+                group: group
+            })
+            verify(first !== null && second !== null)
+            first.checked = true
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+            const radioPointerArea = findChild(second, "n0metry-radioButton-pointer-area")
+            verify(radioPointerArea !== null, "RadioButton pointer surface was not created.")
+            compare(radioPointerArea.parent.parent, second)
+            verify(radioPointerArea.visible && radioPointerArea.enabled && radioPointerArea.width > 0 && radioPointerArea.height > 0, "RadioButton pointer surface geometry invalid: visible=" + radioPointerArea.visible + ", componentVisible=" + second.visible + ", componentParentVisible=" + (second.parent ? second.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + radioPointerArea.enabled + ", width=" + radioPointerArea.width + ", height=" + radioPointerArea.height)
+            mouseClick(radioPointerArea, Qt.LeftButton)
+            tryVerify(function () {
+                return second.checked === true
+            }, 2000, "RadioButton pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+                return entry.eventId
+            }).join(", "))
+            compare(first.checked, false)
+            const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+                return entry.eventId
+            })
+            verify(ids.indexOf("n0.sfx.control.select") >= 0)
+            verify(ids.indexOf("n0.sfx.control.deselect") >= 0)
+            first.destroy()
+            second.destroy()
+            group.destroy()
+        }
+
+        function test_textInputsKeepApprovedDefaultsAndProgrammaticUpdatesSilent() {
+            const field = textFieldFactory.createObject(testCase, {
+                width: 220,
+                text: "initial",
+                placeholderText: "Name",
+                maximumLength: 12
+            })
+            const area = textAreaFactory.createObject(testCase, {
+                width: 220,
+                height: 120,
+                text: "notes",
+                placeholderText: "Details"
+            })
+            verify(field !== null && area !== null)
+            compare(typeof field.focusVisible, "boolean")
+            compare(typeof area.focusVisible, "boolean")
+            field.forceActiveFocus(Qt.TabFocusReason)
+            tryVerify(function () {
+                return field.focusVisible
+            })
+            testButton.forceActiveFocus(Qt.OtherFocusReason)
+            field.forceActiveFocus(Qt.MouseFocusReason)
+            tryVerify(function () {
+                return field.activeFocus && !field.focusVisible
+            })
+            n0metryRuntime.sfxDispatcher.clear()
+            compare(field.text, "initial")
+            compare(field.maximumLength, 12)
+            compare(field.echoMode, TextInput.Normal)
+            compare(area.text, "notes")
+            compare(area.wrapMode, Text.WordWrap)
+            field.text = "programmatic"
+            area.text = "programmatic"
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+            field.destroy()
+            area.destroy()
+        }
+
+        function test_sliderRangeAndProgressSemantics() {
+            const slider = sliderFactory.createObject(testCase, {
+                width: 220,
+                height: 40,
+                from: 5,
+                to: 10,
+                value: 7,
+                stepSize: 1
+            })
+            const progress = progressBarFactory.createObject(testCase, {
+                width: 220,
+                height: 12,
+                from: 0,
+                to: 100,
+                value: 65
+            })
+            verify(slider !== null && progress !== null)
+            compare(slider.from, 5)
+            compare(slider.to, 10)
+            verify(slider.enabled)
+            compare(slider.value, 7)
+            slider.value = 99
+            compare(slider.value, 10)
+            compare(progress.value, 65)
+            progress.indeterminate = true
+            compare(progress.indeterminate, true)
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+            slider.destroy()
+            progress.destroy()
+        }
+
+        function test_dialogUsesModalLifecycleAndRestoresFocus() {
+            testButton.forceActiveFocus()
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 1000)
+
+            const dialog = dialogFactory.createObject(testCase, {
+                width: 220,
+                height: 160,
+                title: "Confirm"
+            })
+            verify(dialog !== null)
+            compare(dialog.dismissOnEscape, true)
+            compare(dialog.dismissOnBackdropClick, false)
+
+            let openedCount = 0
+            let rejectedCount = 0
+            let acceptedCount = 0
+            dialog.opened.connect(function () {
+                ++openedCount
+            })
+            dialog.rejected.connect(function () {
+                ++rejectedCount
+            })
+            dialog.accepted.connect(function () {
+                ++acceptedCount
+            })
+
+            dialog.open = true
+            tryVerify(function () {
+                return openedCount === 1
+            }, 3000)
+            dialog.reject()
+            tryCompare(dialog, "open", false, 3000)
+            compare(rejectedCount, 1)
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 3000)
+
+            dialog.open = true
+            tryVerify(function () {
+                return openedCount === 2
+            }, 3000)
+            dialog.accept()
+            tryCompare(dialog, "open", false, 3000)
+            compare(acceptedCount, 1)
+
+            const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+                return entry.eventId
+            })
+            verify(ids.indexOf("n0.sfx.dialog.open") >= 0)
+            verify(ids.indexOf("n0.sfx.dialog.reject") >= 0)
+            verify(ids.indexOf("n0.sfx.dialog.accept") >= 0)
+            verify(ids.indexOf("n0.sfx.dialog.close") >= 0)
+            dialog.destroy()
+        }
+
+        function test_sidebarDockedSizingAndOverlayLifecycleAreSeparate() {
+            const docked = dockedSidebarFactory.createObject(testCase, {
+                width: 140,
+                height: 120,
+                presentation: Components.Sidebar.Docked
+            })
+            verify(docked !== null)
+            verify(docked.contentData.length > 0)
+            compare(docked.contentData[0].parent.parent.parent, docked)
+            verify(docked.implicitWidth >= 140)
+            docked.expanded = false
+            compare(docked.implicitWidth, 0)
+            docked.open = true
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+            docked.destroy()
+
+            const overlay = overlaySidebarFactory.createObject(testCase, {
+                width: 140,
+                height: 120,
+                presentation: Components.Sidebar.Overlay,
+                modal: true
+            })
+            verify(overlay !== null)
+            let openedCount = 0
+            let closedCount = 0
+            overlay.opened.connect(function () {
+                ++openedCount
+            })
+            overlay.closed.connect(function () {
+                ++closedCount
+            })
+            overlay.open = true
+            tryVerify(function () {
+                return openedCount === 1
+            }, 3000)
+            overlay.open = false
+            tryVerify(function () {
+                return closedCount === 1
+            }, 3000)
+
+            const sidebarEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.sidebar.open" || entry.eventId === "n0.sfx.sidebar.close"
+            })
+            compare(sidebarEvents.length, 2)
+            compare(sidebarEvents[0].context.presentation, "Overlay")
+            compare(sidebarEvents[1].context.presentation, "Overlay")
+            overlay.destroy()
+        }
+
+        function test_floatingPanelRequiresAnchorAndClosesWithCanonicalLifecycle() {
+            const panel = floatingPanelFactory.createObject(testCase, {
+                anchorPoint: Qt.point(190, 180),
+                preferredPlacement: Components.FloatingPanel.Above
+            })
+            verify(panel !== null)
+            let openedCount = 0
+            let closedCount = 0
+            panel.opened.connect(function () {
+                ++openedCount
+            })
+            panel.closed.connect(function () {
+                ++closedCount
+            })
+            compare(panel.closeOnOutsidePress, true)
+            compare(panel.closeOnEscape, true)
+            panel.open = true
+            tryVerify(function () {
+                return openedCount === 1
+            }, 3000)
+            panel.open = false
+            tryVerify(function () {
+                return closedCount === 1
+            }, 3000)
+            const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+                return entry.eventId
+            })
+            verify(ids.indexOf("n0.sfx.floatingPanel.open") >= 0)
+            verify(ids.indexOf("n0.sfx.floatingPanel.close") >= 0)
+            panel.destroy()
+        }
+
+        function test_menuAndMenuItemUseCanonicalLifecycleAndActivation() {
+            const menu = menuFactory.createObject(testCase)
+            verify(menu !== null)
+            compare(menu.contentData.length, 1)
+            const menuItem = menu.contentData[0]
+            compare(menuItem.text, "Pin")
+            compare(menuItem.shortcut, "Ctrl+K")
+            compare(menuItem.checkable, true)
+
+            menuItem.checked = true
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+            menuItem.checked = false
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+
+            let openedCount = 0
+            let closedCount = 0
+            menu.opened.connect(function () {
+                ++openedCount
+            })
+            menu.closed.connect(function () {
+                ++closedCount
+            })
+            menu.open()
+            tryVerify(function () {
+                return openedCount === 1 && menuItem.visible && menuItem.width > 0 && menuItem.height > 0
+            }, 3000, "MenuItem geometry after open: opened=" + openedCount + ", visible=" + menuItem.visible + ", width=" + menuItem.width + ", height=" + menuItem.height + ", implicitWidth=" + menuItem.implicitWidth + ", implicitHeight=" + menuItem.implicitHeight + ", menuWidth=" + menu.resolvedContentWidth)
+            mouseClick(menuItem, Qt.LeftButton)
+            tryCompare(menuItem, "checked", true, 3000)
+            tryVerify(function () {
+                return closedCount === 1
+            }, 3000)
+
+            const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+                return entry.eventId
+            })
+            verify(ids.indexOf("n0.sfx.menu.open") >= 0)
+            verify(ids.indexOf("n0.sfx.menuItem.activate") >= 0)
+            verify(ids.indexOf("n0.sfx.menuItem.check") >= 0)
+            verify(ids.indexOf("n0.sfx.menu.close") >= 0)
+            menu.destroy()
+        }
+
+        function test_geometryFacadeIsExportedFromTheStableModule() {
+            tryVerify(function () {
+                return geometryFacade.providerReady && geometryFacade.geometryValid
+            }, 3000, geometryFacade.diagnostic)
+            verify(geometryFacade.outerPathData.length > 0)
+        }
+
+        function test_layoutTypesNegotiateChildrenWithoutProviderImports() {
+            verify(rowLayout.children.length >= 2)
+            compare(rowLayout.spacing, 4)
+            compare(columnLayout.spacing, 4)
+            compare(gridLayout.columns, 2)
+            compare(gridLayout.rowSpacing, 4)
+            compare(gridLayout.columnSpacing, 6)
+            gridLayout.columns = 0
+            compare(gridLayout.columns, 1)
+            gridLayout.columns = 2
+            verify(columnLayout.children.length >= 2)
+            compare(gridLayout.columns, 2)
+            verify(flowLayout.implicitWidth > 0)
+            verify(flowLayout.implicitHeight >= 44)
+
+            tryVerify(function () {
+                return rowLayout.children[0].width > 0 && columnLayout.children[0].height > 0 && gridLayout.children[0].width > 0
+            }, 3000)
+
+            verify(scrollRegion.contentWidth >= scrollRegion.width)
+            verify(scrollRegion.contentHeight >= scrollRegion.height)
+            verify(scrollRegion.contentWidth >= 240)
+            verify(scrollRegion.contentHeight >= 120)
+            compare(scrollRegion.interactive, true)
+        }
+
+        function test_surfacePrimitiveUsesClosedCanonicalRoleAndProviderFactory() {
+            compare(standaloneSurface.role, "n0.surface.background.panel")
+            verify(standaloneSurface.roleValid)
+            tryVerify(function () {
+                return standaloneSurface.providerReady
+            }, 5000, standaloneSurface.diagnostic)
+
+            verify(standaloneSurface.implicitWidth > 0)
+            verify(standaloneSurface.implicitHeight > 0)
+            compare(dialogSurface.surfaceRole, "n0.surface.overlay.modal")
+            compare(sidebarSurface.surfaceRole, "n0.surface.background.panel")
+            compare(floatingSurface.surfaceRole, "n0.surface.overlay.popover")
+        }
+
+        function test_dividerRestrictsItsSurfaceRoleVocabulary() {
+            const horizontal = dividerFactory.createObject(standaloneSurface, {
+                orientation: Primitives.Divider.Horizontal,
+                role: "n0.surface.frame.subtle",
+                inset: 6
+            })
+            verify(horizontal !== null)
+            verify(horizontal.roleValid)
+            compare(horizontal.orientation, Primitives.Divider.Horizontal)
+            compare(horizontal.role, "n0.surface.frame.subtle")
+
+            horizontal.role = "n0.surface.background.canvas"
+            verify(!horizontal.roleValid)
+            horizontal.destroy()
+
+            const vertical = dividerFactory.createObject(standaloneSurface, {
+                orientation: Primitives.Divider.Vertical,
+                role: "n0.surface.frame.strong"
+            })
+            verify(vertical !== null)
+            verify(vertical.roleValid)
+            compare(vertical.orientation, Primitives.Divider.Vertical)
+            vertical.destroy()
+        }
     }
-
-    function test_checkboxAndSwitchUseCanonicalToggleSemantics() {
-        const checkBox = checkBoxFactory.createObject(testCase, {
-            x: 12,
-            y: 12,
-            width: 160,
-            height: 40,
-            text: "Accept"
-        })
-        verify(checkBox !== null)
-        compare(checkBox.checked, false)
-        const checkBoxPointerArea = findChild(checkBox, "n0metry-checkbox-pointer-area")
-        verify(checkBoxPointerArea !== null, "CheckBox pointer surface was not created.")
-        compare(checkBoxPointerArea.parent.parent, checkBox)
-        verify(checkBoxPointerArea.visible && checkBoxPointerArea.enabled && checkBoxPointerArea.width > 0 && checkBoxPointerArea.height > 0, "CheckBox pointer surface geometry invalid: visible=" + checkBoxPointerArea.visible + ", componentVisible=" + checkBox.visible + ", componentParentVisible=" + (checkBox.parent ? checkBox.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + checkBoxPointerArea.enabled + ", width=" + checkBoxPointerArea.width + ", height=" + checkBoxPointerArea.height)
-        mouseClick(checkBoxPointerArea, Qt.LeftButton)
-        tryVerify(function () {
-            return checkBox.checked === true
-        }, 2000, "CheckBox pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
-            return entry.eventId
-        }).join(", "))
-        const checkEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
-            return entry.eventId === "n0.sfx.control.check"
-        })
-        compare(checkEvents.length, 1)
-
-        n0metryRuntime.sfxDispatcher.clear()
-        const toggle = switchFactory.createObject(testCase, {
-            x: 12,
-            y: 60,
-            width: 180,
-            height: 44,
-            text: "Enable"
-        })
-        verify(toggle !== null)
-        const switchPointerArea = findChild(toggle, "n0metry-switch-pointer-area")
-        verify(switchPointerArea !== null, "Switch pointer surface was not created.")
-        compare(switchPointerArea.parent.parent, toggle)
-        verify(switchPointerArea.visible && switchPointerArea.enabled && switchPointerArea.width > 0 && switchPointerArea.height > 0, "Switch pointer surface geometry invalid: visible=" + switchPointerArea.visible + ", componentVisible=" + toggle.visible + ", componentParentVisible=" + (toggle.parent ? toggle.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + switchPointerArea.enabled + ", width=" + switchPointerArea.width + ", height=" + switchPointerArea.height)
-        mouseClick(switchPointerArea, Qt.LeftButton)
-        tryVerify(function () {
-            return toggle.checked === true
-        }, 2000, "Switch pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
-            return entry.eventId
-        }).join(", "))
-        const toggleEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
-            return entry.eventId === "n0.sfx.control.toggle.activate"
-        })
-        compare(toggleEvents.length, 1)
-
-        checkBox.destroy()
-        toggle.destroy()
-    }
-
-    function test_radioButtonGroupIsExclusiveAndProgrammaticSyncIsSilent() {
-        const group = radioGroupFactory.createObject(testCase)
-        const first = radioButtonFactory.createObject(testCase, {
-            x: 12,
-            y: 12,
-            width: 140,
-            height: 40,
-            text: "First",
-            group: group
-        })
-        const second = radioButtonFactory.createObject(testCase, {
-            x: 12,
-            y: 60,
-            width: 140,
-            height: 40,
-            text: "Second",
-            group: group
-        })
-        verify(first !== null && second !== null)
-        first.checked = true
-        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-        const radioPointerArea = findChild(second, "n0metry-radioButton-pointer-area")
-        verify(radioPointerArea !== null, "RadioButton pointer surface was not created.")
-        compare(radioPointerArea.parent.parent, second)
-        verify(radioPointerArea.visible && radioPointerArea.enabled && radioPointerArea.width > 0 && radioPointerArea.height > 0, "RadioButton pointer surface geometry invalid: visible=" + radioPointerArea.visible + ", componentVisible=" + second.visible + ", componentParentVisible=" + (second.parent ? second.parent.visible : "none") + ", testCaseVisible=" + testCase.visible + ", enabled=" + radioPointerArea.enabled + ", width=" + radioPointerArea.width + ", height=" + radioPointerArea.height)
-        mouseClick(radioPointerArea, Qt.LeftButton)
-        tryVerify(function () {
-            return second.checked === true
-        }, 2000, "RadioButton pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
-            return entry.eventId
-        }).join(", "))
-        compare(first.checked, false)
-        const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
-            return entry.eventId
-        })
-        verify(ids.indexOf("n0.sfx.control.select") >= 0)
-        verify(ids.indexOf("n0.sfx.control.deselect") >= 0)
-        first.destroy()
-        second.destroy()
-        group.destroy()
-    }
-
-    function test_textInputsKeepApprovedDefaultsAndProgrammaticUpdatesSilent() {
-        const field = textFieldFactory.createObject(testCase, {
-            width: 220,
-            text: "initial",
-            placeholderText: "Name",
-            maximumLength: 12
-        })
-        const area = textAreaFactory.createObject(testCase, {
-            width: 220,
-            height: 120,
-            text: "notes",
-            placeholderText: "Details"
-        })
-        verify(field !== null && area !== null)
-        compare(typeof field.focusVisible, "boolean")
-        compare(typeof area.focusVisible, "boolean")
-        field.forceActiveFocus(Qt.TabFocusReason)
-        tryVerify(function () {
-            return field.focusVisible
-        })
-        testButton.forceActiveFocus(Qt.OtherFocusReason)
-        field.forceActiveFocus(Qt.MouseFocusReason)
-        tryVerify(function () {
-            return field.activeFocus && !field.focusVisible
-        })
-        n0metryRuntime.sfxDispatcher.clear()
-        compare(field.text, "initial")
-        compare(field.maximumLength, 12)
-        compare(field.echoMode, TextInput.Normal)
-        compare(area.text, "notes")
-        compare(area.wrapMode, Text.WordWrap)
-        field.text = "programmatic"
-        area.text = "programmatic"
-        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-        field.destroy()
-        area.destroy()
-    }
-
-    function test_sliderRangeAndProgressSemantics() {
-        const slider = sliderFactory.createObject(testCase, {
-            width: 220,
-            height: 40,
-            from: 5,
-            to: 10,
-            value: 7,
-            stepSize: 1
-        })
-        const progress = progressBarFactory.createObject(testCase, {
-            width: 220,
-            height: 12,
-            from: 0,
-            to: 100,
-            value: 65
-        })
-        verify(slider !== null && progress !== null)
-        compare(slider.from, 5)
-        compare(slider.to, 10)
-        verify(slider.enabled)
-        compare(slider.value, 7)
-        slider.value = 99
-        compare(slider.value, 10)
-        compare(progress.value, 65)
-        progress.indeterminate = true
-        compare(progress.indeterminate, true)
-        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-        slider.destroy()
-        progress.destroy()
-    }
-
-    function test_dialogUsesModalLifecycleAndRestoresFocus() {
-        testButton.forceActiveFocus()
-        tryVerify(function () {
-            return testButton.activeFocus
-        }, 1000)
-
-        const dialog = dialogFactory.createObject(testCase, {
-            width: 220,
-            height: 160,
-            title: "Confirm"
-        })
-        verify(dialog !== null)
-        compare(dialog.dismissOnEscape, true)
-        compare(dialog.dismissOnBackdropClick, false)
-
-        let openedCount = 0
-        let rejectedCount = 0
-        let acceptedCount = 0
-        dialog.opened.connect(function () {
-            ++openedCount
-        })
-        dialog.rejected.connect(function () {
-            ++rejectedCount
-        })
-        dialog.accepted.connect(function () {
-            ++acceptedCount
-        })
-
-        dialog.open = true
-        tryVerify(function () {
-            return openedCount === 1
-        }, 3000)
-        dialog.reject()
-        tryCompare(dialog, "open", false, 3000)
-        compare(rejectedCount, 1)
-        tryVerify(function () {
-            return testButton.activeFocus
-        }, 3000)
-
-        dialog.open = true
-        tryVerify(function () {
-            return openedCount === 2
-        }, 3000)
-        dialog.accept()
-        tryCompare(dialog, "open", false, 3000)
-        compare(acceptedCount, 1)
-
-        const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
-            return entry.eventId
-        })
-        verify(ids.indexOf("n0.sfx.dialog.open") >= 0)
-        verify(ids.indexOf("n0.sfx.dialog.reject") >= 0)
-        verify(ids.indexOf("n0.sfx.dialog.accept") >= 0)
-        verify(ids.indexOf("n0.sfx.dialog.close") >= 0)
-        dialog.destroy()
-    }
-
-    function test_sidebarDockedSizingAndOverlayLifecycleAreSeparate() {
-        const docked = dockedSidebarFactory.createObject(testCase, {
-            width: 140,
-            height: 120,
-            presentation: Components.Sidebar.Docked
-        })
-        verify(docked !== null)
-        verify(docked.contentData.length > 0)
-        compare(docked.contentData[0].parent.parent.parent, docked)
-        verify(docked.implicitWidth >= 140)
-        docked.expanded = false
-        compare(docked.implicitWidth, 0)
-        docked.open = true
-        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-        docked.destroy()
-
-        const overlay = overlaySidebarFactory.createObject(testCase, {
-            width: 140,
-            height: 120,
-            presentation: Components.Sidebar.Overlay,
-            modal: true
-        })
-        verify(overlay !== null)
-        let openedCount = 0
-        let closedCount = 0
-        overlay.opened.connect(function () {
-            ++openedCount
-        })
-        overlay.closed.connect(function () {
-            ++closedCount
-        })
-        overlay.open = true
-        tryVerify(function () {
-            return openedCount === 1
-        }, 3000)
-        overlay.open = false
-        tryVerify(function () {
-            return closedCount === 1
-        }, 3000)
-
-        const sidebarEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
-            return entry.eventId === "n0.sfx.sidebar.open" || entry.eventId === "n0.sfx.sidebar.close"
-        })
-        compare(sidebarEvents.length, 2)
-        compare(sidebarEvents[0].context.presentation, "Overlay")
-        compare(sidebarEvents[1].context.presentation, "Overlay")
-        overlay.destroy()
-    }
-
-    function test_floatingPanelRequiresAnchorAndClosesWithCanonicalLifecycle() {
-        const panel = floatingPanelFactory.createObject(testCase, {
-            anchorPoint: Qt.point(190, 180),
-            preferredPlacement: Components.FloatingPanel.Above
-        })
-        verify(panel !== null)
-        let openedCount = 0
-        let closedCount = 0
-        panel.opened.connect(function () {
-            ++openedCount
-        })
-        panel.closed.connect(function () {
-            ++closedCount
-        })
-        compare(panel.closeOnOutsidePress, true)
-        compare(panel.closeOnEscape, true)
-        panel.open = true
-        tryVerify(function () {
-            return openedCount === 1
-        }, 3000)
-        panel.open = false
-        tryVerify(function () {
-            return closedCount === 1
-        }, 3000)
-        const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
-            return entry.eventId
-        })
-        verify(ids.indexOf("n0.sfx.floatingPanel.open") >= 0)
-        verify(ids.indexOf("n0.sfx.floatingPanel.close") >= 0)
-        panel.destroy()
-    }
-
-    function test_menuAndMenuItemUseCanonicalLifecycleAndActivation() {
-        const menu = menuFactory.createObject(testCase)
-        verify(menu !== null)
-        compare(menu.contentData.length, 1)
-        const menuItem = menu.contentData[0]
-        compare(menuItem.text, "Pin")
-        compare(menuItem.shortcut, "Ctrl+K")
-        compare(menuItem.checkable, true)
-
-        menuItem.checked = true
-        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-        menuItem.checked = false
-        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-
-        let openedCount = 0
-        let closedCount = 0
-        menu.opened.connect(function () {
-            ++openedCount
-        })
-        menu.closed.connect(function () {
-            ++closedCount
-        })
-        menu.open()
-        tryVerify(function () {
-            return openedCount === 1 && menuItem.visible && menuItem.width > 0 && menuItem.height > 0
-        }, 3000, "MenuItem geometry after open: opened=" + openedCount + ", visible=" + menuItem.visible + ", width=" + menuItem.width + ", height=" + menuItem.height + ", implicitWidth=" + menuItem.implicitWidth + ", implicitHeight=" + menuItem.implicitHeight + ", menuWidth=" + menu.resolvedContentWidth)
-        mouseClick(menuItem, Qt.LeftButton)
-        tryCompare(menuItem, "checked", true, 3000)
-        tryVerify(function () {
-            return closedCount === 1
-        }, 3000)
-
-        const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
-            return entry.eventId
-        })
-        verify(ids.indexOf("n0.sfx.menu.open") >= 0)
-        verify(ids.indexOf("n0.sfx.menuItem.activate") >= 0)
-        verify(ids.indexOf("n0.sfx.menuItem.check") >= 0)
-        verify(ids.indexOf("n0.sfx.menu.close") >= 0)
-        menu.destroy()
-    }
-
-    function test_geometryFacadeIsExportedFromTheStableModule() {
-        tryVerify(function () {
-            return geometryFacade.providerReady && geometryFacade.geometryValid
-        }, 3000, geometryFacade.diagnostic)
-        verify(geometryFacade.outerPathData.length > 0)
-    }
-
-    function test_layoutTypesNegotiateChildrenWithoutProviderImports() {
-        verify(rowLayout.children.length >= 2)
-        compare(rowLayout.spacing, 4)
-        compare(columnLayout.spacing, 4)
-        compare(gridLayout.columns, 2)
-        compare(gridLayout.rowSpacing, 4)
-        compare(gridLayout.columnSpacing, 6)
-        gridLayout.columns = 0
-        compare(gridLayout.columns, 1)
-        gridLayout.columns = 2
-        verify(columnLayout.children.length >= 2)
-        compare(gridLayout.columns, 2)
-        verify(flowLayout.implicitWidth > 0)
-        verify(flowLayout.implicitHeight >= 44)
-
-        tryVerify(function () {
-            return rowLayout.children[0].width > 0 && columnLayout.children[0].height > 0 && gridLayout.children[0].width > 0
-        }, 3000)
-
-        verify(scrollRegion.contentWidth >= scrollRegion.width)
-        verify(scrollRegion.contentHeight >= scrollRegion.height)
-        verify(scrollRegion.contentWidth >= 240)
-        verify(scrollRegion.contentHeight >= 120)
-        compare(scrollRegion.interactive, true)
-    }
-
-    function test_surfacePrimitiveUsesClosedCanonicalRoleAndProviderFactory() {
-        compare(standaloneSurface.role, "n0.surface.background.panel")
-        verify(standaloneSurface.roleValid)
-        tryVerify(function () {
-            return standaloneSurface.providerReady
-        }, 5000, standaloneSurface.diagnostic)
-
-        verify(standaloneSurface.implicitWidth > 0)
-        verify(standaloneSurface.implicitHeight > 0)
-        compare(dialogSurface.surfaceRole, "n0.surface.overlay.modal")
-        compare(sidebarSurface.surfaceRole, "n0.surface.background.panel")
-        compare(floatingSurface.surfaceRole, "n0.surface.overlay.popover")
-    }
-
-    function test_dividerRestrictsItsSurfaceRoleVocabulary() {
-        const horizontal = dividerFactory.createObject(standaloneSurface, {
-            orientation: Primitives.Divider.Horizontal,
-            role: "n0.surface.frame.subtle",
-            inset: 6
-        })
-        verify(horizontal !== null)
-        verify(horizontal.roleValid)
-        compare(horizontal.orientation, Primitives.Divider.Horizontal)
-        compare(horizontal.role, "n0.surface.frame.subtle")
-
-        horizontal.role = "n0.surface.background.canvas"
-        verify(!horizontal.roleValid)
-        horizontal.destroy()
-
-        const vertical = dividerFactory.createObject(standaloneSurface, {
-            orientation: Primitives.Divider.Vertical,
-            role: "n0.surface.frame.strong"
-        })
-        verify(vertical !== null)
-        verify(vertical.roleValid)
-        compare(vertical.orientation, Primitives.Divider.Vertical)
-        vertical.destroy()
-    }
-}
 }
