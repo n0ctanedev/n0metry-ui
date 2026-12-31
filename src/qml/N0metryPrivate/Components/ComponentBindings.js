@@ -26,7 +26,7 @@ var focusContext = ["controlKind", "inputSource", "keyboardKind"]
 var inputContext = [
     "controlKind", "inputSource", "pointerDevice", "pointerType", "pointerButton",
     "keyboardKind", "keyClass", "keyIdentity", "keyLocation", "isAutoRepeat",
-    "gamepadButton", "gesture", "controlRole"
+    "gamepadButton", "gesture"
 ]
 var pressContext = inputContext
 var clickContext = ["controlKind", "inputSource", "pointerDevice", "pointerType", "pointerButton", "gesture", "tapCount"]
@@ -141,7 +141,7 @@ var definitions = {
             event("control.focus.enter", "Response", "text area receives focus", focusContext),
             event("control.focus.leave", "Response", "text area loses focus", focusContext),
             event("control.edit.begin", "Response", "first user-originated text mutation in an edit session", inputContext),
-            event("control.edit.clear", "Events", "user edit changes non-empty content to empty", ["controlKind", "inputSource"])
+            event("control.edit.clear", "Events", "user edit changes non-empty content to empty", inputContext)
         ]
     },
     slider: {
