@@ -467,7 +467,7 @@ Item {
                 return entry.eventId
             })
             verify(ids.indexOf("n0.sfx.control.select") >= 0)
-            verify(ids.indexOf("n0.sfx.control.deselect") >= 0, "RadioButton group deselection event missing: " + ids.join(", ") + ")
+            verify(ids.indexOf("n0.sfx.control.deselect") >= 0, "RadioButton group deselection event missing: " + ids.join(", "))
             compare(ids.filter(function (id) {
                 return id === "n0.sfx.control.select"
             }).length, 1)
