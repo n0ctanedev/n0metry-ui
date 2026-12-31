@@ -319,6 +319,57 @@ TestCase {
         QtControls.ButtonGroup {}
     }
 
+    Component {
+        id: dialogFactory
+        Components.Dialog {
+            Rectangle {
+                width: 120
+                height: 64
+            }
+        }
+    }
+
+    Component {
+        id: dockedSidebarFactory
+        Components.Sidebar {
+            Rectangle {
+                width: 140
+                height: 80
+            }
+        }
+    }
+
+    Component {
+        id: overlaySidebarFactory
+        Components.Sidebar {
+            Rectangle {
+                width: 140
+                height: 80
+            }
+        }
+    }
+
+    Component {
+        id: floatingPanelFactory
+        Components.FloatingPanel {
+            Rectangle {
+                width: 120
+                height: 60
+            }
+        }
+    }
+
+    Component {
+        id: menuFactory
+        Components.Menu {
+            Components.MenuItem {
+                text: "Pin"
+                checkable: true
+                shortcut: "Ctrl+K"
+            }
+        }
+    }
+
 
 
     function init() {
@@ -548,6 +599,148 @@ TestCase {
     }
 
 
+
+    function test_dialogUsesModalLifecycleAndRestoresFocus() {
+        testButton.forceActiveFocus()
+        tryVerify(function () {
+            return testButton.activeFocus
+        }, 1000)
+
+        const dialog = dialogFactory.createObject(testCase, {
+            width: 220,
+            height: 160,
+            title: "Confirm"
+        })
+        verify(dialog !== null)
+        compare(dialog.dismissOnEscape, true)
+        compare(dialog.dismissOnBackdropClick, false)
+
+        let openedCount = 0
+        let rejectedCount = 0
+        let acceptedCount = 0
+        dialog.opened.connect(function () { ++openedCount })
+        dialog.rejected.connect(function () { ++rejectedCount })
+        dialog.accepted.connect(function () { ++acceptedCount })
+
+        dialog.open = true
+        tryVerify(function () { return openedCount === 1 }, 3000)
+        dialog.reject()
+        tryCompare(dialog, "open", false, 3000)
+        compare(rejectedCount, 1)
+        tryVerify(function () { return testButton.activeFocus }, 3000)
+
+        dialog.open = true
+        tryVerify(function () { return openedCount === 2 }, 3000)
+        dialog.accept()
+        tryCompare(dialog, "open", false, 3000)
+        compare(acceptedCount, 1)
+
+        const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            return entry.eventId
+        })
+        verify(ids.indexOf("n0.sfx.dialog.open") >= 0)
+        verify(ids.indexOf("n0.sfx.dialog.reject") >= 0)
+        verify(ids.indexOf("n0.sfx.dialog.accept") >= 0)
+        verify(ids.indexOf("n0.sfx.dialog.close") >= 0)
+        dialog.destroy()
+    }
+
+    function test_sidebarDockedSizingAndOverlayLifecycleAreSeparate() {
+        const docked = dockedSidebarFactory.createObject(testCase, {
+            width: 140,
+            height: 120,
+            presentation: Components.Sidebar.Docked
+        })
+        verify(docked !== null)
+        verify(docked.implicitWidth >= 140)
+        docked.expanded = false
+        compare(docked.implicitWidth, 0)
+        docked.open = true
+        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+        docked.destroy()
+
+        const overlay = overlaySidebarFactory.createObject(testCase, {
+            width: 140,
+            height: 120,
+            presentation: Components.Sidebar.Overlay,
+            modal: true
+        })
+        verify(overlay !== null)
+        let openedCount = 0
+        let closedCount = 0
+        overlay.opened.connect(function () { ++openedCount })
+        overlay.closed.connect(function () { ++closedCount })
+        overlay.open = true
+        tryVerify(function () { return openedCount === 1 }, 3000)
+        overlay.open = false
+        tryVerify(function () { return closedCount === 1 }, 3000)
+
+        const sidebarEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+            return entry.eventId === "n0.sfx.sidebar.open" || entry.eventId === "n0.sfx.sidebar.close"
+        })
+        compare(sidebarEvents.length, 2)
+        compare(sidebarEvents[0].context.presentation, "Overlay")
+        compare(sidebarEvents[1].context.presentation, "Overlay")
+        overlay.destroy()
+    }
+
+    function test_floatingPanelRequiresAnchorAndClosesWithCanonicalLifecycle() {
+        const panel = floatingPanelFactory.createObject(testCase, {
+            anchorPoint: Qt.point(190, 180),
+            preferredPlacement: Components.FloatingPanel.Above
+        })
+        verify(panel !== null)
+        let openedCount = 0
+        let closedCount = 0
+        panel.opened.connect(function () { ++openedCount })
+        panel.closed.connect(function () { ++closedCount })
+        compare(panel.closeOnOutsidePress, true)
+        compare(panel.closeOnEscape, true)
+        panel.open = true
+        tryVerify(function () { return openedCount === 1 }, 3000)
+        panel.open = false
+        tryVerify(function () { return closedCount === 1 }, 3000)
+        const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            return entry.eventId
+        })
+        verify(ids.indexOf("n0.sfx.floatingPanel.open") >= 0)
+        verify(ids.indexOf("n0.sfx.floatingPanel.close") >= 0)
+        panel.destroy()
+    }
+
+    function test_menuAndMenuItemUseCanonicalLifecycleAndActivation() {
+        const menu = menuFactory.createObject(testCase)
+        verify(menu !== null)
+        compare(menu.contentData.length, 1)
+        const menuItem = menu.contentData[0]
+        compare(menuItem.text, "Pin")
+        compare(menuItem.shortcut, "Ctrl+K")
+        compare(menuItem.checkable, true)
+
+        menuItem.checked = true
+        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+        menuItem.checked = false
+        compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+
+        let openedCount = 0
+        let closedCount = 0
+        menu.opened.connect(function () { ++openedCount })
+        menu.closed.connect(function () { ++closedCount })
+        menu.open()
+        tryVerify(function () { return openedCount === 1 }, 3000)
+        mouseClick(menuItem, Qt.LeftButton)
+        tryCompare(menuItem, "checked", true, 3000)
+        tryVerify(function () { return closedCount === 1 }, 3000)
+
+        const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            return entry.eventId
+        })
+        verify(ids.indexOf("n0.sfx.menu.open") >= 0)
+        verify(ids.indexOf("n0.sfx.menuItem.activate") >= 0)
+        verify(ids.indexOf("n0.sfx.menuItem.check") >= 0)
+        verify(ids.indexOf("n0.sfx.menu.close") >= 0)
+        menu.destroy()
+    }
 
     function test_geometryFacadeIsExportedFromTheStableModule() {
         tryVerify(function () {

@@ -77,6 +77,16 @@ Controls.MenuItem {
         onActivated: root.click()
     }
 
+    Shortcut {
+        sequence: root.shortcut
+        enabled: root.shortcut.length > 0 && root.enabled
+        onActivated: {
+            internal.userChange = true
+            internal.inputSource = "keyboard"
+            root.click()
+        }
+    }
+
     Accessible.role: Accessible.MenuItem
     Accessible.name: text
     Accessible.description: shortcut
