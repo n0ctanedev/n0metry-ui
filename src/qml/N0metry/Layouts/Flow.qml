@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick as Quick
 
+import N0metryPrivate.Components 1.0 as Private
+
 Item {
     id: root
 
@@ -32,6 +34,6 @@ Item {
 
         anchors.fill: parent
         flow: root.flowDirection
-        spacing: root.spacing
+        spacing: Private.DimensionScale.resolve(root.spacing, true)
     }
 }

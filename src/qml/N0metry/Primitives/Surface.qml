@@ -17,8 +17,8 @@ Item {
     readonly property bool providerReady: surfaceRoleRegion.resolved
     readonly property string diagnostic: surfaceRoleRegion.diagnostic
 
-    implicitWidth: content.childrenRect.width + leftPadding + rightPadding
-    implicitHeight: content.childrenRect.height + topPadding + bottomPadding
+    implicitWidth: content.childrenRect.width + Private.DimensionScale.resolve(leftPadding, true) + Private.DimensionScale.resolve(rightPadding, true)
+    implicitHeight: content.childrenRect.height + Private.DimensionScale.resolve(topPadding, true) + Private.DimensionScale.resolve(bottomPadding, true)
 
     Private.SurfaceRegion {
         id: surfaceRoleRegion
@@ -32,9 +32,9 @@ Item {
         id: content
 
         anchors.fill: parent
-        anchors.leftMargin: root.leftPadding
-        anchors.rightMargin: root.rightPadding
-        anchors.topMargin: root.topPadding
-        anchors.bottomMargin: root.bottomPadding
+        anchors.leftMargin: Private.DimensionScale.resolve(root.leftPadding, true)
+        anchors.rightMargin: Private.DimensionScale.resolve(root.rightPadding, true)
+        anchors.topMargin: Private.DimensionScale.resolve(root.topPadding, true)
+        anchors.bottomMargin: Private.DimensionScale.resolve(root.bottomPadding, true)
     }
 }

@@ -1,13 +1,20 @@
 import QtQuick
 import QtQuick.Layouts
 
-GridLayout {
+import N0metryPrivate.Components 1.0 as Private
+
+Item {
     id: root
 
-    columns: 1
-    rowSpacing: 4
-    columnSpacing: 4
-    layoutDirection: Qt.application.layoutDirection
+    property int columns: 1
+    property real rowSpacing: 4
+    property real columnSpacing: 4
+    property alias layoutDirection: layout.layoutDirection
+
+    default property alias contentData: layout.data
+
+    implicitWidth: layout.implicitWidth
+    implicitHeight: layout.implicitHeight
 
     onColumnsChanged: {
         if (columns < 1)
@@ -22,5 +29,15 @@ GridLayout {
     onColumnSpacingChanged: {
         if (columnSpacing < 0)
             columnSpacing = 0
+    }
+
+    GridLayout {
+        id: layout
+
+        anchors.fill: parent
+        columns: root.columns
+        rowSpacing: Private.DimensionScale.resolve(root.rowSpacing, true)
+        columnSpacing: Private.DimensionScale.resolve(root.columnSpacing, true)
+        layoutDirection: Qt.application.layoutDirection
     }
 }

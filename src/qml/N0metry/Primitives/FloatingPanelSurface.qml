@@ -9,8 +9,8 @@ Item {
 
     default property alias contentData: content.data
 
-    implicitWidth: content.childrenRect.width + padding * 2
-    implicitHeight: content.childrenRect.height + padding * 2
+    implicitWidth: content.childrenRect.width + Private.DimensionScale.resolve(root.padding, true) * 2
+    implicitHeight: content.childrenRect.height + Private.DimensionScale.resolve(root.padding, true) * 2
 
     Private.SurfaceRegion {
         anchors.fill: parent
@@ -21,6 +21,6 @@ Item {
     Item {
         id: content
         anchors.fill: parent
-        anchors.margins: root.padding
+        anchors.margins: Private.DimensionScale.resolve(root.padding, true)
     }
 }
