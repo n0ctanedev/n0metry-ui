@@ -1,15 +1,23 @@
 import QtQuick
+
 import QtMultimedia
 
+
+
 Item {
+
     id: root
     visible: false
     property int maxVoices: 8
     property var voices: []
     property int voiceCursor: 0
 
+
+
     signal playbackStarted(string eventId, string channel)
     signal playbackSkipped(string eventId, string reason)
+
+
 
     Component {
         id: voiceFactory
@@ -21,6 +29,8 @@ Item {
             property bool pendingPlayback: false
             loops: 1
 
+
+
             onStatusChanged: {
                 if (status === SoundEffect.Ready && pendingPlayback) {
                     pendingPlayback = false
@@ -28,12 +38,13 @@ Item {
                     root.playbackStarted(eventId, channel)
                 } else if (status === SoundEffect.Error) {
                     pendingPlayback = false
-                    root.playbackSkipped(eventId,
-                        "The multimedia backend could not load the WAV file.")
+                    root.playbackSkipped(eventId, "The multimedia backend could not load the WAV file.")
                 }
             }
         }
     }
+
+
 
     Component.onCompleted: {
         const pool = []
@@ -41,6 +52,8 @@ Item {
             pool.push(voiceFactory.createObject(root))
         voices = pool
     }
+
+
 
     function play(path, gain, eventId, channel) {
         if (!path || voices.length === 0) {
@@ -60,20 +73,19 @@ Item {
         if (!voice) {
             let weakest = voices[0]
             for (let i = 1; i < voices.length; ++i) {
-                if (voices[i].priority < weakest.priority
-                        || (voices[i].priority === weakest.priority
-                            && voices[i].startedAt < weakest.startedAt))
+                if (voices[i].priority < weakest.priority || (voices[i].priority === weakest.priority && voices[i].startedAt < weakest.startedAt))
                     weakest = voices[i]
             }
             if (weakest.priority > priority) {
-                playbackSkipped(eventId,
-                    "All bounded playback voices are occupied by higher-priority cues.")
+                playbackSkipped(eventId, "All bounded playback voices are occupied by higher-priority cues.")
                 return false
             }
             voice = weakest
             voice.stop()
             voice.pendingPlayback = false
         }
+
+
 
         voice.eventId = eventId
         voice.channel = channel
@@ -82,6 +94,8 @@ Item {
         voice.volume = Math.max(0, Math.min(1, Number(gain) || 0))
         voice.pendingPlayback = true
         voice.source = Qt.resolvedUrl(path)
+
+
 
         if (voice.status === SoundEffect.Ready && voice.pendingPlayback) {
             voice.pendingPlayback = false
@@ -92,10 +106,14 @@ Item {
         if (voice.status === SoundEffect.Ready || voice.status === SoundEffect.Loading)
             return true
 
+
+
         voice.pendingPlayback = false
         playbackSkipped(eventId, "The WAV asset is missing, corrupt, or unsupported.")
         return false
     }
+
+
 
     function stopAll() {
         for (let i = 0; i < voices.length; ++i) {
@@ -103,4 +121,5 @@ Item {
             voices[i].stop()
         }
     }
+
 }
