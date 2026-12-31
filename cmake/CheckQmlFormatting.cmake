@@ -34,8 +34,53 @@ foreach(qml_file IN LISTS QML_FILES)
         string(REPLACE "\r\n" "\n" formatted_content "${formatted_content}")
 
         if(NOT formatted_content STREQUAL source_content)
+            string(LENGTH source_content source_length)
+            string(LENGTH formatted_content formatter_length)
+            if(source_length LESS formatter_length)
+                set(common_length "${source_length}")
+            else()
+                set(common_length "${formatter_length}")
+            endif()
+
+            set(first_difference 0)
+            while(first_difference LESS common_length)
+                string(SUBSTRING "${source_content}" ${first_difference} 1 source_character)
+                string(SUBSTRING "${formatted_content}" ${first_difference} 1 formatter_character)
+                if(NOT source_character STREQUAL formatter_character)
+                    break()
+                endif()
+                math(EXPR first_difference "${first_difference} + 1")
+            endwhile()
+
+            set(context_start 0)
+            if(first_difference GREATER 30)
+                math(EXPR context_start "${first_difference} - 30")
+            endif()
+
+            set(source_context "")
+            if(source_length GREATER context_start)
+                math(EXPR context_length "${source_length} - ${context_start}")
+                if(context_length GREATER 80)
+                    set(context_length 80)
+                endif()
+                string(SUBSTRING "${source_content}" ${context_start} ${context_length} source_context)
+            endif()
+
+            set(formatter_context "")
+            if(formatter_length GREATER context_start)
+                math(EXPR context_length "${formatter_length} - ${context_start}")
+                if(context_length GREATER 80)
+                    set(context_length 80)
+                endif()
+                string(SUBSTRING "${formatted_content}" ${context_start} ${context_length} formatter_context)
+            endif()
+
             string(APPEND formatting_failures
-                "\n--- qmlformat output for ${qml_file} ---\n${formatted_content}\n"
+                "\n--- qmlformat mismatch for ${qml_file} ---"
+                "\nsource length: ${source_length}; formatter length: ${formatter_length};"
+                " first differing character offset: ${first_difference}"
+                "\nsource context: [${source_context}]"
+                "\nformatter context: [${formatter_context}]\n"
             )
         else()
             math(EXPR format_checked_count "${format_checked_count} + 1")
