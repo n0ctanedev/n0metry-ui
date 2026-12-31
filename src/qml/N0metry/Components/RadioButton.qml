@@ -178,7 +178,6 @@ FocusScope {
             onReleased: {
                 sfx.dispatch("control.press.end", internal.activeContext)
                 resetInteractionTimer.start()
-                groupContextReset.start()
             }
 
             onCanceled: {
@@ -195,6 +194,7 @@ FocusScope {
             onClicked: {
                 control.forceActiveFocus()
                 control.click()
+                groupContextReset.start()
             }
         }
     }
