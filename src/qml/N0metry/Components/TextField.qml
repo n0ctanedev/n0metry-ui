@@ -15,7 +15,7 @@ FocusScope {
     property bool invalid: false
     property string validationMessage: ""
 
-    readonly property bool focusVisible: control ? control.visualFocus : false
+    readonly property bool focusVisible: control ? (control.activeFocus && (control.focusReason === Qt.TabFocusReason || control.focusReason === Qt.BacktabFocusReason || control.focusReason === Qt.ShortcutFocusReason)) : false
     readonly property var textStyle: Theme.Typography.role("body")
 
     signal accepted
@@ -189,7 +189,7 @@ FocusScope {
     Private.FocusIndicator {
         anchors.fill: control
         z: 2
-        focusVisible: control ? control.visualFocus : false
+        focusVisible: root.focusVisible
     }
 
     onActiveFocusChanged: sfx.dispatch(activeFocus ? "control.focus.enter" : "control.focus.leave", {

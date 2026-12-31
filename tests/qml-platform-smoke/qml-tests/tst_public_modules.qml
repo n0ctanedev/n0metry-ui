@@ -334,6 +334,7 @@ TestCase {
     function test_buttonPointerSingleClickIsClassifiedOnce() {
         const pointerArea = findChild(testButton, "n0metry-button-pointer-area")
         verify(pointerArea !== null, "Button pointer surface was not created.")
+        compare(pointerArea.parent, testButton)
         verify(pointerArea.visible && pointerArea.enabled && pointerArea.width > 0 && pointerArea.height > 0, "Button pointer surface geometry invalid: visible=" + pointerArea.visible + ", enabled=" + pointerArea.enabled + ", width=" + pointerArea.width + ", height=" + pointerArea.height)
         mouseClick(pointerArea, Qt.LeftButton)
         tryVerify(function () {
@@ -365,6 +366,7 @@ TestCase {
         compare(checkBox.checked, false)
         const checkBoxPointerArea = findChild(checkBox, "n0metry-checkbox-pointer-area")
         verify(checkBoxPointerArea !== null, "CheckBox pointer surface was not created.")
+        compare(checkBoxPointerArea.parent, checkBox)
         verify(checkBoxPointerArea.visible && checkBoxPointerArea.enabled && checkBoxPointerArea.width > 0 && checkBoxPointerArea.height > 0, "CheckBox pointer surface geometry invalid: visible=" + checkBoxPointerArea.visible + ", enabled=" + checkBoxPointerArea.enabled + ", width=" + checkBoxPointerArea.width + ", height=" + checkBoxPointerArea.height)
         mouseClick(checkBoxPointerArea, Qt.LeftButton)
         tryVerify(function () {
@@ -388,6 +390,7 @@ TestCase {
         verify(toggle !== null)
         const switchPointerArea = findChild(toggle, "n0metry-switch-pointer-area")
         verify(switchPointerArea !== null, "Switch pointer surface was not created.")
+        compare(switchPointerArea.parent, toggle)
         verify(switchPointerArea.visible && switchPointerArea.enabled && switchPointerArea.width > 0 && switchPointerArea.height > 0, "Switch pointer surface geometry invalid: visible=" + switchPointerArea.visible + ", enabled=" + switchPointerArea.enabled + ", width=" + switchPointerArea.width + ", height=" + switchPointerArea.height)
         mouseClick(switchPointerArea, Qt.LeftButton)
         tryVerify(function () {
@@ -427,6 +430,7 @@ TestCase {
         compare(n0metryRuntime.sfxDispatcher.events.length, 0)
         const radioPointerArea = findChild(second, "n0metry-radioButton-pointer-area")
         verify(radioPointerArea !== null, "RadioButton pointer surface was not created.")
+        compare(radioPointerArea.parent, second)
         verify(radioPointerArea.visible && radioPointerArea.enabled && radioPointerArea.width > 0 && radioPointerArea.height > 0, "RadioButton pointer surface geometry invalid: visible=" + radioPointerArea.visible + ", enabled=" + radioPointerArea.enabled + ", width=" + radioPointerArea.width + ", height=" + radioPointerArea.height)
         mouseClick(radioPointerArea, Qt.LeftButton)
         tryVerify(function () {
@@ -459,6 +463,8 @@ TestCase {
             placeholderText: "Details"
         })
         verify(field !== null && area !== null)
+        compare(typeof field.focusVisible, "boolean")
+        compare(typeof area.focusVisible, "boolean")
         compare(field.text, "initial")
         compare(field.maximumLength, 12)
         compare(field.echoMode, TextInput.Normal)
