@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls as Controls
 import N0metryPrivate.Components 1.0 as Private
+import N0metry.Icons 1.0 as Icons
 import N0metry.Theme 1.0 as Theme
 
 FocusScope {
@@ -44,19 +45,6 @@ FocusScope {
         controlKind: "checkBox"
     }
 
-    Private.SurfaceRegion {
-        anchors.fill: parent
-        z: 0
-        surfaceRole: "n0.surface.interactive.quiet"
-        stateContext: ({
-            checked: control.checked,
-            hovered: control.hovered,
-            pressed: control.pressed,
-            disabled: !control.enabled,
-            focusVisible: control.visualFocus
-        })
-    }
-
     Controls.CheckBox {
         id: control
 
@@ -85,12 +73,12 @@ FocusScope {
                 })
             }
 
-            Text {
+            Icons.Icon {
                 anchors.centerIn: parent
-                text: control.checked ? "✓" : ""
+                name: "check"
+                size: 12
                 color: Theme.Palette.tokens["n0.color.text.primary"].tint1
-                font.pixelSize: 13
-                font.weight: Font.DemiBold
+                visible: control.checked
             }
         }
 

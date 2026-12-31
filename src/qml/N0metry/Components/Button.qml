@@ -283,7 +283,6 @@ FocusScope {
             const context = internal.pointerContext(pointerTap.point, mouse.button, "longPress")
             sfx.dispatch("control.press.hold", context)
         }
-
     }
 
     HoverHandler {

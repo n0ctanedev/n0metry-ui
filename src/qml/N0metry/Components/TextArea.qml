@@ -31,6 +31,7 @@ FocusScope {
         id: internal
         property var activeContext: ({ inputSource: "unknown" })
         property bool editSession: false
+        property bool editStarted: false
         property string previousText: ""
     }
 
@@ -85,8 +86,10 @@ FocusScope {
 
         onTextChanged: {
             if (root.text !== control.text) {
-                if (internal.editSession && !internal.editSession)
+                if (internal.editSession && !internal.editStarted) {
+                    internal.editStarted = true
                     sfx.dispatch("control.edit.begin", internal.activeContext)
+                }
                 if (internal.editSession && internal.previousText.length > 0 && control.text.length === 0)
                     sfx.dispatch("control.edit.clear", internal.activeContext)
                 root.text = control.text
@@ -147,6 +150,7 @@ FocusScope {
         } else {
             sfx.dispatch("control.focus.leave", { inputSource: "unknown", keyboardKind: "unknown" })
             internal.editSession = false
+            internal.editStarted = false
         }
     }
 }

@@ -32,7 +32,7 @@ FocusScope {
         property var activeContext: ({ inputSource: "unknown" })
         property real previousValue: root.value
         property real initialValue: root.value
-        property real lastDirection: 0
+        property string lastDirection: "other"
         property bool interactionActive: false
         property bool valueChanged: false
     }
