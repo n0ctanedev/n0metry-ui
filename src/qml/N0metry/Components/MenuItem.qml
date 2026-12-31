@@ -50,21 +50,18 @@ Controls.MenuItem {
         spacing: root.shortcut.length > 0 ? 16 : 0
 
         Text {
+            width: Math.max(0, parent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + parent.spacing : 0))
             text: root.text
             color: Theme.Palette.tokens["n0.color.text.primary"].tint1
             font.family: Theme.Typography.role("body").family
             font.pixelSize: Theme.Typography.role("body").pixelSize
             font.weight: Theme.Typography.role("body").weight
             verticalAlignment: Text.AlignVCenter
-        }
-
-        Item {
-            width: root.shortcut.length > 0 ? 1 : 0
-            height: 1
-            Layout.fillWidth: true
+            elide: Text.ElideRight
         }
 
         Text {
+            id: shortcutLabel
             visible: root.shortcut.length > 0
             text: root.shortcut
             color: Theme.Palette.tokens["n0.color.text.secondary"].tint1
@@ -72,6 +69,12 @@ Controls.MenuItem {
             font.pixelSize: Theme.Typography.role("caption").pixelSize
             verticalAlignment: Text.AlignVCenter
         }
+    }
+
+    Shortcut {
+        sequence: root.shortcut
+        enabled: root.shortcut.length > 0 && root.enabled
+        onActivated: root.click()
     }
 
     Accessible.role: Accessible.MenuItem

@@ -77,6 +77,9 @@ FocusScope {
             surfaceRole: "n0.surface.overlay.popover"
         }
 
+        onWidthChanged: positionTimer.restart()
+        onHeightChanged: positionTimer.restart()
+
         onOpened: {
             sfx.dispatch("floatingPanel.open", {
                 inputSource: "programmatic",
@@ -150,12 +153,29 @@ FocusScope {
 
         let x = anchor.x
         let y = anchor.y + anchorHeight
-        if (placement === FloatingPanel.Above)
+        if (placement === FloatingPanel.Above) {
             y = anchor.y - popup.height
-        else if (placement === FloatingPanel.Start)
+            if (y < 0 && anchor.y + anchorHeight + popup.height <= boundsHeight)
+                y = anchor.y + anchorHeight
+        } else if (placement === FloatingPanel.Start) {
             x = rtl ? anchor.x + anchorWidth : anchor.x - popup.width
-        else if (placement === FloatingPanel.End)
+            if ((x < 0 || x + popup.width > boundsWidth)) {
+                const opposite = rtl ? anchor.x - popup.width : anchor.x + anchorWidth
+                if (opposite >= 0 && opposite + popup.width <= boundsWidth)
+                    x = opposite
+            }
+        } else if (placement === FloatingPanel.End) {
             x = rtl ? anchor.x - popup.width : anchor.x + anchorWidth
+            if ((x < 0 || x + popup.width > boundsWidth)) {
+                const opposite = rtl ? anchor.x + anchorWidth : anchor.x - popup.width
+                if (opposite >= 0 && opposite + popup.width <= boundsWidth)
+                    x = opposite
+            }
+        } else if (placement === FloatingPanel.Below
+                   && anchor.y + anchorHeight + popup.height > boundsHeight
+                   && anchor.y - popup.height >= 0) {
+            y = anchor.y - popup.height
+        }
 
         popup.x = Math.max(0, Math.min(x, Math.max(0, boundsWidth - popup.width)))
         popup.y = Math.max(0, Math.min(y, Math.max(0, boundsHeight - popup.height)))

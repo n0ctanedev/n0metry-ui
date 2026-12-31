@@ -39,6 +39,12 @@ FocusScope {
     signal opened()
     signal closed()
 
+    QtObject {
+        id: internal
+
+        property var previousFocusItem: null
+    }
+
     Private.ComponentSfx {
         id: sfx
         controlKind: "sidebar"
@@ -95,6 +101,7 @@ FocusScope {
         height: root.height > 0 ? root.height : (parent ? parent.height : body.implicitHeight)
         edge: root.physicalEdge
         modal: root.presentation === Sidebar.Overlay && root.modal
+        focus: root.presentation === Sidebar.Overlay && root.modal
         interactive: false
         dim: false
         closePolicy: (root.dismissOnEscape ? Controls.Popup.CloseOnEscape
@@ -125,11 +132,18 @@ FocusScope {
                 presentation: "Overlay"
             })
             root.closed()
+            if (internal.previousFocusItem
+                    && typeof internal.previousFocusItem.forceActiveFocus === "function") {
+                internal.previousFocusItem.forceActiveFocus()
+            }
+            internal.previousFocusItem = null
         }
     }
 
     function syncPresentation() {
         if (presentation === Sidebar.Overlay && open) {
+            if (!drawer.opened && modal && root.Window.window)
+                internal.previousFocusItem = root.Window.window.activeFocusItem
             if (modal)
                 scrim.open()
             drawer.open()
