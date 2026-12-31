@@ -253,10 +253,8 @@ FocusScope {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         hoverEnabled: true
 
-        onPressed: function(mouse) {
-            internal.activeContext = internal.pointerContext(
-                pointerTap.point, mouse.button, "tap"
-            )
+        onPressed: function (mouse) {
+            internal.activeContext = internal.pointerContext(pointerTap.point, mouse.button, "tap")
             internal.interactionActive = true
             sfx.dispatch("control.press.begin", internal.activeContext)
             root.pressed()
@@ -274,22 +272,21 @@ FocusScope {
             if (internal.interactionActive) {
                 sfx.dispatch("control.press.cancel", internal.activeContext)
                 internal.interactionActive = false
-                internal.activeContext = ({ inputSource: "unknown" })
+                internal.activeContext = ({
+                        inputSource: "unknown"
+                    })
                 resetInteractionTimer.stop()
             }
         }
 
-        onPressAndHold: function(mouse) {
-            const context = internal.pointerContext(
-                pointerTap.point, mouse.button, "longPress"
-            )
+        onPressAndHold: function (mouse) {
+            const context = internal.pointerContext(pointerTap.point, mouse.button, "longPress")
             sfx.dispatch("control.press.hold", context)
         }
 
-        onClicked: function(mouse) {
+        onClicked: function (mouse) {
             if (mouse.button === Qt.RightButton) {
-                sfx.dispatch("control.click.context",
-                    internal.pointerContext(pointerTap.point, mouse.button, "tap"))
+                sfx.dispatch("control.click.context", internal.pointerContext(pointerTap.point, mouse.button, "tap"))
             } else {
                 control.click()
             }
@@ -347,7 +344,6 @@ FocusScope {
                 sfx.dispatch("control.click.double", context)
             }
         }
-
     }
 
     Timer {
