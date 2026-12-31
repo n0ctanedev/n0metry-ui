@@ -75,7 +75,7 @@ FocusScope {
                 stateContext: ({
                         checked: control.checked,
                         hovered: control.hovered,
-                        pressed: control.pressed,
+                        pressed: pointerArea.pressed || control.pressed,
                         disabled: !control.enabled
                     })
             }
@@ -117,20 +117,15 @@ FocusScope {
         }
 
         onPressed: {
-            if (pointerTap.pressed) {
-                internal.activeContext = {
-                    inputSource: "pointer",
-                    pointerDevice: "unknown",
-                    pointerType: "unknown",
-                    pointerButton: "primary",
-                    gesture: "tap"
-                }
-            }
+            if (internal.activeContext.inputSource === "pointer")
+                return
             internal.interactionActive = true
             Private.RadioGroupContext.set(root.group, internal.activeContext)
             sfx.dispatch("control.press.begin", internal.activeContext)
         }
         onReleased: {
+            if (internal.activeContext.inputSource === "pointer")
+                return
             sfx.dispatch("control.press.end", internal.activeContext)
             resetInteractionTimer.start()
             groupContextReset.start()
@@ -160,22 +155,50 @@ FocusScope {
             }
         }
 
-        TapHandler {
-            id: pointerTap
-            acceptedButtons: Qt.LeftButton
-            gesturePolicy: TapHandler.DragThreshold
 
-            onPressedChanged: {
-                if (pressed) {
-                    internal.activeContext = {
-                        inputSource: "pointer",
-                        pointerDevice: "unknown",
-                        pointerType: "unknown",
-                        pointerButton: "primary",
-                        gesture: "tap"
-                    }
-                }
+    }
+
+
+    MouseArea {
+        id: pointerArea
+
+        anchors.fill: parent
+        z: 1
+        enabled: control.enabled
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton
+
+        onPressed: {
+            internal.activeContext = {
+                inputSource: "pointer",
+                pointerDevice: "unknown",
+                pointerType: "unknown",
+                pointerButton: "primary",
+                gesture: "tap"
             }
+            internal.interactionActive = true
+            Private.RadioGroupContext.set(root.group, internal.activeContext)
+            sfx.dispatch("control.press.begin", internal.activeContext)
+        }
+
+        onReleased: {
+            sfx.dispatch("control.press.end", internal.activeContext)
+            resetInteractionTimer.start()
+            groupContextReset.start()
+        }
+
+        onCanceled: {
+            if (internal.interactionActive)
+                sfx.dispatch("control.press.cancel", internal.activeContext)
+            internal.interactionActive = false
+            internal.activeContext = ({ inputSource: "unknown" })
+            resetInteractionTimer.stop()
+            Private.RadioGroupContext.clear(root.group)
+        }
+
+        onClicked: {
+            control.forceActiveFocus()
+            control.click()
         }
     }
 
