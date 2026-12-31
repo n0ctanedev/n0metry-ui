@@ -34,6 +34,20 @@ Item {
         return item&&Number.isFinite(item.gain)?Math.max(0,Math.min(1,item.gain)):0
     }
     function preset() { return EventRegistry.presetName(settings.channels) }
+    function setPreset(name) {
+        const presetSettings = EventRegistry.presetChannels[name]
+        if (!presetSettings)
+            return { valid: false, diagnostic: "Choose All sounds, Events, or None." }
+        const channels = Object.assign({}, settings.channels || ({}))
+        for (let i = 0; i < EventRegistry.channels.length; ++i) {
+            const channel = EventRegistry.channels[i]
+            const current = Object.assign({}, channels[channel] || ({}))
+            current.enabled = presetSettings[channel] === true
+            channels[channel] = current
+        }
+        settings = Object.assign({}, settings, { channels: channels })
+        return { valid: true, diagnostic: "" }
+    }
     function validateLocalOverride(id,path) {
         if(!EventRegistry.isKnownEvent(id))return {valid:false,diagnostic:"Unknown canonical event ID."}
         if(typeof path!=="string"||!path.length||path[0]!=="/")return {valid:false,diagnostic:"Use an absolute local file path."}
@@ -61,9 +75,10 @@ Item {
         if(!result.known)return {accepted:false,played:false,reason:"unknown-event"}
         if(!channelEnabled(result.channel))return {accepted:true,played:false,reason:"channel-disabled",channel:result.channel}
         if(!result.filePath)return {accepted:true,played:false,reason:"silent-fallback",channel:result.channel}
-        const now=Date.now(), last=recentEventTimes[id]||0
+        const deduplicationKey = id + "|" + EventRegistry.contextKey(context || ({}))
+        const now=Date.now(), last=recentEventTimes[deduplicationKey]||0
         if(now-last<(result.channel==="Response"?45:16))return {accepted:true,played:false,reason:"coalesced",channel:result.channel}
-        const recent=Object.assign({},recentEventTimes); recent[id]=now; recentEventTimes=recent
+        const recent=Object.assign({},recentEventTimes); recent[deduplicationKey]=now; recentEventTimes=recent
         const played=playbackServiceObject.play(result.filePath,channelGain(result.channel),id,result.channel)
         return {accepted:true,played:played,eventId:id,channel:result.channel,source:result.source}
     }

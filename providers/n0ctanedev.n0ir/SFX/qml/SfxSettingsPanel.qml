@@ -18,6 +18,18 @@ Column {
         next[name]=item
         provider.settings=Object.assign({},provider.settings,{channels:next})
     }
+    Label { text: "Playback preset" }
+    ComboBox {
+        width: 380
+        model: ["All sounds", "Events", "None", "Custom"]
+        currentIndex: model.indexOf(root.provider ? root.provider.preset() : "All sounds")
+        onActivated: {
+            if (currentText !== "Custom" && root.provider) {
+                const result = root.provider.setPreset(currentText)
+                root.statusText = result.diagnostic
+            }
+        }
+    }
     Repeater {
         model:["Events","Attentions","Response"]
         delegate:Column {

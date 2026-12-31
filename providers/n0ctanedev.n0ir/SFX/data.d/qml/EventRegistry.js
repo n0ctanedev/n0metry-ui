@@ -41,10 +41,14 @@ function resolve(id,context,mappings,overrides) {
         if(exact)keys.push(id+"|"+exact)
         var component=context&&context.controlKind
         var input=context&&context.inputSource
-        var device=context&&(context.pointerDevice||context.keyboardKind||context.gamepadButton)
-        if(component&&input&&device)keys.push(id+"|component="+component+";inputSource="+input+";device="+device)
-        if(component)keys.push(id+"|component="+component)
-        if(input&&device)keys.push(id+"|inputSource="+input+";device="+device)
+        var deviceField=context&&context.pointerDevice?"pointerDevice":
+            context&&context.keyboardKind?"keyboardKind":
+            context&&context.gamepadButton?"gamepadButton":""
+        var device=deviceField?context[deviceField]:""
+        if(component&&input&&device)
+            keys.push(id+"|controlKind="+component+";inputSource="+input+";"+deviceField+"="+device)
+        if(component)keys.push(id+"|controlKind="+component)
+        if(input&&device)keys.push(id+"|inputSource="+input+";"+deviceField+"="+device)
         for(var i=0;i<keys.length;++i) {
             var candidate=mapping.variants&&mapping.variants[keys[i]]
             if(candidate)return {known:true,eventId:id,channel:event.channel,filePath:candidate,source:"provider-variant",selector:keys[i]}
