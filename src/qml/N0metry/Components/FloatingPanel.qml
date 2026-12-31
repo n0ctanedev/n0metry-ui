@@ -44,7 +44,7 @@ FocusScope {
                 anchor = root.anchorItem.mapToItem(popup.parent, 0, 0)
                 anchorWidth = root.anchorItem.width
                 anchorHeight = root.anchorItem.height
-            } else if (root.anchorPoint !== null && anchorPoint !== undefined) {
+            } else if (root.anchorPoint !== null && root.anchorPoint !== undefined) {
                 anchor = root.anchorPoint
             } else {
                 return

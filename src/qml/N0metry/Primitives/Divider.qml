@@ -16,9 +16,7 @@ Item {
     QtObject {
         id: internal
 
-        readonly property bool roleValid: root.role === "n0.surface.frame.subtle"
-            || root.role === "n0.surface.frame.default"
-            || root.role === "n0.surface.frame.strong"
+        readonly property bool roleValid: root.role === "n0.surface.frame.subtle" || root.role === "n0.surface.frame.default" || root.role === "n0.surface.frame.strong"
     }
 
     implicitWidth: orientation === Divider.Horizontal ? 0 : surfaceRoleRegion.providerBorderWidth

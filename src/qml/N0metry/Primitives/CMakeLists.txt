@@ -3,8 +3,6 @@ n0metry_add_public_qml_module(Primitives
         TARGET n0metry_private_components
         TARGET n0metry_theme
     QML_FILES
-        TextBlock.qml
-        SfxSettingsPanel.qml
         Surface.qml
         Divider.qml
         DialogSurface.qml
