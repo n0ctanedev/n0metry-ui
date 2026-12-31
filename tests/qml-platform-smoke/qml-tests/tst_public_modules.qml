@@ -332,7 +332,13 @@ TestCase {
     }
 
     function test_buttonPointerSingleClickIsClassifiedOnce() {
-        mouseClick(testButton, Qt.LeftButton)
+        const pointerArea = findChild(testButton, "n0metry-button-pointer-area")
+        verify(pointerArea !== null, "Button pointer surface was not created.")
+        verify(pointerArea.visible && pointerArea.enabled && pointerArea.width > 0 && pointerArea.height > 0,
+               "Button pointer surface geometry invalid: visible=" + pointerArea.visible
+               + ", enabled=" + pointerArea.enabled + ", width=" + pointerArea.width
+               + ", height=" + pointerArea.height)
+        mouseClick(pointerArea, Qt.LeftButton)
         tryVerify(function () {
             return buttonClickedSpy.count === 1
         }, 3000, "The pointer press did not reach the public Button activation path. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
@@ -360,7 +366,14 @@ TestCase {
         })
         verify(checkBox !== null)
         compare(checkBox.checked, false)
-        mouseClick(checkBox, Qt.LeftButton)
+        const checkBoxPointerArea = findChild(checkBox, "n0metry-checkbox-pointer-area")
+        verify(checkBoxPointerArea !== null, "CheckBox pointer surface was not created.")
+        verify(checkBoxPointerArea.visible && checkBoxPointerArea.enabled
+               && checkBoxPointerArea.width > 0 && checkBoxPointerArea.height > 0,
+               "CheckBox pointer surface geometry invalid: visible=" + checkBoxPointerArea.visible
+               + ", enabled=" + checkBoxPointerArea.enabled + ", width=" + checkBoxPointerArea.width
+               + ", height=" + checkBoxPointerArea.height)
+        mouseClick(checkBoxPointerArea, Qt.LeftButton)
         tryVerify(function () {
             return checkBox.checked === true
         }, 2000, "CheckBox pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
@@ -380,7 +393,14 @@ TestCase {
             text: "Enable"
         })
         verify(toggle !== null)
-        mouseClick(toggle, Qt.LeftButton)
+        const switchPointerArea = findChild(toggle, "n0metry-switch-pointer-area")
+        verify(switchPointerArea !== null, "Switch pointer surface was not created.")
+        verify(switchPointerArea.visible && switchPointerArea.enabled
+               && switchPointerArea.width > 0 && switchPointerArea.height > 0,
+               "Switch pointer surface geometry invalid: visible=" + switchPointerArea.visible
+               + ", enabled=" + switchPointerArea.enabled + ", width=" + switchPointerArea.width
+               + ", height=" + switchPointerArea.height)
+        mouseClick(switchPointerArea, Qt.LeftButton)
         tryVerify(function () {
             return toggle.checked === true
         }, 2000, "Switch pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
@@ -416,7 +436,14 @@ TestCase {
         verify(first !== null && second !== null)
         first.checked = true
         compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-        mouseClick(second, Qt.LeftButton)
+        const radioPointerArea = findChild(second, "n0metry-radioButton-pointer-area")
+        verify(radioPointerArea !== null, "RadioButton pointer surface was not created.")
+        verify(radioPointerArea.visible && radioPointerArea.enabled
+               && radioPointerArea.width > 0 && radioPointerArea.height > 0,
+               "RadioButton pointer surface geometry invalid: visible=" + radioPointerArea.visible
+               + ", enabled=" + radioPointerArea.enabled + ", width=" + radioPointerArea.width
+               + ", height=" + radioPointerArea.height)
+        mouseClick(radioPointerArea, Qt.LeftButton)
         tryVerify(function () {
             return second.checked === true
         }, 2000, "RadioButton pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
