@@ -30,20 +30,150 @@ Item {
     height: 420
     visible: true
 
+    Components.Button {
+        id: testButton
+        x: 12
+        y: 332
+        width: 180
+        height: 44
+        text: "Execute"
+    }
+
+    Primitives.Surface {
+        id: standaloneSurface
+        x: 12
+        y: 12
+        width: 180
+        height: 96
+        role: "n0.surface.background.panel"
+
+        Primitives.TextBlock {
+            text: "Surface content"
+            width: 132
+        }
+    }
+
+    Primitives.DialogSurface {
+        id: dialogSurface
+        width: 160
+        height: 88
+    }
+
+    Primitives.SidebarSurface {
+        id: sidebarSurface
+        width: 160
+        height: 88
+    }
+
+    Primitives.FloatingPanelSurface {
+        id: floatingSurface
+        width: 160
+        height: 88
+    }
+
+    Layouts.Row {
+        id: rowLayout
+        x: 12
+        y: 124
+        width: 180
+        height: 40
+
+        Item {
+            Layout.preferredWidth: 40
+            Layout.preferredHeight: 24
+        }
+
+        Item {
+            Layout.preferredWidth: 60
+            Layout.preferredHeight: 24
+        }
+    }
+
+    Layouts.Column {
+        id: columnLayout
+        x: 12
+        y: 172
+        width: 180
+        height: 80
+
+        Item {
+            Layout.preferredWidth: 40
+            Layout.preferredHeight: 20
+        }
+
+        Item {
+            Layout.preferredWidth: 60
+            Layout.preferredHeight: 30
+        }
+    }
+
+    Layouts.Grid {
+        id: gridLayout
+        x: 204
+        y: 124
+        width: 120
+        height: 80
+        columns: 2
+        rowSpacing: 4
+        columnSpacing: 6
+
+        Item {
+            Layout.preferredWidth: 30
+            Layout.preferredHeight: 20
+        }
+
+        Item {
+            Layout.preferredWidth: 40
+            Layout.preferredHeight: 20
+        }
+    }
+
+    Layouts.Flow {
+        id: flowLayout
+        x: 204
+        y: 212
+        width: 80
+        height: 80
+        flowDirection: Layouts.Flow.LeftToRight
+        spacing: 4
+
+        Item {
+            width: 50
+            height: 20
+        }
+
+        Item {
+            width: 50
+            height: 20
+        }
+    }
+
+    Layouts.ScrollRegion {
+        id: scrollRegion
+        x: 12
+        y: 264
+        width: 100
+        height: 60
+
+        Item {
+            width: 240
+            height: 120
+        }
+    }
+
+    Geometry.Shape {
+        id: geometryFacade
+        width: 72
+        height: 48
+    }
+
     TestCase {
         id: testCase
         name: "N0metryPublicModuleImportSmoke"
         anchors.fill: parent
         when: windowShown
 
-        Components.Button {
-            id: testButton
-            x: 12
-            y: 332
-            width: 180
-            height: 44
-            text: "Execute"
-        }
+
 
         SignalSpy {
             id: buttonClickedSpy
@@ -57,133 +187,25 @@ Item {
             signalName: "toggled"
         }
 
-        Primitives.Surface {
-            id: standaloneSurface
-            x: 12
-            y: 12
-            width: 180
-            height: 96
-            role: "n0.surface.background.panel"
 
-            Primitives.TextBlock {
-                text: "Surface content"
-                width: 132
-            }
-        }
 
-        Primitives.DialogSurface {
-            id: dialogSurface
-            width: 160
-            height: 88
-        }
 
-        Primitives.SidebarSurface {
-            id: sidebarSurface
-            width: 160
-            height: 88
-        }
 
-        Primitives.FloatingPanelSurface {
-            id: floatingSurface
-            width: 160
-            height: 88
-        }
 
-        Layouts.Row {
-            id: rowLayout
-            x: 12
-            y: 124
-            width: 180
-            height: 40
 
-            Item {
-                Layout.preferredWidth: 40
-                Layout.preferredHeight: 24
-            }
 
-            Item {
-                Layout.preferredWidth: 60
-                Layout.preferredHeight: 24
-            }
-        }
 
-        Layouts.Column {
-            id: columnLayout
-            x: 12
-            y: 172
-            width: 180
-            height: 80
 
-            Item {
-                Layout.preferredWidth: 40
-                Layout.preferredHeight: 20
-            }
 
-            Item {
-                Layout.preferredWidth: 60
-                Layout.preferredHeight: 30
-            }
-        }
 
-        Layouts.Grid {
-            id: gridLayout
-            x: 204
-            y: 124
-            width: 120
-            height: 80
-            columns: 2
-            rowSpacing: 4
-            columnSpacing: 6
 
-            Item {
-                Layout.preferredWidth: 30
-                Layout.preferredHeight: 20
-            }
 
-            Item {
-                Layout.preferredWidth: 40
-                Layout.preferredHeight: 20
-            }
-        }
 
-        Layouts.Flow {
-            id: flowLayout
-            x: 204
-            y: 212
-            width: 80
-            height: 80
-            flowDirection: Layouts.Flow.LeftToRight
-            spacing: 4
 
-            Item {
-                width: 50
-                height: 20
-            }
 
-            Item {
-                width: 50
-                height: 20
-            }
-        }
 
-        Layouts.ScrollRegion {
-            id: scrollRegion
-            x: 12
-            y: 264
-            width: 100
-            height: 60
 
-            Item {
-                width: 240
-                height: 120
-            }
-        }
 
-        Geometry.Shape {
-            id: geometryFacade
-            width: 72
-            height: 48
-        }
 
         Component {
             id: dividerFactory
@@ -361,7 +383,7 @@ Item {
         }
 
         function test_checkboxAndSwitchUseCanonicalToggleSemantics() {
-            const checkBox = checkBoxFactory.createObject(testCase, {
+            const checkBox = checkBoxFactory.createObject(testScene, {
                 x: 12,
                 y: 12,
                 width: 160,
@@ -386,7 +408,7 @@ Item {
             compare(checkEvents.length, 1)
 
             n0metryRuntime.sfxDispatcher.clear()
-            const toggle = switchFactory.createObject(testCase, {
+            const toggle = switchFactory.createObject(testScene, {
                 x: 12,
                 y: 60,
                 width: 180,
@@ -415,7 +437,7 @@ Item {
 
         function test_radioButtonGroupIsExclusiveAndProgrammaticSyncIsSilent() {
             const group = radioGroupFactory.createObject(testCase)
-            const first = radioButtonFactory.createObject(testCase, {
+            const first = radioButtonFactory.createObject(testScene, {
                 x: 12,
                 y: 12,
                 width: 140,
@@ -423,7 +445,7 @@ Item {
                 text: "First",
                 group: group
             })
-            const second = radioButtonFactory.createObject(testCase, {
+            const second = radioButtonFactory.createObject(testScene, {
                 x: 12,
                 y: 60,
                 width: 140,
@@ -456,13 +478,13 @@ Item {
         }
 
         function test_textInputsKeepApprovedDefaultsAndProgrammaticUpdatesSilent() {
-            const field = textFieldFactory.createObject(testCase, {
+            const field = textFieldFactory.createObject(testScene, {
                 width: 220,
                 text: "initial",
                 placeholderText: "Name",
                 maximumLength: 12
             })
-            const area = textAreaFactory.createObject(testCase, {
+            const area = textAreaFactory.createObject(testScene, {
                 width: 220,
                 height: 120,
                 text: "notes",
@@ -494,7 +516,7 @@ Item {
         }
 
         function test_sliderRangeAndProgressSemantics() {
-            const slider = sliderFactory.createObject(testCase, {
+            const slider = sliderFactory.createObject(testScene, {
                 width: 220,
                 height: 40,
                 from: 5,
@@ -502,7 +524,7 @@ Item {
                 value: 7,
                 stepSize: 1
             })
-            const progress = progressBarFactory.createObject(testCase, {
+            const progress = progressBarFactory.createObject(testScene, {
                 width: 220,
                 height: 12,
                 from: 0,
@@ -530,7 +552,7 @@ Item {
                 return testButton.activeFocus
             }, 1000)
 
-            const dialog = dialogFactory.createObject(testCase, {
+            const dialog = dialogFactory.createObject(testScene, {
                 width: 220,
                 height: 160,
                 title: "Confirm"
@@ -582,7 +604,7 @@ Item {
         }
 
         function test_sidebarDockedSizingAndOverlayLifecycleAreSeparate() {
-            const docked = dockedSidebarFactory.createObject(testCase, {
+            const docked = dockedSidebarFactory.createObject(testScene, {
                 width: 140,
                 height: 120,
                 presentation: Components.Sidebar.Docked
@@ -597,7 +619,7 @@ Item {
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
             docked.destroy()
 
-            const overlay = overlaySidebarFactory.createObject(testCase, {
+            const overlay = overlaySidebarFactory.createObject(testScene, {
                 width: 140,
                 height: 120,
                 presentation: Components.Sidebar.Overlay,
@@ -631,7 +653,7 @@ Item {
         }
 
         function test_floatingPanelRequiresAnchorAndClosesWithCanonicalLifecycle() {
-            const panel = floatingPanelFactory.createObject(testCase, {
+            const panel = floatingPanelFactory.createObject(testScene, {
                 anchorPoint: Qt.point(190, 180),
                 preferredPlacement: Components.FloatingPanel.Above
             })
@@ -663,7 +685,7 @@ Item {
         }
 
         function test_menuAndMenuItemUseCanonicalLifecycleAndActivation() {
-            const menu = menuFactory.createObject(testCase)
+            const menu = menuFactory.createObject(testScene)
             verify(menu !== null)
             compare(menu.contentData.length, 1)
             const menuItem = menu.contentData[0]
