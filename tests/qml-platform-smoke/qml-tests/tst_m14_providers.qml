@@ -378,13 +378,23 @@ TestCase {
             "The Qt Multimedia test must expose the configured virtual audio output.")
         const voices = sfx.playbackService.voices
         compare(voices.length, 8)
-        tryVerify(function () {
+        const allVoicesReady = tryVerify(function () {
             for (let i = 0; i < voices.length; ++i) {
                 if (voices[i].status !== SoundEffect.Ready)
                     return false
             }
             return true
-        }, 5000, "Not all packaged WAV voices reached SoundEffect.Ready.")
+        }, 5000)
+        const voiceStates = voices.map(function (voice, index) {
+            return index + ": status=" + voice.status
+                + ", source=" + voice.source.toString()
+                + ", playing=" + voice.playing
+        }).join(" | ")
+        verify(allVoicesReady,
+            "Packaged SoundEffect voices did not reach Ready. " + voiceStates
+            + "; outputs=" + sfx.playbackService.audioOutputAvailable
+            + "; preloaded=" + sfx.playbackService.preloadedPaths.join(",")
+            + "; backend=" + sfx.playbackService.backendDiagnostic)
 
         playbackStartedSpy.clear()
         verify(sfx.playbackService.play(
