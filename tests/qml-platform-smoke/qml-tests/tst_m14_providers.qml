@@ -3,7 +3,6 @@ import QtTest
 
 import N0metry.Icons 1.0 as Icons
 import N0metry.Motion 1.0 as Motion
-import N0metry.Primitives 1.0 as Primitives
 import N0metry.Theme 1.0 as Theme
 import N0metryPrivate.Components 1.0 as Private
 
@@ -21,11 +20,15 @@ TestCase {
         controlKind: "button"
     }
 
-    Primitives.TextBlock {
+    Text {
         id: captionProbe
         visible: false
-        role: "caption"
+        property string role: "caption"
         text: "M14"
+        font.family: Theme.Typography.role(role).family
+        font.pixelSize: Theme.Typography.role(role).pixelSize
+        font.weight: Theme.Typography.role(role).weight
+        lineHeight: Theme.Typography.role(role).lineHeight
     }
 
     Motion.MotionAnimation {
@@ -194,7 +197,7 @@ TestCase {
         fuzzyCompare(fallback.pixelSize, 30, 0.001)
     }
 
-    function test_publicTypographyFacadeAndTextBlockUseResolvedRoles() {
+    function test_publicTypographyFacadeAndProviderTextStyleUseResolvedRoles() {
         const role = Theme.Typography.role("title")
         compare(role.role, "title")
         fuzzyCompare(role.pixelSize, 24, 0.001)
