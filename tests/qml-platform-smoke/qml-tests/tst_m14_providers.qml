@@ -5,6 +5,7 @@ import N0metry.Icons 1.0 as Icons
 import N0metry.Motion 1.0 as Motion
 import N0metry.Primitives 1.0 as Primitives
 import N0metry.Theme 1.0 as Theme
+import N0metryPrivate.Components 1.0 as Private
 
 TestCase {
     name: "N0metryM14Providers"
@@ -14,6 +15,11 @@ TestCase {
     property var iconography: providerTestHost.iconProvider
     property var motion: providerTestHost.motionProvider
     property var sfx: providerTestHost.sfxProvider
+
+    Private.ComponentSfx {
+        id: manifestProbe
+        controlKind: "button"
+    }
 
     Primitives.TextBlock {
         id: captionProbe
@@ -46,6 +52,60 @@ TestCase {
         sfx.resetAllOverrides()
         sfx.recentEventTimes = ({})
         sfx.setPreset("All sounds")
+    }
+
+    function test_componentBindingManifestsAreImmutableAndMatchCanonicalSfxChannels() {
+        const names = [
+            "button", "checkBox", "radioButton", "switch", "textField", "textArea",
+            "slider", "progressBar", "dialog", "sidebar", "floatingPanel", "menu", "menuItem"
+        ]
+        compare(manifestProbe.manifest.component, "button")
+        verify(Object.isFrozen(manifestProbe.manifest))
+        compare(Private.ComponentSfx ? names.length : 0, 13)
+
+        let boundEventCount = 0
+        for (let i = 0; i < names.length; ++i) {
+            manifestProbe.controlKind = names[i]
+            const manifest = manifestProbe.manifest
+            verify(manifest !== null, "Missing immutable manifest for " + names[i])
+            compare(manifest.component, names[i])
+            verify(Object.isFrozen(manifest))
+            verify(Object.isFrozen(manifest.surfaces))
+            verify(Object.isFrozen(manifest.events))
+
+            const seenRoles = []
+            for (let j = 0; j < manifest.surfaces.length; ++j) {
+                const binding = manifest.surfaces[j]
+                verify(binding.role.indexOf("n0.surface.") === 0)
+                verify(seenRoles.indexOf(binding.region) < 0, "Duplicate region " + binding.region)
+                seenRoles.push(binding.region)
+            }
+
+            const seenEvents = []
+            for (let j = 0; j < manifest.events.length; ++j) {
+                const binding = manifest.events[j]
+                verify(sfx.eventIds.indexOf(binding.id) >= 0,
+                       "Manifest references unknown canonical event " + binding.id)
+                compare(sfx.channelFor(binding.id), binding.channel)
+                verify(binding.trigger.length > 0)
+                verify(Object.isFrozen(binding))
+                verify(Object.isFrozen(binding.context))
+                verify(binding.context.indexOf("controlKind") >= 0)
+                verify(seenEvents.indexOf(binding.id) < 0,
+                       "Duplicate event binding " + binding.id + " on " + names[i])
+                seenEvents.push(binding.id)
+                ++boundEventCount
+            }
+            if (names[i] === "progressBar")
+                compare(manifest.events.length, 0)
+        }
+        verify(boundEventCount > 0)
+        manifestProbe.controlKind = "checkBox"
+        verify(!manifestProbe.dispatch("control.activate", { inputSource: "programmatic" }),
+               "A Component dispatched an event outside its immutable manifest.")
+        manifestProbe.controlKind = "button"
+        verify(!manifestProbe.dispatch("n0.sfx.feedback.success", { inputSource: "programmatic" }),
+               "A Component dispatched a host-owned outcome event.")
     }
 
     function test_typographyRoleFallbackAndGlobalScaleComposition() {
