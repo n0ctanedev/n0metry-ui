@@ -1,4 +1,3 @@
-
 import QtQuick
 import QtQuick.Controls as Controls
 import N0metryPrivate.Components 1.0 as Private
@@ -29,7 +28,9 @@ FocusScope {
 
     QtObject {
         id: internal
-        property var activeContext: ({ inputSource: "unknown" })
+        property var activeContext: ({
+                inputSource: "unknown"
+            })
         property bool editSession: false
         property bool editStarted: false
         property string previousText: ""
@@ -44,7 +45,11 @@ FocusScope {
         anchors.fill: control
         z: 0
         surfaceRole: "n0.surface.frame.default"
-        stateContext: ({ invalid: root.invalid, disabled: !root.enabled, focused: control.visualFocus })
+        stateContext: ({
+                invalid: root.invalid,
+                disabled: !root.enabled,
+                focused: control.visualFocus
+            })
     }
 
     Private.SurfaceRegion {
@@ -52,7 +57,11 @@ FocusScope {
         anchors.margins: 1
         z: 0
         surfaceRole: "n0.surface.background.sunken"
-        stateContext: ({ invalid: root.invalid, disabled: !root.enabled, focused: control.visualFocus })
+        stateContext: ({
+                invalid: root.invalid,
+                disabled: !root.enabled,
+                focused: control.visualFocus
+            })
     }
 
     Controls.TextArea {
@@ -69,11 +78,13 @@ FocusScope {
         font.pixelSize: root.textStyle.pixelSize
         font.weight: root.textStyle.weight
         color: Theme.Palette.tokens["n0.color.text.primary"].tint1
-        background: Item { visible: false }
+        background: Item {
+            visible: false
+        }
         Accessible.ignored: true
 
         Keys.priority: Keys.BeforeItem
-        Keys.onPressed: function(event) {
+        Keys.onPressed: function (event) {
             internal.activeContext = {
                 inputSource: "keyboard",
                 keyboardKind: "unknown",
@@ -146,9 +157,15 @@ FocusScope {
 
     onActiveFocusChanged: {
         if (activeFocus) {
-            sfx.dispatch("control.focus.enter", { inputSource: "unknown", keyboardKind: "unknown" })
+            sfx.dispatch("control.focus.enter", {
+                inputSource: "unknown",
+                keyboardKind: "unknown"
+            })
         } else {
-            sfx.dispatch("control.focus.leave", { inputSource: "unknown", keyboardKind: "unknown" })
+            sfx.dispatch("control.focus.leave", {
+                inputSource: "unknown",
+                keyboardKind: "unknown"
+            })
             internal.editSession = false
             internal.editStarted = false
         }

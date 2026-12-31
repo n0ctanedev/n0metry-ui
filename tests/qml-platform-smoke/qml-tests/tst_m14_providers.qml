@@ -48,17 +48,16 @@ TestCase {
             "text.scale": 100,
             "density.mode": "comfortable"
         }
-        motion.accessibilityContext = { reducedMotion: false }
+        motion.accessibilityContext = {
+            reducedMotion: false
+        }
         sfx.resetAllOverrides()
         sfx.recentEventTimes = ({})
         sfx.setPreset("All sounds")
     }
 
     function test_componentBindingManifestsAreImmutableAndMatchCanonicalSfxChannels() {
-        const names = [
-            "button", "checkBox", "radioButton", "switch", "textField", "textArea",
-            "slider", "progressBar", "dialog", "sidebar", "floatingPanel", "menu", "menuItem"
-        ]
+        const names = ["button", "checkBox", "radioButton", "switch", "textField", "textArea", "slider", "progressBar", "dialog", "sidebar", "floatingPanel", "menu", "menuItem"]
         compare(manifestProbe.manifest.component, "button")
         verify(Object.isFrozen(manifestProbe.manifest))
         compare(names.length, 13)
@@ -84,16 +83,14 @@ TestCase {
             const seenEvents = []
             for (let j = 0; j < manifest.events.length; ++j) {
                 const binding = manifest.events[j]
-                verify(sfx.eventIds.indexOf(binding.id) >= 0,
-                       "Manifest references unknown canonical event " + binding.id)
+                verify(sfx.eventIds.indexOf(binding.id) >= 0, "Manifest references unknown canonical event " + binding.id)
                 compare(sfx.channelFor(binding.id), binding.channel)
                 verify(binding.trigger.length > 0)
                 verify(Object.isFrozen(binding))
                 verify(Object.isFrozen(binding.context))
                 verify(binding.context.indexOf("controlKind") >= 0)
-                verify(seenEvents.indexOf(binding.id) < 0,
-                       "Duplicate event binding " + binding.id + " on " + names[i])
-                seenEvents.push(binding.id)
+                verify(seenEvents.indexOf(binding.id) < 0, "Duplicate event binding " + binding.id + " on " + names[i])
+                seenEvents.push(binding.id);
                 ++boundEventCount
             }
             if (names[i] === "progressBar")
@@ -107,11 +104,13 @@ TestCase {
         verify(sidebarOpen !== undefined)
         verify(sidebarOpen.context.indexOf("presentation") >= 0)
         manifestProbe.controlKind = "checkBox"
-        verify(!manifestProbe.dispatch("control.activate", { inputSource: "programmatic" }),
-               "A Component dispatched an event outside its immutable manifest.")
+        verify(!manifestProbe.dispatch("control.activate", {
+            inputSource: "programmatic"
+        }), "A Component dispatched an event outside its immutable manifest.")
         manifestProbe.controlKind = "button"
-        verify(!manifestProbe.dispatch("n0.sfx.feedback.success", { inputSource: "programmatic" }),
-               "A Component dispatched a host-owned outcome event.")
+        verify(!manifestProbe.dispatch("n0.sfx.feedback.success", {
+            inputSource: "programmatic"
+        }), "A Component dispatched a host-owned outcome event.")
     }
 
     function test_componentSfxRejectsInvalidTypedAndUnboundContextSelectors() {
@@ -241,8 +240,7 @@ TestCase {
         const rendered = grabImage(icon)
         compare(rendered.width, 20)
         compare(rendered.height, 20)
-        verify(rendered.alpha(10, 10) > 0,
-               "The Close icon did not paint its center stroke.")
+        verify(rendered.alpha(10, 10) > 0, "The Close icon did not paint its center stroke.")
 
         icon.name = "not-a-real-icon"
         verify(!icon.valid)
@@ -251,23 +249,25 @@ TestCase {
     }
 
     function test_publicIconFacadeTracksNameSizeAndTint() {
-        const icon = Qt.createQmlObject(
-            'import QtQuick; import N0metry.Icons 1.0; Icon { name: "check"; size: 18; color: "#00E5FF" }',
-            this, "m14-icon.qml"
-        )
+        const icon = Qt.createQmlObject('import QtQuick; import N0metry.Icons 1.0; Icon { name: "check"; size: 18; color: "#00E5FF" }', this, "m14-icon.qml")
         verify(icon !== null)
-        tryVerify(function () { return icon.available }, 3000)
+        tryVerify(function () {
+            return icon.available
+        }, 3000)
         compare(icon.width, 18)
         icon.name = "close"
-        tryVerify(function () { return icon.available }, 3000)
+        tryVerify(function () {
+            return icon.available
+        }, 3000)
         verify(waitForRendering(icon, 3000), "Public Icon facade did not render its provider asset.")
         const rendered = grabImage(icon)
         compare(rendered.width, 18)
         compare(rendered.height, 18)
-        verify(rendered.alpha(9, 9) > 0,
-               "The public Icon facade did not paint the Close icon.")
+        verify(rendered.alpha(9, 9) > 0, "The public Icon facade did not paint the Close icon.")
         icon.name = "missing"
-        tryVerify(function () { return !icon.available }, 3000)
+        tryVerify(function () {
+            return !icon.available
+        }, 3000)
         icon.destroy()
     }
 
@@ -280,7 +280,9 @@ TestCase {
         compare(motionAnimationProbe.easing.type, Easing.OutQuad)
         verify(motionTransitionProbe.enabled)
 
-        motion.accessibilityContext = { reducedMotion: true }
+        motion.accessibilityContext = {
+            reducedMotion: true
+        }
         compare(Motion.Policy.reducedMotion, true)
         compare(Motion.Policy.duration("standard"), 0)
         compare(Motion.Policy.easing("standard"), Easing.Linear)
@@ -288,7 +290,9 @@ TestCase {
         compare(motionAnimationProbe.duration, 0)
         verify(!motionTransitionProbe.enabled)
 
-        motion.accessibilityContext = { reducedMotion: false }
+        motion.accessibilityContext = {
+            reducedMotion: false
+        }
         compare(Motion.Policy.duration("standard"), 160)
     }
 
@@ -317,11 +321,7 @@ TestCase {
         verify(Object.isFrozen(sfx.presetMap))
         verify(sfx.playbackService.backendDiagnostic.length > 0)
 
-        const fallbackVoice = Qt.createQmlObject(
-            'import QtQml; QtObject { property url fallbackSource: "file:///tmp/family.wav"; property url source: ""; property bool fallbackAttempted: false; property bool pendingPlayback: false; property string eventId: "n0.sfx.control.activate" }',
-            sfx.playbackService,
-            "m14-fallback-voice"
-        )
+        const fallbackVoice = Qt.createQmlObject('import QtQml; QtObject { property url fallbackSource: "file:///tmp/family.wav"; property url source: ""; property bool fallbackAttempted: false; property bool pendingPlayback: false; property string eventId: "n0.sfx.control.activate" }', sfx.playbackService, "m14-fallback-voice")
         verify(fallbackVoice !== null)
         verify(sfx.playbackService.tryFallbackOrSkip(fallbackVoice))
         compare(fallbackVoice.fallbackAttempted, true)
@@ -333,9 +333,7 @@ TestCase {
         fallbackVoice.destroy()
 
         if (!sfx.playbackService.audioOutputAvailable) {
-            const unavailable = sfx.playbackService.play(
-                "../data.d/audio/click.wav", 0.2, "n0.sfx.control.activate", "Events"
-            )
+            const unavailable = sfx.playbackService.play("../data.d/audio/click.wav", 0.2, "n0.sfx.control.activate", "Events")
             compare(unavailable, false)
         }
     }
@@ -374,8 +372,7 @@ TestCase {
         compare(contextFallback.source, "provider-variant")
         compare(contextFallback.filePath, "../data.d/audio/scroll.wav")
         compare(contextFallback.fallbackPath, "../data.d/audio/click.wav")
-        compare(contextFallback.selector,
-                "inputSource=pointer;pointerDevice=mouse;controlKind=slider;valueDirection=increase")
+        compare(contextFallback.selector, "inputSource=pointer;pointerDevice=mouse;controlKind=slider;valueDirection=increase")
 
         const componentInputFallback = sfx.resolveEvent("n0.sfx.control.value.change.step", {
             controlKind: "slider",
@@ -385,8 +382,7 @@ TestCase {
             gesture: "scroll"
         })
         compare(componentInputFallback.source, "provider-variant")
-        compare(componentInputFallback.selector,
-                "inputSource=pointer;pointerDevice=mouse;controlKind=slider")
+        compare(componentInputFallback.selector, "inputSource=pointer;pointerDevice=mouse;controlKind=slider")
 
         const componentFallback = sfx.resolveEvent("n0.sfx.control.value.change.step", {
             controlKind: "slider",
@@ -401,8 +397,7 @@ TestCase {
             gesture: "scroll"
         })
         compare(inputDeviceFallback.source, "provider-variant")
-        compare(inputDeviceFallback.selector,
-                "inputSource=pointer;pointerDevice=touchpad")
+        compare(inputDeviceFallback.selector, "inputSource=pointer;pointerDevice=touchpad")
 
         const noVariantFallback = sfx.resolveEvent("n0.sfx.control.activate", {
             controlKind: "button",
@@ -440,19 +435,14 @@ TestCase {
         verify(!sfx.validateLocalOverride("n0.sfx.control.activate", "/tmp/unsupported.ogg").valid)
         verify(sfx.validateLocalOverride("n0.sfx.control.activate", "/tmp/custom.wav").valid)
 
-        const composed = sfx.composeGestureEvents([
-            "n0.sfx.pointer.click.single",
-            "n0.sfx.control.click.single",
-            "n0.sfx.control.click.double",
-            "n0.sfx.control.activate"
-        ])
+        const composed = sfx.composeGestureEvents(["n0.sfx.pointer.click.single", "n0.sfx.control.click.single", "n0.sfx.control.click.double", "n0.sfx.control.activate"])
         compare(composed.eventIds.join(","), "n0.sfx.control.activate,n0.sfx.control.click.double")
         compare(composed.suppressedEventIds.length, 2)
-        const dispatched = sfx.dispatchGestureEvents([
-            "n0.sfx.pointer.click.single",
-            "n0.sfx.control.click.single",
-            "n0.sfx.control.click.double"
-        ], { controlKind: "button", inputSource: "pointer", pointerDevice: "mouse" })
+        const dispatched = sfx.dispatchGestureEvents(["n0.sfx.pointer.click.single", "n0.sfx.control.click.single", "n0.sfx.control.click.double"], {
+            controlKind: "button",
+            inputSource: "pointer",
+            pointerDevice: "mouse"
+        })
         compare(dispatched.composition.eventIds.length, 1)
         compare(dispatched.composition.eventIds[0], "n0.sfx.control.click.double")
 
@@ -471,20 +461,19 @@ TestCase {
         var invalidValid = true
         var invalidDiagnostic = ""
         ignoreWarning(/Could not open media[.] FFmpeg error description: Invalid data found when processing input/)
-        const invalidStarted = sfx.playbackService.validateAsset(
-            sfx.packageRoot + "/metadata.json",
-            function (valid, diagnostic) {
-                invalidFinished = true
-                invalidValid = valid
-                invalidDiagnostic = diagnostic
-            }
-        )
+        const invalidStarted = sfx.playbackService.validateAsset(sfx.packageRoot + "/metadata.json", function (valid, diagnostic) {
+            invalidFinished = true
+            invalidValid = valid
+            invalidDiagnostic = diagnostic
+        })
         verify(invalidStarted)
-        tryVerify(function () { return invalidFinished }, 5000)
+        tryVerify(function () {
+            return invalidFinished
+        }, 5000)
         compare(invalidValid, false)
         verify(invalidDiagnostic.length > 0)
 
-        const realWav = sfx.packageRoot + "/data.d/audio/click.wav"
+        const realWav = sfx.packageRoot + "/data.d/audio/click.wav";
         const validation = sfx.validateAndSetEventOverride("n0.sfx.control.activate", realWav)
         verify(validation.pending, validation.diagnostic)
         tryVerify(function () {

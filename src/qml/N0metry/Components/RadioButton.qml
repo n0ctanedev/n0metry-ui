@@ -1,4 +1,3 @@
-
 import QtQuick
 import QtQuick.Controls as Controls
 import N0metryPrivate.Components 1.0 as Private
@@ -26,7 +25,10 @@ FocusScope {
     Accessible.focusable: enabled
     Accessible.focused: activeFocus
     Accessible.onPressAction: {
-        internal.activeContext = { inputSource: "accessibility", keyboardKind: "accessibility" }
+        internal.activeContext = {
+            inputSource: "accessibility",
+            keyboardKind: "accessibility"
+        }
         internal.interactionActive = true
         Private.RadioGroupContext.set(root.group, internal.activeContext)
         control.click()
@@ -36,7 +38,9 @@ FocusScope {
 
     QtObject {
         id: internal
-        property var activeContext: ({ inputSource: "unknown" })
+        property var activeContext: ({
+                inputSource: "unknown"
+            })
         property bool interactionActive: false
     }
 
@@ -55,7 +59,9 @@ FocusScope {
         enabled: root.enabled
         Controls.ButtonGroup.group: root.group
 
-        background: Item { visible: false }
+        background: Item {
+            visible: false
+        }
 
         indicator: Item {
             implicitWidth: 18
@@ -67,11 +73,11 @@ FocusScope {
                 anchors.fill: parent
                 surfaceRole: "n0.surface.interactive.quiet"
                 stateContext: ({
-                    checked: control.checked,
-                    hovered: control.hovered,
-                    pressed: control.pressed,
-                    disabled: !control.enabled
-                })
+                        checked: control.checked,
+                        hovered: control.hovered,
+                        pressed: control.pressed,
+                        disabled: !control.enabled
+                    })
             }
 
             Private.SurfaceRegion {
@@ -80,7 +86,9 @@ FocusScope {
                 height: 8
                 visible: control.checked
                 surfaceRole: "n0.surface.selection.selected"
-                stateContext: ({ selected: control.checked })
+                stateContext: ({
+                        selected: control.checked
+                    })
             }
         }
 
@@ -96,7 +104,7 @@ FocusScope {
         }
 
         Keys.priority: Keys.BeforeItem
-        Keys.onPressed: function(event) {
+        Keys.onPressed: function (event) {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 internal.activeContext = {
                     inputSource: "keyboard",
@@ -130,7 +138,9 @@ FocusScope {
         onCanceled: {
             sfx.dispatch("control.press.cancel", internal.activeContext)
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
             Private.RadioGroupContext.clear(root.group)
             resetInteractionTimer.stop()
         }
@@ -138,8 +148,9 @@ FocusScope {
             root.checked = control.checked
             root.toggled(control.checked)
             if (control.checked && internal.interactionActive) {
-                sfx.dispatch("control.select",
-                             Object.assign({}, internal.activeContext, { stateTransition: "inactiveToActive" }))
+                sfx.dispatch("control.select", Object.assign({}, internal.activeContext, {
+                    stateTransition: "inactiveToActive"
+                }))
             } else if (!control.checked && root.group) {
                 const groupContext = Private.RadioGroupContext.take(root.group)
                 if (groupContext)
@@ -183,7 +194,9 @@ FocusScope {
         interval: 0
         onTriggered: {
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
         }
     }
 

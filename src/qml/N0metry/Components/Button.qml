@@ -197,7 +197,9 @@ FocusScope {
                 const button = (pointerTap.point.pressedButtons & Qt.RightButton) ? Qt.RightButton : Qt.LeftButton
                 internal.activeContext = internal.pointerContext(pointerTap.point, button, "tap")
             } else if (internal.activeContext.inputSource === "unknown") {
-                internal.activeContext = { inputSource: "unknown" }
+                internal.activeContext = {
+                    inputSource: "unknown"
+                }
             }
             internal.interactionActive = true
             sfx.dispatch("control.press.begin", internal.activeContext)

@@ -1,4 +1,3 @@
-
 import QtQuick
 import QtQuick.Controls as Controls
 import N0metryPrivate.Components 1.0 as Private
@@ -25,7 +24,10 @@ FocusScope {
     Accessible.focusable: enabled
     Accessible.focused: activeFocus
     Accessible.onPressAction: {
-        internal.activeContext = { inputSource: "accessibility", keyboardKind: "accessibility" }
+        internal.activeContext = {
+            inputSource: "accessibility",
+            keyboardKind: "accessibility"
+        }
         internal.interactionActive = true
         control.click()
         resetInteractionTimer.start()
@@ -33,7 +35,9 @@ FocusScope {
 
     QtObject {
         id: internal
-        property var activeContext: ({ inputSource: "unknown" })
+        property var activeContext: ({
+                inputSource: "unknown"
+            })
         property bool interactionActive: false
     }
 
@@ -51,7 +55,9 @@ FocusScope {
         checked: root.checked
         enabled: root.enabled
 
-        background: Item { visible: false }
+        background: Item {
+            visible: false
+        }
 
         indicator: Item {
             implicitWidth: 36
@@ -63,11 +69,11 @@ FocusScope {
                 anchors.fill: parent
                 surfaceRole: "n0.surface.interactive.quiet"
                 stateContext: ({
-                    checked: control.checked,
-                    hovered: control.hovered,
-                    pressed: control.pressed,
-                    disabled: !control.enabled
-                })
+                        checked: control.checked,
+                        hovered: control.hovered,
+                        pressed: control.pressed,
+                        disabled: !control.enabled
+                    })
             }
 
             Private.SurfaceRegion {
@@ -76,7 +82,10 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 x: control.checked ? parent.width - width - 3 : 3
                 surfaceRole: "n0.surface.interactive.primary"
-                stateContext: ({ checked: control.checked, disabled: !control.enabled })
+                stateContext: ({
+                        checked: control.checked,
+                        disabled: !control.enabled
+                    })
             }
         }
 
@@ -92,7 +101,7 @@ FocusScope {
         }
 
         Keys.priority: Keys.BeforeItem
-        Keys.onPressed: function(event) {
+        Keys.onPressed: function (event) {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 internal.activeContext = {
                     inputSource: "keyboard",
@@ -123,17 +132,18 @@ FocusScope {
         onCanceled: {
             sfx.dispatch("control.press.cancel", internal.activeContext)
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
             resetInteractionTimer.stop()
         }
         onToggled: {
             root.checked = control.checked
             root.toggled(control.checked)
             if (internal.interactionActive)
-                sfx.dispatch(control.checked ? "control.toggle.activate" : "control.toggle.deactivate",
-                             Object.assign({}, internal.activeContext, {
-                                 stateTransition: control.checked ? "inactiveToActive" : "activeToInactive"
-                             }))
+                sfx.dispatch(control.checked ? "control.toggle.activate" : "control.toggle.deactivate", Object.assign({}, internal.activeContext, {
+                    stateTransition: control.checked ? "inactiveToActive" : "activeToInactive"
+                }))
         }
 
         TapHandler {
@@ -170,7 +180,9 @@ FocusScope {
         interval: 0
         onTriggered: {
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
         }
     }
 

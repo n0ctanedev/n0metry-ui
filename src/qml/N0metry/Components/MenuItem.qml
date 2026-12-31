@@ -27,11 +27,11 @@ Controls.MenuItem {
             anchors.fill: parent
             surfaceRole: "n0.surface.interactive.quiet"
             stateContext: ({
-                enabled: root.enabled,
-                hovered: root.hovered,
-                pressed: root.pressed,
-                highlighted: root.highlighted
-            })
+                    enabled: root.enabled,
+                    hovered: root.hovered,
+                    pressed: root.pressed,
+                    highlighted: root.highlighted
+                })
         }
 
         Private.SurfaceRegion {
@@ -39,10 +39,10 @@ Controls.MenuItem {
             visible: root.hovered || root.highlighted
             surfaceRole: "n0.surface.selection.highlighted"
             stateContext: ({
-                hovered: root.hovered,
-                highlighted: root.highlighted,
-                disabled: !root.enabled
-            })
+                    hovered: root.hovered,
+                    highlighted: root.highlighted,
+                    disabled: !root.enabled
+                })
         }
     }
 
@@ -54,9 +54,7 @@ Controls.MenuItem {
 
         Text {
             id: itemLabel
-            width: itemContent.width > 0
-                   ? Math.max(0, itemContent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + itemContent.spacing : 0))
-                   : implicitWidth
+            width: itemContent.width > 0 ? Math.max(0, itemContent.width - (shortcutLabel.visible ? shortcutLabel.implicitWidth + itemContent.spacing : 0)) : implicitWidth
             text: root.text
             color: Theme.Palette.tokens["n0.color.text.primary"].tint1
             font.family: Theme.Typography.role("body").family
@@ -111,7 +109,7 @@ Controls.MenuItem {
         }
     }
 
-    Keys.onPressed: function(event) {
+    Keys.onPressed: function (event) {
         if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             internal.userChange = true
             internal.inputSource = "keyboard"

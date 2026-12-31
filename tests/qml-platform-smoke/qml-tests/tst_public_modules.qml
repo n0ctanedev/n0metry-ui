@@ -638,8 +638,7 @@ TestCase {
         })
         menu.open()
         tryVerify(function () {
-            return openedCount === 1
-                && menuItem.visible && menuItem.width > 0 && menuItem.height > 0
+            return openedCount === 1 && menuItem.visible && menuItem.width > 0 && menuItem.height > 0
         }, 3000, "The opened MenuItem did not receive a non-zero hit target.")
         mouseClick(menuItem, Qt.LeftButton)
         tryCompare(menuItem, "checked", true, 3000)
