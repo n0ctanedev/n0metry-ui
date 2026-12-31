@@ -211,8 +211,7 @@ Item {
         voice.startedAt = Date.now()
         voice.volume = Math.max(0, Math.min(1, Number(gain) || 0))
         const fallbackUrl = fallbackPath ? Qt.resolvedUrl(fallbackPath) : ""
-        voice.fallbackSource = fallbackUrl && fallbackUrl.toString() !== resolved.toString()
-            ? fallbackUrl : ""
+        voice.fallbackSource = fallbackUrl && fallbackUrl.toString() !== resolved.toString() ? fallbackUrl : ""
         voice.fallbackAttempted = false
         if (voice.source.toString() === resolved.toString() && voice.status === SoundEffect.Ready) {
             voice.play()
