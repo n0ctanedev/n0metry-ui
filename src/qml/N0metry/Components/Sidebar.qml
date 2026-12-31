@@ -24,13 +24,6 @@ FocusScope {
     property bool dismissOnEscape: true
     property bool closeOnOutsidePress: false
 
-    readonly property int physicalEdge: {
-        const rtl = Qt.application.layoutDirection === Qt.RightToLeft
-        if (edge === Sidebar.Start)
-            return rtl ? Qt.RightEdge : Qt.LeftEdge
-        return rtl ? Qt.LeftEdge : Qt.RightEdge
-    }
-
     implicitWidth: presentation === Sidebar.Docked && expanded ? body.implicitWidth : 0
     implicitHeight: body.implicitHeight
 
@@ -43,6 +36,12 @@ FocusScope {
         id: internal
 
         property var previousFocusItem: null
+        readonly property int physicalEdge: {
+            const rtl = Qt.application.layoutDirection === Qt.RightToLeft
+            if (root.edge === Sidebar.Start)
+                return rtl ? Qt.RightEdge : Qt.LeftEdge
+            return rtl ? Qt.LeftEdge : Qt.RightEdge
+        }
     }
 
     Private.ComponentSfx {
@@ -53,8 +52,8 @@ FocusScope {
     Item {
         id: body
 
-        width: root.presentation === Sidebar.Docked ? root.width : drawer.width
-        height: root.presentation === Sidebar.Docked ? root.height : drawer.height
+        parent: root.presentation === Sidebar.Docked ? root : drawerHost
+        anchors.fill: parent
         implicitWidth: content.implicitWidth
         implicitHeight: content.implicitHeight
 
@@ -99,7 +98,7 @@ FocusScope {
         parent: Overlay.overlay
         width: root.width > 0 ? root.width : body.implicitWidth
         height: root.height > 0 ? root.height : (parent ? parent.height : body.implicitHeight)
-        edge: root.physicalEdge
+        edge: internal.physicalEdge
         modal: root.presentation === Sidebar.Overlay && root.modal
         focus: root.presentation === Sidebar.Overlay && root.modal
         interactive: false
@@ -111,7 +110,12 @@ FocusScope {
         background: Item {
             visible: false
         }
-        contentItem: body
+        contentItem: Item {
+            id: drawerHost
+
+            implicitWidth: body.implicitWidth
+            implicitHeight: body.implicitHeight
+        }
 
         onOpened: {
             sfx.dispatch("sidebar.open", {

@@ -11,6 +11,10 @@ FocusScope {
     property bool dismissOnEscape: true
     property bool dismissOnBackdropClick: false
 
+    Accessible.role: Accessible.Dialog
+    Accessible.name: title
+    Accessible.focusable: true
+
     default property alias contentData: dialog.contentData
 
     signal accepted()

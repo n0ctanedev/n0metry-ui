@@ -10,7 +10,17 @@ Item {
     }
 
     property int flowDirection: Quick.Flow.LeftToRight
-    property real spacing: -1
+    property real spacing: 4
+
+    onFlowDirectionChanged: {
+        if (flowDirection !== Direction.LeftToRight && flowDirection !== Direction.TopToBottom)
+            flowDirection = Direction.LeftToRight
+    }
+
+    onSpacingChanged: {
+        if (spacing < 0)
+            spacing = 0
+    }
 
     default property alias contentData: flow.data
 

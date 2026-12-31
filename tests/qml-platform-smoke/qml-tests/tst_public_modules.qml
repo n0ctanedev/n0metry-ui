@@ -686,6 +686,8 @@ TestCase {
             presentation: Components.Sidebar.Docked
         })
         verify(docked !== null)
+        verify(docked.contentData.length > 0)
+        compare(docked.contentData[0].parent.parent.parent, docked)
         verify(docked.implicitWidth >= 140)
         docked.expanded = false
         compare(docked.implicitWidth, 0)
@@ -827,6 +829,14 @@ TestCase {
 
     function test_layoutTypesNegotiateChildrenWithoutProviderImports() {
         verify(rowLayout.children.length >= 2)
+        compare(rowLayout.spacing, 4)
+        compare(columnLayout.spacing, 4)
+        compare(gridLayout.columns, 1)
+        compare(gridLayout.rowSpacing, 4)
+        compare(gridLayout.columnSpacing, 4)
+        gridLayout.columns = 0
+        compare(gridLayout.columns, 1)
+        gridLayout.columns = 2
         verify(columnLayout.children.length >= 2)
         compare(gridLayout.columns, 2)
         verify(flowLayout.implicitWidth > 0)
