@@ -104,6 +104,15 @@ FocusScope {
             }
         }
         onPressed: {
+            if (pointerTap.pressed) {
+                internal.activeContext = {
+                    inputSource: "pointer",
+                    pointerDevice: "unknown",
+                    pointerType: "unknown",
+                    pointerButton: "primary",
+                    gesture: "tap"
+                }
+            }
             internal.interactionActive = true
             sfx.dispatch("control.press.begin", internal.activeContext)
         }
@@ -128,8 +137,9 @@ FocusScope {
         }
 
         TapHandler {
+            id: pointerTap
             acceptedButtons: Qt.LeftButton
-            gesturePolicy: TapHandler.ReleaseWithinBounds
+            gesturePolicy: TapHandler.DragThreshold
 
             onPressedChanged: {
                 if (pressed) {
@@ -140,23 +150,8 @@ FocusScope {
                         pointerButton: "primary",
                         gesture: "tap"
                     }
-                    internal.interactionActive = true
-                    sfx.dispatch("control.press.begin", internal.activeContext)
-                } else if (internal.interactionActive) {
-                    sfx.dispatch("control.press.end", internal.activeContext)
-                    resetInteractionTimer.start()
                 }
             }
-
-            onCanceled: {
-                if (internal.interactionActive)
-                    sfx.dispatch("control.press.cancel", internal.activeContext)
-                internal.interactionActive = false
-                internal.activeContext = ({ inputSource: "unknown" })
-                resetInteractionTimer.stop()
-            }
-
-            onTapped: control.click()
         }
     }
 
