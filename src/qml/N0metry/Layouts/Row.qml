@@ -1,4 +1,3 @@
 import QtQuick.Layouts
 
-RowLayout {
-}
+RowLayout {}

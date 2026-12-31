@@ -13,10 +13,10 @@ FocusScope {
 
     readonly property bool focusVisible: control.visualFocus
 
-    signal clicked()
+    signal clicked
     signal toggled(bool checked)
-    signal pressed()
-    signal released()
+    signal pressed
+    signal released
 
     implicitWidth: control.implicitWidth
     implicitHeight: control.implicitHeight
@@ -33,31 +33,38 @@ FocusScope {
     QtObject {
         id: internal
 
-        property var activeContext: ({ inputSource: "unknown" })
+        property var activeContext: ({
+                inputSource: "unknown"
+            })
         property var hoverContext: ({
-            inputSource: "pointer",
-            pointerDevice: "unknown",
-            pointerType: "unknown"
-        })
+                inputSource: "pointer",
+                pointerDevice: "unknown",
+                pointerType: "unknown"
+            })
         property var pendingMultipleContext: ({})
         property bool interactionActive: false
         property int pendingMultipleTapCount: 0
         readonly property var labelStyle: Theme.Typography.role("label")
-        readonly property color labelColor:
-            Theme.Palette.tokens["n0.color.text.primary"]
-                ? Theme.Palette.tokens["n0.color.text.primary"].tint1 : "black"
+        readonly property color labelColor: Theme.Palette.tokens["n0.color.text.primary"] ? Theme.Palette.tokens["n0.color.text.primary"].tint1 : "black"
 
         function pointerDeviceName(eventPoint) {
             if (!eventPoint || !eventPoint.device)
                 return "unknown"
             switch (eventPoint.device.deviceType) {
-            case PointerDevice.Mouse: return "mouse"
-            case PointerDevice.TouchPad: return "touchpad"
-            case PointerDevice.TouchScreen: return "touchscreen"
-            case PointerDevice.Stylus: return "stylus"
-            case PointerDevice.Airbrush: return "airbrush"
-            case PointerDevice.Puck: return "puck"
-            default: return "unknown"
+            case PointerDevice.Mouse:
+                return "mouse"
+            case PointerDevice.TouchPad:
+                return "touchpad"
+            case PointerDevice.TouchScreen:
+                return "touchscreen"
+            case PointerDevice.Stylus:
+                return "stylus"
+            case PointerDevice.Airbrush:
+                return "airbrush"
+            case PointerDevice.Puck:
+                return "puck"
+            default:
+                return "unknown"
             }
         }
 
@@ -65,24 +72,37 @@ FocusScope {
             if (!eventPoint || !eventPoint.device)
                 return "unknown"
             switch (eventPoint.device.pointerType) {
-            case PointerDevice.Generic: return "generic"
-            case PointerDevice.Finger: return "finger"
-            case PointerDevice.Pen: return "pen"
-            case PointerDevice.Eraser: return "eraser"
-            case PointerDevice.Cursor: return "cursor"
-            default: return "unknown"
+            case PointerDevice.Generic:
+                return "generic"
+            case PointerDevice.Finger:
+                return "finger"
+            case PointerDevice.Pen:
+                return "pen"
+            case PointerDevice.Eraser:
+                return "eraser"
+            case PointerDevice.Cursor:
+                return "cursor"
+            default:
+                return "unknown"
             }
         }
 
         function pointerButtonName(button) {
             switch (button) {
-            case Qt.LeftButton: return "primary"
-            case Qt.RightButton: return "secondary"
-            case Qt.MiddleButton: return "middle"
-            case Qt.BackButton: return "back"
-            case Qt.ForwardButton: return "forward"
-            case Qt.NoButton: return "none"
-            default: return "other"
+            case Qt.LeftButton:
+                return "primary"
+            case Qt.RightButton:
+                return "secondary"
+            case Qt.MiddleButton:
+                return "middle"
+            case Qt.BackButton:
+                return "back"
+            case Qt.ForwardButton:
+                return "forward"
+            case Qt.NoButton:
+                return "none"
+            default:
+                return "other"
             }
         }
 
@@ -123,10 +143,10 @@ FocusScope {
         z: 0
         surfaceRole: "n0.surface.interactive.primary"
         stateContext: ({
-            hovered: hoverHandler.hovered,
-            pressed: control.down,
-            disabled: !control.enabled
-        })
+                hovered: hoverHandler.hovered,
+                pressed: control.down,
+                disabled: !control.enabled
+            })
     }
 
     Controls.Button {
@@ -160,15 +180,13 @@ FocusScope {
         Accessible.ignored: true
 
         Keys.priority: Keys.BeforeItem
-        Keys.onPressed: function(event) {
-            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return
-                    || event.key === Qt.Key_Enter) {
+        Keys.onPressed: function (event) {
+            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 internal.activeContext = {
                     inputSource: "keyboard",
                     keyboardKind: "unknown",
                     keyClass: "confirm",
-                    keyIdentity: event.key === Qt.Key_Space ? "space"
-                        : event.key === Qt.Key_Return ? "return" : "enter",
+                    keyIdentity: event.key === Qt.Key_Space ? "space" : event.key === Qt.Key_Return ? "return" : "enter",
                     isAutoRepeat: event.isAutoRepeat
                 }
             }
@@ -176,11 +194,11 @@ FocusScope {
 
         onPressed: {
             if (pointerTap.pressed) {
-                internal.activeContext = internal.pointerContext(
-                    pointerTap.point, Qt.LeftButton, "tap"
-                )
+                internal.activeContext = internal.pointerContext(pointerTap.point, Qt.LeftButton, "tap")
             } else if (internal.activeContext.inputSource === "unknown") {
-                internal.activeContext = { inputSource: "unknown" }
+                internal.activeContext = {
+                    inputSource: "unknown"
+                }
             }
             internal.interactionActive = true
             sfx.dispatch("control.press.begin", internal.activeContext)
@@ -197,7 +215,9 @@ FocusScope {
             if (internal.interactionActive)
                 sfx.dispatch("control.press.cancel", internal.activeContext)
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
             resetInteractionTimer.stop()
         }
 
@@ -205,11 +225,13 @@ FocusScope {
             sfx.dispatch("control.activate", internal.activeContext)
             root.clicked()
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
             resetInteractionTimer.stop()
         }
 
-        onToggled: function(checked) {
+        onToggled: function (checked) {
             root.checked = checked
             root.toggled(checked)
             if (root.checkable && internal.interactionActive) {
@@ -224,8 +246,7 @@ FocusScope {
     HoverHandler {
         id: hoverHandler
 
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            | PointerDevice.Stylus | PointerDevice.Airbrush | PointerDevice.Puck
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus | PointerDevice.Airbrush | PointerDevice.Puck
 
         onHoveredChanged: {
             if (hovered) {
@@ -255,19 +276,17 @@ FocusScope {
             sfx.dispatch("control.press.hold", context)
         }
 
-        onTapped: function(eventPoint, button) {
+        onTapped: function (eventPoint, button) {
             if (button === Qt.RightButton) {
-                sfx.dispatch("control.click.context",
-                    internal.pointerContext(eventPoint, button, "tap"))
+                sfx.dispatch("control.click.context", internal.pointerContext(eventPoint, button, "tap"))
             } else if (tapCount >= 3) {
                 internal.pendingMultipleTapCount = tapCount
-                internal.pendingMultipleContext =
-                    internal.pointerContext(eventPoint, button, "tap")
+                internal.pendingMultipleContext = internal.pointerContext(eventPoint, button, "tap")
                 multipleTapTimer.restart()
             }
         }
 
-        onSingleTapped: function(eventPoint, button) {
+        onSingleTapped: function (eventPoint, button) {
             if (button !== Qt.RightButton) {
                 const context = internal.pointerContext(eventPoint, button, "tap")
                 context.tapCount = "1"
@@ -275,7 +294,7 @@ FocusScope {
             }
         }
 
-        onDoubleTapped: function(eventPoint, button) {
+        onDoubleTapped: function (eventPoint, button) {
             if (button !== Qt.RightButton) {
                 const context = internal.pointerContext(eventPoint, button, "doubleTap")
                 context.tapCount = "2"
@@ -287,7 +306,9 @@ FocusScope {
             if (internal.interactionActive && control.down) {
                 sfx.dispatch("control.press.cancel", internal.activeContext)
                 internal.interactionActive = false
-                internal.activeContext = ({ inputSource: "unknown" })
+                internal.activeContext = ({
+                        inputSource: "unknown"
+                    })
             }
         }
     }
@@ -318,7 +339,9 @@ FocusScope {
 
         onTriggered: {
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
         }
     }
 

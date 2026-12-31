@@ -1,4 +1,3 @@
 import QtQuick.Layouts
 
-ColumnLayout {
-}
+ColumnLayout {}

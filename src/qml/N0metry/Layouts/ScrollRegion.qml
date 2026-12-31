@@ -42,7 +42,7 @@ Item {
             height: Math.max(viewport.height, childrenRect.height)
         }
 
-        Keys.onPressed: function(event) {
+        Keys.onPressed: function (event) {
             if (!root.interactive)
                 return
             switch (event.key) {

@@ -25,10 +25,7 @@ Item {
         return Math.max(0, width)
     }
 
-    readonly property bool roleValid:
-        role === "n0.surface.frame.subtle"
-        || role === "n0.surface.frame.default"
-        || role === "n0.surface.frame.strong"
+    readonly property bool roleValid: role === "n0.surface.frame.subtle" || role === "n0.surface.frame.default" || role === "n0.surface.frame.strong"
 
     implicitWidth: orientation === Divider.Horizontal ? 0 : providerThickness
     implicitHeight: orientation === Divider.Horizontal ? providerThickness : 0

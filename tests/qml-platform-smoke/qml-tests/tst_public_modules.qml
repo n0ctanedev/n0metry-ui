@@ -224,7 +224,7 @@ TestCase {
 
     function test_buttonPointerSingleClickIsClassifiedOnce() {
         mouseClick(testButton, Qt.LeftButton)
-        tryVerify(function() {
+        tryVerify(function () {
             const events = n0metryRuntime.sfxDispatcher.events
             for (let i = 0; i < events.length; ++i) {
                 if (events[i].eventId === "n0.sfx.control.click.single")
@@ -243,7 +243,7 @@ TestCase {
     }
 
     function test_geometryFacadeIsExportedFromTheStableModule() {
-        tryVerify(function() {
+        tryVerify(function () {
             return geometryFacade.providerReady && geometryFacade.geometryValid
         }, 3000, geometryFacade.diagnostic)
         verify(geometryFacade.outerPathData.length > 0)
@@ -255,10 +255,8 @@ TestCase {
         compare(gridLayout.columns, 2)
         verify(flowLayout.children.length >= 2)
 
-        tryVerify(function() {
-            return rowLayout.children[0].width > 0
-                && columnLayout.children[0].height > 0
-                && gridLayout.children[0].width > 0
+        tryVerify(function () {
+            return rowLayout.children[0].width > 0 && columnLayout.children[0].height > 0 && gridLayout.children[0].width > 0
         }, 3000)
 
         verify(scrollRegion.contentWidth >= scrollRegion.width)
@@ -271,7 +269,7 @@ TestCase {
     function test_surfacePrimitiveUsesClosedCanonicalRoleAndProviderFactory() {
         compare(standaloneSurface.role, "n0.surface.background.panel")
         verify(standaloneSurface.roleValid)
-        tryVerify(function() {
+        tryVerify(function () {
             return standaloneSurface.providerReady
         }, 5000, standaloneSurface.diagnostic)
 
