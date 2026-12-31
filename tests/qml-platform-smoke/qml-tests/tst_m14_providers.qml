@@ -149,6 +149,10 @@ TestCase {
             inputSource: "pointer",
             controlKind: "sidebar"
         }))
+        verify(!manifestProbe.dispatch("control.activate", {
+            inputSource: "programmatic",
+            controlRole: "primary"
+        }))
         compare(dispatcher.events.length, acceptedCount)
 
         manifestProbe.controlKind = "sidebar"
