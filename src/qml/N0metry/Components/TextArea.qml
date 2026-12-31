@@ -48,7 +48,7 @@ FocusScope {
         stateContext: ({
                 invalid: root.invalid,
                 disabled: !root.enabled,
-                focused: control.visualFocus
+                focused: root.focusVisible
             })
     }
 
@@ -60,7 +60,7 @@ FocusScope {
         stateContext: ({
                 invalid: root.invalid,
                 disabled: !root.enabled,
-                focused: control.visualFocus
+                focused: root.focusVisible
             })
     }
 
