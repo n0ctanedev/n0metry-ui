@@ -378,13 +378,10 @@ TestCase {
             "The Qt Multimedia test must expose the configured virtual audio output.")
         const voices = sfx.playbackService.voices
         compare(voices.length, 8)
-        const allVoicesReady = tryVerify(function () {
-            for (let i = 0; i < voices.length; ++i) {
-                if (voices[i].status !== SoundEffect.Ready)
-                    return false
-            }
-            return true
-        }, 5000)
+        wait(5000)
+        const allVoicesReady = voices.every(function (voice) {
+            return voice.status === SoundEffect.Ready
+        })
         const voiceStates = voices.map(function (voice, index) {
             return index + ": status=" + voice.status
                 + ", source=" + voice.source.toString()

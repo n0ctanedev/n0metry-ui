@@ -162,6 +162,10 @@ jobs:
           pactl info
           pactl load-module module-null-sink sink_name=n0metry_ci_sink rate=48000 channels=2
           pactl set-default-sink n0metry_ci_sink
+          # Qt 6.10+ may prefer PipeWire when a PipeWire server is present;
+          # force the PulseAudio backend so playback and PCM capture share
+          # the same virtual sink in this deterministic CI test.
+          export QT_AUDIO_BACKEND=pulseaudio
           pactl list short sinks | grep -F n0metry_ci_sink
           pactl list short sources | grep -F n0metry_ci_sink.monitor
 
