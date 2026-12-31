@@ -240,76 +240,76 @@ FocusScope {
                 sfx.dispatch(nextChecked ? "control.toggle.activate" : "control.toggle.deactivate", context)
             }
         }
-    }
+        MouseArea {
+            id: pointerArea
+            objectName: "n0metry-button-pointer-area"
 
-    MouseArea {
-        id: pointerArea
-        objectName: "n0metry-button-pointer-area"
+            anchors.fill: parent
+            z: 10
+            enabled: control.enabled
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-        anchors.fill: parent
-        z: 10
-        enabled: control.enabled
-        hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-        onPressed: function (mouse) {
-            const context = internal.pointerContext(mouse, mouse.button, "tap")
-            internal.activeContext = context
-            internal.interactionActive = true
-            sfx.dispatch("control.press.begin", context)
-            root.pressed()
-        }
-
-        onReleased: {
-            sfx.dispatch("control.press.end", internal.activeContext)
-            root.released()
-            resetInteractionTimer.start()
-        }
-
-        onCanceled: {
-            if (internal.interactionActive)
-                sfx.dispatch("control.press.cancel", internal.activeContext)
-            internal.interactionActive = false
-            internal.activeContext = ({
-                    inputSource: "unknown"
-                })
-            resetInteractionTimer.stop()
-        }
-
-        onClicked: function (mouse) {
-            const context = internal.pointerContext(mouse, mouse.button, "tap")
-            internal.activeContext = context
-            if (mouse.button === Qt.RightButton) {
-                sfx.dispatch("control.click.context", context)
-                return
+            onPressed: function (mouse) {
+                const context = internal.pointerContext(mouse, mouse.button, "tap")
+                internal.activeContext = context
+                internal.interactionActive = true
+                sfx.dispatch("control.press.begin", context)
+                root.pressed()
             }
 
-            control.forceActiveFocus()
-            control.click()
-            internal.pendingMultipleTapCount += 1
-            internal.pendingMultipleContext = context
-            multipleTapTimer.restart()
-        }
+            onReleased: {
+                sfx.dispatch("control.press.end", internal.activeContext)
+                root.released()
+                resetInteractionTimer.start()
+            }
 
-        onDoubleClicked: function (mouse) {
-            if (mouse.button !== Qt.LeftButton)
-                return
-            const context = internal.pointerContext(mouse, mouse.button, "doubleTap")
-            context.tapCount = "2"
-            multipleTapTimer.stop()
-            internal.pendingMultipleTapCount = 2
-            internal.pendingMultipleContext = context
-            internal.activeContext = context
-            control.forceActiveFocus()
-            control.click()
-            sfx.dispatch("control.click.double", context)
-            multipleTapTimer.restart()
-        }
+            onCanceled: {
+                if (internal.interactionActive)
+                    sfx.dispatch("control.press.cancel", internal.activeContext)
+                internal.interactionActive = false
+                internal.activeContext = ({
+                        inputSource: "unknown"
+                    })
+                resetInteractionTimer.stop()
+            }
 
-        onPressAndHold: function (mouse) {
-            sfx.dispatch("control.press.hold", internal.pointerContext(mouse, mouse.button, "longPress"))
+            onClicked: function (mouse) {
+                const context = internal.pointerContext(mouse, mouse.button, "tap")
+                internal.activeContext = context
+                if (mouse.button === Qt.RightButton) {
+                    sfx.dispatch("control.click.context", context)
+                    return
+                }
+
+                control.forceActiveFocus()
+                control.click()
+                internal.pendingMultipleTapCount += 1
+                internal.pendingMultipleContext = context
+                multipleTapTimer.restart()
+            }
+
+            onDoubleClicked: function (mouse) {
+                if (mouse.button !== Qt.LeftButton)
+                    return
+                const context = internal.pointerContext(mouse, mouse.button, "doubleTap")
+                context.tapCount = "2"
+                multipleTapTimer.stop()
+                internal.pendingMultipleTapCount = 2
+                internal.pendingMultipleContext = context
+                internal.activeContext = context
+                control.forceActiveFocus()
+                control.click()
+                sfx.dispatch("control.click.double", context)
+                multipleTapTimer.restart()
+            }
+
+            onPressAndHold: function (mouse) {
+                sfx.dispatch("control.press.hold", internal.pointerContext(mouse, mouse.button, "longPress"))
+            }
         }
     }
+
 
     HoverHandler {
         id: hoverHandler
