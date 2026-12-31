@@ -303,7 +303,7 @@ TestCase {
         var invalidFinished = false
         var invalidValid = true
         var invalidDiagnostic = ""
-        ignoreWarning(/Could not open media\\. FFmpeg error description: Invalid data found when processing input/)
+        ignoreWarning(/Could not open media[.] FFmpeg error description: Invalid data found when processing input/)
         const invalidStarted = sfx.playbackService.validateAsset(
             sfx.packageRoot + "/metadata.json",
             function (valid, diagnostic) {
