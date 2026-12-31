@@ -462,6 +462,10 @@ TestCase {
             value: 65
         })
         verify(slider !== null && progress !== null)
+        compare(slider.Accessible.role, Accessible.Slider)
+        slider.Accessible.name = "Volume"
+        compare(slider.Accessible.name, "Volume")
+        verify(slider.Accessible.focusable)
         compare(slider.value, 7)
         slider.value = 99
         compare(slider.value, 10)
