@@ -14,7 +14,7 @@ FocusScope {
     property bool invalid: false
     property string validationMessage: ""
 
-    readonly property bool focusVisible: control.visualFocus
+    readonly property bool focusVisible: control ? control.visualFocus : false
     readonly property var textStyle: Theme.Typography.role("body")
 
     implicitWidth: control.implicitWidth
@@ -141,7 +141,7 @@ FocusScope {
     Private.FocusIndicator {
         anchors.fill: control
         z: 2
-        focusVisible: control.visualFocus
+        focusVisible: control ? control.visualFocus : false
     }
 
     onActiveFocusChanged: {
