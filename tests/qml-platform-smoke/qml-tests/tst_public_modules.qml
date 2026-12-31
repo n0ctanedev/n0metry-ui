@@ -14,6 +14,8 @@ import N0metry.Theme 1.0 as Theme
 
 TestCase {
     name: "N0metryPublicModuleImportSmoke"
+    width: 420
+    height: 420
     when: windowShown
 
     Components.Button {

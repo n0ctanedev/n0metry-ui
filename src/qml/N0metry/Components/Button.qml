@@ -187,7 +187,7 @@ FocusScope {
                     keyboardKind: "unknown",
                     keyClass: "confirm",
                     keyIdentity: event.key === Qt.Key_Space ? "space" : event.key === Qt.Key_Return ? "return" : "enter",
-                    isAutoRepeat: event.isAutoRepeat
+                    isAutoRepeat: event.isAutoRepeat === true
                 }
             }
         }
@@ -231,14 +231,15 @@ FocusScope {
             resetInteractionTimer.stop()
         }
 
-        onToggled: function (checked) {
-            root.checked = checked
-            root.toggled(checked)
+        onToggled: {
+            const nextChecked = control.checked
+            root.checked = nextChecked
+            root.toggled(nextChecked)
             if (root.checkable && internal.interactionActive) {
                 const context = Object.assign({}, internal.activeContext, {
-                    stateTransition: checked ? "uncheckedToChecked" : "checkedToUnchecked"
+                    stateTransition: nextChecked ? "uncheckedToChecked" : "checkedToUnchecked"
                 })
-                sfx.dispatch(checked ? "control.toggle.activate" : "control.toggle.deactivate", context)
+                sfx.dispatch(nextChecked ? "control.toggle.activate" : "control.toggle.deactivate", context)
             }
         }
     }
