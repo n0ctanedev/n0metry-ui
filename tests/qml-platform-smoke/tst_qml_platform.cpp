@@ -647,6 +647,12 @@ public slots:
         }
 
 
+        const QVariantMap globalContextSnapshot = {
+            {QStringLiteral("ui.scale"), 100},
+            {QStringLiteral("text.scale"), 100},
+            {QStringLiteral("density.mode"), QStringLiteral("comfortable")}
+        };
+
         const QString m14ProviderRoot = QString::fromUtf8(N0METRY_M14_PROVIDER_ROOT);
         const auto loadM14Provider = [&](const QString &category) -> QObject * {
             const QString directory = QDir(m14ProviderRoot).filePath(category);
@@ -709,12 +715,7 @@ public slots:
                 if (!provider->setProperty("settings", categoryDefaults.toVariantMap())) {
                     qFatal("Typography provider does not accept its installed role defaults.");
                 }
-                const QVariantMap globalContext = {
-                    {QStringLiteral("ui.scale"), 100},
-                    {QStringLiteral("text.scale"), 100},
-                    {QStringLiteral("density.mode"), QStringLiteral("comfortable")}
-                };
-                if (!provider->setProperty("globalContext", globalContext)) {
+                if (!provider->setProperty("globalContext", globalContextSnapshot)) {
                     qFatal("Typography provider does not accept N0metry's global context snapshot.");
                 }
             } else if (category == QStringLiteral("Motion")) {
@@ -762,6 +763,10 @@ public slots:
         auto *componentSfxDispatcher = new ComponentSfxDispatcherFixture(engine);
 
         QVariantMap geometryRuntime;
+        geometryRuntime.insert(
+            QStringLiteral("globalContext"),
+            globalContextSnapshot
+        );
         geometryRuntime.insert(
             QStringLiteral("sfxDispatcher"),
             QVariant::fromValue(static_cast<QObject *>(componentSfxDispatcher))

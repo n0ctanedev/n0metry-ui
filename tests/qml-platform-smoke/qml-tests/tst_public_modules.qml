@@ -748,7 +748,7 @@ Item {
         }
 
         function test_layoutTypesNegotiateChildrenWithoutProviderImports() {
-            verify(rowLayout.children.length >= 2)
+            verify(rowLayout.contentData.length >= 2)
             compare(rowLayout.spacing, 4)
             compare(columnLayout.spacing, 4)
             compare(gridLayout.columns, 2)
@@ -757,13 +757,13 @@ Item {
             gridLayout.columns = 0
             compare(gridLayout.columns, 1)
             gridLayout.columns = 2
-            verify(columnLayout.children.length >= 2)
+            verify(columnLayout.contentData.length >= 2)
             compare(gridLayout.columns, 2)
             verify(flowLayout.implicitWidth > 0)
             verify(flowLayout.implicitHeight >= 44)
 
             tryVerify(function () {
-                return rowLayout.children[0].width > 0 && columnLayout.children[0].height > 0 && gridLayout.children[0].width > 0
+                return rowLayout.contentData[0].width > 0 && columnLayout.contentData[0].height > 0 && gridLayout.contentData[0].width > 0
             }, 3000)
 
             verify(scrollRegion.contentWidth >= scrollRegion.width)

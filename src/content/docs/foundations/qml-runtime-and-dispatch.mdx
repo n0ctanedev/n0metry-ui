@@ -70,6 +70,13 @@ Muted channels, missing/unsupported audio, unavailable devices, or playback fail
 
 Per-engine provider entries, runtime objects, dispatch queues, playback voices and QML Components are created and destroyed with their `QQmlEngine`. Shared desktop host services publish validated immutable configuration/settings snapshots or change notifications; each engine updates its own QML objects from those snapshots. M08 defines the global and provider settings domains and their independent persistence/precedence rules.
 
+## 6.1 Global dimensional context
+
+The per-engine runtime supplies one validated, N0metry-owned global configuration snapshot to private component facades and provider adapters. The dimensional keys are **ui.scale** (75–200 in 5-point steps), **density.mode** (compact, comfortable or spacious), and **text.scale** (100–200 in 5-point steps). Components and category providers consume this snapshot; they do not persist, shadow, or override it.
+
+The dimensional order is UI scale first, then density only for dimensions explicitly designated adjustable, or text scale for typography. The multipliers are applied exactly once before intrinsic/preferred sizing and layout. Density never scales typography, strokes, radii, focus indicators, or hard accessibility minima. A missing/invalid snapshot falls back to the comfortable 100% baseline. The per-engine globalContext value in the Qt platform smoke fixture exercises this private runtime input; it is not a public provider selector or application settings API.
+
+
 M08 owns the separate global/provider schemas, merge/migration, atomic persistence and cross-process configuration notification; see [Global Configuration and Provider Settings](/foundations/configuration-and-settings/). M09 owns trusted provider package discovery/installation/lifecycle. M14 implements the full SFX package token-to-file map and actual Qt Multimedia/backend playback. M17 validates resource lifetime and rapid provider changes under real desktop/session conditions.
 
 ## 6. M07 test proof and limits

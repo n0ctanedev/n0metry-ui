@@ -239,6 +239,7 @@ if(BUILD_TESTING)
         qml-tests/tst_color_provider.qml
         qml-tests/tst_material_provider.qml
         qml-tests/tst_m14_providers.qml
+        qml-tests/tst_dimensions.qml
         PROPERTIES
             QT_QML_SKIP_QMLDIR_ENTRY TRUE
     )
@@ -277,6 +278,7 @@ if(BUILD_TESTING)
             qml-tests/tst_color_provider.qml
             qml-tests/tst_material_provider.qml
             qml-tests/tst_m14_providers.qml
+        qml-tests/tst_dimensions.qml
     )
 
     target_link_libraries(tst_qml_platform
