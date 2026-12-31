@@ -1,4 +1,3 @@
-
 import QtQuick
 import QtQuick.Controls as Controls
 import N0metryPrivate.Components 1.0 as Private
@@ -16,7 +15,9 @@ Controls.Slider {
 
     QtObject {
         id: internal
-        property var activeContext: ({ inputSource: "unknown" })
+        property var activeContext: ({
+                inputSource: "unknown"
+            })
         property real previousValue: root.value
         property real initialValue: root.value
         property string lastDirection: "other"
@@ -38,14 +39,20 @@ Controls.Slider {
         Private.SurfaceRegion {
             anchors.fill: parent
             surfaceRole: "n0.surface.background.sunken"
-            stateContext: ({ disabled: !root.enabled, pressed: root.pressed })
+            stateContext: ({
+                    disabled: !root.enabled,
+                    pressed: root.pressed
+                })
         }
 
         Private.SurfaceRegion {
             width: root.visualPosition * parent.width
             height: parent.height
             surfaceRole: "n0.surface.interactive.primary"
-            stateContext: ({ disabled: !root.enabled, pressed: root.pressed })
+            stateContext: ({
+                    disabled: !root.enabled,
+                    pressed: root.pressed
+                })
         }
     }
 
@@ -55,15 +62,17 @@ Controls.Slider {
         x: root.leftPadding + root.visualPosition * (root.availableWidth - width)
         y: root.topPadding + (root.availableHeight - height) / 2
         surfaceRole: "n0.surface.interactive.primary"
-        stateContext: ({ disabled: !root.enabled, pressed: root.pressed, focused: root.visualFocus })
+        stateContext: ({
+                disabled: !root.enabled,
+                pressed: root.pressed,
+                focused: root.visualFocus
+            })
     }
 
     Keys.priority: Keys.BeforeItem
-    Keys.onPressed: function(event) {
-        if (event.key !== Qt.Key_Left && event.key !== Qt.Key_Right
-                && event.key !== Qt.Key_Up && event.key !== Qt.Key_Down)
+    Keys.onPressed: function (event) {
+        if (event.key !== Qt.Key_Left && event.key !== Qt.Key_Right && event.key !== Qt.Key_Up && event.key !== Qt.Key_Down)
             return
-
         internal.activeContext = {
             inputSource: "keyboard",
             keyboardKind: "unknown",
@@ -78,7 +87,7 @@ Controls.Slider {
             internal.previousValue = root.value
         }
     }
-    Keys.onReleased: function(event) {
+    Keys.onReleased: function (event) {
         if (event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
             finishAdjustment()
         }
@@ -87,9 +96,12 @@ Controls.Slider {
     onPressedChanged: {
         if (pressed) {
             internal.interactionActive = true
-            internal.activeContext = internal.activeContext.inputSource === "unknown"
-                ? { inputSource: "pointer", pointerDevice: "unknown", pointerType: "unknown", pointerButton: "primary" }
-                : internal.activeContext
+            internal.activeContext = internal.activeContext.inputSource === "unknown" ? {
+                inputSource: "pointer",
+                pointerDevice: "unknown",
+                pointerType: "unknown",
+                pointerButton: "primary"
+            } : internal.activeContext
             internal.initialValue = value
             internal.previousValue = value
             internal.valueChanged = false
@@ -104,7 +116,9 @@ Controls.Slider {
         if (internal.interactionActive && Math.abs(root.value - internal.previousValue) > 0.0000001) {
             const direction = root.value > internal.previousValue ? "increase" : "decrease"
             internal.lastDirection = direction
-            const context = Object.assign({}, internal.activeContext, { valueDirection: direction })
+            const context = Object.assign({}, internal.activeContext, {
+                valueDirection: direction
+            })
             if (!internal.valueChanged)
                 sfx.dispatch("control.value.change.begin", context)
             sfx.dispatch("control.value.change.step", context)
@@ -115,12 +129,15 @@ Controls.Slider {
 
     function finishAdjustment() {
         if (internal.valueChanged && Math.abs(root.value - internal.initialValue) > 0.0000001) {
-            sfx.dispatch("control.value.change.commit",
-                         Object.assign({}, internal.activeContext, { valueDirection: internal.lastDirection }))
+            sfx.dispatch("control.value.change.commit", Object.assign({}, internal.activeContext, {
+                valueDirection: internal.lastDirection
+            }))
         }
         internal.interactionActive = false
         internal.valueChanged = false
-        internal.activeContext = ({ inputSource: "unknown" })
+        internal.activeContext = ({
+                inputSource: "unknown"
+            })
     }
 
     TapHandler {

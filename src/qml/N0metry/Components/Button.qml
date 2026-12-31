@@ -196,7 +196,9 @@ FocusScope {
             if (internal.activeContext.inputSource === "pointer")
                 return
             if (internal.activeContext.inputSource === "unknown") {
-                internal.activeContext = { inputSource: "unknown" }
+                internal.activeContext = {
+                    inputSource: "unknown"
+                }
             }
             internal.interactionActive = true
             sfx.dispatch("control.press.begin", internal.activeContext)
@@ -283,7 +285,9 @@ FocusScope {
             if (internal.interactionActive)
                 sfx.dispatch("control.press.cancel", internal.activeContext)
             internal.interactionActive = false
-            internal.activeContext = ({ inputSource: "unknown" })
+            internal.activeContext = ({
+                    inputSource: "unknown"
+                })
             resetInteractionTimer.stop()
         }
 

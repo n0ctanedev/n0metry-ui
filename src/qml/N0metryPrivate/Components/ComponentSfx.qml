@@ -30,8 +30,7 @@ QtObject {
 
         const validation = ComponentBindings.validateContext(manifest, binding, context || ({}))
         if (!validation.valid) {
-            console.warn("N0metry Component " + controlKind + " rejected invalid SFX context for "
-                         + canonicalId + ": " + validation.diagnostic)
+            console.warn("N0metry Component " + controlKind + " rejected invalid SFX context for " + canonicalId + ": " + validation.diagnostic)
             return false
         }
         return dispatcher.dispatch(canonicalId, validation.context)
