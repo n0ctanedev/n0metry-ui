@@ -93,6 +93,7 @@ jobs:
             providers/n0ctanedev.n0ir/Iconography/qml/IconAsset.qml \
             providers/n0ctanedev.n0ir/SFX/qml/PlaybackService.qml \
             tests/qml-platform-smoke/qml-tests/tst_public_modules.qml \
+            tests/qml-platform-smoke/qml-tests/tst_runtime_lifecycle.qml \
             tests/qml-platform-smoke/qml-tests/tst_m14_providers.qml; do
             printf 'QMLFORMAT_BASE64:%s:' "$source"
             qmlformat "$source" | base64 -w0
