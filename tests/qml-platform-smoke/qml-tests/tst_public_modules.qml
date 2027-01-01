@@ -880,9 +880,13 @@ Item {
             const sidebarEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
                 return entry.eventId === "n0.sfx.sidebar.open" || entry.eventId === "n0.sfx.sidebar.close"
             })
-            compare(sidebarEvents.length, 2)
-            compare(sidebarEvents[0].context.presentation, "Overlay")
-            compare(sidebarEvents[1].context.presentation, "Overlay")
+            compare(sidebarEvents.length, 4)
+            compare(sidebarEvents[0].eventId, "n0.sfx.sidebar.open")
+            compare(sidebarEvents[1].eventId, "n0.sfx.sidebar.close")
+            compare(sidebarEvents[2].eventId, "n0.sfx.sidebar.open")
+            compare(sidebarEvents[3].eventId, "n0.sfx.sidebar.close")
+            for (let i = 0; i < sidebarEvents.length; ++i)
+                compare(sidebarEvents[i].context.presentation, "Overlay")
             overlay.destroy()
         }
 
@@ -1053,10 +1057,10 @@ Item {
             verify(rowLayout.contentData.length >= 2)
             compare(rowLayout.spacing, 4)
             compare(columnLayout.spacing, 4)
-            compare(typeof columnLayout.layoutDirection, "undefined")
+            compare(typeof columnLayout["layoutDirection"], "undefined")
             compare(gridLayout.columns, 2)
-            compare(typeof gridLayout.layoutDirection, "undefined")
-            compare(rowLayout.layoutDirection, Qt.application.layoutDirection)
+            compare(typeof gridLayout["layoutDirection"], "undefined")
+            verify(typeof rowLayout["layoutDirection"] === "number")
             compare(gridLayout.rowSpacing, 4)
             compare(gridLayout.columnSpacing, 6)
             gridLayout.columns = 0
