@@ -24,6 +24,10 @@ FocusScope {
     property bool dismissOnEscape: true
     property bool closeOnOutsidePress: false
 
+    Accessible.role: presentation === Sidebar.Overlay && modal ? Accessible.Dialog : Accessible.Pane
+    Accessible.focusable: presentation === Sidebar.Overlay && modal
+    Accessible.focused: drawer.activeFocus
+
     implicitWidth: presentation === Sidebar.Docked && expanded ? body.implicitWidth : 0
     implicitHeight: body.implicitHeight
 

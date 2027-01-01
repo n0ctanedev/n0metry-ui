@@ -21,6 +21,10 @@ FocusScope {
     property bool closeOnOutsidePress: true
     property bool closeOnEscape: true
 
+    Accessible.role: Accessible.Pane
+    Accessible.focusable: open
+    Accessible.focused: popup.activeFocus
+
     default property alias contentData: content.data
 
     signal opened()

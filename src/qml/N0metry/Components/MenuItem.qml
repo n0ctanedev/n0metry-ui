@@ -87,6 +87,10 @@ Controls.MenuItem {
     Accessible.role: Accessible.MenuItem
     Accessible.name: text
     Accessible.description: shortcut
+    Accessible.checkable: checkable
+    Accessible.checked: checked
+    Accessible.focusable: enabled
+    Accessible.focused: activeFocus
 
     onHoveredChanged: {
         sfx.dispatch(hovered ? "control.hover.enter" : "control.hover.leave", {

@@ -10,6 +10,10 @@ Item {
     signal opened
     signal closed
 
+    Accessible.role: Accessible.PopupMenu
+    Accessible.focusable: menu.opened
+    Accessible.focused: menu.activeFocus
+
     implicitWidth: 0
     implicitHeight: 0
 

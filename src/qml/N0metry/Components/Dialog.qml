@@ -14,6 +14,7 @@ FocusScope {
     Accessible.role: Accessible.Dialog
     Accessible.name: title
     Accessible.focusable: true
+    Accessible.focused: dialog.activeFocus
 
     default property alias contentData: dialog.contentData
 
