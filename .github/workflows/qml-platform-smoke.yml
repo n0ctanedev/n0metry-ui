@@ -89,6 +89,7 @@ jobs:
             src/qml/N0metry/Components/Slider.qml \
             src/qml/N0metry/Layouts/ScrollRegion.qml \
             src/qml/N0metryPrivate/Components/ComponentSfx.qml \
+            providers/n0ctanedev.n0ir/SFX/qml/PlaybackService.qml \
             tests/qml-platform-smoke/qml-tests/tst_public_modules.qml \
             tests/qml-platform-smoke/qml-tests/tst_m14_providers.qml; do
             printf 'QMLFORMAT_BASE64:%s:' "$source"
