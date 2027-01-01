@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 
+import N0metry.Components 1.0 as PublicComponents
 import N0metry.Test.Components 1.0 as Components
 import N0metryPrivate.Runtime 1.0 as Runtime
 
@@ -39,7 +40,28 @@ TestCase {
             : null
     }
 
+    PublicComponents.Button {
+        id: publicButton
+
+        text: "Provider-stable button"
+        width: 180
+        height: 44
+    }
+
+    SignalSpy {
+        id: publicButtonClickedSpy
+        target: publicButton
+        signalName: "clicked"
+    }
+
+    function dynamicProperty(object, propertyName) {
+        return object ? object[propertyName] : undefined
+    }
+
     function init() {
+        n0metryRuntime.materialProvider = providerTestHost.materialProvider
+        n0metryRuntime.sfxDispatcher.clear()
+        publicButtonClickedSpy.clear()
         verify(composition.activate({
             Material: providerTestHost.materialProvider
         }))
@@ -58,6 +80,36 @@ TestCase {
         tryCompare(probe, "providerImplementationId", "n0ir.alt.material.surface.background.canvas")
         compare(probe.providerResolvedFill, "#f25cff")
         compare(probe.providerResolvedRadius, 6)
+    }
+
+    function test_publicButtonRemainsStableWhenMaterialProviderChanges() {
+        const actionSurface = findChild(publicButton, "n0metry-button-action-surface")
+        verify(actionSurface !== null)
+        const previousProvider = n0metryRuntime.materialProvider
+
+        try {
+            tryVerify(function () {
+                return dynamicProperty(actionSurface, "resolved")
+                    && findChild(actionSurface, "n0ir.material.surface.interactive.primary") !== null
+            }, 3000, "Public Button did not resolve its canonical Material surface.")
+
+            n0metryRuntime.materialProvider = providerTestHost.alternateMaterialProvider
+            tryVerify(function () {
+                return dynamicProperty(actionSurface, "resolved")
+                    && findChild(actionSurface, "n0ir.alt.material.surface.interactive.primary") !== null
+            }, 3000, "Public Button did not switch its Material implementation.")
+
+            compare(publicButton.text, "Provider-stable button")
+            publicButton.Accessible.pressAction()
+            tryCompare(publicButtonClickedSpy, "count", 1)
+
+            const activationEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.activate"
+            })
+            compare(activationEvents.length, 1)
+        } finally {
+            n0metryRuntime.materialProvider = previousProvider
+        }
     }
 
     function test_failedCandidateRetainsLastKnownGoodComposition() {

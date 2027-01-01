@@ -66,6 +66,8 @@ if(BUILD_TESTING)
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/N0metry/Test/Layouts/Stack.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/N0metry/Test/Theme/Palette.qml"
         "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/qml-tests/tst_public_modules.qml"
+        "${CMAKE_SOURCE_DIR}/tests/qml-platform-smoke/qml-tests/tst_runtime_lifecycle.qml"
+        "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0irAlt/Material/qml/SurfaceRoleMaterial.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metry/Geometry/Shape.qml"
         "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Geometry/Provider.qml"
         "${CMAKE_SOURCE_DIR}/providers/n0ctanedev.n0ir/Geometry/qml/StandardShape.qml"

@@ -142,6 +142,7 @@ FocusScope {
 
     Private.SurfaceRegion {
         id: actionSurface
+        objectName: "n0metry-button-action-surface"
 
         anchors.fill: parent
         z: 0

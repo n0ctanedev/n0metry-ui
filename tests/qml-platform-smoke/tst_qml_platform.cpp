@@ -10,6 +10,7 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QQmlPropertyMap>
 #include <QRegularExpression>
 #include <QSet>
 #include <QStringList>
@@ -807,9 +808,15 @@ public slots:
             QStringLiteral("accessibilityContext"),
             QVariantMap{{QStringLiteral("reducedMotion"), false}}
         );
+        // The runtime context is observable so the public Component suite can
+        // exercise provider replacement without changing any public API.
+        auto *runtimePropertyMap = new QQmlPropertyMap(engine);
+        for (auto it = geometryRuntime.cbegin(); it != geometryRuntime.cend(); ++it) {
+            runtimePropertyMap->insert(it.key(), it.value());
+        }
         engine->rootContext()->setContextProperty(
             QStringLiteral("n0metryRuntime"),
-            geometryRuntime
+            runtimePropertyMap
         );
 
         const QString alternatePackageDirectory = QString::fromUtf8(N0METRY_PROVIDER_ALT_PACKAGE_DIR);
