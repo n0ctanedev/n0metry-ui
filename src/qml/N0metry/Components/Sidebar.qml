@@ -107,9 +107,10 @@ FocusScope {
             anchors.fill: parent
 
             function containsDrawerPoint(position) {
-                const local = mapToItem(drawer, position.x, position.y)
-                return local.x >= 0 && local.y >= 0
-                        && local.x <= drawer.width && local.y <= drawer.height
+                const overlayPoint = mapToItem(Controls.Overlay.overlay, position.x, position.y)
+                return overlayPoint.x >= drawer.x && overlayPoint.y >= drawer.y
+                        && overlayPoint.x <= drawer.x + drawer.width
+                        && overlayPoint.y <= drawer.y + drawer.height
             }
 
             onPressed: function (mouse) {
