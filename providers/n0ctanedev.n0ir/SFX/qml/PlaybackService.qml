@@ -71,6 +71,10 @@ Item {
         for (let i = 0; i < maxVoices; ++i)
             pool.push(voiceFactory.createObject(root))
         voices = pool
+        // Component.onCompleted ordering across provider/child objects is
+        // undefined. Re-apply any preload request that arrived before the
+        // voice pool was created.
+        applyPreloadedSources()
         refreshBackendStatus()
     }
 
