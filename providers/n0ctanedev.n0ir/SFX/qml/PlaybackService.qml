@@ -31,8 +31,8 @@ Item {
             property int priority: 0
             property double startedAt: 0
             property bool pendingPlayback: false
-            property url fallbackSource: ""
-            property bool fallbackAttempted: false
+            property var fallbackSources: []
+            property int fallbackIndex: 0
             loops: 1
 
             onStatusChanged: {
@@ -40,7 +40,7 @@ Item {
                     pendingPlayback = false
                     play()
                     root.playbackStarted(eventId, channel)
-                } else if (status === SoundEffect.Error) {
+                } else if (status === SoundEffect.Error && pendingPlayback) {
                     root.tryFallbackOrSkip(voiceObject)
                 }
                 root.refreshBackendStatus()
@@ -148,18 +148,26 @@ Item {
     }
 
     function tryFallbackOrSkip(voice) {
-        if (voice.fallbackSource.toString().length > 0 && !voice.fallbackAttempted) {
-            voice.fallbackAttempted = true
+        const fallbacks = voice.fallbackSources || []
+        while (voice.fallbackIndex < fallbacks.length) {
+            const nextSource = fallbacks[voice.fallbackIndex++]
+            if (!nextSource || nextSource.toString() === voice.source.toString())
+                continue
             voice.pendingPlayback = true
-            voice.source = voice.fallbackSource
+            voice.source = nextSource
+            if (voice.status === SoundEffect.Ready && voice.pendingPlayback) {
+                voice.pendingPlayback = false
+                voice.play()
+                playbackStarted(voice.eventId, voice.channel)
+            }
             return true
         }
         voice.pendingPlayback = false
-        playbackSkipped(voice.eventId, "The mapped WAV and its provider-family fallback could not be loaded.")
+        playbackSkipped(voice.eventId, "The mapped WAV and all provider fallback paths could not be loaded.")
         return false
     }
 
-    function play(path, gain, eventId, channel, fallbackPath) {
+    function play(path, gain, eventId, channel, fallbackPaths) {
         if (!audioOutputAvailable) {
             playbackSkipped(eventId, "No audio output device is available; playback was safely skipped.")
             refreshBackendStatus()
@@ -210,9 +218,19 @@ Item {
         voice.priority = priority
         voice.startedAt = Date.now()
         voice.volume = Math.max(0, Math.min(1, Number(gain) || 0))
-        const fallbackUrl = fallbackPath ? Qt.resolvedUrl(fallbackPath) : ""
-        voice.fallbackSource = fallbackUrl && fallbackUrl.toString() !== resolved.toString() ? fallbackUrl : ""
-        voice.fallbackAttempted = false
+        const requestedFallbacks = Array.isArray(fallbackPaths) ? fallbackPaths
+            : fallbackPaths ? [fallbackPaths] : []
+        const fallbackUrls = []
+        for (let i = 0; i < requestedFallbacks.length; ++i) {
+            const fallbackUrl = Qt.resolvedUrl(requestedFallbacks[i])
+            if (fallbackUrl.toString() !== resolved.toString()
+                    && fallbackUrls.every(function (item) {
+                        return item.toString() !== fallbackUrl.toString()
+                    }))
+                fallbackUrls.push(fallbackUrl)
+        }
+        voice.fallbackSources = fallbackUrls
+        voice.fallbackIndex = 0
         if (voice.source.toString() === resolved.toString() && voice.status === SoundEffect.Ready) {
             voice.play()
             playbackStarted(eventId, channel)
@@ -233,6 +251,8 @@ Item {
     function stopAll() {
         for (let i = 0; i < voices.length; ++i) {
             voices[i].pendingPlayback = false
+            voices[i].fallbackSources = []
+            voices[i].fallbackIndex = 0
             voices[i].stop()
         }
     }

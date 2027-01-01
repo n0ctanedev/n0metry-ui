@@ -44,9 +44,10 @@ TestCase {
 
     QtObject {
         id: fallbackVoice
-        property url fallbackSource: "file:///tmp/family.wav"
+        property var fallbackSources: ["file:///tmp/event.wav", "file:///tmp/family.wav"]
+        property int fallbackIndex: 0
         property url source: ""
-        property bool fallbackAttempted: false
+        property int status: SoundEffect.Error
         property bool pendingPlayback: false
         property string eventId: "n0.sfx.control.activate"
     }
@@ -356,14 +357,19 @@ TestCase {
         verify(Object.isFrozen(sfx.presetMap))
         verify(sfx.playbackService.backendDiagnostic.length > 0)
 
-        fallbackVoice.fallbackAttempted = false
+        fallbackVoice.fallbackIndex = 0
         fallbackVoice.pendingPlayback = false
         fallbackVoice.source = ""
         verify(sfx.playbackService.tryFallbackOrSkip(fallbackVoice))
-        compare(fallbackVoice.fallbackAttempted, true)
+        compare(fallbackVoice.fallbackIndex, 1)
         compare(fallbackVoice.pendingPlayback, true)
-        compare(fallbackVoice.source.toString(), fallbackVoice.fallbackSource.toString())
-        fallbackVoice.fallbackAttempted = true
+        compare(fallbackVoice.source.toString(), "file:///tmp/event.wav")
+        fallbackVoice.status = SoundEffect.Error
+        verify(sfx.playbackService.tryFallbackOrSkip(fallbackVoice))
+        compare(fallbackVoice.fallbackIndex, 2)
+        compare(fallbackVoice.pendingPlayback, true)
+        compare(fallbackVoice.source.toString(), "file:///tmp/family.wav")
+        fallbackVoice.status = SoundEffect.Error
         compare(sfx.playbackService.tryFallbackOrSkip(fallbackVoice), false)
         compare(fallbackVoice.pendingPlayback, false)
 
@@ -495,6 +501,23 @@ TestCase {
         })
         compare(noVariantFallback.source, "event-default")
         compare(noVariantFallback.filePath, "../data.d/audio/click.wav")
+
+        const originalSettings = sfx.settings
+        const overrideMap = Object.assign({}, sfx.settings.eventOverrides || ({}), {
+            "n0.sfx.control.value.change.step": "/tmp/slider-override.wav"
+        })
+        sfx.settings = Object.assign({}, sfx.settings, {
+            eventOverrides: overrideMap
+        })
+        const overriddenSlider = sfx.resolveEvent("n0.sfx.control.value.change.step", {
+            controlKind: "slider"
+        })
+        compare(overriddenSlider.source, "user-override")
+        compare(overriddenSlider.filePath, "/tmp/slider-override.wav")
+        compare(overriddenSlider.fallbackPaths.join(","),
+            "../data.d/audio/scroll.wav,../data.d/audio/click.wav")
+        compare(overriddenSlider.fallbackPath, "../data.d/audio/scroll.wav")
+        sfx.settings = originalSettings
 
         const unknown = sfx.resolveEvent("n0.sfx.not-a-canonical-event", {})
         compare(unknown.known, false)

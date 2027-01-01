@@ -40,27 +40,22 @@ function contextKey(context) {
 }
 function resolve(id,context,mappings,overrides) {
     var event=eventById[id]
-    if(!event)return {known:false,eventId:id,channel:"",filePath:"",fallbackPath:"",source:"unknown"}
+    if(!event)return {known:false,eventId:id,channel:"",filePath:"",fallbackPath:"",fallbackPaths:Object.freeze([]),source:"unknown"}
     var familyPath=mappings&&mappings["family:"+event.family]
-    if(overrides&&typeof overrides[id]==="string"&&overrides[id].length) {
-        var overrideFallback=typeof familyPath==="string"&&familyPath!==overrides[id]?familyPath:""
-        return {known:true,eventId:id,channel:event.channel,filePath:overrides[id],fallbackPath:overrideFallback,source:"user-override"}
-    }
     var mapping=mappings&&mappings[id]
+    var selectedPath=""
+    var selectedSource="silent"
+    var selector=""
     if(mapping) {
         var keys=[]
         var exact=contextKey(context||({}))
         if(exact)keys.push(exact)
-
         var component=context&&context.controlKind
         var input=context&&context.inputSource
         var deviceField=context&&context.pointerDevice?"pointerDevice":
             context&&context.keyboardKind?"keyboardKind":
             context&&context.gamepadButton?"gamepadButton":""
         var device=deviceField?context[deviceField]:""
-
-        // Variant maps are event-scoped. Selector order follows the closed
-        // N0metry context vocabulary rather than arbitrary caller object order.
         var progressive=[]
         if(component&&input&&device)
             progressive.push("inputSource="+input+";"+deviceField+"="+device+";controlKind="+component)
@@ -68,23 +63,51 @@ function resolve(id,context,mappings,overrides) {
             progressive.push("controlKind="+component)
         if(input&&device)
             progressive.push("inputSource="+input+";"+deviceField+"="+device)
-
         for(var i=0;i<progressive.length;++i)
             if(keys.indexOf(progressive[i])<0)keys.push(progressive[i])
-
         for(var j=0;j<keys.length;++j) {
             var candidate=mapping.variants&&mapping.variants[keys[j]]
             if(candidate) {
-                var candidateFallback=typeof familyPath==="string"&&familyPath!==candidate?familyPath:""
-                return {known:true,eventId:id,channel:event.channel,filePath:candidate,fallbackPath:candidateFallback,source:"provider-variant",selector:keys[j]}
+                selectedPath=candidate
+                selectedSource="provider-variant"
+                selector=keys[j]
+                break
             }
         }
-        if(mapping.default) {
-            var defaultFallback=typeof familyPath==="string"&&familyPath!==mapping.default?familyPath:""
-            return {known:true,eventId:id,channel:event.channel,filePath:mapping.default,fallbackPath:defaultFallback,source:"event-default"}
+        if(!selectedPath&&mapping.default) {
+            selectedPath=mapping.default
+            selectedSource="event-default"
         }
     }
-    if(typeof familyPath==="string"&&familyPath.length)
-        return {known:true,eventId:id,channel:event.channel,filePath:familyPath,fallbackPath:"",source:"family-default"}
-    return {known:true,eventId:id,channel:event.channel,filePath:"",fallbackPath:"",source:"silent"}
+    if(!selectedPath&&typeof familyPath==="string"&&familyPath.length) {
+        selectedPath=familyPath
+        selectedSource="family-default"
+    }
+    if(!selectedPath)
+        return {known:true,eventId:id,channel:event.channel,filePath:"",fallbackPath:"",fallbackPaths:Object.freeze([]),source:"silent"}
+    var providerFallbacks=[]
+    function addProviderFallback(path) {
+        if(typeof path==="string"&&path.length&&path!==selectedPath&&providerFallbacks.indexOf(path)<0)
+            providerFallbacks.push(path)
+    }
+    if(mapping&&mapping.default)
+        addProviderFallback(mapping.default)
+    addProviderFallback(familyPath)
+    var overridePath=overrides&&typeof overrides[id]==="string"?overrides[id]:""
+    if(overridePath.length) {
+        var overrideFallbacks=[]
+        function addOverrideFallback(path) {
+            if(typeof path==="string"&&path.length&&path!==overridePath&&overrideFallbacks.indexOf(path)<0)
+                overrideFallbacks.push(path)
+        }
+        addOverrideFallback(selectedPath)
+        for(var k=0;k<providerFallbacks.length;++k)
+            addOverrideFallback(providerFallbacks[k])
+        return {known:true,eventId:id,channel:event.channel,filePath:overridePath,
+            fallbackPath:overrideFallbacks.length?overrideFallbacks[0]:"",
+            fallbackPaths:Object.freeze(overrideFallbacks),source:"user-override"}
+    }
+    return {known:true,eventId:id,channel:event.channel,filePath:selectedPath,
+        fallbackPath:providerFallbacks.length?providerFallbacks[0]:"",
+        fallbackPaths:Object.freeze(providerFallbacks),source:selectedSource,selector:selector}
 }
