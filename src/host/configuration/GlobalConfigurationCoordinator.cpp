@@ -258,7 +258,7 @@ bool pathContainsSymlink(const QString &path)
     for (const QString &part : parts) {
         current = QDir(current).filePath(part);
         const QFileInfo information(current);
-        if (information.exists() && information.isSymLink())
+        if (information.isSymLink())
             return true;
     }
     return false;
@@ -296,7 +296,9 @@ GlobalConfigurationCoordinator::GlobalConfigurationCoordinator(
         const QString dataRoot = QStandardPaths::writableLocation(
             QStandardPaths::GenericDataLocation
         );
-        m_configurationDirectory = QDir(dataRoot).filePath(QStringLiteral("n0metry"));
+        m_configurationDirectory = dataRoot.isEmpty()
+            ? QString()
+            : QDir(dataRoot).filePath(QStringLiteral("n0metry"));
     }
 
     m_snapshot = globalDefaults().toVariantMap();
@@ -359,10 +361,20 @@ bool GlobalConfigurationCoordinator::ensureConfigurationDirectory(QString *diagn
         return false;
     }
 
-    QFile::setPermissions(
-        m_configurationDirectory,
-        QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner
-    );
+    const QFileDevice::Permissions ownerOnlyDirectory =
+        QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner;
+    if (!QFile::setPermissions(m_configurationDirectory, ownerOnlyDirectory)) {
+        *diagnostic = QStringLiteral("Could not restrict the N0metry configuration directory permissions.");
+        return false;
+    }
+
+    const QFileDevice::Permissions unsafePermissions =
+        QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup
+        | QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther;
+    if (QFile::permissions(m_configurationDirectory) & unsafePermissions) {
+        *diagnostic = QStringLiteral("The N0metry configuration directory is not owner-only.");
+        return false;
+    }
     return true;
 }
 
@@ -370,8 +382,8 @@ bool GlobalConfigurationCoordinator::initialize(QString *diagnostic)
 {
     if (m_initialized) {
         if (diagnostic)
-            diagnostic->clear();
-        return true;
+            *diagnostic = m_lastDiagnostic;
+        return m_lastDiagnostic.isEmpty();
     }
 
     QString localDiagnostic;
@@ -461,7 +473,14 @@ bool GlobalConfigurationCoordinator::setOverride(
             *diagnostic = localDiagnostic;
         return false;
     }
-    QFile::setPermissions(lockPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (!QFile::setPermissions(lockPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner)) {
+        lock.unlock();
+        localDiagnostic = QStringLiteral("Could not restrict the N0metry configuration lock permissions.");
+        setDiagnostic(localDiagnostic);
+        if (diagnostic)
+            *diagnostic = localDiagnostic;
+        return false;
+    }
 
     QJsonObject latest;
     if (!readOverrides(&latest, &localDiagnostic)) {
@@ -511,6 +530,14 @@ bool GlobalConfigurationCoordinator::resetOverride(
 
     QString localDiagnostic;
     const QString lockPath = globalFilePath() + QStringLiteral(".lock");
+    if (pathContainsSymlink(lockPath)) {
+        localDiagnostic = QStringLiteral("The N0metry configuration lock path is unsafe.");
+        setDiagnostic(localDiagnostic);
+        if (diagnostic)
+            *diagnostic = localDiagnostic;
+        return false;
+    }
+
     QLockFile lock(lockPath);
     lock.setStaleLockTime(30000);
     if (!lock.tryLock(5000)) {
@@ -520,7 +547,14 @@ bool GlobalConfigurationCoordinator::resetOverride(
             *diagnostic = localDiagnostic;
         return false;
     }
-    QFile::setPermissions(lockPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (!QFile::setPermissions(lockPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner)) {
+        lock.unlock();
+        localDiagnostic = QStringLiteral("Could not restrict the N0metry configuration lock permissions.");
+        setDiagnostic(localDiagnostic);
+        if (diagnostic)
+            *diagnostic = localDiagnostic;
+        return false;
+    }
 
     QJsonObject latest;
     if (!readOverrides(&latest, &localDiagnostic)) {
@@ -581,15 +615,36 @@ bool GlobalConfigurationCoordinator::readOverrides(
     QString *diagnostic
 ) const
 {
+    if (m_configurationDirectory.isEmpty() || pathContainsSymlink(m_configurationDirectory)) {
+        *diagnostic = QStringLiteral("The N0metry configuration directory is unavailable or contains a symbolic link.");
+        return false;
+    }
+
     const QString filePath = globalFilePath();
     const QFileInfo fileInfo(filePath);
+    if (fileInfo.isSymLink()) {
+        *diagnostic = QStringLiteral("The N0metry configuration file must not be a symbolic link.");
+        return false;
+    }
     if (!fileInfo.exists()) {
         *overrides = {};
         diagnostic->clear();
         return true;
     }
-    if (fileInfo.isSymLink() || fileInfo.ownerId() != static_cast<uint>(::getuid())) {
-        *diagnostic = QStringLiteral("The N0metry configuration file is a symlink or is not owned by the current user.");
+    if (!fileInfo.isFile() || fileInfo.ownerId() != static_cast<uint>(::getuid())) {
+        *diagnostic = QStringLiteral("The N0metry configuration file is not a regular file owned by the current user.");
+        return false;
+    }
+    constexpr qint64 maximumConfigurationBytes = 1024 * 1024;
+    if (fileInfo.size() < 0 || fileInfo.size() > maximumConfigurationBytes) {
+        *diagnostic = QStringLiteral("The N0metry configuration file exceeds the 1 MiB safety limit.");
+        return false;
+    }
+    const QFileDevice::Permissions unsafePermissions =
+        QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup
+        | QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther;
+    if (fileInfo.permissions() & unsafePermissions) {
+        *diagnostic = QStringLiteral("The N0metry configuration file must use owner-only permissions.");
         return false;
     }
 
@@ -647,6 +702,10 @@ bool GlobalConfigurationCoordinator::writeOverrides(
 {
     if (!validateSettings(overrides, diagnostic))
         return false;
+    if (m_configurationDirectory.isEmpty() || pathContainsSymlink(m_configurationDirectory)) {
+        *diagnostic = QStringLiteral("The N0metry configuration directory is unavailable or contains a symbolic link.");
+        return false;
+    }
 
     QJsonObject document{
         {QStringLiteral("schemaVersion"), 1},
@@ -667,8 +726,11 @@ bool GlobalConfigurationCoordinator::writeOverrides(
         return false;
     }
 
-    QFile::setPermissions(globalFilePath(),
-                          QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (!QFile::setPermissions(globalFilePath(),
+                               QFileDevice::ReadOwner | QFileDevice::WriteOwner)) {
+        *diagnostic = QStringLiteral("The N0metry configuration file was committed but its permissions could not be restricted.");
+        return false;
+    }
     diagnostic->clear();
     return true;
 }
@@ -774,7 +836,9 @@ void GlobalConfigurationCoordinator::setDiagnostic(const QString &diagnostic)
 
 void GlobalConfigurationCoordinator::ensureDirectoryWatch()
 {
-    if (!m_watcher || !QDir(m_configurationDirectory).exists())
+    if (!m_watcher || m_configurationDirectory.isEmpty()
+        || pathContainsSymlink(m_configurationDirectory)
+        || !QDir(m_configurationDirectory).exists())
         return;
     if (!m_watcher->directories().contains(m_configurationDirectory))
         m_watcher->addPath(m_configurationDirectory);

@@ -11,6 +11,7 @@
 #include <QSaveFile>
 #include <QTemporaryDir>
 #include <QTest>
+#include <unistd.h>
 
 using N0metry::Host::EngineGlobalSettingsAdapter;
 using N0metry::Host::GlobalConfigurationCoordinator;
@@ -24,6 +25,7 @@ private:
     {
         QSaveFile file(path);
         file.setDirectWriteFallback(false);
+        file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         if (!file.open(QIODevice::WriteOnly))
             return false;
         if (file.write(bytes) != bytes.size())
@@ -52,6 +54,94 @@ private slots:
                  QStringLiteral("#FF0000"));
         QVERIFY(!QFileInfo::exists(coordinator.globalFilePath()));
         QCOMPARE(coordinator.revision(), qulonglong(0));
+    }
+
+    void configurationDirectoryUsesOwnerOnlyPermissions()
+    {
+        QTemporaryDir temporaryDirectory;
+        QVERIFY(temporaryDirectory.isValid());
+        const QString configDirectory =
+            QDir(temporaryDirectory.path()).filePath(QStringLiteral("n0metry"));
+        GlobalConfigurationCoordinator coordinator(configDirectory);
+
+        QString diagnostic;
+        QVERIFY2(coordinator.initialize(&diagnostic), qPrintable(diagnostic));
+        const QFileDevice::Permissions permissions = QFile::permissions(configDirectory);
+        QVERIFY(permissions.testFlag(QFileDevice::ReadOwner));
+        QVERIFY(permissions.testFlag(QFileDevice::WriteOwner));
+        QVERIFY(permissions.testFlag(QFileDevice::ExeOwner));
+        QVERIFY(!permissions.testFlag(QFileDevice::ReadGroup));
+        QVERIFY(!permissions.testFlag(QFileDevice::WriteGroup));
+        QVERIFY(!permissions.testFlag(QFileDevice::ExeGroup));
+        QVERIFY(!permissions.testFlag(QFileDevice::ReadOther));
+        QVERIFY(!permissions.testFlag(QFileDevice::WriteOther));
+        QVERIFY(!permissions.testFlag(QFileDevice::ExeOther));
+    }
+
+    void startupWithCorruptDocumentKeepsDefaultsAndDiagnosticUntilRecovery()
+    {
+        QTemporaryDir temporaryDirectory;
+        QVERIFY(temporaryDirectory.isValid());
+        const QString configDirectory =
+            QDir(temporaryDirectory.path()).filePath(QStringLiteral("n0metry"));
+        QVERIFY(QDir().mkpath(configDirectory));
+        const QString filePath = QDir(configDirectory).filePath(QStringLiteral("global.json"));
+        QVERIFY(writeJson(filePath, QByteArray("{ broken")));
+
+        GlobalConfigurationCoordinator coordinator(configDirectory);
+        QString diagnostic;
+        QVERIFY(!coordinator.initialize(&diagnostic));
+        QVERIFY(diagnostic.contains(QStringLiteral("invalid JSON")));
+        QCOMPARE(coordinator.snapshot().value(QStringLiteral("appearance.mode")).toString(),
+                 QStringLiteral("dark"));
+        QVERIFY(!coordinator.lastDiagnostic().isEmpty());
+
+        QString repeatedDiagnostic;
+        QVERIFY(!coordinator.initialize(&repeatedDiagnostic));
+        QCOMPARE(repeatedDiagnostic, diagnostic);
+
+        const QJsonObject document{
+            {QStringLiteral("schemaVersion"), 1},
+            {QStringLiteral("settings"), QJsonObject{
+                 {QStringLiteral("appearance.mode"), QStringLiteral("light")}
+             }}
+        };
+        QVERIFY(writeJson(filePath, QJsonDocument(document).toJson(QJsonDocument::Compact)));
+        QVERIFY2(coordinator.reloadFromDisk(&diagnostic), qPrintable(diagnostic));
+        QCOMPARE(coordinator.snapshot().value(QStringLiteral("appearance.mode")).toString(),
+                 QStringLiteral("light"));
+        QVERIFY(coordinator.lastDiagnostic().isEmpty());
+    }
+
+    void symbolicLinkConfigurationFilesAreRejectedAndNeverFollowed()
+    {
+        QTemporaryDir temporaryDirectory;
+        QVERIFY(temporaryDirectory.isValid());
+        const QString configDirectory =
+            QDir(temporaryDirectory.path()).filePath(QStringLiteral("n0metry"));
+        QVERIFY(QDir().mkpath(configDirectory));
+        const QString externalPath =
+            QDir(temporaryDirectory.path()).filePath(QStringLiteral("outside.json"));
+        const QByteArray externalDocument =
+            R"({"schemaVersion":1,"settings":{"appearance.mode":"light"}})";
+        QVERIFY(writeJson(externalPath, externalDocument));
+
+        const QString linkPath =
+            QDir(configDirectory).filePath(QStringLiteral("global.json"));
+        const QByteArray linkTarget = QFile::encodeName(externalPath);
+        const QByteArray linkName = QFile::encodeName(linkPath);
+        QCOMPARE(::symlink(linkTarget.constData(), linkName.constData()), 0);
+
+        GlobalConfigurationCoordinator coordinator(configDirectory);
+        QString diagnostic;
+        QVERIFY(!coordinator.initialize(&diagnostic));
+        QVERIFY(diagnostic.contains(QStringLiteral("symbolic link")));
+        QCOMPARE(coordinator.snapshot().value(QStringLiteral("appearance.mode")).toString(),
+                 QStringLiteral("dark"));
+
+        QFile external(externalPath);
+        QVERIFY(external.open(QIODevice::ReadOnly));
+        QCOMPARE(external.readAll(), externalDocument);
     }
 
     void writesAreAtomicAndInvalidValuesPreserveTheLastValidSnapshot()
