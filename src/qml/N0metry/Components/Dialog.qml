@@ -99,9 +99,10 @@ FocusScope {
             }
 
             root.open = false
-            sfx.dispatch("dialog.close", Object.assign({}, internal.completionContext, {
+            sfx.dispatch("dialog.close", {
+                inputSource: internal.completionContext.inputSource || "unknown",
                 stateTransition: "openToClosed"
-            }))
+            })
             root.closed()
 
             if (internal.previousFocusItem

@@ -780,7 +780,7 @@ Item {
             tryVerify(function () {
                 return openedCount === 1
             }, 3000)
-            mouseClick(testButton, Qt.LeftButton)
+            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(102, 354))
             tryVerify(function () {
                 return dialog.open
             }, 1000, "Backdrop click must not dismiss by default.")
@@ -817,7 +817,7 @@ Item {
             tryVerify(function () {
                 return openedCount === 4
             }, 3000)
-            mouseClick(testButton, Qt.LeftButton)
+            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(102, 354))
             tryCompare(dialog, "open", false, 3000)
             compare(rejectedCount, 3)
             compare(buttonClickedSpy.count, 0)
