@@ -715,6 +715,106 @@ Item {
             toggle.destroy()
         }
 
+        function test_publicControlMetricsFollowUiScaleAndDensity() {
+            const previousContext = n0metryRuntime.globalContext
+            const created = []
+            let checkbox
+            let radio
+            let toggle
+            let slider
+            let progress
+            let menu
+            let field
+            let area
+
+            try {
+                n0metryRuntime.globalContext = {
+                    "ui.scale": 125,
+                    "text.scale": 100,
+                    "density.mode": "spacious"
+                }
+
+                checkbox = checkBoxFactory.createObject(testScene, {visible: false})
+                radio = radioButtonFactory.createObject(testScene, {visible: false})
+                toggle = switchFactory.createObject(testScene, {visible: false})
+                slider = sliderFactory.createObject(testScene, {visible: false})
+                progress = progressBarFactory.createObject(testScene, {visible: false})
+                menu = menuFactory.createObject(testScene, {visible: false})
+                field = textFieldFactory.createObject(testScene, {
+                    visible: false,
+                    invalid: true,
+                    validationMessage: "Required"
+                })
+                area = textAreaFactory.createObject(testScene, {
+                    visible: false,
+                    invalid: true,
+                    validationMessage: "Required"
+                })
+                created.push(checkbox, radio, toggle, slider, progress, menu, field, area)
+                for (let i = 0; i < created.length; ++i)
+                    verify(created[i] !== null)
+
+                const checkIndicator = findChild(checkbox, "n0metry-checkbox-indicator")
+                const checkIcon = findChild(checkbox, "n0metry-checkbox-check-icon")
+                const radioIndicator = findChild(radio, "n0metry-radioButton-indicator")
+                const selectedMarker = findChild(radio, "n0metry-radioButton-selected-marker")
+                const switchIndicator = findChild(toggle, "n0metry-switch-indicator")
+                const switchThumb = findChild(toggle, "n0metry-switch-thumb")
+                const sliderTrack = findChild(slider, "n0metry-slider-track")
+                const sliderHandle = findChild(slider, "n0metry-slider-handle")
+                const progressTrack = findChild(progress, "n0metry-progress-track")
+                const menuRow = findChild(menu, "n0metry-menu-item-content-row")
+                const fieldWell = findChild(field, "n0metry-text-field-well")
+                const fieldValidation = findChild(field, "n0metry-text-field-validation-region")
+                const fieldValidationLabel = findChild(field, "n0metry-text-field-validation-label")
+                const areaWell = findChild(area, "n0metry-text-area-well")
+                const areaValidation = findChild(area, "n0metry-text-area-validation-region")
+                const areaValidationLabel = findChild(area, "n0metry-text-area-validation-label")
+
+                verify(checkIndicator !== null)
+                verify(checkIcon !== null)
+                verify(radioIndicator !== null)
+                verify(selectedMarker !== null)
+                verify(switchIndicator !== null)
+                verify(switchThumb !== null)
+                verify(sliderTrack !== null)
+                verify(sliderHandle !== null)
+                verify(progressTrack !== null)
+                verify(menuRow !== null)
+                verify(fieldWell !== null)
+                verify(fieldValidation !== null)
+                verify(fieldValidationLabel !== null)
+                verify(areaWell !== null)
+                verify(areaValidation !== null)
+                verify(areaValidationLabel !== null)
+
+                fuzzyCompare(checkIndicator.implicitWidth, 25.3125, 0.001)
+                fuzzyCompare(checkIcon.size, 15, 0.001)
+                fuzzyCompare(radioIndicator.implicitWidth, 25.3125, 0.001)
+                fuzzyCompare(selectedMarker.width, 11.25, 0.001)
+                fuzzyCompare(switchIndicator.implicitWidth, 50.625, 0.001)
+                fuzzyCompare(switchIndicator.implicitHeight, 28.125, 0.001)
+                fuzzyCompare(switchThumb.width, 19.6875, 0.001)
+                fuzzyCompare(switchThumb.x, 4.21875, 0.001)
+                fuzzyCompare(sliderTrack.height, 7.5, 0.001)
+                fuzzyCompare(sliderHandle.implicitWidth, 25.3125, 0.001)
+                fuzzyCompare(progressTrack.implicitHeight, 7.5, 0.001)
+                fuzzyCompare(menuRow.spacing, 22.5, 0.001)
+                fuzzyCompare(fieldWell.anchors.margins, 1.40625, 0.001)
+                fuzzyCompare(fieldValidation.height - fieldValidationLabel.implicitHeight, 8.4375, 0.001)
+                fuzzyCompare(fieldValidationLabel.anchors.margins, 5.625, 0.001)
+                fuzzyCompare(areaWell.anchors.margins, 1.40625, 0.001)
+                fuzzyCompare(areaValidation.height - areaValidationLabel.implicitHeight, 8.4375, 0.001)
+                fuzzyCompare(areaValidationLabel.anchors.margins, 5.625, 0.001)
+            } finally {
+                n0metryRuntime.globalContext = previousContext
+                for (let i = 0; i < created.length; ++i) {
+                    if (created[i])
+                        created[i].destroy()
+                }
+            }
+        }
+
         function test_radioButtonGroupIsExclusiveAndProgrammaticSyncIsSilent() {
             const group = radioGroupFactory.createObject(testCase)
             const first = radioButtonFactory.createObject(testScene, {
