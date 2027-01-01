@@ -5,6 +5,16 @@ import QtQuick
 QtObject {
     readonly property var _runtime: typeof n0metryRuntime === "undefined" ? null : n0metryRuntime
 
+    function baseValueForSpacingRole(role) {
+        switch (role) {
+        case "n0.dimension.padding.surface":
+            return 16
+        default:
+            console.warn("N0metry DimensionScale: unknown spacing role " + role)
+            return 0
+        }
+    }
+
     function resolve(value, densityAdjustable, snapshotOverride) {
         const numericValue = Number(value)
         if (!Number.isFinite(numericValue))

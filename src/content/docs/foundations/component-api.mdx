@@ -840,8 +840,8 @@ The approved scale order is applied exactly once: UI scale → eligible density 
 | Property | Type / default | Contract |
 |---|---|---|
 | **role** | **string**; required | One of the exact closed V1 **n0.surface.*** identifiers for a standalone Surface primitive. This property never overrides the fixed role bindings inside a semantic Component. Unknown/private IDs are invalid. |
-| **padding** | real | Interior spacing in **nu**; default resolved from the shared dimensional spacing roles and global context; Surface role identity does not itself define a padding value. |
-| **leftPadding**, **rightPadding**, **topPadding**, **bottomPadding** | real; each defaults to **padding** | Optional per-edge overrides in **nu**. |
+| **padding** | real = **16 nu** | Base content padding in **nu**, defaulting through `n0.dimension.padding.surface` to `n0.dimension.space.16`. UI scale and density are applied once when resolving the effective insets. The value is independent of Surface role. |
+| **leftPadding**, **rightPadding**, **topPadding**, **bottomPadding** | real; each defaults to **padding** | Optional per-edge overrides in base **nu**; each follows the same UI-scale/density resolution. |
 | default child property | QML child items | Content placed inside the semantic region. |
 | **implicitWidth**, **implicitHeight** | computed | Content size plus resolved padding and required visual insets. |
 
@@ -859,15 +859,15 @@ Divider is decorative by default and is ignored by accessibility unless it commu
 
 ### 6.3 DialogSurface
 
-A content container whose fixed semantic role is `n0.surface.overlay.modal`. It supplies the dialog's visual body, padding/insets, and default child composition. It does not create a window overlay, scrim, modal state, focus trap, dismissal policy, or accessibility dialog role; those belong to `Components.Dialog`.
+A content container whose fixed semantic role is `n0.surface.overlay.modal`. It supplies the dialog's visual body, padding/insets, and default child composition. Its `padding` defaults to the shared `n0.dimension.padding.surface` alias (16 base `nu`) and is resolved through global UI scale and density. It does not create a window overlay, scrim, modal state, focus trap, dismissal policy, or accessibility dialog role; those belong to `Components.Dialog`.
 
 ### 6.4 SidebarSurface
 
-A reusable panel container whose default semantic role is `n0.surface.background.panel`. It supplies the sidebar's visual body and child composition only. It does not own edge placement, docked/overlay presentation, resizing, open state, or focus behavior.
+A reusable panel container whose default semantic role is `n0.surface.background.panel`. It supplies the sidebar's visual body and child composition only. Its `padding` uses the shared `n0.dimension.padding.surface` alias (16 base `nu`), resolved through global UI scale and density. It does not own edge placement, docked/overlay presentation, resizing, open state, or focus behavior.
 
 ### 6.5 FloatingPanelSurface
 
-A reusable transient container whose semantic role is `n0.surface.overlay.popover`. It supplies the floating panel's visual body and child composition only. It does not own anchor calculation, window-edge placement, dismissal, menu navigation, or focus restoration.
+A reusable transient container whose semantic role is `n0.surface.overlay.popover`. It supplies the floating panel's visual body and child composition only. Its `padding` uses the shared `n0.dimension.padding.surface` alias (16 base `nu`), resolved through global UI scale and density. It does not own anchor calculation, window-edge placement, dismissal, menu navigation, or focus restoration.
 
 All specialized surface primitives reuse the existing closed Surface-role registry; they do not add component-specific role IDs. A Dialog uses the existing `overlay.scrim` role for its backdrop. A Sidebar uses existing panel/raised roles according to its presentation; a modal Overlay Sidebar also uses the existing `overlay.scrim` role, while a non-modal Overlay Sidebar does not require a scrim. Floating panels and context menus use the existing `overlay.popover` role.
 

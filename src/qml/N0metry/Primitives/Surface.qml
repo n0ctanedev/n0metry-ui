@@ -5,7 +5,7 @@ Item {
     id: root
 
     property string role: ""
-    property real padding: 0
+    property real padding: Private.DimensionScale.baseValueForSpacingRole("n0.dimension.padding.surface")
     property real leftPadding: padding
     property real rightPadding: padding
     property real topPadding: padding
@@ -30,6 +30,7 @@ Item {
 
     Item {
         id: content
+        objectName: "n0metry-surface-content"
 
         anchors.fill: parent
         anchors.leftMargin: Private.DimensionScale.resolve(root.leftPadding, true)
