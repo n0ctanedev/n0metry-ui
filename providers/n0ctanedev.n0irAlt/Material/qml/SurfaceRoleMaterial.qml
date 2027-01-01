@@ -21,7 +21,7 @@ Item {
     readonly property bool geometryReady: geometryMask !== null && geometryMask.geometryValid === true && resolvedGeometryPath.length > 0
     readonly property string geometryMaskDiagnostic: geometryMask ? geometryMask.diagnostic : "The active Geometry provider has no role-aware surfaceShape factory."
 
-    objectName: "n0ir.alt.material." + surfaceRole.replace(/^n0\\.surface\\./, "")
+    objectName: "n0ir.alt.material." + surfaceRole.replace(/^n0\.surface\./, "")
 
     Loader {
         id: geometryLoader
