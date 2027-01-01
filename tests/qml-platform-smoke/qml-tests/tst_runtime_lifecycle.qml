@@ -63,14 +63,18 @@ TestCase {
         n0metryRuntime.materialProvider = providerTestHost.materialProvider
         n0metryRuntime.sfxDispatcher.clear()
         publicButtonClickedSpy.clear()
-        verify(composition.activate({Material: providerTestHost.materialProvider}))
+        verify(composition.activate({
+            Material: providerTestHost.materialProvider
+        }))
         tryCompare(probe, "providerImplementationId", "n0ir.material.surface.background.canvas")
     }
 
     function test_providerCanSwitchBehindTheStableFacade() {
         const previousGeneration = composition.generation
 
-        verify(composition.activate({Material: providerTestHost.alternateMaterialProvider}))
+        verify(composition.activate({
+            Material: providerTestHost.alternateMaterialProvider
+        }))
 
         compare(composition.generation, previousGeneration + 1)
         compare(composition.state, "ready")
@@ -111,7 +115,9 @@ TestCase {
         const activeProvider = composition.activeProviders.Material
         const previousGeneration = composition.generation
 
-        verify(!composition.activate({Material: ({})}))
+        verify(!composition.activate({
+            Material: ({})
+        }))
 
         verify(composition.activeProviders.Material === activeProvider)
         compare(composition.generation, previousGeneration)
