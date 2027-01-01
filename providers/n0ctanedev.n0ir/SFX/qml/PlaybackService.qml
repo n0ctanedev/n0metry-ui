@@ -226,10 +226,9 @@ Item {
         const fallbackUrls = []
         for (let i = 0; i < requestedFallbacks.length; ++i) {
             const fallbackUrl = Qt.resolvedUrl(requestedFallbacks[i])
-            if (fallbackUrl.toString() !== resolved.toString() &&
-                fallbackUrls.every(function (item) {
-                    return item.toString() !== fallbackUrl.toString()
-                }))
+            if (fallbackUrl.toString() !== resolved.toString() && fallbackUrls.every(function (item) {
+                return item.toString() !== fallbackUrl.toString()
+            }))
                 fallbackUrls.push(fallbackUrl)
         }
         voice.fallbackSources = fallbackUrls
