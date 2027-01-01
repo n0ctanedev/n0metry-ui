@@ -289,9 +289,15 @@ Item {
         Component {
             id: navigableMenuFactory
             Components.Menu {
-                Components.MenuItem { text: "First" }
-                Components.MenuItem { text: "Second" }
-                Components.MenuItem { text: "Third" }
+                Components.MenuItem {
+                    text: "First"
+                }
+                Components.MenuItem {
+                    text: "Second"
+                }
+                Components.MenuItem {
+                    text: "Third"
+                }
             }
         }
 
@@ -321,8 +327,7 @@ Item {
             accessibilityProbe.Accessible.toggleAction()
             tryCompare(accessibilityProbe, "checked", true, 3000)
             verify(n0metryRuntime.sfxDispatcher.events.some(function (entry) {
-                return entry.eventId === "n0.sfx.control.check"
-                    && entry.context.inputSource === "accessibility"
+                return entry.eventId === "n0.sfx.control.check" && entry.context.inputSource === "accessibility"
             }))
             accessibilityProbe.destroy()
             accessibilityProbe = null
@@ -338,8 +343,7 @@ Item {
             accessibilityProbe.Accessible.toggleAction()
             tryCompare(accessibilityProbe, "checked", true, 3000)
             verify(n0metryRuntime.sfxDispatcher.events.some(function (entry) {
-                return entry.eventId === "n0.sfx.control.toggle.activate"
-                    && entry.context.inputSource === "accessibility"
+                return entry.eventId === "n0.sfx.control.toggle.activate" && entry.context.inputSource === "accessibility"
             }))
             accessibilityProbe.destroy()
             accessibilityProbe = null
@@ -384,8 +388,7 @@ Item {
             compare(accessibilityProbe.Accessible.readOnly, true)
             compare(accessibilityProbe.Accessible.passwordEdit, true)
             accessibilityProbe.text = "changed-secret"
-            compare(accessibilityProbe.Accessible.name, "Account email",
-                "Accessible name must not expose or follow editable text.")
+            compare(accessibilityProbe.Accessible.name, "Account email", "Accessible name must not expose or follow editable text.")
             accessibilityProbe.Accessible.name = "Primary account email"
             compare(accessibilityProbe.Accessible.name, "Primary account email")
             accessibilityProbe.destroy()
