@@ -29,7 +29,6 @@ Item {
     width: 420
     height: 420
     visible: true
-    property int menuKeyboardActionCount: 0
 
     Components.Button {
         id: testButton
@@ -354,12 +353,14 @@ Item {
             Components.Menu {
                 Components.MenuItem {
                     text: "First"
-                    onTriggered: testScene.menuKeyboardActionCount += 1
+                    property int activationCount: 0
+                    onTriggered: activationCount += 1
                 }
                 Components.MenuItem {
                     text: "Second"
                     checkable: true
-                    onTriggered: testScene.menuKeyboardActionCount += 1
+                    property int activationCount: 0
+                    onTriggered: activationCount += 1
                 }
                 Components.MenuItem {
                     text: "Third"
@@ -368,7 +369,25 @@ Item {
         }
 
         function dynamicProperty(object, propertyName) {
-            return object[propertyName]
+            return object ? object[propertyName] : undefined
+        }
+
+        function setDynamicProperty(object, propertyName, value) {
+            if (object)
+                object[propertyName] = value
+        }
+
+        function connectDynamicSignal(object, signalName, callback) {
+            const connection = dynamicProperty(object, signalName)
+            if (connection && typeof connection.connect === "function")
+                connection.connect(callback)
+        }
+
+        function invokeDynamicMethod(object, methodName, args) {
+            const method = dynamicProperty(object, methodName)
+            if (typeof method !== "function")
+                return undefined
+            return method.apply(object, args || [])
         }
 
         function init() {
@@ -713,11 +732,11 @@ Item {
                 group: group
             })
             verify(first !== null && second !== null)
-            first["checked"] = true
-            compare(first["checked"], true)
+            setDynamicProperty(first, "checked", true)
+            compare(dynamicProperty(first, "checked"), true)
             compare(second.checked, false)
             const firstToggleChanges = []
-            first["toggled"].connect(function (checked) {
+            connectDynamicSignal(first, "toggled", function (checked) {
                 firstToggleChanges.push(checked)
             })
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
@@ -731,7 +750,7 @@ Item {
             }, 2000, "RadioButton pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
                 return entry.eventId
             }).join(", "))
-            compare(first["checked"], false)
+            compare(dynamicProperty(first, "checked"), false)
             verify(firstToggleChanges.indexOf(false) >= 0, "The former RadioButton did not emit its toggled(false) transition.")
             const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
                 return entry.eventId
@@ -818,22 +837,22 @@ Item {
                 value: 65
             })
             verify(slider !== null && progress !== null)
-            compare(slider["from"], 5)
-            compare(slider["to"], 10)
-            verify(slider["enabled"])
-            compare(slider["value"], 7)
-            compare(typeof slider["finishAdjustment"], "undefined")
-            slider["forceActiveFocus"](Qt.OtherFocusReason)
-            verify(slider["focusVisible"], "Slider must show focus for accessibility/programmatic navigation.")
+            compare(dynamicProperty(slider, "from"), 5)
+            compare(dynamicProperty(slider, "to"), 10)
+            verify(dynamicProperty(slider, "enabled"))
+            compare(dynamicProperty(slider, "value"), 7)
+            compare(typeof dynamicProperty(slider, "finishAdjustment"), "undefined")
+            invokeDynamicMethod(slider, "forceActiveFocus", [Qt.OtherFocusReason])
+            verify(dynamicProperty(slider, "focusVisible"), "Slider must show focus for accessibility/programmatic navigation.")
             testButton.forceActiveFocus(Qt.OtherFocusReason)
-            slider["forceActiveFocus"](Qt.MouseFocusReason)
-            verify(!slider["focusVisible"], "Mouse-only Slider focus must not force a visible keyboard focus ring.")
+            invokeDynamicMethod(slider, "forceActiveFocus", [Qt.MouseFocusReason])
+            verify(!dynamicProperty(slider, "focusVisible"), "Mouse-only Slider focus must not force a visible keyboard focus ring.")
             n0metryRuntime.sfxDispatcher.clear()
-            slider["value"] = 99
-            compare(slider["value"], 10)
-            compare(progress["value"], 65)
-            progress["indeterminate"] = true
-            compare(progress["indeterminate"], true)
+            setDynamicProperty(slider, "value", 99)
+            compare(dynamicProperty(slider, "value"), 10)
+            compare(dynamicProperty(progress, "value"), 65)
+            setDynamicProperty(progress, "indeterminate", true)
+            compare(dynamicProperty(progress, "indeterminate"), true)
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
             slider.destroy()
             progress.destroy()
@@ -940,13 +959,13 @@ Item {
                 presentation: Components.Sidebar.Docked
             })
             verify(docked !== null)
-            compare(typeof docked["syncPresentation"], "undefined")
-            verify(docked["contentData"].length > 0)
-            compare(docked["contentData"][0].parent.parent.parent, docked)
-            verify(docked["implicitWidth"] >= 140)
-            docked["expanded"] = false
-            compare(docked["implicitWidth"], 0)
-            docked["open"] = true
+            compare(typeof dynamicProperty(docked, "syncPresentation"), "undefined")
+            verify(dynamicProperty(docked, "contentData").length > 0)
+            compare(dynamicProperty(dynamicProperty(docked, "contentData")[0], "parent").parent.parent, docked)
+            verify(dynamicProperty(docked, "implicitWidth") >= 140)
+            setDynamicProperty(docked, "expanded", false)
+            compare(dynamicProperty(docked, "implicitWidth"), 0)
+            setDynamicProperty(docked, "open", true)
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
             docked.destroy()
 
@@ -1073,10 +1092,10 @@ Item {
 
         function test_menuAndMenuItemUseCanonicalLifecycleAndActivation() {
             const menu = menuFactory.createObject(testScene)
-            compare(typeof menu["resolvedContentWidth"], "undefined")
+            compare(typeof dynamicProperty(menu, "resolvedContentWidth"), "undefined")
             verify(menu !== null)
-            compare(menu["contentData"].length, 1)
-            const menuItem = menu["contentData"][0]
+            compare(dynamicProperty(menu, "contentData").length, 1)
+            const menuItem = dynamicProperty(menu, "contentData")[0]
             compare(menuItem.text, "Pin")
             compare(menuItem.shortcut, "Ctrl+K")
             compare(menuItem.checkable, true)
@@ -1093,13 +1112,13 @@ Item {
 
             let openedCount = 0
             let closedCount = 0
-            menu["opened"].connect(function () {
+            connectDynamicSignal(menu, "opened", function () {
                 ++openedCount
             })
-            menu["closed"].connect(function () {
+            connectDynamicSignal(menu, "closed", function () {
                 ++closedCount
             })
-            menu["open"]()
+            invokeDynamicMethod(menu, "open")
             tryVerify(function () {
                 return openedCount === 1 && menuItem.visible && menuItem.width > 0 && menuItem.height > 0
             }, 3000, "MenuItem geometry after open: opened=" + openedCount + ", visible=" + menuItem.visible + ", width=" + menuItem.width + ", height=" + menuItem.height + ", implicitWidth=" + menuItem.implicitWidth + ", implicitHeight=" + menuItem.implicitHeight + ", menuWidth=" + dynamicProperty(menu, "resolvedContentWidth"))
@@ -1124,7 +1143,6 @@ Item {
             verify(menu !== null)
             let openedCount = 0
             let closedCount = 0
-            testScene.menuKeyboardActionCount = 0
             menu.opened.connect(function () {
                 ++openedCount
             })
@@ -1164,7 +1182,7 @@ Item {
 
                 keyClick(Qt.Key_Return)
                 tryVerify(function () {
-                    return testScene.menuKeyboardActionCount === 1 && closedCount === 1
+                    return dynamicProperty(menu.contentData[0], "activationCount") === 1 && closedCount === 1
                 }, 3000, "Enter must activate the current MenuItem and close the Menu.")
                 tryVerify(function () {
                     return testButton.activeFocus
@@ -1180,7 +1198,7 @@ Item {
                 }, 3000)
                 keyClick(Qt.Key_Space)
                 tryVerify(function () {
-                    return testScene.menuKeyboardActionCount === 2 && closedCount === 2
+                    return dynamicProperty(menu.contentData[1], "activationCount") === 1 && closedCount === 2
                 }, 3000, "Space must activate the checkable MenuItem and close the Menu.")
                 compare(menu.contentData[1].checked, true)
 
@@ -1196,7 +1214,7 @@ Item {
                     return testButton.activeFocus
                 }, 3000, "Escape dismissal must restore focus to the invoking item.")
             } finally {
-                menu["close"]()
+                invokeDynamicMethod(menu, "close")
                 menu.destroy()
             }
         }
@@ -1278,16 +1296,16 @@ Item {
             verify(horizontal !== null)
             const horizontalRegion = findChild(horizontal, "n0metry-divider-surface-region")
             verify(horizontalRegion !== null)
-            verify(horizontalRegion["roleValid"])
-            compare(horizontalRegion["anchors"]["leftMargin"], horizontalRegion["anchors"]["rightMargin"])
-            compare(typeof horizontal["roleValid"], "undefined")
-            compare(typeof horizontal["providerThickness"], "undefined")
-            compare(typeof horizontal["runtime"], "undefined")
-            compare(horizontal["orientation"], Primitives.Divider.Horizontal)
-            compare(horizontal["role"], "n0.surface.frame.subtle")
+            verify(dynamicProperty(horizontalRegion, "roleValid"))
+            compare(dynamicProperty(dynamicProperty(horizontalRegion, "anchors"), "leftMargin"), dynamicProperty(dynamicProperty(horizontalRegion, "anchors"), "rightMargin"))
+            compare(typeof dynamicProperty(horizontal, "roleValid"), "undefined")
+            compare(typeof dynamicProperty(horizontal, "providerThickness"), "undefined")
+            compare(typeof dynamicProperty(horizontal, "runtime"), "undefined")
+            compare(dynamicProperty(horizontal, "orientation"), Primitives.Divider.Horizontal)
+            compare(dynamicProperty(horizontal, "role"), "n0.surface.frame.subtle")
 
-            horizontal["role"] = "n0.surface.background.canvas"
-            verify(!horizontalRegion["roleValid"])
+            setDynamicProperty(horizontal, "role", "n0.surface.background.canvas")
+            verify(!dynamicProperty(horizontalRegion, "roleValid"))
             horizontal.destroy()
 
             const vertical = dividerFactory.createObject(standaloneSurface, {
@@ -1298,7 +1316,7 @@ Item {
             const verticalRegion = findChild(vertical, "n0metry-divider-surface-region")
             verify(verticalRegion !== null)
             verify(verticalRegion.roleValid)
-            compare(vertical["orientation"], Primitives.Divider.Vertical)
+            compare(dynamicProperty(vertical, "orientation"), Primitives.Divider.Vertical)
             vertical.destroy()
         }
     }
