@@ -246,6 +246,32 @@ Item {
         }
 
         Component {
+            id: surfaceFactory
+
+            Primitives.Surface {
+                role: "n0.surface.background.panel"
+            }
+        }
+
+        Component {
+            id: dialogSurfaceFactory
+
+            Primitives.DialogSurface {}
+        }
+
+        Component {
+            id: sidebarSurfaceFactory
+
+            Primitives.SidebarSurface {}
+        }
+
+        Component {
+            id: floatingPanelSurfaceFactory
+
+            Primitives.FloatingPanelSurface {}
+        }
+
+        Component {
             id: dividerFactory
 
             Primitives.Divider {}
@@ -1405,6 +1431,80 @@ Item {
             tryVerify(function () {
                 return scrollRegion.contentX > 0
             }, 1000, "Horizontal keyboard scrolling must update the public contentX position.")
+        }
+
+        function test_surfaceContainerPaddingUsesSharedRoleAndGlobalContext() {
+            const previousContext = n0metryRuntime.globalContext
+            const created = []
+            let surface
+            let dialogSurface
+            let sidebarSurface
+            let floatingSurface
+
+            try {
+                n0metryRuntime.globalContext = {
+                    "ui.scale": 125,
+                    "text.scale": 100,
+                    "density.mode": "spacious"
+                }
+
+                surface = surfaceFactory.createObject(testScene, {visible: false})
+                dialogSurface = dialogSurfaceFactory.createObject(testScene, {visible: false})
+                sidebarSurface = sidebarSurfaceFactory.createObject(testScene, {visible: false})
+                floatingSurface = floatingPanelSurfaceFactory.createObject(testScene, {visible: false})
+                created.push(surface, dialogSurface, sidebarSurface, floatingSurface)
+
+                for (let i = 0; i < created.length; ++i)
+                    verify(created[i] !== null)
+
+                compare(dynamicProperty(surface, "padding"), 16)
+                compare(dynamicProperty(dialogSurface, "padding"), 16)
+                compare(dynamicProperty(sidebarSurface, "padding"), 16)
+                compare(dynamicProperty(floatingSurface, "padding"), 16)
+
+                const surfaceContent = findChild(surface, "n0metry-surface-content")
+                const dialogContent = findChild(dialogSurface, "n0metry-dialog-surface-content")
+                const sidebarContent = findChild(sidebarSurface, "n0metry-sidebar-surface-content")
+                const floatingContent = findChild(floatingSurface, "n0metry-floating-panel-surface-content")
+
+                verify(surfaceContent !== null)
+                verify(dialogContent !== null)
+                verify(sidebarContent !== null)
+                verify(floatingContent !== null)
+
+                function margins(item) {
+                    const anchors = dynamicProperty(item, "anchors")
+                    return {
+                        left: dynamicProperty(anchors, "leftMargin"),
+                        right: dynamicProperty(anchors, "rightMargin"),
+                        top: dynamicProperty(anchors, "topMargin"),
+                        bottom: dynamicProperty(anchors, "bottomMargin")
+                    }
+                }
+
+                const contents = [surfaceContent, dialogContent, sidebarContent, floatingContent]
+                for (let i = 0; i < contents.length; ++i) {
+                    const inset = margins(contents[i])
+                    fuzzyCompare(inset.left, 22.5, 0.001)
+                    fuzzyCompare(inset.right, 22.5, 0.001)
+                    fuzzyCompare(inset.top, 22.5, 0.001)
+                    fuzzyCompare(inset.bottom, 22.5, 0.001)
+                }
+
+                setDynamicProperty(surface, "padding", 8)
+                setDynamicProperty(surface, "leftPadding", 4)
+                const overriddenInsets = margins(surfaceContent)
+                fuzzyCompare(overriddenInsets.left, 5.625, 0.001)
+                fuzzyCompare(overriddenInsets.right, 11.25, 0.001)
+                fuzzyCompare(overriddenInsets.top, 11.25, 0.001)
+                fuzzyCompare(overriddenInsets.bottom, 11.25, 0.001)
+            } finally {
+                n0metryRuntime.globalContext = previousContext
+                for (let i = 0; i < created.length; ++i) {
+                    if (created[i])
+                        created[i].destroy()
+                }
+            }
         }
 
         function test_surfacePrimitiveUsesClosedCanonicalRoleAndProviderFactory() {
