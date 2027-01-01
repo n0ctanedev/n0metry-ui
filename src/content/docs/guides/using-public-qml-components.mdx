@@ -1,0 +1,252 @@
+---
+title: Using the public QML components
+description: Build application UI with the canonical N0metry Components, Layouts, Primitives and Theme modules.
+---
+
+This guide shows how to compose an ordinary Qt Quick application with the approved N0metry V1 API. Applications import the public modules they use; they do not import N0ir, individual category providers, private runtime modules, or provider-specific visual implementations.
+
+## 1. Import only the public modules you need
+
+```qml
+import QtQuick
+import QtQuick.Layouts
+
+import N0metry.Components 1.0 as Components
+import N0metry.Layouts 1.0 as Layouts
+import N0metry.Primitives 1.0 as Primitives
+import N0metry.Theme 1.0 as Theme
+```
+
+The aliases are local to this QML document. They are not global objects, and another document may choose different aliases. A typical page can use the stable Components and Layouts APIs without importing a provider module.
+
+## 2. Compose a page with layouts and semantic controls
+
+```qml
+import QtQuick
+import QtQuick.Layouts
+
+import N0metry.Components 1.0 as Components
+import N0metry.Layouts 1.0 as Layouts
+import N0metry.Theme 1.0 as Theme
+
+Item {
+    id: page
+
+    width: 720
+    height: 520
+
+    readonly property color accent:
+        Theme.Palette.tokens["n0.color.action.primary"].tint1
+
+    Layouts.Column {
+        anchors.fill: parent
+        spacing: 12
+
+        Components.Button {
+            Layout.preferredWidth: 180
+            text: "Save changes"
+            onClicked: page.saveRequested()
+        }
+
+        Components.TextField {
+            Layout.fillWidth: true
+            placeholderText: "Project name"
+            text: page.projectName
+            onTextEdited: page.projectName = text
+        }
+
+        Components.TextArea {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 120
+            placeholderText: "Description"
+            text: page.description
+            onTextChanged: page.description = text
+        }
+
+        Components.Slider {
+            Layout.fillWidth: true
+            from: 0
+            to: 100
+            stepSize: 5
+            value: page.progress
+            onMoved: page.progress = value
+        }
+
+        Components.ProgressBar {
+            Layout.fillWidth: true
+            from: 0
+            to: 100
+            value: page.progress
+        }
+    }
+
+    signal saveRequested()
+    property string projectName: ""
+    property string description: ""
+    property real progress: 35
+}
+```
+
+`Row`, `Column`, and `Grid` use Qt Quick Layout child constraints. Set `Layout.minimumWidth`, `Layout.preferredWidth`, `Layout.maximumWidth`, and the corresponding height/fill constraints on children; do not bind a layout-managed child's own `x`, `y`, `width`, or `height` to its parent layout. `Flow` wraps children according to its available extent. `ScrollRegion` accepts one content-root item and exposes writable `contentX` and `contentY` positions.
+
+## 3. Use the controls' semantic state contracts
+
+```qml
+import QtQuick
+import QtQuick.Controls as Controls
+
+import N0metry.Components 1.0 as Components
+
+Item {
+    Controls.ButtonGroup {
+        id: exportFormat
+    }
+
+    Components.CheckBox {
+        text: "Include hidden files"
+        checked: true
+        onToggled: function (checked) {
+            console.log("Include hidden files:", checked)
+        }
+    }
+
+    Components.RadioButton {
+        text: "Archive"
+        group: exportFormat
+        checked: true
+    }
+
+    Components.RadioButton {
+        text: "Folder"
+        group: exportFormat
+    }
+
+    Components.Switch {
+        text: "Open destination when complete"
+        checked: false
+        onToggled: function (checked) {
+            console.log("Open destination:", checked)
+        }
+    }
+
+    Components.Button {
+        text: "Export"
+        busy: false
+        onClicked: startExport()
+    }
+}
+```
+
+Use a `ButtonGroup` for mutually exclusive RadioButtons. CheckBox and Switch expose persistent `checked` state and a `toggled(bool)` signal. A Button's `busy` state blocks repeated activation and is announced through its accessible status description. Programmatic state synchronization is not treated as a user action and does not synthesize interaction feedback.
+
+TextField preserves single-line editing, selection, input methods, acceptance and validation. TextArea is multi-line and word-wrapped by default. Supply a meaningful visible label or an explicit Qt `Accessible.name` for controls whose placeholder/visible text is not a sufficient name; never use entered password or private content as an accessible label.
+
+## 4. Compose provider-resolved surfaces without selecting a provider
+
+```qml
+import QtQuick
+
+import N0metry.Primitives 1.0 as Primitives
+
+Primitives.Surface {
+    width: 320
+    padding: 16
+    role: "n0.surface.background.panel"
+
+    Column {
+        width: parent.width
+        spacing: 8
+
+        Text {
+            text: "Storage"
+        }
+
+        Primitives.Divider {
+            width: parent.width
+            orientation: Primitives.Divider.Horizontal
+            role: "n0.surface.frame.subtle"
+            inset: 4
+        }
+
+        Text {
+            text: "42 GB available"
+        }
+    }
+}
+```
+
+`Primitives.Surface.role` is the intentional low-level role selector for a standalone Surface. Its value must be one of the closed canonical Surface roles. A semantic Component does not expose a property for replacing its internal Surface-role bindings. Geometry, Material and Color resolution happen behind the canonical role; an application does not select those provider implementations.
+
+`DialogSurface`, `SidebarSurface` and `FloatingPanelSurface` are visual content containers only. They do not implement open state, modality, placement, dismissal or focus policy.
+
+## 5. Use the overlay components for interaction policy
+
+```qml
+import QtQuick
+
+import N0metry.Components 1.0 as Components
+
+Item {
+    id: page
+
+    Components.Button {
+        text: "Open details"
+        onClicked: details.open = true
+    }
+
+    Components.Dialog {
+        id: details
+        title: "Project details"
+        width: 420
+        height: 280
+
+        Components.Button {
+            text: "Done"
+            onClicked: details.accept()
+        }
+    }
+
+    Components.Sidebar {
+        id: navigation
+        presentation: Components.Sidebar.Overlay
+        edge: Components.Sidebar.Start
+        modal: true
+        closeOnOutsidePress: true
+        open: false
+    }
+
+    Components.FloatingPanel {
+        id: help
+        anchorItem: page
+        preferredPlacement: Components.FloatingPanel.Below
+        open: false
+    }
+
+    Components.Menu {
+        id: actions
+
+        Components.MenuItem {
+            text: "Duplicate"
+            onTriggered: actions.close()
+        }
+
+        Components.MenuItem {
+            text: "Pin"
+            checkable: true
+        }
+    }
+}
+```
+
+A Dialog is modal and owns accept/reject semantics. Sidebar uses `Docked` or `Overlay` presentation; `open` controls Overlay visibility, while `expanded` controls Docked layout width. A modal Overlay Sidebar contains focus and blocks background interaction. FloatingPanel requires an `anchorItem` or `anchorPoint` before opening. Menu is the action-list specialization and supports Up/Down, Home/End, Enter/Space and Escape navigation.
+
+## 6. Keep provider and runtime details private
+
+Applications should remain valid when the active provider composition changes. Do not:
+
+- Import `n0ctanedev.n0ir.*`, `N0metryPrivate.*`, or any provider package.
+- Set provider IDs, asset paths, raw Geometry paths, Material paint records, or private Surface/SFX binding properties on Components.
+- Add skin-specific conditionals around Components or duplicate theme setup in an application.
+- Treat visual providers as owners of checked, busy, invalid, focus, activation or dismissal semantics.
+
+Use the canonical properties and signals documented in the [Public Component and Primitive API](/foundations/component-api/). See the [approved public QML namespace](/foundations/qml-namespace/) for module ownership and import boundaries.
