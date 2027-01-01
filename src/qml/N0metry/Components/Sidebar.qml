@@ -97,7 +97,7 @@ FocusScope {
         y: 0
         width: parent ? parent.width : 0
         height: parent ? parent.height : 0
-        modal: false
+        modal: root.presentation === Sidebar.Overlay && root.modal
         focus: false
         dim: false
         closePolicy: Controls.Popup.NoAutoClose
@@ -136,14 +136,12 @@ FocusScope {
         width: root.width > 0 ? root.width : body.implicitWidth
         height: root.height > 0 ? root.height : (parent ? parent.height : body.implicitHeight)
         edge: internal.physicalEdge
-        modal: root.presentation === Sidebar.Overlay && root.modal
+        modal: false
         focus: root.presentation === Sidebar.Overlay && root.modal
         interactive: false
         dim: false
-        closePolicy: (root.dismissOnEscape ? Controls.Popup.CloseOnEscape
-                                          : Controls.Popup.NoAutoClose)
-                     | (root.closeOnOutsidePress ? Controls.Popup.CloseOnPressOutside
-                                                 : Controls.Popup.NoAutoClose)
+        closePolicy: root.dismissOnEscape ? Controls.Popup.CloseOnEscape
+                                          : Controls.Popup.NoAutoClose
         background: Item {
             visible: false
         }
