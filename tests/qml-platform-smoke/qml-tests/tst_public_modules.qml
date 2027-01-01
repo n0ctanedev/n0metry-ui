@@ -231,6 +231,7 @@ Item {
         property var accessibilityFirstRadio: null
         property var textFieldProbe: null
         property var textAreaProbe: null
+        property int menuKeyboardActionCount: 0
 
         SignalSpy {
             id: buttonClickedSpy
@@ -354,9 +355,12 @@ Item {
             Components.Menu {
                 Components.MenuItem {
                     text: "First"
+                    onTriggered: testCase.menuKeyboardActionCount += 1
                 }
                 Components.MenuItem {
                     text: "Second"
+                    checkable: true
+                    onTriggered: testCase.menuKeyboardActionCount += 1
                 }
                 Components.MenuItem {
                     text: "Third"
@@ -1117,6 +1121,7 @@ Item {
             verify(menu !== null)
             let openedCount = 0
             let closedCount = 0
+            menuKeyboardActionCount = 0
             menu.opened.connect(function () {
                 ++openedCount
             })
@@ -1149,13 +1154,44 @@ Item {
                     return menu.contentData[1].highlighted
                 }, 3000, "Down must advance the active MenuItem; currentIndex=" + menu.contentData[0].menu.currentIndex)
 
+                keyClick(Qt.Key_Up)
+                tryVerify(function () {
+                    return menu.contentData[0].highlighted
+                }, 3000, "Up must move the active MenuItem to the preceding enabled item.")
+
+                keyClick(Qt.Key_Return)
+                tryVerify(function () {
+                    return menuKeyboardActionCount === 1 && closedCount === 1
+                }, 3000, "Enter must activate the current MenuItem and close the Menu.")
+                tryVerify(function () {
+                    return testButton.activeFocus
+                }, 3000, "Enter activation must restore focus to the invoking item.")
+
+                menu.open()
+                tryVerify(function () {
+                    return openedCount === 2 && menu.contentData[0].highlighted
+                }, 3000, "Menu must reopen with its first item active.")
+                keyClick(Qt.Key_Down)
+                tryVerify(function () {
+                    return menu.contentData[1].highlighted
+                }, 3000)
+                keyClick(Qt.Key_Space)
+                tryVerify(function () {
+                    return menuKeyboardActionCount === 2 && closedCount === 2
+                }, 3000, "Space must activate the checkable MenuItem and close the Menu.")
+                compare(menu.contentData[1].checked, true)
+
+                menu.open()
+                tryVerify(function () {
+                    return openedCount === 3
+                }, 3000)
                 keyClick(Qt.Key_Escape)
                 tryVerify(function () {
-                    return closedCount === 1
+                    return closedCount === 3
                 }, 3000, "Escape must dismiss the Menu.")
                 tryVerify(function () {
                     return testButton.activeFocus
-                }, 3000, "Menu close must restore focus to the invoking item.")
+                }, 3000, "Escape dismissal must restore focus to the invoking item.")
             } finally {
                 menu.close()
                 menu.destroy()
