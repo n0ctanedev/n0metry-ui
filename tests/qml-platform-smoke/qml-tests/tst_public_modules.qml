@@ -173,6 +173,10 @@ Item {
         anchors.fill: parent
         when: windowShown
 
+        property var accessibilityProbe: null
+        property var accessibilityGroup: null
+        property var accessibilityFirstRadio: null
+
         SignalSpy {
             id: buttonClickedSpy
             target: testButton
@@ -282,6 +286,15 @@ Item {
             }
         }
 
+        Component {
+            id: navigableMenuFactory
+            Components.Menu {
+                Components.MenuItem { text: "First" }
+                Components.MenuItem { text: "Second" }
+                Components.MenuItem { text: "Third" }
+            }
+        }
+
         function init() {
             n0metryRuntime.sfxDispatcher.clear()
             buttonClickedSpy.clear()
@@ -294,6 +307,110 @@ Item {
 
         function test_allApprovedPublicModulesImport() {
             verify(true)
+        }
+
+        function test_accessibilityRolesNamesStatesAndSemanticToggleActions() {
+            accessibilityProbe = checkBoxFactory.createObject(testScene, {
+                text: "Receive updates"
+            })
+            verify(accessibilityProbe !== null)
+            compare(accessibilityProbe.Accessible.role, Accessible.CheckBox)
+            compare(accessibilityProbe.Accessible.name, "Receive updates")
+            compare(accessibilityProbe.Accessible.checkable, true)
+            compare(accessibilityProbe.Accessible.checked, false)
+            accessibilityProbe.Accessible.toggleAction()
+            tryCompare(accessibilityProbe, "checked", true, 3000)
+            verify(n0metryRuntime.sfxDispatcher.events.some(function (entry) {
+                return entry.eventId === "n0.sfx.control.check"
+                    && entry.context.inputSource === "accessibility"
+            }))
+            accessibilityProbe.destroy()
+            accessibilityProbe = null
+
+            accessibilityProbe = switchFactory.createObject(testScene, {
+                text: "Wi-Fi"
+            })
+            verify(accessibilityProbe !== null)
+            compare(accessibilityProbe.Accessible.role, Accessible.Switch)
+            compare(accessibilityProbe.Accessible.name, "Wi-Fi")
+            compare(accessibilityProbe.Accessible.checkable, true)
+            compare(accessibilityProbe.Accessible.checked, false)
+            accessibilityProbe.Accessible.toggleAction()
+            tryCompare(accessibilityProbe, "checked", true, 3000)
+            verify(n0metryRuntime.sfxDispatcher.events.some(function (entry) {
+                return entry.eventId === "n0.sfx.control.toggle.activate"
+                    && entry.context.inputSource === "accessibility"
+            }))
+            accessibilityProbe.destroy()
+            accessibilityProbe = null
+
+            accessibilityGroup = radioGroupFactory.createObject(testScene)
+            verify(accessibilityGroup !== null)
+            accessibilityFirstRadio = radioButtonFactory.createObject(testScene, {
+                text: "Automatic",
+                group: accessibilityGroup
+            })
+            accessibilityProbe = radioButtonFactory.createObject(testScene, {
+                text: "Manual",
+                group: accessibilityGroup
+            })
+            verify(accessibilityFirstRadio !== null && accessibilityProbe !== null)
+            accessibilityFirstRadio.Accessible.toggleAction()
+            tryCompare(accessibilityFirstRadio, "checked", true, 3000)
+            accessibilityProbe.Accessible.toggleAction()
+            tryCompare(accessibilityProbe, "checked", true, 3000)
+            compare(accessibilityFirstRadio.checked, false)
+            compare(accessibilityProbe.Accessible.role, Accessible.RadioButton)
+            compare(accessibilityProbe.Accessible.checkable, true)
+            compare(accessibilityProbe.Accessible.checked, true)
+            accessibilityFirstRadio.destroy()
+            accessibilityProbe.destroy()
+            accessibilityFirstRadio = null
+            accessibilityProbe = null
+            accessibilityGroup.destroy()
+            accessibilityGroup = null
+
+            accessibilityProbe = textFieldFactory.createObject(testScene, {
+                width: 220,
+                placeholderText: "Account email",
+                text: "private@example.test",
+                readOnly: true,
+                echoMode: TextInput.Password
+            })
+            verify(accessibilityProbe !== null)
+            compare(accessibilityProbe.Accessible.role, Accessible.EditableText)
+            compare(accessibilityProbe.Accessible.name, "Account email")
+            compare(accessibilityProbe.Accessible.editable, false)
+            compare(accessibilityProbe.Accessible.readOnly, true)
+            compare(accessibilityProbe.Accessible.passwordEdit, true)
+            accessibilityProbe.text = "changed-secret"
+            compare(accessibilityProbe.Accessible.name, "Account email",
+                "Accessible name must not expose or follow editable text.")
+            accessibilityProbe.Accessible.name = "Primary account email"
+            compare(accessibilityProbe.Accessible.name, "Primary account email")
+            accessibilityProbe.destroy()
+            accessibilityProbe = null
+
+            accessibilityProbe = textAreaFactory.createObject(testScene, {
+                width: 220,
+                height: 100,
+                placeholderText: "Notes"
+            })
+            verify(accessibilityProbe !== null)
+            compare(accessibilityProbe.Accessible.role, Accessible.EditableText)
+            compare(accessibilityProbe.Accessible.name, "Notes")
+            compare(accessibilityProbe.Accessible.multiLine, true)
+            compare(accessibilityProbe.Accessible.editable, true)
+            compare(accessibilityProbe.Accessible.readOnly, false)
+            accessibilityProbe.destroy()
+            accessibilityProbe = null
+
+            accessibilityProbe = progressBarFactory.createObject(testScene)
+            verify(accessibilityProbe !== null)
+            compare(accessibilityProbe.Accessible.role, Accessible.ProgressBar)
+            verify(!accessibilityProbe.Accessible.focusable)
+            accessibilityProbe.destroy()
+            accessibilityProbe = null
         }
 
         function test_buttonKeyboardActivationAndToggleDispatchCanonicalEvents() {
@@ -571,6 +688,9 @@ Item {
             verify(dialog !== null)
             compare(dialog.dismissOnEscape, true)
             compare(dialog.dismissOnBackdropClick, false)
+            compare(dialog.Accessible.role, Accessible.Dialog)
+            compare(dialog.Accessible.name, "Confirm")
+            compare(dialog.Accessible.focusable, true)
 
             let openedCount = 0
             let rejectedCount = 0
@@ -598,7 +718,18 @@ Item {
 
             dialog.open = true
             tryVerify(function () {
-                return openedCount === 2
+                return openedCount === 2 && dialog.Accessible.focused
+            }, 3000)
+            keyClick(Qt.Key_Escape)
+            tryCompare(dialog, "open", false, 3000)
+            compare(rejectedCount, 2)
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 3000)
+
+            dialog.open = true
+            tryVerify(function () {
+                return openedCount === 3
             }, 3000)
             dialog.accept()
             tryCompare(dialog, "open", false, 3000)
@@ -638,6 +769,8 @@ Item {
                 modal: true
             })
             verify(overlay !== null)
+            compare(overlay.Accessible.role, Accessible.Dialog)
+            compare(overlay.Accessible.focusable, true)
             let openedCount = 0
             let closedCount = 0
             overlay.opened.connect(function () {
@@ -646,13 +779,34 @@ Item {
             overlay.closed.connect(function () {
                 ++closedCount
             })
+            testButton.forceActiveFocus()
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 1000)
             overlay.open = true
             tryVerify(function () {
-                return openedCount === 1
+                return openedCount === 1 && overlay.Accessible.focused
             }, 3000)
-            overlay.open = false
+            verify(!testButton.activeFocus, "Modal Overlay Sidebar must take focus from its invoker.")
+            keyClick(Qt.Key_Escape)
             tryVerify(function () {
-                return closedCount === 1
+                return closedCount === 1 && !overlay.open
+            }, 3000)
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 3000)
+
+            overlay.closeOnOutsidePress = true
+            overlay.open = true
+            tryVerify(function () {
+                return openedCount === 2
+            }, 3000)
+            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(360, 360))
+            tryVerify(function () {
+                return closedCount === 2 && !overlay.open
+            }, 3000)
+            tryVerify(function () {
+                return testButton.activeFocus
             }, 3000)
 
             const sidebarEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
@@ -681,13 +835,35 @@ Item {
             })
             compare(panel.closeOnOutsidePress, true)
             compare(panel.closeOnEscape, true)
+            compare(panel.Accessible.role, Accessible.Pane)
+            compare(panel.Accessible.focusable, false)
+            testButton.forceActiveFocus()
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 1000)
             panel.open = true
             tryVerify(function () {
-                return openedCount === 1
+                return openedCount === 1 && panel.Accessible.focused
             }, 3000)
-            panel.open = false
+            verify(panel.Accessible.focusable)
+            keyClick(Qt.Key_Escape)
             tryVerify(function () {
-                return closedCount === 1
+                return closedCount === 1 && !panel.open
+            }, 3000)
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 3000)
+
+            panel.open = true
+            tryVerify(function () {
+                return openedCount === 2
+            }, 3000)
+            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(16, 340))
+            tryVerify(function () {
+                return closedCount === 2 && !panel.open
+            }, 3000)
+            tryVerify(function () {
+                return testButton.activeFocus
             }, 3000)
             const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
                 return entry.eventId
@@ -706,6 +882,11 @@ Item {
             compare(menuItem.text, "Pin")
             compare(menuItem.shortcut, "Ctrl+K")
             compare(menuItem.checkable, true)
+            compare(menu.Accessible.role, Accessible.PopupMenu)
+            compare(menuItem.Accessible.role, Accessible.MenuItem)
+            compare(menuItem.Accessible.name, "Pin")
+            compare(menuItem.Accessible.checkable, true)
+            compare(menuItem.Accessible.checked, false)
 
             menuItem.checked = true
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
@@ -737,6 +918,40 @@ Item {
             verify(ids.indexOf("n0.sfx.menuItem.activate") >= 0)
             verify(ids.indexOf("n0.sfx.menuItem.check") >= 0)
             verify(ids.indexOf("n0.sfx.menu.close") >= 0)
+            menu.destroy()
+        }
+
+        function test_menuKeyboardNavigationAndEscapeDismissal() {
+            const menu = navigableMenuFactory.createObject(testScene)
+            verify(menu !== null)
+            compare(menu.contentData.length, 3)
+            const first = menu.contentData[0]
+            const second = menu.contentData[1]
+            const third = menu.contentData[2]
+            testButton.forceActiveFocus()
+            menu.open()
+            tryVerify(function () {
+                return menu.opened && menu.Accessible.focused && first.visible
+            }, 3000)
+            keyClick(Qt.Key_End)
+            tryVerify(function () {
+                return third.highlighted
+            }, 3000, "End must move the active MenuItem to the last item.")
+            keyClick(Qt.Key_Home)
+            tryVerify(function () {
+                return first.highlighted
+            }, 3000, "Home must move the active MenuItem to the first item.")
+            keyClick(Qt.Key_Down)
+            tryVerify(function () {
+                return second.highlighted
+            }, 3000, "Down must advance the active MenuItem.")
+            keyClick(Qt.Key_Escape)
+            tryVerify(function () {
+                return !menu.opened
+            }, 3000, "Escape must dismiss the Menu.")
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 3000, "Menu close must restore focus to the invoking item.")
             menu.destroy()
         }
 
