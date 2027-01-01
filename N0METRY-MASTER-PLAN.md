@@ -81,7 +81,7 @@ The remaining sections preserve earlier project history. Any conflict between an
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2027-01-01 (M01–M14 complete and checkpointed; M15 canonical Components/Layouts/Primitives active; D-141/D-142 provider and Component contracts, D-144 configuration, D-145 package/skin lifecycle, D-147 owner decisions and the M12/M13/M14 implementation checkpoints verified; legacy architecture sections retained for historical context)  
+> **Last consolidated:** 2027-01-02 (M01–M15 complete and checkpointed; M16 Quickshell and independent Qt Quick application integration active; D-141/D-142 provider and Component contracts, D-144 configuration, D-145 package/skin lifecycle, D-147 owner decisions and M12–M15 implementation checkpoints verified; legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
@@ -2619,7 +2619,7 @@ The following remain open: exact n0 API signatures, metadata/settings/category-o
 
 M12's corrected QML Geometry boundary is checkpointed on `d4bb38c8d2b68ccb03e8b98c1457cb2fec1974f7` and verified by Qt 6.12.1 QML smoke #52610517331 plus docs build #52610517318. The public Shape has universal Qt Quick Item sizing/layout inputs only; providers own all shape-specific settings, named profiles and the mapping from all 25 canonical Surface roles. N0ir includes rounded/square profiles. The suite passed 48 QML test cases and CTest 1/1. M10-OD-07 remains open.
 
-M13 is complete. The N0ir Color provider exposes the approved tint-pair palette through the public Theme module and Material consumes it against the existing law. Effects stays separate; no Effects behavior/presets may be invented while the repository lacks an approved Effects Design Law. M14 Typography/Iconography/Motion/SFX is also complete and checkpointed; M15 canonical Components/Layouts/Primitives is the current active step.
+M13 is complete. The N0ir Color provider exposes the approved tint-pair palette through the public Theme module and Material consumes it against the existing law. Effects stays separate; no Effects behavior/presets may be invented while the repository lacks an approved Effects Design Law. M14 Typography/Iconography/Motion/SFX and M15 canonical Components/Layouts/Primitives are complete and checkpointed; M16 desktop integration is the current active step.
 
 ## 2027-01-01 — M14 provider implementation checkpoint; M15 active
 
@@ -2627,4 +2627,13 @@ M14 completed the installed QML contracts for Typography, Iconography, Motion an
 
 SFX contains the complete 89-event registry and typed variants; canonical channel assignment is fixed at 34 Events, 20 Attentions and 35 Response. User overrides change only the WAV path for the same event ID. Presets (All sounds/Events/None), three channel gains, ordered override/typed/event/family fallback, WAV validation and audition/reset UX, coalescing/rate limits, a hard-bounded dedupe history, priority and an eight-voice SoundEffect pool are verified. Real virtual-PulseAudio output and safe no-output behavior are both tested.
 
-Verification on implementation head `df6f7a8a1cb9653f3d023c1c4578c7de1c050b5e`: Qt 6.12.1 QML smoke #53082655613 passed 99 Qt Quick tests and CTest 1/1; the expanded provider-source lint and formatter checks, installed-path/source-hidden tests, 727,292-sample PCM output capture (peak 6,165; RMS 466.55) and separate three-case no-output invocation passed. Documentation build #53082655615 passed. M10-OD-07 remains provisional; production global persistence/cross-process integration remains M16 and hardening remains M17. M15 is active.
+Verification on implementation head `df6f7a8a1cb9653f3d023c1c4578c7de1c050b5e`: Qt 6.12.1 QML smoke #53082655613 passed 99 Qt Quick tests and CTest 1/1; the expanded provider-source lint and formatter checks, installed-path/source-hidden tests, 727,292-sample PCM output capture (peak 6,165; RMS 466.55) and separate three-case no-output invocation passed. Documentation build #53082655615 passed. M10-OD-07 remains provisional; production global persistence/cross-process integration remains M16 and hardening remains M17. M15 is complete; M16 is active.
+
+
+## 2027-01-02 — M15 canonical Components, Layouts and Primitives checkpoint; M16 active
+
+M15 completed the thirteen approved canonical Components, five Layouts and five Primitives. Canonical Components retain ownership of their semantic state, accessibility role/actions, keyboard/pointer interaction, focus and immutable Surface/SFX bindings. Geometry/Material/Color and SFX remain behind public facades; application composition does not import provider modules. The public-components guide was corrected and its site build passed.
+
+Verification on implementation head ea4462323929bee3d64bf029136228227acb4e6a: Qt 6.12.1 / Ubuntu 24.04 QML platform smoke #53208610175 passed 108 Qt Quick tests and CTest 1/1. Public modules and provider fixtures were staged, QML lint passed, qmlformat parsed 77 files and confirmed canonical formatting for 40 curated sources, and installed-path tests ran after build-tree modules/provider source directories were hidden. The real PulseAudio output check captured 808,278 PCM samples (peak 7,246; RMS 545.69); the separate no-output fallback passed 3/3. Documentation build #53208610173 passed. D-149's shared n0.dimension.padding.surface alias resolves to n0.dimension.space.16 and is regression-tested. The public-control visual wait now correctly waits once for the shared QQuickWindow frame before per-control image captures.
+
+M16 is now the active step: integrate a Quickshell consumer and an independent Qt Quick app using canonical public modules, then verify cross-consumer configuration/provider state, refresh/recovery and failure behavior. M10-OD-07 remains a separate provisional Geometry numerical-conformance gap; Effects behavior remains gated on an approved law; M17 retains physical multi-instance/performance/security/package hardening. PR #37 remains owner-held, open and draft; do not merge or enable auto-merge.

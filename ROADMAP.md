@@ -12,8 +12,8 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
 | Public API, providers, runtime and configuration | M04–M10 | Complete — all design/API/provider contracts checkpointed |
-| QML implementation and provider migration | M11–M15 | In progress — M11–M14 complete; M15 canonical Components/Layouts/Primitives active; Effects behavior remains gated by its law |
-| Desktop integration, hardening and closure | M16–M18 | Not started |
+| QML implementation and provider migration | M11–M15 | Complete — M11–M15 checkpointed; Effects behavior remains gated by its law |
+| Desktop integration, hardening and closure | M16–M18 | In progress — M16 Quickshell and independent Qt Quick application integration active |
 
 ### M04 checkpoint — complete
 
@@ -367,8 +367,15 @@ M12 is reopened to remove all shape-specific writable properties from the public
 - [x] Qt 6.12.1 QML platform smoke #52812449350 passed 63/63 Qt Quick Test cases and CTest 1/1; docs build #52812449313 passed on implementation head `db5f0f76f8877db75af0918894db14325c85b977`.
 - [x] Keep Effects behavior/presets absent because no approved Effects Design Law exists.
 
-M10-OD-07 remains provisional. M14 is complete: Typography, Iconography, Motion and SFX providers are installed-path verified; M15 canonical Components/Layouts/Primitives is active.
+M10-OD-07 remains provisional. M14 and M15 are complete; M16 desktop integration is active.
 
 ## M14 provider implementation checkpoint — complete (2027-01-01)
 
 The installed Typography, Iconography, Motion and SFX providers are complete and verified behind canonical facades. Qt 6.12.1 QML smoke #53082655613 passed 99/99 Qt Quick tests and CTest 1/1, with expanded M14 provider-source qmllint and qmlformat, source-hidden installed-path verification, real virtual-PulseAudio output capture (727,292 PCM samples; peak 6,165; RMS 466.55), and a separate no-output test (3/3). Documentation build #53082655615 passed on the same implementation head. SFX covers all 89 canonical event IDs with fixed channel mapping, three gains/presets, typed and ordered fallback, WAV override validation/audition/reset, an eight-voice bound and no-device silence. Typography uses generic system font fallbacks; the Iconography registry remains a bounded starter set; Effects behavior remains unavailable until its Design Law is approved. M10-OD-07 remains provisional. **M15 is active; M16 remains gated on M14 and M15 checkpoints.**
+
+
+## M15 canonical Components, Layouts and Primitives checkpoint — complete (2027-01-02)
+
+All thirteen canonical Components, five Layouts and five Primitives are implemented behind public QML modules. The public guide, installed-provider boundary, component semantics, focus/accessibility, keyboard/pointer behavior, overlay lifecycles, SFX dispatch and visual control paths are covered by the QML test suite. The visual test waits for one shared frame before capturing each control region, retaining image/alpha checks without waiting for nonexistent per-item window frames.
+
+On implementation head ea4462323929bee3d64bf029136228227acb4e6a, [QML platform smoke #53208610175](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53208610175) passed 108 Qt Quick tests and CTest 1/1, with staged installed-path provider tests, QML lint and formatting (77 parsed; 40 curated formatted). The PulseAudio output capture contained 808,278 samples (peak 7,246; RMS 545.69), and no-output fallback passed 3/3. [Documentation build #53208610173](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53208610173) passed. D-149's shared Surface padding alias and regression test are complete. M16 is active; PR #37 remains draft and unmerged for owner review.
