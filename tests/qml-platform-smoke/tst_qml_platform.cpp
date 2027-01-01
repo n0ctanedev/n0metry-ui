@@ -810,10 +810,11 @@ public slots:
         );
         // The runtime context is observable so the public Component suite can
         // exercise provider replacement without changing any public API.
-        auto *runtimePropertyMap = new QQmlPropertyMap(engine);
+        auto *runtimePropertyMap = QQmlPropertyMap::create(engine);
         for (auto it = geometryRuntime.cbegin(); it != geometryRuntime.cend(); ++it) {
             runtimePropertyMap->insert(it.key(), it.value());
         }
+        runtimePropertyMap->freeze();
         engine->rootContext()->setContextProperty(
             QStringLiteral("n0metryRuntime"),
             runtimePropertyMap

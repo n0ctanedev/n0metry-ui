@@ -1,4 +1,5 @@
 import QtQuick
+
 import QtQuick.Shapes as Shapes
 
 Item {
@@ -9,20 +10,24 @@ Item {
 
     readonly property var runtimeContext: typeof n0metryRuntime === "undefined" ? null : n0metryRuntime
     readonly property var geometryMask: geometryLoader.item
-    readonly property string resolvedGeometryPath: geometryMask && geometryMask.geometryValid
-        ? (geometryMask.outerPathData || "") : ""
-    readonly property bool geometryReady: geometryMask !== null
-        && geometryMask.geometryValid === true && resolvedGeometryPath.length > 0
-    readonly property string geometryMaskDiagnostic: geometryMask
-        ? geometryMask.diagnostic : "The active Geometry provider has no role-aware surfaceShape factory."
+    readonly property bool isFrameRole: surfaceRole.indexOf("n0.surface.frame.") === 0
+    readonly property string resolvedGeometryPath: {
+        if (!geometryMask || !geometryMask.geometryValid)
+            return ""
+        if (isFrameRole && geometryMask.borderPathData && geometryMask.borderPathData.length > 0)
+            return geometryMask.borderPathData
+        return geometryMask.outerPathData || ""
+    }
+    readonly property bool geometryReady: geometryMask !== null && geometryMask.geometryValid === true && resolvedGeometryPath.length > 0
+    readonly property string geometryMaskDiagnostic: geometryMask ? geometryMask.diagnostic : "The active Geometry provider has no role-aware surfaceShape factory."
 
-    objectName: "n0ir.alt.material." + surfaceRole.replace(/^n0\.surface\./, "")
+    objectName: "n0ir.alt.material." + surfaceRole.replace(/^n0\\.surface\\./, "")
 
     Loader {
         id: geometryLoader
+
         anchors.fill: parent
-        sourceComponent: root.runtimeContext && root.runtimeContext.geometryProvider
-            ? root.runtimeContext.geometryProvider.surfaceShape : null
+        sourceComponent: root.runtimeContext && root.runtimeContext.geometryProvider ? root.runtimeContext.geometryProvider.surfaceShape : null
         onLoaded: {
             if (root.geometryMask)
                 root.geometryMask["surfaceRole"] = root.surfaceRole
@@ -37,6 +42,7 @@ Item {
             fillRule: Shapes.ShapePath.WindingFill
             fillColor: root.materialColor
             strokeColor: "transparent"
+
             PathSvg {
                 path: root.resolvedGeometryPath
             }

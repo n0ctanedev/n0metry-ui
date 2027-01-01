@@ -1,8 +1,11 @@
 import QtQuick
+
 import QtTest
 
 import N0metry.Components 1.0 as PublicComponents
+
 import N0metry.Test.Components 1.0 as Components
+
 import N0metryPrivate.Runtime 1.0 as Runtime
 
 TestCase {
@@ -35,9 +38,7 @@ TestCase {
 
         width: 160
         height: 72
-        implementationFactory: composition.activeProviders.Material
-            ? composition.activeProviders.Material.surfaceBackgroundCanvas
-            : null
+        implementationFactory: composition.activeProviders.Material ? composition.activeProviders.Material.surfaceBackgroundCanvas : null
     }
 
     PublicComponents.Button {
@@ -62,18 +63,14 @@ TestCase {
         n0metryRuntime.materialProvider = providerTestHost.materialProvider
         n0metryRuntime.sfxDispatcher.clear()
         publicButtonClickedSpy.clear()
-        verify(composition.activate({
-            Material: providerTestHost.materialProvider
-        }))
+        verify(composition.activate({Material: providerTestHost.materialProvider}))
         tryCompare(probe, "providerImplementationId", "n0ir.material.surface.background.canvas")
     }
 
     function test_providerCanSwitchBehindTheStableFacade() {
         const previousGeneration = composition.generation
 
-        verify(composition.activate({
-            Material: providerTestHost.alternateMaterialProvider
-        }))
+        verify(composition.activate({Material: providerTestHost.alternateMaterialProvider}))
 
         compare(composition.generation, previousGeneration + 1)
         compare(composition.state, "ready")
@@ -89,14 +86,12 @@ TestCase {
 
         try {
             tryVerify(function () {
-                return dynamicProperty(actionSurface, "resolved")
-                    && findChild(actionSurface, "n0ir.material.surface.interactive.primary") !== null
+                return dynamicProperty(actionSurface, "resolved") && findChild(actionSurface, "n0ir.material.surface.interactive.primary") !== null
             }, 3000, "Public Button did not resolve its canonical Material surface.")
 
             n0metryRuntime.materialProvider = providerTestHost.alternateMaterialProvider
             tryVerify(function () {
-                return dynamicProperty(actionSurface, "resolved")
-                    && findChild(actionSurface, "n0ir.alt.material.surface.interactive.primary") !== null
+                return dynamicProperty(actionSurface, "resolved") && findChild(actionSurface, "n0ir.alt.material.surface.interactive.primary") !== null
             }, 3000, "Public Button did not switch its Material implementation.")
 
             compare(publicButton.text, "Provider-stable button")
@@ -116,9 +111,7 @@ TestCase {
         const activeProvider = composition.activeProviders.Material
         const previousGeneration = composition.generation
 
-        verify(!composition.activate({
-            Material: ({})
-        }))
+        verify(!composition.activate({Material: ({})}))
 
         verify(composition.activeProviders.Material === activeProvider)
         compare(composition.generation, previousGeneration)

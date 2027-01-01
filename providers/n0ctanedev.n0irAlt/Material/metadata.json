@@ -4,5 +4,10 @@
   "category": "Material",
   "providerVersion": "1.0.0",
   "apiMajor": 1,
-  "dependencies": []
+  "dependencies": [
+    {
+      "category": "Geometry",
+      "apiMajor": 1
+    }
+  ]
 }
