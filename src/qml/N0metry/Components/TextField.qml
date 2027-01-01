@@ -97,6 +97,7 @@ FocusScope {
 
     Controls.TextField {
         id: control
+        objectName: "n0metry-text-field-input"
 
         anchors.left: parent.left
         anchors.right: parent.right

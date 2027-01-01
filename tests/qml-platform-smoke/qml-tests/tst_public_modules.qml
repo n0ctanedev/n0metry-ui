@@ -405,6 +405,20 @@ Item {
                 object[propertyName] = value
         }
 
+        function itemRenderDiagnostic(item) {
+            if (!item)
+                return "missing"
+            const content = dynamicProperty(item, "contentItem")
+            const background = dynamicProperty(item, "background")
+            return "visible=" + item.visible
+                + ", enabled=" + item.enabled
+                + ", size=" + item.width + "x" + item.height
+                + ", implicit=" + item.implicitWidth + "x" + item.implicitHeight
+                + ", content=" + (content ? content.width + "x" + content.height : "none")
+                + ", contentVisible=" + (content ? content.visible : "n/a")
+                + ", background=" + (background ? background.width + "x" + background.height : "none")
+        }
+
         function connectDynamicSignal(object, signalName, callback) {
             const connection = dynamicProperty(object, signalName)
             if (connection && typeof connection.connect === "function")
@@ -979,15 +993,19 @@ Item {
                 const componentNames = ["CheckBox", "RadioButton", "Switch", "TextField", "TextArea", "Slider", "ProgressBar"]
                 for (let i = 0; i < created.length; ++i) {
                     const component = created[i]
+                    const fieldInput = i === 3 ? findChild(field, "n0metry-text-field-input") : null
+                    const fieldFrame = i === 3 ? findChild(field, "n0metry-text-field-frame") : null
+                    const fieldWell = i === 3 ? findChild(field, "n0metry-text-field-well") : null
                     const rendered = waitForRendering(component, 5000)
-                    verify(rendered, componentNames[i] + " root did not render (visible=" + component.visible + ", opacity=" + component.opacity + ", size=" + component.width + "x" + component.height + ", hasWindow=" + (component.Window.window !== null) + ", windowVisible=" + (component.Window.window ? component.Window.window.visible : false) + ").")
+                    const diagnostic = componentNames[i] + " root did not render (visible=" + component.visible + ", opacity=" + component.opacity + ", size=" + component.width + "x" + component.height + ", hasWindow=" + (component.Window.window !== null) + ", windowVisible=" + (component.Window.window ? component.Window.window.visible : false) + (i === 3 ? ", input={" + itemRenderDiagnostic(fieldInput) + "}, frame={" + itemRenderDiagnostic(fieldFrame) + "}, well={" + itemRenderDiagnostic(fieldWell) + "}" : "") + ")."
+                    verify(rendered, diagnostic)
                     const image = grabImage(component)
                     verify(image.width > 0 && image.height > 0)
                     let hasPaintedPixel = false
                     const white = Qt.rgba(1, 1, 1, 1)
                     for (let y = 0; y < image.height && !hasPaintedPixel; y += 2) {
                         for (let x = 0; x < image.width; x += 2) {
-                            if (!Qt.colorEqual(image.pixel(x, y), white)) {
+                            if (image.alpha(x, y) > 0) {
                                 hasPaintedPixel = true
                                 break
                             }
