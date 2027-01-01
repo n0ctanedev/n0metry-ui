@@ -1448,10 +1448,18 @@ Item {
                     "density.mode": "spacious"
                 }
 
-                surface = surfaceFactory.createObject(testScene, {visible: false})
-                dialogSurface = dialogSurfaceFactory.createObject(testScene, {visible: false})
-                sidebarSurface = sidebarSurfaceFactory.createObject(testScene, {visible: false})
-                floatingSurface = floatingPanelSurfaceFactory.createObject(testScene, {visible: false})
+                surface = surfaceFactory.createObject(testScene, {
+                    visible: false
+                })
+                dialogSurface = dialogSurfaceFactory.createObject(testScene, {
+                    visible: false
+                })
+                sidebarSurface = sidebarSurfaceFactory.createObject(testScene, {
+                    visible: false
+                })
+                floatingSurface = floatingPanelSurfaceFactory.createObject(testScene, {
+                    visible: false
+                })
                 created.push(surface, dialogSurface, sidebarSurface, floatingSurface)
 
                 for (let i = 0; i < created.length; ++i)
