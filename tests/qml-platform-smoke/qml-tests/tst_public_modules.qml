@@ -965,21 +965,7 @@ Item {
                 for (let i = 0; i < created.length; ++i)
                     verify(created[i] !== null)
 
-                const regions = [
-                    ["CheckBox", findChild(checkBox, "n0metry-checkbox-surface")],
-                    ["RadioButton", findChild(radioButton, "n0metry-radioButton-surface")],
-                    ["Switch track", findChild(toggle, "n0metry-switch-track")],
-                    ["Switch thumb", findChild(toggle, "n0metry-switch-thumb")],
-                    ["TextField frame", findChild(field, "n0metry-text-field-frame")],
-                    ["TextField well", findChild(field, "n0metry-text-field-well")],
-                    ["TextArea frame", findChild(area, "n0metry-text-area-frame")],
-                    ["TextArea well", findChild(area, "n0metry-text-area-well")],
-                    ["Slider track", findChild(slider, "n0metry-slider-track-surface")],
-                    ["Slider value", findChild(slider, "n0metry-slider-value-surface")],
-                    ["Slider handle", findChild(slider, "n0metry-slider-handle")],
-                    ["ProgressBar track", findChild(progress, "n0metry-progress-track")],
-                    ["ProgressBar value", findChild(progress, "n0metry-progress-indicator")]
-                ]
+                const regions = [["CheckBox", findChild(checkBox, "n0metry-checkbox-surface")], ["RadioButton", findChild(radioButton, "n0metry-radioButton-surface")], ["Switch track", findChild(toggle, "n0metry-switch-track")], ["Switch thumb", findChild(toggle, "n0metry-switch-thumb")], ["TextField frame", findChild(field, "n0metry-text-field-frame")], ["TextField well", findChild(field, "n0metry-text-field-well")], ["TextArea frame", findChild(area, "n0metry-text-area-frame")], ["TextArea well", findChild(area, "n0metry-text-area-well")], ["Slider track", findChild(slider, "n0metry-slider-track-surface")], ["Slider value", findChild(slider, "n0metry-slider-value-surface")], ["Slider handle", findChild(slider, "n0metry-slider-handle")], ["ProgressBar track", findChild(progress, "n0metry-progress-track")], ["ProgressBar value", findChild(progress, "n0metry-progress-indicator")]]
 
                 for (let i = 0; i < regions.length; ++i) {
                     const name = regions[i][0]
