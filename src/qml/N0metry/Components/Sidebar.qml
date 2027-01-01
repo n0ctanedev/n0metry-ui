@@ -51,10 +51,7 @@ FocusScope {
                 if (!drawer.opened && root.modal && root.Window.window)
                     internal.previousFocusItem = root.Window.window.activeFocusItem
                 drawer.open()
-                if (root.modal)
-                    scrim.open()
             } else {
-                scrim.close()
                 drawer.close()
             }
         }
@@ -89,46 +86,6 @@ FocusScope {
         }
     }
 
-    Controls.Popup {
-        id: scrim
-
-        parent: Controls.Overlay.overlay
-        x: 0
-        y: 0
-        width: parent ? parent.width : 0
-        height: parent ? parent.height : 0
-        modal: root.presentation === Sidebar.Overlay && root.modal
-        focus: false
-        dim: false
-        closePolicy: Controls.Popup.NoAutoClose
-
-        contentItem: MouseArea {
-            objectName: "n0metry-sidebar-scrim-hit-area"
-            anchors.fill: parent
-
-            function containsDrawerPoint(position) {
-                const overlayPoint = mapToItem(Controls.Overlay.overlay, position.x, position.y)
-                return overlayPoint.x >= drawer.x && overlayPoint.y >= drawer.y
-                        && overlayPoint.x <= drawer.x + drawer.width
-                        && overlayPoint.y <= drawer.y + drawer.height
-            }
-
-            onPressed: function (mouse) {
-                mouse.accepted = !containsDrawerPoint(mouse)
-            }
-
-            onClicked: {
-                if (root.closeOnOutsidePress)
-                    root.open = false
-            }
-        }
-
-        background: Private.SurfaceRegion {
-            anchors.fill: parent
-            surfaceRole: "n0.surface.overlay.scrim"
-        }
-    }
-
     Controls.Drawer {
         id: drawer
 
@@ -136,12 +93,19 @@ FocusScope {
         width: root.width > 0 ? root.width : body.implicitWidth
         height: root.height > 0 ? root.height : (parent ? parent.height : body.implicitHeight)
         edge: internal.physicalEdge
-        modal: false
+        modal: root.presentation === Sidebar.Overlay && root.modal
         focus: root.presentation === Sidebar.Overlay && root.modal
         interactive: false
         dim: false
-        closePolicy: root.dismissOnEscape ? Controls.Popup.CloseOnEscape
-                                          : Controls.Popup.NoAutoClose
+        closePolicy: (root.dismissOnEscape ? Controls.Popup.CloseOnEscape
+                                           : Controls.Popup.NoAutoClose)
+                     | (root.closeOnOutsidePress ? Controls.Popup.CloseOnPressOutside
+                                                 : Controls.Popup.NoAutoClose)
+
+        Controls.Overlay.modal: Private.SurfaceRegion {
+            anchors.fill: parent
+            surfaceRole: "n0.surface.overlay.scrim"
+        }
         background: Item {
             visible: false
         }
@@ -175,7 +139,6 @@ FocusScope {
         onClosed: {
             if (root.open)
                 root.open = false
-            scrim.close()
             sfx.dispatch("sidebar.close", {
                 inputSource: "programmatic",
                 stateTransition: "openToClosed",
