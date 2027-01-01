@@ -40,11 +40,16 @@ FocusScope {
         id: internal
 
         property var previousFocusItem: null
+        property bool componentComplete: false
         readonly property int physicalEdge: {
             const rtl = Qt.application.layoutDirection === Qt.RightToLeft
             if (root.edge === Sidebar.Start)
                 return rtl ? Qt.RightEdge : Qt.LeftEdge
             return rtl ? Qt.LeftEdge : Qt.RightEdge
+        }
+        function validatePresentation() {
+            if (componentComplete && root.presentation === Sidebar.Docked && root.modal)
+                console.warn("N0metry Sidebar: modal is only valid for Overlay presentation.")
         }
         function syncPresentation() {
             if (root.presentation === Sidebar.Overlay && root.open) {
@@ -163,11 +168,18 @@ FocusScope {
 
 
 
+    Component.onCompleted: {
+        internal.componentComplete = true
+        internal.validatePresentation()
+    }
+
     onOpenChanged: internal.syncPresentation()
-    onPresentationChanged: internal.syncPresentation()
+    onPresentationChanged: {
+        internal.validatePresentation()
+        internal.syncPresentation()
+    }
     onModalChanged: {
-        if (presentation === Sidebar.Docked && modal)
-            console.warn("N0metry Sidebar: modal is only valid for Overlay presentation.")
+        internal.validatePresentation()
         internal.syncPresentation()
     }
 }

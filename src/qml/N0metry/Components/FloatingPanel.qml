@@ -128,6 +128,7 @@ FocusScope {
 
     Controls.Popup {
         id: popup
+        objectName: "n0metry-floating-panel-popup"
 
         parent: Controls.Overlay.overlay
         modal: false
@@ -181,6 +182,14 @@ FocusScope {
         id: positionTimer
         interval: 0
         onTriggered: internal.updatePopupPosition()
+    }
+
+    Connections {
+        target: popup.parent
+        ignoreUnknownSignals: true
+
+        function onWidthChanged() { positionTimer.restart() }
+        function onHeightChanged() { positionTimer.restart() }
     }
 
     Connections {

@@ -27,9 +27,9 @@ Item {
         objectName: "n0metry-divider-surface-region"
         anchors.fill: parent
         anchors.leftMargin: root.orientation === Divider.Horizontal ? Private.DimensionScale.resolve(root.inset, true) : 0
-        anchors.rightMargin: root.orientation === Divider.Horizontal ? root.inset : 0
+        anchors.rightMargin: root.orientation === Divider.Horizontal ? Private.DimensionScale.resolve(root.inset, true) : 0
         anchors.topMargin: root.orientation === Divider.Vertical ? Private.DimensionScale.resolve(root.inset, true) : 0
-        anchors.bottomMargin: root.orientation === Divider.Vertical ? root.inset : 0
+        anchors.bottomMargin: root.orientation === Divider.Vertical ? Private.DimensionScale.resolve(root.inset, true) : 0
         surfaceRole: internal.roleValid ? root.role : ""
     }
 }

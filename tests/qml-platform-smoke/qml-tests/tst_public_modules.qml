@@ -29,6 +29,7 @@ Item {
     width: 420
     height: 420
     visible: true
+    property int menuKeyboardActionCount: 0
 
     Components.Button {
         id: testButton
@@ -231,8 +232,6 @@ Item {
         property var accessibilityFirstRadio: null
         property var textFieldProbe: null
         property var textAreaProbe: null
-        property int menuKeyboardActionCount: 0
-
         SignalSpy {
             id: buttonClickedSpy
             target: testButton
@@ -355,17 +354,21 @@ Item {
             Components.Menu {
                 Components.MenuItem {
                     text: "First"
-                    onTriggered: testCase.menuKeyboardActionCount += 1
+                    onTriggered: testScene.menuKeyboardActionCount += 1
                 }
                 Components.MenuItem {
                     text: "Second"
                     checkable: true
-                    onTriggered: testCase.menuKeyboardActionCount += 1
+                    onTriggered: testScene.menuKeyboardActionCount += 1
                 }
                 Components.MenuItem {
                     text: "Third"
                 }
             }
+        }
+
+        function dynamicProperty(object, propertyName) {
+            return object[propertyName]
         }
 
         function init() {
@@ -559,8 +562,8 @@ Item {
             compare(testButton.text, "Execute")
             verify(testButton.enabled)
             compare(typeof testButton.focusVisible, "boolean")
-            compare(typeof testButton.pointerContext, "undefined")
-            compare(typeof testButton._activeContext, "undefined")
+            compare(typeof dynamicProperty(testButton, "pointerContext"), "undefined")
+            compare(typeof dynamicProperty(testButton, "_activeContext"), "undefined")
 
             testButton.checkable = true
             testButton.forceActiveFocus()
@@ -710,11 +713,11 @@ Item {
                 group: group
             })
             verify(first !== null && second !== null)
-            first.checked = true
-            compare(first.checked, true)
+            first["checked"] = true
+            compare(first["checked"], true)
             compare(second.checked, false)
             const firstToggleChanges = []
-            first.toggled.connect(function (checked) {
+            first["toggled"].connect(function (checked) {
                 firstToggleChanges.push(checked)
             })
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
@@ -728,7 +731,7 @@ Item {
             }, 2000, "RadioButton pointer activation missing. SFX events: " + n0metryRuntime.sfxDispatcher.events.map(function (entry) {
                 return entry.eventId
             }).join(", "))
-            compare(first.checked, false)
+            compare(first["checked"], false)
             verify(firstToggleChanges.indexOf(false) >= 0, "The former RadioButton did not emit its toggled(false) transition.")
             const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
                 return entry.eventId
@@ -815,22 +818,22 @@ Item {
                 value: 65
             })
             verify(slider !== null && progress !== null)
-            compare(slider.from, 5)
-            compare(slider.to, 10)
-            verify(slider.enabled)
-            compare(slider.value, 7)
-            compare(typeof slider.finishAdjustment, "undefined")
-            slider.forceActiveFocus(Qt.OtherFocusReason)
+            compare(slider["from"], 5)
+            compare(slider["to"], 10)
+            verify(slider["enabled"])
+            compare(slider["value"], 7)
+            compare(typeof slider["finishAdjustment"], "undefined")
+            slider["forceActiveFocus"](Qt.OtherFocusReason)
             verify(slider["focusVisible"], "Slider must show focus for accessibility/programmatic navigation.")
             testButton.forceActiveFocus(Qt.OtherFocusReason)
-            slider.forceActiveFocus(Qt.MouseFocusReason)
+            slider["forceActiveFocus"](Qt.MouseFocusReason)
             verify(!slider["focusVisible"], "Mouse-only Slider focus must not force a visible keyboard focus ring.")
             n0metryRuntime.sfxDispatcher.clear()
-            slider.value = 99
-            compare(slider.value, 10)
-            compare(progress.value, 65)
-            progress.indeterminate = true
-            compare(progress.indeterminate, true)
+            slider["value"] = 99
+            compare(slider["value"], 10)
+            compare(progress["value"], 65)
+            progress["indeterminate"] = true
+            compare(progress["indeterminate"], true)
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
             slider.destroy()
             progress.destroy()
@@ -937,13 +940,13 @@ Item {
                 presentation: Components.Sidebar.Docked
             })
             verify(docked !== null)
-            compare(typeof docked.syncPresentation, "undefined")
-            verify(docked.contentData.length > 0)
-            compare(docked.contentData[0].parent.parent.parent, docked)
-            verify(docked.implicitWidth >= 140)
-            docked.expanded = false
-            compare(docked.implicitWidth, 0)
-            docked.open = true
+            compare(typeof docked["syncPresentation"], "undefined")
+            verify(docked["contentData"].length > 0)
+            compare(docked["contentData"][0].parent.parent.parent, docked)
+            verify(docked["implicitWidth"] >= 140)
+            docked["expanded"] = false
+            compare(docked["implicitWidth"], 0)
+            docked["open"] = true
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
             docked.destroy()
 
@@ -1070,10 +1073,10 @@ Item {
 
         function test_menuAndMenuItemUseCanonicalLifecycleAndActivation() {
             const menu = menuFactory.createObject(testScene)
-            compare(typeof menu.resolvedContentWidth, "undefined")
+            compare(typeof menu["resolvedContentWidth"], "undefined")
             verify(menu !== null)
-            compare(menu.contentData.length, 1)
-            const menuItem = menu.contentData[0]
+            compare(menu["contentData"].length, 1)
+            const menuItem = menu["contentData"][0]
             compare(menuItem.text, "Pin")
             compare(menuItem.shortcut, "Ctrl+K")
             compare(menuItem.checkable, true)
@@ -1090,16 +1093,16 @@ Item {
 
             let openedCount = 0
             let closedCount = 0
-            menu.opened.connect(function () {
+            menu["opened"].connect(function () {
                 ++openedCount
             })
-            menu.closed.connect(function () {
+            menu["closed"].connect(function () {
                 ++closedCount
             })
-            menu.open()
+            menu["open"]()
             tryVerify(function () {
                 return openedCount === 1 && menuItem.visible && menuItem.width > 0 && menuItem.height > 0
-            }, 3000, "MenuItem geometry after open: opened=" + openedCount + ", visible=" + menuItem.visible + ", width=" + menuItem.width + ", height=" + menuItem.height + ", implicitWidth=" + menuItem.implicitWidth + ", implicitHeight=" + menuItem.implicitHeight + ", menuWidth=" + menu.resolvedContentWidth)
+            }, 3000, "MenuItem geometry after open: opened=" + openedCount + ", visible=" + menuItem.visible + ", width=" + menuItem.width + ", height=" + menuItem.height + ", implicitWidth=" + menuItem.implicitWidth + ", implicitHeight=" + menuItem.implicitHeight + ", menuWidth=" + dynamicProperty(menu, "resolvedContentWidth"))
             mouseClick(menuItem, Qt.LeftButton)
             tryCompare(menuItem, "checked", true, 3000)
             tryVerify(function () {
@@ -1121,7 +1124,7 @@ Item {
             verify(menu !== null)
             let openedCount = 0
             let closedCount = 0
-            menuKeyboardActionCount = 0
+            testScene.menuKeyboardActionCount = 0
             menu.opened.connect(function () {
                 ++openedCount
             })
@@ -1161,7 +1164,7 @@ Item {
 
                 keyClick(Qt.Key_Return)
                 tryVerify(function () {
-                    return menuKeyboardActionCount === 1 && closedCount === 1
+                    return testScene.menuKeyboardActionCount === 1 && closedCount === 1
                 }, 3000, "Enter must activate the current MenuItem and close the Menu.")
                 tryVerify(function () {
                     return testButton.activeFocus
@@ -1177,7 +1180,7 @@ Item {
                 }, 3000)
                 keyClick(Qt.Key_Space)
                 tryVerify(function () {
-                    return menuKeyboardActionCount === 2 && closedCount === 2
+                    return testScene.menuKeyboardActionCount === 2 && closedCount === 2
                 }, 3000, "Space must activate the checkable MenuItem and close the Menu.")
                 compare(menu.contentData[1].checked, true)
 
@@ -1193,7 +1196,7 @@ Item {
                     return testButton.activeFocus
                 }, 3000, "Escape dismissal must restore focus to the invoking item.")
             } finally {
-                menu.close()
+                menu["close"]()
                 menu.destroy()
             }
         }
@@ -1209,9 +1212,9 @@ Item {
             verify(rowLayout.contentData.length >= 2)
             compare(rowLayout.spacing, 4)
             compare(columnLayout.spacing, 4)
-            compare(typeof columnLayout["layoutDirection"], "undefined")
+            compare(typeof dynamicProperty(columnLayout, "layoutDirection"), "undefined")
             compare(gridLayout.columns, 2)
-            compare(typeof gridLayout["layoutDirection"], "undefined")
+            compare(typeof dynamicProperty(gridLayout, "layoutDirection"), "undefined")
             verify(typeof rowLayout["layoutDirection"] === "number")
             compare(gridLayout.rowSpacing, 4)
             compare(gridLayout.columnSpacing, 6)
@@ -1275,15 +1278,16 @@ Item {
             verify(horizontal !== null)
             const horizontalRegion = findChild(horizontal, "n0metry-divider-surface-region")
             verify(horizontalRegion !== null)
-            verify(horizontalRegion.roleValid)
-            compare(typeof horizontal.roleValid, "undefined")
-            compare(typeof horizontal.providerThickness, "undefined")
-            compare(typeof horizontal.runtime, "undefined")
-            compare(horizontal.orientation, Primitives.Divider.Horizontal)
-            compare(horizontal.role, "n0.surface.frame.subtle")
+            verify(horizontalRegion["roleValid"])
+            compare(horizontalRegion["anchors"]["leftMargin"], horizontalRegion["anchors"]["rightMargin"])
+            compare(typeof horizontal["roleValid"], "undefined")
+            compare(typeof horizontal["providerThickness"], "undefined")
+            compare(typeof horizontal["runtime"], "undefined")
+            compare(horizontal["orientation"], Primitives.Divider.Horizontal)
+            compare(horizontal["role"], "n0.surface.frame.subtle")
 
-            horizontal.role = "n0.surface.background.canvas"
-            verify(!horizontalRegion.roleValid)
+            horizontal["role"] = "n0.surface.background.canvas"
+            verify(!horizontalRegion["roleValid"])
             horizontal.destroy()
 
             const vertical = dividerFactory.createObject(standaloneSurface, {
@@ -1294,7 +1298,7 @@ Item {
             const verticalRegion = findChild(vertical, "n0metry-divider-surface-region")
             verify(verticalRegion !== null)
             verify(verticalRegion.roleValid)
-            compare(vertical.orientation, Primitives.Divider.Vertical)
+            compare(vertical["orientation"], Primitives.Divider.Vertical)
             vertical.destroy()
         }
     }
