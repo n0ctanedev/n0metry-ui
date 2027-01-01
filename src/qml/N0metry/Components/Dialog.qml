@@ -29,30 +29,12 @@ FocusScope {
         property bool completionHandled: false
         property bool closeRequestedByApplication: false
         property var previousFocusItem: null
+        property var completionContext: ({ inputSource: "unknown" })
     }
 
     Private.ComponentSfx {
         id: sfx
         controlKind: "dialog"
-    }
-
-    Controls.Popup {
-        id: scrim
-
-        parent: Controls.Overlay.overlay
-        x: 0
-        y: 0
-        width: parent ? parent.width : 0
-        height: parent ? parent.height : 0
-        modal: false
-        focus: false
-        dim: false
-        closePolicy: Controls.Popup.NoAutoClose
-
-        background: Private.SurfaceRegion {
-            anchors.fill: parent
-            surfaceRole: "n0.surface.overlay.scrim"
-        }
     }
 
     Controls.Dialog {
@@ -63,9 +45,26 @@ FocusScope {
         modal: true
         focus: true
         dim: false
-        closePolicy: (root.dismissOnEscape ? Controls.Popup.CloseOnEscape : Controls.Popup.NoAutoClose)
-                     | (root.dismissOnBackdropClick ? Controls.Popup.CloseOnPressOutside
-                                                     : Controls.Popup.NoAutoClose)
+        closePolicy: root.dismissOnEscape ? Controls.Popup.CloseOnEscape
+                                          : Controls.Popup.NoAutoClose
+
+        Controls.Overlay.modal: Private.SurfaceRegion {
+            anchors.fill: parent
+            surfaceRole: "n0.surface.overlay.scrim"
+        }
+
+        Controls.Overlay.onPressed: {
+            if (root.dismissOnBackdropClick && dialog.opened) {
+                internal.completionContext = {
+                    inputSource: "pointer",
+                    pointerDevice: "unknown",
+                    pointerType: "unknown",
+                    pointerButton: "primary",
+                    gesture: "tap"
+                }
+                dialog.reject()
+            }
+        }
 
         background: Private.SurfaceRegion {
             anchors.fill: parent
@@ -82,29 +81,27 @@ FocusScope {
 
         onAccepted: {
             internal.completionHandled = true
-            sfx.dispatch("dialog.accept", { inputSource: "programmatic" })
+            sfx.dispatch("dialog.accept", internal.completionContext)
             root.accepted()
         }
 
         onRejected: {
             internal.completionHandled = true
-            sfx.dispatch("dialog.reject", { inputSource: "unknown" })
+            sfx.dispatch("dialog.reject", internal.completionContext)
             root.rejected()
         }
 
         onClosed: {
             if (!internal.completionHandled && !internal.closeRequestedByApplication) {
                 internal.completionHandled = true
-                sfx.dispatch("dialog.reject", { inputSource: "unknown" })
+                sfx.dispatch("dialog.reject", internal.completionContext)
                 root.rejected()
             }
 
             root.open = false
-            scrim.close()
-            sfx.dispatch("dialog.close", {
-                inputSource: "programmatic",
+            sfx.dispatch("dialog.close", Object.assign({}, internal.completionContext, {
                 stateTransition: "openToClosed"
-            })
+            }))
             root.closed()
 
             if (internal.previousFocusItem
@@ -115,17 +112,22 @@ FocusScope {
             internal.previousFocusItem = null
             internal.completionHandled = false
             internal.closeRequestedByApplication = false
+            internal.completionContext = ({ inputSource: "unknown" })
         }
     }
 
     function accept() {
-        if (dialog.opened)
+        if (dialog.opened) {
+            internal.completionContext = { inputSource: "programmatic" }
             dialog.accept()
+        }
     }
 
     function reject() {
-        if (dialog.opened)
+        if (dialog.opened) {
+            internal.completionContext = { inputSource: "programmatic" }
             dialog.reject()
+        }
     }
 
     onOpenChanged: {
@@ -134,12 +136,12 @@ FocusScope {
             internal.closeRequestedByApplication = false
             internal.previousFocusItem = root.Window.window
                     ? root.Window.window.activeFocusItem : null
-            scrim.open()
+            internal.completionContext = ({ inputSource: "unknown" })
             dialog.open()
         } else if (dialog.opened) {
             internal.closeRequestedByApplication = true
+            internal.completionContext = { inputSource: "programmatic" }
             dialog.close()
-            scrim.close()
         }
     }
 }

@@ -775,10 +775,17 @@ Item {
                 ++acceptedCount
             })
 
+            buttonClickedSpy.clear()
             dialog.open = true
             tryVerify(function () {
                 return openedCount === 1
             }, 3000)
+            mouseClick(testButton, Qt.LeftButton)
+            tryVerify(function () {
+                return dialog.open
+            }, 1000, "Backdrop click must not dismiss by default.")
+            compare(rejectedCount, 0)
+            compare(buttonClickedSpy.count, 0)
             dialog.reject()
             tryCompare(dialog, "open", false, 3000)
             compare(rejectedCount, 1)
@@ -805,7 +812,23 @@ Item {
             tryCompare(dialog, "open", false, 3000)
             compare(acceptedCount, 1)
 
-            const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
+            dialog.dismissOnBackdropClick = true
+            dialog.open = true
+            tryVerify(function () {
+                return openedCount === 4
+            }, 3000)
+            mouseClick(testButton, Qt.LeftButton)
+            tryCompare(dialog, "open", false, 3000)
+            compare(rejectedCount, 3)
+            compare(buttonClickedSpy.count, 0)
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 3000, "Backdrop dismissal must restore focus to the invoking control.")
+
+            const dialogEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId.indexOf("n0.sfx.dialog.") === 0
+            })
+            const ids = dialogEvents.map(function (entry) {
                 return entry.eventId
             })
             verify(ids.indexOf("n0.sfx.dialog.open") >= 0)
