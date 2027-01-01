@@ -716,6 +716,30 @@ TestCase {
         fuzzyCompare(sfx.channelGain("Attentions"), 0.85, 0.001)
         fuzzyCompare(sfx.channelGain("Response"), 0.55, 0.001)
 
+        const originalSettings = sfx.settings
+        const originalChannels = sfx.settings.channels
+        const customChannels = Object.assign({}, originalChannels, {
+            Events: Object.assign({}, originalChannels.Events, { gain: 0.31 }),
+            Attentions: Object.assign({}, originalChannels.Attentions, { gain: 0.62 }),
+            Response: Object.assign({}, originalChannels.Response, { gain: 0.93 })
+        })
+        sfx.settings = Object.assign({}, sfx.settings, {
+            channels: customChannels
+        })
+        verify(sfx.setPreset("Events").valid)
+        fuzzyCompare(sfx.channelGain("Events"), 0.31, 0.001)
+        fuzzyCompare(sfx.channelGain("Attentions"), 0.62, 0.001)
+        fuzzyCompare(sfx.channelGain("Response"), 0.93, 0.001)
+        verify(sfx.setPreset("None").valid)
+        fuzzyCompare(sfx.channelGain("Events"), 0.31, 0.001)
+        fuzzyCompare(sfx.channelGain("Attentions"), 0.62, 0.001)
+        fuzzyCompare(sfx.channelGain("Response"), 0.93, 0.001)
+        verify(sfx.setPreset("All sounds").valid)
+        fuzzyCompare(sfx.channelGain("Events"), 0.31, 0.001)
+        fuzzyCompare(sfx.channelGain("Attentions"), 0.62, 0.001)
+        fuzzyCompare(sfx.channelGain("Response"), 0.93, 0.001)
+        sfx.settings = originalSettings
+
         verify(!sfx.setPreset("per-event-gain").valid)
         verify(!sfx.validateLocalOverride("n0.sfx.control.activate", "relative.wav").valid)
         verify(!sfx.validateLocalOverride("n0.sfx.unknown", "/tmp/unknown.wav").valid)

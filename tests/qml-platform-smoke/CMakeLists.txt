@@ -146,6 +146,7 @@ if(BUILD_TESTING)
     install(
         FILES
             "${N0METRY_COLOR_PROVIDER_SOURCE_DIR}/Provider.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Effects/Provider.qml"
             "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Typography/Provider.qml"
             "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Typography/qml/TextStyle.qml"
             "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/Iconography/Provider.qml"
@@ -162,6 +163,7 @@ if(BUILD_TESTING)
         DESTINATION
             "${N0METRY_COLOR_PROVIDER_INSTALL_RELATIVE}"
     )
+
     install(
         DIRECTORY
             "${N0METRY_COLOR_PROVIDER_SOURCE_DIR}/qml/"
