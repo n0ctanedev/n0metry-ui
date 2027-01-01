@@ -11,7 +11,9 @@ FocusScope {
     property bool checked: false
     property bool busy: false
 
-    readonly property bool focusVisible: control.activeFocus && (control.visualFocus || control.focusReason === Qt.OtherFocusReason)
+    readonly property bool focusVisible: control.activeFocus
+        && (control.visualFocus || control.focusReason === Qt.OtherFocusReason
+            || internal.accessibilityFocusActive)
 
     signal clicked
     signal toggled(bool checked)
@@ -30,7 +32,6 @@ FocusScope {
     Accessible.checkable: checkable
     Accessible.checked: checked
     Accessible.onPressAction: internal.activateFromAccessibility()
-    Accessible.onToggleAction: internal.activateFromAccessibility()
 
     QtObject {
         id: internal
@@ -45,6 +46,7 @@ FocusScope {
             })
         property var pendingMultipleContext: ({})
         property bool interactionActive: false
+        property bool accessibilityFocusActive: false
         property int pendingMultipleTapCount: 0
         readonly property var labelStyle: Theme.Typography.role("label")
         readonly property color labelColor: Theme.Palette.tokens["n0.color.text.primary"] ? Theme.Palette.tokens["n0.color.text.primary"].tint1 : "black"
@@ -128,6 +130,7 @@ FocusScope {
                 keyIdentity: "other"
             }
             interactionActive = true
+            accessibilityFocusActive = true
             control.forceActiveFocus(Qt.OtherFocusReason)
             control.click()
             resetInteractionTimer.start()
@@ -184,6 +187,7 @@ FocusScope {
 
         Keys.priority: Keys.BeforeItem
         Keys.onPressed: function (event) {
+            internal.accessibilityFocusActive = false
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 internal.activeContext = {
                     inputSource: "keyboard",
@@ -258,6 +262,7 @@ FocusScope {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
 
             onPressed: function (mouse) {
+                internal.accessibilityFocusActive = false
                 const context = internal.pointerContext(mouse, mouse.button, "tap")
                 internal.activeContext = context
                 internal.interactionActive = true
@@ -376,6 +381,8 @@ FocusScope {
     }
 
     onActiveFocusChanged: {
+        if (!activeFocus)
+            internal.accessibilityFocusActive = false
         sfx.dispatch(activeFocus ? "control.focus.enter" : "control.focus.leave", {
             inputSource: "unknown",
             keyboardKind: "unknown"

@@ -10,7 +10,8 @@ FocusScope {
     property bool checked: false
 
     readonly property bool focusVisible: control.activeFocus
-        && (control.visualFocus || control.focusReason === Qt.OtherFocusReason)
+        && (control.visualFocus || control.focusReason === Qt.OtherFocusReason
+            || internal.accessibilityFocusActive)
 
     signal toggled(bool checked)
 
@@ -34,6 +35,7 @@ FocusScope {
                 inputSource: "unknown"
             })
         property bool interactionActive: false
+        property bool accessibilityFocusActive: false
         function activateFromAccessibility() {
             if (!root.enabled)
                 return
@@ -42,6 +44,7 @@ FocusScope {
                 keyboardKind: "accessibility"
             }
             interactionActive = true
+            accessibilityFocusActive = true
             control.forceActiveFocus(Qt.OtherFocusReason)
             control.click()
             resetInteractionTimer.start()
@@ -109,6 +112,7 @@ FocusScope {
 
         Keys.priority: Keys.BeforeItem
         Keys.onPressed: function (event) {
+            internal.accessibilityFocusActive = false
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 internal.activeContext = {
                     inputSource: "keyboard",
@@ -158,6 +162,7 @@ FocusScope {
             acceptedButtons: Qt.LeftButton
 
             onPressed: {
+                internal.accessibilityFocusActive = false
                 internal.activeContext = {
                     inputSource: "pointer",
                     pointerDevice: "unknown",
@@ -218,8 +223,12 @@ FocusScope {
         focusVisible: root.focusVisible
     }
 
-    onActiveFocusChanged: sfx.dispatch(activeFocus ? "control.focus.enter" : "control.focus.leave", {
+    onActiveFocusChanged: {
+        if (!activeFocus)
+            internal.accessibilityFocusActive = false
+        sfx.dispatch(activeFocus ? "control.focus.enter" : "control.focus.leave", {
         inputSource: "unknown",
         keyboardKind: "unknown"
-    })
+        })
+    }
 }

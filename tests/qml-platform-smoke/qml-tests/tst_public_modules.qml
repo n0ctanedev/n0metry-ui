@@ -326,12 +326,16 @@ Item {
         }
 
         function test_accessibilityPressActionKeepsButtonFocusVisible() {
+            testButton.checkable = true
             testButton.forceActiveFocus(Qt.MouseFocusReason)
             tryVerify(function () {
                 return testButton.activeFocus && !testButton.focusVisible
             }, 1000)
             testButton.Accessible.pressAction()
             tryCompare(buttonClickedSpy, "count", 1, 3000)
+            tryCompare(buttonToggledSpy, "count", 1, 3000)
+            tryCompare(testButton, "checked", true, 3000)
+            compare(testButton.Accessible.checked, true)
             verify(testButton.focusVisible, "Accessible Button activation must retain a visible focus indicator.")
         }
 
@@ -674,6 +678,7 @@ Item {
             tryVerify(function () {
                 return textFieldProbe.activeFocus && !textFieldProbe.focusVisible
             })
+            testButton.forceActiveFocus(Qt.OtherFocusReason)
             textFieldProbe.forceActiveFocus(Qt.OtherFocusReason)
             tryVerify(function () {
                 return textFieldProbe.activeFocus && textFieldProbe.focusVisible
@@ -721,6 +726,7 @@ Item {
             compare(typeof slider.finishAdjustment, "undefined")
             slider.forceActiveFocus(Qt.OtherFocusReason)
             verify(slider.focusVisible, "Slider must show focus for accessibility/programmatic navigation.")
+            testButton.forceActiveFocus(Qt.OtherFocusReason)
             slider.forceActiveFocus(Qt.MouseFocusReason)
             verify(!slider.focusVisible, "Mouse-only Slider focus must not force a visible keyboard focus ring.")
             slider.value = 99
