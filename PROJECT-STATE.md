@@ -281,6 +281,25 @@ M14 is complete on the current migration checkpoint. Typography provides ten ins
 
 Verification on implementation head `df6f7a8a1cb9653f3d023c1c4578c7de1c050b5e`: QML smoke #53082655613 passed 99/99 Qt Quick tests and CTest 1/1, including source-hidden installed-provider verification, full M14 provider qmllint/qmlformat, 727,292 captured PCM samples (peak 6,165; RMS 466.55), and the separate no-output test (3/3). Docs build #53082655615 passed. M10-OD-07 remains provisional. Keep PR #37 draft/open/unmerged.
 
-## M15 active implementation — next
+## M15 active implementation — checkpoint `b9fddcd7` (not complete)
 
-Audit and complete the approved 13 Components, 5 Layouts and 5 Primitives inventory. Preserve the existing M15 pointer, focus, sizing, ScrollRegion, private-helper and provider-boundary fixes. Expand behavior/accessibility/keyboard/overlay/provider-switching tests and correct the remaining dynamic-QObject/unqualified-access warnings at their source. Applications must continue importing canonical N0metry modules only; do not widen the public inventory without an approved decision. M16 production host persistence/cross-process integration remains gated on M14 and M15 completion.
+M15 is actively implemented on branch `Migration`; the milestone remains unchecked and M16 has not started. The canonical V1 inventory remains thirteen Components, five Layouts and five Primitives. Applications continue to use only public N0metry modules.
+
+**Current implementation and regression coverage (2027-01-01):**
+
+- The public Component, Layout and Primitive implementations are present. Existing behavior coverage exercises content/implicit sizing, keyboard and pointer activation, focus restoration, accessibility, Dialog/Sidebar/FloatingPanel/Menu lifecycles, semantic SFX dispatch, and the installed-provider boundary.
+- Divider inset margins now use the same UI-scale/density resolver on all four edges. FloatingPanel recomputes collision placement when its host overlay bounds change; the public-module test resizes the host window and checks the clamped position.
+- Sidebar validates invalid Docked+modal state after component completion, avoiding initialization-order warnings while retaining runtime validation.
+- Installed Material provider switching is exercised behind a live public `Components.Button`. The test checks that the same public control continues rendering, emits its canonical `clicked` signal and dispatches the immutable activation event after a provider replacement.
+- Component-owned preferred extents, visual track metrics, control insets, validation spacing and MenuItem gap now pass through `DimensionScale.resolve` according to D-033/D-034. Glyph sizing receives UI scale without density scaling. A runtime regression sets 125% UI scale and Spacious density, then asserts the resulting metrics across CheckBox, RadioButton, Switch, Slider, ProgressBar, MenuItem, TextField and TextArea.
+- Dynamic-QObject test access is centralized in lint-safe helpers; the accidental test-fixture context-property and Sidebar initialization warnings were removed. The alternate Material fixture declares its Geometry dependency and uses Geometry-provided paths.
+
+**Verification on implementation head `b9fddcd7fc2426d5ca8f5a5bd7f2adbf7cc7efdd`:**
+
+- [Qt 6.12.1 / Ubuntu 24.04 workflow](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53180984487) passed. It built the public modules and fixtures, staged the installed modules/providers, passed `qmllint` and canonical `qmlformat` (77 QML files parsed; 40 curated sources checked), removed build-tree/source providers before installed-path tests, and passed CTest 1/1.
+- Qt Quick Test reported **105 passed, 0 failed, 0 skipped**. The separate SFX no-output test reported **3 passed, 0 failed**. The real Multimedia output check captured 737,130 PCM samples (peak 13,069; RMS 730.93).
+- [Documentation build](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53180984378) passed on the same head. Deploy was skipped by workflow policy.
+
+**M15 remains open.** The public API contract in Section 6.1 of `src/content/docs/foundations/component-api.mdx` says standalone `Primitives.Surface.padding` defaults from shared dimensional spacing roles and global context; the current implementation defaults it to zero, and the approved token/decision documents do not define which semantic spacing alias/value that default resolves to. Do not invent an alias or numeric value. Obtain the owner's decision, then align implementation, tests and documentation. Keep the M15 completion checkbox unchecked until this and every remaining acceptance criterion are closed.
+
+M16 production host persistence/cross-process integration remains gated on M15 completion. Keep PR #37 draft/open/unmerged; the owner reviews the complete M01–M18 migration before merge.
