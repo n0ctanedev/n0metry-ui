@@ -410,13 +410,7 @@ Item {
                 return "missing"
             const content = dynamicProperty(item, "contentItem")
             const background = dynamicProperty(item, "background")
-            return "visible=" + item.visible
-                + ", enabled=" + item.enabled
-                + ", size=" + item.width + "x" + item.height
-                + ", implicit=" + item.implicitWidth + "x" + item.implicitHeight
-                + ", content=" + (content ? content.width + "x" + content.height : "none")
-                + ", contentVisible=" + (content ? content.visible : "n/a")
-                + ", background=" + (background ? background.width + "x" + background.height : "none")
+            return "visible=" + item.visible + ", enabled=" + item.enabled + ", size=" + item.width + "x" + item.height + ", implicit=" + item.implicitWidth + "x" + item.implicitHeight + ", content=" + (content ? content.width + "x" + content.height : "none") + ", contentVisible=" + (content ? content.visible : "n/a") + ", background=" + (background ? background.width + "x" + background.height : "none")
         }
 
         function connectDynamicSignal(object, signalName, callback) {
@@ -1002,7 +996,6 @@ Item {
                     const image = grabImage(component)
                     verify(image.width > 0 && image.height > 0)
                     let hasPaintedPixel = false
-                    const white = Qt.rgba(1, 1, 1, 1)
                     for (let y = 0; y < image.height && !hasPaintedPixel; y += 2) {
                         for (let x = 0; x < image.width; x += 2) {
                             if (image.alpha(x, y) > 0) {
