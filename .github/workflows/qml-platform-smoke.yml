@@ -203,6 +203,25 @@ jobs:
               raise SystemExit("Qt SoundEffect produced no verifiable non-silent output on the virtual PulseAudio sink.")
           PY
 
+      - name: Verify SFX no-output fallback from installed packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          pulseaudio --kill 2>/dev/null || true
+          export QT_AUDIO_BACKEND=pulseaudio
+          export PULSE_SERVER="unix:$RUNNER_TEMP/n0metry-no-audio.sock"
+          if pactl info >/dev/null 2>&1; then
+            echo "PulseAudio unexpectedly remained available during the no-output test."
+            exit 1
+          fi
+          export N0METRY_EXPECT_NO_AUDIO_OUTPUT=1
+          export QT_QUICK_BACKEND=software
+          export QML_IMPORT_PATH="$GITHUB_WORKSPACE/build/tests/qml-platform-smoke/provider-install/lib/qt6/qml:$GITHUB_WORKSPACE/build/qml:$GITHUB_WORKSPACE/build/tests/qml-platform-smoke/provider-install/share/n0metry/qml"
+          "$GITHUB_WORKSPACE/build/tests/qml-platform-smoke/tst_qml_platform" \
+            -input "$GITHUB_WORKSPACE/tests/qml-platform-smoke/qml-tests" \
+            -platform offscreen \
+            N0metryM14Providers::test_sfxNoOutputDeviceFailsClosed
+
       - name: Upload toolchain record
         if: always()
         uses: actions/upload-artifact@v4

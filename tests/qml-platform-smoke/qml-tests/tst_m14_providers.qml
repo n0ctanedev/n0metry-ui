@@ -15,6 +15,7 @@ TestCase {
     property var iconography: providerTestHost.iconProvider
     property var motion: providerTestHost.motionProvider
     property var sfx: providerTestHost.sfxProvider
+    property bool expectNoAudioOutput: providerTestHost.expectNoAudioOutput
 
     Private.ComponentSfx {
         id: manifestProbe
@@ -58,6 +59,33 @@ TestCase {
         signalName: "playbackStarted"
     }
 
+    SignalSpy {
+        id: playbackSkippedSpy
+        target: sfx.playbackService
+        signalName: "playbackSkipped"
+    }
+
+    QtObject {
+        id: priorityVoiceProbe
+        property bool playing: true
+        property bool pendingPlayback: false
+        property int priority: 3
+        property double startedAt: 0
+        property url source: "file:///tmp/busy.wav"
+        property int status: SoundEffect.Null
+        property int stopCount: 0
+        property double volume: 0
+        property string eventId: ""
+        property string channel: ""
+        function stop() {
+            stopCount += 1
+            playing = false
+        }
+        function play() {
+            playing = true
+        }
+    }
+
     function init() {
         verify(typography !== null)
         verify(iconography !== null)
@@ -75,6 +103,40 @@ TestCase {
         sfx.recentEventTimes = ({})
         sfx.setPreset("All sounds")
         playbackStartedSpy.clear()
+        playbackSkippedSpy.clear()
+    }
+
+    function expectedCanonicalSfxChannel(eventId) {
+        const id = eventId.indexOf("n0.sfx.") === 0 ? eventId.slice(7) : eventId
+        if (id.indexOf("pointer.") === 0)
+            return id.indexOf("pointer.click.") === 0 ? "Events" : "Response"
+        if (id.indexOf("keyboard.key.") === 0 || id === "keyboard.navigation.move")
+            return "Response"
+        if (id.indexOf("gamepad.button.") === 0 || id === "gamepad.navigation.move")
+            return "Response"
+        if (id.indexOf("control.open") === 0 || id === "control.close")
+            return "Attentions"
+        if (id.indexOf("control.hover.") === 0
+                || id.indexOf("control.focus.") === 0
+                || id.indexOf("control.press.") === 0
+                || id === "control.value.change.begin"
+                || id === "control.value.change.step"
+                || id === "control.value.change.cancel"
+                || id === "control.edit.begin"
+                || id === "control.edit.cancel"
+                || id === "control.disabled.attempt")
+            return "Response"
+        if (id.indexOf("dialog.") === 0)
+            return id === "dialog.open" || id === "dialog.close" ? "Attentions" : "Events"
+        if (id.indexOf("sidebar.") === 0)
+            return id === "sidebar.open" || id === "sidebar.close" ? "Attentions" : "Events"
+        if (id.indexOf("floatingPanel.") === 0 || id.indexOf("menu.") === 0)
+            return "Attentions"
+        if (id.indexOf("feedback.") === 0
+                || id.indexOf("operation.") === 0
+                || id.indexOf("notification.") === 0)
+            return "Attentions"
+        return "Events"
     }
 
     function test_componentBindingManifestsAreImmutableAndMatchCanonicalSfxChannels() {
@@ -336,6 +398,21 @@ TestCase {
         compare(sfx.channelNames.join(","), "Events,Attentions,Response")
         compare(sfx.eventIds.length, 89)
         compare(new Set(sfx.eventIds).size, sfx.eventIds.length)
+        const channelCounts = {
+            Events: 0,
+            Attentions: 0,
+            Response: 0
+        }
+        for (let i = 0; i < sfx.eventIds.length; ++i) {
+            const eventId = sfx.eventIds[i]
+            const expectedChannel = expectedCanonicalSfxChannel(eventId)
+            compare(sfx.channelFor(eventId), expectedChannel,
+                "Canonical channel mismatch for " + eventId)
+            channelCounts[expectedChannel] += 1
+        }
+        compare(channelCounts.Events, 34)
+        compare(channelCounts.Attentions, 20)
+        compare(channelCounts.Response, 35)
         compare(sfx.preset(), "All sounds")
         verify(Object.isFrozen(sfx.events))
         verify(Object.isFrozen(sfx.events[0]))
@@ -377,6 +454,30 @@ TestCase {
             const unavailable = sfx.playbackService.play("../data.d/audio/click.wav", 0.2, "n0.sfx.control.activate", "Events")
             compare(unavailable, false)
         }
+    }
+
+    function test_sfxNoOutputDeviceFailsClosed() {
+        if (!expectNoAudioOutput)
+            return
+        verify(!sfx.playbackService.audioOutputAvailable,
+            "The no-output verification process unexpectedly discovered an audio device.")
+        const voices = sfx.playbackService.voices
+        compare(voices.length, 8)
+        tryVerify(function () {
+            return voices.every(function (voice) {
+                return voice.source.toString().length > 0
+            })
+        }, 3000, "Voice sources were not queued when no output device existed.")
+        playbackSkippedSpy.clear()
+        verify(!sfx.playbackService.play(
+            "../data.d/audio/click.wav",
+            0.8,
+            "n0.sfx.control.activate",
+            "Events"
+        ))
+        compare(playbackSkippedSpy.count, 1)
+        compare(playbackSkippedSpy.signalArguments[0][0], "n0.sfx.control.activate")
+        verify(playbackSkippedSpy.signalArguments[0][1].indexOf("No audio output device") >= 0)
     }
 
     function test_sfxPreloadedSoundEffectPlaybackReachesAvailableOutput() {
@@ -432,6 +533,74 @@ TestCase {
             }
             return true
         }, 5000, "The bounded SoundEffect voice did not complete playback.")
+
+        playbackStartedSpy.clear()
+        const audition = sfx.audition("n0.sfx.control.activate")
+        verify(audition.valid, audition.diagnostic)
+        tryVerify(function () {
+            return playbackStartedSpy.count === 1
+        }, 3000, "Audition did not use the installed provider's playback path.")
+        compare(playbackStartedSpy.signalArguments[0][0], "n0.sfx.control.activate")
+
+        // Exercise actual SoundEffect error -> event fallback -> family
+        // fallback progression, ending in a packaged WAV that reaches output.
+        playbackStartedSpy.clear()
+        verify(sfx.playbackService.play(
+            "file:///tmp/n0metry-missing-primary.wav",
+            0.8,
+            "n0.sfx.control.check",
+            "Events",
+            [
+                "file:///tmp/n0metry-missing-event.wav",
+                "../data.d/audio/click.wav"
+            ]
+        ))
+        tryVerify(function () {
+            return playbackStartedSpy.count === 1
+        }, 5000, "SoundEffect did not recover through the ordered WAV fallback chain.")
+        compare(playbackStartedSpy.signalArguments[0][0], "n0.sfx.control.check")
+        verify(voices.some(function (voice) {
+            return voice.eventId === "n0.sfx.control.check"
+                && voice.source.toString().indexOf("/data.d/audio/click.wav") >= 0
+        }), "Playback did not advance to the packaged final fallback asset.")
+
+        const originalVoices = sfx.playbackService.voices
+        const originalCursor = sfx.playbackService.voiceCursor
+        priorityVoiceProbe.playing = true
+        priorityVoiceProbe.pendingPlayback = false
+        priorityVoiceProbe.priority = 3
+        priorityVoiceProbe.stopCount = 0
+        priorityVoiceProbe.status = SoundEffect.Null
+        priorityVoiceProbe.source = "file:///tmp/busy.wav"
+        const occupiedVoices = []
+        for (let i = 0; i < sfx.playbackService.maxVoices; ++i)
+            occupiedVoices.push(priorityVoiceProbe)
+        sfx.playbackService.voices = occupiedVoices
+        const lowPriorityRejected = sfx.playbackService.play(
+            "../data.d/audio/click.wav",
+            0.5,
+            "n0.sfx.pointer.hover.enter",
+            "Response"
+        )
+        compare(lowPriorityRejected, false)
+        compare(priorityVoiceProbe.stopCount, 0,
+            "A lower-priority response must not interrupt an attention voice.")
+
+        priorityVoiceProbe.priority = 1
+        const higherPriorityAccepted = sfx.playbackService.play(
+            "../data.d/audio/click.wav",
+            0.5,
+            "n0.sfx.control.activate",
+            "Events"
+        )
+        verify(higherPriorityAccepted)
+        compare(priorityVoiceProbe.stopCount, 1,
+            "An event may replace the lowest-priority occupied voice.")
+        compare(priorityVoiceProbe.eventId, "n0.sfx.control.activate")
+        compare(priorityVoiceProbe.channel, "Events")
+        compare(priorityVoiceProbe.pendingPlayback, true)
+        sfx.playbackService.voices = originalVoices
+        sfx.playbackService.voiceCursor = originalCursor
     }
 
     function test_sfxTypedVariantResolutionAndDeterministicFallback() {
@@ -514,6 +683,8 @@ TestCase {
         })
         compare(overriddenSlider.source, "user-override")
         compare(overriddenSlider.filePath, "/tmp/slider-override.wav")
+        compare(overriddenSlider.channel, "Response",
+            "A local override must not change the canonical event channel.")
         compare(overriddenSlider.fallbackPaths.join(","),
             "../data.d/audio/scroll.wav,../data.d/audio/click.wav")
         compare(overriddenSlider.fallbackPath, "../data.d/audio/scroll.wav")
@@ -570,9 +741,25 @@ TestCase {
         })
         compare(secondDispatch.reason, "coalesced")
 
+        const historyNow = Date.now()
+        const oversizedHistory = ({})
+        for (let i = 0; i < 300; ++i)
+            oversizedHistory["seed-" + i] = historyNow - 10
+        sfx.recentEventTimes = oversizedHistory
+        const boundedHistoryDispatch = sfx.dispatchEvent("n0.sfx.control.activate", {
+            controlKind: "button",
+            inputSource: "programmatic"
+        })
+        verify(boundedHistoryDispatch.accepted)
+        compare(Object.keys(sfx.recentEventTimes).length, 256,
+            "SFX deduplication history must remain hard-bounded at 256 entries.")
+
         var invalidFinished = false
         var invalidValid = true
         var invalidDiagnostic = ""
+        ignoreWarning(/Could not open media[.] FFmpeg error description: Invalid data found when processing input/)
+        ignoreWarning(/QSoundEffect: Error decoding source .*metadata[.]json/)
+        ignoreWarning(/QSoundEffect: Error decoding source file:\/\/\/tmp\/n0metry-missing-(primary|event)[.]wav/)
         const invalidStarted = sfx.playbackService.validateAsset(sfx.packageRoot + "/metadata.json", function (valid, diagnostic) {
             invalidFinished = true
             invalidValid = valid
@@ -600,6 +787,11 @@ TestCase {
         compare(overridden.source, "user-override")
         compare(overridden.filePath, "/tmp/custom.wav")
         sfx.resetEventOverride("n0.sfx.control.activate")
+        compare(sfx.resolveEvent("n0.sfx.control.activate", {}).source, "event-default")
+        verify(sfx.setEventOverride("n0.sfx.control.activate", "/tmp/custom.wav").valid)
+        verify(sfx.setEventOverride("n0.sfx.control.click.single", "/tmp/click.wav").valid)
+        sfx.resetAllOverrides()
+        compare(Object.keys(sfx.settings.eventOverrides || ({})).length, 0)
         compare(sfx.resolveEvent("n0.sfx.control.activate", {}).source, "event-default")
     }
 }

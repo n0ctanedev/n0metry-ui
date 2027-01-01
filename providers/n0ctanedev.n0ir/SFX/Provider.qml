@@ -382,12 +382,15 @@ Item {
             }
         const recent = Object.assign({}, recentEventTimes)
         recent[deduplicationKey] = now
-        if (Object.keys(recent).length > 256) {
-            Object.keys(recent).forEach(function (key) {
-                if (now - recent[key] > 1000)
-                    delete recent[key]
-            })
-        }
+        Object.keys(recent).forEach(function (key) {
+            if (now - recent[key] > 1000)
+                delete recent[key]
+        })
+        const recentKeys = Object.keys(recent).sort(function (left, right) {
+            return recent[left] - recent[right] || (left < right ? -1 : left > right ? 1 : 0)
+        })
+        while (recentKeys.length > 256)
+            delete recent[recentKeys.shift()]
         recentEventTimes = recent
         const played = playbackServiceObject.play(result.filePath, channelGain(result.channel), id, result.channel, result.fallbackPaths)
         return {

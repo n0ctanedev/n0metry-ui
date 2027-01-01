@@ -906,6 +906,10 @@ public slots:
         hostDiagnostics.insert(QStringLiteral("iconProvider"), QVariant::fromValue(iconProvider));
         hostDiagnostics.insert(QStringLiteral("motionProvider"), QVariant::fromValue(motionProvider));
         hostDiagnostics.insert(QStringLiteral("sfxProvider"), QVariant::fromValue(sfxProvider));
+        hostDiagnostics.insert(
+            QStringLiteral("expectNoAudioOutput"),
+            qEnvironmentVariable("N0METRY_EXPECT_NO_AUDIO_OUTPUT") == QStringLiteral("1")
+        );
         engine->rootContext()->setContextProperty(QStringLiteral("providerTestHost"), hostDiagnostics);
     }
 };
