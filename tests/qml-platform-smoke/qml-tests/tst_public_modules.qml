@@ -838,10 +838,10 @@ Item {
             tryVerify(function () {
                 return openedCount === 2
             }, 3000)
-            mouseClick(testButton, Qt.LeftButton)
+            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(360, 360))
             tryVerify(function () {
                 return closedCount === 2 && !overlay.open
-            }, 3000, "Outside press did not close Overlay Sidebar.")
+            }, 3000, "Outside press on the full-window scrim did not close Overlay Sidebar.")
             tryVerify(function () {
                 return testButton.activeFocus
             }, 3000, "Overlay Sidebar did not restore focus after outside close.")
