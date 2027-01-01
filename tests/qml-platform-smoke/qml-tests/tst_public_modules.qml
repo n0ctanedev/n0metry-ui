@@ -891,6 +891,130 @@ Item {
             }
         }
 
+        function test_controlVisualSubtreesResolveAndRenderFromInstalledProviders() {
+            const created = []
+            let checkBox
+            let radioButton
+            let toggle
+            let field
+            let area
+            let slider
+            let progress
+
+            try {
+                checkBox = checkBoxFactory.createObject(testScene, {
+                    x: 220,
+                    y: 12,
+                    width: 180,
+                    height: 40,
+                    text: "Include hidden files",
+                    checked: true
+                })
+                radioButton = radioButtonFactory.createObject(testScene, {
+                    x: 220,
+                    y: 60,
+                    width: 180,
+                    height: 40,
+                    text: "Archive",
+                    checked: true
+                })
+                toggle = switchFactory.createObject(testScene, {
+                    x: 220,
+                    y: 108,
+                    width: 180,
+                    height: 40,
+                    text: "Enable notifications",
+                    checked: true
+                })
+                field = textFieldFactory.createObject(testScene, {
+                    x: 220,
+                    y: 156,
+                    width: 180,
+                    height: 40,
+                    placeholderText: "Project name",
+                    text: "N0metry"
+                })
+                area = textAreaFactory.createObject(testScene, {
+                    x: 220,
+                    y: 204,
+                    width: 180,
+                    height: 72,
+                    placeholderText: "Description",
+                    text: "Provider-backed text area"
+                })
+                slider = sliderFactory.createObject(testScene, {
+                    x: 220,
+                    y: 286,
+                    width: 180,
+                    height: 40,
+                    from: 0,
+                    to: 100,
+                    value: 45
+                })
+                progress = progressBarFactory.createObject(testScene, {
+                    x: 220,
+                    y: 334,
+                    width: 180,
+                    height: 24,
+                    from: 0,
+                    to: 100,
+                    value: 65
+                })
+                created.push(checkBox, radioButton, toggle, field, area, slider, progress)
+
+                for (let i = 0; i < created.length; ++i)
+                    verify(created[i] !== null)
+
+                const regions = [
+                    ["CheckBox", findChild(checkBox, "n0metry-checkbox-surface")],
+                    ["RadioButton", findChild(radioButton, "n0metry-radioButton-surface")],
+                    ["Switch track", findChild(toggle, "n0metry-switch-track")],
+                    ["Switch thumb", findChild(toggle, "n0metry-switch-thumb")],
+                    ["TextField frame", findChild(field, "n0metry-text-field-frame")],
+                    ["TextField well", findChild(field, "n0metry-text-field-well")],
+                    ["TextArea frame", findChild(area, "n0metry-text-area-frame")],
+                    ["TextArea well", findChild(area, "n0metry-text-area-well")],
+                    ["Slider track", findChild(slider, "n0metry-slider-track-surface")],
+                    ["Slider value", findChild(slider, "n0metry-slider-value-surface")],
+                    ["Slider handle", findChild(slider, "n0metry-slider-handle")],
+                    ["ProgressBar track", findChild(progress, "n0metry-progress-track")],
+                    ["ProgressBar value", findChild(progress, "n0metry-progress-indicator")]
+                ]
+
+                for (let i = 0; i < regions.length; ++i) {
+                    const name = regions[i][0]
+                    const region = regions[i][1]
+                    verify(region !== null, name + " has no provider-backed visual region.")
+                    tryVerify(function () {
+                        return dynamicProperty(region, "resolved")
+                    }, 5000, name + " did not resolve through the installed provider.")
+                }
+
+                for (let i = 0; i < created.length; ++i) {
+                    const component = created[i]
+                    verify(waitForRendering(component, 5000))
+                    const image = grabImage(component)
+                    verify(image.width > 0 && image.height > 0)
+                    let hasPaintedPixel = false
+                    const white = Qt.rgba(1, 1, 1, 1)
+                    for (let y = 0; y < image.height && !hasPaintedPixel; y += 2) {
+                        for (let x = 0; x < image.width; x += 2) {
+                            if (!Qt.colorEqual(image.pixel(x, y), white)) {
+                                hasPaintedPixel = true
+                                break
+                            }
+                        }
+                    }
+                    verify(hasPaintedPixel, "A public control produced no visible provider/text pixels.")
+                }
+            } finally {
+                for (let i = 0; i < created.length; ++i) {
+                    if (created[i])
+                        created[i].destroy()
+                }
+            }
+        }
+
         function test_radioButtonGroupIsExclusiveAndProgrammaticSyncIsSilent() {
             const group = radioGroupFactory.createObject(testCase)
             const first = radioButtonFactory.createObject(testScene, {

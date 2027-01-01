@@ -54,6 +54,7 @@ Controls.Slider {
         height: Private.DimensionScale.resolve(6, false)
 
         Private.SurfaceRegion {
+            objectName: "n0metry-slider-track-surface"
             anchors.fill: parent
             surfaceRole: "n0.surface.background.sunken"
             stateContext: ({
@@ -63,6 +64,7 @@ Controls.Slider {
         }
 
         Private.SurfaceRegion {
+            objectName: "n0metry-slider-value-surface"
             width: root.visualPosition * parent.width
             height: parent.height
             surfaceRole: "n0.surface.interactive.primary"

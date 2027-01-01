@@ -79,6 +79,7 @@ FocusScope {
             y: (control.height - height) / 2
 
             Private.SurfaceRegion {
+                objectName: "n0metry-checkbox-surface"
                 anchors.fill: parent
                 surfaceRole: "n0.surface.interactive.quiet"
                 stateContext: ({

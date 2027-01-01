@@ -20,6 +20,7 @@ Controls.ProgressBar {
         implicitHeight: Private.DimensionScale.resolve(6, false)
 
         Private.SurfaceRegion {
+            objectName: "n0metry-progress-indicator"
             width: root.indeterminate ? parent.width * 0.35 : root.position * parent.width
             height: parent.height
             surfaceRole: "n0.surface.feedback.information"
