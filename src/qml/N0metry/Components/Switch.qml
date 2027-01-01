@@ -17,20 +17,14 @@ FocusScope {
     implicitHeight: control.implicitHeight
     activeFocusOnTab: true
 
-    Accessible.role: Accessible.CheckBox
+    Accessible.role: Accessible.Switch
     Accessible.name: text
+    Accessible.checkable: true
     Accessible.checked: checked
     Accessible.focusable: enabled
     Accessible.focused: activeFocus
-    Accessible.onPressAction: {
-        internal.activeContext = {
-            inputSource: "accessibility",
-            keyboardKind: "accessibility"
-        }
-        internal.interactionActive = true
-        control.click()
-        resetInteractionTimer.start()
-    }
+    Accessible.onPressAction: internal.activateFromAccessibility()
+    Accessible.onToggleAction: internal.activateFromAccessibility()
 
     QtObject {
         id: internal
@@ -39,6 +33,15 @@ FocusScope {
                 inputSource: "unknown"
             })
         property bool interactionActive: false
+        function activateFromAccessibility() {
+            activeContext = {
+                inputSource: "accessibility",
+                keyboardKind: "accessibility"
+            }
+            interactionActive = true
+            control.click()
+            resetInteractionTimer.start()
+        }
     }
 
     Private.ComponentSfx {

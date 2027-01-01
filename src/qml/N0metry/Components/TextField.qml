@@ -26,8 +26,12 @@ FocusScope {
     activeFocusOnTab: true
 
     Accessible.role: Accessible.EditableText
-    Accessible.name: text
+    Accessible.name: placeholderText
     Accessible.description: invalid ? validationMessage : ""
+    Accessible.editable: !readOnly
+    Accessible.readOnly: readOnly
+    Accessible.passwordEdit: echoMode !== TextInput.Normal
+    Accessible.selectableText: true
     Accessible.focusable: enabled
     Accessible.focused: activeFocus
 

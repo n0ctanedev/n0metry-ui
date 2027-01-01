@@ -20,20 +20,12 @@ FocusScope {
 
     Accessible.role: Accessible.RadioButton
     Accessible.name: text
+    Accessible.checkable: true
     Accessible.checked: checked
     Accessible.focusable: enabled
     Accessible.focused: activeFocus
-    Accessible.onPressAction: {
-        internal.activeContext = {
-            inputSource: "accessibility",
-            keyboardKind: "accessibility"
-        }
-        internal.interactionActive = true
-        Private.RadioGroupContext.set(root.group, internal.activeContext)
-        control.click()
-        groupContextReset.start()
-        resetInteractionTimer.start()
-    }
+    Accessible.onPressAction: internal.activateFromAccessibility()
+    Accessible.onToggleAction: internal.activateFromAccessibility()
 
     QtObject {
         id: internal
@@ -42,6 +34,17 @@ FocusScope {
                 inputSource: "unknown"
             })
         property bool interactionActive: false
+        function activateFromAccessibility() {
+            activeContext = {
+                inputSource: "accessibility",
+                keyboardKind: "accessibility"
+            }
+            interactionActive = true
+            Private.RadioGroupContext.set(root.group, activeContext)
+            control.click()
+            groupContextReset.start()
+            resetInteractionTimer.start()
+        }
     }
 
     Private.ComponentSfx {
