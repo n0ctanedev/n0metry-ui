@@ -106,6 +106,14 @@ FocusScope {
             anchors.fill: parent
             surfaceRole: "n0.surface.overlay.scrim"
         }
+
+        Controls.Overlay.onPressed: {
+            if (root.presentation === Sidebar.Overlay && root.open
+                    && root.closeOnOutsidePress) {
+                root.open = false
+            }
+        }
+
         background: Item {
             visible: false
         }
