@@ -71,6 +71,8 @@ TestCase {
         property bool pendingPlayback: false
         property int priority: 3
         property double startedAt: 0
+        property var fallbackSources: []
+        property int fallbackIndex: 0
         property url source: "file:///tmp/busy.wav"
         property int status: SoundEffect.Null
         property int stopCount: 0
