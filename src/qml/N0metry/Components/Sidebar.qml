@@ -50,12 +50,12 @@ FocusScope {
             if (root.presentation === Sidebar.Overlay && root.open) {
                 if (!drawer.opened && root.modal && root.Window.window)
                     internal.previousFocusItem = root.Window.window.activeFocusItem
+                drawer.open()
                 if (root.modal)
                     scrim.open()
-                drawer.open()
             } else {
-                drawer.close()
                 scrim.close()
+                drawer.close()
             }
         }
     }
@@ -103,7 +103,19 @@ FocusScope {
         closePolicy: Controls.Popup.NoAutoClose
 
         contentItem: MouseArea {
+            objectName: "n0metry-sidebar-scrim-hit-area"
             anchors.fill: parent
+
+            function containsDrawerPoint(position) {
+                const local = mapToItem(drawer, position.x, position.y)
+                return local.x >= 0 && local.y >= 0
+                        && local.x <= drawer.width && local.y <= drawer.height
+            }
+
+            onPressed: function (mouse) {
+                mouse.accepted = !containsDrawerPoint(mouse)
+            }
+
             onClicked: {
                 if (root.closeOnOutsidePress)
                     root.open = false
