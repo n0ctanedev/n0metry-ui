@@ -1,5 +1,7 @@
 import QtQuick
 
+import QtQuick.Window
+
 import QtQuick.Layouts
 
 import QtQuick.Controls as QtControls
@@ -1075,6 +1077,26 @@ Item {
             tryVerify(function () {
                 return openedCount === 2
             }, 3000)
+
+            const popup = findChild(panel, "n0metry-floating-panel-popup")
+            const hostWindow = testScene.Window.window
+            verify(popup !== null)
+            verify(hostWindow !== null)
+            const previousWindowWidth = hostWindow.width
+            try {
+                hostWindow.width = Math.max(previousWindowWidth, 420)
+                tryVerify(function () {
+                    return popup.x === 190
+                }, 3000, "FloatingPanel must begin at its requested anchor position.")
+
+                hostWindow.width = 250
+                tryVerify(function () {
+                    return popup.x < 190 && popup.x + popup.width <= popup.parent.width
+                }, 3000, "FloatingPanel must recompute its collision bounds after the host window is resized.")
+            } finally {
+                hostWindow.width = previousWindowWidth
+            }
+
             mouseClick(testButton, Qt.LeftButton)
             tryVerify(function () {
                 return closedCount === 2 && !panel.open
