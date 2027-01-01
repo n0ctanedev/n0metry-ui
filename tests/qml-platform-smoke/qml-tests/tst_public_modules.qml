@@ -393,8 +393,7 @@ Item {
             })
             verify(accessibilityProbe !== null)
             compare(accessibilityProbe.Accessible.role, Accessible.EditableText)
-            compare(accessibilityProbe.Accessible.name, "Account email",
-                "Default accessible name must use the placeholder, not entered text.")
+            compare(accessibilityProbe.Accessible.name, "Account email", "Default accessible name must use the placeholder, not entered text.")
             compare(accessibilityProbe.Accessible.editable, false)
             compare(accessibilityProbe.Accessible.readOnly, true)
             compare(accessibilityProbe.Accessible.passwordEdit, true)
@@ -406,8 +405,7 @@ Item {
                 text: "another-secret"
             })
             verify(accessibilityProbe !== null)
-            compare(accessibilityProbe.Accessible.name, "Primary account email",
-                "An application-supplied Accessible.name must override the default label.")
+            compare(accessibilityProbe.Accessible.name, "Primary account email", "An application-supplied Accessible.name must override the default label.")
             accessibilityProbe.destroy()
             accessibilityProbe = null
 
