@@ -1022,7 +1022,10 @@ Item {
             verify(rowLayout.contentData.length >= 2)
             compare(rowLayout.spacing, 4)
             compare(columnLayout.spacing, 4)
+            compare(typeof columnLayout.layoutDirection, "undefined")
             compare(gridLayout.columns, 2)
+            compare(typeof gridLayout.layoutDirection, "undefined")
+            compare(rowLayout.layoutDirection, Qt.application.layoutDirection)
             compare(gridLayout.rowSpacing, 4)
             compare(gridLayout.columnSpacing, 6)
             gridLayout.columns = 0

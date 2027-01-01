@@ -7,7 +7,6 @@ Item {
     id: root
 
     property real spacing: 4
-    property alias layoutDirection: layout.layoutDirection
 
     default property alias contentData: layout.data
 

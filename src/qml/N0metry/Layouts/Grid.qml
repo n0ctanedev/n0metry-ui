@@ -9,7 +9,6 @@ Item {
     property int columns: 1
     property real rowSpacing: 4
     property real columnSpacing: 4
-    property alias layoutDirection: layout.layoutDirection
 
     default property alias contentData: layout.data
 
