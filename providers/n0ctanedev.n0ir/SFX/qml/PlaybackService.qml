@@ -222,8 +222,7 @@ Item {
         voice.priority = priority
         voice.startedAt = Date.now()
         voice.volume = Math.max(0, Math.min(1, Number(gain) || 0))
-        const requestedFallbacks = Array.isArray(fallbackPaths) ? fallbackPaths : fallbackPaths ?
-            [fallbackPaths] : []
+        const requestedFallbacks = Array.isArray(fallbackPaths) ? fallbackPaths : fallbackPaths ? [fallbackPaths] : []
         const fallbackUrls = []
         for (let i = 0; i < requestedFallbacks.length; ++i) {
             const fallbackUrl = Qt.resolvedUrl(requestedFallbacks[i])
