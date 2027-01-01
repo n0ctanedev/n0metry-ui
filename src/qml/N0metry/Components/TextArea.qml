@@ -13,7 +13,8 @@ FocusScope {
     property bool invalid: false
     property string validationMessage: ""
 
-    readonly property bool focusVisible: control ? (control.activeFocus && (control.focusReason === Qt.TabFocusReason || control.focusReason === Qt.BacktabFocusReason || control.focusReason === Qt.ShortcutFocusReason)) : false
+    readonly property bool focusVisible: control ? (control.activeFocus
+        && (control.visualFocus || control.focusReason === Qt.OtherFocusReason)) : false
 
     implicitWidth: control.implicitWidth
     implicitHeight: control.implicitHeight + (validationLabel.visible ? validationLabel.implicitHeight + 6 : 0)

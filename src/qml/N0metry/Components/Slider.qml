@@ -5,7 +5,8 @@ import N0metryPrivate.Components 1.0 as Private
 Controls.Slider {
     id: root
 
-    readonly property bool focusVisible: visualFocus
+    readonly property bool focusVisible: activeFocus
+        && (visualFocus || focusReason === Qt.OtherFocusReason)
 
     activeFocusOnTab: true
 
@@ -77,7 +78,7 @@ Controls.Slider {
         stateContext: ({
                 disabled: !root.enabled,
                 pressed: root.pressed,
-                focused: root.visualFocus
+                focused: root.focusVisible
             })
     }
 
@@ -156,7 +157,7 @@ Controls.Slider {
     Private.FocusIndicator {
         anchors.fill: parent
         z: 2
-        focusVisible: root.visualFocus
+        focusVisible: root.focusVisible
     }
 
     onActiveFocusChanged: sfx.dispatch(activeFocus ? "control.focus.enter" : "control.focus.leave", {

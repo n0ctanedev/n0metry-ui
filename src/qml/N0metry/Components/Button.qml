@@ -11,7 +11,8 @@ FocusScope {
     property bool checked: false
     property bool busy: false
 
-    readonly property bool focusVisible: control.visualFocus
+    readonly property bool focusVisible: control.activeFocus
+        && (control.visualFocus || control.focusReason === Qt.OtherFocusReason)
 
     signal clicked
     signal toggled(bool checked)
@@ -30,6 +31,7 @@ FocusScope {
     Accessible.checkable: checkable
     Accessible.checked: checked
     Accessible.onPressAction: internal.activateFromAccessibility()
+    Accessible.onToggleAction: internal.activateFromAccessibility()
 
     QtObject {
         id: internal
@@ -127,6 +129,7 @@ FocusScope {
                 keyIdentity: "other"
             }
             interactionActive = true
+            control.forceActiveFocus(Qt.OtherFocusReason)
             control.click()
             resetInteractionTimer.start()
         }
@@ -370,7 +373,7 @@ FocusScope {
     Private.FocusIndicator {
         anchors.fill: parent
         z: 2
-        focusVisible: control.visualFocus
+        focusVisible: root.focusVisible
     }
 
     onActiveFocusChanged: {

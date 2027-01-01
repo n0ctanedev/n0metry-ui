@@ -10,7 +10,8 @@ FocusScope {
     property string text: ""
     property bool checked: false
 
-    readonly property bool focusVisible: control.visualFocus
+    readonly property bool focusVisible: control.activeFocus
+        && (control.visualFocus || control.focusReason === Qt.OtherFocusReason)
 
     signal toggled(bool checked)
 
@@ -36,11 +37,14 @@ FocusScope {
             })
         property bool interactionActive: false
         function activateFromAccessibility() {
+            if (!root.enabled)
+                return
             activeContext = {
                 inputSource: "accessibility",
                 keyboardKind: "accessibility"
             }
             interactionActive = true
+            control.forceActiveFocus(Qt.OtherFocusReason)
             control.click()
             resetInteractionTimer.start()
         }
@@ -210,7 +214,7 @@ FocusScope {
     Private.FocusIndicator {
         anchors.fill: parent
         z: 2
-        focusVisible: control.visualFocus
+        focusVisible: root.focusVisible
     }
 
     onActiveFocusChanged: sfx.dispatch(activeFocus ? "control.focus.enter" : "control.focus.leave", {
