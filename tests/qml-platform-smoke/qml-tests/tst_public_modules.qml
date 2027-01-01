@@ -332,8 +332,7 @@ Item {
             }, 1000)
             testButton.Accessible.pressAction()
             tryCompare(buttonClickedSpy, "count", 1, 3000)
-            verify(testButton.focusVisible,
-                "Accessible Button activation must retain a visible focus indicator.")
+            verify(testButton.focusVisible, "Accessible Button activation must retain a visible focus indicator.")
         }
 
         function test_accessibilityRolesNamesStatesAndSemanticToggleActions() {
@@ -347,8 +346,7 @@ Item {
             compare(accessibilityProbe.Accessible.checked, false)
             accessibilityProbe.Accessible.toggleAction()
             tryCompare(accessibilityProbe, "checked", true, 3000)
-            verify(accessibilityProbe.focusVisible,
-                "Accessibility CheckBox toggle must retain visible focus.")
+            verify(accessibilityProbe.focusVisible, "Accessibility CheckBox toggle must retain visible focus.")
             verify(n0metryRuntime.sfxDispatcher.events.some(function (entry) {
                 return entry.eventId === "n0.sfx.control.check" && entry.context.inputSource === "accessibility"
             }))
@@ -365,8 +363,7 @@ Item {
             compare(accessibilityProbe.Accessible.checked, false)
             accessibilityProbe.Accessible.toggleAction()
             tryCompare(accessibilityProbe, "checked", true, 3000)
-            verify(accessibilityProbe.focusVisible,
-                "Accessibility Switch toggle must retain visible focus.")
+            verify(accessibilityProbe.focusVisible, "Accessibility Switch toggle must retain visible focus.")
             verify(n0metryRuntime.sfxDispatcher.events.some(function (entry) {
                 return entry.eventId === "n0.sfx.control.toggle.activate" && entry.context.inputSource === "accessibility"
             }))
@@ -392,8 +389,7 @@ Item {
             compare(accessibilityProbe.Accessible.role, Accessible.RadioButton)
             compare(accessibilityProbe.Accessible.checkable, true)
             compare(accessibilityProbe.Accessible.checked, true)
-            verify(accessibilityProbe.focusVisible,
-                "Accessibility RadioButton selection must retain visible focus.")
+            verify(accessibilityProbe.focusVisible, "Accessibility RadioButton selection must retain visible focus.")
             accessibilityFirstRadio.destroy()
             accessibilityProbe.destroy()
             accessibilityFirstRadio = null
@@ -724,11 +720,9 @@ Item {
             compare(slider.value, 7)
             compare(typeof slider.finishAdjustment, "undefined")
             slider.forceActiveFocus(Qt.OtherFocusReason)
-            verify(slider.focusVisible,
-                "Slider must show focus for accessibility/programmatic navigation.")
+            verify(slider.focusVisible, "Slider must show focus for accessibility/programmatic navigation.")
             slider.forceActiveFocus(Qt.MouseFocusReason)
-            verify(!slider.focusVisible,
-                "Mouse-only Slider focus must not force a visible keyboard focus ring.")
+            verify(!slider.focusVisible, "Mouse-only Slider focus must not force a visible keyboard focus ring.")
             slider.value = 99
             compare(slider.value, 10)
             compare(progress.value, 65)

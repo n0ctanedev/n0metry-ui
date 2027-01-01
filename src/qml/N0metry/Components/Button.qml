@@ -11,8 +11,7 @@ FocusScope {
     property bool checked: false
     property bool busy: false
 
-    readonly property bool focusVisible: control.activeFocus
-        && (control.visualFocus || control.focusReason === Qt.OtherFocusReason)
+    readonly property bool focusVisible: control.activeFocus && (control.visualFocus || control.focusReason === Qt.OtherFocusReason)
 
     signal clicked
     signal toggled(bool checked)
