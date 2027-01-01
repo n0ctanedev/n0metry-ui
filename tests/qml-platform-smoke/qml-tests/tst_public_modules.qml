@@ -406,8 +406,7 @@ Item {
                 echoMode: TextInput.Password
             })
             verify(accessibilityProbe !== null)
-            verify(accessibilityProbe.Accessible.name !== "secret",
-                "Password TextField accessible name must not expose entered secret text.")
+            verify(accessibilityProbe.Accessible.name !== "secret", "Password TextField accessible name must not expose entered secret text.")
             compare(accessibilityProbe.Accessible.editable, false)
             compare(accessibilityProbe.Accessible.readOnly, true)
             compare(accessibilityProbe.Accessible.passwordEdit, true)
