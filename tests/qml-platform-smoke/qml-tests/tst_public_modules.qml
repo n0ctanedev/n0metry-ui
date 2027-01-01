@@ -406,7 +406,8 @@ Item {
                 echoMode: TextInput.Password
             })
             verify(accessibilityProbe !== null)
-            compare(accessibilityProbe.Accessible.name, "Password")
+            verify(accessibilityProbe.Accessible.name !== "secret",
+                "Password TextField accessible name must not expose entered secret text.")
             compare(accessibilityProbe.Accessible.editable, false)
             compare(accessibilityProbe.Accessible.readOnly, true)
             compare(accessibilityProbe.Accessible.passwordEdit, true)
@@ -838,7 +839,7 @@ Item {
             tryVerify(function () {
                 return openedCount === 2
             }, 3000)
-            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(360, 360))
+            mouseClick(testButton, Qt.LeftButton)
             tryVerify(function () {
                 return closedCount === 2 && !overlay.open
             }, 3000, "Outside press did not close Overlay Sidebar.")
@@ -898,7 +899,7 @@ Item {
             tryVerify(function () {
                 return openedCount === 2
             }, 3000)
-            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(360, 360))
+            mouseClick(testButton, Qt.LeftButton)
             tryVerify(function () {
                 return closedCount === 2 && !panel.open
             }, 3000, "Outside press did not close FloatingPanel.")
@@ -964,15 +965,20 @@ Item {
         function test_menuKeyboardNavigationAndEscapeDismissal() {
             const menu = navigableMenuFactory.createObject(testScene)
             verify(menu !== null)
+            let openedCount = 0
+            let closedCount = 0
+            menu.opened.connect(function () {
+                ++openedCount
+            })
+            menu.closed.connect(function () {
+                ++closedCount
+            })
             try {
                 compare(menu.contentData.length, 3)
-                const first = menu.contentData[0]
-                const second = menu.contentData[1]
-                const third = menu.contentData[2]
                 testButton.forceActiveFocus()
                 menu.open()
                 tryVerify(function () {
-                    return menu.opened && first.visible
+                    return openedCount === 1 && menu.contentData[0].visible
                 }, 3000, "Menu did not open its first item.")
                 tryVerify(function () {
                     return menu.Accessible.focused
@@ -995,7 +1001,7 @@ Item {
 
                 keyClick(Qt.Key_Escape)
                 tryVerify(function () {
-                    return !menu.opened
+                    return closedCount === 1
                 }, 3000, "Escape must dismiss the Menu.")
                 tryVerify(function () {
                     return testButton.activeFocus

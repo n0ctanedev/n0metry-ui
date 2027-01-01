@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Controls as Controls
 import N0metryPrivate.Components 1.0 as Private
 
@@ -79,8 +80,8 @@ Item {
     }
 
     function open() {
-        internal.previousFocusItem = menu.Window.window
-                ? menu.Window.window.activeFocusItem : null
+        internal.previousFocusItem = root.Window.window
+                ? root.Window.window.activeFocusItem : null
         menu.open()
     }
 
@@ -89,20 +90,20 @@ Item {
     }
 
     function popupAtPoint(point) {
-        internal.previousFocusItem = menu.Window.window
-                ? menu.Window.window.activeFocusItem : null
+        internal.previousFocusItem = root.Window.window
+                ? root.Window.window.activeFocusItem : null
         menu.popup(point)
     }
 
     function popupForItem(item) {
-        internal.previousFocusItem = menu.Window.window
-                ? menu.Window.window.activeFocusItem : null
+        internal.previousFocusItem = root.Window.window
+                ? root.Window.window.activeFocusItem : null
         menu.popup(item)
     }
 
     function popupAtItem(parentItem, item) {
-        internal.previousFocusItem = menu.Window.window
-                ? menu.Window.window.activeFocusItem : null
+        internal.previousFocusItem = root.Window.window
+                ? root.Window.window.activeFocusItem : null
         menu.popup(parentItem, item)
     }
 }
