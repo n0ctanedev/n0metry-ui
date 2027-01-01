@@ -1,6 +1,6 @@
 # N0metry Desktop/QML Architecture Migration Plan
 
-> **Status:** Owner-directed architecture rewrite plan; M01–M13 are complete and checkpointed. M14 is active on the existing Migration branch/PR.
+> **Status:** Owner-directed architecture rewrite plan; M01–M14 are complete and checkpointed. M15 is active on the existing Migration branch/PR.
 > **Owner direction date:** 2026-12-26
 > **Execution branch:** `Migration`
 > **Target:** Linux desktop, Qt Quick, QML, and Quickshell integration.
@@ -16,10 +16,10 @@ This plan governs the complete N0metry architecture migration from the previous 
 
 | Field | Value |
 |---|---|
-| Migration status | In progress; M01–M13 complete; M14 active |
-| Active step | **M14 — Port Typography, Iconography, Motion and SFX providers** |
-| Last completed step | **M13 — Port N0ir Color and Material providers; Effects behavior remains gated on an approved Effects law** |
-| Current blocker | No blocker for M14. The Effects category still has no approved Effects Design Law page; do not invent effect algorithms or presets. M10-OD-07 remains a separate provisional Geometry numerical-conformance gap; multi-instance and physical GPU/window-system performance remain M17 hardening. |
+| Migration status | In progress; M01–M14 complete; M15 active |
+| Active step | **M15 — Implement the canonical Components, Layouts and Primitives modules** |
+| Last completed step | **M14 — Port Typography, Iconography, Motion and SFX providers** |
+| Current blocker | No blocker for M15. The Effects category remains intentionally unavailable because no approved Effects Design Law exists; do not invent effect algorithms or presets. M10-OD-07 remains a separate provisional Geometry numerical-conformance gap; multi-instance and physical GPU/window-system performance remain M17 hardening. |
 | Working branch | `Migration` |
 | Working PR | [PR #37 — QML-native architecture migration](https://github.com/n0ctanedev/n0metry-ui/pull/37); keep draft throughout execution |
 | Step policy | Exactly one numbered step at a time; checkpoint commit required before the next step |
@@ -1148,7 +1148,7 @@ All steps begin **NOT STARTED**. The order is intentional; dependencies MUST NOT
 - Motion preferences and accessibility states are respected.
 - No provider-private type leaks into normal application APIs.
 
-- [ ] M14 complete
+- [x] M14 complete
 
 ### M15 — Implement the canonical Components, Layouts and Primitives modules
 
@@ -1261,7 +1261,8 @@ Append one record after every completed migration step. Do not overwrite earlier
 | M10 | COMPLETE — design-law/QML reconciliation and D-147 owner decisions checkpointed | Implementation head: `5a4b60c516e30d3380b7e9ac8b9870a10c758970` | `M10-DESIGN-LAW-RECONCILIATION.md`; Geometry/Dimensions/Color/Material/Effects/Interaction/Accessibility design-law updates; D-147; synchronized architecture and governance docs | Qt 6.12.1 QML platform smoke #52485640762 and documentation build #52485640714 passed on the implementation candidate. | The cross-domain reconciliation is closed. M10-OD-07 remains an explicit downstream Geometry conformance gap; M12 proposes and measures implementation values without freezing them. |
 | M11 | COMPLETE — native Qt/QML CMake and public-module foundation checkpointed | `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3` | Root CMake/preset, nine public QML module shells, `N0metry.Test.*` fixtures, QML platform workflow, platform baseline and M11 state/checkpoint docs | QML platform smoke [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360189) and docs build [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360217) passed on this head; CTest 1/1 passed. | Build-tree public modules and ProviderSupport are removed and provider sources hidden before installed-path tests. This is build/module foundation, not production Components, provider selector or Runtime. |
 | M12 | COMPLETE — bounded QML Geometry provider proof-of-concept checkpointed | Implementation commit: `0bf8d56cf04ab73763d3aceb0f94d9cb52851398`; synchronized M12 closeout documentation is this checkpoint | `providers/n0ctanedev.n0ir/Geometry/`; `src/qml/N0metry/Geometry/Shape.qml`; Geometry module/CMake integration; staged provider host/tests/workflow; Geometry law, provider/runtime, namespace, platform, migration/state/roadmap/agent/master documentation | Qt 6.12.1 QML platform smoke [#52584899913](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52584899913) passed: 46 Qt Quick Test cases, CTest 1/1, QML lint and formatter. Benchmark: 10 ms static intermediate, 10 ms circular-border render, 202 ms animation, 2,299 ms median / 2,319 ms max for 256 regenerations per round. | One four-corner rectangle only. Exact endpoints and restricted analytic offsets are demonstrated; intermediate profile/smoothing/tolerances are provisional under M10-OD-07. No G2/full topology/production Runtime/provider selector/GPU sign-off. M13 waits for owner review. |
-
+| M13 | COMPLETE — N0ir Color and Material provider implementation checkpointed | `db5f0f76f8877db75af0918894db14325c85b977` | `providers/n0ctanedev.n0ir/Color/`, `providers/n0ctanedev.n0ir/Material/`, Color/Material public facades, tests and M13 design/state docs | Qt 6.12.1 QML platform smoke #52812449350 passed 63/63 Qt Quick tests and CTest 1/1; docs build #52812449313 passed on the same implementation head. | Color publishes all 21 canonical tokens and tint pairs; Material provides all 25 canonical Surface factories, four paint types and Geometry-clipped gradients. Effects remains gated on its approved law. M10-OD-07 remains provisional. |
+| M14 | COMPLETE — Typography, Iconography, Motion and SFX providers implemented and installed-path verified | this M14 documentation checkpoint | Typography/Iconography/Motion/Effects/SFX packages; public Theme/Icons/Motion facades; root CMake, provider-install/validation CMake, Qt workflow, M14 Qt tests, runtime/provider contract docs and migration state/roadmap/agent/master guidance | On implementation head `df6f7a8a1cb9653f3d023c1c4578c7de1c050b5e`: QML platform smoke #53082655613 passed Qt 6.12.1/Ubuntu 24.04 configure/build, provider installation, full M14 provider qmllint, qmlformat (76 parsed; 38 curated canonical), build-tree cleanup and source-hidden installed-path tests; 99 Qt Quick tests and CTest 1/1 passed. Docs build #53082655615 passed. Virtual PulseAudio monitor captured 727,292 PCM samples (peak 6,165; RMS 466.55); separate no-device test passed 3/3. | All 89 canonical SFX IDs were checked against fixed channel assignments (34 Events / 20 Attentions / 35 Response). SFX validates and plays with SoundEffect, tests ordered typed/event/family fallback, 8 bounded voices, priority, dedupe/coalescing, channel-gain-preserving presets, override/audition/reset and safe no-device behavior. Typography uses system font fallbacks; Iconography is a bounded installed vector registry; reduced-motion is driven by the runtime accessibility context. Effects remains installed but unavailable pending an approved Effects law. No production persistence/cross-engine host integration is claimed; that is M16. |
 Use this template for each new record:
 
 ```text
@@ -1367,6 +1368,21 @@ Until all criteria are met, the migration remains in progress and the PR remains
 
 
 ## M13 implementation checkpoint — 2026-12-30
+
+## M14 implementation checkpoint — 2027-01-01
+
+**Status: complete.** The Typography, Iconography, Motion and SFX provider packages are implemented and verified from their staged installed roots on the existing `Migration` branch. The Effects category has a valid installed provider contract but intentionally reports unavailable while its Design Law is unapproved.
+
+- **Typography:** Ten semantic roles resolve through the installed provider and public `N0metry.Theme.Typography` facade. UI scale and text scale compose exactly once; density does not scale text. The installed TextStyle renders glyphs. No unapproved brand font was introduced: generic system sans-serif and monospace fallback families remain the baseline.
+- **Iconography:** The installed Iconography provider exposes a bounded vector asset registry through the public Icons facade, with missing-name diagnostics/fallback. This does not claim an owner-approved complete icon pack.
+- **Motion:** Duration/easing roles and public Motion facade consume the per-engine accessibility context; reduced motion disables movement and resolves zero duration.
+- **SFX:** The installed package contains eight WAV/PCM assets and maps all 89 immutable canonical event IDs and typed variants. The normative channel map is fixed (34 Events, 20 Attentions, 35 Response). Presets are All sounds, Events and None, with exactly three independent channel gains. Local WAV remaps preserve event identity and channel; validation, audition, per-event reset and reset-all are covered. Resolver/playback failure advances through typed/event/family fallback order. Dispatch history is hard-bounded at 256, coalescing/rate windows are channel-specific, and the fixed eight-voice pool applies priority/pre-emption rules. SoundEffect preloading, failure recovery, audible output and safe no-device behavior are exercised.
+- **Ownership and limits:** The canonical thirteen-Component Surface/SFX manifests were not changed. Providers/settings do not alter event identity, triggers, channels or Surface bindings. Provider implementations remain behind canonical facades. Effects behavior/presets remain absent without an approved Effects Design Law. Production persistence, file watching and cross-process integration remain M16; hardware/performance hardening remains M17.
+
+**Verification:** On implementation head `df6f7a8a1cb9653f3d023c1c4578c7de1c050b5e`, [Qt 6.12.1 QML platform smoke #53082655613](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53082655613) and [documentation build #53082655615](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53082655615) passed. The Qt job passed configure, full build, staged package installation, expanded provider-source qmllint, qmlformat, build-tree module removal and source-hidden installed-path verification. Qt Quick Test: **99 passed, 0 failed, 0 skipped**; CTest: **1/1 passed**. The virtual PulseAudio monitor captured **727,292 PCM samples** (peak 6,165; RMS 466.55), and the separate no-output run reported **3 passed, 0 failed, 0 skipped**. Expected negative-test diagnostics and existing M15 dynamic-QObject/unqualified-access warnings remain visible for their owning cleanup; no M14 provider-source lint/format failures remain.
+
+M14 is checkpointed complete. M15 is now the active step; continue on the existing branch/PR and keep PR #37 draft and unmerged.
+
 
 **Status: complete.** N0ir Color and Material are implemented as installed QML provider packages on the existing `Migration` branch.
 
