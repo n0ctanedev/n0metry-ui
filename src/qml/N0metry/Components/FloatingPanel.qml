@@ -23,7 +23,7 @@ FocusScope {
 
     Accessible.role: Accessible.Pane
     Accessible.focusable: open
-    Accessible.focused: popup.activeFocus
+    Accessible.focused: body.activeFocus || popup.activeFocus
 
     default property alias contentData: content.data
 
@@ -103,9 +103,11 @@ FocusScope {
         controlKind: "floatingPanel"
     }
 
-    Item {
+    FocusScope {
         id: body
 
+        focus: true
+        activeFocusOnTab: true
         implicitWidth: content.implicitWidth
         implicitHeight: content.implicitHeight
 
@@ -144,6 +146,7 @@ FocusScope {
         onHeightChanged: positionTimer.restart()
 
         onOpened: {
+            body.forceActiveFocus()
             sfx.dispatch("floatingPanel.open", {
                 inputSource: "programmatic",
                 stateTransition: "closedToOpen"

@@ -24,6 +24,7 @@ FocusScope {
 
     Accessible.role: Accessible.Button
     Accessible.name: text
+    Accessible.description: busy ? "Busy" : ""
     Accessible.focusable: enabled && !busy
     Accessible.focused: activeFocus
     Accessible.checkable: checkable

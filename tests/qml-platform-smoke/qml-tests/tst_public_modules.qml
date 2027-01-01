@@ -176,6 +176,8 @@ Item {
         property var accessibilityProbe: null
         property var accessibilityGroup: null
         property var accessibilityFirstRadio: null
+        property var textFieldProbe: null
+        property var textAreaProbe: null
 
         SignalSpy {
             id: buttonClickedSpy
@@ -213,6 +215,14 @@ Item {
         Component {
             id: textFieldFactory
             Components.TextField {}
+        }
+
+        Component {
+            id: namedTextFieldFactory
+            Components.TextField {
+                placeholderText: "Account email"
+                Accessible.name: "Primary account email"
+            }
         }
 
         Component {
@@ -383,14 +393,21 @@ Item {
             })
             verify(accessibilityProbe !== null)
             compare(accessibilityProbe.Accessible.role, Accessible.EditableText)
-            compare(accessibilityProbe.Accessible.name, "Account email")
+            compare(accessibilityProbe.Accessible.name, "Account email",
+                "Default accessible name must use the placeholder, not entered text.")
             compare(accessibilityProbe.Accessible.editable, false)
             compare(accessibilityProbe.Accessible.readOnly, true)
             compare(accessibilityProbe.Accessible.passwordEdit, true)
             accessibilityProbe.text = "changed-secret"
             compare(accessibilityProbe.Accessible.name, "Account email", "Accessible name must not expose or follow editable text.")
-            accessibilityProbe.Accessible.name = "Primary account email"
-            compare(accessibilityProbe.Accessible.name, "Primary account email")
+            accessibilityProbe.destroy()
+            accessibilityProbe = namedTextFieldFactory.createObject(testScene, {
+                width: 220,
+                text: "another-secret"
+            })
+            verify(accessibilityProbe !== null)
+            compare(accessibilityProbe.Accessible.name, "Primary account email",
+                "An application-supplied Accessible.name must override the default label.")
             accessibilityProbe.destroy()
             accessibilityProbe = null
 
@@ -450,10 +467,13 @@ Item {
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
 
             testButton.busy = true
+            compare(testButton.Accessible.description, "Busy")
             testButton.forceActiveFocus()
             keyClick(Qt.Key_Space)
             compare(buttonClickedSpy.count, 0)
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+            testButton.busy = false
+            compare(testButton.Accessible.description, "")
         }
 
         function test_buttonPointerSingleClickIsClassifiedOnce() {
@@ -605,44 +625,46 @@ Item {
         }
 
         function test_textInputsKeepApprovedDefaultsAndProgrammaticUpdatesSilent() {
-            const field = textFieldFactory.createObject(testScene, {
+            textFieldProbe = textFieldFactory.createObject(testScene, {
                 width: 220,
                 text: "initial",
                 placeholderText: "Name",
                 maximumLength: 12
             })
-            const area = textAreaFactory.createObject(testScene, {
+            textAreaProbe = textAreaFactory.createObject(testScene, {
                 width: 220,
                 height: 120,
                 text: "notes",
                 placeholderText: "Details"
             })
-            verify(field !== null && area !== null)
-            compare(typeof field.focusVisible, "boolean")
-            compare(typeof field.textStyle, "undefined")
-            compare(typeof field.finishEdit, "undefined")
-            compare(typeof area.focusVisible, "boolean")
-            compare(typeof area.textStyle, "undefined")
-            field.forceActiveFocus(Qt.TabFocusReason)
+            verify(textFieldProbe !== null && textAreaProbe !== null)
+            compare(typeof textFieldProbe.focusVisible, "boolean")
+            compare(typeof textFieldProbe.textStyle, "undefined")
+            compare(typeof textFieldProbe.finishEdit, "undefined")
+            compare(typeof textAreaProbe.focusVisible, "boolean")
+            compare(typeof textAreaProbe.textStyle, "undefined")
+            textFieldProbe.forceActiveFocus(Qt.TabFocusReason)
             tryVerify(function () {
-                return field.focusVisible
+                return textFieldProbe.focusVisible
             })
             testButton.forceActiveFocus(Qt.OtherFocusReason)
-            field.forceActiveFocus(Qt.MouseFocusReason)
+            textFieldProbe.forceActiveFocus(Qt.MouseFocusReason)
             tryVerify(function () {
-                return field.activeFocus && !field.focusVisible
+                return textFieldProbe.activeFocus && !textFieldProbe.focusVisible
             })
             n0metryRuntime.sfxDispatcher.clear()
-            compare(field.text, "initial")
-            compare(field.maximumLength, 12)
-            compare(field.echoMode, TextInput.Normal)
-            compare(area.text, "notes")
-            compare(area.wrapMode, Text.WordWrap)
-            field.text = "programmatic"
-            area.text = "programmatic"
+            compare(textFieldProbe.text, "initial")
+            compare(textFieldProbe.maximumLength, 12)
+            compare(textFieldProbe.echoMode, TextInput.Normal)
+            compare(textAreaProbe.text, "notes")
+            compare(textAreaProbe.wrapMode, Text.WordWrap)
+            textFieldProbe.text = "programmatic"
+            textAreaProbe.text = "programmatic"
             compare(n0metryRuntime.sfxDispatcher.events.length, 0)
-            field.destroy()
-            area.destroy()
+            textFieldProbe.destroy()
+            textAreaProbe.destroy()
+            textFieldProbe = null
+            textAreaProbe = null
         }
 
         function test_sliderRangeAndProgressSemantics() {
@@ -788,16 +810,19 @@ Item {
             }, 1000)
             overlay.open = true
             tryVerify(function () {
-                return openedCount === 1 && overlay.Accessible.focused
-            }, 3000)
+                return openedCount === 1
+            }, 3000, "Overlay Sidebar did not emit opened.")
+            tryVerify(function () {
+                return overlay.Accessible.focused
+            }, 3000, "Modal Overlay Sidebar did not expose focused state.")
             verify(!testButton.activeFocus, "Modal Overlay Sidebar must take focus from its invoker.")
             keyClick(Qt.Key_Escape)
             tryVerify(function () {
                 return closedCount === 1 && !overlay.open
-            }, 3000)
+            }, 3000, "Escape did not close Overlay Sidebar.")
             tryVerify(function () {
                 return testButton.activeFocus
-            }, 3000)
+            }, 3000, "Overlay Sidebar did not restore invoker focus after Escape.")
 
             overlay.closeOnOutsidePress = true
             overlay.open = true
@@ -807,10 +832,10 @@ Item {
             mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(360, 360))
             tryVerify(function () {
                 return closedCount === 2 && !overlay.open
-            }, 3000)
+            }, 3000, "Outside press did not close Overlay Sidebar.")
             tryVerify(function () {
                 return testButton.activeFocus
-            }, 3000)
+            }, 3000, "Overlay Sidebar did not restore focus after outside close.")
 
             const sidebarEvents = n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
                 return entry.eventId === "n0.sfx.sidebar.open" || entry.eventId === "n0.sfx.sidebar.close"
@@ -846,28 +871,31 @@ Item {
             }, 1000)
             panel.open = true
             tryVerify(function () {
-                return openedCount === 1 && panel.Accessible.focused
-            }, 3000)
+                return openedCount === 1
+            }, 3000, "FloatingPanel did not emit opened.")
+            tryVerify(function () {
+                return panel.Accessible.focused
+            }, 3000, "FloatingPanel popup did not take accessible focus.")
             verify(panel.Accessible.focusable)
             keyClick(Qt.Key_Escape)
             tryVerify(function () {
                 return closedCount === 1 && !panel.open
-            }, 3000)
+            }, 3000, "Escape did not close FloatingPanel.")
             tryVerify(function () {
                 return testButton.activeFocus
-            }, 3000)
+            }, 3000, "FloatingPanel did not restore its invoking focus.")
 
             panel.open = true
             tryVerify(function () {
                 return openedCount === 2
             }, 3000)
-            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(16, 340))
+            mouseClick(testScene, Qt.LeftButton, Qt.NoModifier, Qt.point(360, 360))
             tryVerify(function () {
                 return closedCount === 2 && !panel.open
-            }, 3000)
+            }, 3000, "Outside press did not close FloatingPanel.")
             tryVerify(function () {
                 return testButton.activeFocus
-            }, 3000)
+            }, 3000, "Outside-close did not restore focus.")
             const ids = n0metryRuntime.sfxDispatcher.events.map(function (entry) {
                 return entry.eventId
             })
@@ -927,35 +955,46 @@ Item {
         function test_menuKeyboardNavigationAndEscapeDismissal() {
             const menu = navigableMenuFactory.createObject(testScene)
             verify(menu !== null)
-            compare(menu.contentData.length, 3)
-            const first = menu.contentData[0]
-            const second = menu.contentData[1]
-            const third = menu.contentData[2]
-            testButton.forceActiveFocus()
-            menu.open()
-            tryVerify(function () {
-                return menu.opened && menu.Accessible.focused && first.visible
-            }, 3000)
-            keyClick(Qt.Key_End)
-            tryVerify(function () {
-                return third.highlighted
-            }, 3000, "End must move the active MenuItem to the last item.")
-            keyClick(Qt.Key_Home)
-            tryVerify(function () {
-                return first.highlighted
-            }, 3000, "Home must move the active MenuItem to the first item.")
-            keyClick(Qt.Key_Down)
-            tryVerify(function () {
-                return second.highlighted
-            }, 3000, "Down must advance the active MenuItem.")
-            keyClick(Qt.Key_Escape)
-            tryVerify(function () {
-                return !menu.opened
-            }, 3000, "Escape must dismiss the Menu.")
-            tryVerify(function () {
-                return testButton.activeFocus
-            }, 3000, "Menu close must restore focus to the invoking item.")
-            menu.destroy()
+            try {
+                compare(menu.contentData.length, 3)
+                const first = menu.contentData[0]
+                const second = menu.contentData[1]
+                const third = menu.contentData[2]
+                testButton.forceActiveFocus()
+                menu.open()
+                tryVerify(function () {
+                    return menu.opened && first.visible
+                }, 3000, "Menu did not open its first item.")
+                tryVerify(function () {
+                    return menu.Accessible.focused
+                }, 3000, "Menu did not expose focused state.")
+
+                keyClick(Qt.Key_End)
+                tryVerify(function () {
+                    return menu.contentData[2].highlighted
+                }, 3000, "End must move the active MenuItem to the last item; currentIndex=" + menu.contentData[0].menu.currentIndex)
+
+                keyClick(Qt.Key_Home)
+                tryVerify(function () {
+                    return menu.contentData[0].highlighted
+                }, 3000, "Home must move the active MenuItem to the first item; currentIndex=" + menu.contentData[0].menu.currentIndex)
+
+                keyClick(Qt.Key_Down)
+                tryVerify(function () {
+                    return menu.contentData[1].highlighted
+                }, 3000, "Down must advance the active MenuItem; currentIndex=" + menu.contentData[0].menu.currentIndex)
+
+                keyClick(Qt.Key_Escape)
+                tryVerify(function () {
+                    return !menu.opened
+                }, 3000, "Escape must dismiss the Menu.")
+                tryVerify(function () {
+                    return testButton.activeFocus
+                }, 3000, "Menu close must restore focus to the invoking item.")
+            } finally {
+                menu.close()
+                menu.destroy()
+            }
         }
 
         function test_geometryFacadeIsExportedFromTheStableModule() {

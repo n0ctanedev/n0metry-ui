@@ -12,7 +12,7 @@ Item {
 
     Accessible.role: Accessible.PopupMenu
     Accessible.focusable: menu.opened
-    Accessible.focused: menu.activeFocus
+    Accessible.focused: menu.activeFocus || (menu.currentIndex >= 0 && menu.itemAt(menu.currentIndex) ? menu.itemAt(menu.currentIndex).activeFocus : false)
 
     implicitWidth: 0
     implicitHeight: 0
@@ -41,6 +41,7 @@ Item {
         id: menu
 
         parent: Controls.Overlay.overlay
+        focus: true
         contentWidth: internal.resolvedContentWidth
 
         background: Private.SurfaceRegion {
@@ -49,6 +50,12 @@ Item {
         }
 
         onOpened: {
+            if (count > 0) {
+                currentIndex = 0
+                const initialItem = itemAt(0)
+                if (initialItem)
+                    initialItem.forceActiveFocus()
+            }
             sfx.dispatch("menu.open", {
                 inputSource: "programmatic",
                 stateTransition: "closedToOpen"

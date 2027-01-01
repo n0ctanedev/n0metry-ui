@@ -123,6 +123,19 @@ Controls.MenuItem {
     }
 
     Keys.onPressed: function (event) {
+        if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
+            const owningMenu = root.menu
+            if (owningMenu && owningMenu.count > 0) {
+                const targetIndex = event.key === Qt.Key_Home ? 0 : owningMenu.count - 1
+                owningMenu.currentIndex = targetIndex
+                const targetItem = owningMenu.itemAt(targetIndex)
+                if (targetItem)
+                    targetItem.forceActiveFocus()
+                event.accepted = true
+            }
+            return
+        }
+
         if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             internal.userChange = true
             internal.inputSource = "keyboard"

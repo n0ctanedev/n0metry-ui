@@ -26,7 +26,7 @@ FocusScope {
 
     Accessible.role: presentation === Sidebar.Overlay && modal ? Accessible.Dialog : Accessible.Pane
     Accessible.focusable: presentation === Sidebar.Overlay && modal
-    Accessible.focused: drawer.activeFocus
+    Accessible.focused: drawer.activeFocus || drawerHost.activeFocus
 
     implicitWidth: presentation === Sidebar.Docked && expanded ? body.implicitWidth : 0
     implicitHeight: body.implicitHeight
@@ -126,14 +126,18 @@ FocusScope {
         background: Item {
             visible: false
         }
-        contentItem: Item {
+        contentItem: FocusScope {
             id: drawerHost
 
+            focus: root.presentation === Sidebar.Overlay && root.modal
+            activeFocusOnTab: root.presentation === Sidebar.Overlay && root.modal
             implicitWidth: body.implicitWidth
             implicitHeight: body.implicitHeight
         }
 
         onOpened: {
+            if (root.modal)
+                drawerHost.forceActiveFocus()
             sfx.dispatch("sidebar.open", {
                 inputSource: "programmatic",
                 stateTransition: "closedToOpen",

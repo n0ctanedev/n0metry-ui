@@ -20,7 +20,7 @@ FocusScope {
     activeFocusOnTab: true
 
     Accessible.role: Accessible.EditableText
-    Accessible.name: placeholderText
+    Accessible.name: root.placeholderText
     Accessible.description: invalid ? validationMessage : ""
     Accessible.editable: !readOnly
     Accessible.readOnly: readOnly
