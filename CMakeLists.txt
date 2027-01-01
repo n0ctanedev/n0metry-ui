@@ -12,6 +12,7 @@ include(GNUInstallDirs)
 
 set(N0METRY_QT_COMPONENTS
     Core
+    Gui
     Qml
     Quick
     QuickControls2
@@ -22,6 +23,7 @@ if(BUILD_TESTING)
     list(APPEND N0METRY_QT_COMPONENTS
         Multimedia
         QuickTest
+        Test
     )
 endif()
 
@@ -35,11 +37,13 @@ qt_policy(SET QTP0001 NEW)
 set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 
 add_subdirectory(src/qml)
+add_subdirectory(src/host)
 
 if(BUILD_TESTING)
     find_program(QMLFORMAT_EXECUTABLE NAMES qmlformat REQUIRED)
 
     add_subdirectory(tests/qml-platform-smoke)
+    add_subdirectory(tests/host-configuration)
 
     file(GLOB_RECURSE N0METRY_QML_SOURCES
         CONFIGURE_DEPENDS
