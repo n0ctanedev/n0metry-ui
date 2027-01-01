@@ -102,6 +102,14 @@ FocusScope {
         dim: false
         closePolicy: Controls.Popup.NoAutoClose
 
+        contentItem: MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                if (root.closeOnOutsidePress)
+                    root.open = false
+            }
+        }
+
         background: Private.SurfaceRegion {
             anchors.fill: parent
             surfaceRole: "n0.surface.overlay.scrim"
