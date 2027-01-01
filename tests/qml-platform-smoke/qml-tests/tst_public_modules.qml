@@ -405,14 +405,6 @@ Item {
                 object[propertyName] = value
         }
 
-        function itemRenderDiagnostic(item) {
-            if (!item)
-                return "missing"
-            const content = dynamicProperty(item, "contentItem")
-            const background = dynamicProperty(item, "background")
-            return "visible=" + item.visible + ", enabled=" + item.enabled + ", size=" + item.width + "x" + item.height + ", implicit=" + item.implicitWidth + "x" + item.implicitHeight + ", content=" + (content ? content.width + "x" + content.height : "none") + ", contentVisible=" + (content ? content.visible : "n/a") + ", background=" + (background ? background.width + "x" + background.height : "none")
-        }
-
         function connectDynamicSignal(object, signalName, callback) {
             const connection = dynamicProperty(object, signalName)
             if (connection && typeof connection.connect === "function")
@@ -984,15 +976,10 @@ Item {
                     }, 5000, name + " did not resolve through the installed provider.")
                 }
 
-                const componentNames = ["CheckBox", "RadioButton", "Switch", "TextField", "TextArea", "Slider", "ProgressBar"]
+                // waitForRendering() waits for the shared window's frameSwapped signal, not an individual item.
+                verify(waitForRendering(testScene, 5000), "The public control scene did not render after all controls were created.")
                 for (let i = 0; i < created.length; ++i) {
                     const component = created[i]
-                    const fieldInput = i === 3 ? findChild(field, "n0metry-text-field-input") : null
-                    const fieldFrame = i === 3 ? findChild(field, "n0metry-text-field-frame") : null
-                    const fieldWell = i === 3 ? findChild(field, "n0metry-text-field-well") : null
-                    const rendered = waitForRendering(component, 5000)
-                    const diagnostic = componentNames[i] + " root did not render (visible=" + component.visible + ", opacity=" + component.opacity + ", size=" + component.width + "x" + component.height + ", hasWindow=" + (component.Window.window !== null) + ", windowVisible=" + (component.Window.window ? component.Window.window.visible : false) + (i === 3 ? ", input={" + itemRenderDiagnostic(fieldInput) + "}, frame={" + itemRenderDiagnostic(fieldFrame) + "}, well={" + itemRenderDiagnostic(fieldWell) + "}" : "") + ")."
-                    verify(rendered, diagnostic)
                     const image = grabImage(component)
                     verify(image.width > 0 && image.height > 0)
                     let hasPaintedPixel = false
