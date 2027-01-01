@@ -702,11 +702,27 @@ Item {
             verify(!Qt.colorEqual(buttonImage.pixel(18, 22), white), "The public Button's provider-backed action surface was not painted.")
             verify(!Qt.colorEqual(buttonImage.pixel(162, 22), white), "The public Button's provider-backed action surface did not cover its full width.")
 
-            verify(waitForRendering(standaloneSurface, 5000))
-            const surfaceImage = grabImage(standaloneSurface)
-            compare(surfaceImage.width, 180)
-            compare(surfaceImage.height, 96)
-            verify(!Qt.colorEqual(surfaceImage.pixel(90, 72), white), "The public Surface's provider-backed panel region was not painted.")
+            const renderedSurface = surfaceFactory.createObject(testScene, {
+                x: 220,
+                y: 190,
+                width: 180,
+                height: 96,
+                z: 2,
+                visible: true
+            })
+            verify(renderedSurface !== null)
+            try {
+                tryVerify(function () {
+                    return renderedSurface.providerReady
+                }, 5000, renderedSurface.diagnostic)
+                verify(waitForRendering(renderedSurface, 5000))
+                const surfaceImage = grabImage(renderedSurface)
+                compare(surfaceImage.width, 180)
+                compare(surfaceImage.height, 96)
+                verify(!Qt.colorEqual(surfaceImage.pixel(90, 72), white), "The public Surface's provider-backed panel region was not painted.")
+            } finally {
+                renderedSurface.destroy()
+            }
         }
 
         function test_checkboxAndSwitchUseCanonicalToggleSemantics() {
