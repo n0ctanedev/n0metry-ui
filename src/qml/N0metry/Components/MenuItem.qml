@@ -123,6 +123,15 @@ Controls.MenuItem {
     }
 
     Keys.onPressed: function (event) {
+        if (event.key === Qt.Key_Escape) {
+            const owningMenu = root.menu
+            if (owningMenu) {
+                owningMenu.close()
+                event.accepted = true
+            }
+            return
+        }
+
         if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
             const owningMenu = root.menu
             if (owningMenu && owningMenu.count > 0) {

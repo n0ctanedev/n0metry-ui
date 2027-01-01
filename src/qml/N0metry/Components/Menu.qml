@@ -20,6 +20,7 @@ Item {
     QtObject {
         id: internal
 
+        property var previousFocusItem: null
         readonly property real resolvedContentWidth: {
             const itemCount = menu.count
             let widest = 0
@@ -69,10 +70,17 @@ Item {
                 stateTransition: "openToClosed"
             })
             root.closed()
+            if (internal.previousFocusItem
+                    && typeof internal.previousFocusItem.forceActiveFocus === "function") {
+                internal.previousFocusItem.forceActiveFocus()
+            }
+            internal.previousFocusItem = null
         }
     }
 
     function open() {
+        internal.previousFocusItem = menu.Window.window
+                ? menu.Window.window.activeFocusItem : null
         menu.open()
     }
 
@@ -81,14 +89,20 @@ Item {
     }
 
     function popupAtPoint(point) {
+        internal.previousFocusItem = menu.Window.window
+                ? menu.Window.window.activeFocusItem : null
         menu.popup(point)
     }
 
     function popupForItem(item) {
+        internal.previousFocusItem = menu.Window.window
+                ? menu.Window.window.activeFocusItem : null
         menu.popup(item)
     }
 
     function popupAtItem(parentItem, item) {
+        internal.previousFocusItem = menu.Window.window
+                ? menu.Window.window.activeFocusItem : null
         menu.popup(parentItem, item)
     }
 }

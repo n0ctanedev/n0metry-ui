@@ -387,18 +387,29 @@ Item {
             accessibilityProbe = textFieldFactory.createObject(testScene, {
                 width: 220,
                 placeholderText: "Account email",
-                text: "private@example.test",
+                text: "private@example.test"
+            })
+            verify(accessibilityProbe !== null)
+            compare(accessibilityProbe.placeholderText, "Account email")
+            compare(accessibilityProbe.Accessible.role, Accessible.EditableText)
+            compare(accessibilityProbe.Accessible.name, "Account email", "Default accessible name must use the placeholder, not entered text.")
+            compare(accessibilityProbe.Accessible.editable, true)
+            compare(accessibilityProbe.Accessible.readOnly, false)
+            accessibilityProbe.text = "changed-secret"
+            compare(accessibilityProbe.Accessible.name, "Account email", "Accessible name must not expose or follow editable text.")
+            accessibilityProbe.destroy()
+            accessibilityProbe = textFieldFactory.createObject(testScene, {
+                width: 220,
+                placeholderText: "Password",
+                text: "secret",
                 readOnly: true,
                 echoMode: TextInput.Password
             })
             verify(accessibilityProbe !== null)
-            compare(accessibilityProbe.Accessible.role, Accessible.EditableText)
-            compare(accessibilityProbe.Accessible.name, "Account email", "Default accessible name must use the placeholder, not entered text.")
+            compare(accessibilityProbe.Accessible.name, "Password")
             compare(accessibilityProbe.Accessible.editable, false)
             compare(accessibilityProbe.Accessible.readOnly, true)
             compare(accessibilityProbe.Accessible.passwordEdit, true)
-            accessibilityProbe.text = "changed-secret"
-            compare(accessibilityProbe.Accessible.name, "Account email", "Accessible name must not expose or follow editable text.")
             accessibilityProbe.destroy()
             accessibilityProbe = namedTextFieldFactory.createObject(testScene, {
                 width: 220,

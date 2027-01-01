@@ -108,6 +108,12 @@ FocusScope {
 
         focus: true
         activeFocusOnTab: true
+        Keys.onPressed: function (event) {
+            if (event.key === Qt.Key_Escape && root.closeOnEscape) {
+                root.open = false
+                event.accepted = true
+            }
+        }
         implicitWidth: content.implicitWidth
         implicitHeight: content.implicitHeight
 

@@ -131,6 +131,13 @@ FocusScope {
 
             focus: root.presentation === Sidebar.Overlay && root.modal
             activeFocusOnTab: root.presentation === Sidebar.Overlay && root.modal
+            Keys.onPressed: function (event) {
+                if (event.key === Qt.Key_Escape && root.dismissOnEscape
+                        && root.presentation === Sidebar.Overlay) {
+                    root.open = false
+                    event.accepted = true
+                }
+            }
             implicitWidth: body.implicitWidth
             implicitHeight: body.implicitHeight
         }
