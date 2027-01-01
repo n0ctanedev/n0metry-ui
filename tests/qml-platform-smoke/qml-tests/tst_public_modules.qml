@@ -734,12 +734,24 @@ Item {
                     "density.mode": "spacious"
                 }
 
-                checkbox = checkBoxFactory.createObject(testScene, {visible: false})
-                radio = radioButtonFactory.createObject(testScene, {visible: false})
-                toggle = switchFactory.createObject(testScene, {visible: false})
-                slider = sliderFactory.createObject(testScene, {visible: false})
-                progress = progressBarFactory.createObject(testScene, {visible: false})
-                menu = menuFactory.createObject(testScene, {visible: false})
+                checkbox = checkBoxFactory.createObject(testScene, {
+                    visible: false
+                })
+                radio = radioButtonFactory.createObject(testScene, {
+                    visible: false
+                })
+                toggle = switchFactory.createObject(testScene, {
+                    visible: false
+                })
+                slider = sliderFactory.createObject(testScene, {
+                    visible: false
+                })
+                progress = progressBarFactory.createObject(testScene, {
+                    visible: false
+                })
+                menu = menuFactory.createObject(testScene, {
+                    visible: false
+                })
                 field = textFieldFactory.createObject(testScene, {
                     visible: false,
                     invalid: true,
