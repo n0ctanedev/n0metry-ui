@@ -27,8 +27,8 @@ FocusScope {
     Accessible.role: Accessible.EditableText
     Accessible.name: root.placeholderText
     Accessible.description: invalid ? validationMessage : ""
-    Accessible.editable: !readOnly
-    Accessible.readOnly: readOnly
+    Accessible.editable: enabled && !readOnly
+    Accessible.readOnly: readOnly || !enabled
     Accessible.multiLine: true
     Accessible.selectableText: true
     Accessible.focusable: enabled

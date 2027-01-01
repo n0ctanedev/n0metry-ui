@@ -171,6 +171,55 @@ Item {
         id: menuAccessibilityProbe
     }
 
+    Components.CheckBox {
+        id: disabledCheckBoxProbe
+        visible: false
+        enabled: false
+        text: "Disabled checkbox"
+        checked: true
+    }
+
+    Components.RadioButton {
+        id: disabledRadioButtonProbe
+        visible: false
+        enabled: false
+        text: "Disabled radio"
+        checked: true
+    }
+
+    Components.Switch {
+        id: disabledSwitchProbe
+        visible: false
+        enabled: false
+        text: "Disabled switch"
+        checked: true
+    }
+
+    Components.Slider {
+        id: disabledSliderProbe
+        visible: false
+        enabled: false
+        from: 0
+        to: 10
+        value: 6
+    }
+
+    Components.TextField {
+        id: disabledTextFieldProbe
+        visible: false
+        enabled: false
+        placeholderText: "Disabled field"
+        text: "unchanged"
+    }
+
+    Components.TextArea {
+        id: disabledTextAreaProbe
+        visible: false
+        enabled: false
+        placeholderText: "Disabled notes"
+        text: "unchanged notes"
+    }
+
     TestCase {
         id: testCase
         name: "N0metryPublicModuleImportSmoke"
@@ -327,6 +376,45 @@ Item {
 
         function test_allApprovedPublicModulesImport() {
             verify(true)
+        }
+
+        function test_disabledControlsRejectAssistiveActionsAndExposeInertState() {
+            testButton.checkable = true
+            testButton.checked = true
+            testButton.enabled = false
+            compare(testButton.Accessible.focusable, false)
+            compare(testButton.Accessible.checked, true)
+            compare(disabledCheckBoxProbe.Accessible.focusable, false)
+            compare(disabledRadioButtonProbe.Accessible.focusable, false)
+            compare(disabledSwitchProbe.Accessible.focusable, false)
+            compare(disabledSliderProbe.Accessible.focusable, false)
+            compare(disabledTextFieldProbe.Accessible.focusable, false)
+            compare(disabledTextFieldProbe.Accessible.editable, false)
+            compare(disabledTextFieldProbe.Accessible.readOnly, true)
+            compare(disabledTextAreaProbe.Accessible.focusable, false)
+            compare(disabledTextAreaProbe.Accessible.editable, false)
+            compare(disabledTextAreaProbe.Accessible.readOnly, true)
+
+            n0metryRuntime.sfxDispatcher.clear()
+            testButton.Accessible.pressAction()
+            disabledCheckBoxProbe.Accessible.toggleAction()
+            disabledRadioButtonProbe.Accessible.toggleAction()
+            disabledSwitchProbe.Accessible.toggleAction()
+
+            compare(testButton.checked, true)
+            compare(buttonClickedSpy.count, 0)
+            compare(buttonToggledSpy.count, 0)
+            compare(disabledCheckBoxProbe.checked, true)
+            compare(disabledRadioButtonProbe.checked, true)
+            compare(disabledSwitchProbe.checked, true)
+            compare(disabledSliderProbe.value, 6)
+            compare(disabledTextFieldProbe.text, "unchanged")
+            compare(disabledTextAreaProbe.text, "unchanged notes")
+            compare(n0metryRuntime.sfxDispatcher.events.length, 0)
+
+            testButton.enabled = true
+            testButton.checkable = false
+            testButton.checked = false
         }
 
         function test_accessibilityPressActionKeepsButtonFocusVisible() {
