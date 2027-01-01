@@ -5,7 +5,7 @@ Item {
     id: root
 
     readonly property string surfaceRole: "n0.surface.background.panel"
-    property real padding: 0
+    property real padding: Private.DimensionScale.baseValueForSpacingRole("n0.dimension.padding.surface")
 
     default property alias contentData: content.data
 
@@ -20,6 +20,7 @@ Item {
 
     Item {
         id: content
+        objectName: "n0metry-sidebar-surface-content"
         anchors.fill: parent
         anchors.margins: Private.DimensionScale.resolve(root.padding, true)
     }
