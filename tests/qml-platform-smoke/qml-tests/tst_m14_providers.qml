@@ -546,6 +546,7 @@ TestCase {
 
         // Exercise actual SoundEffect error -> event fallback -> family
         // fallback progression, ending in a packaged WAV that reaches output.
+        ignoreWarning(/QSoundEffect: Error decoding source file:\/\/\/tmp\/n0metry-missing-(primary|event)[.]wav/)
         playbackStartedSpy.clear()
         verify(sfx.playbackService.play(
             "file:///tmp/n0metry-missing-primary.wav",
@@ -761,7 +762,6 @@ TestCase {
         var invalidDiagnostic = ""
         ignoreWarning(/Could not open media[.] FFmpeg error description: Invalid data found when processing input/)
         ignoreWarning(/QSoundEffect: Error decoding source .*metadata[.]json/)
-        ignoreWarning(/QSoundEffect: Error decoding source file:\/\/\/tmp\/n0metry-missing-(primary|event)[.]wav/)
         const invalidStarted = sfx.playbackService.validateAsset(sfx.packageRoot + "/metadata.json", function (valid, diagnostic) {
             invalidFinished = true
             invalidValid = valid
