@@ -980,11 +980,7 @@ Item {
                 for (let i = 0; i < created.length; ++i) {
                     const component = created[i]
                     const rendered = waitForRendering(component, 5000)
-                    verify(rendered, componentNames[i] + " root did not render (visible=" + component.visible
-                        + ", opacity=" + component.opacity
-                        + ", size=" + component.width + "x" + component.height
-                        + ", hasWindow=" + (component.Window.window !== null)
-                        + ", windowVisible=" + (component.Window.window ? component.Window.window.visible : false) + ").")
+                    verify(rendered, componentNames[i] + " root did not render (visible=" + component.visible + ", opacity=" + component.opacity + ", size=" + component.width + "x" + component.height + ", hasWindow=" + (component.Window.window !== null) + ", windowVisible=" + (component.Window.window ? component.Window.window.visible : false) + ").")
                     const image = grabImage(component)
                     verify(image.width > 0 && image.height > 0)
                     let hasPaintedPixel = false
