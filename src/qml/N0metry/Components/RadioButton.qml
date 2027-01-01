@@ -73,8 +73,9 @@ FocusScope {
         }
 
         indicator: Item {
-            implicitWidth: 18
-            implicitHeight: 18
+            objectName: "n0metry-radioButton-indicator"
+            implicitWidth: Private.DimensionScale.resolve(18, true)
+            implicitHeight: Private.DimensionScale.resolve(18, true)
             x: control.mirrored ? control.width - width - control.rightPadding : control.leftPadding
             y: (control.height - height) / 2
 
@@ -90,9 +91,10 @@ FocusScope {
             }
 
             Private.SurfaceRegion {
+                objectName: "n0metry-radioButton-selected-marker"
                 anchors.centerIn: parent
-                width: 8
-                height: 8
+                width: Private.DimensionScale.resolve(8, true)
+                height: Private.DimensionScale.resolve(8, true)
                 visible: control.checked
                 surfaceRole: "n0.surface.selection.selected"
                 stateContext: ({

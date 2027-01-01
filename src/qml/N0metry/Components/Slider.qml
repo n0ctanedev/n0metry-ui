@@ -47,10 +47,11 @@ Controls.Slider {
     }
 
     background: Item {
+        objectName: "n0metry-slider-track"
         x: root.leftPadding
         y: root.topPadding + (root.availableHeight - height) / 2
         width: root.availableWidth
-        height: 6
+        height: Private.DimensionScale.resolve(6, false)
 
         Private.SurfaceRegion {
             anchors.fill: parent
@@ -73,8 +74,9 @@ Controls.Slider {
     }
 
     handle: Private.SurfaceRegion {
-        implicitWidth: 18
-        implicitHeight: 18
+        objectName: "n0metry-slider-handle"
+        implicitWidth: Private.DimensionScale.resolve(18, true)
+        implicitHeight: Private.DimensionScale.resolve(18, true)
         x: root.leftPadding + root.visualPosition * (root.availableWidth - width)
         y: root.topPadding + (root.availableHeight - height) / 2
         surfaceRole: "n0.surface.interactive.primary"

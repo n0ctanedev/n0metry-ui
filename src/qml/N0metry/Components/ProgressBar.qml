@@ -8,7 +8,8 @@ Controls.ProgressBar {
     Accessible.role: Accessible.ProgressBar
 
     background: Private.SurfaceRegion {
-        implicitHeight: 6
+        objectName: "n0metry-progress-track"
+        implicitHeight: Private.DimensionScale.resolve(6, false)
         surfaceRole: "n0.surface.background.sunken"
         stateContext: ({
                 indeterminate: root.indeterminate
@@ -16,7 +17,7 @@ Controls.ProgressBar {
     }
 
     contentItem: Item {
-        implicitHeight: 6
+        implicitHeight: Private.DimensionScale.resolve(6, false)
 
         Private.SurfaceRegion {
             width: root.indeterminate ? parent.width * 0.35 : root.position * parent.width

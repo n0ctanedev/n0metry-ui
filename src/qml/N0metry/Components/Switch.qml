@@ -70,12 +70,14 @@ FocusScope {
         }
 
         indicator: Item {
-            implicitWidth: 36
-            implicitHeight: 20
+            objectName: "n0metry-switch-indicator"
+            implicitWidth: Private.DimensionScale.resolve(36, true)
+            implicitHeight: Private.DimensionScale.resolve(20, true)
             x: control.mirrored ? control.width - width - control.rightPadding : control.leftPadding
             y: (control.height - height) / 2
 
             Private.SurfaceRegion {
+                objectName: "n0metry-switch-track"
                 anchors.fill: parent
                 surfaceRole: "n0.surface.interactive.quiet"
                 stateContext: ({
@@ -87,10 +89,13 @@ FocusScope {
             }
 
             Private.SurfaceRegion {
-                width: 14
-                height: 14
+                objectName: "n0metry-switch-thumb"
+                width: Private.DimensionScale.resolve(14, true)
+                height: Private.DimensionScale.resolve(14, true)
                 anchors.verticalCenter: parent.verticalCenter
-                x: control.checked ? parent.width - width - 3 : 3
+                x: control.checked
+                    ? parent.width - width - Private.DimensionScale.resolve(3, true)
+                    : Private.DimensionScale.resolve(3, true)
                 surfaceRole: "n0.surface.interactive.primary"
                 stateContext: ({
                         checked: control.checked,

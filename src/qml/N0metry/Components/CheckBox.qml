@@ -72,8 +72,9 @@ FocusScope {
         }
 
         indicator: Item {
-            implicitWidth: 18
-            implicitHeight: 18
+            objectName: "n0metry-checkbox-indicator"
+            implicitWidth: Private.DimensionScale.resolve(18, true)
+            implicitHeight: Private.DimensionScale.resolve(18, true)
             x: control.mirrored ? control.width - width - control.rightPadding : control.leftPadding
             y: (control.height - height) / 2
 
@@ -89,9 +90,10 @@ FocusScope {
             }
 
             Icons.Icon {
+                objectName: "n0metry-checkbox-check-icon"
                 anchors.centerIn: parent
                 name: "check"
-                size: 12
+                size: Private.DimensionScale.resolve(12, false)
                 color: Theme.Palette.tokens["n0.color.text.primary"].tint1
                 visible: control.checked
             }
