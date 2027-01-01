@@ -27,7 +27,7 @@ FocusScope {
     signal editingFinished
 
     implicitWidth: control.implicitWidth
-    implicitHeight: control.implicitHeight + (validationLabel.visible ? validationLabel.implicitHeight + 6 : 0)
+    implicitHeight: control.implicitHeight + (validationLabel.visible ? validationLabel.implicitHeight + Private.DimensionScale.resolve(6, true) : 0)
     activeFocusOnTab: true
 
     Accessible.role: Accessible.EditableText
@@ -71,6 +71,7 @@ FocusScope {
     }
 
     Private.SurfaceRegion {
+        objectName: "n0metry-text-field-frame"
         anchors.fill: control
         z: 0
         surfaceRole: "n0.surface.frame.default"
@@ -83,7 +84,8 @@ FocusScope {
 
     Private.SurfaceRegion {
         anchors.fill: control
-        anchors.margins: 1
+        objectName: "n0metry-text-field-well"
+        anchors.margins: Private.DimensionScale.resolve(1, true)
         z: 0
         surfaceRole: "n0.surface.background.sunken"
         stateContext: ({
@@ -159,7 +161,8 @@ FocusScope {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: control.bottom
-        height: validationLabel.implicitHeight + 6
+        objectName: "n0metry-text-field-validation-region"
+        height: validationLabel.implicitHeight + Private.DimensionScale.resolve(6, true)
         visible: root.invalid && root.validationMessage.length > 0
         z: 0
         surfaceRole: "n0.surface.feedback.danger"
@@ -167,10 +170,11 @@ FocusScope {
 
     Text {
         id: validationLabel
+        objectName: "n0metry-text-field-validation-label"
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: control.bottom
-        anchors.margins: 4
+        anchors.margins: Private.DimensionScale.resolve(4, true)
         text: root.validationMessage
         visible: root.invalid && text.length > 0
         wrapMode: Text.Wrap

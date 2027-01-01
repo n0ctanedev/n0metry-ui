@@ -54,9 +54,10 @@ Controls.MenuItem {
 
         Row {
             id: contentRow
+            objectName: "n0metry-menu-item-content-row"
 
             anchors.fill: parent
-            spacing: root.shortcut.length > 0 ? 16 : 0
+            spacing: root.shortcut.length > 0 ? Private.DimensionScale.resolve(16, true) : 0
 
             Text {
                 id: itemLabel
