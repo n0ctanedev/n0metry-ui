@@ -94,6 +94,7 @@ Illustrative identifiers:
 ~~~text
 n0.dimension.space.16
 n0.dimension.inset.control
+n0.dimension.padding.surface
 n0.surface.background.canvas
 n0.surface.interactive.primary
 n0.color.text.primary
@@ -103,7 +104,7 @@ n0.typography.body.size
 n0.motion.interaction.duration
 ~~~
 
-The identifier grammar and compact numeric spacing form (such as `space-16`) are owner-approved. Surface role IDs use the exact `n0.surface.<family>.<role>` form and are the closed V1 catalogue in [Surface Roles](/design-laws/surfaces/). Canonical Color IDs use `n0.color.<family>.<role>` and the controlled V1 catalogue in [Color System](/design-laws/color/). These two catalogues are not provider extension points. The remaining token domains and serialized representation continue to evolve through specification review. Semantic aliases use role names and resolve to a typed foundation token or derived value.
+The identifier grammar and compact numeric spacing form (such as `space-16`) are owner-approved. Surface role IDs use the exact `n0.surface.<family>.<role>` form and are the closed V1 catalogue in [Surface Roles](/design-laws/surfaces/). Canonical Color IDs use `n0.color.<family>.<role>` and the controlled V1 catalogue in [Color System](/design-laws/color/). These two catalogues are not provider extension points. The remaining token domains and serialized representation continue to evolve through specification review. Semantic aliases use role names and resolve to a typed foundation token or derived value. The initial V1 `n0.dimension.padding.surface` alias maps to `n0.dimension.space.16` under D-149; this does not close the remaining dimensional alias catalogue.
 
 Rules:
 

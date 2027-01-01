@@ -1653,3 +1653,19 @@ Application-facing Geometry primitives expose only universal Qt Quick Item/layou
 The active Geometry provider owns its complete profile vocabulary, all shape-specific parameters, and the mapping from the fixed N0metry-owned 25 canonical Surface roles to provider-local profile IDs. The provider root declares the recursive settings schema; installed values live only in its `defaults.json`, with user changes represented only by the provider's M08 partial override document. A provider may map every role to a square/no-corner profile without changing the application API.
 
 The trusted N0metry Component/runtime supplies its immutable Surface role to the role-aware provider factory. Provider configuration may choose the visual geometry for that role but MUST NOT create, rename, redefine, omit, or remap the semantic identity of the role. Unknown or missing role mappings fail closed. This decision changes the public input/ownership boundary only; it does not approve or alter the provisional M12 intermediate profile, G1/G2 claims, tolerance values, parallel-offset laws, or general topology requirements.
+
+
+## D-149 — Shared default padding for Surface containers
+
+**Status:** Accepted under owner-delegated implementation discretion (2027-01-02).
+
+The owner delegated the unresolved M15 default-padding choice to the implementation agent. This decision selects one initial V1 semantic spacing alias, using only the already-approved D-032 foundation scale:
+
+- The semantic alias is `n0.dimension.padding.surface`.
+- It resolves to the foundation token `n0.dimension.space.16`, whose value is **16 nu**.
+- The alias is the shared default content padding for `Primitives.Surface`, `DialogSurface`, `SidebarSurface`, and `FloatingPanelSurface`.
+- The default is independent of the Surface role. Role identity names the visual meaning of a region; it does not choose its content padding.
+- The property value remains the unscaled base value in `nu`. The QML implementation applies global UI scale once and the approved density factor once when calculating effective content insets. Padding is density-adjustable under D-033.
+- Explicit per-instance `padding` and per-edge overrides remain supported. They are expressed in base `nu` and pass through the same resolver exactly once.
+
+The 16-`nu` selection is the initial shared container-padding role, not a claim that every component, panel, gap, or inset uses 16 `nu`, and not completion of the remaining semantic spacing-token catalogue. Any additional role/value mapping requires its own specification decision. This decision closes the specific M15 mismatch between the Surface API contract and its implementation.

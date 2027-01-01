@@ -157,6 +157,8 @@ The numeric suffix is illustrative and communicates the nominal value in `nu`; i
 
 The 4-`nu` rhythm is intended for common structural spacing. The 2-`nu` half-step provides finer composition where the full increment is too coarse. A 1-`nu` or fractional-`nu` correction MAY be used for optical alignment or a measured geometric requirement, but SHOULD NOT become a second general-purpose spacing grid.
 
+**Initial V1 surface-container padding alias (D-149):** `n0.dimension.padding.surface` resolves to `n0.dimension.space.16` (16 `nu`). It is the default content padding for standalone `Surface`, `DialogSurface`, `SidebarSurface`, and `FloatingPanelSurface`. The mapping is independent of the Surface role. The base value is expressed in `nu`; global UI scale is applied once and density is applied once because container padding is a D-033 density-adjustable role. This is one scoped initial alias, not a completed catalogue of semantic spacing roles.
+
 This proposal deliberately uses a fixed increment with a limited half-step instead of a geometric progression. It provides predictable proportional relationships, easy mental arithmetic, and sufficient range for desktop UI layouts while retaining fine adjustments where needed.
 
 The base spacing table and numeric suffix convention are owner-approved. Semantic aliases may be refined as the canonical token catalogue is completed. A provider or component MUST NOT independently invent a competing global spacing scale.
