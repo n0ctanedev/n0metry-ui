@@ -167,6 +167,10 @@ Item {
         height: 48
     }
 
+    Components.Menu {
+        id: menuAccessibilityProbe
+    }
+
     TestCase {
         id: testCase
         name: "N0metryPublicModuleImportSmoke"
@@ -725,10 +729,11 @@ Item {
             compare(slider.value, 7)
             compare(typeof slider.finishAdjustment, "undefined")
             slider.forceActiveFocus(Qt.OtherFocusReason)
-            verify(slider.focusVisible, "Slider must show focus for accessibility/programmatic navigation.")
+            verify(slider["focusVisible"], "Slider must show focus for accessibility/programmatic navigation.")
             testButton.forceActiveFocus(Qt.OtherFocusReason)
             slider.forceActiveFocus(Qt.MouseFocusReason)
-            verify(!slider.focusVisible, "Mouse-only Slider focus must not force a visible keyboard focus ring.")
+            verify(!slider["focusVisible"], "Mouse-only Slider focus must not force a visible keyboard focus ring.")
+            n0metryRuntime.sfxDispatcher.clear()
             slider.value = 99
             compare(slider.value, 10)
             compare(progress.value, 65)
@@ -957,7 +962,7 @@ Item {
             compare(menuItem.text, "Pin")
             compare(menuItem.shortcut, "Ctrl+K")
             compare(menuItem.checkable, true)
-            compare(menu.Accessible.role, Accessible.PopupMenu)
+            compare(menuAccessibilityProbe.Accessible.role, Accessible.PopupMenu)
             compare(menuItem.Accessible.role, Accessible.MenuItem)
             compare(menuItem.Accessible.name, "Pin")
             compare(menuItem.Accessible.checkable, true)

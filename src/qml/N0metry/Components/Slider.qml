@@ -6,7 +6,10 @@ Controls.Slider {
     id: root
 
     readonly property bool focusVisible: activeFocus
-        && (visualFocus || focusReason === Qt.OtherFocusReason)
+        && (visualFocus || focusReason === Qt.TabFocusReason
+            || focusReason === Qt.BacktabFocusReason
+            || focusReason === Qt.ShortcutFocusReason
+            || focusReason === Qt.OtherFocusReason)
 
     activeFocusOnTab: true
 
