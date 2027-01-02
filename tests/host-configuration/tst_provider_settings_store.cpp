@@ -108,7 +108,7 @@ private slots:
             QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("Geometry")
         );
         QVERIFY(writeDocument(path,
-            R"({"schemaVersion":1,"settings":{"gain":1,"gain":2}})"));
+            R"({"schemaVersion":1,"settings":{"gain":1,"\u0067ain":2}})"));
 
         QJsonObject overrides;
         QString diagnostic;

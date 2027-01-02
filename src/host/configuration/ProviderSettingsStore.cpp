@@ -309,7 +309,7 @@ bool ProviderSettingsStore::loadOverrides(
     if (!overrides || !diagnostic)
         return false;
 
-    overrides->clear();
+    *overrides = QJsonObject{};
     diagnostic->clear();
 
     const QString path = settingsFilePath(packageId, category);

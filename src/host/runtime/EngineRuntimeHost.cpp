@@ -337,7 +337,7 @@ bool EngineRuntimeHost::initialize(QString *diagnostic)
     QStringList diagnostics = m_providerSettingsDiagnostics;
     if (!configurationLoaded && !configurationDiagnostic.isEmpty())
         diagnostics.append(configurationDiagnostic);
-    const QString combinedDiagnostic = diagnostics.join(QLatin1Char('\\n'));
+    const QString combinedDiagnostic = diagnostics.join(QLatin1Char('\n'));
     m_runtimeContext->setDiagnostic(combinedDiagnostic);
     if (diagnostic)
         *diagnostic = combinedDiagnostic;
