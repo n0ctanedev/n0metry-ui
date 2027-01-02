@@ -371,20 +371,31 @@ bool EngineRuntimeHost::initialize(QString *diagnostic)
         return false;
     }
 
-    m_configurationCoordinator = new GlobalConfigurationCoordinator(
-        m_configurationDirectory, this
-    );
+    if (m_initialized) {
+        if (diagnostic)
+            *diagnostic = m_runtimeContext ? m_runtimeContext->diagnostic() : QString();
+        return true;
+    }
+
+    if (!m_configurationCoordinator) {
+        m_configurationCoordinator = new GlobalConfigurationCoordinator(
+            m_configurationDirectory, this
+        );
+        connect(m_configurationCoordinator, &GlobalConfigurationCoordinator::snapshotChanged,
+                this, &EngineRuntimeHost::applyGlobalSnapshot);
+    }
+
     QString configurationDiagnostic;
     const bool configurationLoaded = m_configurationCoordinator->initialize(&configurationDiagnostic);
     m_configurationDirectory = m_configurationCoordinator->configurationDirectory();
-    m_globalSettingsAdapter = m_configurationCoordinator->attachEngine(
-        m_engine, QStringLiteral("n0metryGlobalSettings"), nullptr
-    );
+    if (!m_globalSettingsAdapter) {
+        m_globalSettingsAdapter = m_configurationCoordinator->attachEngine(
+            m_engine, QStringLiteral("n0metryGlobalSettings"), nullptr
+        );
+    }
 
     applyGlobalSnapshot(m_configurationCoordinator->snapshot(),
                         m_configurationCoordinator->revision());
-    connect(m_configurationCoordinator, &GlobalConfigurationCoordinator::snapshotChanged,
-            this, &EngineRuntimeHost::applyGlobalSnapshot);
 
     QString compositionDiagnostic;
     const bool compositionLoaded = loadDefaultComposition(&compositionDiagnostic);
@@ -402,6 +413,7 @@ bool EngineRuntimeHost::initialize(QString *diagnostic)
     m_runtimeContext->setDiagnostic(combinedDiagnostic);
     m_runtimeContext->setSettingsDiagnostic(m_providerSettingsDiagnostics.join(QLatin1Char('\n')));
     ensureProviderSettingsWatches();
+    m_initialized = true;
     if (diagnostic)
         *diagnostic = combinedDiagnostic;
     return true;
