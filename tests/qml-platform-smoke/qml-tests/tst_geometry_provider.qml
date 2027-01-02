@@ -26,12 +26,12 @@ TestCase {
                 id: multiInstanceRenderer
                 anchors.fill: parent
 
-                ShapePath {
+                QuickShapes.ShapePath {
                     fillColor: "#9bc9ef"
                     strokeColor: "#294f70"
                     strokeWidth: 1
 
-                    PathSvg {
+                    QuickShapes.PathSvg {
                         path: multiInstanceGeometry.outerPathData
                     }
                 }
@@ -364,8 +364,7 @@ TestCase {
     }
 
 
-    function test_multiInstanceSceneCreationMeasurement()
-    {
+    function test_multiInstanceSceneCreationMeasurement() {
         updateSelectedProfile({
             cornerPower: 0.5,
             borderWidth: 0
@@ -393,8 +392,8 @@ TestCase {
             }
 
             creationSamples.push(Date.now() - creationStart)
-            tryVerify(function() {
-                return instances.every(function(instance) {
+            tryVerify(function () {
+                return instances.every(function (instance) {
                     return instance.geometry.geometryValid
                         && instance.geometry.outerPathData.length > 0
                 })
@@ -411,9 +410,10 @@ TestCase {
             destructionSamples.push(Date.now() - destructionStart)
         }
 
-        function median(values)
-        {
-            const sorted = values.slice().sort(function(a, b) { return a - b })
+        function median(values) {
+            const sorted = values.slice().sort(function (a, b) {
+                return a - b
+            })
             return sorted[Math.floor(sorted.length / 2)]
         }
 
