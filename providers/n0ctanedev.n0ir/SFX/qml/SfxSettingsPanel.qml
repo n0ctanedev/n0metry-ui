@@ -46,22 +46,28 @@ Column {
             CheckBox {
                 text: "Enabled"
                 checked: root.provider ? root.provider.channelEnabled(modelData) : false
-                onToggled: root.updateChannel(modelData, "enabled", checked)
+                onClicked: root.updateChannel(modelData, "enabled", checked)
             }
 
             Slider {
                 id: gainSlider
+                property real pendingGain: 0
                 from: 0
                 to: 1
-                value: root.provider ? Math.sqrt(root.provider.channelGain(modelData)) : 0
                 Binding {
                     target: gainSlider
                     property: "value"
                     value: root.provider ? Math.sqrt(root.provider.channelGain(modelData)) : 0
                     when: !gainSlider.pressed
                 }
-                onPressedChanged: if (!pressed)
-                    root.updateChannel(modelData, "gain", value * value)
+                onValueChanged: if (pressed)
+                    pendingGain = value * value
+                onPressedChanged: {
+                    if (pressed)
+                        pendingGain = value * value
+                    else
+                        root.updateChannel(modelData, "gain", pendingGain)
+                }
             }
         }
     }
