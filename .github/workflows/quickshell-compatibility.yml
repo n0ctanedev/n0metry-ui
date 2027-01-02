@@ -44,10 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git init "$RUNNER_TEMP/quickshell"
-          git -C "$RUNNER_TEMP/quickshell" remote add origin https://github.com/quickshell-mirror/quickshell.git
-          git -C "$RUNNER_TEMP/quickshell" fetch --depth 1 origin 4f508be500dea6e5732cc3d50382a0048b17e7b1
-          git -C "$RUNNER_TEMP/quickshell" checkout --detach FETCH_HEAD
+          git clone --depth 1 --branch v0.3.2 https://github.com/quickshell-mirror/quickshell.git "$RUNNER_TEMP/quickshell"
           test "$(git -C "$RUNNER_TEMP/quickshell" rev-parse HEAD)" = "4f508be500dea6e5732cc3d50382a0048b17e7b1"
 
       - name: Configure Quickshell against Qt 6.12.1
