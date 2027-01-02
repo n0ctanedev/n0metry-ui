@@ -328,6 +328,18 @@ QStringList canonicalSurfaceRoles()
 
 } // namespace
 
+EngineRuntimeHost::EngineRuntimeHost(QQmlEngine *engine, QObject *parent)
+    : EngineRuntimeHost(
+          engine,
+          QStringLiteral("/usr/share/n0metry/providers"),
+          QStringLiteral("/usr/share/n0metry/skins"),
+          QString(),
+          0,
+          parent
+      )
+{
+}
+
 EngineRuntimeHost::EngineRuntimeHost(
     QQmlEngine *engine,
     const QString &providerRoot,

@@ -25,7 +25,10 @@ public:
         if (existingRuntime.isValid() && !existingRuntime.isNull())
             return;
 
-        auto *host = new N0metry::Host::EngineRuntimeHost(engine, {}, {}, {}, 0, engine);
+        // Use the production system provider/skin roots and parent the
+        // runtime host to this engine. Passing empty roots bypasses the
+        // constructor defaults and breaks installed application consumers.
+        auto *host = new N0metry::Host::EngineRuntimeHost(engine, engine);
         QString diagnostic;
         if (!host->initialize(&diagnostic) && !diagnostic.isEmpty())
             qWarning().noquote() << "N0metry Runtime:" << diagnostic;

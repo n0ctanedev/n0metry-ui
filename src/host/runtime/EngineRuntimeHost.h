@@ -24,10 +24,12 @@ class EngineRuntimeHost final : public QObject
     Q_OBJECT
 
 public:
-    explicit EngineRuntimeHost(
+    explicit EngineRuntimeHost(QQmlEngine *engine, QObject *parent = nullptr);
+
+    EngineRuntimeHost(
         QQmlEngine *engine,
-        const QString &providerRoot = QStringLiteral("/usr/share/n0metry/providers"),
-        const QString &skinRoot = QStringLiteral("/usr/share/n0metry/skins"),
+        const QString &providerRoot,
+        const QString &skinRoot,
         const QString &configurationDirectory = QString(),
         qint64 trustedOwnerId = 0,
         QObject *parent = nullptr
