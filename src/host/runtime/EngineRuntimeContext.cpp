@@ -1,4 +1,5 @@
 #include "EngineRuntimeContext.h"
+#include "EngineRuntimeHost.h"
 
 #include <QMetaObject>
 #include <QMetaType>
@@ -63,7 +64,70 @@ QVariantMap EngineRuntimeContext::accessibilityContext() const { return m_access
 bool EngineRuntimeContext::ready() const { return m_ready; }
 qulonglong EngineRuntimeContext::generation() const { return m_generation; }
 QString EngineRuntimeContext::activeSkin() const { return m_activeSkin; }
+
 QString EngineRuntimeContext::diagnostic() const { return m_diagnostic; }
+qulonglong EngineRuntimeContext::settingsRevision() const { return m_settingsRevision; }
+QString EngineRuntimeContext::settingsDiagnostic() const { return m_settingsDiagnostic; }
+
+QVariantMap EngineRuntimeContext::updateProviderSetting(
+    const QString &category, const QVariantList &path, const QVariant &value
+)
+{
+    if (!m_host)
+        return {{QStringLiteral("success"), false},
+                {QStringLiteral("diagnostic"), QStringLiteral("N0metry Runtime host is unavailable.")}};
+    QStringList segments;
+    for (const QVariant &part : path) {
+        if (part.metaType().id() != QMetaType::QString || part.toString().isEmpty())
+            return {{QStringLiteral("success"), false},
+                    {QStringLiteral("diagnostic"), QStringLiteral("A provider setting path must contain non-empty string segments.")}};
+        segments.append(part.toString());
+    }
+    if (segments.isEmpty())
+        return {{QStringLiteral("success"), false},
+                {QStringLiteral("diagnostic"), QStringLiteral("A provider setting path cannot be empty.")}};
+    return m_host->updateProviderSetting(category, segments, value);
+}
+
+QVariantMap EngineRuntimeContext::resetProviderSetting(
+    const QString &category, const QVariantList &path
+)
+{
+    if (!m_host)
+        return {{QStringLiteral("success"), false},
+                {QStringLiteral("diagnostic"), QStringLiteral("N0metry Runtime host is unavailable.")}};
+    QStringList segments;
+    for (const QVariant &part : path) {
+        if (part.metaType().id() != QMetaType::QString || part.toString().isEmpty())
+            return {{QStringLiteral("success"), false},
+                    {QStringLiteral("diagnostic"), QStringLiteral("A provider setting path must contain non-empty string segments.")}};
+        segments.append(part.toString());
+    }
+    if (segments.isEmpty())
+        return {{QStringLiteral("success"), false},
+                {QStringLiteral("diagnostic"), QStringLiteral("A provider setting path cannot be empty.")}};
+    return m_host->resetProviderSetting(category, segments);
+}
+
+void EngineRuntimeContext::setHost(EngineRuntimeHost *host)
+{
+    m_host = host;
+}
+
+void EngineRuntimeContext::bumpProviderSettingsRevision(const QString &category)
+{
+    ++m_settingsRevision;
+    emit settingsRevisionChanged();
+    emit providerSettingsChanged(category);
+}
+
+void EngineRuntimeContext::setSettingsDiagnostic(const QString &diagnostic)
+{
+    if (m_settingsDiagnostic == diagnostic)
+        return;
+    m_settingsDiagnostic = diagnostic;
+    emit settingsDiagnosticChanged();
+}
 
 void EngineRuntimeContext::publishProviders(
     const QHash<QString, QObject *> &providers,

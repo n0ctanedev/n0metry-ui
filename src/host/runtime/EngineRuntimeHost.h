@@ -1,12 +1,16 @@
 #pragma once
 
+#include <QHash>
 #include <QJsonObject>
 #include <QObject>
 #include <QPointer>
 #include <QString>
 #include <QStringList>
+#include <QVariantList>
 #include <QVariantMap>
 
+class QFileSystemWatcher;
+class QTimer;
 class QQmlEngine;
 
 namespace N0metry::Host {
@@ -34,6 +38,24 @@ public:
     GlobalConfigurationCoordinator *configurationCoordinator() const;
 
 private:
+    friend class EngineRuntimeContext;
+
+    struct ProviderSettingsState {
+        QString packageId;
+        QString packageDirectory;
+        QJsonObject defaults;
+        int schemaVersion = 0;
+        QVariantList descriptors;
+    };
+
+    QVariantMap updateProviderSetting(
+        const QString &category, const QStringList &path, const QVariant &value
+    );
+    QVariantMap resetProviderSetting(const QString &category, const QStringList &path);
+    void ensureProviderSettingsWatches();
+    void scheduleProviderSettingsReload();
+    void reloadProviderSettings();
+
     bool loadDefaultComposition(QString *diagnostic);
     bool loadProvider(
         const QString &category,
@@ -55,6 +77,9 @@ private:
     GlobalConfigurationCoordinator *m_configurationCoordinator = nullptr;
     EngineGlobalSettingsAdapter *m_globalSettingsAdapter = nullptr;
     QStringList m_providerSettingsDiagnostics;
+    QHash<QString, ProviderSettingsState> m_providerSettingsStates;
+    QFileSystemWatcher *m_providerSettingsWatcher = nullptr;
+    QTimer *m_providerSettingsReloadTimer = nullptr;
 };
 
 } // namespace N0metry::Host

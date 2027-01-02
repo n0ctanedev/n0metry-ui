@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <QVariantList>
 #include <QVariantMap>
 
 namespace N0metry::Host {
@@ -45,6 +46,8 @@ class EngineRuntimeContext final : public QObject
     Q_PROPERTY(qulonglong generation READ generation NOTIFY statusChanged)
     Q_PROPERTY(QString activeSkin READ activeSkin NOTIFY statusChanged)
     Q_PROPERTY(QString diagnostic READ diagnostic NOTIFY statusChanged)
+    Q_PROPERTY(qulonglong settingsRevision READ settingsRevision NOTIFY settingsRevisionChanged)
+    Q_PROPERTY(QString settingsDiagnostic READ settingsDiagnostic NOTIFY settingsDiagnosticChanged)
 
 public:
     explicit EngineRuntimeContext(QObject *parent = nullptr);
@@ -64,11 +67,23 @@ public:
     qulonglong generation() const;
     QString activeSkin() const;
     QString diagnostic() const;
+    qulonglong settingsRevision() const;
+    QString settingsDiagnostic() const;
+
+    Q_INVOKABLE QVariantMap updateProviderSetting(
+        const QString &category, const QVariantList &path, const QVariant &value
+    );
+    Q_INVOKABLE QVariantMap resetProviderSetting(
+        const QString &category, const QVariantList &path
+    );
 
 signals:
     void providersChanged();
     void globalContextChanged();
     void statusChanged();
+    void settingsRevisionChanged();
+    void settingsDiagnosticChanged();
+    void providerSettingsChanged(const QString &category);
 
 private:
     friend class EngineRuntimeHost;
@@ -76,7 +91,11 @@ private:
                           const QString &skinId, const QString &diagnostic);
     void setGlobalSnapshot(const QVariantMap &snapshot, qulonglong revision);
     void setDiagnostic(const QString &diagnostic);
+    void setHost(EngineRuntimeHost *host);
+    void bumpProviderSettingsRevision(const QString &category);
+    void setSettingsDiagnostic(const QString &diagnostic);
 
+    EngineRuntimeHost *m_host = nullptr;
     QPointer<QObject> m_geometryProvider;
     QPointer<QObject> m_materialProvider;
     QPointer<QObject> m_colorProvider;
@@ -93,6 +112,8 @@ private:
     qulonglong m_globalRevision = 0;
     QString m_activeSkin;
     QString m_diagnostic;
+    qulonglong m_settingsRevision = 0;
+    QString m_settingsDiagnostic;
 };
 
 } // namespace N0metry::Host
