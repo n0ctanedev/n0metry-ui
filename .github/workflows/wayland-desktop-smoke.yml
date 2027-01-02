@@ -84,7 +84,7 @@ jobs:
           sudo ldconfig
           export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
           client_version="$(pkg-config --modversion wayland-client)"
-          scanner_version="$(/usr/local/bin/wayland-scanner --version)"
+          scanner_version="$(/usr/local/bin/wayland-scanner --version 2>&1)"
           echo "Resolved Wayland client headers/library: $client_version"
           echo "Resolved Wayland scanner: $scanner_version"
           test "$client_version" = "1.24.0"
@@ -94,7 +94,8 @@ jobs:
           test -f "$protocol_header"
           test -f "$protocol_xml"
           grep -q 'interface name="wl_fixes"' "$protocol_xml"
-          grep -n 'wl_fixes' "$protocol_header" | head -n 5
+          grep -q 'wl_fixes' "$protocol_header"
+          echo "Verified wl_fixes in the installed 1.24.0 core protocol XML and generated client header."
           {
             echo "PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
             echo "LD_LIBRARY_PATH=/usr/local/lib:${LD_LIBRARY_PATH:-}"
