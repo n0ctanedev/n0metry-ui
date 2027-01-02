@@ -1,5 +1,7 @@
 #include <QDebug>
+#include <QQmlContext>
 #include <QQmlEngine>
+#include <QVariant>
 #include <QQmlEngineExtensionPlugin>
 
 #include "../../../host/runtime/EngineRuntimeHost.h"
