@@ -1,6 +1,8 @@
 qt_add_library(n0metry_host_configuration STATIC
     GlobalConfigurationCoordinator.cpp
     GlobalConfigurationCoordinator.h
+    ProviderSettingsStore.cpp
+    ProviderSettingsStore.h
     EngineGlobalSettingsAdapter.cpp
     EngineGlobalSettingsAdapter.h
 )

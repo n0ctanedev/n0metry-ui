@@ -82,3 +82,19 @@ set_tests_properties(host-engine-runtime PROPERTIES
     TIMEOUT 45
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
+
+qt_add_executable(tst_provider_settings_store
+    tst_provider_settings_store.cpp
+)
+
+target_link_libraries(tst_provider_settings_store
+    PRIVATE
+        n0metry_host_configuration
+        Qt6::Core
+        Qt6::Test
+)
+
+add_test(NAME host-provider-settings-store COMMAND tst_provider_settings_store)
+set_tests_properties(host-provider-settings-store PROPERTIES
+    TIMEOUT 30
+)

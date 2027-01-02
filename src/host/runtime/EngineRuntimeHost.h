@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <QStringList>
 #include <QVariantMap>
 
 class QQmlEngine;
@@ -53,6 +54,7 @@ private:
     EngineRuntimeContext *m_runtimeContext = nullptr;
     GlobalConfigurationCoordinator *m_configurationCoordinator = nullptr;
     EngineGlobalSettingsAdapter *m_globalSettingsAdapter = nullptr;
+    QStringList m_providerSettingsDiagnostics;
 };
 
 } // namespace N0metry::Host

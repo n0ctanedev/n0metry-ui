@@ -3,11 +3,13 @@
 #include "EngineRuntimeContext.h"
 #include "../configuration/EngineGlobalSettingsAdapter.h"
 #include "../configuration/GlobalConfigurationCoordinator.h"
+#include "../configuration/ProviderSettingsStore.h"
 #include "../provider-composition/ProviderCompositionResolver.h"
 
 #include <QDir>
 #include <QMetaType>
 #include <QtAlgorithms>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -17,6 +19,8 @@
 #include <QSet>
 #include <QUrl>
 #include <QVariant>
+
+#include <unistd.h>
 #include <QVector>
 
 #include <cmath>
@@ -53,6 +57,90 @@ QVariantMap globalSettingsWithRevision(const QVariantMap &snapshot, qulonglong r
     QVariantMap result = snapshot;
     result.insert(QStringLiteral("revision"), QVariant::fromValue(revision));
     return result;
+}
+
+QVariantMap mergeSettingsMaps(QVariantMap base, const QVariantMap &overrides)
+{
+    for (auto iterator = overrides.constBegin(); iterator != overrides.constEnd(); ++iterator) {
+        const QVariant current = base.value(iterator.key());
+        if (current.canConvert<QVariantMap>() && iterator.value().canConvert<QVariantMap>()) {
+            base.insert(iterator.key(),
+                        mergeSettingsMaps(current.toMap(), iterator.value().toMap()));
+        } else {
+            // Arrays and scalar values replace atomically; only declared objects merge.
+            base.insert(iterator.key(), iterator.value());
+        }
+    }
+    return base;
+}
+
+bool validateSfxEventOverrides(
+    QObject *provider,
+    const QVariantMap &settings,
+    const QString &packageDirectory,
+    QString *diagnostic
+)
+{
+    const QVariantMap eventOverrides =
+        settings.value(QStringLiteral("eventOverrides")).toMap();
+    if (eventOverrides.isEmpty())
+        return true;
+
+    const QVariantList registeredValues = provider->property("eventIds").toList();
+    QSet<QString> registeredEvents;
+    for (const QVariant &value : registeredValues)
+        registeredEvents.insert(value.toString());
+
+    const QString canonicalPackage = QFileInfo(packageDirectory).canonicalFilePath();
+    if (canonicalPackage.isEmpty()) {
+        *diagnostic = QStringLiteral("The SFX provider package has no canonical installation path.");
+        return false;
+    }
+    const QString packagePrefix = canonicalPackage.endsWith(QLatin1Char('/'))
+        ? canonicalPackage : canonicalPackage + QLatin1Char('/');
+
+    for (auto iterator = eventOverrides.constBegin();
+         iterator != eventOverrides.constEnd(); ++iterator) {
+        const QString eventId = iterator.key();
+        const QString path = iterator.value().toString();
+        if (!registeredEvents.contains(eventId)) {
+            *diagnostic = QStringLiteral("The SFX override references an unregistered event.");
+            return false;
+        }
+        if (!QDir::isAbsolutePath(path)) {
+            *diagnostic = QStringLiteral("An SFX override must use an absolute local file path.");
+            return false;
+        }
+
+        const QFileInfo audioFile(path);
+        if (audioFile.isSymLink() || !audioFile.exists() || !audioFile.isFile()
+            || !audioFile.isReadable()
+            || audioFile.ownerId() != static_cast<uint>(::getuid())
+            || audioFile.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) != 0) {
+            *diagnostic = QStringLiteral("An SFX override must be a readable, user-owned local WAV file.");
+            return false;
+        }
+
+        const QString canonicalAudio = audioFile.canonicalFilePath();
+        if (canonicalAudio.isEmpty() || canonicalAudio.startsWith(packagePrefix)
+            || canonicalAudio == canonicalPackage) {
+            *diagnostic = QStringLiteral("An SFX override must resolve outside installed provider assets.");
+            return false;
+        }
+
+        QFile file(canonicalAudio);
+        if (!file.open(QIODevice::ReadOnly)) {
+            *diagnostic = QStringLiteral("An SFX override could not be opened by the host.");
+            return false;
+        }
+        const QByteArray header = file.read(12);
+        if (header.size() != 12 || header.left(4) != QByteArrayLiteral("RIFF")
+            || header.mid(8, 4) != QByteArrayLiteral("WAVE")) {
+            *diagnostic = QStringLiteral("An SFX override is not a valid RIFF/WAVE asset.");
+            return false;
+        }
+    }
+    return true;
 }
 
 bool validateDescriptorValue(
@@ -246,16 +334,13 @@ bool EngineRuntimeHost::initialize(QString *diagnostic)
         return false;
     }
 
-    if (!configurationLoaded) {
-        m_runtimeContext->setDiagnostic(configurationDiagnostic);
-        if (diagnostic)
-            *diagnostic = configurationDiagnostic;
-        return true;
-    }
-
-    m_runtimeContext->setDiagnostic({});
+    QStringList diagnostics = m_providerSettingsDiagnostics;
+    if (!configurationLoaded && !configurationDiagnostic.isEmpty())
+        diagnostics.append(configurationDiagnostic);
+    const QString combinedDiagnostic = diagnostics.join(QLatin1Char('\\n'));
+    m_runtimeContext->setDiagnostic(combinedDiagnostic);
     if (diagnostic)
-        diagnostic->clear();
+        *diagnostic = combinedDiagnostic;
     return true;
 }
 
@@ -271,6 +356,7 @@ GlobalConfigurationCoordinator *EngineRuntimeHost::configurationCoordinator() co
 
 bool EngineRuntimeHost::loadDefaultComposition(QString *diagnostic)
 {
+    m_providerSettingsDiagnostics.clear();
     ProviderCompositionResolver resolver(m_trustedOwnerId);
     ProviderCompositionSelection selection;
     if (!resolver.resolve(m_providerRoot, m_skinRoot,
@@ -387,6 +473,48 @@ bool EngineRuntimeHost::loadProvider(
         delete root;
         return false;
     }
+
+    if (hasProperty(root, "settings") && hasProperty(root, "settingsMetadata")) {
+        const QVariantMap metadata = root->property("settingsMetadata").toMap();
+        const int schemaVersion = metadata.value(QStringLiteral("schemaVersion")).toInt();
+        QJsonObject overrides;
+        QString overrideDiagnostic;
+        ProviderSettingsStore settingsStore(m_configurationDirectory);
+        const QString packageId = QFileInfo(packageDirectory).dir().dirName();
+        bool overridesValid = settingsStore.loadOverrides(
+            packageId, category, schemaVersion, &overrides, &overrideDiagnostic
+        );
+
+        const QVariantList descriptors =
+            metadata.value(QStringLiteral("properties")).toList();
+        if (overridesValid
+            && !validateObjectValues(overrides.toVariantMap(), descriptors,
+                                     category + QStringLiteral(" user settings"),
+                                     &overrideDiagnostic)) {
+            overridesValid = false;
+        }
+        if (overridesValid && category == QStringLiteral("SFX")
+            && !validateSfxEventOverrides(root, overrides.toVariantMap(),
+                                          packageDirectory, &overrideDiagnostic)) {
+            overridesValid = false;
+        }
+
+        QVariantMap effectiveSettings = defaults.toVariantMap();
+        if (overridesValid)
+            effectiveSettings = mergeSettingsMaps(effectiveSettings, overrides.toVariantMap());
+        else if (!overrideDiagnostic.isEmpty())
+            m_providerSettingsDiagnostics.append(
+                category + QStringLiteral(" user settings were ignored: ") + overrideDiagnostic
+            );
+
+        if (!root->setProperty("settings", effectiveSettings)) {
+            *diagnostic = QStringLiteral("The %1 provider rejected its validated settings snapshot.")
+                              .arg(category);
+            delete root;
+            return false;
+        }
+    }
+
     *provider = root;
     return true;
 }
