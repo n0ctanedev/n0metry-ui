@@ -8,6 +8,37 @@ import N0metry.Geometry 1.0 as Geometry
 
 TestCase {
     id: testCase
+
+    Component {
+        id: multiInstanceSurfaceComponent
+
+        Item {
+            id: multiInstanceSurface
+            property alias geometry: multiInstanceGeometry
+            property alias renderer: multiInstanceRenderer
+
+            Geometry.Shape {
+                id: multiInstanceGeometry
+                anchors.fill: parent
+            }
+
+            QuickShapes.Shape {
+                id: multiInstanceRenderer
+                anchors.fill: parent
+
+                ShapePath {
+                    fillColor: "#9bc9ef"
+                    strokeColor: "#294f70"
+                    strokeWidth: 1
+
+                    PathSvg {
+                        path: multiInstanceGeometry.outerPathData
+                    }
+                }
+            }
+        }
+    }
+
     name: "N0metryGeometryProvider"
     when: windowShown
 
@@ -330,6 +361,73 @@ TestCase {
         compare(shape.width, 220)
         verify(shape.geometryValid, shape.diagnostic)
         verify(shape.outerPathData !== before)
+    }
+
+
+    function test_multiInstanceSceneCreationMeasurement()
+    {
+        updateSelectedProfile({
+            cornerPower: 0.5,
+            borderWidth: 0
+        })
+
+        const instanceCount = 20
+        const roundCount = 3
+        const creationSamples = []
+        const renderSamples = []
+        const destructionSamples = []
+
+        for (let round = 0; round < roundCount; ++round) {
+            const instances = []
+            const creationStart = Date.now()
+
+            for (let index = 0; index < instanceCount; ++index) {
+                const instance = multiInstanceSurfaceComponent.createObject(testCase, {
+                    x: 12 + (index % 4) * 72,
+                    y: 150 + Math.floor(index / 4) * 48,
+                    width: 64,
+                    height: 40
+                })
+                verify(instance !== null, "Multi-instance geometry component creation failed.")
+                instances.push(instance)
+            }
+
+            creationSamples.push(Date.now() - creationStart)
+            tryVerify(function() {
+                return instances.every(function(instance) {
+                    return instance.geometry.geometryValid
+                        && instance.geometry.outerPathData.length > 0
+                })
+            }, 5000)
+
+            const renderStart = Date.now()
+            verify(waitForRendering(instances[0].renderer, 5000))
+            renderSamples.push(Date.now() - renderStart)
+
+            const destructionStart = Date.now()
+            for (let index = 0; index < instances.length; ++index)
+                instances[index].destroy()
+            wait(0)
+            destructionSamples.push(Date.now() - destructionStart)
+        }
+
+        function median(values)
+        {
+            const sorted = values.slice().sort(function(a, b) { return a - b })
+            return sorted[Math.floor(sorted.length / 2)]
+        }
+
+        console.log(
+            "M17_GEOMETRY_SCENE backend=software-offscreen"
+            + " instances=" + instanceCount
+            + " rounds=" + roundCount
+            + " create_ms=" + creationSamples.join(",")
+            + " create_median_ms=" + median(creationSamples)
+            + " render_ms=" + renderSamples.join(",")
+            + " render_median_ms=" + median(renderSamples)
+            + " destroy_ms=" + destructionSamples.join(",")
+            + " destroy_median_ms=" + median(destructionSamples)
+        )
     }
 
     function test_repeatedDimensionRegenerationMeasurement() {
