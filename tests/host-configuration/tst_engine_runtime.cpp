@@ -77,6 +77,38 @@ class EngineRuntimeTests final : public QObject
     Q_OBJECT
 
 private slots:
+    void productionRuntimePluginLoadsTheTrustedInstalledComposition()
+    {
+        QQmlEngine engine;
+        engine.addImportPath(QString::fromUtf8(N0METRY_PUBLIC_QML_INSTALL_IMPORT_ROOT));
+        engine.addImportPath(QString::fromUtf8(N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT));
+
+        QQmlComponent component(&engine);
+        component.setData(
+            QByteArrayLiteral(
+                "import QtQml\\n"
+                "import N0metry.Runtime 1.0 as Runtime\\n"
+                "QtObject {\\n"
+                "    readonly property bool runtimeReady: Runtime.Status.ready\\n"
+                "    readonly property string activeSkin: Runtime.Status.activeSkin\\n"
+                "    readonly property string runtimeDiagnostic: Runtime.Status.diagnostic\\n"
+                "}\\n"
+            ),
+            QUrl(QStringLiteral("qrc:/n0metry-production-runtime-bootstrap.qml"))
+        );
+        QVERIFY2(component.isReady() || component.isError(), qPrintable(component.errorString()));
+        QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+
+        QObject *const probe = component.create();
+        QVERIFY2(probe, qPrintable(component.errorString()));
+        QVERIFY2(
+            probe->property("runtimeReady").toBool(),
+            qPrintable(probe->property("runtimeDiagnostic").toString())
+        );
+        QCOMPARE(probe->property("activeSkin").toString(), QStringLiteral("n0ctanedev.n0ir"));
+        delete probe;
+    }
+
     void twoEnginesLoadInstalledSkinAndShareGlobalConfiguration()
     {
         QTemporaryDir configurationDirectory;

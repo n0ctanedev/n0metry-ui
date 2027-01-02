@@ -65,6 +65,8 @@ target_compile_definitions(tst_engine_runtime
         N0METRY_TEST_PROVIDER_ROOT="${N0METRY_TEST_PROVIDER_ROOT}"
         N0METRY_TEST_SKIN_ROOT="${N0METRY_TEST_SKIN_ROOT}"
         N0METRY_TEST_QML_IMPORT_ROOT="${N0METRY_TEST_QML_IMPORT_ROOT}"
+        N0METRY_PUBLIC_QML_INSTALL_IMPORT_ROOT="${N0METRY_TEST_QML_IMPORT_ROOT}"
+        N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT="${CMAKE_BINARY_DIR}/tests/qml-platform-smoke/provider-install/share/n0metry/qml"
 )
 
 target_link_libraries(tst_engine_runtime
