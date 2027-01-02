@@ -1,7 +1,7 @@
 execute_process(
     COMMAND id -u
     OUTPUT_VARIABLE N0METRY_TEST_TRUSTED_UID
-    OUTPUT_STRIP_TRAILING_WHITESPACE
+    OUTPUT_STRIPPING_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY
 )
 
@@ -10,6 +10,9 @@ set(N0METRY_TEST_PROVIDER_ROOT
 )
 set(N0METRY_TEST_SKIN_ROOT
     "${CMAKE_BINARY_DIR}/tests/qml-platform-smoke/provider-install/share/n0metry/skins"
+)
+set(N0METRY_TEST_QML_IMPORT_ROOT
+    "${CMAKE_BINARY_DIR}/tests/qml-platform-smoke/provider-install/${CMAKE_INSTALL_LIBDIR}/qt6/qml"
 )
 
 qt_add_executable(tst_global_configuration
@@ -51,4 +54,31 @@ target_link_libraries(tst_provider_composition
 add_test(NAME host-provider-composition COMMAND tst_provider_composition)
 set_tests_properties(host-provider-composition PROPERTIES
     TIMEOUT 30
+)
+
+qt_add_executable(tst_engine_runtime
+    tst_engine_runtime.cpp
+)
+
+target_compile_definitions(tst_engine_runtime
+    PRIVATE
+        N0METRY_TEST_PROVIDER_ROOT="${N0METRY_TEST_PROVIDER_ROOT}"
+        N0METRY_TEST_SKIN_ROOT="${N0METRY_TEST_SKIN_ROOT}"
+        N0METRY_TEST_QML_IMPORT_ROOT="${N0METRY_TEST_QML_IMPORT_ROOT}"
+)
+
+target_link_libraries(tst_engine_runtime
+    PRIVATE
+        n0metry_host_runtime
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::Test
+)
+
+add_test(NAME host-engine-runtime COMMAND tst_engine_runtime)
+set_tests_properties(host-engine-runtime PROPERTIES
+    TIMEOUT 45
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
