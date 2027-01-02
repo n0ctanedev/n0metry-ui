@@ -167,6 +167,101 @@ private slots:
         ));
         QVERIFY(diagnostic.contains(QStringLiteral("exactly the eight canonical")));
     }
+
+    void rejectsSymbolicLinkProviderAndSkinRoots()
+    {
+        QTemporaryDir temporaryDirectory;
+        QVERIFY(temporaryDirectory.isValid());
+
+        const QString providerRoot = QString::fromUtf8(N0METRY_TEST_PROVIDER_ROOT);
+        const QString skinRoot = QString::fromUtf8(N0METRY_TEST_SKIN_ROOT);
+        const QString linkedProviderRoot =
+            QDir(temporaryDirectory.path()).filePath(QStringLiteral("providers-link"));
+        const QByteArray providerTarget = QFile::encodeName(providerRoot);
+        const QByteArray providerLink = QFile::encodeName(linkedProviderRoot);
+        QCOMPARE(::symlink(providerTarget.constData(), providerLink.constData()), 0);
+
+        ProviderCompositionResolver resolver(N0METRY_TEST_TRUSTED_UID);
+        ProviderCompositionSelection selection;
+        QString diagnostic;
+        QVERIFY(!resolver.resolve(
+            linkedProviderRoot, skinRoot, QStringLiteral("n0ctanedev.n0ir"),
+            &selection, &diagnostic
+        ));
+        QVERIFY(diagnostic.contains(QStringLiteral("symbolic link")));
+        QVERIFY(selection.providers.isEmpty());
+
+        const QString linkedSkinRoot =
+            QDir(temporaryDirectory.path()).filePath(QStringLiteral("skins-link"));
+        const QByteArray skinTarget = QFile::encodeName(skinRoot);
+        const QByteArray skinLink = QFile::encodeName(linkedSkinRoot);
+        QCOMPARE(::symlink(skinTarget.constData(), skinLink.constData()), 0);
+
+        diagnostic.clear();
+        QVERIFY(!resolver.resolve(
+            providerRoot, linkedSkinRoot, QStringLiteral("n0ctanedev.n0ir"),
+            &selection, &diagnostic
+        ));
+        QVERIFY(diagnostic.contains(QStringLiteral("symbolic link")));
+        QVERIFY(selection.providers.isEmpty());
+    }
+
+    void rejectsNestedSymbolicLinksInsideTrustedSkinTree()
+    {
+        QTemporaryDir temporaryDirectory;
+        QVERIFY(temporaryDirectory.isValid());
+        const QString linkedEntry =
+            QDir(temporaryDirectory.path()).filePath(QStringLiteral("external-skin-tree"));
+        const QByteArray target = QFile::encodeName(
+            QString::fromUtf8(N0METRY_TEST_SKIN_ROOT)
+        );
+        const QByteArray link = QFile::encodeName(linkedEntry);
+        QCOMPARE(::symlink(target.constData(), link.constData()), 0);
+
+        ProviderCompositionResolver resolver(N0METRY_TEST_TRUSTED_UID);
+        ProviderCompositionSelection selection;
+        QString diagnostic;
+        QVERIFY(!resolver.resolve(
+            QString::fromUtf8(N0METRY_TEST_PROVIDER_ROOT),
+            temporaryDirectory.path(),
+            QStringLiteral("n0ctanedev.n0ir"),
+            &selection,
+            &diagnostic
+        ));
+        QVERIFY(diagnostic.contains(QStringLiteral("symbolic link")));
+        QVERIFY(selection.providers.isEmpty());
+    }
+
+    void rejectsMissingProviderGroupWithoutPartialSelection()
+    {
+        QTemporaryDir temporaryDirectory;
+        QVERIFY(temporaryDirectory.isValid());
+        QJsonObject skin = readObject(QDir(QString::fromUtf8(N0METRY_TEST_SKIN_ROOT))
+                                          .filePath(QStringLiteral("n0ctanedev.n0ir/skin.json")));
+        QVERIFY(!skin.isEmpty());
+        QJsonObject pins = skin.value(QStringLiteral("providers")).toObject();
+        QJsonObject geometryPin = pins.value(QStringLiteral("Geometry")).toObject();
+        geometryPin.insert(QStringLiteral("packageId"), QStringLiteral("missing.owner"));
+        pins.insert(QStringLiteral("Geometry"), geometryPin);
+        skin.insert(QStringLiteral("providers"), pins);
+
+        QString writtenPath;
+        QVERIFY(writeSkinManifest(temporaryDirectory.path(), skin, &writtenPath));
+        ProviderCompositionResolver resolver(N0METRY_TEST_TRUSTED_UID);
+        ProviderCompositionSelection selection;
+        QString diagnostic;
+        QVERIFY(!resolver.resolve(
+            QString::fromUtf8(N0METRY_TEST_PROVIDER_ROOT),
+            temporaryDirectory.path(),
+            QStringLiteral("n0ctanedev.n0ir"),
+            &selection,
+            &diagnostic
+        ));
+        QVERIFY(!diagnostic.isEmpty());
+        QVERIFY(selection.providers.isEmpty());
+    }
+
+
 };
 
 QTEST_GUILESS_MAIN(ProviderCompositionTests)

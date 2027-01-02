@@ -68,6 +68,7 @@ private:
                           const QJsonObject &defaults, QString *diagnostic) const;
     void applyGlobalSnapshot(const QVariantMap &snapshot, qulonglong revision);
 
+    bool m_initialized = false;
     QPointer<QQmlEngine> m_engine;
     QString m_providerRoot;
     QString m_skinRoot;

@@ -339,6 +339,45 @@ private slots:
         );
     }
 
+
+    void repeatedInitializationDoesNotRebuildEngineState()
+    {
+        QTemporaryDir configurationDirectory;
+        QVERIFY(configurationDirectory.isValid());
+
+        QQmlEngine engine;
+        const QString importRoot = QString::fromUtf8(N0METRY_TEST_QML_IMPORT_ROOT);
+        QVERIFY(QDir(importRoot).exists());
+        engine.addImportPath(importRoot);
+
+        EngineRuntimeHost host(
+            &engine,
+            QString::fromUtf8(N0METRY_TEST_PROVIDER_ROOT),
+            QString::fromUtf8(N0METRY_TEST_SKIN_ROOT),
+            configurationDirectory.path(),
+            ::getuid()
+        );
+
+        QString diagnostic;
+        QVERIFY2(host.initialize(&diagnostic), qPrintable(diagnostic));
+        EngineRuntimeContext *const context = host.runtimeContext();
+        auto *const coordinator = host.configurationCoordinator();
+        QObject *const geometry = context->geometryProvider();
+        QObject *const sfx = context->sfxProvider();
+        const qulonglong generation = context->generation();
+        QVERIFY(geometry);
+        QVERIFY(sfx);
+
+        QVERIFY2(host.initialize(&diagnostic), qPrintable(diagnostic));
+        QCOMPARE(host.runtimeContext(), context);
+        QCOMPARE(host.configurationCoordinator(), coordinator);
+        QCOMPARE(context->geometryProvider(), geometry);
+        QCOMPARE(context->sfxProvider(), sfx);
+        QCOMPARE(context->generation(), generation);
+        QVERIFY(context->ready());
+    }
+
+
 };
 
 QTEST_MAIN(EngineRuntimeTests)
