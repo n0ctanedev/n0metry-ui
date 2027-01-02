@@ -13,6 +13,16 @@ public:
     void initializeEngine(QQmlEngine *engine, const char *uri) override
     {
         Q_UNUSED(uri);
+
+        // Explicit host integrations (including embedders and test harnesses)
+        // own their engine context. The optional extension must never replace
+        // an already-published private runtime context.
+        const QVariant existingRuntime = engine->rootContext()->contextProperty(
+            QStringLiteral("n0metryRuntime")
+        );
+        if (existingRuntime.isValid() && !existingRuntime.isNull())
+            return;
+
         auto *host = new N0metry::Host::EngineRuntimeHost(engine, {}, {}, {}, 0, engine);
         QString diagnostic;
         if (!host->initialize(&diagnostic) && !diagnostic.isEmpty())
