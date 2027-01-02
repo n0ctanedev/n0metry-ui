@@ -591,6 +591,9 @@ bool ProviderCompositionResolver::resolve(
     selection->skinDirectory.clear();
     diagnostic->clear();
 
+    // Do not expose a partial provider set while validating a candidate skin.
+    ProviderCompositionSelection candidate;
+
     if (!validateTrustedTree(providerRoot, m_trustedOwnerId,
                              QStringLiteral("Trusted provider root"), diagnostic)
         || !validateTrustedTree(skinRoot, m_trustedOwnerId,
@@ -659,7 +662,7 @@ bool ProviderCompositionResolver::resolve(
         if (!validateProviderPackage(providerRoot, packageId, category, pin,
                                      m_trustedOwnerId, &package, diagnostic))
             return false;
-        selection->providers.insert(category, package);
+        candidate.providers.insert(category, package);
     }
 
     QHash<QString, int> visitState;
@@ -673,8 +676,8 @@ bool ProviderCompositionResolver::resolve(
         if (state == 2)
             return true;
         visitState.insert(category, 1);
-        const auto package = selection->providers.constFind(category);
-        if (package == selection->providers.cend()) {
+        const auto package = candidate.providers.constFind(category);
+        if (package == candidate.providers.cend()) {
             *diagnostic = QStringLiteral("The selected provider composition is missing dependency '%1'.").arg(category);
             return false;
         }
@@ -701,8 +704,9 @@ bool ProviderCompositionResolver::resolve(
             return false;
     }
 
-    selection->skinId = skinId;
-    selection->skinDirectory = QFileInfo(skinDirectory).canonicalFilePath();
+    candidate.skinId = skinId;
+    candidate.skinDirectory = QFileInfo(skinDirectory).canonicalFilePath();
+    *selection = candidate;
     diagnostic->clear();
     return true;
 }
