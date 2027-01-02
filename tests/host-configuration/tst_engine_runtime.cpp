@@ -129,6 +129,37 @@ private slots:
         QVERIFY(firstHost.runtimeContext()->geometryProvider()
                 != secondHost.runtimeContext()->geometryProvider());
 
+        QObject *const firstSfx = firstHost.runtimeContext()->sfxProvider();
+        QObject *const secondSfx = secondHost.runtimeContext()->sfxProvider();
+        QVERIFY(firstSfx);
+        QVERIFY(secondSfx);
+        QVERIFY(firstSfx != secondSfx);
+
+        QObject *const firstPlayback = firstSfx->property("playbackService").value<QObject *>();
+        QObject *const secondPlayback = secondSfx->property("playbackService").value<QObject *>();
+        QVERIFY(firstPlayback);
+        QVERIFY(secondPlayback);
+        QVERIFY(firstPlayback != secondPlayback);
+        QCOMPARE(firstPlayback->parent(), firstSfx);
+        QCOMPARE(secondPlayback->parent(), secondSfx);
+
+        const QVariantList firstVoices = firstPlayback->property("voices").toList();
+        const QVariantList secondVoices = secondPlayback->property("voices").toList();
+        QCOMPARE(firstVoices.size(), 8);
+        QCOMPARE(secondVoices.size(), 8);
+        for (qsizetype i = 0; i < firstVoices.size(); ++i) {
+            QObject *const firstVoice = firstVoices.at(i).value<QObject *>();
+            QVERIFY(firstVoice);
+            QCOMPARE(firstVoice->parent(), firstPlayback);
+            for (qsizetype j = 0; j < secondVoices.size(); ++j) {
+                QObject *const secondVoice = secondVoices.at(j).value<QObject *>();
+                QVERIFY(secondVoice);
+                QVERIFY(firstVoice != secondVoice);
+            }
+            for (qsizetype j = i + 1; j < firstVoices.size(); ++j)
+                QVERIFY(firstVoice != firstVoices.at(j).value<QObject *>());
+        }
+
         const QVariantMap firstSfxSettings = sfxSettings(firstHost);
         const QVariantMap secondSfxSettings = sfxSettings(secondHost);
         const QVariantMap firstChannels = firstSfxSettings.value(QStringLiteral("channels")).toMap();
