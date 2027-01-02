@@ -8,6 +8,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <unistd.h>
+
 using N0metry::Host::ProviderCompositionResolver;
 using N0metry::Host::ProviderCompositionSelection;
 
