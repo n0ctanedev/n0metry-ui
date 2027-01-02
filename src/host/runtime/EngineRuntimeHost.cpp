@@ -690,7 +690,7 @@ void EngineRuntimeHost::reloadProviderSettings()
 bool EngineRuntimeHost::loadDefaultComposition(QString *diagnostic)
 {
     m_providerSettingsDiagnostics.clear();
-    m_providerSettingsStates.clear();
+    QHash<QString, ProviderSettingsState> candidateSettingsStates;
     ProviderCompositionResolver resolver(m_trustedOwnerId);
     ProviderCompositionSelection selection;
     if (!resolver.resolve(m_providerRoot, m_skinRoot,
@@ -725,7 +725,7 @@ bool EngineRuntimeHost::loadDefaultComposition(QString *diagnostic)
             state.defaults = package->defaults;
             state.schemaVersion = metadata.value(QStringLiteral("schemaVersion")).toInt();
             state.descriptors = metadata.value(QStringLiteral("properties")).toList();
-            m_providerSettingsStates.insert(category, state);
+            candidateSettingsStates.insert(category, state);
         }
     }
 
@@ -760,6 +760,7 @@ bool EngineRuntimeHost::loadDefaultComposition(QString *diagnostic)
     for (QObject *object : stagedObjects)
         object->setParent(m_engine);
     m_runtimeContext->publishProviders(candidate, selection.skinId, {});
+    m_providerSettingsStates = candidateSettingsStates;
     applyGlobalSnapshot(m_configurationCoordinator->snapshot(),
                         m_configurationCoordinator->revision());
     diagnostic->clear();
