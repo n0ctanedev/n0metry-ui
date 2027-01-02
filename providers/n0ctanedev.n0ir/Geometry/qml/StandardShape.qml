@@ -36,5 +36,4 @@ Item {
     readonly property real approximationTolerance: result.approximationTolerance
     readonly property real sampledApproximationDeviation: result.sampledApproximationDeviation
     readonly property real g1JoinError: result.g1JoinError
-
 }
