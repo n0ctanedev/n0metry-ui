@@ -393,8 +393,7 @@ TestCase {
             creationSamples.push(Date.now() - creationStart)
             tryVerify(function () {
                 return instances.every(function (instance) {
-                    return instance.geometry.geometryValid &&
-                        instance.geometry.outerPathData.length > 0
+                    return instance.geometry.geometryValid && instance.geometry.outerPathData.length > 0
                 })
             }, 5000)
 
