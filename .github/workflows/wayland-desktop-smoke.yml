@@ -43,25 +43,19 @@ jobs:
             sway \
             jq
           protocol_version="$(pkg-config --modversion wayland-protocols)"
-          python3 - "$protocol_version" <<'PY'
-          import sys
-          from packaging.version import Version
-          version = Version(sys.argv[1])
-          print(f"wayland-protocols: {version}")
-          if version < Version("1.41"):
-              raise SystemExit("Quickshell v0.3.2 requires wayland-protocols >= 1.41.")
-          PY
+          echo "wayland-protocols: $protocol_version"
+          dpkg --compare-versions "$protocol_version" ge 1.41
           wayland-scanner --version
           sway --version
 
-      - name: Install the exact N0metry Qt baseline including Qt Wayland
+      - name: Install the exact N0metry Qt 6.12.1 baseline
         uses: jurplel/install-qt-action@v4.5.0
         with:
           version: '6.12.1'
           host: linux
           target: desktop
           arch: linux_gcc_64
-          modules: qtshadertools qttasktree qtwayland
+          modules: qtshadertools qttasktree
           install-deps: true
 
       - name: Build and install the independent N0metry Qt Quick application
