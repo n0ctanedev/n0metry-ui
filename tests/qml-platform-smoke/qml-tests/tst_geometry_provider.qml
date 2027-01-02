@@ -363,7 +363,6 @@ TestCase {
         verify(shape.outerPathData !== before)
     }
 
-
     function test_multiInstanceSceneCreationMeasurement() {
         updateSelectedProfile({
             cornerPower: 0.5,
