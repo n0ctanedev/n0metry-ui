@@ -3,7 +3,7 @@ title: Global Configuration and Provider Settings
 description: M08 contract for N0metry-wide configuration, provider-scoped settings, validation, persistence, recovery and cross-engine propagation.
 ---
 
-**Status:** M08 configuration contract and test-only cross-engine snapshot proof (2026-12-29). The Qt 6.12.1 smoke fixture verifies that two independent `QQmlEngine` instances receive the same updated global snapshot through distinct engine-owned adapters, and that a rejected update leaves the last valid snapshot active. This is not a shipped production configuration service or settings UI; production host integration is implemented in the later QML/native milestones.
+**Status:** M08 defines the normative configuration/settings contract; M16 implements and CI-verifies the production Qt/Linux host persistence and cross-engine propagation path. The original M08 fixture remains the historical contract proof; the M16 production implementation and current verification are recorded in Section 11.
 
 ## 1. Scope and ownership
 
@@ -314,8 +314,8 @@ M08 defines configuration ownership, paths, schemas, merge semantics, validation
 - M09 defines provider/skin package lifecycle, trust, orphaned settings and package cleanup.
 - M11 establishes the native QML build/runtime foundation and retains the cross-engine contract test.
 - M14 implements the production SFX asset/backend path and validates supported local-file formats.
-- M16 integrates the production configuration coordinator, persistence and file-change propagation with independent Qt Quick applications and Quickshell.
-- M17 hardens concurrent processes, filesystem races, permission handling, engine teardown and performance.
+- M16 implemented the production configuration coordinator, persistence and file-change propagation with independent Qt Quick applications and Quickshell; see Section 11.
+- M17 hardens concurrent processes, filesystem races, permission handling, engine teardown, package compatibility and performance.
 
 ## References
 
@@ -326,3 +326,16 @@ M08 defines configuration ownership, paths, schemas, merge semantics, validation
 - [Qt 6.12 QSaveFile](https://doc.qt.io/qt-6.12/qsavefile.html)
 - [Qt 6.12 QFileSystemWatcher](https://doc.qt.io/qt-6.12/qfilesystemwatcher.html)
 - [Qt 6.12 QLockFile](https://doc.qt.io/qt-6.12/qlockfile.html)
+
+
+## 11. M16 production host implementation and verification
+
+The Linux host constructs one `EngineRuntimeHost` and one owned runtime context for each `QQmlEngine`. The host resolves the shared configuration directory through `GlobalConfigurationCoordinator`, attaches an engine-specific global-settings adapter, loads the selected provider composition and retains validated settings metadata for the active providers. Provider objects and live QML bindings are never shared between engines.
+
+The private runtime context exposes a host-backed update/reset bridge. A requested path must consist of non-empty string segments, resolve through the active provider's recursive `settingsMetadata`, and terminate at a property with `applyBehavior: Live`. The host validates the candidate against the provider schema (and validates SFX remaps as local supported WAV files), then calls the locked atomic `ProviderSettingsStore` update. The updated effective snapshot is installed on the existing provider object; the provider entry itself is not replaced. The SFX settings UI sends preset, channel-gain, WAV-remap and reset operations through this same path.
+
+A debounced `QFileSystemWatcher` observes the shared configuration root and active package-group directories. Each active engine independently loads and validates changed provider override documents and updates its own provider object. Invalid/malformed data is ignored, a diagnostic is exposed, and the last valid provider snapshot remains active. A subsequent valid file is applied and clears the diagnostic. Store writes use a lock and atomic replacement with owner-only permissions; validation failures leave the previously committed document untouched.
+
+**M16 verification:** Qt 6.12.1 QML platform smoke [#53231463856](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463856) and documentation build [#53231463989](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463989) passed on implementation head `3a2c5d039ba20091d2d5aa17bd5b3eb525db37b3`. The QML suite reported 108/108 passing and CTest passed 5/5 targets. The two-engine runtime test covers shared global configuration/skin with engine-owned provider objects, persisted SFX gain updates, observer propagation, rejected value preservation, targeted reset, malformed external-file last-known-good behavior and valid recovery. Real PulseAudio output captured 807,076 PCM samples (peak 12,183; RMS 659.04); the no-output fallback passed 3/3. Native build, staging/install, QML lint/formatting and source-hidden installed-path checks also passed.
+
+The public application API remains independent of host persistence internals. The Quickshell consumer owns screen/panel integration; the independent Qt Quick application is built without a Quickshell dependency. The CI environment is offscreen and does not claim a physical Wayland/X11 multi-display session; distribution/desktop compatibility and lifecycle hardening remain M17.

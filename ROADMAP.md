@@ -12,8 +12,9 @@ The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRAT
 |---|---|---|
 | Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
 | Public API, providers, runtime and configuration | M04–M10 | Complete — all design/API/provider contracts checkpointed |
-| QML implementation and provider migration | M11–M15 | Complete — M11–M15 checkpointed; Effects behavior remains gated by its law |
-| Desktop integration, hardening and closure | M16–M18 | In progress — M16 Quickshell and independent Qt Quick application integration active |
+| QML implementation and provider migration | M11–M16 | Complete — M11–M16 checkpointed; Effects behavior remains gated by its law |
+| Desktop integration and hardening | M17 | Active — performance, compatibility, packaging and security verification |
+| Final documentation reconciliation and closure | M18 | Pending — final cross-repository audit and owner review preparation |
 
 ### M04 checkpoint — complete
 
@@ -379,3 +380,12 @@ The installed Typography, Iconography, Motion and SFX providers are complete and
 All thirteen canonical Components, five Layouts and five Primitives are implemented behind public QML modules. The public guide, installed-provider boundary, component semantics, focus/accessibility, keyboard/pointer behavior, overlay lifecycles, SFX dispatch and visual control paths are covered by the QML test suite. The visual test waits for one shared frame before capturing each control region, retaining image/alpha checks without waiting for nonexistent per-item window frames.
 
 On implementation head ea4462323929bee3d64bf029136228227acb4e6a, [QML platform smoke #53208610175](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53208610175) passed 108 Qt Quick tests and CTest 1/1, with staged installed-path provider tests, QML lint and formatting (77 parsed; 40 curated formatted). The PulseAudio output capture contained 808,278 samples (peak 7,246; RMS 545.69), and no-output fallback passed 3/3. [Documentation build #53208610173](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53208610173) passed. D-149's shared Surface padding alias and regression test are complete. M16 is active; PR #37 remains draft and unmerged for owner review.
+
+
+## M16 production desktop integration checkpoint — complete (2027-01-02)
+
+The Quickshell consumer and independent Qt Quick application use the canonical public N0metry modules and share the production host configuration/provider model. The standalone Qt Quick application does not depend on Quickshell. Independent engines retain separate runtime/provider objects while receiving the same global configuration/active skin and validated provider override updates. Provider edits are atomically persisted, applied live, propagated through a debounced watcher, rejected without replacing the last valid state when invalid, and recovered after the file is corrected. SFX presets, per-channel gains and event WAV remaps use the persistent host service.
+
+Verification on `3a2c5d039ba20091d2d5aa17bd5b3eb525db37b3`: [Qt 6.12.1 QML platform smoke #53231463856](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463856) passed 108 Qt Quick tests and all 5 CTest targets; real PulseAudio capture reached 807,076 PCM samples (peak 12,183; RMS 659.04), and no-output fallback passed 3/3. [Documentation build #53231463989](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463989) passed. Physical compositor/multi-display sessions, hardware performance and distribution packaging remain M17 hardening, not implied by offscreen CI.
+
+**Next:** M17 — performance, compatibility, packaging and security hardening. PR #37 remains open and draft pending the owner's final review.
