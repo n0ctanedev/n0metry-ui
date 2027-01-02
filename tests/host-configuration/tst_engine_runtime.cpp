@@ -2,6 +2,7 @@
 #include "EngineRuntimeContext.h"
 
 #include <QDir>
+#include <QJsonValue>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QTemporaryDir>
