@@ -1,5 +1,6 @@
 #include "EngineRuntimeHost.h"
 #include "EngineRuntimeContext.h"
+#include "GlobalConfigurationCoordinator.h"
 
 #include <QDir>
 #include <QJsonValue>
