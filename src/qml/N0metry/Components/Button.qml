@@ -187,19 +187,26 @@ FocusScope {
         Keys.priority: Keys.BeforeItem
         Keys.onPressed: function (event) {
             internal.accessibilityFocusActive = false
+            if (event.isAutoRepeat) {
+                // A repeated key-down must not reach Controls.Button as a new
+                // semantic press. The original key release still closes the
+                // one active interaction normally.
+                event.accepted = true
+                return
+            }
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 internal.activeContext = {
                     inputSource: "keyboard",
                     keyboardKind: "unknown",
                     keyClass: "confirm",
                     keyIdentity: event.key === Qt.Key_Space ? "space" : event.key === Qt.Key_Return ? "return" : "enter",
-                    isAutoRepeat: event.isAutoRepeat === true
+                    isAutoRepeat: false
                 }
             }
         }
 
         onPressed: {
-            if (internal.activeContext.inputSource === "pointer")
+            if (internal.activeContext.inputSource === "pointer" || internal.interactionActive)
                 return
             if (internal.activeContext.inputSource === "unknown") {
                 internal.activeContext = {
