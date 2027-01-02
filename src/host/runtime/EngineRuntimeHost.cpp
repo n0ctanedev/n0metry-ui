@@ -682,8 +682,7 @@ void EngineRuntimeHost::reloadProviderSettings()
         }
     }
 
-    m_runtimeContext->setSettingsDiagnostic(diagnostics.join(QLatin1Char('
-')));
+    m_runtimeContext->setSettingsDiagnostic(diagnostics.join(QLatin1Char('\n')));
     ensureProviderSettingsWatches();
 }
 
