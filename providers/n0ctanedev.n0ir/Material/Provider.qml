@@ -123,6 +123,7 @@ QtObject {
         schemaVersion: 1,
         properties: [{
             name: "opacityScale",
+            applyBehavior: "Live",
             type: "real",
             description: "Provider-wide Material opacity multiplier.",
             minimum: 0,

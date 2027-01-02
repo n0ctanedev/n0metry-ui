@@ -11,6 +11,7 @@ QtObject {
         return ["instant", "micro", "standard", "emphasized", "long", "enter", "exit", "loop"].map(function (name) {
             return {
                 name: name,
+                applyBehavior: "Live",
                 type: "real",
                 description: "Provider duration for the " + name + " motion role, in milliseconds.",
                 minimum: 0
@@ -22,6 +23,7 @@ QtObject {
         return ["enter", "exit", "emphasized", "standard"].map(function (name) {
             return {
                 name: name,
+                applyBehavior: "Live",
                 type: "string",
                 description: "Provider easing function for " + name + " motion.",
                 enumValues: ["linear", "inCubic", "inOutCubic", "outCubic", "inQuad", "inOutQuad", "outQuad"]
@@ -34,12 +36,14 @@ QtObject {
             properties: [
                 {
                     name: "durations",
+                    applyBehavior: "Live",
                     type: "object",
                     description: "N0ir motion-role durations.",
                     properties: durationDescriptors()
                 },
                 {
                     name: "easing",
+                    applyBehavior: "Live",
                     type: "object",
                     description: "N0ir easing functions by motion role.",
                     properties: easingDescriptors()

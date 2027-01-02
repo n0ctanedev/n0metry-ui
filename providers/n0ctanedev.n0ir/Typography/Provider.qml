@@ -13,17 +13,20 @@ QtObject {
         return [
             {
                 name: "family",
+                applyBehavior: "Live",
                 type: "string",
                 description: "Installed font family name or generic Qt font family."
             },
             {
                 name: "pixelSize",
+                applyBehavior: "Live",
                 type: "real",
                 description: "Baseline role size in N0metry logical units.",
                 minimum: 1
             },
             {
                 name: "weight",
+                applyBehavior: "Live",
                 type: "integer",
                 description: "Qt font weight from 100 through 900.",
                 minimum: 100,
@@ -31,6 +34,7 @@ QtObject {
             },
             {
                 name: "lineHeight",
+                applyBehavior: "Live",
                 type: "real",
                 description: "Proportional line-height factor.",
                 minimum: 0.8,
@@ -38,6 +42,7 @@ QtObject {
             },
             {
                 name: "letterSpacing",
+                applyBehavior: "Live",
                 type: "real",
                 description: "Baseline letter-spacing adjustment."
             }
@@ -49,6 +54,7 @@ QtObject {
         return names.map(function (name) {
             return {
                 name: name,
+                applyBehavior: "Live",
                 type: "object",
                 description: "Provider-owned values for the " + name + " typography role.",
                 properties: roleFields()
@@ -61,6 +67,7 @@ QtObject {
             properties: [
                 {
                     name: "roles",
+                    applyBehavior: "Live",
                     type: "object",
                     description: "N0ir baseline family, size, weight, line-height and tracking per semantic role.",
                     properties: roleDescriptors()

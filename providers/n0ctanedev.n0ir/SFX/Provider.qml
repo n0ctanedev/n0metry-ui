@@ -45,6 +45,7 @@ Item {
         return events.map(function (event) {
             return {
                 name: event.id,
+                applyBehavior: "Live",
                 type: "string",
                 description: "Absolute local WAV path overriding only this event's packaged sound."
             }
@@ -56,21 +57,25 @@ Item {
             properties: [
                 {
                     name: "channels",
+                    applyBehavior: "Live",
                     type: "object",
                     description: "The fixed N0metry Events, Attentions and Response playback channels.",
                     properties: [
                         {
                             name: "Events",
+                            applyBehavior: "Live",
                             type: "object",
                             description: "Direct interaction and semantic action-result playback.",
                             properties: [
                                 {
                                     name: "enabled",
+                                    applyBehavior: "Live",
                                     type: "boolean",
                                     description: "Whether Events-channel playback is enabled."
                                 },
                                 {
                                     name: "gain",
+                                    applyBehavior: "Live",
                                     type: "real",
                                     description: "Normalized Events-channel gain.",
                                     minimum: 0,
@@ -80,16 +85,19 @@ Item {
                         },
                         {
                             name: "Attentions",
+                            applyBehavior: "Live",
                             type: "object",
                             description: "Attention cues for overlays, notifications and outcomes.",
                             properties: [
                                 {
                                     name: "enabled",
+                                    applyBehavior: "Live",
                                     type: "boolean",
                                     description: "Whether Attentions-channel playback is enabled."
                                 },
                                 {
                                     name: "gain",
+                                    applyBehavior: "Live",
                                     type: "real",
                                     description: "Normalized Attentions-channel gain.",
                                     minimum: 0,
@@ -99,16 +107,19 @@ Item {
                         },
                         {
                             name: "Response",
+                            applyBehavior: "Live",
                             type: "object",
                             description: "Cosmetic and low-level input-response playback.",
                             properties: [
                                 {
                                     name: "enabled",
+                                    applyBehavior: "Live",
                                     type: "boolean",
                                     description: "Whether Response-channel playback is enabled."
                                 },
                                 {
                                     name: "gain",
+                                    applyBehavior: "Live",
                                     type: "real",
                                     description: "Normalized Response-channel gain.",
                                     minimum: 0,
@@ -120,6 +131,7 @@ Item {
                 },
                 {
                     name: "eventOverrides",
+                    applyBehavior: "Live",
                     type: "object",
                     description: "User-owned event-to-local-file mappings. A mapping changes the clip, never the event identity or channel.",
                     properties: overrideSettingDescriptors()
