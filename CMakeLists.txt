@@ -40,6 +40,17 @@ set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 # the production bootstrap used by ordinary Qt Quick applications.
 add_subdirectory(src/host)
 add_subdirectory(src/qml)
+add_subdirectory(apps/quickstart)
+
+# Quickshell is an optional desktop-shell consumer. It is intentionally shipped
+# as an ordinary QML config and does not become a dependency of Qt Quick apps.
+install(
+    FILES
+        "${CMAKE_SOURCE_DIR}/quickshell/shell.qml"
+        "${CMAKE_SOURCE_DIR}/quickshell/README.md"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/n0metry/examples/quickshell"
+    COMPONENT Examples
+)
 
 # Install the default, complete N0ir provider group and its matching skin pack.
 # Provider packages remain flat and retain their own metadata/defaults/assets.
@@ -69,6 +80,8 @@ if(BUILD_TESTING)
         "${CMAKE_SOURCE_DIR}/tests/*.qml"
     )
     set(N0METRY_QML_FORMAT_SOURCES
+        "${CMAKE_SOURCE_DIR}/apps/quickstart/Main.qml"
+        "${CMAKE_SOURCE_DIR}/quickshell/shell.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metryPrivate/Components/SurfaceRegion.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metryPrivate/Components/ComponentSfx.qml"
         "${CMAKE_SOURCE_DIR}/src/qml/N0metryPrivate/Components/FocusIndicator.qml"
