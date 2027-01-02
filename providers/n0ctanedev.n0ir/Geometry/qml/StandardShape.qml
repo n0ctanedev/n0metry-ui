@@ -20,7 +20,7 @@ Item {
         const profiles = settings.profiles || ({})
         return selectedProfileId.length > 0 ? (profiles[selectedProfileId] || null) : null
     }
-    readonly property var result: profile ? geometryMath.build(width, height, profile.cornerExtent, profile.cornerPower, profile.cornerSmoothing, profile.borderWidth, profile.borderAlignment) : geometryMath.invalidResult(surfaceRole.length > 0 ? "The active Geometry provider has no profile for canonical Surface role '" + surfaceRole + "'." : "The active Geometry provider has no valid defaultProfile.")
+    readonly property var result: profile ? Internal.GeometryMath.build(width, height, profile.cornerExtent, profile.cornerPower, profile.cornerSmoothing, profile.borderWidth, profile.borderAlignment) : Internal.GeometryMath.invalidResult(surfaceRole.length > 0 ? "The active Geometry provider has no profile for canonical Surface role '" + surfaceRole + "'." : "The active Geometry provider has no valid defaultProfile.")
 
     readonly property bool geometryValid: profile !== null && result.valid
     readonly property string diagnostic: result.diagnostic
@@ -37,7 +37,4 @@ Item {
     readonly property real sampledApproximationDeviation: result.sampledApproximationDeviation
     readonly property real g1JoinError: result.g1JoinError
 
-    Internal.GeometryMath {
-        id: geometryMath
-    }
 }

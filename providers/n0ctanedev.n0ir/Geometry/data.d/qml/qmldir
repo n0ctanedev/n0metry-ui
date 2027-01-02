@@ -1,1 +1,1 @@
-internal GeometryMath GeometryMath.qml
+singleton GeometryMath GeometryMath.qml
