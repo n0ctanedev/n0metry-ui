@@ -28,7 +28,7 @@
           <div class="rail-slider"><label for="color-layer-contrast">CONTRAST <output data-contrast-output>100%</output></label><input id="color-layer-contrast" type="range" min="0" max="100" value="100" data-contrast/><small>Shapes tonal separation. Neutral surfaces/text respond fully; accent roles use a smaller response to preserve their identity.</small></div>
           <div class="rail-slider neon-slider"><label for="color-layer-neon">NEON <output data-neon-output>100% · BASE</output></label><input id="color-layer-neon" type="range" min="0" max="300" value="100" data-neon/><small>100% is the locked baseline. 100–300% adds progressively stronger chromatic overdrive and a small extra lightness lift. Neutral roles stay protected; no glow.</small></div>
           <div class="rail-actions"><button type="button" class="reset-button" data-reset>Reset</button><button type="button" class="export-button" data-export>Export JSON ↓</button></div>
-          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir · OKLCH · One seed · Two variants</span><span data-contrast-summary>WCAG AA · fixed targets</span></div>
+          <div class="rail-live"><i class="live-indicator"></i><span data-layer-summary>N0ir · OKLCH · One seed · Tint 1 + Tint 2</span><span data-contrast-summary>WCAG AA · fixed targets</span></div>
         </section>
         
       
@@ -49,7 +49,7 @@
               <div class="semantic-app-title">
                 <span class="semantic-eyebrow">COLOUR SYSTEM</span>
                 <strong>Semantic roles</strong>
-                <small>21 tokens · two tint variants per role</small>
+                <small>21 tokens · Tint 1 + Tint 2 per role</small>
               </div>
               <label class="token-search semantic-search">
                 <span>⌕</span>
@@ -58,7 +58,7 @@
             </div>
             
             <div class="semantic-token-list" data-token-list aria-live="polite"></div>
-            <footer class="semantic-list-footer"><span data-role-count>21 roles</span><span>T1 · Expressive&nbsp;&nbsp; T2 · Restrained</span></footer>
+            <footer class="semantic-list-footer"><span data-role-count>21 roles</span><span>T1 · Tint 1&nbsp;&nbsp; T2 · Tint 2</span></footer>
           </div>
         </div>
       </section>
@@ -133,7 +133,7 @@
               </div>
             </main>
           </div>
-          <div class="window-footer"><span>2 variants per semantic role</span><span data-preview-colors>Variant 01 / Variant 02</span></div>
+          <div class="window-footer"><span>2 tint slots per semantic role</span><span data-preview-colors>Tint 1 / Tint 2</span></div>
         </div>
       </section>
 
@@ -160,7 +160,7 @@
       </div>
 
     <footer class="lab-footer">
-      <div><strong>N0IR · DEFAULT COLOR PROVIDER · V1.0.0</strong><span>Locked OKLCH mathematics · deterministic palette · two variants per semantic role</span></div>
+      <div><strong>N0IR · DEFAULT COLOR PROVIDER · V1.0.0</strong><span>Locked OKLCH mathematics · deterministic palette · two named tint slots per semantic role</span></div>
       <p>N0ir is the built-in default Color provider. Its OKLCH response curves, role weights, Neon range, and accessibility rules are frozen for V1. The Engine validates and publishes the provider output; it does not own the palette calculation.</p>
     </footer>
   </div>
@@ -195,7 +195,7 @@
     let selectedRole = "background.canvas";
 
     const role = (id) => result.roles[id];
-    const variant = (id, index = 0) => role(id).variants[index];
+    const tint = (id, slot = "tint1") => role(id)[slot];
     const escapeText = (value) => String(value)
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
@@ -206,39 +206,39 @@
     function applyPreviewColors() {
       const preview = $("[data-file-window]");
       const values = {
-        "--pv-background": variant("background.canvas", 0).value,
-        "--pv-background-alt": variant("background.canvas", 1).value,
-        "--pv-surface": variant("surface.base", 0).value,
-        "--pv-surface-alt": variant("surface.base", 1).value,
-        "--pv-raised": variant("surface.raised", 0).value,
-        "--pv-raised-alt": variant("surface.raised", 1).value,
-        "--pv-sunken": variant("surface.sunken", 0).value,
-        "--pv-overlay": variant("surface.overlay", 0).value,
-        "--pv-text": variant("text.primary", 0).value,
-        "--pv-text-alt": variant("text.primary", 1).value,
-        "--pv-text-secondary": variant("text.secondary", 0).value,
-        "--pv-text-secondary-alt": variant("text.secondary", 1).value,
-        "--pv-muted": variant("text.muted", 0).value,
-        "--pv-muted-alt": variant("text.muted", 1).value,
-        "--pv-border": variant("border.subtle", 0).value,
-        "--pv-border-alt": variant("border.subtle", 1).value,
-        "--pv-border-strong": variant("border.strong", 0).value,
-        "--pv-selection": variant("selection.background", 0).value,
-        "--pv-selection-alt": variant("selection.background", 1).value,
-        "--pv-action": variant("action.primary", 0).value,
-        "--pv-icon": variant("icon.primary", 0).value,
-        "--pv-icon-alt": variant("icon.secondary", 1).value,
-        "--pv-action-alt": variant("action.primary", 1).value,
-        "--pv-focus": variant("focus.ring", 0).value,
-        "--pv-success": variant("status.success", 0).value,
-        "--pv-warning": variant("status.warning", 0).value,
-        "--pv-danger": variant("status.danger", 0).value,
-        "--pv-info": variant("status.info", 0).value,
+        "--pv-background": tint("background.canvas", "tint1").value,
+        "--pv-background-alt": tint("background.canvas", "tint2").value,
+        "--pv-surface": tint("surface.base", "tint1").value,
+        "--pv-surface-alt": tint("surface.base", "tint2").value,
+        "--pv-raised": tint("surface.raised", "tint1").value,
+        "--pv-raised-alt": tint("surface.raised", "tint2").value,
+        "--pv-sunken": tint("surface.sunken", "tint1").value,
+        "--pv-overlay": tint("surface.overlay", "tint1").value,
+        "--pv-text": tint("text.primary", "tint1").value,
+        "--pv-text-alt": tint("text.primary", "tint2").value,
+        "--pv-text-secondary": tint("text.secondary", "tint1").value,
+        "--pv-text-secondary-alt": tint("text.secondary", "tint2").value,
+        "--pv-muted": tint("text.muted", "tint1").value,
+        "--pv-muted-alt": tint("text.muted", "tint2").value,
+        "--pv-border": tint("border.subtle", "tint1").value,
+        "--pv-border-alt": tint("border.subtle", "tint2").value,
+        "--pv-border-strong": tint("border.strong", "tint1").value,
+        "--pv-selection": tint("selection.background", "tint1").value,
+        "--pv-selection-alt": tint("selection.background", "tint2").value,
+        "--pv-action": tint("action.primary", "tint1").value,
+        "--pv-icon": tint("icon.primary", "tint1").value,
+        "--pv-icon-alt": tint("icon.secondary", "tint2").value,
+        "--pv-action-alt": tint("action.primary", "tint2").value,
+        "--pv-focus": tint("focus.ring", "tint1").value,
+        "--pv-success": tint("status.success", "tint1").value,
+        "--pv-warning": tint("status.warning", "tint1").value,
+        "--pv-danger": tint("status.danger", "tint1").value,
+        "--pv-info": tint("status.info", "tint1").value,
       };
       Object.entries(values).forEach(([name, value]) => { root.style.setProperty(name, value); preview.style.setProperty(name, value); });
 
-      const actionA = variant("action.primary", 0).value;
-      const actionB = variant("action.primary", 1).value;
+      const actionA = tint("action.primary", "tint1").value;
+      const actionB = tint("action.primary", "tint2").value;
       const darkInk = "#080B12";
       const whiteInk = "#FFFFFF";
       const actionText = contrastRatio(darkInk, actionA) >= contrastRatio(whiteInk, actionA) ? darkInk : whiteInk;
@@ -259,7 +259,7 @@
       let groupRows = null;
 
       for (const item of result.roleList) {
-        const searchable = [item.id, item.label, item.group, item.variants[0].value, item.variants[1].value].join(" ").toLowerCase();
+        const searchable = [item.id, item.label, item.group, item.tint1.value, item.tint2.value].join(" ").toLowerCase();
         if (query && !searchable.includes(query)) continue;
 
         if (item.group !== previousGroup) {
@@ -272,10 +272,10 @@
           groupName.textContent = item.group;
           const tintOneLabel = document.createElement("span");
           tintOneLabel.textContent = "T1";
-          tintOneLabel.title = "Tint 1 · Expressive";
+          tintOneLabel.title = "Tint 1 · provider-computed output";
           const tintTwoLabel = document.createElement("span");
           tintTwoLabel.textContent = "T2";
-          tintTwoLabel.title = "Tint 2 · Restrained";
+          tintTwoLabel.title = "Tint 2 · provider-computed output";
           heading.append(groupName, tintOneLabel, tintTwoLabel);
 
           groupRows = document.createElement("div");
@@ -302,7 +302,8 @@
 
         const values = document.createElement("span");
         values.className = "token-values";
-        item.variants.forEach((color, index) => {
+        ["tint1", "tint2"].forEach((slot) => {
+          const color = item[slot];
           const swatch = document.createElement("span");
           swatch.className = "token-swatch";
           swatch.style.backgroundColor = color.value;
@@ -312,8 +313,8 @@
           const hex = document.createElement("code");
           hex.textContent = color.value;
           swatch.appendChild(hex);
-          swatch.title = "Tint " + (index + 1) + " · " + color.value;
-          swatch.setAttribute("aria-label", "Tint " + (index + 1) + " " + color.value);
+          swatch.title = (slot === "tint1" ? "Tint 1" : "Tint 2") + " · " + color.value;
+          swatch.setAttribute("aria-label", (slot === "tint1" ? "Tint 1 " : "Tint 2 ") + color.value);
           values.appendChild(swatch);
         });
 
@@ -384,29 +385,33 @@
     function exportTokens() {
       const light = calculateActiveColorLayer({ ...state, appearance: "light" });
       const dark = calculateActiveColorLayer({ ...state, appearance: "dark" });
+      const serializeTint = (tint) => ({
+        value: tint.value,
+        source: tint.source,
+        sourceHue: tint.sourceHue,
+        oklch: tint.oklch,
+        toneAfterContrast: tint.toneAfterContrast,
+        finalTone: tint.finalTone,
+        contrastInfluence: tint.contrastInfluence,
+        requestedChroma: tint.requestedChroma,
+        neonChroma: tint.neonChroma,
+        maxChroma: tint.maxChroma,
+        chromaticWeight: tint.chromaticWeight,
+        neonProgress: tint.neonProgress,
+        neonBaseProgress: tint.neonBaseProgress,
+        neonOverdrive: tint.neonOverdrive,
+        neonBaseLightnessLift: tint.neonBaseLightnessLift,
+        neonOverdriveLightnessLift: tint.neonOverdriveLightnessLift,
+        neonLightnessLift: tint.neonLightnessLift,
+        gamutMapped: tint.gamutMapped,
+        contrast: tint.contrast,
+        formula: tint.formula,
+      });
       const serializeRoles = (palette) => Object.fromEntries(
-        palette.roleList.map((item) => [item.id, item.variants.map((variant) => ({
-          value: variant.value,
-          source: variant.source,
-          sourceHue: variant.sourceHue,
-          oklch: variant.oklch,
-          toneAfterContrast: variant.toneAfterContrast,
-          finalTone: variant.finalTone,
-          contrastInfluence: variant.contrastInfluence,
-          requestedChroma: variant.requestedChroma,
-          neonChroma: variant.neonChroma,
-          maxChroma: variant.maxChroma,
-          chromaticWeight: variant.chromaticWeight,
-          neonProgress: variant.neonProgress,
-          neonBaseProgress: variant.neonBaseProgress,
-          neonOverdrive: variant.neonOverdrive,
-          neonBaseLightnessLift: variant.neonBaseLightnessLift,
-          neonOverdriveLightnessLift: variant.neonOverdriveLightnessLift,
-          neonLightnessLift: variant.neonLightnessLift,
-          gamutMapped: variant.gamutMapped,
-          contrast: variant.contrast,
-          formula: variant.formula,
-        }))])
+        palette.roleList.map((item) => [item.id, {
+          tint1: serializeTint(item.tint1),
+          tint2: serializeTint(item.tint2),
+        }])
       );
       const payload = {
         metadata: {

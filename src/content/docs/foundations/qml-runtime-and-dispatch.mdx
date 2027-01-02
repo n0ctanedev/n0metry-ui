@@ -1,0 +1,154 @@
+---
+title: QML Runtime, Provider Composition and SFX Dispatch
+description: M07 runtime lifecycle, per-engine provider snapshots, automatic Surface-role resolution, and Engine-owned SFX event dispatch.
+---
+
+**Status:** M07 defines the per-engine runtime/facade/dispatch contract. M12/M13/M14 add verified provider implementations. M16 now supplies and CI-verifies the production Linux host integration, per-engine provider runtime, persistent settings updates and cross-engine refresh; historical milestone scopes remain separately identified below.
+
+## 1. Ownership
+
+Each `QQmlEngine` owns one private N0metry runtime context. It owns that engine's active provider snapshot, Surface-role resolver, SFX dispatcher, and one playback-service instance shared by all N0metry Components using that engine.
+
+The Linux desktop host owns trusted package discovery, persistence, file watching, and cross-engine propagation of validated settings/configuration snapshots. Live QML QObjects, provider entries, Component instances, dispatchers, and playback objects MUST NOT be shared across different QML engines.
+
+Applications continue to import the nine stable `N0metry.*` modules. They do not import provider packages, private runtime modules, or use a public provider/audio service locator. The public `N0metry.Runtime` module remains diagnostics/status only. Private QML naming is an API/governance boundary, not a sandbox.
+
+## 2. Runtime initialization and composition
+
+The host creates the Engine runtime context before loading any application QML that can instantiate N0metry Components. Components MUST NOT scan directories, read package metadata, load providers, own provider selection, or create per-component audio players.
+
+The host's trusted provider catalogue locates each selected flat package, validates `metadata.json`, loads its fixed `Provider.qml` root by installed file URL, validates the typed factories/settings metadata, and resolves explicit acyclic dependencies. Exactly one provider entry may be active for each category in a composition.
+
+Candidate activation is transactional:
+
+1. Load candidate entries/resources off to the side.
+2. Validate package identity/API/dependencies, category uniqueness, required factories, and complete Geometry/Material role coverage.
+3. Publish one immutable category-keyed provider snapshot and increment the runtime generation only after every check succeeds.
+4. On any failure, retain the previous snapshot and generation, emit a diagnostic, and discard the failed candidate. On initial failure, expose an unavailable/not-ready state rather than a partial composition.
+
+Stable public facade/type registrations never change. Facades switch their private implementation `Component`/Loader bindings behind the existing public type. Component state machines, public properties/signals, accessibility semantics, and immutable binding manifests remain N0metry-owned. Hot-swapping every in-flight edit/press/transition without interruption remains an M17 compatibility test.
+
+## 3. Automatic Surface-role resolution
+
+Every internal visual region declares one immutable canonical `n0.surface.*` role. The N0metry-owned role registry maps each role to one category export key. The resolver obtains the selected Geometry and Material factories using that **same export key**:
+
+```text
+Component visual region
+  -> canonical n0.surface.* role
+  -> N0metry Surface-role registry
+  -> matching Geometry + Material factories
+  -> Material consumes Color values via N0metry Theme
+  -> optional role-required visual Effects
+  -> rendered region
+```
+
+Both Geometry and Material factories MUST exist for the exact role. Unknown, duplicate, missing, or mismatched role coverage is a composition failure; the runtime MUST NOT substitute a nearby role or infer mappings from filenames. A conforming active Geometry/Material composition covers all 25 canonical Surface roles. The Component does not select Geometry, Material, Color or Effects providers.
+
+The exact Geometry-object-to-paint-object interface is finalized with the M12/M13 implementation contracts. M07 fixes role identity, matching, and category ownership without assuming every geometry implementation exposes the same Qt render-path type.
+
+## 4. SFX event-token dispatch and file mapping
+
+Each canonical `n0.sfx.*` token identifies one distinct event. The token is the event's canonical code/name, not an audio path or generic sound category. For example:
+
+- `n0.sfx.pointer.hover.enter` — pointer entered a hoverable target.
+- `n0.sfx.pointer.hover.leave` — pointer left a hoverable target.
+
+They are different events and can map to different clips. The selected SFX provider uses the exact token as a mapping key to a relative audio-file path under its `data.d/`. Permitted typed variants can select a more specific file. A user override maps the **same token** to a compatible local file path. Remapping changes the clip only; it never changes event identity or the Component's trigger.
+
+The private per-engine dispatcher is called by trusted N0metry Component implementation with the exact token and validated typed context. It:
+
+1. Rejects an unknown token or invalid context schema without asking a provider to interpret it.
+2. Records the canonical event exactly once, regardless of playback eligibility.
+3. Derives Events/Attentions/Response from N0metry-owned event data; a provider cannot reassign the channel.
+4. Applies All sounds/Events/None and the corresponding channel gain. Events enables Events and Attentions, excluding Response.
+5. Prefers a valid user token-to-local-file override; otherwise asks the active SFX provider to map the exact token and permitted variants to its package file path.
+6. Sends the resolved file path and gain to one playback service shared by all Components in that engine.
+
+Muted channels, missing/unsupported audio, unavailable devices, or playback failures result in silence/diagnostics only. They MUST NOT cancel the event, block input, change the token, or alter Component state. Provider/backend cooldown, coalescing, priority, and voice-overlap rules affect audible playback only. Host-owned device input events and Component-owned semantic events remain separate.
+
+## 5. Engine and desktop lifetimes
+
+Per-engine provider entries, runtime objects, dispatch queues, playback voices and QML Components are created and destroyed with their `QQmlEngine`. Shared desktop host services publish validated immutable configuration/settings snapshots or change notifications; each engine updates its own QML objects from those snapshots. M08 defines the global and provider settings domains and their independent persistence/precedence rules.
+
+## 6.1 Global dimensional context
+
+The per-engine runtime supplies one validated, N0metry-owned global configuration snapshot to private component facades and provider adapters. The dimensional keys are **ui.scale** (75–200 in 5-point steps), **density.mode** (compact, comfortable or spacious), and **text.scale** (100–200 in 5-point steps). Components and category providers consume this snapshot; they do not persist, shadow, or override it.
+
+The dimensional order is UI scale first, then density only for dimensions explicitly designated adjustable, or text scale for typography. The multipliers are applied exactly once before intrinsic/preferred sizing and layout. Density never scales typography, strokes, radii, focus indicators, or hard accessibility minima. A missing/invalid snapshot falls back to the comfortable 100% baseline. The per-engine globalContext value in the Qt platform smoke fixture exercises this private runtime input; it is not a public provider selector or application settings API.
+
+
+M08 owns the separate global/provider schemas, merge/migration, atomic persistence and cross-process configuration notification; see [Global Configuration and Provider Settings](/foundations/configuration-and-settings/). M09 owns trusted provider package discovery/installation/lifecycle. M14 implemented the full SFX package token-to-file map and Qt Multimedia/SoundEffect playback, including real-output and no-device verification. M17 validates resource lifetime and rapid provider changes under real desktop/session conditions.
+
+## 6. M07 test proof and limits
+
+The test-only `N0metryPrivate.Runtime` module verifies:
+
+- One active category-keyed provider snapshot can be replaced behind the same stable facade.
+- A failed candidate preserves the last-known-good provider and generation.
+- One canonical Surface role resolves matching Geometry and Material factories using the same export key.
+- Hover-enter and hover-leave are separate tokens and map to separate audio-file paths.
+- A user override changes the file path associated with the same token.
+- The Events preset suppresses Response playback without suppressing event dispatch.
+- Unknown tokens and missing mappings do not call playback.
+
+The SFX test Component invokes the private dispatcher hook with the exact event token; the test does not expose a public SFX property or provider selector. The mock playback service and illustrative file-path strings do not open or play media. This is not a production registry/selector, complete 25-role runtime, SFX package, Qt Multimedia backend, or shipped public Component implementation. Those remain in their assigned migration milestones.
+
+## 7. M12 Geometry facade proof and current boundary
+
+The M12 public Geometry export is `N0metry.Geometry.Shape`. Its revised app-facing contract inherits universal Qt Quick Item inputs and never imports a provider package:
+
+```qml
+import N0metry.Geometry 1.0
+
+Shape {
+    width: 180
+    height: 110
+}
+```
+
+Width/height and the rest of Qt's native Item/layout contract are application inputs. There are no writable corner, smoothing, border, profile, or Surface-role properties. The facade publishes read-only computed paths and validity/diagnostic outputs. The installed Geometry provider owns named profiles, each profile's shape parameters, the standalone default profile, and the mapping from all 25 N0metry-owned canonical Surface roles to provider-local profile IDs. Trusted N0metry Components use the provider's internal role-aware factory with their immutable role identity; app code cannot set or change that identity. A square-only provider can map all roles to its square profile.
+
+For M12 tests only, `ProviderTestSetup` loads `Geometry/Provider.qml` from the staged installed package, validates `metadata.json`, reads the nested profile/settings JSON, checks the complete 25-role mapping, and applies the resolved snapshot to the provider entry. The `n0metryRuntime` test context contains the provider entry only; no global corner-smoothing input is injected. CI hides the Geometry source directory before CTest, so this exercises the installed package. This context map is a test harness seam, **not** the production M07 Runtime, provider catalogue, settings resolver or selector.
+
+The QML rendering test uses Qt Quick Shapes with SVG path input and a non-zero winding fill for the border ring. This exercises the actual Qt 6.12.1 shape renderer under the existing software/offscreen CI path. It does not certify a physical GPU/window-system backend. The provider remains geometry-only: the test's fill colours belong to the renderer fixture, not the Geometry provider.
+
+The current supported border-offset cases are unsmoothed `Pc=1` circular corners and unsmoothed `Pc=0` chamfers that retain a positive straight-edge segment after shared proportional constraints. A full half-minimum-dimension chamfer is rejected for border offsets because its true inset/outset topology is not representable by this rectangle profile. Positive-width borders for intermediate-power or smoothed corners are also rejected with a diagnostic. General compound/hole/self-intersection topology and certified adaptive offset bounds remain unsupported. The intermediate corner profile and sampling/smoothing parameters are documented as provisional in the [Geometry Design Law](/design-laws/geometry/); M10-OD-07 remains open.
+
+## References
+
+- [QML Provider Package and Entry-Object Contract](/foundations/provider-module-contract/)
+- [Public Component and Primitive API](/foundations/component-api/)
+- [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/)
+- [Surface Roles](/design-laws/surfaces/)
+- [Qt 6.12 — QQmlEngine](https://doc.qt.io/qt-6.12/qqmlengine.html)
+- [Qt 6.12 — QQmlComponent](https://doc.qt.io/qt-6.12/qqmlcomponent.html)
+- [Qt 6.12 — QML Component](https://doc.qt.io/qt-6.12/qml-qtqml-component.html)
+- [Qt 6.12 — SoundEffect](https://doc.qt.io/qt-6.12/qml-qtmultimedia-soundeffect.html)
+
+
+## M13 Color runtime input
+
+The Color provider receives N0metry's resolved global appearance/color snapshot separately from its own provider settings. In particular, `appearance.mode`, `color.seed`, `color.chroma`, `color.contrast` and `color.neon` are global values; they are not copied into N0ir Color `defaults.json`. The M13 test host injects that global snapshot into the installed Color provider and publishes the same provider to the read-only Theme palette singleton. The production Runtime/selector remains a later migration capability.
+
+## 8. M14 provider implementation and verification
+
+The M14 provider packages are installed under their own flat category roots and consumed behind the canonical facades; applications do not import provider-private modules.
+
+- **Typography:** Ten semantic roles are resolved through the installed Typography provider and `N0metry.Theme.Typography`. The N0metry global snapshot composes `ui.scale` and `text.scale` once. Density applies only to eligible layout spacing/insets and never to text metrics. The default families are generic system sans-serif/monospace fallbacks because no canonical brand font was approved; the installed TextStyle is rendered and checked for glyph output.
+- **Iconography:** The installed provider publishes a bounded vector asset registry through the public Icons facade. Missing names report a diagnostic/fallback. No complete owner-approved icon pack is claimed.
+- **Motion and accessibility:** The Motion provider resolves semantic duration/easing roles from provider settings and the read-only per-engine accessibility context. Reduced motion disables motion and resolves duration to zero. The public Motion policy facade delegates to the runtime's installed provider.
+- **Effects:** The Effects category is installed and reports `available: false` with an explicit diagnostic. No shadow, glow, blur, lighting, algorithm or preset behavior is provided until an Effects Design Law is approved.
+- **SFX:** The installed package ships eight WAV/PCM assets and an immutable mapping for all 89 canonical event IDs and typed variants. Channel assignment is fixed at 34 Events, 20 Attentions and 35 Response. Settings expose only the All sounds/Events/None presets and one gain per channel. Local WAV overrides change only the file path associated with the same token; validation uses the SoundEffect loader and supports audition, per-event reset and reset-all. A failed override/variant advances through the ordered provider fallback chain. The per-engine playback service preloads assets, keeps at most eight SoundEffect voices, applies channel priority, bounded/coalesced dispatch history and safe no-device silence.
+
+**M14 verification:** The Qt 6.12.1/Ubuntu 24.04 workflow passed 99 Qt Quick tests and CTest 1/1 on implementation head `df6f7a8a1cb9653f3d023c1c4578c7de1c050b5e`. It installed and source-hid the provider packages, linted the complete M14 provider source set, parsed 76 QML files and confirmed formatting for 38 curated sources. The virtual PulseAudio monitor captured 727,292 PCM samples (peak 6,165; RMS 466.55); a separate no-output run passed all three Qt Test cases. The documentation build passed on the same head. The older M07 mock-playback test remains a mock architecture proof only; the actual audio evidence is M14. Those M14 tests establish the provider package/playback scope only; M16 subsequently adds the production persistence, filesystem observation and cross-engine host composition described in Section 9.
+
+
+## 9. M16 production host integration and settings refresh
+
+The production `EngineRuntimeHost` creates an `EngineRuntimeContext` owned by the host and injects it before application QML can instantiate canonical Components. Each independent `QQmlEngine` receives its own runtime context, provider instances, Surface resolver and playback service. The public `N0metry.Runtime` module remains diagnostics/status-only; host-backed provider settings writes are exposed only through the private injected runtime context and are not a new public application-facing provider locator.
+
+Provider settings update/reset requests are checked against the active composition and the provider's recursive settings metadata. A leaf must declare `Live`; candidate values are validated, atomically persisted via `ProviderSettingsStore`, merged with immutable package defaults and applied to the existing provider object. A settings revision is published when the effective snapshot changes. A debounced host file watcher reloads shared provider-setting documents into each active engine. Invalid external edits expose diagnostics and leave the last valid snapshot intact; valid recovery is propagated without provider-entry replacement. Settings state is staged with the candidate composition and published only when that composition activates successfully.
+
+The M16 integration test launches two independent engines/hosts over one configuration directory. Both load the installed skin and receive the same global configuration, but each keeps distinct provider objects. A provider-setting edit made through one host is written to disk and observed by the other engine. Rejected updates do not change the document or either live snapshot; targeted reset returns to defaults; malformed external content is ignored with last-known-good retention; a later valid document is applied and clears diagnostics. The SFX provider's presets, channel gains and WAV override/reset methods use this host-backed path.
+
+**Verification:** [Qt 6.12.1 QML platform smoke #53231463856](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463856) passed on `3a2c5d039ba20091d2d5aa17bd5b3eb525db37b3`: 108 Qt Quick tests, CTest 5/5, source-hidden installed-path checks, QML lint and formatting, 807,076 PulseAudio PCM samples (peak 12,183; RMS 659.04) and no-output fallback 3/3. [Docs build #53231463989](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463989) passed. A physical compositor/multi-display session is not claimed by the offscreen CI and remains M17 deployment hardening.

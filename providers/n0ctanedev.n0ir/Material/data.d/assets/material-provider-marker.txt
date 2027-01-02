@@ -1,0 +1,2 @@
+N0metry M06 installed-package marker.
+This fixture proves Provider.qml and package assets are resolved from the staged installation path.

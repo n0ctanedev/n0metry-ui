@@ -1,0 +1,46 @@
+{
+  "defaultProfile": "rounded",
+  "profiles": {
+    "rounded": {
+      "cornerExtent": 12,
+      "cornerPower": 1,
+      "cornerSmoothing": 0,
+      "borderWidth": 1,
+      "borderAlignment": "center"
+    },
+    "square": {
+      "cornerExtent": 0,
+      "cornerPower": 1,
+      "cornerSmoothing": 0,
+      "borderWidth": 1,
+      "borderAlignment": "center"
+    }
+  },
+  "surfaceProfiles": {
+    "n0.surface.background.canvas": "square",
+    "n0.surface.background.content": "rounded",
+    "n0.surface.background.panel": "rounded",
+    "n0.surface.background.raised": "rounded",
+    "n0.surface.background.sunken": "rounded",
+    "n0.surface.overlay.scrim": "square",
+    "n0.surface.overlay.modal": "rounded",
+    "n0.surface.overlay.popover": "rounded",
+    "n0.surface.overlay.tooltip": "rounded",
+    "n0.surface.overlay.notification": "rounded",
+    "n0.surface.interactive.primary": "rounded",
+    "n0.surface.interactive.secondary": "rounded",
+    "n0.surface.interactive.quiet": "rounded",
+    "n0.surface.interactive.destructive": "rounded",
+    "n0.surface.frame.subtle": "rounded",
+    "n0.surface.frame.default": "rounded",
+    "n0.surface.frame.strong": "rounded",
+    "n0.surface.frame.focus": "rounded",
+    "n0.surface.feedback.success": "rounded",
+    "n0.surface.feedback.warning": "rounded",
+    "n0.surface.feedback.danger": "rounded",
+    "n0.surface.feedback.information": "rounded",
+    "n0.surface.selection.selected": "rounded",
+    "n0.surface.selection.highlighted": "rounded",
+    "n0.surface.selection.range": "rounded"
+  }
+}

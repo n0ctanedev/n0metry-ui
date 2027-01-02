@@ -1,10 +1,87 @@
 # N0metry — Master Plan, Vision, Architecture Context & AI Handover
 
+> **CURRENT ARCHITECTURE NOTICE — 2026-12-26:** The owner has directed a full migration to a Linux desktop, Qt Quick and QML-native architecture. The controlling execution plan is [MIGRATION-PLAN.md](MIGRATION-PLAN.md). Mathematical and semantic Design Laws remain implementation-independent wherever their meaning can be stated without a platform; the public application API and runtime are intentionally QML/Qt-dependent. Quickshell is optional desktop-shell integration. This master plan preserves project history: TypeScript/JavaScript Engine, ESM provider roots, `compile(context)`, JSON visual generation, generic renderer separation, and Web-runtime aspirations are superseded and MUST NOT be treated as active requirements. Follow the [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) and [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md) for the current four-layer model. Preserve approved Geometry, N0ir, Material, token, dimensional, interaction, and accessibility semantics.
+
+
+
+## Current Linux/QML architecture boundary (D-131/D-132)
+
+This is the active architecture authority for the migration. N0metry V1 is a Linux desktop + Qt Quick/QML framework. Ordinary Qt Quick applications are first-class consumers; Quickshell is an optional shell-integration target. There is no Web renderer, browser host, portable JavaScript N0metry Engine, JSON visual-generation document, generic renderer-adapter ABI, or cross-framework runtime target.
+
+The architecture has four ownership layers:
+
+1. **Mathematical/semantic Design Laws:** canonical meanings and outcomes, including Geometry, Color/N0ir, Material, Surface/Color roles, dimensions, interaction states, accessibility, typography, iconography, effects, motion, and semantic SFX event meaning. These laws remain independent of QML syntax wherever their meaning can be stated without a platform.
+2. **Public QML API and canonical Component definitions:** canonical hierarchical modules, exported types, documented application properties/signals/states, layouts, and stable N0metry facades. The framework/N0metry-owned Component implementation hardcodes an immutable internal manifest of its canonical Surface-role and SFX-event bindings, as defined by N0metry's normative Component semantics. Category providers supply only the Geometry, Material, Color, Effects, Typography, Iconography, Motion or SFX capabilities resolved behind those bindings.
+3. **Qt/QML runtime and providers:** QML module loading/registration, provider selection/wiring/lifetime, actual QML types/objects/Components, and Qt Quick rendering. Providers resolve the roles/events already selected by a Component; they cannot replace the Component's semantic bindings.
+4. **Linux host/system integration:** persistence, file watching, import paths, installed package locations, process/session services, and shared configuration coordination across independent QML engines.
+
+N0metry selects and wires provider implementations behind stable public facades. Canonical Components internally define which Surface roles and SFX event IDs they use; those bindings are immutable and are not loaded from runtime overrides. Geometry/Material/Color/visual Effects providers resolve the selected roles, and SFX resolves dispatched event IDs into audio playback. SFX packages provide `data.d/` audio assets and event/variant mappings; users may remap any canonical event to a compatible local SFX file. Playback preferences use exactly three fixed channels—Events, Attentions and Response—with All sounds, Events (Events + Attentions, excluding Response), and None presets and one gain control per channel. There are no per-event/per-variant gain controls or fourth N0metry master slider. These presentation settings cannot change Component semantics. Providers supply actual QML objects/types/Components, not JavaScript roots that return serialized category data. C++ is permitted only for justified Qt/Linux host duties and is not a second provider UI language.
+
+Pure mathematical calculations MAY be isolated, tested, or reused by unrelated software. That does not create a supported non-Qt N0metry runtime, a public cross-platform provider ABI, or a Web renderer. Reuse MUST preserve the applicable canonical laws. See [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) and [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md).
+
+### M12 Geometry provider proof-of-concept — complete (2026-12-29; bounded scope)
+
+M12 implements one symmetric four-corner rectangle profile in the flat N0ir Geometry package at `providers/n0ctanedev.n0ir/Geometry/`, exposed to applications through the public `N0metry.Geometry.Shape` facade. The package has the fixed `Provider.qml` root, metadata, immutable defaults, one public QML export and private `data.d/qml/` math helper. The facade accepts per-instance dimensions, corner extent/power/smoothing, border width/alignment and explicit overrides, including zero. Applications import only `N0metry.Geometry`; they do not know the selected provider. The QML test host loads the staged package and injects the factory/defaults/resolved smoothing baseline. This is a proof harness, not the production provider selector, Runtime, settings persistence or cross-process host.
+
+The proof exercises exact chamfer/circular endpoints, a provisional direct-`Pc` superellipse-like intermediate profile, G1 cubic endpoint tangents, smoothing joins, shared proportional size constraints, exact inward/outward offsets for unsmoothed supported endpoint shapes, invalid/unsupported input rejection and dynamic rendering. QML platform smoke #52584899913 passed on implementation head `0bf8d56cf04ab73763d3aceb0f94d9cb52851398` (46 Qt Quick Test cases, CTest 1/1, staged source-hidden install, lint and formatting). The primary CI runner is Ubuntu 24.04 x86_64 with an Intel Xeon Platinum 8370C, four logical CPUs, Qt 6.12.1, CMake 3.31.6, Ninja 1.13.2 and GCC 13.3.0. Software/offscreen measurements were 10 ms for both static render cases, 202 ms for the 180 ms animation, and 2.299 s median / 2.319 s max for 256 combined property regenerations (about 9 ms per shape regeneration). This is evidence for the documented CI software path only; multiple simultaneous shapes and physical GPU/window-system sessions remain M17 hardening work.
+
+M10-OD-07 remains open. The intermediate profile, smoothing range/construction, G1 residual proposal, sampled curve tolerance and path precision are implementation proposals, not frozen canonical law. G2 is not claimed; the sample-based cubic deviation is not a certified global/Hausdorff bound. True parallel offsets are limited to unsmoothed circular endpoints and non-degenerate chamfers; intermediate/smoothed border offsets and general compound/hole/self-intersection/disconnected-component topology are unsupported or rejected. No full Geometry conformance is claimed and no native C++ geometry was introduced. The public facade/test proof and open questions are documented in the Geometry Design Law, provider-module contract and QML runtime contract.
+
+**Next:** M13 — N0ir Color and Material/Effects providers, only after owner review of this bounded Geometry proof and the M10-OD-07 proposals.
+
+### Owner-directed extension recorded 2026-12-26 (D-134/D-135)
+
+The active provider model has **eight** categories: Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. SFX is the audio-feedback provider, distinct from visual Effects and Motion. Every QML implementation backing a canonical Component hardcodes its Surface-role and SFX-event bindings exactly as required by N0metry's semantics, as part of the framework/N0metry-owned Component implementation. The detailed event catalogue covers pointer hover/press/release/click/drag/scroll; keyboard key down/up/repeat/shortcut/navigation; gamepad; control lifecycle; toggle/check/select/value/edit; overlays/menus; feedback/notifications/operations. Typed variants distinguish input source, pointer device/type/button, keyboard kind/key class/key identity, gamepad button, gesture, control kind/role and state transition. Provider packages ship `data.d/` audio assets with event/variant mappings; users may remap any event to a compatible local SFX file. Playback settings use the fixed Events, Attentions and Response channels, with All sounds, Events (Events + Attentions, no Response), and None presets and exactly one volume gain per channel. There are no per-event/per-variant gain controls or per-event enable matrices. Provider-side fallback, cue composition, rate limiting, coalescing, priority and voice/overlap behavior remain implementation policies. These settings customize audio presentation only and cannot change event identity, trigger phase, dispatch conditions, channel assignment or Component binding manifests. Typed events never carry entered text, passwords, raw key text/scan codes, URLs, pointer coordinates or accessibility text; N0metry is not a keystroke logger. Installed package defaults remain immutable. See D-134/D-136/D-137/D-138.
+
+
+
+### Owner-directed SFX playback model recorded 2026-12-27 (D-138)
+
+The SFX provider package supplies default sound files through its category `data.d/` directory and maps those files to immutable canonical event IDs/typed variants. A user may remap any canonical event to a compatible local SFX file without changing the event binding. Every event is assigned to exactly one of three fixed volume channels: **Events** (buttons, clicks, actions and verification), **Attentions** (notifications, alerts, dialogs and popups), or **Response** (keyboard typing, hover/focus and other cosmetic feedback). The only N0metry gain controls are one per channel. Presets are **All sounds** (all three channels), **Events** (Events + Attentions, excluding Response), and **None** (all off). Per-event and per-variant volume controls, per-event enable matrices and a fourth master-gain control are excluded. See D-138.
+
+The owner-approved M05 public API baseline (D-139) includes DialogSurface, SidebarSurface and FloatingPanelSurface primitives, plus Dialog, Sidebar, FloatingPanel, Menu and MenuItem semantic Components. These types reuse the existing 25 Surface roles; specialized surface primitives do not add role IDs or own overlay interaction semantics. The framework/N0metry-owned Component implementation carries each Component's immutable role/event bindings. The exhaustive thirteen-Component Surface-role/SFX-event/trigger/variant/channel inventory is recorded in Section 3.5.1 of [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx), audited against the canonical catalogues and D-137/D-138, and checkpointed on PR #37. M05 is complete. M06's owner-approved flat QML package contract (D-141) is now complete and CI-verified: a real Material fixture at `providers/n0ctanedev.n0ir/Material/` is loaded from the staged installation via `Provider.qml`, with flat `qml/` exports, private `data.d/qml/` helpers, single-source metadata/default ownership, and stable-facade instantiation. QML platform smoke #52364716810 passed the source-hidden installed-path test and CTest 1/1; docs build #52364716803 passed on head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. This remains test-fixture evidence, not a production provider/runtime implementation. D-142 clarifies that each canonical `n0.sfx.*` token is one distinct event identity; the SFX provider maps that exact token to an audio-file path, while the private Engine dispatcher and shared playback service own execution. M07 is active and owns runtime composition, automatic Surface-role resolution and Engine SFX dispatch. See D-134, D-135, D-137, D-138, D-141 and D-142; D-139 records API-baseline approval.
+
+### Owner-directed M06/M07 contracts recorded 2026-12-29 (D-141/D-142)
+
+The flat provider package layout is now approved and tested: `providers/<owner>.<pkg_group_name>/<pkg>/Provider.qml`, `metadata.json`, `defaults.json`, `qml/` and `data.d/`. The root is loaded by file URL; local directory imports expose flat provider QML files and private helpers. Metadata owns identity/dependencies and defaults.json owns installed values. The M06 Material package proof passed Qt 6.12.1 QML smoke #52364716810 (including a source-hidden installed-path CTest 1/1) and docs build #52364716803.
+
+Every semantic Component is N0metry/framework-owned and carries an immutable binding manifest: one canonical Surface role per internal visual region and exact SFX event tokens/triggers/context. A Surface role automatically resolves the active Geometry and Material provider implementations, with Material consuming Color values when required. Each canonical `n0.sfx.*` token is one distinct event identity; the selected SFX provider maps the exact token to a package audio-file path (and may support typed variants), while a user override maps the same token to a compatible local file. A private Engine dispatcher receives the event token and a shared playback service performs audio playback. These are the owner-approved M07 runtime responsibilities; production implementation remains on the sequential migration roadmap.
+
+### M07 runtime and dispatch — complete at design/test-contract level (2026-12-29)
+
+The M07 contract is documented in [QML Runtime, Provider Composition and SFX Dispatch](src/content/docs/foundations/qml-runtime-and-dispatch.mdx). Each `QQmlEngine` owns its provider snapshot, Surface resolver, SFX dispatcher and shared-per-engine playback service; shared Linux host services distribute validated settings/configuration snapshots without sharing live QML QObjects across engines. Provider changes are candidate transactions that preserve the last-known-good snapshot on failure. Each canonical Surface role resolves Geometry and Material factories through one matching role/export key. Each `n0.sfx.*` token is one distinct event identity and the SFX provider maps that exact token to a file path; same-token user overrides change only the path. The test-only M07 fixture passed QML smoke #52367798089 and docs build #52367798147 on current head `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c`. It proves provider switching, rejection rollback, same-role factory pairing and Component-originated dispatch to a mock shared playback service. The M07 playback service is mocked and that proof does not claim actual audio output or a production Engine. M14 subsequently implemented and installed-path verified the SFX provider and real Qt Multimedia playback; production persistence and cross-process host integration remain M16.
+
+### M08 global/provider configuration — complete at contract/test-proof level (2026-12-29)
+
+The normative contract is [Global Configuration and Provider Settings](src/content/docs/foundations/configuration-and-settings.mdx), with D-144. Global configuration is stored at `~/.local/share/n0metry/global.json`; provider settings are stored separately at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`, resolved over immutable installed `defaults.json`. Global appearance/Color inputs are N0metry-owned and read-only to providers. Provider `settingsMetadata` describes setting schemas only and never duplicates default values. The SFX settings retain Events/Attentions/Response, exactly three gains, All sounds/Events/None presets and same-token user event-file remaps; installed event mappings/assets remain in provider `data.d/`.
+
+The contract defines strict schema/version validation, explicit migrations, invalid-file recovery, owner-only permissions, locked atomic writes, last-valid publication and cross-process/cross-engine notification without a mandatory daemon. The test-only M08 fixture creates two independent `QQmlEngine` instances with distinct adapters, publishes one valid global snapshot update, and verifies both observe it; an invalid appearance update is rejected with an actionable diagnostic while both engines retain the last valid revision. This is not a production persistence/file-watching service or Settings UI. Production host integration remains M16; the M14 SFX backend is implemented and verified; hardening remains M17. Qt 6.12.1 QML platform smoke #52472991084 and documentation build #52472991112 passed on `315963a37c96411a26b3557b9d4d57b862301e36`; M08 is complete and M09 package/skin/trust/lifecycle specification is active.
+
+
+### M09 provider packages, skin compositions and lifecycle — complete (2026-12-29)
+
+The proposed QML-native package/lifecycle contract is [Provider Packages, Skin Compositions and Lifecycle](src/content/docs/foundations/provider-packages-and-skin-lifecycle.mdx), recorded in D-145. Provider groups contain a subset of the eight independently versioned category packages and are described by provider-group.json; each category retains the M06 flat Provider.qml/metadata.json/defaults.json/qml/data.d layout. Skin packs use a separate skin.json with one exact package/version/API reference per canonical category. The runtime resolves complete eight-category compositions and acyclic category dependencies before activation. Users may deconstruct a skin, replace categories and save custom compositions under ~/.local/share/n0metry/skins/ without changing installed packages or copying provider settings.
+
+V1 discovery is restricted to system package roots. The OS package manager owns installation/authentication/transactions; the host validates root ownership, path containment, manifests and QML roots. Provider QML is trusted executable code, not a sandbox. Update/removal, last-known-good handling, dormant missing references and explicit-only orphan settings cleanup are documented. SFX package mappings remain exact-token and data.d-contained; the packaged low-latency profile is WAV/PCM mono/stereo with 48 kHz recommended and active-backend MIME validation. Documentation build #52474159471 and Qt 6.12.1 QML platform smoke #52474159553 passed on candidate head `772f6736f8d5697f33acbc227a5f68f40ad98f25`. The new route was generated and each internal foundation target was verified. M09 is checkpointed complete; M10 design-law reconciliation is active. This is a specification milestone only, not production package installation/loading or audio playback.
+
+### M10 Design-Law / QML reconciliation — complete (2026-12-29)
+
+**M10 complete:** the working matrix is [M10-DESIGN-LAW-RECONCILIATION.md](M10-DESIGN-LAW-RECONCILIATION.md). It classifies all thirteen M10 domains plus cross-cutting performance and provider/configuration boundaries. D-147 records the owner's choices: software scene-graph rendering is a reduced/basic fallback; missing effects use hybrid degradation; every canonical Color token publishes provider-computed `tint1` and `tint2` in Light/Dark; Runtime exposes read-only accessibility context while the Color provider owns color contrast/accessibility adaptation; numeric target/focus geometry is deferred to platform-independent Design Laws. The Color/Material laws, configuration and N0ir Visualizer use the tint-pair model. Documentation build #52485640714 and Qt 6.12.1 QML platform smoke #52485640762 both passed on head `5a4b60c516e30d3380b7e9ac8b9870a10c758970`.
+
+### M11 Native QML build/module foundation — complete (2026-12-29)
+
+The root CMake project and `linux-qt-6.12` Ninja preset build nine versioned 1.0 public URI packages under `src/qml/N0metry/`. They are plugin-only module shells with no placeholder product APIs; application-facing types are added only by their later implementation milestones. Test-only Probe/Stack/Palette modules use `N0metry.Test.*` URIs, and the private test Runtime target is distinct from the public `N0metry.Runtime` module.
+
+Qt 6.12.1 CI installs the public packages and provider fixtures, removes the build-tree public module copies and ProviderSupport module, hides the two provider source roots, then proves that all public URIs and the existing flat provider packages still load from the staged install. `qmllint` and `qmlformat` validation pass. Final M11 QML platform smoke [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360189) and docs build [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360217) passed on `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3`; CTest reported 1/1 passed. M11 establishes the build/test foundation only; it does not claim production Components, a provider selector or the production Runtime. **M12 Geometry provider proof-of-concept is complete; M13 is next after owner review.**
+
+
+The remaining sections preserve earlier project history. Any conflict between an older proposal and this boundary is resolved in favor of D-131/D-132 and MIGRATION-PLAN.md.
+
 > **Purpose:** This is the comprehensive project-context file for N0metry. It preserves the vision, rationale, accepted decisions, technical direction, design requirements, deferred ideas, open questions, documentation plan, and execution order discussed with the project owner. It is written so a future human or AI agent can continue the work without reconstructing the conversation.
 >
 > **Status:** Living master plan. This file is a detailed planning and handover source, not yet the final normative design specification.
 >
-> **Last consolidated:** 2026-12-25  
+> **Last consolidated:** 2027-01-02 (M01–M15 complete and checkpointed; M16 Quickshell and independent Qt Quick application integration active; D-141/D-142 provider and Component contracts, D-144 configuration, D-145 package/skin lifecycle, D-147 owner decisions and M12–M15 implementation checkpoints verified; legacy architecture sections retained for historical context)  
 > **Project:** N0metry  
 > **Owner / canonical governance:** N0ctaneTeam  
 > **Repository:** https://github.com/n0ctanedev/n0metry-ui  
@@ -217,19 +294,17 @@ Initial rendering targets:
 1. **Qt / Qt Quick** for reusable primitives and independent desktop applications.
 2. **Quickshell** for desktop-shell integration using QML / Qt Quick.
 
-The same framework-independent design laws should govern both.
+The same mathematical and semantic Design Laws should govern both; this does not make the Qt/QML runtime or application API framework-independent.
 
 The project owner wants to build independent desktop apps using N0metry and also consume the same system from Quickshell QML.
 
 The exact division between Qt Quick-only components, Qt Widgets support, and any adapters is not yet settled. Do not assume Qt Widgets is a mandatory V1 target without a later decision.
 
-## 5. Deferred web implementation
+## 5. Historical pre-migration proposal — Web implementation (superseded; not a runtime target)
 
-The web library is explicitly deferred from V1.
+This section records an earlier proposal only. Under D-131/D-132, a Web library/browser host is not a deferred N0metry V1 runtime; it is outside the current product architecture. The Astro/Starlight project is the documentation website, not a N0metry renderer.
 
-A later implementation may use Astro, React, Tailwind, and the same design laws / compatible compiled data. This must not constrain the current desktop design specification.
-
-The design specification must remain framework-independent so a web renderer can be added later without changing the underlying design language.
+Mathematical and semantic Design Laws remain independent of QML wherever meaningful, but this does not create a cross-framework runtime or promise a later Web renderer. Any new platform target requires an explicit owner-approved architecture revision and migration-plan update.
 
 ## 6. Specification before implementation
 
@@ -426,7 +501,7 @@ Geometry owns the canonical stroke/frame/border region, cap and join shape const
 
 ## 9. Dimensions, spacing, density, and scaling
 
-The layout system is based on the renderer-independent N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. V1 Qt Quick / Quickshell map it into device-independent logical coordinates, while a future web renderer may map it to a CSS reference pixel. Rendering frameworks perform display conversion once.
+The layout system is based on the mathematical N0metry Unit (`nu`), approved by the owner on 2026-12-16 (D-031). One `nu` has the nominal magnitude of one screen reference pixel; it is not a physical device pixel. The supported Qt Quick/QML runtime maps it into Qt device-independent logical coordinates, while the Linux display/session pipeline performs physical-pixel conversion exactly once. No Web or alternative-renderer mapping is part of the active runtime.
 
 The owner approved the following dimensional model on 2026-12-17 (D-032–D-035):
 
@@ -457,13 +532,11 @@ Remaining dimensional details:
 
 ### 10.1 V1 Color direction
 
-**Current V1 authority:** N0ir is the built-in default Color provider. It accepts one fully saturated sRGB seed and publishes the 21 canonical semantic Color roles under the locked OKLCH calculation in D-102–D-104. Light and Dark palettes are independently authored; each role publishes Expressive (scale 1.00) and Restrained (scale 0.62) values.
+**Current V1 authority:** N0ir is the built-in default Color provider. It accepts one fully saturated sRGB seed and publishes the 21 canonical semantic Color roles under the locked OKLCH calculation in D-102–D-104. Light and Dark palettes are independently authored; every role publishes both `tint1` and `tint2` in each appearance under D-147. N0ir's current first/second calculation scales remain 1.00 and 0.62 as provider-specific implementation details; they do not define universal tint semantics.
 
-The N0ir calculation pipeline and exact constants, role weights, tone maps, gamut mapping, accessibility guard, defaults, and regression palette are defined in [Color System](/design-laws/color/). The engine-facing Color value type and output shape are specified by D-127 in [Material and Color Provider API V1](/reference/material-color-api-v1/): every role contains Light/Dark and Expressive/Restrained typed sRGB/straight-alpha literals.
+The N0ir calculation pipeline and exact constants, role weights, tone maps, gamut mapping, accessibility guard, defaults, and regression palette are defined in [Color System](/design-laws/color/). D-127's JavaScript/typed JSON output contract is superseded by the Linux/QML-native migration; the exact QML Theme/Color value/property API is finalized by later migration steps.
 
-Color calculations belong to the active Color provider, not the Engine. A third-party provider MAY use a different internal calculation model, but it MUST publish the same 21 canonical token IDs and four-value-per-role category shape. Components consume semantic token references rather than provider-private palette values. Material MAY use explicit typed sRGB literals for intentional bespoke paint, subject to the same validation and conversion rules.
-
-The global-versus-component policy for selecting Expressive or Restrained remains open. D-127 preserves all four values and does not add a variant parameter to the Color reference API. Wallpaper extraction and advanced wallpaper-driven dynamic Color generation remain V2.
+Color calculations and the relationship between Tint 1 and Tint 2 belong to the active Color provider, not N0metry Runtime. A third-party provider MAY use a different calculation model and MAY publish a tonal pair or two coordinated accents, but it MUST publish the same 21 canonical token IDs with both tint slots for Light and Dark. Material chooses whether to use one tint or both as gradient inputs; it MUST NOT recalculate them. Color providers own color contrast/accessibility controls and may adapt tint outputs using read-only accessibility context exposed by Runtime. Users configure the supported Color-layer inputs; they do not directly edit derived token tints. Wallpaper extraction and advanced wallpaper-driven dynamic Color generation remain V2.
 
 **Historical context:** The 2026-12-17 N0ir/Prism proposal and its two-layer Visualizer experiment are retained in this master plan and the decision record for traceability. The dual-seed Prism prototype is not a current built-in V1 provider requirement. The later four-model experiment selected OKLCH/N0ir; D-100 and D-102–D-104 supersede the early Color proposal where it conflicts with the current V1 contract.
 
@@ -475,7 +548,7 @@ Wallpaper-color extraction and advanced dynamic wallpaper palette generation are
 
 ### 10.2.1 Interactive Color Visualizer
 
-The documentation site includes an interactive [Color Visualizer](/design-laws/color-visualizer/) as a development and inspection companion for the built-in N0ir Color provider. It presents the N0ir controls, semantic role values, both appearances, and both Expressive/Restrained variants, with application previews and token inspection.
+The documentation site includes an interactive [Color Visualizer](/design-laws/color-visualizer/) as a development and inspection companion for the built-in N0ir Color provider. It presents the N0ir controls, semantic role values, both appearances, and the provider-computed Tint 1/Tint 2 pair for each token, with application previews and token inspection.
 
 The current N0ir implementation and its calculation tests live in the repository's Color-layer source files. The Visualizer is not a provider runtime and does not change the Engine contract. Its development diagnostics are not fields in the canonical Color provider category output; that output is the closed 21-token map specified by D-127.
 
@@ -791,27 +864,24 @@ Applications may look different because their layouts and content differ. They m
 
 ---
 
-## 20.1 Base architecture authority model
+## 20.1 Current architecture authority model (D-131/D-132)
 
-The base architecture MUST separate specification authority from provider values and platform rendering.
+N0metry has four distinct authority and implementation layers:
 
-The specification owns principles, vocabulary, token meanings, types, units, category boundaries, and conformance requirements. The token system defines the stable names and semantic roles shared by every compatible application. Providers supply values through their category contracts. The future Engine implements resolution and validation. Core components consume shared tokens and provider outputs. Renderers adapt resolved data to platform drawing without changing its meaning.
+1. **Mathematical/semantic Design Laws** own canonical meaning and required outcomes: Geometry, Color/N0ir, Material, Surface/Color roles, dimensions, interaction, accessibility and the semantics of typography, iconography, effects and motion. These laws remain independent of QML syntax wherever their meaning can be stated without a platform.
+2. **Public QML component/API layer** owns canonical QML module URIs, exported types, component properties/signals/states, layouts, instance overrides, and stable facades. This API is intentionally Qt/QML-dependent.
+3. **Qt/QML runtime and provider implementation** owns module loading/registration, provider selection/wiring/lifetime, QML Components/objects and Qt Quick rendering.
+4. **Linux host/system integration** owns persistence, watching, installed package paths, trusted QML import paths, process/session services, and shared configuration coordination across independent QML engines.
 
-The authority chain is:
+The authority direction is: Design Laws → public QML component contracts → QML provider/runtime implementation → Linux host services. These are ownership boundaries, not a process/IPC prescription. Quickshell remains an optional desktop-shell integration target; ordinary Qt Quick applications use the same canonical public modules.
 
-Design Principles and Vocabulary → Domain Laws and Typed Token Contracts → Provider Category Contracts → Core Primitives and Semantic Components → Platform Renderers.
-
-The composition chain is:
-
-Specification + Provider Packages + Skin Selection + Global Configuration → Central Composition/Compilation → Validated Resolved Generation → Compatible Applications.
-
-These are logical contracts, not a prescribed process layout or executable architecture.
+The active runtime does not use a portable JavaScript Engine, ESM provider root, `compile(context)` entry, generic category JSON output, or multi-renderer handoff. Pure mathematical calculations MAY be reused by unrelated software, but that does not make it a supported non-Qt N0metry runtime or public cross-platform provider ABI. See [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) for the normative ownership matrix.
 
 ## 20.2 Design-token architecture
 
 A design token is a named, typed, reusable value with one documented meaning. The proposed model distinguishes foundation tokens, semantic tokens, component-role aliases, and resolved values.
 
-Token identifiers, types, units, semantic meanings, ownership, and derivation rules belong to the specification. Providers populate only their engine-defined category outputs. Components consume semantic or role tokens and MUST NOT use provider-private internals as shared design values.
+Token identifiers, types, units, semantic meanings, ownership, and derivation rules belong to the Design Laws. QML providers expose the values/objects for their category behind N0metry's public facades. Components consume semantic or role tokens and MUST NOT use provider-private internals as shared design values.
 
 Every token has one type and explicit unit/interpretation. Aliases and derived-token references must be acyclic. Domain transforms have one owner and one point of application: Dimensions owns dimensional scaling; Color owns color derivation and contrast; Geometry owns shape/region construction; the specification owns Surface role meaning; Material owns paint definitions; Effects owns effect parameters. Renderers do not reapply provider or global transformations.
 
@@ -819,52 +889,48 @@ The proposed conceptual namespace is documented in the Design Token System page;
 
 ## 20.3 Shared vocabulary
 
-Use Provider Category for one canonical responsibility and Category Layer for an independently addressable provider implementation of that responsibility. A Provider Group is a source-level directory that may contain several category-layer entry files; it is not itself a provider category or a settled archive/install format. Provider Output is the validated declarative result; a Skin selects one active category layer per provider category; and a Resolved Generation is one coherent validated snapshot. Surface is a specification-owned role vocabulary, not a provider category or provider output.
+A **Provider Category** is one of the seven canonical responsibilities. A **Provider Implementation** is an installed QML module/type/object/Component set implementing one category. A **Skin** selects one implementation per category and its provider-level settings. A **Stable Facade** is the public N0metry QML type/property surface that hides provider identity. A **Design Token** is a specification-owned named, typed semantic value; it is not a provider package, module, QML singleton, serialized output, or resolved runtime generation. **Surface** remains a specification-owned role vocabulary, not a provider category.
 
-A Design Token is distinct from a provider output: some provider outputs are token-addressable values, while others are structured vector shapes, assets, or motion data. Semantic tokens describe intent, not the raw color or dimension currently assigned to that intent.
+An implementation may use private QML helper objects, mathematical calculations, resources, or internal data structures. These are not universal N0metry token types or public provider-output records. Semantic tokens describe intent, not the raw color or dimension currently assigned to that intent.
 
-The full working glossary and proposed additions are in [Core terminology](/foundations/terminology/).
+The active definitions are in [Core terminology](/foundations/terminology/).
 
-## 20.4 Layer and scripting architecture
+## 20.4 Historical layer and scripting architecture (superseded by D-131/D-132)
 
-The Engine source is authored in TypeScript and built into one portable JavaScript ECMAScript-module bundle. The runtime artifact is ordinary JavaScript. Provider category layers use JavaScript ECMAScript modules; provider authors MAY use TypeScript if their source is transpiled to supported JavaScript before loading.
+The former model used a portable TypeScript-authored JavaScript Engine, ESM category roots supplied by a host, provider-owned imports/calculations, synchronous `compile(context)`, and one complete JSON generation. These are historical implementation proposals, not the current N0metry provider/runtime contracts.
 
-Each category layer has one root module supplied by the host. The root owns metadata, explicit imports, helper modules, private calculations, composition order, and its complete category output. The root may live anywhere supported by the host's module loader. N0metry does not require a fixed provider directory, filename convention, or sibling module folder.
+The active model uses actual QML modules, types, objects and Components. N0metry selects/wires each category implementation behind stable public QML facades; Qt Quick renders components. Linux host services provide trusted module paths, persistence and shared configuration coordination. There is no standalone JavaScript provider root, Engine compilation API, or JSON visual-generation pipeline. Pure mathematical calculations may remain private helpers or be reused independently, but they do not form a supported alternative N0metry runtime.
 
-The host resolves and loads the root's full ESM import graph, then supplies the root module and effective validated configuration to the Engine. The Engine provides the canonical n0 API and declared category dependencies, invokes the root, validates its complete output, combines active category outputs, and serializes one full JSON generation. The Engine MUST NOT scan directories, infer modules, choose module order, or merge partial contributions.
-
-The host calls the Engine API directly, owns file observation/scheduling and output persistence, and requests recompilation when inputs change. The Engine MUST remain independent of browser, Node.js, and Qt/QML-specific globals. Renderers consume the compiled JSON; they MUST NOT execute provider source or recalculate provider outputs.
-
-Cross-category-layer dependencies must be declared and consumed only through published, versioned category outputs. The dependency graph must be acyclic. Exactly one category layer is active per canonical provider category in a resolved skin. Surface is a specification-owned role vocabulary, not a provider category. Settings metadata is machine-readable and remains subject to the one global configuration precedence.
-
-Provider root/module source organization is independent of packaging. The archive/manifest, provider-group packaging, individual-layer packaging, installation, update, discovery, and distribution procedure remains a separate owner-led workstream. Material and Color category API signatures/types/output schemas are specified by D-127. The exact API contracts for Geometry, Effects, Typography, Iconography, and Motion, provider metadata/settings and dependency compatibility, minimum supported Qt/Quickshell version, host module-loading interface, runtime isolation, and whole-generation JSON schema remain open. See [Layers, Providers and Scripting](/foundations/layers-and-scripting/), [Engine and Host Integration](/foundations/engine-and-host-integration/), and [Material and Color Provider API V1](/reference/material-color-api-v1/).
+Reusable semantic principles retained from the former proposal are explicit provider-category ownership, one active implementation per provider category in a selected skin, acyclic provider dependencies, package/default/user-setting separation, and N0metry-owned stable public contracts. Their actual QML object types, package manifests, settings metadata and lifecycles are defined in the numbered migration steps.
 
 
-## 20.5 V1 color architecture
+## 20.5 V1 Color architecture
 
-The built-in default V1 Color provider is **N0ir**, using one fully saturated sRGB seed and the locked OKLCH calculation under D-102–D-104. Historical N0ir/Prism experiments are retained in the decision record, but Prism's earlier dual-seed prototype is not a current built-in provider requirement. Color derivation belongs to the selected Color layer, not to the Engine; third-party Color providers MAY use another algorithm while publishing the same canonical semantic contract.
+The built-in default V1 Color provider is **N0ir**, using one fully saturated sRGB seed and the locked OKLCH calculation under D-102–D-104. Historical N0ir/Prism experiments are retained in the decision record, but Prism's earlier dual-seed prototype is not a current built-in provider requirement. Color derivation belongs to the selected Color provider, not to the QML runtime; third-party Color providers MAY use another algorithm while preserving the canonical semantic roles and applicable Color-law conformance.
 
-The canonical Color registry contains 21 IDs. D-127 defines the complete category output shape: every role contains Light and Dark appearances, and each appearance contains Expressive and Restrained typed sRGB/straight-alpha literals. N0ir retains the locked Expressive 1.00 and Restrained 0.62 scales. The API preserves all four values and does not decide whether Expressive/Restrained selection is global or component-specific; that context remains open.
+The canonical Color registry contains exactly 21 IDs. Every role retains Light and Dark palette values, and each appearance supplies `tint1` and `tint2` together. N0ir preserves the same numeric outputs as Tint 1 (former 1.00 scale) and Tint 2 (former 0.62 scale), but those scales are not universal. The exact QML Theme/Color tint-pair value shape and provider property contract are finalized by the ordered public API steps; there is no Tint 1/Tint 2 selection context.
 
-Components consume semantic Color roles rather than provider-private hex values. Material uses canonical Color references or typed literal Color inputs inside its fill expression. The Color System continues to own token meaning, N0ir calculations, gamut mapping, contrast, and accessibility checks. Material owns paint sampling and its established alpha/compositing rules. Wallpaper extraction and advanced wallpaper-driven dynamic color generation remain V2. See [Color System](/design-laws/color/) and [Material and Color Provider API V1](/reference/material-color-api-v1/).
+Components consume semantic Color roles rather than provider-private hex values. Material uses canonical Color-role references or typed literal Color inputs in its QML paint semantics. The Color System owns token meaning, N0ir calculations, gamut mapping, contrast, and accessibility checks. Material owns paint sampling and the established alpha/compositing laws. Wallpaper extraction and advanced wallpaper-driven dynamic Color generation remain V2. See [Color System](/design-laws/color/) and [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/).
 
 
 ## 20.6 Architecture gaps and risks
 
-The first cross-domain review identified the following high-priority gaps:
+The current Linux/QML design-risk register identifies these high-priority gaps:
 
-- No previously defined typed token registry, creating value drift and duplicate meanings.
-- No formal provider dependency graph, allowing hidden dependencies or cycles.
-- Unspecified JavaScript-provider isolation, host capabilities, and resource limits for untrusted provider source.
-- Unclear ownership of dimensional/color transformations, creating double-application risk.
-- Incomplete semantic color pairings and alpha-aware contrast validation.
-- No finalized token/provider/API versioning and deprecation policy.
-- No agreed atomic publication or last-known-good failure behavior.
-- Unmodeled renderer capability differences and fallback semantics.
+- No completed public QML module/type inventory and versioning policy.
+- Provider object ownership, activation/replacement, failure and last-known-good lifetime remain to be specified.
+- QML import paths load trusted code; provider provenance/trust and package policy remain open.
+- Global settings must remain coherent across independent QQmlEngine instances.
+- Geometry mathematics may exceed a convenient Qt Quick drawing facility; fidelity and performance must be validated rather than weakening the law.
+- N0ir QML implementation must preserve its exact mathematical reference and golden palette.
+- Provider dependency, global/provider settings, explicit-zero/false overrides, accessibility and component contract details remain open.
+- Offscreen CI must not be mistaken for real Wayland/X11, GPU, input, scaling or accessibility verification.
 
 These are design risks, not claims of current implementation defects. See [Architecture Risks and Design Gaps](/foundations/architecture-risks/).
 
-# Part V — Providers, skins, and layer definition
+# Part V — Historical provider-root model (superseded by D-131/D-132)
+
+> **HISTORICAL / NOT ACTIVE IMPLEMENTATION GUIDANCE.** This part records the former JavaScript ESM root and `compile(context)` provider architecture. The active providers are QML modules/types/objects/Components selected and wired behind stable N0metry facades. Preserve only reusable provider-domain responsibilities and skin-composition semantics; do not implement the ESM descriptor, JS execution, compiled outputs, or provider root API described below.
 
 ## 21. Provider categories
 
@@ -999,7 +1065,9 @@ Open:
 
 ---
 
-# Part VI — Engine, compilation, and rendering
+# Part VI — Historical portable Engine and JSON rendering model (superseded by D-131/D-132)
+
+> **HISTORICAL / NOT ACTIVE.** This part describes the retired portable TypeScript/JavaScript Engine, category compilation, JSON generation, and multi-renderer handoff. N0metry's active runtime is Linux + Qt Quick/QML; N0metry selects and wires actual QML provider implementations, and Qt Quick renders. Retain only mathematical equations and validation/failure principles that are explicitly preserved in the current Design Laws and migration plan.
 
 ## 27. N0metry Engine responsibilities
 
@@ -1111,7 +1179,9 @@ The host/Engine integration must evaluate:
 A restricted API surface alone MUST NOT be assumed to provide complete security isolation. A separate restricted JavaScript context or worker/process boundary should be evaluated. Exact isolation, supported host features, resource limits, and trust/signature policy remain open implementation decisions.
 
 
-# Part VII — Global configuration and settings system
+# Part VII — Configuration and settings history (reconcile with D-131/D-132)
+
+> **SCOPE NOTE.** The global/provider separation principle remains active. The former provider defaults → `/etc/n0metry` → `~/.config/n0metry` precedence model in Section 34 is superseded. The active owner-directed locations are global `~/.local/share/n0metry/global.json`, installed provider defaults `/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/defaults.json`, and provider user overrides `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`. Global and provider settings are independent domains; do not restore one shared precedence chain.
 
 ## 33. One global UI configuration only
 
@@ -1123,7 +1193,7 @@ A compatible application may have its own unrelated application preferences, but
 
 The N0metry configuration is global, centralized, and consumed by all compatible applications.
 
-## 34. Configuration precedence
+## 34. Historical configuration precedence (superseded)
 
 The exact agreed precedence:
 
@@ -1366,7 +1436,9 @@ When a decision changes, update the master plan and decision register. Update PR
 
 ---
 
-# Part X — Current architecture model
+# Part X — Historical portable Engine architecture model (superseded by D-131/D-132)
+
+> **HISTORICAL / NOT ACTIVE.** The following diagrams and principles describe the old compiled-generation/renderer architecture. They are retained as project history only. The active four-layer boundary is in Section 20.1 and the public [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/) page.
 
 ## 48. Full logical architecture
 
@@ -1465,11 +1537,13 @@ Renderers MUST respect supported quality/resource constraints and provide docume
 
 ---
 
-# Part XII — Open decisions and research required
+# Part XII — Historical open decisions and research (reconcile against D-131/D-132)
+
+> **HISTORICAL.** The unresolved portable Engine, JavaScript root, JSON-generation, and renderer questions in this part are not active project blockers. The current active open contracts and order are listed only in MIGRATION-PLAN.md.
 
 The following items are intentionally not finalized. Agents must not silently invent them.
 
-## 65. Architecture and engine
+## 65. Historical Engine architecture questions (superseded unless re-opened by owner)
 
 - Provider-group/category-layer archive, manifest, installation, discovery, update/removal, signing, and distribution procedure.
 - Provider identity grammar, semantic-versioning policy, dependency version/range syntax, and compatibility requirements.
@@ -1482,7 +1556,7 @@ The following items are intentionally not finalized. Agents must not silently in
 - Host-owned worker/thread scheduling, Engine instance lifetime/concurrency, and cancellation integration.
 - Atomic host publication, persistence, and renderer notification mechanism.
 
-## 66. Provider API and compiled JSON contracts
+## 66. Historical JavaScript provider API and compiled JSON questions (superseded)
 
 - Exact n0 namespaces, constructors, argument signatures, and TypeScript types for Geometry, Effects, Typography, Iconography, and Motion; Material and Color category contracts are specified by D-127.
 - Remaining canonical category output fields, data types, units, and validation rules for Geometry, Effects, Typography, Iconography, and Motion; Material and Color output schemas are specified by D-127.
@@ -1775,17 +1849,17 @@ Visual SVG assets should be checked at both large size and favicon size. Check:
 - No broken asset references.
 - Correct documentation base-path behavior.
 
-## 83. Immediate next actions for the next agent
+## 83. Historical pre-migration next actions (superseded by MIGRATION-PLAN.md)
 
-The current D-127 workstream is [PR #34 — docs: specify typed Material and Color provider APIs](https://github.com/n0ctanedev/n0metry-ui/pull/34), on `architecture/material-color-typed-api-v1`. Its specification page is [Material and Color Provider API V1](/reference/material-color-api-v1/).
+This section records the old D-127/JavaScript Engine workstream. PR #34 and the old JS/JSON API are historical. The current work is controlled only by M01–M18 in `MIGRATION-PLAN.md`; do not resume the old portable Engine, category JSON, host loader, or renderer contracts.
 
-Before changing that contract, read the current Material, Color, Surface, token, provider-root, Engine/host, and decision-register documents. Preserve D-124–D-126 and the renderer boundary. Material must retain its four V1 paint kinds and exactly `{ fill, opacity }`; Color must retain the closed 21-token output with both appearances and both variants. Do not add a Color variant selector while global-versus-component selection remains unresolved.
+Reusable content includes the mathematical Material paint kinds and equations, the semantic fill/independent-opacity meaning, the closed 21 Color roles, both Light/Dark appearances and Expressive/Restrained palette variants, and their numerical conformance requirements. Their QML-facing API and provider-object contracts are being redefined by the current migration. Packaging and Linux host integration are addressed in their ordered steps.
 
-The remaining tasks after D-127 are the Geometry/Effects/Typography/Iconography/Motion category APIs; provider metadata/settings and dependency compatibility; complete JSON schema/versioning/assets; Color appearance/variant context; component orientation-context serialization; duplicate-stop endpoint behavior; numeric conformance; host compatibility and provider execution isolation. Packaging/install/distribution is a separate workstream. Do not implement the Engine, Qt, QML, or Quickshell runtime while the specification contracts are still incomplete. The documented API is not a shipped runtime.
+# Part XV — Historical pre-migration architecture summary (superseded by D-131/D-132)
 
-# Part XV — The project in one paragraph
+N0metry's former direction was a portable JavaScript/TypeScript Engine with ESM category roots and one compiled JSON document consumed by Qt, Quickshell, Web, and other renderers. This description is preserved only to explain the architecture that the owner later superseded. It is not a current product summary and MUST NOT be used as implementation guidance.
 
-N0metry is a N0ctaneTeam-governed, open-to-use, modular Sci-Fi desktop UI design ecosystem for Linux. Its framework-independent design specification defines the visual and behavioral laws. JavaScript ECMAScript-module category roots define structural data, settings, and category-layer-owned calculations while submitting only Engine-defined values through canonical n0.* contracts. Each root composes its own imports. Skins select one active category layer per provider category. A portable TypeScript-authored Engine bundle receives the roots and effective global configuration, compiles active categories incrementally, and publishes one complete JSON document. Qt / Qt Quick, Quickshell, web, and other compatible renderers consume that JSON without executing provider scripts or redefining the design system. Users can change skins and global preferences to transform every compatible application consistently. The system is functional-first, minimal but futuristic, geometrically distinctive, customizable, accessible, and performance-aware. The design specification must be fully agreed before implementation libraries are built.
+The active product is Linux desktop + Qt Quick/QML, with actual QML provider types/objects/Components selected behind stable N0metry facades. Mathematical/semantic Design Laws remain implementation-independent wherever meaningful; the runtime and public application API are Qt/QML-dependent. The Astro/Starlight site is documentation only. The current architecture and sequential implementation plan are maintained in `MIGRATION-PLAN.md`, [Design Law and Runtime Boundaries](/foundations/architecture-boundaries/), and `MIGRATION-BOUNDARY-MAP.md`.
 
 ---
 
@@ -2539,3 +2613,38 @@ That 2026-12-24 update preceded D-127. Material and Color constructor signatures
 - **D-126 — Runtime baseline:** the Engine bundle and transpiled provider roots target ECMAScript 2016 ESM. This does not choose a minimum Qt/Quickshell release.
 
 The following remain open: exact n0 API signatures, metadata/settings/category-output schemas, provider ID/version/dependency compatibility, host module-loader details, minimum Qt/Quickshell and end-to-end compatibility matrix, complete JSON schema/versioning and asset strategy, provider execution isolation and resource limits, Color appearance/variant context, and numeric conformance details. Expressive/Restrained selection as global versus per-component is still undecided. Provider packaging/install/distribution remains a separate workstream.
+
+
+## 2026-12-30 — D-148 M12 completion and M13 start
+
+M12's corrected QML Geometry boundary is checkpointed on `d4bb38c8d2b68ccb03e8b98c1457cb2fec1974f7` and verified by Qt 6.12.1 QML smoke #52610517331 plus docs build #52610517318. The public Shape has universal Qt Quick Item sizing/layout inputs only; providers own all shape-specific settings, named profiles and the mapping from all 25 canonical Surface roles. N0ir includes rounded/square profiles. The suite passed 48 QML test cases and CTest 1/1. M10-OD-07 remains open.
+
+M13 is complete. The N0ir Color provider exposes the approved tint-pair palette through the public Theme module and Material consumes it against the existing law. Effects stays separate; no Effects behavior/presets may be invented while the repository lacks an approved Effects Design Law. M14 Typography/Iconography/Motion/SFX and M15 canonical Components/Layouts/Primitives are complete and checkpointed; M16 desktop integration is complete; M17 hardening is next.
+
+## 2027-01-01 — M14 provider implementation checkpoint; M15 active
+
+M14 completed the installed QML contracts for Typography, Iconography, Motion and SFX. The public Theme typography facade resolves ten semantic roles using N0metry's UI/text scale snapshot; density does not scale typography and generic system font families remain the fallback because no brand font was approved. The public Icons facade delegates to an installed vector registry with missing-icon diagnostics; this is a bounded starter set, not an owner-approved complete icon pack. Motion consumes the read-only per-engine accessibility snapshot and respects reduced motion. Effects has an installed category contract but remains unavailable because its Design Law is not approved.
+
+SFX contains the complete 89-event registry and typed variants; canonical channel assignment is fixed at 34 Events, 20 Attentions and 35 Response. User overrides change only the WAV path for the same event ID. Presets (All sounds/Events/None), three channel gains, ordered override/typed/event/family fallback, WAV validation and audition/reset UX, coalescing/rate limits, a hard-bounded dedupe history, priority and an eight-voice SoundEffect pool are verified. Real virtual-PulseAudio output and safe no-output behavior are both tested.
+
+Verification on implementation head `df6f7a8a1cb9653f3d023c1c4578c7de1c050b5e`: Qt 6.12.1 QML smoke #53082655613 passed 99 Qt Quick tests and CTest 1/1; the expanded provider-source lint and formatter checks, installed-path/source-hidden tests, 727,292-sample PCM output capture (peak 6,165; RMS 466.55) and separate three-case no-output invocation passed. Documentation build #53082655615 passed. M10-OD-07 remains provisional; production global persistence/cross-process integration remains M16 and hardening remains M17. M15 is complete; M16 is complete; M17 is active.
+
+
+## 2027-01-02 — M15 canonical Components, Layouts and Primitives checkpoint; M16 active
+
+M15 completed the thirteen approved canonical Components, five Layouts and five Primitives. Canonical Components retain ownership of their semantic state, accessibility role/actions, keyboard/pointer interaction, focus and immutable Surface/SFX bindings. Geometry/Material/Color and SFX remain behind public facades; application composition does not import provider modules. The public-components guide was corrected and its site build passed.
+
+Verification on implementation head ea4462323929bee3d64bf029136228227acb4e6a: Qt 6.12.1 / Ubuntu 24.04 QML platform smoke #53208610175 passed 108 Qt Quick tests and CTest 1/1. Public modules and provider fixtures were staged, QML lint passed, qmlformat parsed 77 files and confirmed canonical formatting for 40 curated sources, and installed-path tests ran after build-tree modules/provider source directories were hidden. The real PulseAudio output check captured 808,278 PCM samples (peak 7,246; RMS 545.69); the separate no-output fallback passed 3/3. Documentation build #53208610173 passed. D-149's shared n0.dimension.padding.surface alias resolves to n0.dimension.space.16 and is regression-tested. The public-control visual wait now correctly waits once for the shared QQuickWindow frame before per-control image captures.
+
+M16 is now the active step: integrate a Quickshell consumer and an independent Qt Quick app using canonical public modules, then verify cross-consumer configuration/provider state, refresh/recovery and failure behavior. M10-OD-07 remains a separate provisional Geometry numerical-conformance gap; Effects behavior remains gated on an approved law; M17 retains physical multi-instance/performance/security/package hardening. PR #37 remains owner-held, open and draft; do not merge or enable auto-merge.
+
+
+## 2027-01-02 — M16 production desktop integration checkpoint; M17 active
+
+M16 integrates the canonical public N0metry API into the optional Quickshell shell consumer and an independent Qt Quick application. The ordinary Qt Quick consumer is not linked to or dependent on Quickshell. Both consumers use the production host/runtime and share user global configuration and compatible active provider composition while retaining separate per-engine runtime/provider objects.
+
+The Linux host now validates and atomically persists provider settings edits against the active provider's recursive settings metadata and declared Live apply behavior. A debounced filesystem watcher propagates valid changes to active engines; invalid changes retain last-known-good snapshots with diagnostics and recover when corrected. SFX presets, channel gains and WAV remaps use the same host-owned update path. Candidate provider settings state is published atomically with provider composition.
+
+[Qt 6.12.1 QML platform smoke #53231463856](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463856) and [documentation build #53231463989](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463989) passed on implementation head `3a2c5d039ba20091d2d5aa17bd5b3eb525db37b3`: 108 Qt Quick tests, CTest 5/5, two-engine global/provider integration and recovery, 807,076 PulseAudio samples (peak 12,183; RMS 659.04), and no-output fallback 3/3. The Qt workflow also passed native build, provider installation, QML lint/formatting and installed-path tests after hiding source/build-tree copies.
+
+The runner is offscreen; physical compositor/multi-display validation, hardware performance, distribution packaging and lifecycle/security hardening remain M17. The Effects category remains unavailable pending an approved Effects Design Law; M10-OD-07 remains provisional. PR #37 stays open/draft/unmerged for owner review.

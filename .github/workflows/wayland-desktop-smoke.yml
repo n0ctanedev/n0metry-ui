@@ -1,0 +1,323 @@
+name: Wayland desktop smoke
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wayland-desktop-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  headless-wayland:
+    name: Qt 6.12.1 / Sway headless / two outputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Wayland, Quickshell and headless-compositor dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libcli11-dev \
+            libdrm-dev \
+            spirv-tools \
+            libwayland-dev \
+            libwayland-bin \
+            wayland-protocols \
+            meson \
+            libffi-dev \
+            libxml2-dev \
+            libxkbcommon-dev \
+            libegl-dev \
+            libgbm-dev \
+            libvulkan-dev \
+            sway \
+            jq
+          protocol_version="$(pkg-config --modversion wayland-protocols)"
+          echo "wayland-protocols: $protocol_version"
+          dpkg --compare-versions "$protocol_version" ge 1.41
+          wayland-scanner --version
+          sway --version
+
+      - name: Install the exact N0metry Qt 6.12.1 baseline
+        uses: jurplel/install-qt-action@v4.5.0
+        with:
+          version: '6.12.1'
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: qtshadertools qttasktree qtmultimedia
+          install-deps: true
+
+      - name: Build and install upstream libwayland 1.24.0 core headers and libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/wayland-1.24.0.tar.xz"
+          source_dir="$RUNNER_TEMP/wayland-1.24.0"
+          build_dir="$RUNNER_TEMP/wayland-1.24.0-build"
+          curl --fail --location --silent --show-error \
+            https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.24.0/downloads/wayland-1.24.0.tar.xz \
+            --output "$archive"
+          echo "82892487a01ad67b334eca83b54317a7c86a03a89cfadacfef5211f11a5d0536  $archive" | sha256sum --check --status
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          meson setup "$build_dir" "$source_dir" \
+            --prefix=/usr/local \
+            --libdir=lib \
+            --buildtype=release \
+            -Ddocumentation=false \
+            -Dtests=false
+          ninja -C "$build_dir" -j2
+          sudo ninja -C "$build_dir" install
+          sudo ldconfig
+          export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          client_version="$(pkg-config --modversion wayland-client)"
+          scanner_version="$(/usr/local/bin/wayland-scanner --version 2>&1)"
+          echo "Resolved Wayland client headers/library: $client_version"
+          echo "Resolved Wayland scanner: $scanner_version"
+          test "$client_version" = "1.24.0"
+          test "$scanner_version" = "wayland-scanner 1.24.0"
+          protocol_header="/usr/local/include/wayland-client-protocol.h"
+          protocol_xml="/usr/local/share/wayland/wayland.xml"
+          test -f "$protocol_header"
+          test -f "$protocol_xml"
+          grep -q 'interface name="wl_fixes"' "$protocol_xml"
+          grep -q 'wl_fixes' "$protocol_header"
+          echo "Verified wl_fixes in the installed 1.24.0 core protocol XML and generated client header."
+          {
+            echo "PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+            echo "LD_LIBRARY_PATH=/usr/local/lib:${LD_LIBRARY_PATH:-}"
+            echo "PATH=/usr/local/bin:$PATH"
+          } >> "$GITHUB_ENV"
+          echo "Installed verified Wayland 1.24.0 (with wl_fixes) into /usr/local." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build and install the independent N0metry Qt Quick application
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S "$GITHUB_WORKSPACE" -B "$RUNNER_TEMP/n0metry-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF \
+            -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build "$RUNNER_TEMP/n0metry-build" --parallel 2
+          sudo cmake --install "$RUNNER_TEMP/n0metry-build" --prefix /usr
+          sudo ldconfig
+          test -x /usr/bin/n0metry_quickstart
+          test -f /usr/share/n0metry/skins/n0ctanedev.n0ir/skin.json
+          test -d /usr/share/n0metry/providers/n0ctanedev.n0ir
+          test "$(stat -c %u /usr/share/n0metry/providers)" = "0"
+          test "$(stat -c %u /usr/share/n0metry/skins)" = "0"
+          echo "N0metry independent Qt Quick application and default root-owned provider group installed." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fetch pinned Quickshell v0.3.2 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch v0.3.2 https://github.com/quickshell-mirror/quickshell.git "$RUNNER_TEMP/quickshell"
+          test "$(git -C "$RUNNER_TEMP/quickshell" rev-parse HEAD)" = "4f508be500dea6e5732cc3d50382a0048b17e7b1"
+
+      - name: Build Quickshell with real Wayland and wlroots layer-shell support
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S "$RUNNER_TEMP/quickshell" -B "$RUNNER_TEMP/quickshell-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DDISTRIBUTOR="N0metry Wayland integration CI" \
+            -DCRASH_HANDLER=OFF \
+            -DUSE_JEMALLOC=OFF \
+            -DSOCKETS=ON \
+            -DWAYLAND=ON \
+            -DWAYLAND_WLR_LAYERSHELL=ON \
+            -DWAYLAND_SESSION_LOCK=OFF \
+            -DWAYLAND_TOPLEVEL_MANAGEMENT=OFF \
+            -DHYPRLAND=OFF \
+            -DSCREENCOPY=OFF \
+            -DX11=OFF \
+            -DI3=OFF \
+            -DSERVICE_STATUS_NOTIFIER=OFF \
+            -DSERVICE_PIPEWIRE=OFF \
+            -DSERVICE_MPRIS=OFF \
+            -DSERVICE_PAM=OFF \
+            -DSERVICE_POLKIT=OFF \
+            -DSERVICE_GREETD=OFF \
+            -DSERVICE_UPOWER=OFF \
+            -DSERVICE_NOTIFICATIONS=OFF \
+            -DBLUETOOTH=OFF \
+            -DNETWORK=OFF
+          cmake --build "$RUNNER_TEMP/quickshell-build" --parallel 2
+          binary="$RUNNER_TEMP/quickshell-build/src/quickshell"
+          test -x "$binary"
+          "$binary" --version
+          "$binary" --private-check-compat
+
+      - name: Start a two-output headless Sway session
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/n0metry-xdg-runtime"
+          mkdir -p "$XDG_RUNTIME_DIR"
+          chmod 0700 "$XDG_RUNTIME_DIR"
+          export XDG_SESSION_TYPE=wayland
+          unset WAYLAND_DISPLAY SWAYSOCK DISPLAY || true
+
+          cat > "$RUNNER_TEMP/sway-ci.conf" <<'EOF'
+          default_border none
+          output * mode 1280x720
+          EOF
+
+          WLR_BACKENDS=headless \
+          WLR_HEADLESS_OUTPUTS=2 \
+          WLR_RENDERER=pixman \
+          WLR_LIBINPUT_NO_DEVICES=1 \
+          WLR_NO_HARDWARE_CURSORS=1 \
+            sway --config "$RUNNER_TEMP/sway-ci.conf" > "$RUNNER_TEMP/sway.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/sway.pid"
+
+          wayland_socket=""
+          sway_socket=""
+          for attempt in $(seq 1 60); do
+            wayland_socket="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -type s -name 'wayland-*' -print -quit)"
+            sway_socket="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -type s -name 'sway-ipc.*.sock' -print -quit)"
+            if [[ -n "$wayland_socket" && -n "$sway_socket" ]]; then
+              export WAYLAND_DISPLAY="$(basename "$wayland_socket")"
+              export SWAYSOCK="$sway_socket"
+              if swaymsg -t get_outputs -r > "$RUNNER_TEMP/wayland-outputs.json" 2>/dev/null; then
+                output_count="$(jq '[.[] | select(.active == true)] | length' "$RUNNER_TEMP/wayland-outputs.json")"
+                if [[ "$output_count" == "2" ]]; then
+                  break
+                fi
+              fi
+            fi
+            sleep 0.5
+          done
+
+          test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+          test -S "$SWAYSOCK"
+          swaymsg -t get_outputs -r | tee "$RUNNER_TEMP/wayland-outputs.json"
+          jq -e '[.[] | select(.active == true)] | length == 2' "$RUNNER_TEMP/wayland-outputs.json"
+          jq -e '[.[] | select(.active == true) | .name] | unique | length == 2' "$RUNNER_TEMP/wayland-outputs.json"
+          echo "Sway headless compositor exposes two active Wayland outputs." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR"
+            echo "WAYLAND_DISPLAY=$WAYLAND_DISPLAY"
+            echo "SWAYSOCK=$SWAYSOCK"
+          } >> "$GITHUB_ENV"
+
+      - name: Run the installed independent Qt Quick consumer on Wayland
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/n0metry-xdg-runtime"
+          export WAYLAND_DISPLAY
+          export SWAYSOCK
+          export QT_QPA_PLATFORM=wayland
+          export QT_PLUGIN_PATH="$QT_ROOT_DIR/plugins"
+          export QT_QPA_PLATFORM_PLUGIN_PATH="$QT_ROOT_DIR/plugins/platforms"
+
+          qml_roots="$(find /usr/lib -type d -path '*/qt6/qml' -print | sort | paste -sd ':' -)"
+          test -n "$qml_roots"
+          export QML_IMPORT_PATH="$qml_roots:$QT_ROOT_DIR/qml"
+          export QML2_IMPORT_PATH="$QML_IMPORT_PATH"
+
+          # Force the app to resolve public packages from their installed prefix,
+          # not from the still-present CMake build-tree import directory.
+          rm -rf "$RUNNER_TEMP/n0metry-build/qml/N0metry"
+          rm -rf "$RUNNER_TEMP/n0metry-build/qml/N0metryPrivate"
+          test ! -e "$RUNNER_TEMP/n0metry-build/qml/N0metry"
+          test ! -e "$RUNNER_TEMP/n0metry-build/qml/N0metryPrivate"
+
+          /usr/bin/n0metry_quickstart > "$RUNNER_TEMP/n0metry-quickstart.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/n0metry-quickstart.pid"
+
+          for attempt in $(seq 1 40); do
+            if kill -0 "$(cat "$RUNNER_TEMP/n0metry-quickstart.pid")" 2>/dev/null \
+              && swaymsg -t get_tree -r 2>/dev/null \
+                | jq -e '.. | objects | select((.name? // "") | contains("N0metry"))' >/dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          kill -0 "$(cat "$RUNNER_TEMP/n0metry-quickstart.pid")"
+          swaymsg -t get_tree -r \
+            | jq -e '.. | objects | select((.name? // "") | contains("N0metry"))' >/dev/null
+          echo "Independent N0metry Qt Quick consumer created a Wayland toplevel using installed modules." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run the N0metry Quickshell consumer on both Wayland outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/n0metry-xdg-runtime"
+          export WAYLAND_DISPLAY
+          export SWAYSOCK
+          export QT_QPA_PLATFORM=wayland
+          export QT_PLUGIN_PATH="$QT_ROOT_DIR/plugins"
+          export QT_QPA_PLATFORM_PLUGIN_PATH="$QT_ROOT_DIR/plugins/platforms"
+
+          qml_roots="$(find /usr/lib -type d -path '*/qt6/qml' -print | sort | paste -sd ':' -)"
+          export QML_IMPORT_PATH="$RUNNER_TEMP/quickshell-build/qml_modules:$qml_roots:$QT_ROOT_DIR/qml"
+          export QML2_IMPORT_PATH="$QML_IMPORT_PATH"
+
+          binary="$RUNNER_TEMP/quickshell-build/src/quickshell"
+          shell_file="$GITHUB_WORKSPACE/tests/quickshell-platform/shell.qml"
+          "$binary" --path "$shell_file" --no-duplicate > "$RUNNER_TEMP/n0metry-quickshell.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/n0metry-quickshell.pid"
+
+          ipc_call() {
+            "$binary" --path "$shell_file" ipc call n0metry-m17 "$1"
+          }
+
+          screen_count=""
+          panel_count=""
+          runtime_ready=""
+          active_skin=""
+          for attempt in $(seq 1 60); do
+            screen_count="$(ipc_call getScreenCount 2>/dev/null | tail -n 1 | tr -d '\r' || true)"
+            panel_count="$(ipc_call getPanelCount 2>/dev/null | tail -n 1 | tr -d '\r' || true)"
+            runtime_ready="$(ipc_call getRuntimeReady 2>/dev/null | tail -n 1 | tr -d '\r' || true)"
+            active_skin="$(ipc_call getActiveSkin 2>/dev/null | tail -n 1 | tr -d '\r' || true)"
+            if [[ "$screen_count" == "2" && "$panel_count" == "2" && "$runtime_ready" == "true" \
+              && "$active_skin" == "n0ctanedev.n0ir" ]]; then
+              break
+            fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/n0metry-quickshell.pid")" 2>/dev/null; then
+              echo "Quickshell exited before its N0metry IPC health checks became ready."
+              cat "$RUNNER_TEMP/n0metry-quickshell.log"
+              exit 1
+            fi
+            sleep 0.5
+          done
+
+          test "$screen_count" = "2"
+          test "$panel_count" = "2"
+          test "$runtime_ready" = "true"
+          test "$active_skin" = "n0ctanedev.n0ir"
+          echo "Quickshell N0metry consumer reported screens=$screen_count panels=$panel_count skin=$active_skin ready=$runtime_ready." >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/n0metry-quickshell.log"
+          ! grep -E 'QQmlApplicationEngine failed to load component|ReferenceError:|TypeError:' "$RUNNER_TEMP/n0metry-quickshell.log"
+
+      - name: Upload Wayland integration diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wayland-desktop-smoke-diagnostics
+          path: |
+            ${{ runner.temp }}/sway.log
+            ${{ runner.temp }}/wayland-outputs.json
+            ${{ runner.temp }}/n0metry-quickstart.log
+            ${{ runner.temp }}/n0metry-quickshell.log
+          if-no-files-found: ignore
+          retention-days: 30

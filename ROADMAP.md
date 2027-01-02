@@ -2,6 +2,84 @@
 
 This roadmap tracks the order of work. A milestone is complete only when its deliverables are reviewed, internally consistent, and the relevant documentation is updated. A drafted page is not an approved law.
 
+## Active program — Linux/QML-native architecture migration
+
+The owner-directed architecture rewrite is tracked by [MIGRATION-PLAN.md](MIGRATION-PLAN.md). That file is the single source of truth for the ordered M01–M18 migration steps, step acceptance criteria, checkboxes and checkpoint log.
+
+**Execution rule:** complete exactly one numbered step at a time. Do not begin the next step until the current step has passed its acceptance criteria, been marked complete in MIGRATION-PLAN.md, had the current-state/checkpoint updated, and been committed to the same `Migration` branch/PR. The migration PR remains draft and unmerged until the complete plan receives owner review.
+
+| Migration phase | Steps | Current status |
+|---|---|---|
+| Audit and platform/design boundaries | M01–M03 | Complete — M01, M02 and M03 checkpointed |
+| Public API, providers, runtime and configuration | M04–M10 | Complete — all design/API/provider contracts checkpointed |
+| QML implementation and provider migration | M11–M16 | Complete — M11–M16 checkpointed; Effects behavior remains gated by its law |
+| Desktop integration and hardening | M17 | Active — performance, compatibility, packaging and security verification |
+| Final documentation reconciliation and closure | M18 | Pending — final cross-repository audit and owner review preparation |
+
+### M04 checkpoint — complete
+
+The owner approved the nine-module public QML URI hierarchy as proposed: `N0metry.Components`, `N0metry.Layouts`, `N0metry.Primitives`, `N0metry.Geometry`, `N0metry.Theme`, `N0metry.Icons`, `N0metry.Effects`, `N0metry.Motion`, and `N0metry.Runtime`. The excluded top-level modules and public/private boundary are recorded in D-133 and [Public QML Namespace](src/content/docs/foundations/qml-namespace.mdx). The module map is frozen as the baseline; detailed exported types and properties were specified in M05, while provider module loading is M06 work.
+
+The test-only Qt 6.12.1 proof builds three real modules (`N0metry.Components`, `N0metry.Layouts`, and `N0metry.Theme`), imports them through local aliases, instantiates two exported QML types, and reads a QML singleton. QML platform smoke and documentation workflows passed on the verified M04 implementation head; the final documentation/checkpoint head is re-verified before M05. The 25-page public MDX route audit found 0 broken internal links. No product runtime or provider implementation has shipped.
+
+**M13 active:** Port N0ir Color and implement Material against the approved Geometry/Color/Material contracts. Effects remains a separate capability; no Effects behavior is invented while its Design Law is absent. M10-OD-07 stays provisional and does not block Color/Material.
+
+### M06 checkpoint — complete; flat provider package contract tested
+
+D-141 locks the provider source/install shape at `providers/<owner>.<pkg_group_name>/<pkg>/` with `Provider.qml`, `metadata.json`, `defaults.json`, flat `qml/` exports and private `data.d/`. The host loads the fixed root by installed file URL; local directory imports expose the provider's actual QML implementations and private helpers without a provider-specific module URI. Metadata is the sole identity/dependency source, Provider.qml exposes factories/settings descriptions only, and defaults.json is the sole installed-default source.
+
+The revised Material fixture is installed from the flat source package, loaded by `QQmlComponent` from its staged install path, and consumed through a stable test-only `N0metry.Components` facade. CI hides the source package before the runtime test and removes the build-tree ProviderSupport module, proving installed-path use. QML platform smoke #52364716810 passed Qt 6.12.1 configure/build, staged install, QML lint, and CTest 1/1; documentation build #52364716803 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The old URI-derived proof is historical only. M06 is complete, and M07 is active. This remains test infrastructure, not a production provider loader/runtime.
+
+### M07 checkpoint — complete; runtime/facade and dispatch contract verified
+
+The M07 contract is documented in [QML Runtime, Provider Composition and SFX Dispatch](src/content/docs/foundations/qml-runtime-and-dispatch.mdx). It defines one private runtime context per `QQmlEngine`, atomic provider candidate activation/last-known-good retention, stable facade delegation, same-key Geometry/Material resolution from canonical Surface roles, and a private Engine SFX dispatcher. Each `n0.sfx.*` token is one distinct event identity; the selected SFX provider maps the exact token to an audio-file path, while a same-token user override changes only the path. The test-only QML fixture switches between two installed Material candidates, rejects a broken candidate without publishing it, checks Surface-role factory pairing, and invokes the dispatcher from the test Component. Qt 6.12.1 QML smoke #52367798089 and docs build #52367798147 passed on current head `0e79012a4e4c9e2b29cb18a54789bdbecbb1b51c`; the QML job hid both provider sources, removed the build-tree shared support module and passed CTest 1/1. The playback service is mocked; this does not claim a production Engine, full 25-role provider composition, SFX package or real audio backend. Those remain in M11–M15, with Qt Multimedia/SFX playback in M14.
+
+### M08 checkpoint — complete; configuration contract verified
+
+The M08 two-domain configuration contract is [Global Configuration and Provider Settings](src/content/docs/foundations/configuration-and-settings.mdx), recorded in D-144. Qt 6.12.1 QML platform smoke #52472991084 and documentation build #52472991112 passed on implementation head `315963a37c96411a26b3557b9d4d57b862301e36`. The independent-engine observer test verifies synchronized valid snapshots and invalid-update/last-valid behavior. Production persistence/file watching remains M16; SFX backend M14; hardening M17.
+
+### M09 checkpoint — complete; package/skin lifecycle contract verified
+
+The M09 contract is [Provider Packages, Skin Compositions and Lifecycle](src/content/docs/foundations/provider-packages-and-skin-lifecycle.mdx), recorded in D-145. Documentation build #52474159471 passed on candidate head `772f6736f8d5697f33acbc227a5f68f40ad98f25` and generated the route. All four internal foundation links were verified against existing files. QML platform smoke #52474159553 passed configure/build, staged package installation, QML lint and source-hidden installed-path test. This is a specification/verification checkpoint, not production package-manager, provider-loader, sandbox or audio-backend implementation.
+
+**M10 complete (2026-12-29):** D-147 records the owner's decisions. The Color/Material laws and N0ir Visualizer use provider-computed `tint1`/`tint2` pairs; Runtime supplies accessibility context while Color owns color adaptation; numeric target/focus dimensions remain deferred to platform-independent Design Laws. Documentation build #52485640714 and Qt 6.12.1 QML platform smoke #52485640762 passed on candidate head `5a4b60c516e30d3380b7e9ac8b9870a10c758970`.
+
+### M11 checkpoint — complete (2026-12-29)
+
+The native project entry point is the root `CMakeLists.txt`, with the `linux-qt-6.12` Ninja preset and Qt 6.12.1 pinned CI. Nine canonical public URI packages are built and installed at version 1.0 under `src/qml/N0metry/<Module>/`; they remain plugin-only shells and intentionally export no placeholder product types. M04's old Probe/Stack/Palette smoke modules are now test-only `N0metry.Test.*` packages. The private test Runtime target is distinct from the public `N0metry.Runtime` target.
+
+The workflow installs all nine public packages, removes their build-tree copies and hides the two provider source roots before testing. It then imports the public modules from the staged installation and executes the existing staged flat-provider discovery/load/instantiation test. Public/test and provider QML lint passes. The formatter checks all QML files with Qt 6.12 `qmlformat` and enforces canonical output for the three minimal new fixture QML files. QML platform smoke [#52534360189](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360189) and docs build [#52534360217](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52534360217) both passed on `f8dcf2aeaac228bdc3f2642d99140d9f7b5788f3`; CTest reported 1/1 passed. These are build/module/test foundations only, not production Component, provider selector or Runtime implementations.
+
+**Next: M13 — Port N0ir Color and implement Material/Effects providers (pending owner review of M12).**
+
+### M12 checkpoint — complete after D-148 correction (2026-12-30)
+
+The corrected M12 public `N0metry.Geometry.Shape` inherits universal Qt Quick Item sizing/layout inputs and exposes only read-only computed outputs. It has no application-facing corner, smoothing, border, profile or Surface-role setters. The installed N0ir Geometry provider owns its recursive settings schema, rounded/square named profiles, and complete assignment for all 25 canonical Surface roles. A square-only provider can map every role to square without changing app code. The test host supplies the validated provider settings snapshot; it is not the production Runtime or selector.
+
+Qt 6.12.1 QML platform smoke [#52610517331](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52610517331) and docs build [#52610517318](https://github.com/n0ctanedev/n0metry-ui/actions/runs/52610517318) passed on corrected head `d4bb38c8d2b68ccb03e8b98c1457cb2fec1974f7`: 48 Qt Quick Test cases, CTest 1/1, lint/format and source-hidden installed-path tests all passed. Software/offscreen timings were 10 ms for each static render and 84–85 ms per 256 dimension regenerations. This is not GPU or multi-shape certification.
+
+The intermediate superellipse-like profile, smoothing construction/range and numerical approximation values remain proposals under M10-OD-07, not canonical law. G2, general compound/hole/self-intersection offsets and disconnected components are unsupported; positive border offsets for smoothed/intermediate profiles are rejected. See the [Geometry Design Law](/design-laws/geometry/) and [QML Runtime/Facade proof](/foundations/qml-runtime-and-dispatch/). M10-OD-07 remains open; this correction does not freeze its provisional mathematical choices. M13 Color/Material work can proceed independently.
+
+### M05 checkpoint — complete
+
+The M05 catalogue is documented in [Public Component and Primitive API](src/content/docs/foundations/component-api.mdx). In addition to the original eight controls and five layouts, the approved baseline includes Dialog, Sidebar, FloatingPanel, Menu and MenuItem Components; Primitives include DialogSurface, SidebarSurface and FloatingPanelSurface alongside Surface and Divider. Specialized surface containers are separate from semantic overlay lifecycle, focus, keyboard, dismissal and accessibility behavior. Every QML implementation backing a canonical Component hardcodes its exact internal Surface-role and SFX-event bindings as defined by N0metry, as part of the framework/N0metry-owned Component implementation; category providers supply only the Geometry, Material, Color, Effects or SFX capabilities resolved behind those bindings. App code, runtime configuration, skins and selected category providers cannot override them. Geometry/Material/Color resolve the fixed roles, while SFX resolves fixed event IDs to audio. The eighth SFX provider exposes pointer/keyboard/gamepad phases, control-specific events, typed device/key/button/control/state variants, deterministic fallback and provider-side cue composition. Provider packages ship audio in `data.d/` and map it to canonical events; users may remap any event to a compatible local SFX file. Playback has exactly three channels—Events, Attentions and Response—with All sounds, Events (Events + Attentions, no Response), and None presets plus one volume gain per channel. No per-event/per-variant gain controls are exposed. D-136/D-137/D-138 record the taxonomy, immutable bindings and playback-preference model. The 25 canonical Surface roles remain unchanged. Qt Quick Controls Popup/Dialog/Drawer/Menu and Qt Multimedia SoundEffect are implementation candidates, not shipped dependencies or implementations. Tooltip, Menu submenus/type-ahead, custom path authoring, icon registry details, theme singleton member names, exact accessibility dimensions and incomplete Interaction/Accessibility laws remain deferred.
+
+**Status:** COMPLETE. D-139 approved the API baseline; the exhaustive thirteen-Component immutable binding inventory is recorded in Section 3.5.1 of `component-api.mdx`. It covers every visual region/Surface role, bound SFX ID and trigger/phase, typed context and fixed channel; it separates host/input/outcome ownership and intentionally unbound V1 catalogue relationships; and audits Layout/Primitive boundaries. The 25-role registry and canonical SFX vocabulary are unchanged. Inventory commit `9d285b7d678b4053c14fffacd27bc533b9dc3abe` passed documentation run #372 and Qt 6.12.1 QML smoke run #103. M05 is closed; M06 is active, with the installed-provider proof under test and owner review pending. No product QML code or provider implementation was added.
+
+### M01 checkpoint — complete
+
+M01 audited the current 49-file repository snapshot, open legacy PRs and historical architecture branches; recorded a complete file-by-file disposition matrix; separated retained design laws from retired JS/JSON runtime contracts; and identified stale documentation/link references. No runtime or provider implementation was changed. See [MIGRATION-SUPERSESSION-MAP.md](MIGRATION-SUPERSESSION-MAP.md). The next permitted step is M02 after this checkpoint commit is verified on PR #37.
+
+### M02 checkpoint — complete
+
+M02 selected Qt 6.12.0 as the minimum public API baseline, pinned Qt 6.12.1 for CI, and documented Linux/session support boundaries, required/optional Qt modules, Quickshell separation, and explicit distribution/compositor gaps. A test-only QML module was built on Ubuntu 24.04 with CMake 3.31.6, Ninja 1.13.2, GCC 13.3.0, and Qt's 6.12.1 `qmllint`/`qmlformat`. The generated lint target passed and Qt Quick Test/CTest reported 1/1 passed. Both QML workflow executions and the documentation build passed. See [Linux and Qt Platform Baseline](src/content/docs/foundations/platform-baseline.mdx). No product provider or runtime was implemented.
+
+### M03 checkpoint — complete
+
+M03 defined the four-layer boundary between mathematical/semantic Design Laws, the public QML API, the Qt/QML runtime/provider implementation, and Linux host/system integration. It reconciled Geometry, Color/N0ir, Material, token, dimension, Surface, interaction and accessibility requirements; superseded the old JS/ESM/JSON Engine APIs while preserving approved math; updated master/decision/contributor/public guidance; and labelled legacy architecture pages as historical. The stale Effects reference now targets the existing `/design-laws/` index. The M03 scan covered 24 pages; M04's follow-up audit covers all 25 current MDX pages and found zero broken internal links. CI on the checkpoint parent passed: Qt 6.12.1 build, `qmllint`, QML tests, and Astro documentation build. No runtime/provider code was introduced. See [MIGRATION-BOUNDARY-MAP.md](MIGRATION-BOUNDARY-MAP.md) and [Design Law and Runtime Boundaries](src/content/docs/foundations/architecture-boundaries.mdx). **M04 is complete; the owner-approved public namespace baseline is recorded in D-133. M05 is also complete, with the public Component/Primitive API approved under D-139 and its immutable binding inventory checkpointed. M06 is next.**
+
+The phases below record the **pre-migration architecture roadmap**. They remain historical progress records; their incomplete JavaScript Engine, JSON schema, renderer and Web tasks are superseded by MIGRATION-PLAN.md and MUST NOT be executed as the current roadmap.
+
 ## Phase 0 — Repository and documentation foundation
 
 - [x] Establish repository identity and documentation structure.
@@ -268,3 +346,46 @@ Owner clarification (2026-12-21), refined by D-116 (2026-12-24): D-106 is a comp
 - [x] Define all 25 canonical Surface IDs in the Material output type and preserve exactly `fill` and `opacity` on every record.
 - [x] Define synchronous argument validation, closed-world Engine validation, error mapping, Color dependency/reference checks, and portable JSON values.
 - [ ] Complete branch review, repository CI, PR merge, and post-merge documentation deployment.
+
+
+## 2026-12-30 — D-148 Geometry provider ownership correction
+
+M12 is reopened to remove all shape-specific writable properties from the public Geometry facade. App code supplies universal Qt Quick Item sizing/layout inputs; Geometry providers own named profiles, corner/smoothing/border parameters, and the full mapping to N0metry's fixed 25 Surface roles. N0ir's fixture includes rounded and square profiles. A square-only provider can map every role to square without an API change. M12's corrected checkpoint is verified on #52610517331/#52610517318. M10-OD-07 remains a separate provisional numerical-conformance gap.
+
+
+## 2026-12-30 — D-148 Geometry provider ownership correction
+
+M12 is reopened to remove all shape-specific writable properties from the public Geometry facade. App code supplies universal Qt Quick Item sizing/layout inputs; Geometry providers own named profiles, corner/smoothing/border parameters, and the full mapping to N0metry's fixed 25 Surface roles. N0ir's fixture includes rounded and square profiles. A square-only provider can map every role to square without an API change. M12 must be reverified before M13 starts. M10-OD-07 remains a separate provisional numerical-conformance gap.
+
+
+## 2026-12-30 — M13 N0ir Color and Material provider checkpoint
+
+- [x] Port the approved N0ir OKLCH/gamut/contrast calculations into the installed QML Color provider; preserve Light/Dark snapshots and all 21 canonical token tint pairs.
+- [x] Expose the immutable semantic palette through the public Theme API; keep global Color controls separate from provider defaults.
+- [x] Implement one Material definition and factory for each of the 25 canonical Surface roles, covering no-fill, solid, linear-gradient and elliptical radial-gradient paint.
+- [x] Consume provider Color values without recalculating them; pair Material and Geometry by the exact same canonical Surface ID.
+- [x] Verify Geometry-clipped gradients, alpha/opacity, state presentation, Color snapshots and the linear-light source-over fixture in the installed Qt Quick renderer.
+- [x] Qt 6.12.1 QML platform smoke #52812449350 passed 63/63 Qt Quick Test cases and CTest 1/1; docs build #52812449313 passed on implementation head `db5f0f76f8877db75af0918894db14325c85b977`.
+- [x] Keep Effects behavior/presets absent because no approved Effects Design Law exists.
+
+M10-OD-07 remains provisional. M14 and M15 are complete; M16 desktop integration is active.
+
+## M14 provider implementation checkpoint — complete (2027-01-01)
+
+The installed Typography, Iconography, Motion and SFX providers are complete and verified behind canonical facades. Qt 6.12.1 QML smoke #53082655613 passed 99/99 Qt Quick tests and CTest 1/1, with expanded M14 provider-source qmllint and qmlformat, source-hidden installed-path verification, real virtual-PulseAudio output capture (727,292 PCM samples; peak 6,165; RMS 466.55), and a separate no-output test (3/3). Documentation build #53082655615 passed on the same implementation head. SFX covers all 89 canonical event IDs with fixed channel mapping, three gains/presets, typed and ordered fallback, WAV override validation/audition/reset, an eight-voice bound and no-device silence. Typography uses generic system font fallbacks; the Iconography registry remains a bounded starter set; Effects behavior remains unavailable until its Design Law is approved. M10-OD-07 remains provisional. **M15 is active; M16 remains gated on M14 and M15 checkpoints.**
+
+
+## M15 canonical Components, Layouts and Primitives checkpoint — complete (2027-01-02)
+
+All thirteen canonical Components, five Layouts and five Primitives are implemented behind public QML modules. The public guide, installed-provider boundary, component semantics, focus/accessibility, keyboard/pointer behavior, overlay lifecycles, SFX dispatch and visual control paths are covered by the QML test suite. The visual test waits for one shared frame before capturing each control region, retaining image/alpha checks without waiting for nonexistent per-item window frames.
+
+On implementation head ea4462323929bee3d64bf029136228227acb4e6a, [QML platform smoke #53208610175](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53208610175) passed 108 Qt Quick tests and CTest 1/1, with staged installed-path provider tests, QML lint and formatting (77 parsed; 40 curated formatted). The PulseAudio output capture contained 808,278 samples (peak 7,246; RMS 545.69), and no-output fallback passed 3/3. [Documentation build #53208610173](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53208610173) passed. D-149's shared Surface padding alias and regression test are complete. M16 is active; PR #37 remains draft and unmerged for owner review.
+
+
+## M16 production desktop integration checkpoint — complete (2027-01-02)
+
+The Quickshell consumer and independent Qt Quick application use the canonical public N0metry modules and share the production host configuration/provider model. The standalone Qt Quick application does not depend on Quickshell. Independent engines retain separate runtime/provider objects while receiving the same global configuration/active skin and validated provider override updates. Provider edits are atomically persisted, applied live, propagated through a debounced watcher, rejected without replacing the last valid state when invalid, and recovered after the file is corrected. SFX presets, per-channel gains and event WAV remaps use the persistent host service.
+
+Verification on `3a2c5d039ba20091d2d5aa17bd5b3eb525db37b3`: [Qt 6.12.1 QML platform smoke #53231463856](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463856) passed 108 Qt Quick tests and all 5 CTest targets; real PulseAudio capture reached 807,076 PCM samples (peak 12,183; RMS 659.04), and no-output fallback passed 3/3. [Documentation build #53231463989](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463989) passed. Physical compositor/multi-display sessions, hardware performance and distribution packaging remain M17 hardening, not implied by offscreen CI.
+
+**Next:** M17 — performance, compatibility, packaging and security hardening. PR #37 remains open and draft pending the owner's final review.

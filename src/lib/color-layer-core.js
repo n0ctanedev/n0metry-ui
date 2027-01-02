@@ -96,7 +96,7 @@ function contrastTone(baseTone, strength, influence = 1) {
     : baseTone * endpointDistance;
 }
 
-function makeVariant(generator, args, initialTone, againstHex, minimum) {
+function makeTint(generator, args, initialTone, againstHex, minimum) {
   let generated = generator({ ...args, tone: initialTone });
   let ratio = againstHex ? contrastRatio(generated.hex, againstHex) : null;
   let corrected = false;
@@ -219,10 +219,11 @@ export function buildColorLayer({
       contrastStrength,
       spec.contrastInfluence ?? 1,
     );
-    const variants = [1, 0.62].map((variantScale, index) => {
-      const effectiveChroma = chromaStrength * spec.chroma * variantScale;
+    const tintScales = { tint1: 1, tint2: 0.62 };
+    const tints = Object.fromEntries(Object.entries(tintScales).map(([tintName, tintScale]) => {
+      const effectiveChroma = chromaStrength * spec.chroma * tintScale;
       const sourceLabel = spec.hue === undefined ? "Seed hue" : "Semantic status hue";
-      const formula = layerName + ": resolve role tone → role-weighted Contrast → normal Chroma target → Neon baseline (0–100) → Neon overdrive (100–300) → sRGB gamut mapping.";
+      const formula = layerName + ": resolve role tone → role-weighted Contrast → tint-specific Chroma target → Neon baseline (0–100) → Neon overdrive (100–300) → sRGB gamut mapping.";
       const args = {
         hue,
         tone,
@@ -235,9 +236,9 @@ export function buildColorLayer({
         contrastInfluence: spec.contrastInfluence ?? 1,
       };
       const generatorForTone = ({ tone: nextTone }) => generator({ ...args, tone: nextTone });
-      const againstHex = spec.against ? roles[spec.against]?.variants[index]?.value ?? null : null;
-      return makeVariant(generatorForTone, args, tone, againstHex, spec.minimum);
-    });
+      const againstHex = spec.against ? roles[spec.against]?.[tintName]?.value ?? null : null;
+      return [tintName, makeTint(generatorForTone, args, tone, againstHex, spec.minimum)];
+    }));
 
     roles[spec.id] = {
       id: spec.id,
@@ -246,14 +247,15 @@ export function buildColorLayer({
       formula: layerName + " uses " + colorSpace + " for this semantic role. " + (spec.hue === undefined
         ? "Its hue comes from the single source seed."
         : "Its hue is a stable semantic status hue."),
-      variants,
+      tint1: tints.tint1,
+      tint2: tints.tint2,
     };
   }
 
   const roleList = Object.values(roles);
-  const correctionFailures = roleList.flatMap((role) => role.variants
-    .filter((variant) => variant.contrast && !variant.contrast.passed)
-    .map((variant) => role.id + " " + variant.source));
+  const correctionFailures = roleList.flatMap((role) => [role.tint1, role.tint2]
+    .filter((tint) => tint.contrast && !tint.contrast.passed)
+    .map((tint) => role.id + " " + tint.source));
 
   return {
     metadata: {
@@ -267,9 +269,9 @@ export function buildColorLayer({
       gamutMapping: gamutModel,
       contrastModel: "WCAG 2.2 relative-luminance ratio; 4.5:1 text and 3:1 meaningful non-text. Targets do not move with Contrast.",
       pipeline: "sRGB seed → OKLCH hue resolution → appearance/role base tone → role-weighted Contrast → Chroma normal target → Neon saturation headroom + small lightness lift → hue-preserving sRGB gamut mapping → accessibility guard.",
-      chromaModel: "Normal Chroma target is 78% of the role's effective in-gamut chroma allowance. Role weights and the second variant scale determine the effective strength.",
+      chromaModel: "Normal Chroma target is 78% of the role's effective in-gamut chroma allowance. N0ir's provider-specific tint1/tint2 scales determine its two outputs; other providers own their tint relationship.",
       neonModel: "Neon 100 is the existing canonical baseline and preserves its exact output. Values 0–100 scale that baseline. Values 100–300 add a nonlinear chromatic overdrive that progressively fills remaining role-specific sRGB chroma headroom and adds up to another 0.024 OKLCH L of chroma-weighted lightness (0.036 total maximum coefficient). Neutral roles receive no boost. No glow or bloom.",
-      variantModel: "One source seed generates an expressive variant and a restrained variant for every semantic role.",
+      tintModel: "The Color provider supplies tint1 and tint2 for every semantic role. Their relationship is provider-defined; N0ir currently uses its existing first/second calculation scales.",
       accessibility: {
         textTarget: 4.5,
         nonTextTarget: 3,

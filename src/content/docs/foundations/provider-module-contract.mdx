@@ -1,0 +1,294 @@
+---
+title: QML Provider Package and Entry-Object Contract
+description: Owner-approved flat provider package layout, file-loaded QML entry object, directory exports, and metadata/default ownership.
+---
+
+**Status:** M06's D-141 flat package/root contract remains authoritative. M12 adds the installed Geometry example; M16 adds the production host loader/composition, validated provider settings persistence and cross-engine refresh. The historical package and provider proofs remain clearly scoped to their original milestones.
+
+## 1. Scope and authority
+
+A provider package is one category implementation loaded by the N0metry QML runtime. Its root is the fixed file `Provider.qml`; provider exports live in one flat `qml/` directory; private implementation QML and assets live below `data.d/`. The stable N0metry facade remains the only application-facing interface.
+
+The eight provider categories remain Geometry, Material, Color, Effects, Typography, Iconography, Motion and SFX. Surface is a canonical semantic role registry, not a provider category. N0metry owns the Component definitions, their immutable Surface-role/SFX-event manifests, the canonical token vocabularies and the runtime resolvers. Providers implement category capabilities only.
+
+M06 owns the category-provider package/entry/loading contract and its verified installed-path proof. M07 now owns discovery, selection, activation, facade delegation, Surface-role resolution, Engine SFX dispatch and last-known-good runtime lifecycle. M08 owns settings/configuration resolution. M09 owns package manifests, trust and package lifecycle.
+
+## 2. Canonical package identity and installed layout
+
+A package group is identified by `<owner>.<pkg_group_name>`. Each `<pkg>` directory beneath it is one category-provider package. The canonical category is the directory name and is recorded in metadata for validation.
+
+Repository/source layout:
+
+```text
+providers/
+└── <owner>.<pkg_group_name>/
+    ├── Material/
+    │   ├── Provider.qml
+    │   ├── metadata.json
+    │   ├── defaults.json
+    │   ├── qml/
+    │   │   ├── qmldir
+    │   │   ├── SurfaceBackgroundCanvas.qml
+    │   │   ├── SurfaceBackgroundElevated.qml
+    │   │   └── ...
+    │   └── data.d/
+    │       ├── qml/
+    │       │   └── MaterialHelpers.qml
+    │       ├── gradients/
+    │       └── textures/
+    ├── Geometry/
+    │   └── ...
+    ├── Color/
+    │   └── ...
+    └── SFX/
+        └── ...
+```
+
+Installed layout:
+
+```text
+/usr/share/n0metry/providers/<owner>.<pkg_group_name>/<pkg>/
+    Provider.qml
+    metadata.json
+    defaults.json
+    qml/
+    data.d/
+```
+
+The package contract is deliberately flat: no `qml/N0metryProvider/<owner>/<package>/<Category>/` nesting, no category subdirectories beneath the public `qml/` directory, and no per-provider module URI. All public exports for that category sit directly in `qml/`. Private helper QML, where required, sits in `data.d/qml/`; other private package content remains under `data.d/`.
+
+The `qml/` directory is public only to the N0metry provider entry/runtime contract. It is not an application-facing QML module and must not be imported by applications. Applications continue to import `N0metry.Components`, `N0metry.Primitives`, `N0metry.Theme`, and the other approved `N0metry.*` facades.
+
+## 3. QML loading and directory imports
+
+The runtime reads `metadata.json`, validates the package/category/API/dependencies, and locates the fixed `Provider.qml` path. It creates/loads a `QQmlComponent` from the full local file URL for that root. This is file loading, not `loadFromModule()` or a provider URI import.
+
+The root entry imports the public provider exports by a relative directory import:
+
+```qml
+import QtQuick
+import "./qml" as Exports
+
+QtObject {
+    readonly property Component surfaceBackgroundCanvas: Component {
+        Exports.SurfaceBackgroundCanvas {}
+    }
+}
+```
+
+A provider export that needs private helper QML imports `../data.d/qml` relatively. Package assets are resolved through package-owned resource URLs/asset references; they do not become application-facing filesystem paths.
+
+A directory-listing `qmldir` may explicitly declare allowed export type names. In that form it is a directory listing, not a module definition: it has no module URI and no versioned identified-module namespace. Keep the public export list flat. In `data.d/qml/qmldir`, use `internal` declarations where appropriate so helpers are not re-exported. The root and exported QML are loaded from the installed provider path, not from the build tree.
+
+Qt documents local directory imports and their optional `qmldir` listings in [Importing QML Document Directories](https://doc.qt.io/qt-6/qtqml-syntax-directoryimports.html). Qt documents loading a `QQmlComponent` from a local file URL in [QQmlComponent](https://doc.qt.io/qt-6.12/qqmlcomponent.html).
+
+Directory imports make code available within the same QML engine; they are not a sandbox or a security boundary. Provider QML remains trusted executable code. The runtime must load only packages allowed by the host's provider trust/installation policy.
+
+## 4. Single-source ownership of provider data
+
+| Data | Sole owner | Rule |
+|---|---|---|
+| Package identity, category, release/API compatibility and dependency declarations | `metadata.json` | One authoritative package metadata record. |
+| Setting names, types, descriptions and constraints | `Provider.qml` `settingsMetadata` | Describes settings only; MUST NOT duplicate defaults. |
+| Installed default setting values | `defaults.json` | Immutable, sole source of installed defaults. |
+| Public provider QML implementation exports | `qml/` and root factories | Actual category types/Components only. |
+| Private helper QML, textures, gradients, audio and other package data | `data.d/` | Not application-facing exports. |
+| Canonical token/event meaning and role-to-capability resolution | N0metry specification/runtime registry | Providers do not redefine canonical meaning. |
+| User-owned setting overrides and local SFX file remaps | N0metry configuration service | Never mutate installed package files. |
+
+The metadata file does not need `moduleUri`, `entryType`, or `dataDirectory`: the root filename and `data.d/` directory are fixed by this contract, and provider QML is loaded by file path. Provider identity and dependency declarations MUST NOT be repeated as QML root properties or a second provider-owned dependency list.
+
+The framework-owned `N0metryPrivate.ProviderSupport.ProviderDependency` type remains a single shared runtime representation for validated dependency records. The host parses the sole dependency declaration in `metadata.json` into these shared records; the provider does not duplicate its dependency array in `Provider.qml`. This preserves one shared helper definition without creating a second source of dependency data.
+
+## 5. Host-readable metadata
+
+Each category package has one `metadata.json`. Its M06 shape is:
+
+```json
+{
+  "schemaVersion": 1,
+  "packageId": "n0ctanedev.n0ir",
+  "category": "Material",
+  "providerVersion": "1.0.0",
+  "apiMajor": 1,
+  "dependencies": [
+    { "category": "Color", "apiMajor": 1 }
+  ]
+}
+```
+
+Required fields:
+
+| Field | Contract |
+|---|---|
+| `schemaVersion` | Host-readable metadata format version. |
+| `packageId` | Canonical `<owner>.<pkg_group_name>` identity. |
+| `category` | One canonical provider category; must match the `<pkg>` directory. |
+| `providerVersion` | Provider release in semantic `major.minor.patch` form. |
+| `apiMajor` | N0metry provider-entry API major supported by the package. |
+| `dependencies` | Explicit, acyclic cross-category requirements with required category API major. |
+
+The host validates that `packageId` matches the parent package-group directory and that `category` matches the category package directory. The metadata is the authoritative identity/dependency record; the path is the deterministic discovery location and is checked against metadata. QML root properties MUST NOT mirror these fields.
+
+The full manifest, package lifecycle, additional compatibility fields, trust, integrity and signatures belong to M09. The settings schema and configuration behavior are finalized in [Global Configuration and Provider Settings](/foundations/configuration-and-settings/).
+
+## 6. Provider root contract
+
+The host loads `Provider.qml` and instantiates exactly one entry object for the selected category package in the relevant QML engine. The root is a real `QtObject`/appropriate QML object exposing category-specific typed `Component` factories and, where needed, setting metadata.
+
+It MUST NOT expose duplicate package identity, category, release, API, module URI, entry-type, dependency-list or data-directory properties. Those facts are owned by `metadata.json` and fixed package conventions. It MUST NOT repeat installed default values. Its factories are actual implementations, not placeholder objects or fake token/value containers.
+
+Example factory shape:
+
+```qml
+import QtQuick
+import "./qml" as Exports
+
+QtObject {
+    readonly property Component surfaceBackgroundCanvas: Component {
+        Exports.SurfaceBackgroundCanvas {}
+    }
+
+    readonly property Component surfaceBackgroundElevated: Component {
+        Exports.SurfaceBackgroundElevated {}
+    }
+
+    readonly property var settingsMetadata: ({
+        schemaVersion: 1,
+        properties: [
+            {
+                name: "opacityScale",
+                type: "real",
+                description: "Multiplier applied to Material output opacity."
+            }
+        ]
+    })
+}
+```
+
+The names of the exposed factories form the category implementation contract. N0metry's role resolver maps canonical Surface-role identifiers to the appropriate selected Geometry and Material factories; components do not import these factories or name provider packages. Color providers expose their actual palette/value implementation (a one-file `Palette.qml` is valid where the Color contract needs only that file); no redundant modulation layer or dummy wrapper should be added. SFX providers expose a real mapping implementation from canonical event IDs and typed variants to asset references.
+
+A provider root may expose only the factories appropriate to its category. It may use private helpers from `data.d/qml/` and package assets from `data.d/`. Settings metadata is descriptive, not a second configuration store.
+
+### M12 Geometry provider package example
+
+The current proof package is `providers/n0ctanedev.n0ir/Geometry/`:
+
+```text
+Geometry/
+├── Provider.qml
+├── metadata.json
+├── defaults.json
+├── qml/
+│   ├── qmldir
+│   └── StandardShape.qml
+└── data.d/
+    └── qml/
+        ├── qmldir
+        └── GeometryMath.qml
+```
+
+Its fixed root exposes a standalone `standardShape` factory, an internal role-aware `surfaceShape` factory, and recursive `settingsMetadata`. The provider settings snapshot is supplied by the trusted host:
+
+```qml
+import QtQuick
+import "./qml" as Exports
+
+QtObject {
+    id: provider
+    property var settings: ({})
+
+    readonly property Component standardShape: Component {
+        Exports.StandardShape { settings: provider.settings }
+    }
+    readonly property Component surfaceShape: Component {
+        Exports.StandardShape { settings: provider.settings }
+    }
+}
+```
+
+The package's `defaults.json` owns a named profile table and a profile assignment for all 25 canonical Surface roles. Its `settingsMetadata` recursively declares each profile member and allowed profile ID; it never duplicates default values. N0ir includes rounded and square profiles. A provider designed for a square visual language can map every role to the square profile.
+
+The application-facing `N0metry.Geometry.Shape` facade inherits ordinary Qt Quick Item inputs (width/height, implicit dimensions, visibility/enabled and layout behavior). It does not forward any shape-specific input. Its path, validity and diagnostic results are read-only. Only trusted N0metry Components use the private role-aware factory, supplying the immutable canonical Surface role already bound by the framework. App code cannot select a profile or override corner/border construction.
+
+The M12 test host loads this provider from its staged installed path, validates the profile table and all 25 role mappings, applies the effective settings snapshot to the provider entry and injects only the provider into the facade's test context. This remains test-host proof, not a production Runtime/selector.
+
+## 7. Provider exports and canonical token resolution
+
+A provider QML export is an implementation capability, not the owner of the token's semantic meaning. The canonical Surface-role registry is N0metry-owned. A Component's internal visual region names its canonical `n0.surface.*` token; the Surface-role resolver uses that token to obtain the selected Geometry and Material implementation factories, then composes Color values and any required visual Effects according to the role contract.
+
+The canonical Color registry similarly defines `n0.color.*` meanings; the active Color provider supplies their resolved values. A Color provider can expose those values through one real `Palette.qml` implementation without copying the token registry into multiple files.
+
+A Component dispatches only canonical `n0.sfx.*` event IDs. Each token identifies one distinct event: for example, `n0.sfx.pointer.hover.enter` and `n0.sfx.pointer.hover.leave` are different events. The selected SFX provider uses the exact token as a mapping key to a relative audio-file path in `data.d/`, optionally refined by permitted typed context variants. A user remap associates the same token with a compatible local file. The token identifies the event; the provider-owned path identifies which clip represents it. The SFX provider does not determine when the Component emits an event or control Component behavior. The Engine's shared SFX dispatcher and playback service own event policy and audio execution.
+
+No application imports a provider type or calls a provider factory directly. The stable public N0metry facade keeps that dependency internal.
+
+## 8. Load-time validation and failure behavior
+
+Before exposing a provider entry to a facade, the host/runtime MUST:
+
+1. Locate the package under the trusted provider root and read `metadata.json`.
+2. Validate schema version, package identity, category/path agreement, provider release/API compatibility, dependency shape and dependency acyclicity/compatibility.
+3. Locate the fixed `Provider.qml` and load it from its full installed file URL.
+4. Resolve its relative `qml/` and `data.d/qml/` imports from the installed package; reject missing or invalid required exports.
+5. Instantiate the entry and inspect QML component status/errors.
+6. Validate required category-specific factory properties and `settingsMetadata` shape; read `defaults.json` independently and validate defaults against settings metadata.
+7. Snapshot validated host-readable metadata into runtime-owned records. Do not rely on nested mutable provider-owned QML/JavaScript values for identity/dependency decisions.
+8. Publish the entry only after all required validation succeeds.
+
+Diagnostics SHOULD include package ID, category, failing phase and the originating `QQmlError` file/line/column/description where available. A missing root, invalid relative import, missing factory, malformed metadata, API mismatch, identity mismatch, invalid dependency or unusable required factory is a provider-load failure. A failed package MUST NOT be treated as a partially usable implementation.
+
+The runtime MUST preserve the last-known-good active composition when a candidate provider fails. The complete candidate-selection, activation, replacement and rollback behavior is M07; M06 proves the package root and entry contract.
+
+## 9. Verified M06 installed-path proof (D-141)
+
+The replacement proof is implemented in `providers/n0ctanedev.n0ir/Material/` and `tests/qml-platform-smoke/`. It demonstrates:
+
+- [x] Stage a real category package using the exact flat package structure from Section 2.
+- [x] Load the staged `Provider.qml` by installed file URL through `QQmlComponent`.
+- [x] Demonstrate that `Provider.qml` imports `qml/` and that a public export can use a private `data.d/qml/` helper.
+- [x] Validate `metadata.json` identity, API/dependencies and `defaults.json`/settings-metadata separation without duplicate root fields or a repeated dependency list.
+- [x] Expose a real typed `Component` factory and instantiate it through a stable N0metry facade without application code importing provider internals.
+- [x] Remove/disable the build-tree source before the installed-path test and verify that the test still passes.
+- [x] Exercise missing root/import/export, malformed metadata and incompatible API diagnostics.
+- [x] Run QML smoke, `qmllint` and documentation CI successfully.
+
+**M06 verification:** Qt 6.12.1 QML platform smoke #52364716810 passed on implementation head `b1f0e5b332b2c0c6f31c85adb4362c40207253c2`. The workflow configured/built the project, installed the staged package, linted public and provider package QML, removed the build-tree ProviderSupport module, hid the source package directory, and ran CTest successfully (1/1). Documentation build #52364716803 passed on the same head. The owner approved the package and Engine/Component contracts on 2026-12-29. M06 is complete; M07 is the next active step.
+
+## 10. Settings and configuration ownership
+
+Provider settings follow the M08 contract in [Global Configuration and Provider Settings](/foundations/configuration-and-settings/). Installed defaults remain in this package's immutable `defaults.json`; the matching user override is stored at `~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json`. The provider root's `settingsMetadata` describes schema/types/constraints only and never duplicates defaults. Global N0metry configuration is a separate read-only input and is not stored in this package.
+
+## 11. Explicit non-goals
+
+- This contract does not define a production third-party QML sandbox.
+- It does not permit applications to import provider `qml/` exports.
+- It does not permit providers to define or replace canonical Component Surface/SFX bindings.
+- It does not select the final audio playback backend.
+- It does not define full provider package signatures, update/rollback or package lifecycle (M09).
+- It does not define full provider setting merge/migration behavior (M08).
+- It does not define hot-swap lifecycle, last-known-good composition or per-engine runtime shutdown (M07).
+
+
+## M13 Color provider package
+
+The N0ir Color provider is an installed QML provider package. Its private `data.d/qml/ColorMath.js` contains the QML-side OKLab/OKLCH conversion, gamut mapping, contrast correction and role/tint calculation. Its provider root consumes a resolved N0metry global-settings snapshot and publishes a read-only 21-token map with both tint values. Its provider settings schema is empty and its `defaults.json` is `{}`: global seed, chroma, contrast, Neon and appearance mode are not provider-owned defaults.
+
+The public export is `N0metry.Theme 1.0` singleton `Palette`. App QML reads typed immutable values from `Theme.Palette.tokens["n0.color.<role>"].tint1` or `tint2`. The source-hidden platform fixture loads the installed package and verifies the 21-role Light/Dark snapshots. This test-host injection is not the final production provider selector.
+
+## 12. Verified M14 provider packages and installed-path proof
+
+M14 supplies separately installed `Effects`, `Typography`, `Iconography`, `Motion` and `SFX` category packages alongside the existing M12 Geometry and M13 Color/Material packages. Each category keeps the flat `Provider.qml`/metadata/defaults root, public `qml/` exports and private `data.d/` assets/helpers. M14 dependencies are declared in package metadata; the test host validates package identity, API and dependencies before loading each provider entry from the staged install location.
+
+The Qt 6.12.1 workflow removes build-tree public modules and ProviderSupport and hides the provider source directories before running the installed-path suite. The expanded `qmllint` target checks the M14 provider QML/JS sources as package-local imports, and `qmlformat` parses the entire QML repository while enforcing canonical formatting for the curated public/provider sources. M14 CI also tests real Qt Multimedia output through a virtual PulseAudio sink and re-runs the no-device fallback with no PulseAudio server available. This M14 section records provider-package installation and playback verification. Production settings persistence and cross-engine settings propagation were added and verified in M16; package signing/third-party sandboxing and full installation/update/rollback lifecycle remain separate trust and M17 hardening concerns.
+
+
+## 13. M16 production provider host and settings integration
+
+The production host now records validated provider settings metadata alongside each successfully staged provider composition. Candidate provider settings state is published only when the matching provider composition activates, preventing a failed candidate from redirecting settings operations to partially loaded entries. Each active engine retains its own provider QObject instances and validated defaults/metadata snapshot.
+
+Provider updates and resets enter through the private per-engine runtime context and are resolved against the active category/package. A path must be declared by recursive `settingsMetadata` and its leaf must specify `applyBehavior: Live`. Values are schema-validated; SFX event remaps are additionally checked against the installed/user WAV asset policy. The host persists them through the locked atomic store, merges the validated override with immutable `defaults.json`, and updates the existing provider entry. Apps continue to consume only canonical public N0metry facades and Components.
+
+The host watches the shared configuration directory and active provider package-group directories with a debounced filesystem watcher. Every engine independently validates changed files and updates its own provider object. Malformed or invalid documents do not replace the current snapshot and surface diagnostics; valid recovery is applied automatically. The SFX provider's presets, channel gains, WAV remaps and reset operations now use the same host-owned persistence bridge.
+
+**M16 verification:** [Qt 6.12.1 QML platform smoke #53231463856](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463856) and [documentation build #53231463989](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463989) passed on implementation head `3a2c5d039ba20091d2d5aa17bd5b3eb525db37b3`. The two-engine provider-settings test covers persistent writes, observer propagation, rejection, reset, malformed-file last-known-good behavior and valid recovery. The full workflow passed 108 Qt Quick tests, CTest 5/5, staged source-hidden installed-path checks, lint/formatting and real/no-output audio tests.

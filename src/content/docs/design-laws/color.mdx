@@ -3,7 +3,7 @@ title: Color System
 description: The V1 color inputs, semantic roles, derivation, contrast, and light/dark laws of N0metry.
 ---
 
-**Status: N0ir calculation locked for N0metry V1 (D-102–D-104, 2026-12-20); typed Color authoring/output contract specified by D-127.** **N0ir** is the built-in default Color provider. It uses OKLCH internally, one fully saturated source seed, independent Light/Dark semantic tone maps, role-weighted Contrast and Chroma, Neon 0–300% with 100% as the baseline, hue-preserving sRGB gamut mapping, and a final accessibility guard. The formulas, role coefficients, defaults, and palette snapshot below are the frozen N0ir V1 definition. Exact Color token and literal types, the 21-role provider output shape, and `n0.color.ref(...)` / `n0.color.literal(...)` are defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
+**Status: Owner-approved Color tint-pair semantics (D-147, 2026-12-29), with N0ir's current mathematical baseline retained.** **N0ir** is the built-in default Color provider. It uses OKLCH internally, one fully saturated source seed, independent Light/Dark semantic tone maps, role-weighted Contrast and Chroma, Neon 0–300% with 100% as the baseline, hue-preserving sRGB gamut mapping, and an accessibility guard. Every canonical token publishes `tint1` and `tint2` in each appearance. N0ir retains its current numeric output baseline for those two slots; the former Expressive/Restrained labels and selection model are superseded. Tint-slot relationships are provider-defined, not universal semantics. D-127's JavaScript constructors, typed category JSON output, and Engine-provider API are superseded historical contracts; actual QML Theme/Color types and properties are finalized in later public-API/provider steps.
 
 ## 1. Purpose
 
@@ -28,22 +28,20 @@ A skin may change the Color Provider and its supported settings. It MUST preserv
 
 ### 2.1 Color calculation belongs to a Color layer
 
-Color calculation is owned by the active **Color layer**, not hard-coded into the N0metry Engine. The built-in default provider, **N0ir**, supplies the N0metry Default Color Calculation algorithm described in this law. Developers MAY provide a different Color layer with its own calculation model, provided it publishes the engine-defined semantic roles and satisfies the Color output contract.
-
-The Engine validates, resolves dependencies, and publishes the selected layer's output. It MUST NOT silently substitute its own palette formula or require every Color layer to use the default algorithm.
+Color calculation is owned by the active **Color provider**. The built-in default provider, **N0ir**, supplies the N0metry Default Color Calculation algorithm described in this law. Developers MAY provide a different Color provider with its own calculation model, provided it supplies all canonical semantic roles and satisfies the Color-law requirements. N0metry's QML runtime selects and wires the provider behind the stable Theme/Color facade; the runtime MUST NOT silently substitute its own palette formula or require every Color provider to use the N0ir algorithm.
 
 
 The currently approved N0ctane documentation palette remains the brand source recorded in the master plan. It MUST NOT be mistaken for the only allowed V1 skin palette or silently replaced by a new brand palette.
 
 ## 3. N0ir — built-in default Color provider
 
-**N0ir is the built-in default Color provider for N0metry V1. It uses OKLCH as its internal calculation space.** Provider identity and calculation space are distinct: N0ir names the provider; OKLCH names the perceptual coordinates used by its implementation. Third-party Color providers may use another model while publishing the same engine-owned semantic output contract.
+**N0ir is the built-in default Color provider for N0metry V1. It uses OKLCH as its internal calculation space.** Provider identity and calculation space are distinct: N0ir names the provider; OKLCH names the perceptual coordinates used by its implementation. Third-party Color providers may use another model while preserving the same canonical semantic roles and palette coverage.
 
-N0ir accepts one fully saturated sRGB source seed and publishes two deterministic variants for every semantic role:
-- **Expressive:** variant scale 1.00.
-- **Restrained:** variant scale 0.62.
+N0ir accepts one fully saturated sRGB source seed and publishes two deterministic tint slots for every semantic role in each Light/Dark appearance:
+- **Tint 1 (`tint1`):** the current N0ir calculation uses its existing 1.00 chroma scale.
+- **Tint 2 (`tint2`):** the current N0ir calculation uses its existing 0.62 chroma scale.
 
-Both variants keep the same source hue. They differ in how much role-weighted chroma is applied.
+These scales describe N0ir's current implementation only. They do not define what Tint 1 or Tint 2 must mean for other Color providers. A provider may supply a lighter/darker tonal pair or two coordinated accent colors; neither slot has a universal luminance, saturation, hue, or emphasis relationship. Both slots are published together. They are not alternatives selected by a global or component-level variant switch.
 
 ### 3.1 Seed hue is resolved in OKLCH
 
@@ -106,7 +104,7 @@ This is deliberate: Contrast changes the neutral/role hierarchy strongly, while 
 
 ### 3.4 Chroma — normal seed saturation target
 
-Each role has a chroma weight `w`; each variant has a scale `v` (Expressive 1.00, Restrained 0.62). Normalize the Chroma slider `c = Chroma / 100`.
+Each role has a chroma weight `w`; N0ir applies an internal scale `v` for each output slot (`tint1`: 1.00, `tint2`: 0.62). These are N0ir-specific calculation parameters, not universal tint semantics. Normalize the Chroma slider `c = Chroma / 100`.
 
 `q = c × w × v`.
 
@@ -218,7 +216,7 @@ Then:
 
 `C_final = C_normal + (C_max_final − C_normal) × p`
 
-At exactly 100%, `p = q`, exactly as before. Above 100%, the additional response progressively increases chroma for roles and variants that still have headroom. At full overdrive, a chromatic role moves closer to its final-tone sRGB chroma boundary. Roles with very small chroma weights remain restrained.
+At exactly 100%, `p = q`, exactly as before. Above 100%, the additional response progressively increases chroma for roles and tint slots that still have headroom. At full overdrive, a chromatic role moves closer to its final-tone sRGB chroma boundary. Roles with very small chroma weights remain restrained.
 
 #### The control's behaviour
 
@@ -245,9 +243,9 @@ The N0ir implementation and its development/visualization diagnostics may record
 
 ### 3.7 N0ir built-in default palette snapshot
 
-This table records the N0ir semantic palette generated by the implementation—not hand-picked swatches. It uses the built-in seed `#FF0000`, Dark and Light appearances, Chroma 100, Contrast 100, and Neon 100 (the locked baseline). Each cell shows the generated sRGB hex for that variant. Expressive uses scale 1.00; Restrained uses scale 0.62.
+This table records the N0ir semantic palette generated by the implementation—not hand-picked swatches. It uses the built-in seed `#FF0000`, Dark and Light appearances, Chroma 100, Contrast 100, and Neon 100 (the locked baseline). Each cell shows the generated sRGB hex for that tint slot. N0ir's current Tint 1 uses scale 1.00; Tint 2 uses scale 0.62.
 
-| Semantic role | Dark · Expressive | Dark · Restrained | Light · Expressive | Light · Restrained |
+| Semantic role | Dark · Tint 1 | Dark · Tint 2 | Light · Tint 1 | Light · Tint 2 |
 |---|---|---|---|---|
 | background.canvas | `#020202` | `#020202` | `#F9F8F8` | `#F9F8F8` |
 | surface.base | `#060404` | `#050404` | `#F6F4F4` | `#F5F4F4` |
@@ -283,11 +281,11 @@ These values are the default palette snapshot for N0ir V1. Changing the seed or 
 | Contrast | 100% | 0–100% |
 | Neon | 100% | 0–300% |
 
-The calculation constants, role weights, role-tone maps, variant scales, Neon curve, gamut mapping, and fixed accessibility targets are locked for V1. Changes require a new Color-law decision, regression updates, and a versioned provider change.
+The calculation constants, role weights, role-tone maps, N0ir's current tint scales, Neon curve, gamut mapping, and approved contrast targets define the current N0ir baseline. Changing N0ir's algorithm requires a Color-law revision, regression updates, and a versioned provider change. Replacing the provider's tint-pair relationship does not change the universal `tint1`/`tint2` slot contract.
 
 ## 4. Canonical Color-token vocabulary
 
-The canonical V1 Color registry contains exactly **21 semantic Color tokens**. Their identifiers, meanings, and types are specification-owned and shared across compatible Color providers, Material layers, applications, and renderers.
+The canonical V1 Color registry contains exactly **21 semantic Color tokens**. Their identifiers, meanings, and types are specification-owned and shared across compatible Color providers, Material providers, and N0metry QML applications.
 
 The canonical identifier form is `n0.color.<family>.<role>`.
 
@@ -315,7 +313,7 @@ The canonical identifier form is `n0.color.<family>.<role>`.
 | `n0.color.status.danger` | Error/danger/destructive feedback color. |
 | `n0.color.status.info` | Informational feedback color. |
 
-Every conforming Color provider MUST publish all 21 canonical identifiers with their stable meanings and the required output variants. A provider MAY calculate different values, but MUST NOT rename, redefine, omit, alias, or add canonical tokens under the reserved `n0.color.*` namespace. Provider-private helper values are permitted internally but MUST NOT be presented as universal N0metry Color tokens.
+Every conforming Color provider MUST publish all 21 canonical identifiers with their stable meanings and both `tint1` and `tint2` values for each supported appearance. A provider MAY calculate different values and MAY define a provider-specific relationship between the two tints, but MUST NOT rename, redefine, omit, alias, or add canonical tokens under the reserved `n0.color.*` namespace. Provider-private helper values are permitted internally but MUST NOT be presented as universal N0metry Color tokens.
 
 This catalogue is intentionally controlled. Names such as `text.inverse`, `text.disabled`, `action.secondary`, `action.destructive`, `border.separator`, or a dedicated `overlay.scrim` token are not part of the canonical V1 registry. Adding any token requires an explicit Color-law change, an accepted decision, compatibility review, and provider updates. A Material provider may use a typed literal Color under D-108 where no canonical token expresses the required meaning; that literal does not extend the registry.
 
@@ -323,11 +321,11 @@ The distinction between roles is semantic, not merely a difference in hex values
 
 A semantic Color role MUST have a documented intended foreground/background pairing where contrast is relevant. The recommended Surface-to-Color pairings are listed in [Surface Roles](/design-laws/surfaces/#recommended-canonical-color-pairings). They are strong consistency guidance, not a prohibition on a documented provider-specific implementation choice.
 
-### 4.1 Typed Color values and provider output
+### 4.1 Semantic palette values and provider coverage
 
-The active Color provider returns a complete role-keyed output for the exact 21 IDs above. Every token contains both `light` and `dark` appearance records, and each appearance contains `expressive` and `restrained` Color values. Each leaf is a typed, straight-alpha sRGB literal; providers MUST NOT return hex/CSS strings or token references as Color output leaves. N0ir's two variants retain the locked scales 1.00 and 0.62. The Color provider may use another internal algorithm, but it MUST publish this same typed output shape and stable role meanings.
+Every canonical role has independently designed Light and Dark palette output. Each appearance contains both `tint1` and `tint2`; the pair is calculated and supplied by the active Color provider. The two tint slots are always available together, and consumers do not select one global/component variant. Tint 1 and Tint 2 do not impose a universal lighter/darker or accent relationship. This preserves the closed 21-token semantic registry while allowing each Color provider to supply a suitable tonal pair or a more colorful pair of coordinated accents.
 
-The exact `ColorTokenId`, literal/reference value types, constructor signatures, and `ColorProviderOutput` declaration are normative in [Material and Color Provider API V1](/reference/material-color-api-v1/). The Engine validates all 21 keys and all four appearance/variant leaves for every role. It does not select Expressive or Restrained on behalf of the component: whether one variant is selected globally or per component remains open. Both precomputed variants remain available in the compiled JSON.
+N0ir's current numeric snapshot is retained: Tint 1 corresponds to its former 1.00 calculation scale and Tint 2 to its former 0.62 scale. Those scales are N0ir-specific implementation details, not a rule for third-party Color providers. The former direct JSON map and typed sRGB leaf representation from D-127 is not an active provider interface. The QML Color provider exposes the complete tint pair through the N0metry-owned Theme API defined in later migration steps; exact QML value/property shape remains implementation work.
 
 Color calculation diagnostics may be exposed by a provider-specific development/visualization tool, but they are not additional fields in the canonical 21-token category output.
 
@@ -338,11 +336,11 @@ The N0ir provider executes these stages in order:
 1. Normalize the single sRGB seed and convert it to OKLCH. Use the resolved OKLCH hue for every seed-derived role.
 2. Resolve the Light or Dark base tone for each semantic role.
 3. Apply the Contrast formula using the role's Contrast influence.
-4. Apply Chroma using the role's chroma weight and variant scale to compute the normal 78% target.
+4. Apply Chroma using the role's chroma weight and N0ir's internal Tint 1 / Tint 2 scale to compute the normal 78% target.
 5. Apply Neon: preserve the original 100% baseline response, then apply nonlinear 100–300% overdrive. The maximum positive lift is 0.036 OKLCH L in total, weighted by chroma already present; overdrive also fills more remaining sRGB chroma headroom.
 6. Convert to sRGB and reduce chroma only if required by the gamut boundary.
 7. Resolve declared foreground/background pairings. Apply the minimum tone correction needed if a required contrast threshold is missed.
-8. Publish the canonical semantic roles and two variants with their calculation diagnostics.
+8. Publish all canonical semantic roles with both tint slots and their calculation diagnostics.
 
 ### 5.1 Why the previous red looked washed out
 
@@ -350,9 +348,9 @@ The screenshot used a pure red seed `#FF0000` with Dark appearance and Chroma, C
 
 1. **Wrong hue coordinate:** it read pure red as HSL hue 0° and reused 0° as an OKLCH angle. In OKLCH, red is about 29.23°. This rotated the seed toward a pink/magenta-side color.
 2. **Accent tone was too light:** the previous Dark `action.primary` base was L=0.715. At Contrast 100%, it became L=0.8347. Neon then lifted it to approximately L=0.8523. A color that light has much less available red chroma in sRGB, so it necessarily looks pastel.
-3. **Neon stopped before the gamut boundary:** the old formula multiplied the remaining chroma headroom by the already-reduced chromatic weight a second time. Even at Neon 100%, the expressive action reached only about 90% of the available chroma.
+3. **Neon stopped before the gamut boundary:** the old formula multiplied the remaining chroma headroom by the already-reduced chromatic weight a second time. Even at Neon 100%, the Tint 1 action reached only about 90% of the available chroma.
 
-The new version fixes all three: seed hue is resolved in OKLCH; the primary action starts at L=0.607 and has only 0.08 Contrast influence; and Neon reaches the final sRGB chroma boundary when the expressive role's Chroma strength and Neon are both 100%.
+The new version fixes all three: seed hue is resolved in OKLCH; the primary action starts at L=0.607 and has only 0.08 Contrast influence; and Neon reaches the final sRGB chroma boundary when Tint 1's Chroma strength and Neon are both 100%.
 
 With a `#FF0000` seed and the screenshot's maximum settings, the primary action is now calculated near OKLCH L=0.630, at the red hue and the final sRGB chroma boundary (approximately `#FF0905`). The small increase in L is the intended Neon lift: still unmistakably red, just slightly brighter.
 
@@ -369,7 +367,7 @@ The base maps intentionally reserve:
 - Explicit icon and border roles instead of borrowing text colors or fixed black/white values.
 - Role-specific chroma weights: broad surfaces and text remain subdued while actions, icons, and focus indicators may carry stronger seed color.
 
-Contrast expands each appearance's role tones away from the middle of its tone coordinate. The shared accessibility layer checks the final rendered color pairings. It does not raise the WCAG target as the Contrast slider moves.
+Contrast expands each appearance's role tones away from the middle of its tone coordinate. The active Color provider owns color contrast handling and accessibility-aware palette adaptation. N0metry Runtime exposes read-only accessibility context/properties for providers to consume; Runtime does not independently replace or remap the Color provider's semantic output. The Color provider does not raise the applicable WCAG target as the Contrast slider moves.
 
 The Visualizer must test both modes in all three application previews. A palette is not considered successful merely because its token swatches look attractive in isolation.
 
@@ -395,9 +393,9 @@ For applicable non-text contrast, meaningful UI component boundaries/states and 
 
 These are conformance requirements where the corresponding WCAG success criteria apply, not a guarantee that every possible color pair or decorative visual needs the same ratio. See WCAG 2.2 Success Criteria 1.4.3 and 1.4.11.
 
-The N0ir Color Provider MUST supply readable foreground choices for its declared semantic pairings. Contrast validation MUST cover both light and dark modes and applicable interaction states.
+The selected Color provider MUST supply readable foreground choices for its declared semantic pairings and own its color contrast/accessibility controls. It MAY adapt the tint pair using the read-only accessibility context exposed by N0metry Runtime. Runtime MUST expose accessibility context to providers but MUST NOT impose a separate palette override that bypasses the Color layer. Contrast validation MUST cover both Light and Dark modes and applicable interaction states.
 
-The system MUST NOT rely on hue alone to distinguish status or interaction state. Contrast checking is necessary but does not replace review for color-vision deficiencies, low vision, thin strokes, or real display behavior.
+The system MUST NOT rely on hue alone to distinguish status or interaction state. Contrast checking is necessary but does not replace review for color-vision deficiencies, low vision, thin strokes, or real display behavior. Platform-independent numeric target sizes, target separation, focus-indicator dimensions, and related accessibility geometry are specified by the relevant independent Design Laws, not by a Color provider.
 
 ## 9. V1 boundaries
 
@@ -428,10 +426,10 @@ V1 excludes wallpaper extraction and advanced wallpaper-driven dynamic color gen
 
 A conforming Color Provider and consumer:
 
-- MUST publish the canonical 21 semantic roles using the typed sRGB literal output defined in [Material and Color Provider API V1](/reference/material-color-api-v1/).
-- MUST publish both light and dark appearances and both Expressive and Restrained values for every role.
+- MUST expose all 21 canonical semantic roles through the N0metry-owned QML Theme/Color API once that API is finalized; this law does not prescribe a JSON representation.
+- MUST publish both Light and Dark appearances, each with `tint1` and `tint2` for every canonical role.
 - MUST support both light and dark appearance modes.
-- The built-in default provider MUST be N0ir and MUST use the locked OKLCH calculation defined in D-102–D-104. Third-party Color providers MAY use another calculation model but MUST publish the same semantic output contract and satisfy the declared conformance rules.
+- The built-in default provider MUST be N0ir and MUST use the locked OKLCH calculation defined in D-102–D-104. Third-party Color providers MAY use another calculation model but MUST preserve all canonical semantic roles, appearances, tint slots, and declared conformance rules.
 - MUST require fully saturated source seeds and derive all remaining palette values mathematically.
 - MUST keep chroma strength separate from contrast.
 - MUST derive interaction states from shared semantic roles.
@@ -447,8 +445,8 @@ A conforming Color Provider and consumer:
 
 - Final editable source-color list and whether status seeds are user-editable.
 - Additional seed slots or user-selectable status hues are not part of the N0ir V1 default. Any future change to the frozen source/control surface requires a Color-law revision.
-- Global-versus-component selection context for Expressive/Restrained variants; the category output preserves both variants until this is decided.
-- Whole-generation JSON schema/versioning, asset references, and migration policy; the Material/Color category output structures are defined by D-127.
+- Exact QML Theme tint-pair value/property shape and provider object contract; Material must be able to address either tint or both as gradient inputs.
+- Exact QML shape for the Runtime accessibility context exposed to provider layers.
 - Contrast-guard fallback behavior when a required pairing is mathematically unreachable without violating another role constraint.
 - Wider-gamut capability negotiation beyond the V1 sRGB baseline.
 - High-contrast/forced-colors mode behavior.
@@ -466,3 +464,22 @@ A conforming Color Provider and consumer:
 - [Design Token System](/design-laws/design-tokens/)
 - [Material and Color Provider API V1](/reference/material-color-api-v1/)
 - [Core Terminology](/foundations/terminology/)
+
+
+## 9. QML provider and public palette implementation boundary
+
+The installed Color provider is the sole owner of calculated role values and its provider-specific tint relationship. N0metry global settings (`appearance.mode`, `color.seed`, `color.chroma`, `color.contrast`, and `color.neon`) are resolved by the host and supplied as one runtime snapshot; they MUST NOT be copied into the Color provider's `defaults.json` or provider-owned settings. The N0ir provider has no local Color defaults.
+
+The stable application-facing surface is `N0metry.Theme 1.0`:
+
+```qml
+import N0metry.Theme 1.0 as Theme
+
+Rectangle {
+    color: Theme.Palette.tokens["n0.color.action.primary"].tint1
+}
+```
+
+Each of the 21 canonical `n0.color.<role>` token records supplies typed Qt Color values named `tint1` and `tint2`. The public palette and tint-pair records are immutable. The API exposes no color algorithm, seed mutation, role registration, or provider-selection control to app code. Material consumes the published values; it MUST NOT recalculate OKLCH, contrast, chroma, Neon, or tint pairing.
+
+The QML-native N0ir implementation is checked against the exact V1 Light/Dark snapshots. The test host loads the Color provider from its staged installed package, verifies metadata and an empty provider-default document, and injects N0metry global controls separately from provider settings. This is a test-host/provider proof, not the production Runtime selector.

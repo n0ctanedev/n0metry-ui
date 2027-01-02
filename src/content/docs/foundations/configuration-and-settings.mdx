@@ -1,0 +1,341 @@
+---
+title: Global Configuration and Provider Settings
+description: M08 contract for N0metry-wide configuration, provider-scoped settings, validation, persistence, recovery and cross-engine propagation.
+---
+
+**Status:** M08 defines the normative configuration/settings contract; M16 implements and CI-verifies the production Qt/Linux host persistence and cross-engine propagation path. The original M08 fixture remains the historical contract proof; the M16 production implementation and current verification are recorded in Section 11.
+
+## 1. Scope and ownership
+
+N0metry has exactly two independent persistent configuration domains:
+
+1. **Global N0metry configuration** — one user-owned configuration shared by every compatible N0metry application and every N0metry `QQmlEngine` in those applications.
+2. **Provider settings** — one user-owned override document for each installed category-provider package identity.
+
+They are not one precedence chain. They do not share defaults, schemas, ownership or override files. There is no per-application N0metry appearance configuration.
+
+| Concern | Authority |
+|---|---|
+| Global setting names, meanings, defaults, types and validation | N0metry specification and framework |
+| Global user overrides | `global.json` |
+| Provider setting names, descriptions, types and constraints | Provider root `settingsMetadata`, validated by N0metry |
+| Installed provider setting values | Immutable package `defaults.json` |
+| Provider user overrides | One user file keyed by provider package identity and category |
+| Provider event-to-asset default mappings | Selected provider implementation and its private `data.d/` assets |
+| User SFX event-to-local-file remaps | The selected provider's user settings document |
+| Persistence, validation, migration, file watching and publication | Linux host configuration service |
+| Per-engine QML snapshot and live bindings | The N0metry runtime context owned by that `QQmlEngine` |
+
+Provider settings cannot declare or override a global N0metry setting. Global configuration cannot redefine a provider's private setting. Neither configuration domain can alter canonical Component state machines, Surface-role bindings, SFX event IDs, event triggers or event-channel assignments.
+
+## 2. Canonical paths and independent precedence
+
+The default paths are:
+
+```text
+~/.local/share/n0metry/
+├── global.json
+└── <owner>.<pkg_group_name>/
+    ├── Material.json
+    ├── Geometry.json
+    └── SFX.json
+
+/usr/share/n0metry/providers/
+└── <owner>.<pkg_group_name>/
+    ├── Material/
+    │   └── defaults.json
+    ├── Geometry/
+    │   └── defaults.json
+    └── SFX/
+        └── defaults.json
+```
+
+The canonical provider user path is:
+
+```text
+~/.local/share/n0metry/<owner>.<pkg_group_name>/<pkg>.json
+```
+
+Here, `<pkg>` is the exact category package directory name, including its canonical casing. The provider identity and category are validated against the installed package's `metadata.json` and path. Settings remain associated with that package identity/category when it is inactive or another provider is selected.
+
+### 2.1 Global resolution
+
+```text
+N0metry-owned schema defaults
+    → user overrides in ~/.local/share/n0metry/global.json
+    → one validated effective global snapshot
+```
+
+There is no `/etc/n0metry` layer, no `~/.config/n0metry` layer, and no application-local N0metry config. A missing `global.json` means the N0metry-owned defaults are effective. The file contains only user overrides, not a second copy of the full default schema.
+
+The global schema is owned by N0metry, not by a provider. Its V1 appearance inputs include:
+
+| Global setting ID | Type / constraint | N0metry default |
+|---|---|---|
+| `appearance.mode` | `light` or `dark` | `dark` |
+| `density.mode` | `compact`, `comfortable` or `spacious` | `comfortable` |
+| `ui.scale` | Integer percentage, 75–200, 5-point steps | `100` |
+| `text.scale` | Integer percentage, 100–200, 5-point steps | `100` |
+| `color.seed` | Fully saturated sRGB `#RRGGBB` source seed | `#FF0000` |
+| `color.chroma` | Finite number, 0–100 | `100` |
+| `color.contrast` | Finite number, 0–100 | `100` |
+| `color.neon` | Finite number, 0–300 | `100` |
+
+These are N0metry-owned global inputs. The selected Color provider receives them as read-only global context and MUST NOT redeclare, shadow, or override them in `settingsMetadata` or `defaults.json`. The N0ir values above preserve its current V1 baseline. Both tint values are calculated by the active Color provider; neither tint is independently selected or directly overridden by the user. Runtime accessibility context is exposed separately as read-only context for provider adaptation, not as a Color-provider-owned replacement palette. Additional global keys may be added only when their scope and semantics are defined by an approved N0metry contract. A provider cannot add arbitrary keys to this schema.
+
+The dimensional preferences in this same N0metry-owned schema follow the approved D-033/D-034 contracts:
+
+- `density.mode` selects Compact (0.875), Comfortable (1.000, default), or Spacious (1.125). Density applies only to roles explicitly marked density-adjustable; it does not scale typography or reduce hard accessibility minima.
+- `ui.scale` defaults to 100%, spans 75%–200%, and changes in 5-percentage-point steps. It scales N0metry-authored dimensions and baseline typography metrics once.
+- `text.scale` defaults to 100%, spans 100%–200%, and changes in 5-percentage-point steps. It applies to resolved text metrics after UI scale; it never shrinks text below the selected base role size.
+
+For typography, the resolved metric is the role's baseline metric multiplied once by global UI scale and once by text scale. The density multiplier is not applied to typography. Providers receive these values as part of the read-only global runtime snapshot; they MUST NOT declare them as provider settings or repeat their multipliers. The host/runtime bridge remains responsible for supplying a validated snapshot.
+
+
+### 2.2 Provider resolution
+
+```text
+installed package defaults.json
+    → matching user override file
+    → validated effective settings for that package/category
+```
+
+Only user values that are present override the corresponding installed defaults. Unspecified settings retain their package defaults. A provider's defaults are never rewritten by the host or Settings UI.
+
+Settings for installed but inactive providers remain stored and are not rewritten when a skin/composition changes. Removing a package does not automatically delete its settings file; orphan retention and explicit cleanup belong to the M09 package lifecycle contract.
+
+## 3. Global configuration document
+
+The global file is a versioned, partial override document:
+
+```json
+{
+  "schemaVersion": 1,
+  "settings": {
+    "appearance.mode": "dark"
+  }
+}
+```
+
+Normative rules:
+
+- The root contains exactly `schemaVersion` and `settings`.
+- `schemaVersion` is a positive integer identifying the global document schema, not the N0metry release or provider API version.
+- `settings` contains only canonical N0metry-owned setting IDs and their user override values.
+- Setting IDs are stable dotted names. The registry defines each ID's exact JSON type, allowed values/range, default, description, scope and application behavior.
+- Unknown IDs, duplicate JSON object keys, wrong JSON types, non-finite numbers, invalid enum values and out-of-range values are rejected. Values are not silently coerced.
+- An absent key means use its N0metry-owned default. Removing a key from the file restores that default.
+- The file does not contain provider identities, skin composition, provider settings, Component bindings, arbitrary QML values or application-specific sections.
+- The global schema default is defined once by N0metry. It is not copied into the user file simply because a user opens Settings.
+
+The global Color inputs above remain N0metry-owned even when a third-party Color provider is selected. Provider-specific settings are additional category controls, not a duplicate home for `color.seed`, `color.chroma`, `color.contrast` or `color.neon`. The selected Color provider calculates both tint slots for every token; there is no global/component tint-selection setting. N0metry Runtime separately exposes read-only accessibility context/properties to providers. Color providers own how that context affects their color output; Runtime does not force a competing palette transformation. The exact QML property shape is downstream API/runtime work.
+
+## 4. Provider settings document and metadata
+
+### 4.1 Provider root metadata
+
+The provider root's `settingsMetadata` describes the settings it supports. It does not contain default values:
+
+```qml
+readonly property var settingsMetadata: ({
+    schemaVersion: 1,
+    properties: [
+        {
+            name: "opacityScale",
+            type: "real",
+            description: "Multiplier applied to Material provider output opacity.",
+            minimum: 0.0,
+            maximum: 2.0
+        }
+    ]
+})
+```
+
+The `schemaVersion` here is the provider-settings schema version. It is distinct from `metadata.json`'s package-metadata `schemaVersion`, and from the N0metry global document version. The settings property descriptors define names, types, descriptions, constraints, enum values where relevant, and the setting's supported apply behavior. They MUST NOT contain defaults.
+
+Object-valued settings use a recursive `properties` descriptor. Every child member MUST be explicitly declared with its name, type, description and applicable constraints; nested objects use another `properties` list. String choices use `enumValues`. Undeclared object members are rejected. An object setting is structured provider configuration, not an unrestricted JSON bag.
+
+Geometry providers use this contract for their profile bank and canonical Surface-role mapping: schema metadata declares profile fields and allowed profile IDs, while installed `defaults.json` supplies the actual profile values and role assignments. The Surface-role vocabulary remains N0metry-owned; the Geometry provider owns only the visual profile assigned to each role. Application QML receives neither profile IDs nor profile parameters as writable properties.
+
+Supported values are JSON data only: booleans, integers, finite numbers, strings, enumerated strings, typed color literals and explicitly declared structured values. A setting descriptor MUST state its exact type and constraints. Unknown property names and undeclared object members are rejected; arrays replace atomically rather than merging by index.
+
+### 4.2 Installed defaults
+
+The package's `defaults.json` contains only the installed values object, for example:
+
+```json
+{
+  "opacityScale": 1.0
+}
+```
+
+It does not repeat `schemaVersion`, provider identity, category, metadata, descriptions or constraints. The schema version and constraints come from the provider root's `settingsMetadata`; the package identity and category come from `metadata.json`. This keeps each fact in one authoritative place.
+
+Every installed default must validate against the provider's current settings metadata before that provider candidate can be activated. Invalid package defaults are a provider contract failure, not a reason to silently substitute a guessed value.
+
+### 4.3 User override document
+
+The user file is a versioned partial override:
+
+```json
+{
+  "schemaVersion": 1,
+  "settings": {
+    "opacityScale": 0.92
+  }
+}
+```
+
+The root contains exactly `schemaVersion` and `settings`. Its schema version must match the provider root's `settingsMetadata.schemaVersion` after any supported migration. It contains only user-changed values; it never becomes a second defaults file.
+
+Object-valued settings merge recursively by declared property. Scalars and arrays replace as a whole. A setting's documented custom merge behavior, if any, must be declared by the framework contract; providers cannot supply executable merge functions. Unknown keys, invalid types and invalid values reject the candidate update. Removing an override key restores the corresponding package default. `null` is not a generic delete marker.
+
+## 5. SFX settings under the provider domain
+
+SFX playback preferences and event-file overrides belong to the selected SFX category provider's settings document. They do not belong in `global.json`, and they do not change Component event bindings.
+
+### 5.1 Channel settings and presets
+
+The settings model contains exactly three channel records:
+
+- `events`
+- `attentions`
+- `response`
+
+Each record contains one `enabled` boolean and one normalized `gain` number in the inclusive range 0–1. The gain is the stored linear backend gain; the Settings UI may use a perceptual slider curve when converting the displayed control position to that normalized value.
+
+The named presets are represented by channel enablement:
+
+| Preset | Events | Attentions | Response |
+|---|---:|---:|---:|
+| All sounds | enabled | enabled | enabled |
+| Events | enabled | enabled | disabled |
+| None | disabled | disabled | disabled |
+
+The selected preset is derived from the three enablement values; it is not stored as a second source of truth. A combination that matches none of the three presets is displayed as **Custom**. Selecting a named preset changes only the three enablement values and preserves all three gains. Gain changes never rewrite a preset or another channel's gain.
+
+There is no master-gain slider in N0metry, no per-event enable switch, and no per-event/per-variant gain. Desktop master volume remains the host desktop's responsibility. Event-to-file remapping is independent of channel gain and enablement.
+
+### 5.2 User event-file overrides
+
+The user settings document may contain an `eventOverrides` object whose keys are canonical event IDs and whose values are absolute local filesystem paths:
+
+```json
+{
+  "schemaVersion": 1,
+  "settings": {
+    "eventOverrides": {
+      "n0.sfx.pointer.hover.enter": "/home/user/.local/share/n0metry/sounds/hover-enter.wav"
+    }
+  }
+}
+```
+
+- Each key MUST be a canonical `n0.sfx.*` event ID in the N0metry event registry. A provider cannot invent or rename an event.
+- Each value identifies one user-owned local audio file. Relative paths, remote URLs and paths inside an installed provider package are not user overrides.
+- One event override applies to that event across its permitted typed variants, as defined by D-138.
+- A valid user override takes precedence over the selected provider's mapping for that exact event. If the file is missing, unreadable or unsupported by the active backend, the dispatcher falls back to the provider's exact-event/variant mapping and canonical fallback chain, then silence.
+- Removing one key resets that event to the provider mapping. Removing all `eventOverrides` resets all event remaps. No operation edits installed `data.d/` assets or provider mappings.
+- The host validates file existence, readability, canonical local-file resolution and actual backend compatibility before activating an override. Preview is non-blocking and does not change the stored mapping until the user commits it.
+- Paths are user data. Diagnostics MUST redact home-directory prefixes and MUST NOT expose them to SFX event context or application-facing QML.
+
+Provider-supplied event/variant mappings and default audio assets remain part of the SFX provider implementation under its installed `data.d/`. They are not copied into `defaults.json` as a duplicate mapping table. The user override object contains only user-owned replacement paths.
+
+## 6. Validation, updates and last-valid recovery
+
+Configuration is validated before publication, never after a partial update has become visible.
+
+1. Parse the complete document as strict UTF-8 JSON; reject malformed JSON, duplicate keys, non-object roots and unsupported schema versions.
+2. Validate the root shape and setting IDs against the authoritative global schema or the selected provider's current `settingsMetadata`.
+3. Validate every value's exact type, range, enum membership, structured shape and any domain-specific rule. SFX file overrides additionally require host/backend validation.
+4. Resolve the complete effective snapshot from the correct domain's defaults and user overrides.
+5. Publish the entire new immutable snapshot only after all validation succeeds.
+
+A rejected update leaves the previous valid effective snapshot and generation unchanged. On first load, if no valid user file exists, the host uses the N0metry global defaults or the provider's validated installed defaults. A corrupt user file is preserved for recovery/inspection; it is not silently rewritten or partially applied. The host reports a diagnostic and uses the last-valid snapshot if one exists, otherwise the relevant defaults.
+
+Invalid installed provider defaults or invalid `settingsMetadata` reject that provider candidate. They do not silently degrade to a partially populated provider. Provider activation and settings publication follow M07's last-known-good behavior.
+
+### 6.1 Schema migration
+
+Global and provider settings versions are independent. A version change is handled by an explicit, deterministic migration chain from the file's version to the current schema. Migration is completed in memory, then the entire migrated result is validated before publication.
+
+- Migration MUST NOT execute provider-supplied JavaScript or QML.
+- A migration MUST be deterministic, bounded, and tested.
+- If no complete migration path exists, the original file is preserved, the migration is rejected with an actionable diagnostic, and defaults/last-valid state remain effective.
+- A migrated file is persisted only after successful validation and only through the same atomic-write path as a normal user edit.
+- A future schema version is never downgraded or overwritten automatically.
+
+## 7. Persistence, permissions and concurrent writers
+
+The Linux host configuration service owns all filesystem I/O. QML Components and provider roots never read or write configuration files directly.
+
+- The N0metry user configuration directory is created with owner-only permissions (0700); configuration and lock files use owner-only permissions (0600).
+- Writes use a temporary sibling file in the same directory and an atomic replacement/commit. The Qt implementation should use `QSaveFile` with direct-write fallback disabled; a failed commit leaves the old file intact.
+- A per-document inter-process lock serializes writers. A writer rereads the latest valid document while holding the lock, applies its narrow setting patch/reset, validates the complete candidate and commits atomically. This prevents two settings windows/processes from silently losing each other's unrelated changes.
+- The host does not follow an untrusted symlink for the config file or parent directory. File selection for SFX overrides is separately resolved/validated by the host asset service.
+- The in-memory effective snapshot is published only after the durable write succeeds. A failed write leaves both the previous file and previous in-memory snapshot active.
+- Resetting one setting removes only that override key. Resetting all global overrides removes `global.json` or writes an empty versioned document according to the host's atomic deletion implementation; the result is the N0metry defaults. Resetting one provider setting removes only that override key and restores its installed default.
+
+## 8. Cross-process and cross-engine propagation
+
+There is no mandatory always-running N0metry daemon. Each application process owns a host configuration coordinator. Within a process, the coordinator is shared as a value/snapshot service, not as a shared QML QObject.
+
+- The coordinator watches the configuration parent directory so atomic file replacement is observed; it re-establishes watches after replacement and debounces duplicate notifications.
+- A process-local settings write publishes its validated snapshot directly to every registered N0metry Engine context in that process.
+- Other application processes observe the same user-owned file change, reread and validate the complete document, then publish the new effective snapshot to their own engines.
+- Every `QQmlEngine` receives its own engine-affine read-only adapter/object and immutable snapshot. No provider entry, QML QObject, dispatcher, or mutable QML object is shared between engines.
+- Snapshot updates are delivered on each engine's owning thread. A complete revision replaces the previous snapshot atomically; consumers never observe a partially merged set of keys.
+- Engines created after a change receive the latest validated snapshot before any N0metry Component is instantiated.
+- If a process cannot read or validate a changed file, it retains its last-valid snapshot and reports a diagnostic; it does not broadcast invalid state to other engines.
+
+The M08 test fixture creates two independent `QQmlEngine` instances with distinct adapters, publishes one new global snapshot, and verifies both engines observe the same revision. It also rejects an invalid appearance value and confirms the previous valid snapshot remains visible. This verifies the engine-affine propagation contract without claiming a production file watcher, persistence service or settings UI.
+
+## 9. Runtime application behavior
+
+The configuration coordinator publishes separate immutable values:
+
+- `globalSettings`: the effective N0metry-wide read-only snapshot.
+- `providerSettings[packageId, category]`: the effective settings for that exact installed provider package.
+
+The selected provider receives only its own validated settings plus the read-only global values explicitly permitted by its category contract. It cannot mutate either snapshot or inspect another provider's settings.
+
+Settings metadata declares the application behavior for a changed property:
+
+- **Live:** update the relevant provider/runtime binding without replacing the provider entry.
+- **Provider reload:** build a candidate provider entry with the new settings and activate it using M07's atomic/last-known-good lifecycle.
+- **Engine recreation:** only for a setting explicitly documented as requiring a new `QQmlEngine`; never as an implicit fallback.
+
+A setting without an explicit application behavior MUST NOT trigger a guessed reload. Settings UI updates are transactional: invalid edits do not appear as committed values, and failed persistence does not show a successful saved state.
+
+## 10. Explicit boundaries and deferred implementation
+
+M08 defines configuration ownership, paths, schemas, merge semantics, validation, migration, persistence, recovery, concurrency and cross-engine propagation. It does not ship the production configuration coordinator, settings UI, provider manager, skin selection or audio backend.
+
+- M09 defines provider/skin package lifecycle, trust, orphaned settings and package cleanup.
+- M11 establishes the native QML build/runtime foundation and retains the cross-engine contract test.
+- M14 implements the production SFX asset/backend path and validates supported local-file formats.
+- M16 implemented the production configuration coordinator, persistence and file-change propagation with independent Qt Quick applications and Quickshell; see Section 11.
+- M17 hardens concurrent processes, filesystem races, permission handling, engine teardown, package compatibility and performance.
+
+## References
+
+- [QML Provider Package and Entry-Object Contract](/foundations/provider-module-contract/)
+- [QML Runtime, Provider Composition and SFX Dispatch](/foundations/qml-runtime-and-dispatch/)
+- [Public Component and Primitive API](/foundations/component-api/)
+- [D-138 SFX asset mappings and playback model](https://github.com/n0ctanedev/n0metry-ui/blob/Migration/DECISIONS.md)
+- [Qt 6.12 QSaveFile](https://doc.qt.io/qt-6.12/qsavefile.html)
+- [Qt 6.12 QFileSystemWatcher](https://doc.qt.io/qt-6.12/qfilesystemwatcher.html)
+- [Qt 6.12 QLockFile](https://doc.qt.io/qt-6.12/qlockfile.html)
+
+
+## 11. M16 production host implementation and verification
+
+The Linux host constructs one `EngineRuntimeHost` and one owned runtime context for each `QQmlEngine`. The host resolves the shared configuration directory through `GlobalConfigurationCoordinator`, attaches an engine-specific global-settings adapter, loads the selected provider composition and retains validated settings metadata for the active providers. Provider objects and live QML bindings are never shared between engines.
+
+The private runtime context exposes a host-backed update/reset bridge. A requested path must consist of non-empty string segments, resolve through the active provider's recursive `settingsMetadata`, and terminate at a property with `applyBehavior: Live`. The host validates the candidate against the provider schema (and validates SFX remaps as local supported WAV files), then calls the locked atomic `ProviderSettingsStore` update. The updated effective snapshot is installed on the existing provider object; the provider entry itself is not replaced. The SFX settings UI sends preset, channel-gain, WAV-remap and reset operations through this same path.
+
+A debounced `QFileSystemWatcher` observes the shared configuration root and active package-group directories. Each active engine independently loads and validates changed provider override documents and updates its own provider object. Invalid/malformed data is ignored, a diagnostic is exposed, and the last valid provider snapshot remains active. A subsequent valid file is applied and clears the diagnostic. Store writes use a lock and atomic replacement with owner-only permissions; validation failures leave the previously committed document untouched.
+
+**M16 verification:** Qt 6.12.1 QML platform smoke [#53231463856](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463856) and documentation build [#53231463989](https://github.com/n0ctanedev/n0metry-ui/actions/runs/53231463989) passed on implementation head `3a2c5d039ba20091d2d5aa17bd5b3eb525db37b3`. The QML suite reported 108/108 passing and CTest passed 5/5 targets. The two-engine runtime test covers shared global configuration/skin with engine-owned provider objects, persisted SFX gain updates, observer propagation, rejected value preservation, targeted reset, malformed external-file last-known-good behavior and valid recovery. Real PulseAudio output captured 807,076 PCM samples (peak 12,183; RMS 659.04); the no-output fallback passed 3/3. Native build, staging/install, QML lint/formatting and source-hidden installed-path checks also passed.
+
+The public application API remains independent of host persistence internals. The Quickshell consumer owns screen/panel integration; the independent Qt Quick application is built without a Quickshell dependency. The CI environment is offscreen and does not claim a physical Wayland/X11 multi-display session; distribution/desktop compatibility and lifecycle hardening remain M17.

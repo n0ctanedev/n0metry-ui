@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "packageId": "n0ctanedev.n0ir",
+  "category": "Material",
+  "providerVersion": "1.0.0",
+  "apiMajor": 1,
+  "dependencies": [
+    {
+      "category": "Color",
+      "apiMajor": 1
+    },
+    {
+      "category": "Geometry",
+      "apiMajor": 1
+    }
+  ]
+}

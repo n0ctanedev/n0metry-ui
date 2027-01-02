@@ -31,6 +31,11 @@ test("N0ir is the one canonical built-in Color provider and accepts one seed", (
   assert.equal(result.inputs.seed.value, red);
   assert.equal(Object.hasOwn(result.inputs, "seedB"), false);
   assert.equal(result.roleList.length, 21);
+  for (const role of result.roleList) {
+    assert.match(role.tint1.value, /^#[0-9A-F]{6}$/);
+    assert.match(role.tint2.value, /^#[0-9A-F]{6}$/);
+    assert.equal(Object.hasOwn(role, "variants"), false);
+  }
 });
 
 test("N0ir default palette snapshot is stable across Dark and Light appearances", () => {
@@ -40,10 +45,10 @@ test("N0ir default palette snapshot is stable across Dark and Light appearances"
   const snapshot = Object.fromEntries(dark.roleList.map((role) => [
     role.id,
     [
-      role.variants[0].value,
-      role.variants[1].value,
-      light.roles[role.id].variants[0].value,
-      light.roles[role.id].variants[1].value,
+      role.tint1.value,
+      role.tint2.value,
+      light.roles[role.id].tint1.value,
+      light.roles[role.id].tint2.value,
     ],
   ]));
   assert.deepEqual(snapshot, {
@@ -80,7 +85,7 @@ test("seed hue is resolved in OKLCH coordinates, not copied from HSL degrees", (
 
 test("pure red remains red through the maximum Chroma/Contrast/Neon pipeline", () => {
   const result = calculate({ contrast: 100, chroma: 100, neon: 100 });
-  const action = result.roles["action.primary"].variants[0];
+  const action = result.roles["action.primary"].tint1;
   assert.ok(action.oklch.h > 27 && action.oklch.h < 32, "Expected red hue; got " + action.oklch.h);
   assert.ok(channel(action.value, 0) >= 220, action.value);
   assert.ok(channel(action.value, 1) <= 20, action.value);
@@ -91,7 +96,7 @@ test("pure red remains red through the maximum Chroma/Contrast/Neon pipeline", (
 
 test("maximum Neon fills the primary accent's remaining sRGB chroma headroom", () => {
   const result = calculate({ chroma: 100, neon: 100 });
-  const action = result.roles["action.primary"].variants[0];
+  const action = result.roles["action.primary"].tint1;
   assert.ok(action.maxChroma > 0);
   assert.ok(action.oklch.c >= action.maxChroma * 0.985,
     "Expected full in-gamut chroma; actual " + action.oklch.c + ", limit " + action.maxChroma);
@@ -101,20 +106,20 @@ test("maximum Neon fills the primary accent's remaining sRGB chroma headroom", (
 test("Neon creates only a slight tone lift and never brightens neutral output", () => {
   const noNeon = calculate({ neon: 0, chroma: 100 });
   const fullNeon = calculate({ neon: 100, chroma: 100 });
-  const a = noNeon.roles["action.primary"].variants[0];
-  const b = fullNeon.roles["action.primary"].variants[0];
+  const a = noNeon.roles["action.primary"].tint1;
+  const b = fullNeon.roles["action.primary"].tint1;
   assert.ok(b.oklch.l > a.oklch.l);
   assert.ok(b.neonLightnessLift > 0 && b.neonLightnessLift <= 0.012);
   const neutral = calculate({ chroma: 0, neon: 100 });
   for (const id of ["background.canvas", "surface.base", "surface.raised"]) {
-    assert.ok(neutral.roles[id].variants.every((variant) =>
+    assert.ok([neutral.roles[id].tint1, neutral.roles[id].tint2].every((variant) =>
       variant.neonLightnessLift === 0 && variant.neonProgress === 0));
   }
 });
 
 test("Neon 100 remains the exact existing baseline and default operating point", () => {
   const baseline = calculate({ chroma: 100, contrast: 100, neon: 100 });
-  const action = baseline.roles["action.primary"].variants[0];
+  const action = baseline.roles["action.primary"].tint1;
   assert.equal(action.value, "#FF0905");
   assert.equal(action.neonOverdrive, 0);
   assert.ok(Math.abs(action.neonLightnessLift - 0.00936) < 0.0001);
@@ -127,9 +132,9 @@ test("Neon overdrive above 100 increases chromatic luminosity progressively", ()
   const baseline = calculate({ chroma: 100, contrast: 100, neon: 100 });
   const middle = calculate({ chroma: 100, contrast: 100, neon: 200 });
   const maximum = calculate({ chroma: 100, contrast: 100, neon: 300 });
-  const a = baseline.roles["action.primary"].variants[0];
-  const b = middle.roles["action.primary"].variants[0];
-  const c = maximum.roles["action.primary"].variants[0];
+  const a = baseline.roles["action.primary"].tint1;
+  const b = middle.roles["action.primary"].tint1;
+  const c = maximum.roles["action.primary"].tint1;
 
   assert.equal(a.value, "#FF0905", "100% must preserve the former baseline exactly");
   assert.ok(b.neonOverdrive > 0 && b.neonOverdrive < 1);
@@ -144,14 +149,14 @@ test("Neon overdrive above 100 increases chromatic luminosity progressively", ()
   assert.ok(channel(c.value, 1) <= 65 && channel(c.value, 2) <= 65,
     "maximum overdrive must remain visibly red, not pastel pink: " + c.value);
   assert.ok(Math.abs(c.oklch.c - c.maxChroma) < 0.003,
-    "Expressive action should remain at the final-tone gamut boundary");
+    "Tint 1 output should remain at the final-tone gamut boundary");
 });
 
 test("Neon overdrive fills additional gamut headroom for restrained chromatic roles", () => {
   const baseline = calculate({ chroma: 100, contrast: 100, neon: 100 });
   const boosted = calculate({ chroma: 100, contrast: 100, neon: 300 });
-  const baseIcon = baseline.roles["icon.primary"].variants[1];
-  const boostedIcon = boosted.roles["icon.primary"].variants[1];
+  const baseIcon = baseline.roles["icon.primary"].tint2;
+  const boostedIcon = boosted.roles["icon.primary"].tint2;
   assert.ok(boostedIcon.neonProgress > baseIcon.neonProgress);
   assert.ok(boostedIcon.neonOverdrive > 0.99);
   assert.ok(boostedIcon.oklch.c > baseIcon.oklch.c);
@@ -160,7 +165,7 @@ test("Neon overdrive fills additional gamut headroom for restrained chromatic ro
 test("Neon overdrive never introduces colour or lightness into neutral roles", () => {
   const neutral = calculate({ chroma: 0, neon: 300 });
   for (const id of ["background.canvas", "surface.base", "surface.raised", "text.primary"]) {
-    assert.ok(neutral.roles[id].variants.every((variant) =>
+    assert.ok([neutral.roles[id].tint1, neutral.roles[id].tint2].every((variant) =>
       variant.neonLightnessLift === 0 &&
       variant.neonProgress === 0 &&
       variant.neonOverdrive === 1));
@@ -172,20 +177,20 @@ test("Chroma scales from neutral to its normal 78% target before Neon", () => {
   const mid = calculate({ chroma: 50, neon: 0 });
   const high = calculate({ chroma: 100, neon: 0 });
   const id = "action.primary";
-  const c0 = low.roles[id].variants[0].oklch.c;
-  const c50 = mid.roles[id].variants[0].oklch.c;
-  const c100 = high.roles[id].variants[0].oklch.c;
+  const c0 = low.roles[id].tint1.oklch.c;
+  const c50 = mid.roles[id].tint1.oklch.c;
+  const c100 = high.roles[id].tint1.oklch.c;
   assert.ok(c0 < c50 && c50 < c100);
-  assert.ok(high.roles[id].variants[0].oklch.c < high.roles[id].variants[0].maxChroma);
+  assert.ok(high.roles[id].tint1.oklch.c < high.roles[id].tint1.maxChroma);
 });
 
 test("Contrast strongly shapes neutral hierarchy but barely changes chromatic accent tone", () => {
   const low = calculate({ contrast: 0, chroma: 100, neon: 0 });
   const high = calculate({ contrast: 100, chroma: 100, neon: 0 });
-  const lowCanvas = low.roles["background.canvas"].variants[0].oklch.l;
-  const highCanvas = high.roles["background.canvas"].variants[0].oklch.l;
-  const lowAction = low.roles["action.primary"].variants[0].oklch.l;
-  const highAction = high.roles["action.primary"].variants[0].oklch.l;
+  const lowCanvas = low.roles["background.canvas"].tint1.oklch.l;
+  const highCanvas = high.roles["background.canvas"].tint1.oklch.l;
+  const lowAction = low.roles["action.primary"].tint1.oklch.l;
+  const highAction = high.roles["action.primary"].tint1.oklch.l;
   assert.ok(highCanvas < lowCanvas, "Dark canvas should become darker");
   assert.ok(highAction > lowAction, "Accent keeps a small positive tone response");
   assert.ok(highAction - lowAction < 0.02, "Accent tone must not be bleached by global Contrast");
@@ -219,7 +224,7 @@ test("Light and Dark semantic palettes satisfy all declared text and non-text pa
         neon: 100,
       });
       for (const role of result.roleList) {
-        for (const variant of role.variants) {
+        for (const variant of [role.tint1, role.tint2]) {
           assert.match(variant.value, /^#[0-9A-F]{6}$/);
           assert.ok(Number.isFinite(variant.oklch.l) && Number.isFinite(variant.oklch.c));
           if (!variant.contrast) continue;
@@ -235,7 +240,7 @@ test("Light and Dark semantic palettes satisfy all declared text and non-text pa
 test("primary action foreground selection maintains the best available text contrast", () => {
   for (const appearance of ["light", "dark"]) {
     const result = calculate({ appearance, seed: red, chroma: 100, contrast: 100, neon: 100 });
-    const action = result.roles["action.primary"].variants[0].value;
+    const action = result.roles["action.primary"].tint1.value;
     const best = Math.max(contrastRatio("#080B12", action), contrastRatio("#FFFFFF", action));
     assert.ok(best >= 4.5, "Best action-text contrast was " + best + ":1 on " + action);
   }
@@ -245,8 +250,8 @@ test("OKLCH generation is deterministic for identical inputs", () => {
   const first = calculate({ seed: "#6D53E8", neon: 88, contrast: 73 });
   const second = calculate({ seed: "#6D53E8", neon: 88, contrast: 73 });
   assert.deepEqual(
-    first.roleList.map((role) => role.variants.map((variant) => variant.value)),
-    second.roleList.map((role) => role.variants.map((variant) => variant.value)),
+    first.roleList.map((role) => [role.tint1.value, role.tint2.value]),
+    second.roleList.map((role) => [role.tint1.value, role.tint2.value]),
   );
 });
 
