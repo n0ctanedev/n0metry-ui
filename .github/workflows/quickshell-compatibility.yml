@@ -39,6 +39,7 @@ jobs:
           target: desktop
           arch: linux_gcc_64
           install-deps: true
+          modules: qtshadertools
 
       - name: Fetch pinned upstream Quickshell source
         shell: bash
