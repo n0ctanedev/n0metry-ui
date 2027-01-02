@@ -11,6 +11,7 @@
 #include <QQmlComponent>
 #include <QSaveFile>
 #include <QQmlEngine>
+#include <QPointer>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -409,6 +410,62 @@ private slots:
         QVERIFY(context->ready());
     }
 
+
+    void engineTeardownReleasesHostProvidersAndPlaybackResources()
+    {
+        QTemporaryDir configurationDirectory;
+        QVERIFY(configurationDirectory.isValid());
+
+        auto *engine = new QQmlEngine;
+        QVERIFY(engine);
+        const QString importRoot = QString::fromUtf8(N0METRY_TEST_QML_IMPORT_ROOT);
+        QVERIFY(QDir(importRoot).exists());
+        engine->addImportPath(importRoot);
+
+        auto *host = new EngineRuntimeHost(
+            engine,
+            QString::fromUtf8(N0METRY_TEST_PROVIDER_ROOT),
+            QString::fromUtf8(N0METRY_TEST_SKIN_ROOT),
+            configurationDirectory.path(),
+            ::getuid(),
+            engine
+        );
+        QPointer<EngineRuntimeHost> hostGuard(host);
+
+        QString diagnostic;
+        QVERIFY2(host->initialize(&diagnostic), qPrintable(diagnostic));
+        QVERIFY(host->runtimeContext()->ready());
+
+        QPointer<EngineRuntimeContext> runtimeGuard(host->runtimeContext());
+        QObject *const sfx = host->runtimeContext()->sfxProvider();
+        QVERIFY(sfx);
+        QCOMPARE(sfx->parent(), engine);
+        QPointer<QObject> sfxGuard(sfx);
+
+        QObject *const playback = sfx->property("playbackService").value<QObject *>();
+        QVERIFY(playback);
+        QCOMPARE(playback->parent(), sfx);
+        QPointer<QObject> playbackGuard(playback);
+
+        const QVariantList voices = playback->property("voices").toList();
+        QCOMPARE(voices.size(), 8);
+        QList<QPointer<QObject>> voiceGuards;
+        for (const QVariant &voiceValue : voices) {
+            QObject *const voice = voiceValue.value<QObject *>();
+            QVERIFY(voice);
+            QCOMPARE(voice->parent(), playback);
+            voiceGuards.append(QPointer<QObject>(voice));
+        }
+
+        delete engine;
+
+        QVERIFY(hostGuard.isNull());
+        QVERIFY(runtimeGuard.isNull());
+        QVERIFY(sfxGuard.isNull());
+        QVERIFY(playbackGuard.isNull());
+        for (const QPointer<QObject> &voice : voiceGuards)
+            QVERIFY(voice.isNull());
+    }
 
 };
 
