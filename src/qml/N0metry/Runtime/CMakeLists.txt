@@ -1,3 +1,5 @@
+set_source_files_properties(Status.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 n0metry_add_public_qml_module(Runtime
     NO_GENERATE_PLUGIN_SOURCE
     NO_PLUGIN_OPTIONAL
