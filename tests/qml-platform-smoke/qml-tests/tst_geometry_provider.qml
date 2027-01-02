@@ -415,17 +415,7 @@ TestCase {
             return sorted[Math.floor(sorted.length / 2)]
         }
 
-        console.log(
-            "M17_GEOMETRY_SCENE backend=software-offscreen"
-            + " instances=" + instanceCount
-            + " rounds=" + roundCount
-            + " create_ms=" + creationSamples.join(",")
-            + " create_median_ms=" + median(creationSamples)
-            + " render_ms=" + renderSamples.join(",")
-            + " render_median_ms=" + median(renderSamples)
-            + " destroy_ms=" + destructionSamples.join(",")
-            + " destroy_median_ms=" + median(destructionSamples)
-        )
+        console.log("M17_GEOMETRY_SCENE backend=software-offscreen" + " instances=" + instanceCount + " rounds=" + roundCount + " create_ms=" + creationSamples.join(",") + " create_median_ms=" + median(creationSamples) + " render_ms=" + renderSamples.join(",") + " render_median_ms=" + median(renderSamples) + " destroy_ms=" + destructionSamples.join(",") + " destroy_median_ms=" + median(destructionSamples))
     }
 
     function test_repeatedDimensionRegenerationMeasurement() {
