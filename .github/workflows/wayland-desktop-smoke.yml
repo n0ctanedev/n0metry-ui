@@ -36,6 +36,9 @@ jobs:
             libwayland-dev \
             libwayland-bin \
             wayland-protocols \
+            meson \
+            libffi-dev \
+            libxml2-dev \
             libxkbcommon-dev \
             libegl-dev \
             libgbm-dev \
@@ -57,6 +60,38 @@ jobs:
           arch: linux_gcc_64
           modules: qtshadertools qttasktree qtmultimedia
           install-deps: true
+
+      - name: Build and install upstream libwayland 1.24.0 core headers and libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/wayland-1.24.0.tar.xz"
+          source_dir="$RUNNER_TEMP/wayland-1.24.0"
+          build_dir="$RUNNER_TEMP/wayland-1.24.0-build"
+          curl --fail --location --silent --show-error \
+            https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.24.0/downloads/wayland-1.24.0.tar.xz \
+            --output "$archive"
+          echo "82892487a01ad67b334eca83b54317a7c86a03a89cfadacfef5211f11a5d0536  $archive" | sha256sum --check --status
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          meson setup "$build_dir" "$source_dir" \
+            --prefix=/usr/local \
+            --libdir=lib \
+            --buildtype=release \
+            -Ddocumentation=false \
+            -Dtests=false
+          ninja -C "$build_dir" --parallel 2
+          sudo ninja -C "$build_dir" install
+          sudo ldconfig
+          export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          test "$(pkg-config --modversion wayland-client)" = "1.24.0"
+          test "$(wayland-scanner --version)" = "wayland-scanner 1.24.0"
+          grep -q 'wl_fixes' /usr/local/include/wayland-client-protocol.h
+          {
+            echo "PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+            echo "LD_LIBRARY_PATH=/usr/local/lib:${LD_LIBRARY_PATH:-}"
+            echo "PATH=/usr/local/bin:$PATH"
+          } >> "$GITHUB_ENV"
+          echo "Installed verified Wayland 1.24.0 (with wl_fixes) into /usr/local." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build and install the independent N0metry Qt Quick application
         shell: bash
