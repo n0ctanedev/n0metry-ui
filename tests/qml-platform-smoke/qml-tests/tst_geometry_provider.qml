@@ -31,7 +31,7 @@ TestCase {
                     strokeColor: "#294f70"
                     strokeWidth: 1
 
-                    QuickShapes.Shape.PathSvg {
+                    PathSvg {
                         path: multiInstanceGeometry.outerPathData
                     }
                 }

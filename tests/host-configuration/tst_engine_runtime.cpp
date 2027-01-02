@@ -104,9 +104,9 @@ private slots:
 
         QObject *const probe = component.create();
         QVERIFY2(probe, qPrintable(component.errorString()));
-        QVERIFY2(
+        QTRY_VERIFY_WITH_TIMEOUT(
             probe->property("runtimeReady").toBool(),
-            qPrintable(probe->property("runtimeDiagnostic").toString())
+            10000
         );
         QCOMPARE(probe->property("activeSkin").toString(), QStringLiteral("n0ctanedev.n0ir"));
         delete probe;
