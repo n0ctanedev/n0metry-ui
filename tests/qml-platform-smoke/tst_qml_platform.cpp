@@ -474,6 +474,59 @@ class ProviderTestSetup final : public QObject
 public slots:
     void qmlEngineAvailable(QQmlEngine *engine)
     {
+        // Exercise the real engine-extension bootstrap used by ordinary Qt Quick
+        // and Quickshell consumers. This engine receives no injected test host;
+        // the Runtime plugin must find the root-owned installed system packages.
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            QQmlEngine productionEngine;
+            productionEngine.addImportPath(
+                QString::fromUtf8(N0METRY_PUBLIC_QML_INSTALL_IMPORT_ROOT)
+            );
+            productionEngine.addImportPath(
+                QString::fromUtf8(N0METRY_PROVIDER_SUPPORT_IMPORT_ROOT)
+            );
+
+            QQmlComponent productionRuntimeComponent(&productionEngine);
+            productionRuntimeComponent.setData(
+                QByteArrayLiteral(
+                    "import QtQml\n"
+                    "import N0metry.Runtime 1.0 as Runtime\n"
+                    "QtObject {\n"
+                    "    readonly property bool runtimeReady: Runtime.Status.ready\n"
+                    "    readonly property string activeSkin: Runtime.Status.activeSkin\n"
+                    "    readonly property string runtimeDiagnostic: Runtime.Status.diagnostic\n"
+                    "}\n"
+                ),
+                QUrl(QStringLiteral("qrc:/n0metry-production-runtime-bootstrap.qml"))
+            );
+            if (productionRuntimeComponent.isError()) {
+                qFatal("Could not compile the production Runtime bootstrap probe: %s",
+                       qPrintable(productionRuntimeComponent.errorString()));
+            }
+            QObject *productionRuntimeProbe = productionRuntimeComponent.create(
+                productionEngine.rootContext()
+            );
+            if (!productionRuntimeProbe) {
+                qFatal("Could not instantiate the production Runtime bootstrap probe: %s",
+                       qPrintable(productionRuntimeComponent.errorString()));
+            }
+            const bool productionRuntimeReady =
+                productionRuntimeProbe->property("runtimeReady").toBool();
+            const QString productionActiveSkin =
+                productionRuntimeProbe->property("activeSkin").toString();
+            const QString productionRuntimeDiagnostic =
+                productionRuntimeProbe->property("runtimeDiagnostic").toString();
+            if (!productionRuntimeReady
+                || productionActiveSkin != QStringLiteral("n0ctanedev.n0ir")) {
+                qFatal(
+                    "Default N0metry Runtime extension bootstrap failed to load installed "
+                    "system providers (ready=%d skin='%s'): %s",
+                    productionRuntimeReady,
+                    qPrintable(productionActiveSkin),
+                    qPrintable(productionRuntimeDiagnostic)
+                );
+            }
+        }
         const QString packageDirectory = QString::fromUtf8(N0METRY_PROVIDER_TEST_PACKAGE_DIR);
         const QString metadataPath = QString::fromUtf8(N0METRY_PROVIDER_TEST_METADATA_FILE);
         const QString packageGroup = QString::fromUtf8(N0METRY_PROVIDER_TEST_PACKAGE_GROUP);

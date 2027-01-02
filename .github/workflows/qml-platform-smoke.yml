@@ -65,6 +65,21 @@ jobs:
           cmake --install build \
             --prefix build/tests/qml-platform-smoke/provider-install
 
+      - name: Install root-owned system provider roots for production bootstrap tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          system_root="/usr/share/n0metry"
+          staged_root="$GITHUB_WORKSPACE/build/tests/qml-platform-smoke/provider-install/share/n0metry"
+          sudo rm -rf "$system_root"
+          sudo install -d -m 0755 "$system_root"
+          sudo cp -a "$staged_root/providers" "$system_root/"
+          sudo cp -a "$staged_root/skins" "$system_root/"
+          sudo chown -R root:root "$system_root"
+          sudo chmod -R go-w "$system_root"
+          test "$(stat -c %u "$system_root/providers")" = "0"
+          test "$(stat -c %u "$system_root/skins")" = "0"
+
       - name: Lint generated public/test modules and flat provider package files
         run: cmake --build build --target tst_qml_platform_qmllint
 
