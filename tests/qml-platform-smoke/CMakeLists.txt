@@ -198,6 +198,19 @@ if(BUILD_TESTING)
             "${N0METRY_GEOMETRY_PROVIDER_INSTALL_RELATIVE}/data.d"
     )
 
+    install(
+        FILES
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../providers/n0ctanedev.n0ir/provider-group.json"
+        DESTINATION
+            "share/n0metry/providers/n0ctanedev.n0ir"
+    )
+    install(
+        FILES
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../skins/n0ctanedev.n0ir/skin.json"
+        DESTINATION
+            "share/n0metry/skins/n0ctanedev.n0ir"
+    )
+
     # M14 provider categories are verified from the staged installation tree.
     set(N0METRY_M14_PROVIDER_ROOT
         "${N0METRY_PROVIDER_TEST_INSTALL_PREFIX}/share/n0metry/providers/n0ctanedev.n0ir"
