@@ -661,18 +661,20 @@ bool GlobalConfigurationCoordinator::readOverrides(
         return false;
     }
 
-    QString duplicateDiagnostic;
-    DuplicateKeyScanner scanner(json);
-    if (!scanner.scan(&duplicateDiagnostic)) {
-        *diagnostic = duplicateDiagnostic;
-        return false;
-    }
-
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(bytes, &parseError);
     if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
         *diagnostic = QStringLiteral("The N0metry configuration document is invalid JSON: %1.")
                           .arg(parseError.errorString());
+        return false;
+    }
+
+    // Parse syntax before the duplicate-key pass so malformed documents report
+    // the JSON parser's diagnostic instead of a secondary scanner error.
+    QString duplicateDiagnostic;
+    DuplicateKeyScanner scanner(json);
+    if (!scanner.scan(&duplicateDiagnostic)) {
+        *diagnostic = duplicateDiagnostic;
         return false;
     }
 
