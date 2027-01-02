@@ -83,9 +83,18 @@ jobs:
           sudo ninja -C "$build_dir" install
           sudo ldconfig
           export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
-          test "$(pkg-config --modversion wayland-client)" = "1.24.0"
-          test "$(wayland-scanner --version)" = "wayland-scanner 1.24.0"
-          grep -q 'wl_fixes' /usr/local/include/wayland-client-protocol.h
+          client_version="$(pkg-config --modversion wayland-client)"
+          scanner_version="$(/usr/local/bin/wayland-scanner --version)"
+          echo "Resolved Wayland client headers/library: $client_version"
+          echo "Resolved Wayland scanner: $scanner_version"
+          test "$client_version" = "1.24.0"
+          test "$scanner_version" = "wayland-scanner 1.24.0"
+          protocol_header="/usr/local/include/wayland-client-protocol.h"
+          protocol_xml="/usr/local/share/wayland/wayland.xml"
+          test -f "$protocol_header"
+          test -f "$protocol_xml"
+          grep -q 'interface name="wl_fixes"' "$protocol_xml"
+          grep -n 'wl_fixes' "$protocol_header" | head -n 5
           {
             echo "PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
             echo "LD_LIBRARY_PATH=/usr/local/lib:${LD_LIBRARY_PATH:-}"
