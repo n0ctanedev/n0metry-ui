@@ -32,9 +32,9 @@ ApplicationWindow {
                 text: "N0metry / independent Qt Quick"
                 color: Theme.Palette.tokens["n0.color.text.primary"]
                        ? Theme.Palette.tokens["n0.color.text.primary"].tint1 : "white"
-                font.family: Theme.Typography.role("heading").family
-                font.pixelSize: Theme.Typography.role("heading").pixelSize
-                font.weight: Theme.Typography.role("heading").weight
+                font.family: Theme.Typography.role("headline").family
+                font.pixelSize: Theme.Typography.role("headline").pixelSize
+                font.weight: Theme.Typography.role("headline").weight
             }
 
             Text {
