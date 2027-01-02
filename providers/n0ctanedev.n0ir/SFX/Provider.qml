@@ -179,6 +179,30 @@ Item {
         return EventRegistry.resolve(id, context || ({}), defaultMappings, settings.eventOverrides || ({}))
     }
 
+    function persistSetting(path, value) {
+        if (typeof n0metryRuntime === "undefined" || !n0metryRuntime)
+            return { valid: false, diagnostic: "N0metry Runtime settings service is unavailable." }
+        const result = n0metryRuntime.updateProviderSetting("SFX", path, value)
+        return {
+            valid: !!result.success,
+            diagnostic: result.diagnostic || ""
+        }
+    }
+
+    function resetPersistentSetting(path) {
+        if (typeof n0metryRuntime === "undefined" || !n0metryRuntime)
+            return { valid: false, diagnostic: "N0metry Runtime settings service is unavailable." }
+        const result = n0metryRuntime.resetProviderSetting("SFX", path)
+        return {
+            valid: !!result.success,
+            diagnostic: result.diagnostic || ""
+        }
+    }
+
+    function setChannelSetting(name, field, value) {
+        return persistSetting(["channels", name, field], value)
+    }
+
     function channelEnabled(name) {
         const item = settings.channels && settings.channels[name]
         return !!(item && item.enabled)
@@ -207,13 +231,7 @@ Item {
             current.enabled = presetSettings[channel] === true
             channels[channel] = current
         }
-        settings = Object.assign({}, settings, {
-            channels: channels
-        })
-        return {
-            valid: true,
-            diagnostic: ""
-        }
+        return persistSetting(["channels"], channels)
     }
 
     function validateLocalOverride(id, path) {
@@ -242,15 +260,7 @@ Item {
         const result = validateLocalOverride(id, path)
         if (!result.valid)
             return result
-        const overrides = Object.assign({}, settings.eventOverrides || ({}))
-        overrides[id] = path
-        settings = Object.assign({}, settings, {
-            eventOverrides: overrides
-        })
-        return {
-            valid: true,
-            diagnostic: ""
-        }
+        return persistSetting(["eventOverrides", id], path)
     }
 
     function validateAndSetEventOverride(id, path) {
@@ -270,15 +280,18 @@ Item {
             const next = Object.assign({}, pendingOverrideValidations)
             delete next[id]
             pendingOverrideValidations = next
-            if (valid)
-                setEventOverride(id, path)
+            const applied = valid
+                ? setEventOverride(id, path)
+                : { valid: false, diagnostic: diagnostic }
+            const accepted = valid && applied.valid
+            const finalDiagnostic = accepted ? diagnostic : applied.diagnostic
             lastValidation = {
                 eventId: id,
                 path: path,
-                valid: valid,
-                diagnostic: diagnostic
+                valid: accepted,
+                diagnostic: finalDiagnostic
             }
-            localOverrideValidationFinished(id, path, valid, diagnostic)
+            localOverrideValidationFinished(id, path, accepted, finalDiagnostic)
         })
         if (!started) {
             const next = Object.assign({}, pendingOverrideValidations)
@@ -298,17 +311,11 @@ Item {
     }
 
     function resetEventOverride(id) {
-        const overrides = Object.assign({}, settings.eventOverrides || ({}))
-        delete overrides[id]
-        settings = Object.assign({}, settings, {
-            eventOverrides: overrides
-        })
+        return resetPersistentSetting(["eventOverrides", id])
     }
 
     function resetAllOverrides() {
-        settings = Object.assign({}, settings, {
-            eventOverrides: ({})
-        })
+        return resetPersistentSetting(["eventOverrides"])
     }
 
     // Playback-only gesture composition. Canonical events remain dispatched by

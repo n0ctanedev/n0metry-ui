@@ -13,7 +13,6 @@
 #include <QSet>
 #include <QStandardPaths>
 #include <QStringList>
-#include <QStringList>
 #include <QStringDecoder>
 
 #include <unistd.h>

@@ -14,17 +14,8 @@ Column {
     function updateChannel(name, field, value) {
         if (!provider)
             return
-        const current = provider.settings.channels || ({})
-        const next = Object.assign({}, current)
-        const item = Object.assign({}, current[name] || ({}))
-        if (field === "enabled")
-            item.enabled = value
-        else
-            item.gain = value
-        next[name] = item
-        provider.settings = Object.assign({}, provider.settings, {
-            channels: next
-        })
+        const result = provider.setChannelSetting(name, field, value)
+        statusText = result.valid ? "Saved." : result.diagnostic
     }
 
     Label {
@@ -62,7 +53,8 @@ Column {
                 from: 0
                 to: 1
                 value: root.provider ? Math.sqrt(root.provider.channelGain(modelData)) : 0
-                onMoved: root.updateChannel(modelData, "gain", value * value)
+                onPressedChanged: if (!pressed)
+                    root.updateChannel(modelData, "gain", value * value)
             }
         }
     }
@@ -109,16 +101,16 @@ Column {
         Button {
             text: "Reset event"
             onClicked: {
-                root.provider.resetEventOverride(root.selectedEvent)
-                root.statusText = "Event override removed."
+                const result = root.provider.resetEventOverride(root.selectedEvent)
+                root.statusText = result.valid ? "Event override removed." : result.diagnostic
             }
         }
 
         Button {
             text: "Reset all"
             onClicked: {
-                root.provider.resetAllOverrides()
-                root.statusText = "All overrides removed."
+                const result = root.provider.resetAllOverrides()
+                root.statusText = result.valid ? "All overrides removed." : result.diagnostic
             }
         }
     }

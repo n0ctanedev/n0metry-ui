@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QQmlComponent>
+#include <QSaveFile>
 #include <QQmlEngine>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -42,6 +43,28 @@ QVariantMap sfxSettings(EngineRuntimeHost &host)
 {
     QObject *provider = host.runtimeContext()->sfxProvider();
     return provider ? provider->property("settings").toMap() : QVariantMap{};
+}
+
+
+bool writeProviderSettingsAtomically(
+    const QString &configurationDirectory,
+    const QByteArray &document
+)
+{
+    const QString packageDirectory = QDir(configurationDirectory)
+        .filePath(QStringLiteral("n0ctanedev.n0ir"));
+    if (!QDir().mkpath(packageDirectory))
+        return false;
+
+    const QString path = QDir(packageDirectory).filePath(QStringLiteral("SFX.json"));
+    QSaveFile file(path);
+    file.setDirectWriteFallback(false);
+    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    if (file.write(document) != document.size())
+        return false;
+    return file.commit();
 }
 
 } // namespace
@@ -218,6 +241,103 @@ private slots:
         QVERIFY(!host.runtimeContext()->materialProvider());
         QVERIFY(!host.runtimeContext()->sfxProvider());
     }
+
+    void providerSettingsPersistAndPropagateAcrossEngines()
+    {
+        QTemporaryDir configurationDirectory;
+        QVERIFY(configurationDirectory.isValid());
+
+        QQmlEngine firstEngine;
+        QQmlEngine secondEngine;
+        const QString importRoot = QString::fromUtf8(N0METRY_TEST_QML_IMPORT_ROOT);
+        firstEngine.addImportPath(importRoot);
+        secondEngine.addImportPath(importRoot);
+
+        const QString providerRoot = QString::fromUtf8(N0METRY_TEST_PROVIDER_ROOT);
+        const QString skinRoot = QString::fromUtf8(N0METRY_TEST_SKIN_ROOT);
+        EngineRuntimeHost firstHost(
+            &firstEngine, providerRoot, skinRoot, configurationDirectory.path(), ::getuid()
+        );
+        EngineRuntimeHost secondHost(
+            &secondEngine, providerRoot, skinRoot, configurationDirectory.path(), ::getuid()
+        );
+
+        QString diagnostic;
+        QVERIFY2(firstHost.initialize(&diagnostic), qPrintable(diagnostic));
+        QVERIFY2(secondHost.initialize(&diagnostic), qPrintable(diagnostic));
+
+        const auto eventsGain = [](EngineRuntimeHost &host) {
+            return sfxSettings(host).value(QStringLiteral("channels")).toMap()
+                .value(QStringLiteral("Events")).toMap()
+                .value(QStringLiteral("gain")).toDouble();
+        };
+        QCOMPARE(eventsGain(firstHost), 0.8);
+        QCOMPARE(eventsGain(secondHost), 0.8);
+
+        const QVariantMap saved = firstHost.runtimeContext()->updateProviderSetting(
+            QStringLiteral("SFX"),
+            QVariantList{QStringLiteral("channels"), QStringLiteral("Events"), QStringLiteral("gain")},
+            0.25
+        );
+        QVERIFY2(saved.value(QStringLiteral("success")).toBool(),
+                 qPrintable(saved.value(QStringLiteral("diagnostic")).toString()));
+        QCOMPARE(eventsGain(firstHost), 0.25);
+
+        const QString settingsPath = QDir(configurationDirectory.path())
+            .filePath(QStringLiteral("n0ctanedev.n0ir/SFX.json"));
+        QFile settingsFile(settingsPath);
+        QVERIFY(settingsFile.open(QIODevice::ReadOnly));
+        const QByteArray committed = settingsFile.readAll();
+        QVERIFY(committed.contains("\"gain\": 0.25"));
+        settingsFile.close();
+        QTRY_COMPARE_WITH_TIMEOUT(eventsGain(secondHost), 0.25, 5000);
+
+        const QVariantMap rejected = firstHost.runtimeContext()->updateProviderSetting(
+            QStringLiteral("SFX"),
+            QVariantList{QStringLiteral("channels"), QStringLiteral("Events"), QStringLiteral("gain")},
+            1.5
+        );
+        QVERIFY(!rejected.value(QStringLiteral("success")).toBool());
+        QCOMPARE(eventsGain(firstHost), 0.25);
+        QCOMPARE(eventsGain(secondHost), 0.25);
+
+        QFile unchangedFile(settingsPath);
+        QVERIFY(unchangedFile.open(QIODevice::ReadOnly));
+        QCOMPARE(unchangedFile.readAll(), committed);
+
+        const QVariantMap reset = firstHost.runtimeContext()->resetProviderSetting(
+            QStringLiteral("SFX"),
+            QVariantList{QStringLiteral("channels"), QStringLiteral("Events"), QStringLiteral("gain")}
+        );
+        QVERIFY2(reset.value(QStringLiteral("success")).toBool(),
+                 qPrintable(reset.value(QStringLiteral("diagnostic")).toString()));
+        QCOMPARE(eventsGain(firstHost), 0.8);
+        QTRY_COMPARE_WITH_TIMEOUT(eventsGain(secondHost), 0.8, 5000);
+
+        const QByteArray corrupt =
+            R"({"schemaVersion":1,"settings":{"channels":{"Events":{"gain":0.1,"gain":0.2}}}})";
+        QVERIFY(writeProviderSettingsAtomically(configurationDirectory.path(), corrupt));
+        QTRY_VERIFY_WITH_TIMEOUT(
+            secondHost.runtimeContext()->settingsDiagnostic().contains(
+                QStringLiteral("SFX user settings were ignored")
+            ),
+            5000
+        );
+        QCOMPARE(eventsGain(firstHost), 0.8);
+        QCOMPARE(eventsGain(secondHost), 0.8);
+
+        const QByteArray recovered =
+            R"({"schemaVersion":1,"settings":{"channels":{"Events":{"gain":0.35}}}})";
+        QVERIFY(writeProviderSettingsAtomically(configurationDirectory.path(), recovered));
+        QTRY_COMPARE_WITH_TIMEOUT(eventsGain(firstHost), 0.35, 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(eventsGain(secondHost), 0.35, 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(
+            firstHost.runtimeContext()->settingsDiagnostic().isEmpty()
+                && secondHost.runtimeContext()->settingsDiagnostic().isEmpty(),
+            5000
+        );
+    }
+
 };
 
 QTEST_MAIN(EngineRuntimeTests)

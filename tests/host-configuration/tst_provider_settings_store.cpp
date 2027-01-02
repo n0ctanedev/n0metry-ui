@@ -144,6 +144,99 @@ private slots:
         ));
         QVERIFY(diagnostic.contains(QStringLiteral("symbolic link")));
     }
+
+    void updateOverridePatchesNestedValuesAndResetIsNarrow()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        ProviderSettingsStore store(directory.path());
+        QString diagnostic;
+        QJsonObject published;
+        const auto accept = [](const QJsonObject &, QString *message) {
+            message->clear();
+            return true;
+        };
+
+        QVERIFY2(store.updateOverride(
+            QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("SFX"), 1,
+            QStringList{QStringLiteral("channels"), QStringLiteral("Events"), QStringLiteral("gain")},
+            QJsonValue(0.25), false, accept, &published, &diagnostic
+        ), qPrintable(diagnostic));
+        QVERIFY2(store.updateOverride(
+            QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("SFX"), 1,
+            QStringList{QStringLiteral("channels"), QStringLiteral("Attentions"), QStringLiteral("gain")},
+            QJsonValue(0.65), false, accept, &published, &diagnostic
+        ), qPrintable(diagnostic));
+
+        const QJsonObject channels = published.value(QStringLiteral("channels")).toObject();
+        QCOMPARE(channels.value(QStringLiteral("Events")).toObject()
+                     .value(QStringLiteral("gain")).toDouble(), 0.25);
+        QCOMPARE(channels.value(QStringLiteral("Attentions")).toObject()
+                     .value(QStringLiteral("gain")).toDouble(), 0.65);
+
+        QVERIFY2(store.updateOverride(
+            QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("SFX"), 1,
+            QStringList{QStringLiteral("channels"), QStringLiteral("Events"), QStringLiteral("gain")},
+            QJsonValue(), true, accept, &published, &diagnostic
+        ), qPrintable(diagnostic));
+        const QJsonObject afterReset = published.value(QStringLiteral("channels")).toObject();
+        QVERIFY(!afterReset.contains(QStringLiteral("Events")));
+        QCOMPARE(afterReset.value(QStringLiteral("Attentions")).toObject()
+                     .value(QStringLiteral("gain")).toDouble(), 0.65);
+
+        const QString path = store.settingsFilePath(
+            QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("SFX")
+        );
+        const QFileDevice::Permissions permissions = QFile::permissions(path);
+        QVERIFY(permissions.testFlag(QFileDevice::ReadOwner));
+        QVERIFY(permissions.testFlag(QFileDevice::WriteOwner));
+        QVERIFY(!permissions.testFlag(QFileDevice::ReadGroup));
+        QVERIFY(!permissions.testFlag(QFileDevice::WriteGroup));
+        QVERIFY(!permissions.testFlag(QFileDevice::ReadOther));
+        QVERIFY(!permissions.testFlag(QFileDevice::WriteOther));
+    }
+
+    void rejectedUpdateLeavesPreviouslyCommittedDocumentUntouched()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        ProviderSettingsStore store(directory.path());
+        QString diagnostic;
+        QJsonObject published;
+        const auto accept = [](const QJsonObject &, QString *message) {
+            message->clear();
+            return true;
+        };
+        QVERIFY2(store.updateOverride(
+            QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("Material"), 1,
+            QStringList{QStringLiteral("opacityScale")}, QJsonValue(0.8),
+            false, accept, &published, &diagnostic
+        ), qPrintable(diagnostic));
+
+        const QString path = store.settingsFilePath(
+            QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("Material")
+        );
+        QFile beforeFile(path);
+        QVERIFY(beforeFile.open(QIODevice::ReadOnly));
+        const QByteArray before = beforeFile.readAll();
+        beforeFile.close();
+
+        const auto reject = [](const QJsonObject &, QString *message) {
+            *message = QStringLiteral("Rejected by test validator.");
+            return false;
+        };
+        QVERIFY(!store.updateOverride(
+            QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("Material"), 1,
+            QStringList{QStringLiteral("opacityScale")}, QJsonValue(2.5),
+            false, reject, &published, &diagnostic
+        ));
+        QVERIFY(diagnostic.contains(QStringLiteral("Rejected by test validator.")));
+
+        QFile afterFile(path);
+        QVERIFY(afterFile.open(QIODevice::ReadOnly));
+        QCOMPARE(afterFile.readAll(), before);
+    }
+
 };
 
 QTEST_GUILESS_MAIN(ProviderSettingsStoreTests)
