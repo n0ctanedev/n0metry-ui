@@ -181,7 +181,10 @@ Item {
 
     function persistSetting(path, value) {
         if (typeof n0metryRuntime === "undefined" || !n0metryRuntime)
-            return { valid: false, diagnostic: "N0metry Runtime settings service is unavailable." }
+            return {
+                valid: false,
+                diagnostic: "N0metry Runtime settings service is unavailable."
+            }
         const result = n0metryRuntime.updateProviderSetting("SFX", path, value)
         return {
             valid: !!result.success,
@@ -191,7 +194,10 @@ Item {
 
     function resetPersistentSetting(path) {
         if (typeof n0metryRuntime === "undefined" || !n0metryRuntime)
-            return { valid: false, diagnostic: "N0metry Runtime settings service is unavailable." }
+            return {
+                valid: false,
+                diagnostic: "N0metry Runtime settings service is unavailable."
+            }
         const result = n0metryRuntime.resetProviderSetting("SFX", path)
         return {
             valid: !!result.success,
