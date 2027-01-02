@@ -36,8 +36,10 @@ qt_policy(SET QTP0001 NEW)
 # and downstream applications.
 set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 
-add_subdirectory(src/qml)
+# Host services are defined first so the public Runtime extension can link
+# the production bootstrap used by ordinary Qt Quick applications.
 add_subdirectory(src/host)
+add_subdirectory(src/qml)
 
 # Install the default, complete N0ir provider group and its matching skin pack.
 # Provider packages remain flat and retain their own metadata/defaults/assets.
