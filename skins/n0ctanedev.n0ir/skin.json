@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "providers": {
+    "Geometry": {
+      "packageId": "n0ctanedev.n0ir",
+      "providerVersion": "1.0.0",
+      "apiMajor": 1
+    },
+    "Material": {
+      "packageId": "n0ctanedev.n0ir",
+      "providerVersion": "1.0.0",
+      "apiMajor": 1
+    },
+    "Color": {
+      "packageId": "n0ctanedev.n0ir",
+      "providerVersion": "1.0.0",
+      "apiMajor": 1
+    },
+    "Effects": {
+      "packageId": "n0ctanedev.n0ir",
+      "providerVersion": "1.0.0",
+      "apiMajor": 1
+    },
+    "Typography": {
+      "packageId": "n0ctanedev.n0ir",
+      "providerVersion": "1.0.0",
+      "apiMajor": 1
+    },
+    "Iconography": {
+      "packageId": "n0ctanedev.n0ir",
+      "providerVersion": "1.0.0",
+      "apiMajor": 1
+    },
+    "Motion": {
+      "packageId": "n0ctanedev.n0ir",
+      "providerVersion": "1.0.0",
+      "apiMajor": 1
+    },
+    "SFX": {
+      "packageId": "n0ctanedev.n0ir",
+      "providerVersion": "1.0.0",
+      "apiMajor": 1
+    }
+  }
+}

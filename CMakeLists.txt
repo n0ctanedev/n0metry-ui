@@ -18,10 +18,10 @@ set(N0METRY_QT_COMPONENTS
     QuickControls2
     QuickLayouts
     QuickShapes
+    Multimedia
 )
 if(BUILD_TESTING)
     list(APPEND N0METRY_QT_COMPONENTS
-        Multimedia
         QuickTest
         Test
     )
@@ -38,6 +38,20 @@ set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 
 add_subdirectory(src/qml)
 add_subdirectory(src/host)
+
+# Install the default, complete N0ir provider group and its matching skin pack.
+# Provider packages remain flat and retain their own metadata/defaults/assets.
+set(N0METRY_DEFAULT_PROVIDER_GROUP "n0ctanedev.n0ir")
+install(
+    DIRECTORY "${CMAKE_SOURCE_DIR}/providers/${N0METRY_DEFAULT_PROVIDER_GROUP}/"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/n0metry/providers/${N0METRY_DEFAULT_PROVIDER_GROUP}"
+    COMPONENT Runtime
+)
+install(
+    FILES "${CMAKE_SOURCE_DIR}/skins/n0ctanedev.n0ir/skin.json"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/n0metry/skins/n0ctanedev.n0ir"
+    COMPONENT Runtime
+)
 
 if(BUILD_TESTING)
     find_program(QMLFORMAT_EXECUTABLE NAMES qmlformat REQUIRED)
