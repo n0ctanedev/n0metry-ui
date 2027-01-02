@@ -633,6 +633,56 @@ Item {
             verify(ids.indexOf("n0.sfx.control.toggle.activate") >= 0)
         }
 
+        function test_buttonKeyboardAutoRepeatDoesNotRepeatSemanticActivation() {
+            testButton.forceActiveFocus()
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 1000)
+
+            verify(n0metryTestInput.sendKeyPress(testButton, Qt.Key_Space, false))
+            verify(n0metryTestInput.sendKeyPress(testButton, Qt.Key_Space, true))
+            verify(n0metryTestInput.sendKeyRelease(testButton, Qt.Key_Space))
+
+            const events = n0metryRuntime.sfxDispatcher.events
+            compare(events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.press.begin"
+            }).length, 1)
+            compare(events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.press.end"
+            }).length, 1)
+            compare(events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.activate"
+            }).length, 1)
+        }
+
+        function test_buttonKeyboardPressCancellationDoesNotActivate() {
+            testButton.forceActiveFocus()
+            tryVerify(function () {
+                return testButton.activeFocus
+            }, 1000)
+
+            verify(n0metryTestInput.sendKeyPress(testButton, Qt.Key_Space, false))
+            compare(n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.press.begin"
+            }).length, 1)
+
+            testButton.enabled = false
+            tryVerify(function () {
+                return n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                    return entry.eventId === "n0.sfx.control.press.cancel"
+                }).length === 1
+            }, 2000, "Disabling a pressed Button must dispatch exactly one cancellation event.")
+            verify(n0metryTestInput.sendKeyRelease(testButton, Qt.Key_Space))
+            testButton.enabled = true
+
+            compare(n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.press.end"
+            }).length, 0)
+            compare(n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.activate"
+            }).length, 0)
+        }
+
         function test_buttonProgrammaticCheckedChangeIsSilentAndBusyBlocksActivation() {
             testButton.checkable = true
             testButton.checked = true
@@ -685,6 +735,31 @@ Item {
             compare(events.filter(function (entry) {
                 return entry.eventId === "n0.sfx.control.activate"
             }).length, 1)
+        }
+
+        function test_buttonPointerPressCancellationDoesNotActivate() {
+            const pointerArea = findChild(testButton, "n0metry-button-pointer-area")
+            verify(pointerArea !== null, "Button pointer surface was not created.")
+            mousePress(pointerArea, Qt.LeftButton)
+            compare(n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.press.begin"
+            }).length, 1)
+
+            testButton.enabled = false
+            tryVerify(function () {
+                return n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                    return entry.eventId === "n0.sfx.control.press.cancel"
+                }).length === 1
+            }, 2000, "Disabling a pointer-pressed Button must dispatch exactly one cancellation event.")
+            mouseRelease(pointerArea, Qt.LeftButton)
+            testButton.enabled = true
+
+            compare(n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.press.end"
+            }).length, 0)
+            compare(n0metryRuntime.sfxDispatcher.events.filter(function (entry) {
+                return entry.eventId === "n0.sfx.control.activate"
+            }).length, 0)
         }
 
         function test_publicButtonAndSurfaceRenderProviderVisuals() {

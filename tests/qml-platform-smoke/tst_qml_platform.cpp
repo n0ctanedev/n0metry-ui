@@ -1,7 +1,11 @@
 #include <QtQuickTest>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QKeyEvent>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QHash>
 #include <QPointer>
 #include <QFileInfo>
@@ -467,6 +471,39 @@ private:
     QHash<QString, QVariantMap> m_defaultSettings;
 };
 
+class QmlInputEventProbe final : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit QmlInputEventProbe(QObject *parent = nullptr)
+        : QObject(parent)
+    {
+    }
+
+    Q_INVOKABLE bool sendKeyPress(QObject *target, int key, bool autoRepeat = false)
+    {
+        return sendKeyEvent(target, QEvent::KeyPress, key, autoRepeat);
+    }
+
+    Q_INVOKABLE bool sendKeyRelease(QObject *target, int key)
+    {
+        return sendKeyEvent(target, QEvent::KeyRelease, key, false);
+    }
+
+private:
+    bool sendKeyEvent(QObject *target, QEvent::Type type, int key, bool autoRepeat)
+    {
+        auto *const item = qobject_cast<QQuickItem *>(target);
+        if (!item || !item->window())
+            return false;
+
+        QKeyEvent event(type, key, Qt::NoModifier, QString(), autoRepeat, 1);
+        QCoreApplication::sendEvent(item->window(), &event);
+        return true;
+    }
+};
+
 class ProviderTestSetup final : public QObject
 {
     Q_OBJECT
@@ -474,6 +511,11 @@ class ProviderTestSetup final : public QObject
 public slots:
     void qmlEngineAvailable(QQmlEngine *engine)
     {
+        engine->rootContext()->setContextProperty(
+            QStringLiteral("n0metryTestInput"),
+            new QmlInputEventProbe(engine)
+        );
+
         const QString packageDirectory = QString::fromUtf8(N0METRY_PROVIDER_TEST_PACKAGE_DIR);
         const QString metadataPath = QString::fromUtf8(N0METRY_PROVIDER_TEST_METADATA_FILE);
         const QString packageGroup = QString::fromUtf8(N0METRY_PROVIDER_TEST_PACKAGE_GROUP);
