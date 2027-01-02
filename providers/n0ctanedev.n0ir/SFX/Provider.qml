@@ -286,9 +286,10 @@ Item {
             const next = Object.assign({}, pendingOverrideValidations)
             delete next[id]
             pendingOverrideValidations = next
-            const applied = valid
-                ? setEventOverride(id, path)
-                : { valid: false, diagnostic: diagnostic }
+            const applied = valid ? setEventOverride(id, path) : {
+                valid: false,
+                diagnostic: diagnostic
+            }
             const accepted = valid && applied.valid
             const finalDiagnostic = accepted ? diagnostic : applied.diagnostic
             lastValidation = {
