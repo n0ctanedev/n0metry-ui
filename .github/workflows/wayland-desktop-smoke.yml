@@ -55,7 +55,7 @@ jobs:
           host: linux
           target: desktop
           arch: linux_gcc_64
-          modules: qtshadertools qttasktree
+          modules: qtshadertools qttasktree qtmultimedia
           install-deps: true
 
       - name: Build and install the independent N0metry Qt Quick application
