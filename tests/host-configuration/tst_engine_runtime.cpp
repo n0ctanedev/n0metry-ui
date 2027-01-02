@@ -75,6 +75,10 @@ private slots:
             ),
             QUrl(QStringLiteral("inmemory:/RuntimeIntegration.qml"))
         );
+        QTRY_VERIFY_WITH_TIMEOUT(
+            component.isReady() || component.isError(),
+            5000
+        );
         QVERIFY2(component.isReady(), qPrintable(component.errorString()));
         QObject *button = component.create();
         QVERIFY2(button, qPrintable(component.errorString()));
