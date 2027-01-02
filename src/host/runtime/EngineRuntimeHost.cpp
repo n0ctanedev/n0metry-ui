@@ -11,12 +11,15 @@
 #include <QtAlgorithms>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QSet>
+#include <QThread>
+#include <QTimer>
 #include <QUrl>
 #include <QVariant>
 
@@ -248,6 +251,50 @@ bool validateDescriptorValue(
     return true;
 }
 
+
+bool findSettingDescriptor(
+    const QVariantList &descriptors,
+    const QStringList &settingPath,
+    qsizetype depth,
+    QVariantMap *result,
+    QString *diagnostic
+)
+{
+    if (!result || !diagnostic || depth < 0 || depth >= settingPath.size())
+        return false;
+
+    for (const QVariant &entry : descriptors) {
+        const QVariantMap descriptor = entry.toMap();
+        if (descriptor.value(QStringLiteral("name")).toString() != settingPath.at(depth))
+            continue;
+
+        if (depth == settingPath.size() - 1) {
+            if (descriptor.value(QStringLiteral("applyBehavior")).toString()
+                != QStringLiteral("Live")) {
+                *diagnostic = QStringLiteral(
+                    "The provider setting does not declare the supported Live apply behavior."
+                );
+                return false;
+            }
+            *result = descriptor;
+            diagnostic->clear();
+            return true;
+        }
+
+        if (descriptor.value(QStringLiteral("type")).toString() != QStringLiteral("object")) {
+            *diagnostic = QStringLiteral("The provider setting path traverses a non-object setting.");
+            return false;
+        }
+        return findSettingDescriptor(
+            descriptor.value(QStringLiteral("properties")).toList(),
+            settingPath, depth + 1, result, diagnostic
+        );
+    }
+
+    *diagnostic = QStringLiteral("The provider setting path is not declared by settingsMetadata.");
+    return false;
+}
+
 QStringList canonicalSurfaceRoles()
 {
     return {
@@ -297,9 +344,22 @@ EngineRuntimeHost::EngineRuntimeHost(
     , m_trustedOwnerId(trustedOwnerId)
 {
     if (m_engine) {
-        m_runtimeContext = new EngineRuntimeContext(m_engine);
+        m_runtimeContext = new EngineRuntimeContext(this);
+        m_runtimeContext->setHost(this);
         m_engine->rootContext()->setContextProperty(QStringLiteral("n0metryRuntime"), m_runtimeContext);
     }
+
+    m_providerSettingsWatcher = new QFileSystemWatcher(this);
+    m_providerSettingsReloadTimer = new QTimer(this);
+    m_providerSettingsReloadTimer->setSingleShot(true);
+    m_providerSettingsReloadTimer->setInterval(100);
+    connect(m_providerSettingsWatcher, &QFileSystemWatcher::directoryChanged,
+            this, [this](const QString &) {
+                ensureProviderSettingsWatches();
+                scheduleProviderSettingsReload();
+            });
+    connect(m_providerSettingsReloadTimer, &QTimer::timeout,
+            this, &EngineRuntimeHost::reloadProviderSettings);
 }
 
 bool EngineRuntimeHost::initialize(QString *diagnostic)
@@ -316,6 +376,7 @@ bool EngineRuntimeHost::initialize(QString *diagnostic)
     );
     QString configurationDiagnostic;
     const bool configurationLoaded = m_configurationCoordinator->initialize(&configurationDiagnostic);
+    m_configurationDirectory = m_configurationCoordinator->configurationDirectory();
     m_globalSettingsAdapter = m_configurationCoordinator->attachEngine(
         m_engine, QStringLiteral("n0metryGlobalSettings"), nullptr
     );
@@ -339,6 +400,8 @@ bool EngineRuntimeHost::initialize(QString *diagnostic)
         diagnostics.append(configurationDiagnostic);
     const QString combinedDiagnostic = diagnostics.join(QLatin1Char('\n'));
     m_runtimeContext->setDiagnostic(combinedDiagnostic);
+    m_runtimeContext->setSettingsDiagnostic(m_providerSettingsDiagnostics.join(QLatin1Char('\n')));
+    ensureProviderSettingsWatches();
     if (diagnostic)
         *diagnostic = combinedDiagnostic;
     return true;
@@ -354,9 +417,276 @@ GlobalConfigurationCoordinator *EngineRuntimeHost::configurationCoordinator() co
     return m_configurationCoordinator;
 }
 
+
+QVariantMap EngineRuntimeHost::updateProviderSetting(
+    const QString &category,
+    const QStringList &settingPath,
+    const QVariant &value
+)
+{
+    const auto fail = [](const QString &message) {
+        return QVariantMap{
+            {QStringLiteral("success"), false},
+            {QStringLiteral("diagnostic"), message}
+        };
+    };
+    if (!m_engine || QThread::currentThread() != m_engine->thread())
+        return fail(QStringLiteral("Provider settings must be updated on the owning QQmlEngine thread."));
+    if (settingPath.isEmpty())
+        return fail(QStringLiteral("A provider setting path cannot be empty."));
+
+    const auto stateIt = m_providerSettingsStates.constFind(category);
+    if (stateIt == m_providerSettingsStates.cend())
+        return fail(QStringLiteral("The requested provider category has no active editable settings."));
+    const ProviderSettingsState state = stateIt.value();
+
+    QObject *provider = nullptr;
+    if (category == QStringLiteral("Geometry"))
+        provider = m_runtimeContext->geometryProvider();
+    else if (category == QStringLiteral("Material"))
+        provider = m_runtimeContext->materialProvider();
+    else if (category == QStringLiteral("Color"))
+        provider = m_runtimeContext->colorProvider();
+    else if (category == QStringLiteral("Effects"))
+        provider = m_runtimeContext->effectsProvider();
+    else if (category == QStringLiteral("Typography"))
+        provider = m_runtimeContext->typographyProvider();
+    else if (category == QStringLiteral("Iconography"))
+        provider = m_runtimeContext->iconProvider();
+    else if (category == QStringLiteral("Motion"))
+        provider = m_runtimeContext->motionProvider();
+    else if (category == QStringLiteral("SFX"))
+        provider = m_runtimeContext->sfxProvider();
+    if (!provider || !hasProperty(provider, "settings"))
+        return fail(QStringLiteral("The active provider settings object is unavailable."));
+
+    QVariantMap targetDescriptor;
+    QString diagnostic;
+    if (!findSettingDescriptor(state.descriptors, settingPath, 0,
+                               &targetDescriptor, &diagnostic))
+        return fail(diagnostic);
+
+    const QJsonValue jsonValue = QJsonValue::fromVariant(value);
+    if (jsonValue.isUndefined())
+        return fail(QStringLiteral("The provider setting value is undefined."));
+
+    ProviderSettingsStore store(m_configurationDirectory);
+    QJsonObject updatedOverrides;
+    const auto validator = [provider, state, category](
+        const QJsonObject &candidate, QString *validationDiagnostic
+    ) {
+        if (!validateObjectValues(candidate.toVariantMap(), state.descriptors,
+                                  category + QStringLiteral(" user settings"),
+                                  validationDiagnostic))
+            return false;
+        if (category == QStringLiteral("SFX")
+            && !validateSfxEventOverrides(provider, candidate.toVariantMap(),
+                                          state.packageDirectory, validationDiagnostic))
+            return false;
+        return true;
+    };
+    if (!store.updateOverride(
+            state.packageId, category, state.schemaVersion, settingPath,
+            jsonValue, false, validator, &updatedOverrides, &diagnostic))
+        return fail(diagnostic);
+
+    const QVariantMap effectiveSettings =
+        mergeSettingsMaps(state.defaults.toVariantMap(), updatedOverrides.toVariantMap());
+    if (provider->property("settings").toMap() != effectiveSettings) {
+        if (!provider->setProperty("settings", effectiveSettings))
+            return fail(QStringLiteral("The provider settings were saved but the live provider rejected the new snapshot."));
+        m_runtimeContext->bumpProviderSettingsRevision(category);
+    }
+
+    ensureProviderSettingsWatches();
+    reloadProviderSettings();
+    return {
+        {QStringLiteral("success"), true},
+        {QStringLiteral("diagnostic"), QString()},
+        {QStringLiteral("settingsRevision"), QVariant::fromValue(m_runtimeContext->settingsRevision())}
+    };
+}
+
+QVariantMap EngineRuntimeHost::resetProviderSetting(
+    const QString &category,
+    const QStringList &settingPath
+)
+{
+    const auto fail = [](const QString &message) {
+        return QVariantMap{
+            {QStringLiteral("success"), false},
+            {QStringLiteral("diagnostic"), message}
+        };
+    };
+    if (!m_engine || QThread::currentThread() != m_engine->thread())
+        return fail(QStringLiteral("Provider settings must be reset on the owning QQmlEngine thread."));
+    if (settingPath.isEmpty())
+        return fail(QStringLiteral("A provider setting path cannot be empty."));
+
+    const auto stateIt = m_providerSettingsStates.constFind(category);
+    if (stateIt == m_providerSettingsStates.cend())
+        return fail(QStringLiteral("The requested provider category has no active editable settings."));
+    const ProviderSettingsState state = stateIt.value();
+
+    QObject *provider = nullptr;
+    if (category == QStringLiteral("Geometry"))
+        provider = m_runtimeContext->geometryProvider();
+    else if (category == QStringLiteral("Material"))
+        provider = m_runtimeContext->materialProvider();
+    else if (category == QStringLiteral("Color"))
+        provider = m_runtimeContext->colorProvider();
+    else if (category == QStringLiteral("Effects"))
+        provider = m_runtimeContext->effectsProvider();
+    else if (category == QStringLiteral("Typography"))
+        provider = m_runtimeContext->typographyProvider();
+    else if (category == QStringLiteral("Iconography"))
+        provider = m_runtimeContext->iconProvider();
+    else if (category == QStringLiteral("Motion"))
+        provider = m_runtimeContext->motionProvider();
+    else if (category == QStringLiteral("SFX"))
+        provider = m_runtimeContext->sfxProvider();
+    if (!provider || !hasProperty(provider, "settings"))
+        return fail(QStringLiteral("The active provider settings object is unavailable."));
+
+    QVariantMap targetDescriptor;
+    QString diagnostic;
+    if (!findSettingDescriptor(state.descriptors, settingPath, 0,
+                               &targetDescriptor, &diagnostic))
+        return fail(diagnostic);
+
+    ProviderSettingsStore store(m_configurationDirectory);
+    QJsonObject updatedOverrides;
+    const auto validator = [provider, state, category](
+        const QJsonObject &candidate, QString *validationDiagnostic
+    ) {
+        if (!validateObjectValues(candidate.toVariantMap(), state.descriptors,
+                                  category + QStringLiteral(" user settings"),
+                                  validationDiagnostic))
+            return false;
+        if (category == QStringLiteral("SFX")
+            && !validateSfxEventOverrides(provider, candidate.toVariantMap(),
+                                          state.packageDirectory, validationDiagnostic))
+            return false;
+        return true;
+    };
+    if (!store.updateOverride(
+            state.packageId, category, state.schemaVersion, settingPath,
+            QJsonValue(), true, validator, &updatedOverrides, &diagnostic))
+        return fail(diagnostic);
+
+    const QVariantMap effectiveSettings =
+        mergeSettingsMaps(state.defaults.toVariantMap(), updatedOverrides.toVariantMap());
+    if (provider->property("settings").toMap() != effectiveSettings) {
+        if (!provider->setProperty("settings", effectiveSettings))
+            return fail(QStringLiteral("The provider setting reset was saved but the live provider rejected the new snapshot."));
+        m_runtimeContext->bumpProviderSettingsRevision(category);
+    }
+
+    ensureProviderSettingsWatches();
+    reloadProviderSettings();
+    return {
+        {QStringLiteral("success"), true},
+        {QStringLiteral("diagnostic"), QString()},
+        {QStringLiteral("settingsRevision"), QVariant::fromValue(m_runtimeContext->settingsRevision())}
+    };
+}
+
+void EngineRuntimeHost::ensureProviderSettingsWatches()
+{
+    if (!m_providerSettingsWatcher || m_configurationDirectory.isEmpty())
+        return;
+
+    if (QDir(m_configurationDirectory).exists()
+        && !m_providerSettingsWatcher->directories().contains(m_configurationDirectory))
+        m_providerSettingsWatcher->addPath(m_configurationDirectory);
+
+    for (auto iterator = m_providerSettingsStates.cbegin();
+         iterator != m_providerSettingsStates.cend(); ++iterator) {
+        const QString packageDirectory =
+            QDir(m_configurationDirectory).filePath(iterator->packageId);
+        if (QDir(packageDirectory).exists()
+            && !m_providerSettingsWatcher->directories().contains(packageDirectory))
+            m_providerSettingsWatcher->addPath(packageDirectory);
+    }
+}
+
+void EngineRuntimeHost::scheduleProviderSettingsReload()
+{
+    if (m_providerSettingsReloadTimer)
+        m_providerSettingsReloadTimer->start();
+}
+
+void EngineRuntimeHost::reloadProviderSettings()
+{
+    if (!m_runtimeContext || !m_runtimeContext->ready())
+        return;
+
+    QStringList diagnostics;
+    for (auto iterator = m_providerSettingsStates.cbegin();
+         iterator != m_providerSettingsStates.cend(); ++iterator) {
+        const QString category = iterator.key();
+        const ProviderSettingsState state = iterator.value();
+
+        QObject *provider = nullptr;
+        if (category == QStringLiteral("Geometry"))
+            provider = m_runtimeContext->geometryProvider();
+        else if (category == QStringLiteral("Material"))
+            provider = m_runtimeContext->materialProvider();
+        else if (category == QStringLiteral("Color"))
+            provider = m_runtimeContext->colorProvider();
+        else if (category == QStringLiteral("Effects"))
+            provider = m_runtimeContext->effectsProvider();
+        else if (category == QStringLiteral("Typography"))
+            provider = m_runtimeContext->typographyProvider();
+        else if (category == QStringLiteral("Iconography"))
+            provider = m_runtimeContext->iconProvider();
+        else if (category == QStringLiteral("Motion"))
+            provider = m_runtimeContext->motionProvider();
+        else if (category == QStringLiteral("SFX"))
+            provider = m_runtimeContext->sfxProvider();
+        if (!provider)
+            continue;
+
+        QJsonObject overrides;
+        QString diagnostic;
+        ProviderSettingsStore store(m_configurationDirectory);
+        bool valid = store.loadOverrides(
+            state.packageId, category, state.schemaVersion, &overrides, &diagnostic
+        );
+        if (valid)
+            valid = validateObjectValues(
+                overrides.toVariantMap(), state.descriptors,
+                category + QStringLiteral(" user settings"), &diagnostic
+            );
+        if (valid && category == QStringLiteral("SFX"))
+            valid = validateSfxEventOverrides(
+                provider, overrides.toVariantMap(), state.packageDirectory, &diagnostic
+            );
+        if (!valid) {
+            diagnostics.append(category + QStringLiteral(" user settings were ignored: ") + diagnostic);
+            continue; // Keep this engine's last-valid provider snapshot intact.
+        }
+
+        const QVariantMap effectiveSettings =
+            mergeSettingsMaps(state.defaults.toVariantMap(), overrides.toVariantMap());
+        if (provider->property("settings").toMap() != effectiveSettings) {
+            if (provider->setProperty("settings", effectiveSettings))
+                m_runtimeContext->bumpProviderSettingsRevision(category);
+            else
+                diagnostics.append(category + QStringLiteral(" user settings could not be applied to the live provider."));
+        }
+    }
+
+    m_runtimeContext->setSettingsDiagnostic(diagnostics.join(QLatin1Char('
+')));
+    ensureProviderSettingsWatches();
+}
+
+
 bool EngineRuntimeHost::loadDefaultComposition(QString *diagnostic)
 {
     m_providerSettingsDiagnostics.clear();
+    m_providerSettingsStates.clear();
     ProviderCompositionResolver resolver(m_trustedOwnerId);
     ProviderCompositionSelection selection;
     if (!resolver.resolve(m_providerRoot, m_skinRoot,
@@ -382,6 +712,17 @@ bool EngineRuntimeHost::loadDefaultComposition(QString *diagnostic)
         }
         stagedObjects.append(provider);
         candidate.insert(category, provider);
+
+        if (hasProperty(provider, "settings") && hasProperty(provider, "settingsMetadata")) {
+            const QVariantMap metadata = provider->property("settingsMetadata").toMap();
+            ProviderSettingsState state;
+            state.packageId = QFileInfo(package->packageDirectory).dir().dirName();
+            state.packageDirectory = package->packageDirectory;
+            state.defaults = package->defaults;
+            state.schemaVersion = metadata.value(QStringLiteral("schemaVersion")).toInt();
+            state.descriptors = metadata.value(QStringLiteral("properties")).toList();
+            m_providerSettingsStates.insert(category, state);
+        }
     }
 
     QObject *geometry = candidate.value(QStringLiteral("Geometry"));
