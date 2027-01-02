@@ -86,17 +86,20 @@ private slots:
         QQmlComponent component(&engine);
         component.setData(
             QByteArrayLiteral(
-                "import QtQml\\n"
-                "import N0metry.Runtime 1.0 as Runtime\\n"
-                "QtObject {\\n"
-                "    readonly property bool runtimeReady: Runtime.Status.ready\\n"
-                "    readonly property string activeSkin: Runtime.Status.activeSkin\\n"
-                "    readonly property string runtimeDiagnostic: Runtime.Status.diagnostic\\n"
-                "}\\n"
+                "import QtQml\n"
+                "import N0metry.Runtime 1.0 as Runtime\n"
+                "QtObject {\n"
+                "    readonly property bool runtimeReady: Runtime.Status.ready\n"
+                "    readonly property string activeSkin: Runtime.Status.activeSkin\n"
+                "    readonly property string runtimeDiagnostic: Runtime.Status.diagnostic\n"
+                "}\n"
             ),
             QUrl(QStringLiteral("qrc:/n0metry-production-runtime-bootstrap.qml"))
         );
-        QVERIFY2(component.isReady() || component.isError(), qPrintable(component.errorString()));
+        QTRY_VERIFY_WITH_TIMEOUT(
+            component.isReady() || component.isError(),
+            5000
+        );
         QVERIFY2(component.isReady(), qPrintable(component.errorString()));
 
         QObject *const probe = component.create();
