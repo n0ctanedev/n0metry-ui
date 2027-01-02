@@ -6,10 +6,10 @@ execute_process(
 )
 
 set(N0METRY_TEST_PROVIDER_ROOT
-    "\${CMAKE_BINARY_DIR}/tests/qml-platform-smoke/provider-install/share/n0metry/providers"
+    "${CMAKE_BINARY_DIR}/tests/qml-platform-smoke/provider-install/share/n0metry/providers"
 )
 set(N0METRY_TEST_SKIN_ROOT
-    "\${CMAKE_BINARY_DIR}/tests/qml-platform-smoke/provider-install/share/n0metry/skins"
+    "${CMAKE_BINARY_DIR}/tests/qml-platform-smoke/provider-install/share/n0metry/skins"
 )
 
 qt_add_executable(tst_global_configuration
@@ -36,9 +36,9 @@ qt_add_executable(tst_provider_composition
 
 target_compile_definitions(tst_provider_composition
     PRIVATE
-        N0METRY_TEST_PROVIDER_ROOT="\${N0METRY_TEST_PROVIDER_ROOT}"
-        N0METRY_TEST_SKIN_ROOT="\${N0METRY_TEST_SKIN_ROOT}"
-        N0METRY_TEST_TRUSTED_UID=\${N0METRY_TEST_TRUSTED_UID}
+        N0METRY_TEST_PROVIDER_ROOT="${N0METRY_TEST_PROVIDER_ROOT}"
+        N0METRY_TEST_SKIN_ROOT="${N0METRY_TEST_SKIN_ROOT}"
+        N0METRY_TEST_TRUSTED_UID=${N0METRY_TEST_TRUSTED_UID}
 )
 
 target_link_libraries(tst_provider_composition
