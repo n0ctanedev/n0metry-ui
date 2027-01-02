@@ -3,6 +3,7 @@
 
 #include <QMetaObject>
 #include <QMetaType>
+#include <QStringList>
 #include <QVariant>
 
 namespace N0metry::Host {

@@ -29,7 +29,7 @@ Column {
         onActivated: {
             if (currentText !== "Custom" && root.provider) {
                 const result = root.provider.setPreset(currentText)
-                root.statusText = result.diagnostic
+                root.statusText = result.valid ? "Saved." : result.diagnostic
             }
         }
     }
@@ -50,9 +50,16 @@ Column {
             }
 
             Slider {
+                id: gainSlider
                 from: 0
                 to: 1
                 value: root.provider ? Math.sqrt(root.provider.channelGain(modelData)) : 0
+                Binding {
+                    target: gainSlider
+                    property: "value"
+                    value: root.provider ? Math.sqrt(root.provider.channelGain(modelData)) : 0
+                    when: !gainSlider.pressed
+                }
                 onPressedChanged: if (!pressed)
                     root.updateChannel(modelData, "gain", value * value)
             }

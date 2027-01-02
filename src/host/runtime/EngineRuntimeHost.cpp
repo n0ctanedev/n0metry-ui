@@ -465,6 +465,11 @@ QVariantMap EngineRuntimeHost::updateProviderSetting(
     if (!findSettingDescriptor(state.descriptors, settingPath, 0,
                                &targetDescriptor, &diagnostic))
         return fail(diagnostic);
+    Q_UNUSED(targetDescriptor);
+    const int settingsPropertyIndex = provider->metaObject()->indexOfProperty("settings");
+    if (settingsPropertyIndex < 0
+        || !provider->metaObject()->property(settingsPropertyIndex).isWritable())
+        return fail(QStringLiteral("The active provider settings property is not writable."));
 
     const QJsonValue jsonValue = QJsonValue::fromVariant(value);
     if (jsonValue.isUndefined())
