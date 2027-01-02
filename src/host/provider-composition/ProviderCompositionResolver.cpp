@@ -685,8 +685,8 @@ bool ProviderCompositionResolver::resolve(
         for (const QJsonValue &dependencyValue : dependencies) {
             const QJsonObject dependency = dependencyValue.toObject();
             const QString dependencyCategory = dependency.value(QStringLiteral("category")).toString();
-            const auto selectedDependency = selection->providers.constFind(dependencyCategory);
-            if (selectedDependency == selection->providers.cend()
+            const auto selectedDependency = candidate.providers.constFind(dependencyCategory);
+            if (selectedDependency == candidate.providers.cend()
                 || selectedDependency->apiMajor != dependency.value(QStringLiteral("apiMajor")).toInt()) {
                 *diagnostic = QStringLiteral("Provider '%1' requires missing or incompatible '%2' API.")
                                   .arg(category, dependencyCategory);
