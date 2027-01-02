@@ -1,0 +1,89 @@
+name: Quickshell compatibility
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quickshell-compatibility-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Quickshell v0.3.2 / Qt 6.12.1
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout N0metry
+        uses: actions/checkout@v4
+
+      - name: Install Quickshell build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libdrm-dev \
+            libcli11-dev \
+            spirv-tools
+
+      - name: Install the exact N0metry Qt baseline
+        uses: jurplel/install-qt-action@v4.5.0
+        with:
+          version: '6.12.1'
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          install-deps: true
+
+      - name: Fetch pinned upstream Quickshell source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/quickshell"
+          git -C "$RUNNER_TEMP/quickshell" remote add origin https://github.com/quickshell-mirror/quickshell.git
+          git -C "$RUNNER_TEMP/quickshell" fetch --depth 1 origin 4f508be500dea6e5732cc3d50382a0048b17e7b1
+          git -C "$RUNNER_TEMP/quickshell" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/quickshell" rev-parse HEAD)" = "4f508be500dea6e5732cc3d50382a0048b17e7b1"
+
+      - name: Configure Quickshell against Qt 6.12.1
+        run: |
+          cmake -S "$RUNNER_TEMP/quickshell" -B "$RUNNER_TEMP/quickshell-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DDISTRIBUTOR="N0metry compatibility CI" \
+            -DCRASH_HANDLER=OFF \
+            -DUSE_JEMALLOC=OFF \
+            -DSOCKETS=OFF \
+            -DWAYLAND=OFF \
+            -DX11=OFF \
+            -DI3=OFF \
+            -DSCREENCOPY=OFF \
+            -DHYPRLAND=OFF \
+            -DSERVICE_STATUS_NOTIFIER=OFF \
+            -DSERVICE_PIPEWIRE=OFF \
+            -DSERVICE_MPRIS=OFF \
+            -DSERVICE_PAM=OFF \
+            -DSERVICE_POLKIT=OFF \
+            -DSERVICE_GREETD=OFF \
+            -DSERVICE_UPOWER=OFF \
+            -DSERVICE_NOTIFICATIONS=OFF \
+            -DBLUETOOTH=OFF \
+            -DNETWORK=OFF
+
+      - name: Build the pinned Quickshell binary
+        run: cmake --build "$RUNNER_TEMP/quickshell-build" --parallel 2
+
+      - name: Verify binary and exact Qt private-API compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="$RUNNER_TEMP/quickshell-build/src/quickshell"
+          test -x "$binary"
+          "$binary" --version
+          "$binary" --private-check-compat
+          echo "Quickshell v0.3.2 compiled and passed its exact Qt runtime compatibility guard on Qt 6.12.1." >> "$GITHUB_STEP_SUMMARY"
