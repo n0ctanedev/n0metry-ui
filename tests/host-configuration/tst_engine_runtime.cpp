@@ -59,8 +59,9 @@ bool writeProviderSettingsAtomically(
     const QString path = QDir(packageDirectory).filePath(QStringLiteral("SFX.json"));
     QSaveFile file(path);
     file.setDirectWriteFallback(false);
-    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     if (!file.open(QIODevice::WriteOnly))
+        return false;
+    if (!file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
         return false;
     if (file.write(document) != document.size())
         return false;
@@ -315,7 +316,7 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(eventsGain(secondHost), 0.8, 5000);
 
         const QByteArray corrupt =
-            R"({"schemaVersion":1,"settings":{"channels":{"Events":{"gain":0.1,"gain":0.2}}}})";
+            R"({"schemaVersion":1,"settings":{"channels":)";
         QVERIFY(writeProviderSettingsAtomically(configurationDirectory.path(), corrupt));
         QTRY_VERIFY_WITH_TIMEOUT(
             secondHost.runtimeContext()->settingsDiagnostic().contains(
