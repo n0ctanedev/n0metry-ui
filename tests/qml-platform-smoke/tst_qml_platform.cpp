@@ -2,6 +2,8 @@
 
 #include <QDir>
 #include <QFile>
+#include <QHash>
+#include <QPointer>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -351,6 +353,119 @@ QJsonObject readJsonObject(const QString &path, QString *diagnostic)
 }
 
 } // namespace
+
+
+class TestRuntimePropertyMap final : public QQmlPropertyMap
+{
+    Q_OBJECT
+
+public:
+    explicit TestRuntimePropertyMap(QObject *parent = nullptr)
+        : QQmlPropertyMap(this, parent)
+    {
+    }
+
+    void registerSettingsProvider(const QString &category, QObject *provider)
+    {
+        if (!category.isEmpty() && provider) {
+            m_settingsProviders.insert(category, provider);
+            m_defaultSettings.insert(category, provider->property("settings").toMap());
+        }
+    }
+
+    Q_INVOKABLE QVariantMap updateProviderSetting(
+        const QString &category, const QVariantList &path, const QVariant &value
+    )
+    {
+        return applySetting(category, path, value, false);
+    }
+
+    Q_INVOKABLE QVariantMap resetProviderSetting(
+        const QString &category, const QVariantList &path
+    )
+    {
+        return applySetting(category, path, QVariant(), true);
+    }
+
+private:
+    static bool patchObjectPath(
+        QVariantMap *target,
+        const QVariantMap &defaults,
+        const QStringList &path,
+        qsizetype depth,
+        const QVariant &value,
+        bool reset
+    )
+    {
+        if (!target || depth < 0 || depth >= path.size())
+            return false;
+
+        const QString key = path.at(depth);
+        if (depth == path.size() - 1) {
+            if (reset) {
+                if (defaults.contains(key))
+                    target->insert(key, defaults.value(key));
+                else
+                    target->remove(key);
+            } else {
+                target->insert(key, value);
+            }
+            return true;
+        }
+
+        QVariantMap child = target->value(key).toMap();
+        const QVariantMap defaultChild = defaults.value(key).toMap();
+        if (!patchObjectPath(&child, defaultChild, path, depth + 1, value, reset))
+            return false;
+
+        if (reset && child.isEmpty() && !defaults.contains(key))
+            target->remove(key);
+        else
+            target->insert(key, child);
+        return true;
+    }
+
+    QVariantMap applySetting(
+        const QString &category,
+        const QVariantList &path,
+        const QVariant &value,
+        bool reset
+    )
+    {
+        const auto fail = [](const QString &message) {
+            return QVariantMap{
+                {QStringLiteral("success"), false},
+                {QStringLiteral("diagnostic"), message}
+            };
+        };
+
+        QObject *provider = m_settingsProviders.value(category);
+        if (!provider || path.isEmpty())
+            return fail(QStringLiteral("The test runtime settings target is unavailable."));
+
+        QStringList segments;
+        for (const QVariant &part : path) {
+            if (part.metaType().id() != QMetaType::QString || part.toString().isEmpty())
+                return fail(QStringLiteral("A settings path must contain non-empty string segments."));
+            segments.append(part.toString());
+        }
+
+        QVariantMap settings = provider->property("settings").toMap();
+        const QVariantMap defaults = m_defaultSettings.value(category);
+        if (!patchObjectPath(&settings, defaults, segments, 0, value, reset))
+            return fail(QStringLiteral("The test runtime could not apply the settings path."));
+        if (!provider->setProperty("settings", settings))
+            return fail(QStringLiteral("The test provider rejected its settings snapshot."));
+
+        return {
+            {QStringLiteral("success"), true},
+            {QStringLiteral("diagnostic"), QString()}
+        };
+    }
+
+    QHash<QString, QPointer<QObject>> m_settingsProviders;
+    QHash<QString, QVariantMap> m_defaultSettings;
+};
 
 class ProviderTestSetup final : public QObject
 {
@@ -810,10 +925,11 @@ public slots:
         );
         // The runtime context is observable so the public Component suite can
         // exercise provider replacement without changing any public API.
-        auto *runtimePropertyMap = QQmlPropertyMap::create(engine);
+        auto *runtimePropertyMap = new TestRuntimePropertyMap(engine);
         for (auto it = geometryRuntime.cbegin(); it != geometryRuntime.cend(); ++it) {
             runtimePropertyMap->insert(it.key(), it.value());
         }
+        runtimePropertyMap->registerSettingsProvider(QStringLiteral("SFX"), sfxProvider);
         runtimePropertyMap->freeze();
         engine->rootContext()->setContextProperty(
             QStringLiteral("n0metryRuntime"),
