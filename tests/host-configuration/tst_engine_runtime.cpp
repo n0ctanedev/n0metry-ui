@@ -16,6 +16,7 @@
 
 #include <unistd.h>
 
+using N0metry::Host::EngineRuntimeContext;
 using N0metry::Host::EngineRuntimeHost;
 
 
