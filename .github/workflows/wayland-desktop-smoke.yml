@@ -79,7 +79,7 @@ jobs:
             --buildtype=release \
             -Ddocumentation=false \
             -Dtests=false
-          ninja -C "$build_dir" --parallel 2
+          ninja -C "$build_dir" -j2
           sudo ninja -C "$build_dir" install
           sudo ldconfig
           export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
