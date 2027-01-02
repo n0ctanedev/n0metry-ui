@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtTest>
 
 using N0metry::Host::ProviderSettingsStore;
@@ -236,6 +237,80 @@ private slots:
         QVERIFY(afterFile.open(QIODevice::ReadOnly));
         QCOMPARE(afterFile.readAll(), before);
     }
+
+
+    void concurrentUpdatesPreserveIndependentSettingLeaves()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString configurationDirectory = directory.path();
+
+        bool eventsSucceeded = false;
+        bool attentionsSucceeded = false;
+        QString eventsDiagnostic;
+        QString attentionsDiagnostic;
+
+        QThread *const eventsThread = QThread::create([&] {
+            ProviderSettingsStore store(configurationDirectory);
+            QJsonObject published;
+            const auto accept = [](const QJsonObject &, QString *message) {
+                message->clear();
+                return true;
+            };
+            eventsSucceeded = store.updateOverride(
+                QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("SFX"), 1,
+                QStringList{QStringLiteral("channels"), QStringLiteral("Events"),
+                            QStringLiteral("gain")},
+                QJsonValue(0.25), false, accept, &published, &eventsDiagnostic
+            );
+        });
+        QThread *const attentionsThread = QThread::create([&] {
+            ProviderSettingsStore store(configurationDirectory);
+            QJsonObject published;
+            const auto accept = [](const QJsonObject &, QString *message) {
+                message->clear();
+                return true;
+            };
+            attentionsSucceeded = store.updateOverride(
+                QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("SFX"), 1,
+                QStringList{QStringLiteral("channels"), QStringLiteral("Attentions"),
+                            QStringLiteral("gain")},
+                QJsonValue(0.65), false, accept, &published, &attentionsDiagnostic
+            );
+        });
+        QVERIFY(eventsThread);
+        QVERIFY(attentionsThread);
+
+        eventsThread->start();
+        attentionsThread->start();
+        const bool eventsFinished = eventsThread->wait(7000);
+        const bool attentionsFinished = attentionsThread->wait(7000);
+        if (!eventsFinished)
+            eventsThread->wait();
+        if (!attentionsFinished)
+            attentionsThread->wait();
+        delete eventsThread;
+        delete attentionsThread;
+
+        QVERIFY2(eventsFinished, "Concurrent Events settings update did not finish.");
+        QVERIFY2(attentionsFinished, "Concurrent Attentions settings update did not finish.");
+        QVERIFY2(eventsSucceeded, qPrintable(eventsDiagnostic));
+        QVERIFY2(attentionsSucceeded, qPrintable(attentionsDiagnostic));
+
+        ProviderSettingsStore store(configurationDirectory);
+        QJsonObject persisted;
+        QString diagnostic;
+        QVERIFY2(store.loadOverrides(
+            QStringLiteral("n0ctanedev.n0ir"), QStringLiteral("SFX"), 1,
+            &persisted, &diagnostic
+        ), qPrintable(diagnostic));
+        const QJsonObject channels = persisted.value(QStringLiteral("channels")).toObject();
+        QCOMPARE(channels.value(QStringLiteral("Events")).toObject()
+                     .value(QStringLiteral("gain")).toDouble(), 0.25);
+        QCOMPARE(channels.value(QStringLiteral("Attentions")).toObject()
+                     .value(QStringLiteral("gain")).toDouble(), 0.65);
+    }
+
 
 };
 

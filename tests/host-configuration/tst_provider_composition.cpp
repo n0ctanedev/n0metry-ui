@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileDevice>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -260,6 +261,49 @@ private slots:
             &diagnostic
         ));
         QVERIFY(!diagnostic.isEmpty());
+        QVERIFY(selection.providers.isEmpty());
+    }
+
+
+
+    void rejectsProviderTreeOwnedByDifferentTrustedIdentity()
+    {
+        ProviderCompositionResolver resolver(
+            static_cast<qint64>(N0METRY_TEST_TRUSTED_UID) + 1
+        );
+        ProviderCompositionSelection selection;
+        QString diagnostic;
+        QVERIFY(!resolver.resolve(
+            QString::fromUtf8(N0METRY_TEST_PROVIDER_ROOT),
+            QString::fromUtf8(N0METRY_TEST_SKIN_ROOT),
+            QStringLiteral("n0ctanedev.n0ir"),
+            &selection,
+            &diagnostic
+        ));
+        QVERIFY(diagnostic.contains(QStringLiteral("not owned by the trusted system owner")));
+        QVERIFY(selection.providers.isEmpty());
+    }
+
+    void rejectsGroupWritableProviderRoot()
+    {
+        QTemporaryDir temporaryDirectory;
+        QVERIFY(temporaryDirectory.isValid());
+        const QFileDevice::Permissions original = QFile::permissions(temporaryDirectory.path());
+        QVERIFY(QFile::setPermissions(
+            temporaryDirectory.path(), original | QFileDevice::WriteGroup
+        ));
+
+        ProviderCompositionResolver resolver(N0METRY_TEST_TRUSTED_UID);
+        ProviderCompositionSelection selection;
+        QString diagnostic;
+        QVERIFY(!resolver.resolve(
+            temporaryDirectory.path(),
+            QString::fromUtf8(N0METRY_TEST_SKIN_ROOT),
+            QStringLiteral("n0ctanedev.n0ir"),
+            &selection,
+            &diagnostic
+        ));
+        QVERIFY(diagnostic.contains(QStringLiteral("writable by an untrusted group")));
         QVERIFY(selection.providers.isEmpty());
     }
 
