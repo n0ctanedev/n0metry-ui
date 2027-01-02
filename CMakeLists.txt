@@ -47,6 +47,7 @@ add_subdirectory(apps/quickstart)
 install(
     FILES
         "${CMAKE_SOURCE_DIR}/quickshell/shell.qml"
+        "${CMAKE_SOURCE_DIR}/tests/quickshell-platform/shell.qml"
         "${CMAKE_SOURCE_DIR}/quickshell/README.md"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/n0metry/examples/quickshell"
     COMPONENT Examples
